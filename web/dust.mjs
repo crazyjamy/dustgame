@@ -1,4 +1,4 @@
-import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=notes-dec01';
+import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=88f9a59f';
 import {portraitReaction} from './portrait-reactions.mjs';
 import {bindPortraitPet} from './petting.mjs?v=europa-pose';
 import {today,sky,art,light} from './constellation.mjs?v=ae1f07f1';

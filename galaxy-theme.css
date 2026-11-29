@@ -832,50 +832,37 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 
 .field-page { margin: 0 0 20px; }
 .field-page h3 { margin: 0 0 8px; color: var(--color-text-primary); }
-.field-page > p, .observation-note > p { margin: 0; line-height: 1.8; }
-.observation-note {
-  margin: 16px 0 0;
+.field-page > p { margin: 0; line-height: 1.8; }
+#modal .observation-note {
+  min-width: 0;
+  margin: var(--space-section) 0 0;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--color-surface-inset);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#modal .observation-note > h3 {
+  margin: 0 0 6px;
+  color: var(--color-text-primary);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+#modal .observation-note > p {
+  margin: 0;
   color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  line-height: 1.8;
+}
+#modal .observation-note > .note-subtitle { margin-bottom: 4px; font-weight: 600; }
+#modal .observation-note > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-reading-target);
+  color: var(--color-link);
   font-size: var(--text-label);
 }
-.observation-note > b { display: block; margin-bottom: 4px; color: var(--color-link); }
-.observation-note a { display: inline-block; margin-top: 6px; color: var(--color-link); font-size: var(--text-meta); }
-.observation-disclosure {
-  padding: 0;
-  background: transparent;
-  border: 1px solid var(--color-border-subtle);
-}
-.observation-disclosure > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: var(--size-reading-target);
-  padding: 8px 14px;
-  border-radius: inherit;
-  cursor: pointer;
-  list-style: none;
-}
-.observation-disclosure > summary::-webkit-details-marker { display: none; }
-.observation-disclosure > summary::after {
-  content: '';
-  flex: 0 0 7px;
-  height: 7px;
-  margin-inline: 3px;
-  border-inline-end: 1.5px solid var(--color-text-secondary);
-  border-block-end: 1.5px solid var(--color-text-secondary);
-  rotate: 45deg;
-}
-.observation-disclosure[open] > summary::after { rotate: 225deg; }
-.observation-disclosure > summary:is(:hover, :focus-visible) {
-  background-color: var(--color-glass-control);
-}
-.observation-disclosure > div { padding: 0 14px 12px; }
-.observation-disclosure p { margin: 0; line-height: 1.8; }
-.observation-disclosure a { display: inline-flex; align-items: center; min-height: var(--size-reading-target); }
+#modal .observation-note + .observation-note { margin-top: var(--space-related); }
 
 #modal .story-page-nav {
   display: grid;
@@ -2403,39 +2390,8 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   .target-portrait { flex-basis: 48px; width: 48px; height: 48px; }
 }
 
-/* Keep disclosure paint inside one rounded shell, including Safari. */
-#modal .observation-note.observation-disclosure {
-  display: block; width: 100%; min-width: 0; margin: 16px 0 0; padding: 0;
-  border: 1px solid var(--color-glass-edge); border-radius: var(--radius-card);
-  background: transparent; overflow: hidden; clip-path: inset(0 round 12px);
-  box-shadow: none; text-align: start;
-}
-#modal .observation-disclosure > summary {
-  display: flex; align-items: center; justify-content: space-between;
-  min-height: 48px; margin: 0; padding: 12px 14px;
-  border: 0; border-radius: 0; background: transparent; box-shadow: none;
-  color: var(--color-text-primary); font-size: 14px; line-height: 1.6; list-style: none;
-  -webkit-tap-highlight-color: transparent;
-}
-#modal .observation-disclosure > summary::marker { content: ''; }
-#modal .observation-disclosure > summary::-webkit-details-marker { display: none; }
-#modal .observation-disclosure > summary::after { transform: rotate(45deg); rotate: none; }
-#modal .observation-disclosure[open] > summary::after { transform: rotate(225deg); }
-#modal .observation-disclosure > summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -3px; }
-#modal .observation-disclosure > div { margin: 0; padding: 0 14px 12px; background: transparent; border: 0; }
-#modal .observation-disclosure > div > p { margin: 0; background: transparent; font-size: 14px; line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; }
-#modal .observation-disclosure > div > a { display: inline-flex; align-items: center; min-height: 44px; margin: 8px 0 0; padding: 0; background: transparent; font-size: 13px; }
 #modal .journey-reward { display: grid; gap: 6px; padding: 12px 14px; border-radius: 10px; background: #b7cfff08; }
 #modal .journey-reward > :is(span,b), #modal .journey-action .goal-cost { background: transparent; }
-
-/* Space the note away from the next mission action. */
-#goalPanel .field-page { margin-block-end: 24px; }
-#modal .observation-disclosure[open] > .observation-content {
-  margin: 0 14px;
-  padding: 10px 0 6px;
-  border-block-start: 1px solid var(--color-glass-edge);
-}
-
 
 /* Pet reactions move only the art, leaving the hit target in place. */
 .dust-lift[data-pet-motion]:has(.pet-expression) :is(.dust-eyes, .dust-mouth, .character-face) { visibility: hidden; }
@@ -2713,11 +2669,8 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 }
 .sky-calendar>svg{width:90px;color:#75639e}.sky-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;margin:12px 0}.sky-days button{padding:5px 0;border:0;border-radius:8px;background:transparent;color:inherit}.sky-days button[aria-pressed=true]{background:#e3d8f4;color:#372b48}.sky-calendar input{font:inherit}
 
-.quest-guide-dialog .mission-section > summary,
-.quest-guide-dialog .nari-note > summary {cursor:pointer;min-height:44px;line-height:1.5;align-content:center;overflow-wrap:anywhere}
+.quest-guide-dialog .mission-section > summary {cursor:pointer;min-height:44px;line-height:1.5;align-content:center;overflow-wrap:anywhere}
 .quest-guide-dialog .mission-section > summary small {font-weight:500;margin-inline-start:.4em}
-.quest-guide-dialog .nari-note {margin-top:8px}
-.quest-guide-dialog .nari-note > summary {font-size:var(--text-label)}
 .quest-guide-dialog details.mission-section:not([open]) {display:block}
 .quest-guide-dialog .nari-clue-art {display:inline-flex;width:24px;height:24px;vertical-align:middle;margin-inline-end:6px}
 .quest-guide-dialog .nari-clue-art > * {width:100%;height:100%}
@@ -3157,7 +3110,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0;
 }
 #modal #goalPanel .goal-card { border: 0; padding: 0; background: transparent; }
-#goalPanel > .observation-disclosure { margin-block-start: var(--space-section); }
 #modal #missionCollection .target-resource {
   justify-content: start; gap: 7px; margin: 0; color: var(--color-text-primary);
 }

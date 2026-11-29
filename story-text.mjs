@@ -19,3 +19,14 @@ export function storyParagraph(body, firstRead=false, className='') {
     : escapeText(formatStory(body));
   return `<p${classes ? ` class="${escapeText(classes)}"` : ''}>${content}</p>`;
 }
+
+export function storyNote(title, text, {subtitle, source, sourceLabel = '관측 자료 읽기 ↗', firstRead = false} = {}) {
+  if (!text) return '';
+  const caption = subtitle ? `<p class="note-subtitle">${escapeText(subtitle)}</p>` : '';
+  const link = source ? `<a href="${escapeText(source)}" target="_blank" rel="noopener noreferrer">${escapeText(sourceLabel)}</a>` : '';
+  return `<section class="observation-note"><h3>${escapeText(title)}</h3>${caption}${storyParagraph(text, firstRead, 'observation-copy')}${link}</section>`;
+}
+
+export function observationNote(text, source, firstRead = false) {
+  return storyNote('루미의 관측 노트', text, {source, firstRead});
+}

@@ -1,3 +1,7 @@
+import {observationNote, storyNote} from './story-text.mjs?v=notes-dec01';
+import {OBSERVATION_SUMMARIES} from './star-observations.mjs';
+import {ROOM_MEMORY} from './room-memory.mjs';
+
 const sky = {
   birth: ['별이 깨어나는 구름', '루미가 첫 장을 펼쳤어요. 검은 종이 한가운데, 네뷸라가 새 별을 기다리고 있었어요.', '차갑고 밀도 높은 가스와 먼지 구름의 일부가 중력으로 뭉치면서 새 별이 자라기 시작해요.', 'https://science.nasa.gov/mission/webb/star-lifecycle/'],
   story: ['나란히 켜진 두 불빛', '솔라는 빈 책갈피 옆에 두 친구의 자리를 그렸어요. “둘이 자란 이야기는 여기에 꽂자.”', '산개성단의 별들은 대개 같은 가스 구름에서 비슷한 시기에 태어나요.', 'https://science.nasa.gov/universe/stars/star-clusters-inside-the-universes-stellar-collections/'],
@@ -17,4 +21,12 @@ const sky = {
 const roomTopics = {10:'eclipse',20:'adventure',30:'ice',40:'birth',50:'triangle',60:'collection',70:'moon',80:'radio',90:'room',100:'nova'};
 export const questPage = goal => goal.id==='room-memory' ? roomPage(goal.chapter) : sky[goal.id];
 export const roomPage = level => sky[roomTopics[level]];
-export const memoryPage = index => [sky.room, sky.story, sky.furniture, sky.triangle, sky.triangle][index];
+const memoryPages = [sky.room, sky.story, sky.furniture, sky.triangle,
+  [ROOM_MEMORY[4].title, ROOM_MEMORY[4].body, OBSERVATION_SUMMARIES.toast, sky.triangle[3]]];
+export const memoryPage = index => memoryPages[index];
+
+export function questNotes(entry) {
+  if (!entry) return '';
+  const [subtitle, scene, fact, source] = entry;
+  return storyNote('나리의 노트', scene, {subtitle}) + observationNote(fact, source);
+}

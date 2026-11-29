@@ -1,11 +1,11 @@
 import {art, constellationFigure} from './constellation.mjs?v=ae1f07f1';
-import {storyParagraph} from './story-text.mjs';
+import {storyParagraph,observationNote} from './story-text.mjs?v=notes-dec01';
 import { monthlyStories } from './monthly-story-data.mjs';
 import { editions, activeStory, releaseMonth, releaseDays, status } from './monthly-sky.mjs?v=cf833ec7';
 
 const stamps = Object.fromEntries(`And ✧ Ant ⚙ Aps 🪶 Aqr 🏺 Aql 🦅 Ara 🔥 Ari 🐏 Aur 🐐 Boo ✴ Cae ✒ Cam 🦒 Cnc 🐝 CVn 🌀 CMa ✦ CMi △ Cap 🐐 Car ⚓ Cas ✧ Cen ✉ Cep ♖ Cet 🐋 Cha 🍃 Cir ◯ Col 🕊 Com 🎀 CrA ♕ CrB ♛ Crv 🪶 Crt 🏺 Cru ✛ Cyg 🦢 Del 🐬 Dor 🐟 Dra 🐉 Equ ♘ Eri ≋ For 🪟 Gem ♊ Gru 🪶 Her ✧ Hor ◷ Hya 🐍 Hyi ✉ Ind 🗺 Lac 🦎 Leo ♌ LMi 🐾 Lep 🐇 Lib ⚖ Lup 🐾 Lyn 🐾 Lyr ♫ Men ⛰ Mic 🔬 Mon 🌹 Mus 🪽 Nor 📐 Oct ◎ Oph 🐍 Ori ✦ Pav 🦚 Peg 🪽 Per ✧ Phe 🪶 Pic 🎨 Psc 🐟 PsA ◯ Pup ⚓ Pyx 🧭 Ret ▦ Sge ➶ Sgr 🫖 Sco ♏ Scl ◒ Sct 🛡 Ser 🐍 Sex ◴ Tau ♉ Tel 🔭 Tri △ TrA △ Tuc ☁ UMa 🐻 UMi ✧ Vel ⛵ Vir 🌾 Vol 🐟 Vul 🦊`.split(' ').reduce((pairs, value, i, all) => i%2 ? pairs : [...pairs,[value,all[i+1]]],[]));
 
-export function monthlyViews({esc, notePanel}) {
+export function monthlyViews({esc}) {
   const openedEpisodes=new Set();
   const byId = id => monthlyStories.find(s => s.id === id);
   const fmt = id => releaseMonth(id).replace('-', '년 ') + '월';
@@ -38,7 +38,7 @@ export function monthlyViews({esc, notePanel}) {
       else progress='다음 탐험을 다녀와 루미에게 보상을 받으면 한 편 더 열려요.';
       const latest = last ? '<div class="month-latest"><small>최근에 열린 이야기</small><h4>'+esc(last[0])+'</h4><p>'+esc(last[1].split(/(?<=요\.|다\.|[!?])\s+/)[0])+'</p><button class="button primary full" data-month-read="'+s.id+'-'+(p.opened-1)+'">이야기 읽기</button></div>' : '';
       const actions = !p.credits
-        ? '<button class="button primary full" data-month-trip="'+s.id+'">탐험 갔다오기</button>'
+        ? '<button class="button primary full" data-month-trip="'+s.id+'">'+esc(s.name)+' 별빛을 모으러 탐험하기</button>'
         : p.credits < 5 && target?.id !== s.id
           ? '<button class="button secondary" data-month-target="'+s.id+'">이 별자리에 귀환 별빛 모으기</button>' : '';
       const rows = s.episodes.map(([title],i)=>{
@@ -62,7 +62,7 @@ export function monthlyViews({esc, notePanel}) {
     const attr='data-month-read';
     const steps=[index>0?'<button class="button secondary" '+attr+'="'+id+'-'+(index-1)+'">이전 편</button>':'',index+1<limit?'<button class="button primary" '+attr+'="'+id+'-'+(index+1)+'">다음 편</button>':''].join('');
     const card=index===4?'<button class="button primary full" '+'data-month-card'+'="'+id+'">완성 엽서 펼치기</button>':'';
-    return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyIcon(s)+'</span><small>'+esc(s.name)+' · '+releaseDays[index]+'일'+'</small>'+storyParagraph(body,firstRead,'story-body')+notePanel('루미의 관측 노트',storyParagraph(note,true,'observation-copy'),true)+'<div class="month-nav">'+steps+'</div>'+card+'</article>'};
+    return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyIcon(s)+'</span><small>'+esc(s.name)+' · '+releaseDays[index]+'일'+'</small>'+storyParagraph(body,firstRead,'story-body')+observationNote(note,undefined,firstRead)+'<div class="month-nav">'+steps+'</div>'+card+'</article>'};
   }
   return {byId,panel,reader,postcard};
 }

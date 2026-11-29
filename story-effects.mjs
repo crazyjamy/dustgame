@@ -87,12 +87,6 @@ export function connectStoryEffects(dialog) {
     current.sentence.classList.add('shimmer-active');
   });
 
-  dialog.addEventListener('toggle', event => {
-    if (event.target.matches('.observation-disclosure') && event.target.open) {
-      const text = event.target.querySelector(selector);
-      if (text && !event.target.classList.contains('observation-restored')) refresh(text);
-    }
-  }, true);
   dialog.addEventListener('focusin', event => {
     const text = event.target.closest('[data-shimmer-region], details[open]')?.querySelector(selector);
     if (text) refresh(text);

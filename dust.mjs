@@ -1,16 +1,16 @@
-import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=49b24e6e';
+import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=notes-dec01';
 import {portraitReaction} from './portrait-reactions.mjs';
 import {bindPortraitPet} from './petting.mjs?v=europa-pose';
 import {today,sky,art,light} from './constellation.mjs?v=ae1f07f1';
 import {creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=cf833ec7';
-import {monthlyViews} from './monthly-sky-view.mjs?v=cf4d2669';
+import {monthlyViews} from './monthly-sky-view.mjs?v=notes-dec01';
 import{destinations,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=cf4d2669';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
-import{storyParagraph,sentenceMarkup,setStoryFormatter}from'./story-text.mjs';
-import{connectStoryEffects}from'./story-effects.mjs';
+import{storyParagraph,sentenceMarkup,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=notes-dec01';
+import{connectStoryEffects}from'./story-effects.mjs?v=notes-dec01';
 import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=cf4d2669';
-import{questPage,roomPage,memoryPage}from'./field-book.mjs';
+import{questPage,questNotes,roomPage,memoryPage}from'./field-book.mjs?v=notes-dec01';
 import { starLight, starFace, starAppearance, starLevelScale } from './star-art.mjs?v=1.13.81-3f2b718b';
 import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./daily-sparkles.mjs?v=cf4d2669';
 import{pickMergeDropTarget}from'./merge-drop.mjs';
@@ -281,7 +281,7 @@ function sharedStoryEntry(uid,key){
  if(entry.kind==='growth'){firstRead=!entry.read;const result=readStory(state,uid,entry.index);if(!result.ok)return toast(result.message);observeLife(state);save();render();}
  else if(entry.kind==='afterword'){const result=readAfterword(state,uid,entry.afterwordKind);if(!result.ok)return;firstRead=result.firstRead;save();render();}
  const sequence=readableRecords(state,d),index=sequence.findIndex(e=>e.key===key),current=sequence[index],prev=sequence[index-1],next=sequence[index+1];
- modal(entry.title,`<div class="shared-reader-context"><span>${esc(dustName(d))} · 함께 쓴 이야기</span><small>${index+1} / ${sequence.length}</small></div>${entry.shared?'<p class="shared-postcard-note">같은 종류의 별이 함께 모은 엽서예요.</p>':''}${storyParagraph(entry.body,firstRead,'story-body')}<div class="story-reader-footer">${entry.observation?observationNote(entry.observation,entry.source[1],true):''}${entry.change?`<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(entry.change)}</p></aside>`:''}<nav class="story-page-nav" aria-label="함께 쓴 기록 넘기기"><button class="button secondary" ${prev?`data-shared-entry="${uid}|${prev.key}"`:'disabled'}>이전 기록</button><button class="text-button detail-link" data-shared-story="${uid}">전체 기록</button><button class="button secondary" ${next?`data-shared-entry="${uid}|${next.key}"`:'disabled'}>다음 기록</button></nav><small class="shared-reader-label">${esc(current.label)}</small></div>`);
+ modal(entry.title,`<div class="shared-reader-context"><span>${esc(dustName(d))} · 함께 쓴 이야기</span><small>${index+1} / ${sequence.length}</small></div>${entry.shared?'<p class="shared-postcard-note">같은 종류의 별이 함께 모은 엽서예요.</p>':''}${storyParagraph(entry.body,firstRead,'story-body')}<div class="story-reader-footer">${entry.observation?observationNote(entry.observation,entry.source[1],firstRead):''}${entry.change?`<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(entry.change)}</p></aside>`:''}<nav class="story-page-nav" aria-label="함께 쓴 기록 넘기기"><button class="button secondary" ${prev?`data-shared-entry="${uid}|${prev.key}"`:'disabled'}>이전 기록</button><button class="text-button detail-link" data-shared-story="${uid}">전체 기록</button><button class="button secondary" ${next?`data-shared-entry="${uid}|${next.key}"`:'disabled'}>다음 기록</button></nav><small class="shared-reader-label">${esc(current.label)}</small></div>`);
  $('.modal-card').classList.add('shared-record-reader');
 }
 function followRecordClue(uid){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const clue=nextStoryClue(state,d);if(clue.action==='read')sharedStoryEntry(uid,clue.key);else if(clue.action==='friend')placeStoryFriend(uid);else if(clue.action==='favorite'){close();placeFavorite(uid);}else if(clue.action==='route')openStoryRoute(uid);else sharedStoryBook(uid);}
@@ -309,23 +309,14 @@ function placeStoryFriend(uid){
 }
 function openStoryRoute(uid){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const route=aftermathFor(d).route;if(!routeUnlocked(state,route))return toast('은하계 Lv.'+routeUnlockLevel(route)+'에서 열리는 항로예요.');if(selectDust(state,uid))save();openTrips();}
 function returnFromAfterword(uid){const d=state.dusts.find(x=>x.uid===uid);close();go('room');if(d&&!d.stored&&!isAway(state,uid))focusRoomDust(uid,true);else toast('후일담은 간직했어요. 별이 은하계에 돌아오면 변화를 만날 수 있어요.','story');}
-function storyNotePanel(title,content,open=false){
- return `<details class="observation-note observation-disclosure"${open?' open':''}><summary>${esc(title)}</summary><div class="observation-content">${content}</div></details>`;
-}
-function observationNote(fact,source,collapsible=false){
- const content=`${storyParagraph(fact,collapsible,"observation-copy")}<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">관측 자료 읽기 ↗</a>`;
- return collapsible
-  ? storyNotePanel('루미의 관측 노트',content)
-  : `<aside class="observation-note"><b>루미의 관측 노트</b>${content}</aside>`;
-}
-function fieldPage(entry,firstRead=false){if(!entry)return '';const [title,story,fact,source]=entry;return `<section class="field-page"><h3>${esc(title)}</h3>${storyParagraph(story,firstRead)}${observationNote(fact,source,true)}</section>`; }
+function fieldPage(entry,firstRead=false){if(!entry)return '';const [title,story,fact,source]=entry;return `<section class="field-page"><h3>${esc(title)}</h3>${storyParagraph(story,firstRead)}</section>${observationNote(fact,source,firstRead)}`; }
 function growthReaderBody(d,story,index,firstRead){
  return `<div class="story-cover field-cover">${dustPortrait(d,journeyComplete(d))}<span>${esc(story.topic)} · ${index+1} / 5</span></div>${storyParagraph(story.body,firstRead,'story-body')}`;
 }
-function growthReaderNote(story){
- return story.observation?observationNote(story.observation,story.source[1],true):`<a class="story-source" aria-label="관측 자료" href="${esc(story.source[1])}" target="_blank" rel="noopener noreferrer">${esc(story.source[0])} ↗</a>`;
+function growthReaderNote(story,firstRead){
+ return story.observation?observationNote(story.observation,story.source[1],firstRead):`<a class="story-source" aria-label="관측 자료" href="${esc(story.source[1])}" target="_blank" rel="noopener noreferrer">${esc(story.source[0])} ↗</a>`;
 }
-function storyBook(uid,index=null){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),result=readStory(state,uid,index);if(!result.ok)return toast(result.message);observeLife(state);save();render();modal(result.story.title,`${growthReaderBody(d,result.story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(result.story)}<nav class="story-page-nav" aria-label="이야기 페이지">
+function storyBook(uid,index=null){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),result=readStory(state,uid,index);if(!result.ok)return toast(result.message);observeLife(state);save();render();modal(result.story.title,`${growthReaderBody(d,result.story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(result.story,firstRead)}<nav class="story-page-nav" aria-label="이야기 페이지">
   <button class="button secondary" data-chapter="${uid}:${index-1}" ${index===0?'disabled':''}><span aria-hidden="true">‹</span> 이전</button>
   <button class="text-button detail-link" data-shared-story="${uid}">전체 기록</button>
   <button class="button secondary story-next" data-chapter="${uid}:${index+1}" ${index+1>=count?'disabled':''}>다음 <span aria-hidden="true">›</span></button>
@@ -936,7 +927,10 @@ function readFurnitureChapter(id,i){
  modal(esc(chapter[0]),`<div class="furniture-story-art">${furnitureArt(id,lv)}</div>
  <p class="help-text">${esc(f.name)} · ${i+1} / 10</p>
  ${storyParagraph(chapter[1],firstFurnitureRead(id+':'+i),'story-body')}
- ${id==='rug'&&lv>0?storyNotePanel('나리의 생각',`<p>${esc(ringNotes[i])}</p>`,true):''}${id==='rug'&&lv>0&&i===0?storyNotePanel('루미의 관측 노트 · 장미성운',`<p>사진 속 꽃의 가운데를 들여다보세요. 그곳에는 NGC 2244라는 별무리가 있어요. 이 별들이 내보내는 빛과 항성풍이 주변 가스를 밀어내 가운데에 빈 공간이 생겨요.</p><a href="https://apod.nasa.gov/apod/ap240214.html" target="_blank" rel="noopener noreferrer">NASA에서 장미성운 사진 보기 ↗</a>`):''}
+ ${id==='rug'?storyNote('나리의 노트',ringNotes[i]):''}
+ ${id==='rug'&&i===0?storyNote('루미의 관측 노트 · 장미성운','사진 속 꽃의 가운데를 들여다보세요. 그곳에는 NGC 2244라는 별무리가 있어요. 이 별들이 내보내는 빛과 항성풍이 주변 가스를 밀어내 가운데에 빈 공간이 생겨요.',{
+  source:'https://apod.nasa.gov/apod/ap240214.html',sourceLabel:'NASA에서 장미성운 사진 보기 ↗'
+ }):''}
  <button class="button secondary full" data-furniture-index="${id}:${i}">가구 이야기 목록</button>`);
 }
 
@@ -1226,7 +1220,7 @@ function goalPanelContent(){
  ${goal.milestone?`<div class="goal-outcome">${uiIcon('story')}<div><small><span>Lv.${goal.milestone.level} · ${esc(goal.milestone.name)}</span> · <span>이야기 보상</span></small><b>${esc(goal.milestone.reward)}</b></div></div>`:goal.reward?`<div class="goal-outcome">${uiIcon('flag')}<div><small>다음 보상</small><b>${esc(goal.reward)}</b></div></div>`:''}
  </div>
  ${clueReady?'<div class="nari-ready-clue"><span>새 별을 만날 재료가 모였어요.</span><button class="text-button detail-link" data-quest-guide="growth">별 단서 보기</button></div>':''}
- ${note?storyNotePanel('나리의 노트',fieldPage(note)):''}`;
+ ${questNotes(note)}`;
 }
 function updateGoalUI(){
  const panel=$('#goalPanel');
@@ -1234,9 +1228,7 @@ function updateGoalUI(){
  panel.classList.toggle('journey-established',firstSteps(state).every(step=>step.done));
  const html=goalPanelContent();
  if(html===goalHTML)return;
- const noteOpen=panel.querySelector('.observation-disclosure')?.open;
  panel.innerHTML=goalHTML=html;
- if(noteOpen&&panel.querySelector('.observation-disclosure'))panel.querySelector('.observation-disclosure').open=true;
  storyEffects.refresh();
 }
 
@@ -1358,7 +1350,7 @@ function openRoomMemory(index=null){
    nextAction='<button class="button primary full" data-page="room">은하계에서 별 키우기</button>';
   }
  }
- modal('작은 쉼터의 기억',`<button class="text-button mission-return" data-quest-guide="progress">← 별빛 임무</button><div class="memory-book"><p class="memory-intro">자라는 온기, 남겨둔 자리, 돌아오는 바람.<br>세 조각을 모아 루미의 별지도를 함께 완성해요.</p><div class="memory-progress"><b>기억 조각 ${progress.pieces} / 3</b><span>읽은 이야기 ${m.read.length} / 5 · ${m.claimed?'복원 완료':'복원 중'}</span></div>${chapter?`<article class="memory-chapter"><small>${index===0?'프롤로그':index===4?'마지막 기억':'기억 '+index}</small><h3>${esc(chapter.title)}</h3>${storyParagraph(chapter.body,firstRead)}${observationNote(memoryPage(index)[2],memoryPage(index)[3],true)}${result.reward?'<b>✧ 귀가의 별모빌을 받았어요. 은하계에 걸어두었어요.</b>':''}</article>`:''}${memoryChapterList(index,progress)}${chapter?'<button class="text-button detail-link" data-room-memory>기억 목록 보기</button>':''}<div class="memory-reward"><b>완성 보상 · 귀가의 별모빌</b><p>이 은하계로 돌아오는 친구를 맞이하는 특별 장식이에요. 생산 효과는 없으며, 한 번만 받아요. 은하계를 바꿔도 기억과 장식은 남아요.</p>${m.claimed?`<button class="button secondary full" data-memory-decor>${m.placed?'별모빌 잠시 넣어두기':'별모빌 은하계에 걸기'}</button>`:'<small>별 Lv.2 · 설치물 Lv.2 · 모험 귀환 보상 수령 후, 다섯 이야기를 차례로 읽으면 받아요.</small>'}</div>${nextAction}</div>`);
+ modal('작은 쉼터의 기억',`<button class="text-button mission-return" data-quest-guide="progress">← 별빛 임무</button><div class="memory-book"><p class="memory-intro">자라는 온기, 남겨둔 자리, 돌아오는 바람.<br>세 조각을 모아 루미의 별지도를 함께 완성해요.</p><div class="memory-progress"><b>기억 조각 ${progress.pieces} / 3</b><span>읽은 이야기 ${m.read.length} / 5 · ${m.claimed?'복원 완료':'복원 중'}</span></div>${chapter?`<article class="memory-chapter"><small>${index===0?'프롤로그':index===4?'마지막 기억':'기억 '+index}</small><h3>${esc(chapter.title)}</h3>${storyParagraph(chapter.body,firstRead)}${observationNote(memoryPage(index)[2],memoryPage(index)[3],firstRead)}${result.reward?'<b>✧ 귀가의 별모빌을 받았어요. 은하계에 걸어두었어요.</b>':''}</article>`:''}${memoryChapterList(index,progress)}${chapter?'<button class="text-button detail-link" data-room-memory>기억 목록 보기</button>':''}<div class="memory-reward"><b>완성 보상 · 귀가의 별모빌</b><p>이 은하계로 돌아오는 친구를 맞이하는 특별 장식이에요. 생산 효과는 없으며, 한 번만 받아요. 은하계를 바꿔도 기억과 장식은 남아요.</p>${m.claimed?`<button class="button secondary full" data-memory-decor>${m.placed?'별모빌 잠시 넣어두기':'별모빌 은하계에 걸기'}</button>`:'<small>별 Lv.2 · 설치물 Lv.2 · 모험 귀환 보상 수령 후, 다섯 이야기를 차례로 읽으면 받아요.</small>'}</div>${nextAction}</div>`);
  $('.modal-card').classList.add('memory-dialog');
 }
 
@@ -1608,7 +1600,7 @@ function skyButton(){
  return `<button class="night-figure${completed?' is-complete':''}" data-trip-tab="sky" aria-label="오늘 밤의 ${f[0]} · ${completed?'완성':'별빛 '+n+'/'+f[1].length}">${art(f,n)}<span aria-hidden="true">${f[0]}${completed?' · 완성':''}</span></button>`;
 }
 let calendarDay='', monthViewId='';
-const monthly = monthlyViews({esc, notePanel:storyNotePanel});
+const monthly = monthlyViews({esc});
 function chapterRows(chapters, origin) {
  return chapters.map(({story,index,date,fresh})=>`<button type="button" class="shared-record-row${fresh?' needs-review':''}" id="chapter-${origin}-${story.id}-${index}" data-month-origin="${origin}" data-month-read="${story.id}-${index}">
   <span><b>${esc(story.episodes[index][0])}</b><small><span>${esc(story.name)}</span> · <span>${index+1}화</span>${origin==='collection'?` · <span>${date||'날짜 기록 없음'}</span>`:''}${fresh?' · <span>새 이야기</span>':''}</small></span>${uiIcon('story')}</button>`).join('');

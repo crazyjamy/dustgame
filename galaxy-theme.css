@@ -2922,8 +2922,25 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 .life-dialog .journal-stars { display: inline-flex; flex: none; align-items: center; }
 .life-dialog .journal-stars svg { display: block; width: 1.5rem; height: 1.5rem; }
 .life-dialog .journal-reward { padding: var(--space-panel); margin-bottom: var(--space-section); border-radius: .9rem; background: var(--color-surface-raised); }
-.life-dialog .journal-sparkles { display: inline-flex; align-items: center; gap: .3rem; }
-.life-dialog .journal-sparkles svg { width: 1rem; height: 1rem; color: var(--color-sparkle-fill); }
+.life-dialog .journal-line.has-receipt {
+  display: grid;
+  grid-template-columns: minmax(1.5rem, max-content) minmax(0, 1fr);
+  gap: var(--space-related);
+}
+#modal .life-dialog .journal-sparkles {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  color: var(--color-reward);
+}
+.life-dialog .journal-sparkles svg {
+  width: 1rem;
+  height: 1rem;
+  margin-inline-start: .25rem;
+  color: inherit;
+}
+
 #modal .trip-blueprint header h3,#modal .trip-blueprint header .recipe-material {font-size:14px;margin:0;}
 
 #modal .settings-dialog .language-setting {
@@ -3311,3 +3328,51 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal :is(.goal-funds, .trip-return-progress, .room-level-next) progress::-moz-progress-bar {
   background: var(--color-progress-fill);
 }
+
+.life-dialog .life-entry .journal-reward { display:grid; gap:var(--space-related); margin:var(--space-related) 0 0; padding:0; background:transparent; }
+
+/* Small internal navigation actions share one trailing chevron. */
+:is(#main,#modal) .text-button.detail-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-related);
+  min-height: var(--size-reading-target);
+  max-width: 100%;
+  padding: 0;
+  font-size: var(--text-body);
+  color: var(--color-link);
+  text-align: start;
+}
+.text-button.detail-link::after {
+  content: "";
+  width: .42em;
+  height: .42em;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  flex: none;
+}
+#modal .rooms-dialog .room-decades { gap: var(--space-related); margin-top: var(--space-section); }
+#modal .rooms-dialog .room-decades > details {
+  border: 0; background: var(--color-surface-raised);
+  padding: 0 var(--space-panel);
+}
+#modal .rooms-dialog .room-decades > details[open] { padding-bottom: var(--space-panel); }
+#modal .rooms-dialog .room-decades summary { min-height: var(--size-reading-target); padding-block: var(--space-related); }
+#modal .rooms-dialog .room-decades summary b { font-size: var(--type-item-title); color: var(--color-text-primary); }
+#modal .rooms-dialog .room-decades summary::after {
+  content: ""; width: .45rem; height: .45rem; flex: none;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+#modal .rooms-dialog .room-decades details[open] > summary::after { transform: rotate(225deg); }
+.room-decades summary svg { width: 1rem; height: 1rem; vertical-align: middle; }
+#modal .rooms-dialog .growth-levels {
+  width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: var(--space-action);
+  font-size: var(--text-body); font-variant-numeric: tabular-nums; text-align: start;
+}
+.growth-levels :is(th,td) { padding: var(--space-related) var(--space-caption); text-align: end; }
+.growth-levels th:first-child { width: 39%; text-align: start; }
+.growth-levels thead th { font-size: var(--type-metadata); font-weight: 500; color: var(--color-text-secondary); }
+.growth-levels tr[aria-current] { background: var(--color-surface-tag); color: var(--color-link); }
+.growth-levels tr[aria-current] small { font-size: var(--type-metadata); }

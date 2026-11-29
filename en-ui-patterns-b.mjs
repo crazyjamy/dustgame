@@ -41,6 +41,7 @@ export default [
   [/^([\d,]+)골드로 Lv\.(\d+)이 되면 ‘(.+)’ 이야기가 열려요\.$/, 'Upgrade to Lv.$2 for $1 gold to unlock “$3.”'],
   [/^([\d,]+) 골드 · Lv\.(\d+)로 업그레이드$/, 'Upgrade to Lv.$2 · $1 gold'],
   [/^이야기 (\d+) \/ 10 ↗$/, 'Story $1 / 10 ↗'],
+  [/^이야기 (\d+) \/ 10$/, 'Story $1 / 10'],
   [/^(.+)의 작은 이야기$/, 'Little stories of $1'],
   [/^Lv\.(\d+)에 열리는 이야기$/, 'Story unlocks at Lv.$1'],
   [/^Lv\.(\d+) \/ 100 · 은하계 (\d+) \/ (\d+)자리 · 보관함 (\d+)자리$/, 'Lv.$1 / 100 · Galaxy $2 / $3 · $4 storage spaces'],

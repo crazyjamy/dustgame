@@ -53,6 +53,7 @@ export default [
   [/^(\d+)편 · (\d+)장$/, (_, stories, cards) => `${stories} ${plural(stories, 'story', 'stories')} · ${cards} ${plural(cards, 'postcard')}`],
   [/^(.+)의 위치와 발견을 저장했어요\.$/, 'Saved the location and discoveries for $1.'],
   [/^외곽 관측소 귀환 기록 · (\d+)회 완주 ↗$/, 'Outer Observatory return log · Completed $1 times ↗'],
+  [/^외곽 관측소 귀환 기록 · (\d+)회 완주$/, 'Outer Observatory return log · Completed $1 times'],
   [/^(.+)와 함께$/, 'with $1'],
   [/^([✓○]) 화물 상자 밀기$/, '$1 Push the cargo crate'],
   [/^([✓○]) 숨은 통로 발견$/, '$1 Find the hidden passage'],

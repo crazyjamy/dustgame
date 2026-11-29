@@ -783,7 +783,7 @@ function receiveAdventure(uid){const r=claimAdventure(state,uid);if(!r.ok)return
 document.addEventListener('dblclick',event=>{if(event.target.closest?.('.room-dust'))event.preventDefault();});
 
 
-function fairyShopCard(){return `<section class="fairy-shop-card ${state.fairyOwned?'has-fairy':''}"><div class="fairy-portrait">${icon('fairy')}</div><div><h2>골드 모으는 요정, 모아</h2><span class="effect-badge">은하계에서 모아를 눌러 쌓인 골드 한 번에 받기</span></div>${state.fairyOwned?'<button class="button reward" id="fairyCollect"><span id="fairyStatus">골드 모두 받기</span></button>':`<button class="button primary" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>반짝이 ${FAIRY_PRICE}개 · 요정 데려오기</button>`}</section>`;}
+function fairyShopCard(){return `<section class="fairy-shop-card ${state.fairyOwned?'has-fairy':''}"><div class="fairy-portrait">${icon('fairy')}</div><div><h2>골드 모으는 요정, 모아</h2><span class="effect-badge">골드 한 번에 수령</span></div>${state.fairyOwned?'<button class="button reward" id="fairyCollect"><span id="fairyStatus">골드 모두 받기</span></button>':`<button class="button primary" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>반짝이 ${FAIRY_PRICE}개 · 요정 데려오기</button>`}</section>`;}
 
 function setSpeechAnchor(el,x,y){if(el.dataset.roomItem==='dust'){el.style.setProperty('--room-x',x+'cqw');el.dataset.speechBelow=String(y<28);}}
 function setItemAnchor(el,x,y){setSpeechAnchor(el,x,y);el.style.left=x+'%';el.style.top=y+'%';const gold=el.dataset.roomItem==='dust'?document.querySelector(`[data-gold-slot="${el.dataset.roomId}"]`):null;if(gold){gold.style.left=x+'%';gold.style.top=y+'%';gold.style.animation='none';}}

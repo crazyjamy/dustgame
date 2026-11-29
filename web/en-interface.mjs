@@ -25,7 +25,7 @@ export default [
   ["루미에게서 랜덤 탐험 보상을 받으면 첫 이야기가 열려요.", "Collect a random expedition reward from Lumi to unlock the first chapter."],
   ["이 별자리를 선택한 뒤 랜덤 탐험 보상을 받으면 다음 이야기가 열려요.", "Select this constellation, then collect a random expedition reward to unlock its next chapter."],
   ["다음 탐험을 다녀와 루미에게 보상을 받으면 한 편 더 열려요.", "Collect the reward from Lumi after your next random expedition to unlock another chapter."],
-  ["은하계에서 모아를 눌러 쌓인 골드 한 번에 받기", "Tap Moa in your galaxy to collect all banked gold"],
+  ["골드 한 번에 수령", "Collect all gold at once"],
   ["이 별과 이어진 테마", "Themes featuring this star"],
   ["첫 만남 후", "After first meeting"],
   ["현재 수집", "Collected"],

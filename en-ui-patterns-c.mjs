@@ -4,6 +4,14 @@ const monthNames = ['January','February','March','April','May','June','July','Au
 const plural = (count, singular, multiple = singular + 's') => Number(count) === 1 ? singular : multiple;
 
 export default [
+  [/^별빛을 모아 뒀어요\. (\d+)일에 다음 이야기가 열려요\.$/, 'Your starlight is saved. The next chapter opens on day $1 of the month.'],
+  [/^다음 이야기는 (\d+)일에 공개돼요\. 그전에 귀환 보상을 받아 별빛을 모아 두세요\.$/, 'The next chapter is released on day $1 of the month. Collect a return reward to save starlight in advance.'],
+  [/^별빛 (\d+)\/5$/, 'Starlight $1/5'],
+  [/^(\d+) 골드 · (.+) 1개$/, '$1 gold · 1 × $2'],
+  [/^반짝이 (\d+)개 받기$/, 'Collect sparkles · $1'],
+  [/^(.+) · (\d+)회$/, '$1 · $2 times'],
+  [/^(.+?)[은는] (.+) 곁에서 새로 생긴 자리를 한참 살펴봤어요\.$/, '$1 spent a while exploring the new spot beside the $2.'],
+
   [/^(.+)를 은하계로 데려오려면 자리가 하나 필요해요\. 보관함에서 잠시 쉴 별을 골라주세요\.$/, 'To bring $1 into your galaxy, make room by choosing a star to rest in storage.'],
   [/^(.+)와 같은 별을 맞이하려면 자리가 하나 필요해요\. 보관함에서 잠시 쉴 별을 골라주세요\.$/, 'To welcome another star like $1, choose a star to rest in storage and free up a spot.'],
   [/^(.+) 보관함으로 옮기기$/, 'Move $1 to storage'],
@@ -45,6 +53,7 @@ export default [
   [/^(\d+)편 · (\d+)장$/, (_, stories, cards) => `${stories} ${plural(stories, 'story', 'stories')} · ${cards} ${plural(cards, 'postcard')}`],
   [/^(.+)의 위치와 발견을 저장했어요\.$/, 'Saved the location and discoveries for $1.'],
   [/^외곽 관측소 귀환 기록 · (\d+)회 완주 ↗$/, 'Outer Observatory return log · Completed $1 times ↗'],
+  [/^외곽 관측소 귀환 기록 · (\d+)회 완주$/, 'Outer Observatory return log · Completed $1 times'],
   [/^(.+)와 함께$/, 'with $1'],
   [/^([✓○]) 화물 상자 밀기$/, '$1 Push the cargo crate'],
   [/^([✓○]) 숨은 통로 발견$/, '$1 Find the hidden passage'],
@@ -77,6 +86,7 @@ export default [
   [/^(.+) · 귀환 완료$/, '$1 · Back home'],
   [/^(\d+)초 뒤 돌아와요$/, (_, n) => `Returns in ${n} ${plural(n, 'second')}`],
   [/^(.+) 1개를 찾아왔어요\.$/, 'Found 1 × $1.'],
+  [/^([\d,]+) 골드와 (.+) 1개 받기$/, 'Collect $1 gold and 1 $2'],
   [/^([\d,]+) 골드와 (.+) 받기$/, 'Collect $1 gold and $2'],
   [/^(.+)의 탐험$/, 'Expedition with $1'],
   [/^Lv\.(\d+) · 갈 수 있는 별에서 임무를 하나 발견해요\. 가끔 돌아오는 길에 엽서도 보내요\.$/, 'Lv.$1 · Discover a mission at an available destination. Your star may send a postcard on the way home.'],
@@ -100,4 +110,5 @@ export default [
   [/^(.+) · 첫 엽서 귀환$/, '$1 · Returning with a first postcard'],
   [/^(.+) · 이미 받은 엽서 귀환$/, '$1 · Returning with a duplicate postcard'],
   [/^안녕, (.+)!$/, 'Hello, $1!'],
+  [/^도안 발견 · (.+)$/, 'Blueprint found · $1'],
 ];

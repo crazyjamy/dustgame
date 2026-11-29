@@ -17,6 +17,12 @@
   --text-symbol-large: 3.75rem;
   --text-symbol-display: 4.25rem;
 
+  --type-view-title: clamp(var(--text-title), 1.12rem + 0.65vw, var(--text-title-large));
+  --type-section-title: var(--text-title-small);
+  --type-item-title: var(--text-body-large);
+  --type-reading: var(--text-body-large);
+  --type-metadata: var(--text-meta);
+
   --color-brand-primary: #8dbdff;
   --color-brand-secondary: #f1d397;
 
@@ -29,6 +35,9 @@
   --color-surface-pressed: #313840;
   --color-surface-disabled: #20252b;
   --color-text-primary: #eef5fb;
+  --color-text-reading: #d0d8e0;
+  --color-progress-track: #636f7c;
+  --color-progress-fill: var(--color-action-primary-hover);
   --color-text-secondary: #a4abb4;
   --color-text-disabled: #8b939d;
   --color-border-subtle: #363c43;
@@ -39,6 +48,15 @@
   --color-action-primary-hover: #b4d4ff;
   --color-action-primary-pressed: #73a7eb;
   --color-action-on-primary: #11243d;
+  /* Collectible rewards and new discoveries share one status palette. */
+  --color-benefit: #d6c4ff;
+  --color-benefit-surface: #302a3f;
+  --color-reward: var(--color-brand-secondary);
+  --color-reward-hover: var(--color-currency-gold-hover);
+  --color-reward-pressed: var(--color-currency-gold-pressed);
+  --color-on-reward: var(--color-currency-on-gold);
+  --color-reward-surface: color-mix(in srgb, var(--color-reward) 10%, var(--color-surface-panel));
+  --color-reward-border: color-mix(in srgb, var(--color-reward) 32%, var(--color-surface-panel));
   --color-link: #d5dee7;
   --color-currency-gold: var(--color-brand-secondary);
   --color-currency-gold-hover: #f8e1ad;
@@ -71,6 +89,12 @@
   --color-glass-orbit-graphite: #383e467b;
   --color-glass-orbit-slate: #30384260;
   --color-glass-orbit-silver: #41485250;
+
+  --space-caption: .25rem;
+  --space-related: .5rem;
+  --space-action: .75rem;
+  --space-panel: 1rem;
+  --space-section: 1.5rem;
 
   --radius-tab: 0px;
   --radius-button: 12px;

@@ -1,4 +1,4 @@
-import {QUESTS} from './adventures.mjs?v=1.13.81-3f2b718b';
+import {QUESTS} from './adventures.mjs?v=cf4d2669';
 import {routeUnlocked} from './rooms.mjs?v=1.13.81-3f2b718b';
 import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=1.13.81-3f2b718b';
 import {activeLevel,basketEssenceBonus} from './furniture.mjs?v=1.13.81-3f2b718b';
@@ -9,9 +9,9 @@ function postcardStop(s,pet,random){
  return stops[Math.floor(random()*stops.length)].id;
 }
 export const destinations=[
- {name:'풀잎별',symbol:'leaf',level:1,material:'나뭇가지',furniture:'나무 스툴',art:'woodStool',materialArt:'twig',color:'골드',price:6,gold:5,places:['풀숲','나무 그늘','오솔길'],quests:['떨어진 나뭇가지 모으기','바람에 굴러간 잔가지 찾기']},
- {name:'물방울별',symbol:'dew',level:3,essence:'dew',material:'빛조개',furniture:'조개 조명',art:'shellLamp',materialArt:'glowShell',color:'반짝이',price:2,gold:8,places:['물가','연잎 아래','얕은 여울'],quests:['연못에서 빛나는 조개 찾기','여울에 숨은 조개 줍기']},
- {name:'달빛별',symbol:'moon',level:5,material:'달빛석',furniture:'달빛 선반',art:'moonShelf',materialArt:'moonstone',color:'반짝이',price:3,gold:10,places:['달그늘','분화구','은빛 언덕'],quests:['달빛에 반짝이는 돌 찾기','분화구의 달빛석 모으기']}
+ {name:'풀잎별',symbol:'leaf',rewardEssence:'leaf',level:1,material:'나뭇가지',furniture:'나무 스툴',art:'woodStool',materialArt:'twig',color:'골드',price:6,gold:5,places:['풀숲','나무 그늘','오솔길'],quests:['떨어진 나뭇가지 모으기','바람에 굴러간 잔가지 찾기']},
+ {name:'물방울별',symbol:'dew',rewardEssence:'dew',level:3,essence:'dew',material:'빛조개',furniture:'조개 조명',art:'shellLamp',materialArt:'glowShell',color:'반짝이',price:2,gold:8,places:['물가','연잎 아래','얕은 여울'],quests:['연못에서 빛나는 조개 찾기','여울에 숨은 조개 줍기']},
+ {name:'달빛별',symbol:'moon',rewardEssence:'moon',level:5,material:'달빛석',furniture:'달빛 선반',art:'moonShelf',materialArt:'moonstone',color:'반짝이',price:3,gold:10,places:['달그늘','분화구','은빛 언덕'],quests:['달빛에 반짝이는 돌 찾기','분화구의 달빛석 모으기']}
 ];
 export const recipeQuantity=3;
 export const tripSeconds=[20,45,90];
@@ -40,6 +40,10 @@ export function depart(s,pet,lv,essence,random=Math.random,now=Date.now()){
  const duration=tripSeconds[i]*(1-activeLevel(s,'windchime')*.05);
  j.trip={q,uid:pet.uid,end:now+Math.round(duration*1000),duration,postcardStop:postcardStop(s,pet,random)};return true;
 }
+export function pendingReturns(state, now=Date.now()) {
+ const trip=state.starTrips?.trip;
+ return state.adventures.filter(q=>q.end<=now).length + Number(Boolean(trip && (trip.end??0)<=now));
+}
 export function tripGold(s,i){
  const j=journal(s);
  return destinations[i].gold+(j.placed[i]?Math.max(0,j.levels[i]-1):0);
@@ -57,7 +61,7 @@ export function collectTrip(s,now=Date.now(),random=Math.random){
   if(visited)recordAfterwordReturn(s,pet,visited.id,now);
  }
  const i=Math.floor(t.q/2);s.adventureCount++;if(t.q%2===0)j.blueprints[i]=true;
- const essence=['leaf','dew','moon'][i];
+ const essence=destinations[i].rewardEssence;
  s.materials.essence[essence]+=basketEssenceBonus(activeLevel(s,'basket'));
  s.sparkles+=Math.ceil(activeLevel(s,'blanket')/2);
  j.counts[t.q]++;j.stock[i]++;s.gold+=tripGold(s,i);j.trip=null;return true;

@@ -44,6 +44,7 @@ let userPrefs=loadPreferences(readLocal(PREFS_KEY),!!readLocal(KEY)),introOpen=f
 protectPlayerNames(() => state.dusts.map(d => d.nickname).filter(Boolean));
 setStoryFormatter(displayCopy);
 const isNativeApp = globalThis.Capacitor?.isNativePlatform();
+const isIOSApp = globalThis.Capacitor?.getPlatform() === 'ios';
 const saveLocation = isNativeApp ? '이 앱' : '이 브라우저';
 const sounds=createSound(()=>userPrefs,window.AudioContext||window.webkitAudioContext);
 let offlineReturn=Date.now()-state.life.lastSeen>=60000,goalHTML='',lastShownReturn=null;
@@ -419,7 +420,7 @@ function animateNavigation(button){
 function go(next){endRefreshPull();hideDustPopup();cancelRoomInteraction();placementMode=false;if(next==='mix')return openMix();close();page=next;render();window.scrollTo(0,0)}
 const storyEffects=connectStoryEffects($('#modal'));
 let returnFromPostcard=null;
-function modal(title,html,after){returnFromPostcard=null;storyEffects.reset();cancelRoomInteraction();roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;hideTooltip();if($('#modal').classList.contains('hidden'))lastFocus=document.activeElement;$('#modal').innerHTML=`<div class="modal-card" tabindex="0"><header class="modal-heading"><div><h2 id="modalTitle">${title}</h2></div><button class="close" aria-label="닫기">${uiIcon('close')}</button></header><div class="modal-body">${html}</div></div>`;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';document.body.classList.add('modal-open');$('.app-shell').inert=true;$('.close').onclick=close;$('#modal').onclick=e=>{if(e.target===$('#modal'))close()};$('#modal .modal-card').focus({preventScroll:true});after?.();storyEffects.refresh()}
+function modal(title,html,after){returnFromPostcard=null;storyEffects.reset();cancelRoomInteraction();roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;hideTooltip();if($('#modal').classList.contains('hidden'))lastFocus=document.activeElement;$('#modal').innerHTML=`<div class="modal-card" tabindex="0"><header class="modal-heading"><div><h2 id="modalTitle"${isIOSApp ? ' tabindex="-1"' : ''}>${title}</h2></div><button class="close${isIOSApp ? ' close-icon-only' : ''}" aria-label="닫기">${uiIcon('close')}</button></header><div class="modal-body">${html}</div></div>`;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';document.body.classList.add('modal-open');$('.app-shell').inert=true;$('.close').onclick=close;$('#modal').onclick=e=>{if(e.target===$('#modal'))close()};(isIOSApp?$('#modalTitle'):$('#modal .modal-card')).focus({preventScroll:true});after?.();storyEffects.refresh()}
 function close(){if(returnFromPostcard){const back=returnFromPostcard;returnFromPostcard=null;return back();}storyEffects.reset();const wasOpen=!$('#modal').classList.contains('hidden');if(introOpen){introOpen=false;userPrefs.introSeen=true;persistPreferences();}roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;$('#modal').classList.add('hidden');$('#modal').innerHTML='';document.body.style.overflow='';document.body.classList.remove('modal-open');$('.app-shell').inert=false;if(wasOpen){
  const opener=lastFocus?.isConnected?lastFocus:lastFocus?.id?document.getElementById(lastFocus.id):null;
  lastFocus=null;
@@ -455,7 +456,7 @@ function confirmMerge(uid,otherUid){
  if(onboarding)[uid,otherUid]=pair;
  const r=mergeDust(state,uid,otherUid);
  if(!r.ok){toast(r.message);return openMerge(uid);}
- if (globalThis.Capacitor?.getPlatform() === 'ios') {
+ if (isIOSApp) {
   void import('./native-merge-haptics.mjs')
    .then(({ playMergeHaptic }) => playMergeHaptic())
    .catch(() => {});
@@ -886,9 +887,9 @@ function furnitureCard(f){
    `<p>${esc(FURNITURE_STORIES[f.id][lv-1][0])}</p>
     <button class="button primary full" data-upgrade-furniture="${f.id}" ${price===null||state.gold<price?'disabled':''}>${price===null?'Lv.10 · 가장 포근한 모습':price+' 골드 · Lv.'+(lv+1)+'로 업그레이드'}</button>`;
  }
- return `<article class="furniture-card ${on?'placed':''}">
+ return `<article class="furniture-card ${on?'placed':''}"><h2 class="furniture-heading">${f.name}</h2>
   <div class="furniture-picture" style="--furniture-color:${f.color}">${furnitureArt(f.id,lv||1)}<span>${on?'우리 은하계에 있어요':owned?'보관 중 · 효과 쉼':'새로운 살림'} · ${owned?'Lv.'+lv+' / 10':'퀘스트 보상'}</span></div>
-  <div class="furniture-info"><h2>${f.name}</h2><span class="effect-badge">${furnitureEffect(state,f.id)}</span>${growth}
+  <div class="furniture-info"><span class="effect-badge">${furnitureEffect(state,f.id)}</span>${growth}
    <div class="furniture-toolbar"><button class="button secondary" ${owned?`data-furniture="${f.id}"`:`data-quest-guide="furniture:${f.id}"`}>${on?'회수하기':owned?'은하계에 설치':'획득 퀘스트 보기'}</button><button class="text-button detail-link" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">이야기 ${lv} / 10</button></div>
   </div></article>`;
 }
@@ -1594,7 +1595,7 @@ function tripShop(){
  const designs=destinations.map((d,i)=>{
   if(j.crafted[i])return '';
   const stock=j.stock[i],known=j.blueprints[i];
-  return `<article class="furniture-card"><div class="furniture-picture">${tripFurnitureArt(i)}<span>${known?'도안 발견':'미발견 도안'}</span></div><div class="furniture-info"><h2>${d.furniture}</h2>${known?'':blueprintClue(d)}${recipeMaterial(d,stock)}${craftButton(i,known,stock)}</div></article>`;
+  return `<article class="furniture-card"><h2 class="furniture-heading">${d.furniture}</h2><div class="furniture-picture">${tripFurnitureArt(i)}<span>${known?'도안 발견':'미발견 도안'}</span></div><div class="furniture-info">${known?'':blueprintClue(d)}${recipeMaterial(d,stock)}${craftButton(i,known,stock)}</div></article>`;
  }).join('');
  return `<section class="shop-materials"><h2>탐험 재료</h2><div>${materials}</div></section><section><h2>가구 제작</h2><div class="furniture-grid">${designs||'<p>탐험 가구를 모두 제작했어요.</p>'}</div></section>`;
 
@@ -1605,7 +1606,7 @@ function ownedFurnitureShelf(){
  const crafted=destinations.map((d,i)=>{
   if(!j.crafted[i])return '';
   const lv=j.levels[i],price=tripUpgradePrice(lv);
-  return `<article class="furniture-card ${j.placed[i]?'placed':''}"><div class="furniture-picture">${tripFurnitureArt(i,lv)}<span>${j.placed[i]?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span></div><div class="furniture-info"><h2>${d.furniture}</h2><span class="effect-badge">${d.name} 탐험 골드 +${lv-1}</span>${lv<10?renderStoryCue('탐험 골드 +'+lv):'<p>최고 레벨에 도달했어요.</p>'}<button class="button primary full" data-trip-upgrade="${i}" ${lv>=10||state.gold<price?'disabled':''}>${lv>=10?'최고 레벨':price+' 골드 · Lv.'+(lv+1)+'로 업그레이드'}</button><div class="furniture-toolbar">${tripButton(j.placed[i]?'회수하기':'은하계에 설치','data-trip-place="'+i+'"')}</div></div></article>`;
+  return `<article class="furniture-card ${j.placed[i]?'placed':''}"><h2 class="furniture-heading">${d.furniture}</h2><div class="furniture-picture">${tripFurnitureArt(i,lv)}<span>${j.placed[i]?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span></div><div class="furniture-info"><span class="effect-badge">${d.name} 탐험 골드 +${lv-1}</span>${lv<10?renderStoryCue('탐험 골드 +'+lv):'<p>최고 레벨에 도달했어요.</p>'}<button class="button primary full" data-trip-upgrade="${i}" ${lv>=10||state.gold<price?'disabled':''}>${lv>=10?'최고 레벨':price+' 골드 · Lv.'+(lv+1)+'로 업그레이드'}</button><div class="furniture-toolbar">${tripButton(j.placed[i]?'회수하기':'은하계에 설치','data-trip-place="'+i+'"')}</div></div></article>`;
  }).join('');
  return `<section><div class="furniture-grid">${regular+crafted||'<p>아직 획득한 가구가 없어요.</p>'}</div></section>`;
 }

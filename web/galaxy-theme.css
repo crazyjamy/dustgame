@@ -601,6 +601,12 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 /* The dialog card receives initial focus; its controls show their own focus rings. */
 #modal .modal-card:focus { outline: none; }
 .modal-heading .close:focus-visible { outline-offset: -3px; }
+#modal .modal-heading .close-icon-only {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+#modalTitle[tabindex="-1"]:focus { outline: none; }
 .collection-clue > summary > b { font-size: var(--text-body); }
 .collection-clue > summary > i::after { content: '＋'; font-size: var(--text-title-small); }
 .collection-clue[open] > summary > i::after { content: '−'; font-size: var(--text-title-small); }
@@ -3328,3 +3334,13 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 .growth-levels thead th { font-size: var(--type-metadata); font-weight: 500; color: var(--color-text-secondary); }
 .growth-levels tr[aria-current] { background: var(--color-surface-tag); color: var(--color-link); }
 .growth-levels tr[aria-current] small { font-size: var(--type-metadata); }
+
+/* 설치물 카드: 이름을 카드 맨 위에 표시 */
+#main .furniture-card > .furniture-heading {
+  margin: 0;
+  padding: 16px 20px 0;
+  font-size: var(--type-item-title);
+  font-weight: 650;
+  line-height: 1.45;
+  color: var(--color-text-primary);
+}

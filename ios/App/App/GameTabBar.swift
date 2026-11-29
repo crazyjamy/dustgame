@@ -51,14 +51,13 @@ private final class GameTabBar: UIVisualEffectView {
 
     private let buttons: [GameTabButton]
     private let highlight = UIVisualEffectView()
+    private lazy var tapFeedback = UIImpactFeedbackGenerator(style: .soft, view: self)
     private weak var selectedButton: GameTabButton?
     private weak var hoveredButton: GameTabButton?
     private var reduceMotion = false
 
     init(onSelect: @escaping (String) -> Void) {
-        buttons = Self.pages.map { page in
-            GameTabButton(configuration: .plain(), primaryAction: UIAction { _ in onSelect(page) })
-        }
+        buttons = Self.pages.map { GameTabButton(page: $0) }
         let glass = UIGlassEffect()
         glass.isInteractive = true
         super.init(effect: glass)
@@ -85,7 +84,14 @@ private final class GameTabBar: UIVisualEffectView {
             row.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -4),
         ])
         row.addGestureRecognizer(UIHoverGestureRecognizer(target: self, action: #selector(hoverChanged(_:))))
-        for button in buttons {
+        for (page, button) in zip(Self.pages, buttons) {
+            button.addAction(UIAction { [weak self] _ in self?.tapFeedback.prepare() }, for: .touchDown)
+            button.addAction(UIAction { [weak self] action in
+                guard let self, let button = action.sender as? UIButton else { return }
+                let center = self.convert(button.center, from: button.superview)
+                self.tapFeedback.impactOccurred(at: center)
+                onSelect(page)
+            }, for: .primaryActionTriggered)
             button.highlightChanged = { [weak self] in self?.positionHighlight(animated: true) }
         }
     }
@@ -122,21 +128,11 @@ private final class GameTabBar: UIVisualEffectView {
         if !visible { hoveredButton = nil }
         selectedButton = nil
         for (index, button) in buttons.enumerated() {
-            let page = Self.pages[index]
-            let selected = page == selection
-            var configuration = UIButton.Configuration.plain()
-            configuration.image = UIImage(named: "GameTab-\(page)")
-            configuration.contentInsets = .zero
-            configuration.cornerStyle = .capsule
-            configuration.baseForegroundColor = selected ? UIColor(red: 0.66, green: 0.81, blue: 1, alpha: 1) : .label
-            button.configuration = configuration
+            let selected = Self.pages[index] == selection
             button.accessibilityLabel = titles[index]
-            button.accessibilityIdentifier = "game-tab-\(page)"
+            button.setTabSelected(selected)
             if selected {
                 selectedButton = button
-                button.accessibilityTraits.insert(.selected)
-            } else {
-                button.accessibilityTraits.remove(.selected)
             }
         }
         positionHighlight(animated: wasVisible)
@@ -184,7 +180,37 @@ private final class GameTabBar: UIVisualEffectView {
 
 @available(iOS 26.0, *)
 private final class GameTabButton: UIButton {
+    private let tabIcon: UIImageView
     var highlightChanged: (() -> Void)?
+
+    init(page: String) {
+        tabIcon = UIImageView(image: UIImage(named: "GameTab-\(page)")?.withRenderingMode(.alwaysTemplate))
+        super.init(frame: .zero)
+        accessibilityIdentifier = "game-tab-\(page)"
+        tabIcon.tintColor = .label
+        tabIcon.isAccessibilityElement = false
+        tabIcon.isUserInteractionEnabled = false
+        tabIcon.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(tabIcon)
+        NSLayoutConstraint.activate([
+            tabIcon.centerXAnchor.constraint(equalTo: centerXAnchor),
+            tabIcon.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("GameTabButton requires a page")
+    }
+
+    func setTabSelected(_ selected: Bool) {
+        guard accessibilityTraits.contains(.selected) != selected else { return }
+        tabIcon.tintColor = selected ? UIColor(red: 0.66, green: 0.81, blue: 1, alpha: 1) : .label
+        if selected {
+            accessibilityTraits.insert(.selected)
+        } else {
+            accessibilityTraits.remove(.selected)
+        }
+    }
 
     override var isHighlighted: Bool {
         didSet {

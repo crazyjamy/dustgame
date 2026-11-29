@@ -1,6 +1,6 @@
 # 모바일 앱 개발
 
-앱은 저장소 루트의 웹 게임을 `www/`에 복사해 내부 WebView에서 실행합니다. GitHub Pages는 기존처럼 루트의 정적 파일로 실행됩니다. 앱 번들 ID는 `io.github.crazyjamy.dustgame`입니다.
+앱은 `web/` 폴더의 웹 게임을 `www/`에 복사해 내부 WebView에서 실행합니다. GitHub Pages는 `.github/workflows/pages.yml`이 `web/` 폴더를 배포합니다. 앱 번들 ID는 `io.github.crazyjamy.dustgame`입니다.
 
 ## Xcode에서 실행
 
@@ -14,11 +14,23 @@ npm run ios:sync
 npm run ios:open
 ```
 
-Xcode에서 **App** 스킴과 iPhone 시뮬레이터를 선택한 뒤 **Run (⌘R)**을 누릅니다. Xcode 27에서는 시뮬레이터 화면을 Device Hub에서 볼 수 있습니다. 웹 파일이나 플러그인이 바뀌면 `npm run ios:sync`를 다시 실행한 뒤 앱을 실행합니다. `www/`와 `ios/App/App/public/`은 빌드에서 생성되므로 게임 수정은 저장소 루트에서 합니다.
+Xcode에서 **App** 스킴과 iPhone 시뮬레이터를 선택한 뒤 **Run (⌘R)**을 누릅니다. Xcode 27에서는 시뮬레이터 화면을 Device Hub에서 볼 수 있습니다. 웹 파일이나 플러그인이 바뀌면 `npm run ios:sync`를 다시 실행한 뒤 앱을 실행합니다. `www/`와 `ios/App/App/public/`은 빌드에서 생성되므로 게임 수정은 `web/`에서 합니다.
 
 실기기 서명에는 Git에서 제외되는 `ios/Signing.local.xcconfig`에 `DEVELOPMENT_TEAM`을 설정할 수 있습니다.
 
 별 합치기에 성공하면 iOS에서 가벼운 햅틱이 한 번 울립니다. iOS 26 이상에서는 기존 아이콘 네 개로 Liquid Glass 탭 바를 표시합니다. iOS의 반복 배경에는 별빛 점을 두고, 연결선은 오늘의 별자리에서 볼 수 있습니다. 웹 방문 측정용 태그는 모바일 앱 번들에서 제외됩니다.
+
+## Android Studio에서 실행
+
+Android 프로젝트는 `android/`에 있으며 iOS와 같은 Capacitor 8.6.3, 같은 웹 빌드와 JSON 기록 형식을 사용합니다. iOS 전용 탭 바와 반복 배경 처리는 Android에 적용되지 않고 웹 화면의 하단 메뉴를 그대로 사용합니다.
+
+```sh
+npm ci
+npm run android:sync
+npm run android:open
+```
+
+Gradle 8.14.3은 JDK 21에서 실행합니다. Android Studio 내장 JDK가 25이면 **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**에서 JDK 21을 선택합니다. SDK 경로는 Git에서 제외되는 `android/local.properties`의 `sdk.dir`에 기록합니다.
 
 ## 브라우저 기록 옮기기
 
@@ -30,7 +42,6 @@ Xcode에서 **App** 스킴과 iPhone 시뮬레이터를 선택한 뒤 **Run (⌘
 
 ## 확장
 
-- Android는 같은 웹 빌드와 JSON 기록 형식을 사용합니다. Android 개발을 시작할 때 `npm install --save-exact @capacitor/android@8.6.3`으로 iOS와 같은 Capacitor 버전을 설치하고, `npm run build:mobile`, `npx cap add android` 순으로 실행합니다. 이후 갱신은 `npm run build:mobile`과 `npx cap sync android`로 합니다.
 - Apple Watch는 별도의 watchOS 동반 앱을 만들고 [WatchConnectivity](https://developer.apple.com/documentation/watchconnectivity)를 통해 필요한 게임 상태를 iOS 앱에서 전달하는 구성을 고려합니다. iOS 앱에서 전체 기록을 관리하고 Watch에는 표시나 간단한 상호작용에 필요한 상태를 전달할 수 있습니다.
 
 ## 검증 기록

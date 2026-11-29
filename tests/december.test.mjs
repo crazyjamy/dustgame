@@ -1,11 +1,11 @@
 // node --test tests/december.test.mjs (Node 20+, no packages required)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState,restore} from '../dust-engine.mjs';
-import {today,light} from '../constellation.mjs';
-import {depart,collectTrip} from '../star-trips.mjs';
-import {currentStory,activeStory,selectStory,status,creditReturn,markChapterRead,collectedChapters} from '../monthly-sky.mjs';
-import {monthlyViews} from '../monthly-sky-view.mjs';
+import {createState,restore} from '../web/dust-engine.mjs';
+import {today,light} from '../web/constellation.mjs';
+import {depart,collectTrip} from '../web/star-trips.mjs';
+import {currentStory,activeStory,selectStory,status,creditReturn,markChapterRead,collectedChapters} from '../web/monthly-sky.mjs';
+import {monthlyViews} from '../web/monthly-sky-view.mjs';
 
 const boundary=Date.parse('2026-11-30T15:00:00Z');
 const nov='2026-11-30', dec='2026-12-01';
@@ -107,7 +107,7 @@ for(const pinned of [false,true])test('November trip claimed after midnight, pin
 });
 
 test('zero-credit expedition button names its target in both languages',async()=>{
-  const {english}=await import('../english.mjs');
+  const {english}=await import('../web/english.mjs');
   for(const story of [cas,ori]){
     const label=story.name+' 별빛을 모으러 탐험하기';
     assert.ok(views().panel(seed(0),dec,story.id).includes('data-month-trip="'+story.id+'">'+label+'</button>'));

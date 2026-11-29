@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {questPage,questNotes,memoryPage} from '../field-book.mjs';
-import {storySentences,storyParagraph,storyNote} from '../story-text.mjs';
+import {questPage,questNotes,memoryPage} from '../web/field-book.mjs';
+import {storySentences,storyParagraph,storyNote} from '../web/story-text.mjs';
 
 test('sentence animation preserves dialogue and all original punctuation and whitespace',()=>{
   const body='솔라는 편지를 그렸어요. “멀리 닿을까?” 루미가 말했어요.\n“천천히 보내보자.” 마지막 인사';

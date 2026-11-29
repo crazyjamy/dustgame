@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-import { uiIcon } from '../ui-icons.mjs';
+import { uiIcon } from '../web/ui-icons.mjs';
 
 const catalog = new URL('../ios/App/App/Assets.xcassets/', import.meta.url);
 const icons = { room: 'home', collection: 'collection', storage: 'storage', shop: 'shop' };

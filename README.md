@@ -48,6 +48,18 @@
 
 기록은 이 브라우저에 자동 저장돼요. 기기나 사이트 주소를 바꿀 때는 **작은 기록**에서 내보내기와 불러오기를 사용해요.
 
+## 저장소 구조
+
+| 폴더 | 내용 |
+| --- | --- |
+| `web/` | 웹 게임 원본(`index.html`, `.mjs`, `.css`, `assets/`). GitHub Pages로 배포하고 iOS·Android 앱도 이 파일을 사용해요. |
+| `ios/` | Xcode 프로젝트(Capacitor) |
+| `android/` | Android Studio 프로젝트(Capacitor) |
+| `mobile/` | 앱 빌드 스크립트와 앱 전용 기능 |
+| `tests/` | 자동 테스트 (`npm test`) |
+
+게임 수정은 `web/`에서 하고, 앱에는 `npm run ios:sync` 또는 `npm run android:sync`로 반영해요. 자세한 내용은 [모바일 앱 개발](mobile/README.md)을 참고해요.
+
 ## 배포와 디자인
 
 - [GitHub Pages에 올리기](DEPLOY.md)

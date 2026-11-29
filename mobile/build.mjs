@@ -2,8 +2,10 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
-const root = new URL('../', import.meta.url);
-const output = new URL('www/', root);
+const repo = new URL('../', import.meta.url);
+// 웹 게임 원본은 web/, 앱에 넣을 결과물은 www/에 만듭니다.
+const root = new URL('web/', repo);
+const output = new URL('www/', repo);
 const entryFiles = new Set(['favicon.svg', 'VERSION.json']);
 const gameFiles = (await readdir(root, { withFileTypes: true }))
   .filter(file => file.isFile() && !file.name.startsWith('.'))

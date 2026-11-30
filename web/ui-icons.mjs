@@ -9,15 +9,11 @@ const sliders = [[4, 14, 10], [12, 8, 16], [20, 16, 8]].map(([x, rest, active]) 
  </g>`
 ).join('');
 
-// The four-by-four loading wave advances one diagonal every three frames at 30 fps.
-const loadingTiles = [];
-for (let row = 0; row < 4; row++) {
- for (let column = 0; column < 4; column++) {
-  loadingTiles.push(`<rect x="${column * 6}" y="${row * 6}" width="6" height="6" style="--diagonal:${row + column}"/>`);
- }
-}
-
+// useAnimations 3.1.1 Menu V4 resting shape and Infinity loop.
+const infinityPath = 'M-3.264-3.903C-5.706-6.534-10.612-7.135-13.15-4.596C-15.688-2.058-15.688 2.057-13.15 4.597C-10.612 7.135-5.701 6.528-3.259 3.897C-1.196 1.675 1.205-1.657 3.254-3.893C5.679-6.54 10.611-7.135 13.149-4.596C15.688-2.058 15.688 2.057 13.149 4.597C10.611 7.135 5.684 6.545 3.259 3.898C1.21 1.663-1.201-1.68-3.264-3.903Z';
 const paths = {
+ menu4: '<path d="M8.625 7.83h6.75M6 12.13h12M8.625 16.37h6.75"/>',
+ infinity: `<g transform="translate(12 12) scale(.75)" stroke-width="2"><path opacity=".3" d="${infinityPath}"/><path class="infinity-trace" pathLength="100" d="${infinityPath}"/></g>`,
  upgrade: '<g data-motion="lift"><path d="M12 18V4m-6 6 6-6 6 6"/></g><path d="M5 21h14"/>',
  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path data-motion="page" d="M9 22V12h6v10"/>',
  collection: '<rect data-motion="tile" x="3" y="3" width="7" height="7" rx="1"/><rect data-motion="tile" x="14" y="3" width="7" height="7" rx="1" style="--icon-delay:40ms"/><rect data-motion="tile" x="3" y="14" width="7" height="7" rx="1" style="--icon-delay:40ms"/><rect data-motion="tile" x="14" y="14" width="7" height="7" rx="1" style="--icon-delay:80ms"/>',
@@ -28,7 +24,6 @@ const paths = {
  story: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2Z"/><path data-motion="page" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z"/>',
  detail: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6"/><path data-motion="trace" pathLength="1" d="M8 9h2m-2 4h8m-8 4h8"/>',
  settings: sliders,
- loading: `<g fill="currentColor" stroke="none">${loadingTiles.join('')}</g>`,
  gold: '<circle cx="12" cy="12" r="9"/><circle data-motion="tile" cx="12" cy="12" r="5.5" fill="currentColor" stroke="none"/>',
  sparkle: '<path data-motion="glint" d="M12 2q1 8 10 10-9 2-10 10-1-8-10-10 9-2 10-10Z"/>',
  close: '<path data-motion="turn" d="m6 6 12 12M18 6 6 18"/>',

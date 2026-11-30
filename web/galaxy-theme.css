@@ -3470,29 +3470,11 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #main .desk-heading { gap: var(--space-action); margin-bottom: var(--space-panel); }
 
 /* useAnimations state icons share the current control color and touch target. */
-.ui-icon[data-icon="loading"] rect {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(.65);
-}
-#summon > [data-icon="loading"] {
-  --icon-size: var(--size-icon-small);
-  vertical-align: middle;
-  margin-inline-end: var(--space-related);
-}
-@keyframes loading-tile {
-  0%, 60.87%, 100% { transform: scale(0); }
-  21.74%, 39.13% { transform: scale(1); }
-}
 @keyframes draw-check {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.reduce-motion, .simple-effects) .ui-icon[data-icon="loading"] rect {
-    animation: loading-tile 1.533s cubic-bezier(.333, 0, .667, 1) infinite;
-    animation-delay: calc(var(--diagonal) * .1s - .6s);
-  }
   html:not(.reduce-motion, .simple-effects) #toast.show[data-kind="check"] .toast-mark path {
     stroke-dasharray: 1;
     animation: draw-check .55s cubic-bezier(.3, 0, .3, 1) both;
@@ -3630,4 +3612,22 @@ input, textarea, select {
   -webkit-user-select: text;
   user-select: text;
   -webkit-touch-callout: default;
+}
+
+#modal .story-reader-footer .story-page-nav {
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+}
+#modal .story-page-nav .record-menu { padding: 0; }
+.record-menu .ui-icon { width: 24px; height: 24px; }
+#summon .ui-icon[data-icon="infinity"] { width: 24px; height: 24px; flex: none; }
+@keyframes birth-infinity {
+  0%, 74%, 100% { stroke-dasharray: 100 0; }
+  17%, 44% { stroke-dasharray: 10 90; }
+  0% { stroke-dashoffset: 0; }
+  74%, 100% { stroke-dashoffset: -400; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .infinity-trace {
+    animation: birth-infinity 4s ease-in-out infinite;
+  }
 }

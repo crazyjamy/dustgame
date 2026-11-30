@@ -1,6 +1,31 @@
 # 은하계 글래스 디자인 시스템
 
-색상과 유리 효과는 `color-tokens.css`에서, 각 화면의 적용 규칙은 `galaxy-theme.css`에서 관리해요.
+색상과 유리 효과는 [`web/color-tokens.css`](web/color-tokens.css)에서, 각 화면의 적용 규칙은 [`web/galaxy-theme.css`](web/galaxy-theme.css)에서 관리해요.
+
+## Material 3 색상 역할
+
+새 화면의 색을 정할 때는 역할에 맞는 `--color-*` 토큰을 고르고, 바탕과 그 위의 글자·아이콘(`on-*`)을 짝으로 사용해요. 게임에서 쓰는 버튼, 보상, 오류, 유리 효과 토큰은 화면별 역할이 드러나는 이름으로 공통 색상을 참조해요. [Material 3 색상 역할](https://m3.material.io/styles/color/the-color-system)
+
+| 역할 | 기본 바탕 / 글자·아이콘 | 컨테이너 바탕 / 글자·아이콘 | 게임에서 쓰는 곳 |
+| --- | --- | --- | --- |
+| Primary | `primary` / `on-primary` | `primary-container` / `on-primary-container` | 파란 주요 행동과 선택 상태 |
+| Secondary | `secondary` / `on-secondary` | `secondary-container` / `on-secondary-container` | 골드 보상과 안내 |
+| Tertiary | `tertiary` / `on-tertiary` | `tertiary-container` / `on-tertiary-container` | 연보라 지속 혜택 |
+| Error | `error` / `on-error` | `error-container` / `on-error-container` | 오류와 실패 안내 |
+
+위 이름 앞에 `--color-`를 붙여 사용해요. 각 강조색에는 `*-fixed`, `*-fixed-dim`, `on-*-fixed`, `on-*-fixed-variant`도 있어요. 고정색은 공통 팔레트의 테마 독립 역할로 두고, 기존 게임 화면은 역할에 맞는 기본색과 컨테이너 색을 사용해요.
+
+| 표면 역할 | 토큰 | 기준 색상 |
+| --- | --- | --- |
+| 기본·어두운 바탕 | `--color-surface`, `--color-surface-dim` | `#101216` |
+| 밝은 바탕 | `--color-surface-bright` | `#313840` |
+| 컨테이너 밝기 단계 | `--color-surface-container-lowest`, `-low`, 기본, `-high`, `-highest` | `#0A0C10` → `#161A1F` → `#1F242A` → `#252A30` → `#2B3138` |
+| 기본·보조 전경 | `--color-on-surface`, `--color-on-surface-variant` | `#EEF5FB`, `#A4ABB4` |
+| 조작 경계·구분선 | `--color-outline`, `--color-outline-variant` | `#707881`, `#363C43` |
+| 반전 표면·전경·강조 | `--color-inverse-surface`, `--color-inverse-on-surface`, `--color-inverse-primary` | `#EEF5FB`, `#101216`, `#265AA3` |
+| 팝업 뒤 가림막·그림자 | `--color-scrim`, `--color-shadow` | `#090B105C`, `#080A0D80` |
+
+## 게임 화면의 색 적용
 
 | 역할 | 토큰 | 색상 | 사용처 |
 | --- | --- | --- | --- |
@@ -10,7 +35,7 @@
 | 골드 | `--color-currency-gold` | `#F1D397` | 골드 잔액과 수령 |
 | 화면 배경 | `--color-surface-page` | `#101216` | 화면 바탕과 성운 그라데이션 |
 | 카드 | `--color-glass-card` | `#161A1FB0` | 별도 반투명 처리가 필요한 카드 |
-| 팝업 | `--color-glass-overlay` | `#161A1FED` | 별 상세, 대화상자 |
+| 팝업 | `--color-surface-raised` | `#1F242A` | 별 상세, 대화상자 |
 | 설정 팝업 | `--color-glass-reading` | `#161A1FF5` | 안내문, 버튼, 펼치는 설정 |
 | 내비게이션 | `--color-glass-surface` | `#1F242ABF` | 하단 메뉴, 토스트 |
 | 정보 표면 | `--color-surface-raised` | `#1F242A` | 안내 표 본문과 골드 누적 안내 |
@@ -18,7 +43,7 @@
 | 기본 글자 | `--color-text-primary` | `#EEF5FB` | 제목과 핵심 정보 |
 | 보조 글자 | `--color-text-secondary` | `#A4ABB4` | 설명과 수량 |
 
-상점의 요약·모아·설치물·재료에는 불투명한 차콜 면을 사용해요. 그림 위의 플로팅 컨트롤에는 반투명 표면을 사용할 수 있어요. 하단 메뉴와 팝업에는 `--glass-backdrop`으로 5px만 흐리게 적용해요. 팝업 뒤는 약하게 어둡게 처리해 별과 궤도의 형태가 보여요. 배경 흐림을 지원하지 않는 브라우저에서는 반투명 색상만 적용해요. 투명도 줄이기를 선택하면 주요 카드, 메뉴, 팝업에 불투명한 `--color-surface-panel`을 사용해요. 팝업과 버튼은 `--glass-edge-light`로 양쪽 모서리에 은은한 회색 반사를 더해요. 주요 행동은 파란색, 선택 상태는 채도가 낮은 짙은 파란색, 비활성 버튼은 광택을 뺀 표면으로 표시해요.
+별 도감 카드와 상점의 요약·모아·설치물·재료에는 불투명한 차콜 면을 사용해요. 별 상세와 대화상자는 한 단계 밝은 불투명 표면을 사용해요. 그림 위의 플로팅 컨트롤에는 반투명 표면을 사용할 수 있어요. 하단 메뉴에는 `--glass-backdrop`으로 5px 흐리게 적용해요. 팝업 뒤는 약하게 어둡게 처리해 별과 궤도의 형태가 보여요. 배경 흐림을 지원하지 않는 브라우저에서는 반투명 색상만 적용해요. 투명도 줄이기를 선택하면 반투명 카드와 메뉴에 불투명한 `--color-surface-panel`을 사용해요. 주요 행동은 파란색, 선택 상태는 채도가 낮은 짙은 파란색, 비활성 버튼은 광택을 뺀 표면으로 표시해요.
 
 별의 파스텔 그라데이션은 `star-art.mjs`의 `starLight`에서 관리해요. 일반 별은 종마다 다른 색이 라벤더빛과 섞이고, 희귀 별은 오팔빛이 더해져요. SVG 캐릭터와 탐사 지도에서 같은 색을 사용해요.
 
@@ -35,17 +60,33 @@
 | 화면·팝업 제목 | `--type-view-title` | 20–24px |
 | 구역 제목·현재 목표 | `--type-section-title` | 18px |
 | 별·설치물 이름, 기록·회차 제목 | `--type-item-title` | 16px |
-| 이야기 본문 | `--type-reading` | 16px |
-| 일반 안내 | `--text-body` | 14px |
+| 이야기·관측 기록 본문 | `--type-reading` | 16px |
+| 일반 안내·상단 재화 수량 | `--text-body` | 14px |
 | 날짜·번호·진행 수량 | `--type-metadata` | 12px |
 
 설치물과 모아는 이름, 지속 혜택, 조작 순으로 읽어요. 현재 진행할 행동에는 파랑, 새 소식과 지금 받을 보상에는 노랑, 지속 혜택에는 연보라를 써요. 생활 수첩은 기록 제목에 날짜와 본문이 뒤따르고, 월간 이야기에서는 최근 회차 읽기를 가장 강하게 표시해요. 구역은 제목과 여백으로 묶고, 키보드 포커스에는 윤곽선을 사용해요.
 
 ## 명도와 간격
 
+모바일 상단 재화·수첩·설정과 은하계의 배치 버튼에는 `--size-primary-touch-target`(48px)을 적용해요.
+
 이야기 본문은 `--color-text-reading`(#D0D8E0), 날짜와 분류는 `--color-text-secondary`(#A4ABB4)를 사용해요. #1F242A 위에서 각각 10.85:1, 6.74:1이에요. 나리의 성장·루미의 귀환 막대는 #636F7C 트랙에 #B4D4FF를 채우고 수량을 함께 표시해요. 주요 행동은 파랑, 수령은 노랑, 지속 혜택은 연보라예요.
 
-같은 제목과 날짜는 4px, 구역 제목과 첫 기록은 8px, 기록 사이와 본문 뒤 행동은 12px, 카드 안쪽은 16px, 서로 다른 구역은 24px을 기준으로 삼아요. `--space-caption`, `--space-related`, `--space-action`, `--space-panel`, `--space-section`에 대응해요. 버튼 사이에는 8px을 두고 각 버튼은 높이 44px 이상을 확보해요. 달력처럼 촘촘한 격자는 셀 사이 간격과 터치 영역을 별도로 관리해요.
+같은 항목의 제목과 날짜는 4px(`--space-caption`), 제목과 첫 내용이나 버튼 사이는 8px(`--space-related`)로 묶어요. 본문 뒤 행동은 12px(`--space-action`), 카드 안쪽은 16px(`--space-panel`), 다른 구역까지는 24px(`--space-section`)을 둬요. 같은 경계에는 부모의 `gap`이나 자식의 여백 중 한 곳에서 간격을 정해요.
+
+| 화면 여백 역할 | 700px 이하 | 701–1023px | 1024px 이상 |
+| --- | ---: | ---: | ---: |
+| 화면 좌우 여백 `--space-page` | 16px | 24px | 32px |
+| 도감·보관함·상점 카드 사이 `--space-grid` | 12px | 16px | 16px |
+| 팝업 제목과 본문의 좌우 여백 `--space-dialog` | 16px | 24px | 24px |
+
+버튼은 높이 44px 이상, 모바일 상단 주요 조작은 48px를 확보해요. 달력의 7열 격자는 2px 간격을 쓰고, 직접 탐사 지도와 은하계 배치는 게임 좌표를 사용해요. 위 수치는 웹 게임의 기본 글자 크기 기준이에요. [Material 3 간격 가이드](https://m3.material.io/styles/spacing/overview)
+
+## 별의 성장 윤곽
+
+우주먼지는 납작하거나 둥글거나 비스듬한 작은 알갱이예요. 빛방울이 되면 봉우리·잎·결정처럼 어느 계열인지 처음 드러나요. 별싹과 아기별에서는 각 별의 최종 윤곽을 차례로 34%, 68% 반영해요. 마지막 별 단계에는 완성된 윤곽과 고유 무늬를 함께 표시해요. 예를 들어 시리온은 봉우리에서 다섯 꼭짓점으로 자라고, 해왕성은 기울어진 알갱이의 오른쪽이 파이면서 초승달이 돼요.
+
+도감 상세는 다섯 단계를 같은 그림 칸에 나란히 놓아요. 미발견 별의 큰 초상에는 회색 윤곽색인 `--color-outline`을 사용해요. 은하계와 직접 탐사는 개체의 현재 레벨로 같은 몸 윤곽을 골라요. 5단계 이후에도 완성형을 사용해요. [Material Shapes 참고](https://developer.android.com/reference/kotlin/androidx/compose/material3/MaterialShapes)
 
 ## 주요 버튼의 글래스 반사
 

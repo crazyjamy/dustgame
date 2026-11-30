@@ -22,47 +22,98 @@
   --type-item-title: var(--text-body-large);
   --type-reading: var(--text-body-large);
   --type-metadata: var(--text-meta);
+  --size-primary-touch-target: 48px;
 
-  --color-brand-primary: #8dbdff;
-  --color-brand-secondary: #f1d397;
+  /* Material 3 color roles use the galaxy's existing dark palette. */
+  --color-primary: #8dbdff;
+  --color-on-primary: #11243d;
+  --color-primary-container: #233b61;
+  --color-on-primary-container: var(--color-on-surface);
+  --color-secondary: #f1d397;
+  --color-on-secondary: #242a35;
+  --color-secondary-container: color-mix(in srgb, var(--color-secondary) 10%, var(--color-surface-container-low));
+  --color-on-secondary-container: var(--color-secondary);
+  --color-tertiary: #d6c4ff;
+  --color-on-tertiary: var(--color-tertiary-container);
+  --color-tertiary-container: #302a3f;
+  --color-on-tertiary-container: var(--color-tertiary);
+  --color-error: #ffd7e9;
+  --color-on-error: var(--color-error-container);
+  --color-error-container: #43283d;
+  --color-on-error-container: var(--color-error);
 
-  --color-surface-page: #101216;
-  --color-surface-panel: #161a1f;
-  --color-surface-raised: #1f242a;
-  --color-surface-inset: #101216;
-  --color-surface-tag: #252a30;
-  --color-surface-hover: #2b3138;
-  --color-surface-pressed: #313840;
+  --color-primary-fixed: var(--color-action-primary-hover);
+  --color-primary-fixed-dim: var(--color-action-primary-pressed);
+  --color-on-primary-fixed: var(--color-on-primary);
+  --color-on-primary-fixed-variant: var(--color-primary-container);
+  --color-secondary-fixed: var(--color-currency-gold-hover);
+  --color-secondary-fixed-dim: var(--color-currency-gold-pressed);
+  --color-on-secondary-fixed: var(--color-on-secondary);
+  --color-on-secondary-fixed-variant: #3a424b;
+  --color-tertiary-fixed: var(--color-tertiary);
+  --color-tertiary-fixed-dim: #d8bafa;
+  --color-on-tertiary-fixed: var(--color-on-tertiary);
+  --color-on-tertiary-fixed-variant: #3e4853;
+
+  --color-surface: #101216;
+  --color-surface-dim: var(--color-surface);
+  --color-surface-bright: #313840;
+  --color-surface-container-lowest: #0a0c10;
+  --color-surface-container-low: #161a1f;
+  --color-surface-container: #1f242a;
+  --color-surface-container-high: #252a30;
+  --color-surface-container-highest: #2b3138;
+  --color-on-surface: #eef5fb;
+  --color-on-surface-variant: #a4abb4;
+  --color-outline: #707881;
+  --color-outline-variant: #363c43;
+  --color-inverse-surface: var(--color-on-surface);
+  --color-inverse-on-surface: var(--color-surface);
+  --color-inverse-primary: #265aa3;
+  --color-scrim: #090b105c;
+  --color-shadow: #080a0d80;
+
+  /* Game roles retain their names at the point of use. */
+  --color-brand-primary: var(--color-primary);
+  --color-brand-secondary: var(--color-secondary);
+
+  --color-surface-page: var(--color-surface);
+  --color-surface-panel: var(--color-surface-container-low);
+  --color-surface-raised: var(--color-surface-container);
+  --color-surface-inset: var(--color-surface);
+  --color-surface-tag: var(--color-surface-container-high);
+  --color-surface-hover: var(--color-surface-container-highest);
+  --color-surface-pressed: var(--color-surface-bright);
   --color-surface-disabled: #20252b;
-  --color-text-primary: #eef5fb;
+  --color-text-primary: var(--color-on-surface);
   --color-text-reading: #d0d8e0;
   --color-progress-track: #636f7c;
   --color-progress-fill: var(--color-action-primary-hover);
-  --color-text-secondary: #a4abb4;
+  --color-text-secondary: var(--color-on-surface-variant);
   --color-text-disabled: #8b939d;
-  --color-border-subtle: #363c43;
-  --color-border-control: #707881;
+  --color-border-subtle: var(--color-outline-variant);
+  --color-border-control: var(--color-outline);
   --color-focus: #a9d1ff;
 
   --color-action-primary: var(--color-brand-primary);
   --color-action-primary-hover: #b4d4ff;
   --color-action-primary-pressed: #73a7eb;
-  --color-action-on-primary: #11243d;
+  --color-action-on-primary: var(--color-on-primary);
   /* Collectible rewards and new discoveries share one status palette. */
-  --color-benefit: #d6c4ff;
-  --color-benefit-surface: #302a3f;
+  --color-benefit: var(--color-on-tertiary-container);
+  --color-benefit-surface: var(--color-tertiary-container);
   --color-reward: var(--color-brand-secondary);
   --color-reward-hover: var(--color-currency-gold-hover);
   --color-reward-pressed: var(--color-currency-gold-pressed);
   --color-on-reward: var(--color-currency-on-gold);
-  --color-reward-surface: color-mix(in srgb, var(--color-reward) 10%, var(--color-surface-panel));
+  --color-reward-surface: var(--color-secondary-container);
   --color-reward-border: color-mix(in srgb, var(--color-reward) 32%, var(--color-surface-panel));
   --color-link: #d5dee7;
   --color-currency-gold: var(--color-brand-secondary);
   --color-currency-gold-hover: #f8e1ad;
   --color-currency-gold-pressed: #e0bf7d;
-  --color-currency-on-gold: #242a35;
-  --color-income-background: #1f242a;
+  --color-currency-on-gold: var(--color-on-secondary);
+  --color-income-background: var(--color-surface-container);
   --color-income-border: #525b65;
   --color-income-text: #efdcb7;
   --color-currency-sparkle: #8ecbff;
@@ -72,10 +123,8 @@
   --color-sparkle-glow: #649fef80;
   --color-success-surface: #1e3223;
   --color-success-text: #b4dcb7;
-  --color-error-surface: #43283d;
-  --color-error-text: #ffd7e9;
-  --color-scrim: #090b105c;
-  --color-shadow: #080a0d80;
+  --color-error-surface: var(--color-error-container);
+  --color-error-text: var(--color-on-error-container);
   --color-page-glow: #292e34;
   --color-art-glow: #c0cbd448;
   --color-accent-highlight: #c9d1d9;
@@ -95,6 +144,9 @@
   --space-action: .75rem;
   --space-panel: 1rem;
   --space-section: 1.5rem;
+  --space-page: var(--space-panel);
+  --space-grid: var(--space-action);
+  --space-dialog: var(--space-panel);
 
   --radius-tab: 0px;
   --radius-button: 12px;
@@ -126,9 +178,9 @@
   --glass-control-sheen: radial-gradient(ellipse at 28% 0%, #d5dde619, transparent 78%);
   --color-glass-silver-light: #b6c1cd;
   --color-glass-neutral-light: #d1d9e3;
-  --color-glass-action: #265aa3;
+  --color-glass-action: var(--color-inverse-primary);
   --color-glass-action-hover: #2d65b2;
-  --color-glass-active: #233b61;
+  --color-glass-active: var(--color-primary-container);
   --glass-edge-light: radial-gradient(ellipse at 100% 0%, #d9e1ea1a, transparent 36%),
     radial-gradient(ellipse at 0% 100%, #c0cbd410, transparent 32%);
   --glass-edge-shadow: inset -3px 3px 12px #c0cbd410, inset 3px -3px 12px #c0cbd40a,
@@ -144,4 +196,15 @@
   --glass-rim: inset 0 1px 0 var(--color-glass-highlight);
   --glass-card-shadow: var(--glass-rim);
   --glass-floating-shadow: var(--glass-rim), 0 12px 32px -16px var(--color-shadow);
+}
+
+@media (min-width: 701px) {
+  :root {
+    --space-page: var(--space-section);
+    --space-grid: var(--space-panel);
+    --space-dialog: var(--space-section);
+  }
+}
+@media (min-width: 1024px) {
+  :root { --space-page: 2rem; }
 }

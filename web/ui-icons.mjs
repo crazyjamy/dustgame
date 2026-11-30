@@ -1,37 +1,63 @@
 // Shared 24px line icons for game controls. Illustrated game objects use icons.mjs.
+// Standard controls adapt useAnimations 3.1.1 artwork to the game’s 24px grid.
+// Game-specific symbols retain their original silhouettes. See ICON-GUIDE.md.
+// License: assets/useanimations-LICENSE.txt
+const sliders = [[4, 14, 10], [12, 8, 16], [20, 16, 8]].map(([x, rest, active]) =>
+ `<g style="--slider-shift:${active - rest}px;--rail-active:${active - 6} 6 18">
+   <path class="slider-rail" d="M${x} 3v18" stroke-dasharray="${rest - 6} 6 18"/>
+   <path class="slider-handle" d="M${x - 3} ${rest}h6"/>
+ </g>`
+).join('');
+
+// The four-by-four loading wave advances one diagonal every three frames at 30 fps.
+const loadingTiles = [];
+for (let row = 0; row < 4; row++) {
+ for (let column = 0; column < 4; column++) {
+  loadingTiles.push(`<rect x="${column * 6}" y="${row * 6}" width="6" height="6" style="--diagonal:${row + column}"/>`);
+ }
+}
+
 const paths = {
- upgrade: '<path d="M12 19V5m-7 7 7-7 7 7M5 21h14"/>',
- home: '<path d="m3 11 9-8 9 8M5 10v11h14V10M10 21v-7h4v7"/>',
- collection: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
- bag: '<path d="M6 8h12l2 12H4L6 8ZM9 8V6a3 3 0 0 1 6 0v2"/>',
- storage: '<path d="M4 8h16v13H4ZM3 3h18v5H3ZM9 12h6"/>',
- shop: '<path d="M4 12v9h16v-9M2 10l3-7h14l3 7q-2.5 4-6 0-4 4-8 0-3.5 4-6 0ZM10 21v-6h4v6"/>',
- journal: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18m3-13h4m-4 4h4m-4 4h2"/>',
- story: '<path d="M12 6q-4-4-9-2v15q5-2 9 2 4-4 9-2V4q-5-2-9 2Zm0 0v15"/>',
- detail: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/>',
- settings: '<path d="M4 6h8m4 0h4M4 12h3m4 0h9M4 18h10m4 0h2"/><circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
- gold: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" fill="currentColor" stroke="none"/>',
- sparkle: '<path d="M12 2q1 8 10 10-9 2-10 10-1-8-10-10 9-2 10-10Z"/>',
- close: '<path d="m6 6 12 12M18 6 6 18"/>',
- edit: '<path d="m4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4ZM14 6l4 4"/>',
- eye: '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.75"/>',
- eyeOff: '<path d="m3 3 18 18M9.6 5.8q1.2-.3 2.4-.3c6.5 0 10 6.5 10 6.5a18 18 0 0 1-3 3.6M6.2 7.2A21 21 0 0 0 2 12s3.5 6.5 10 6.5q2.5 0 4.6-1M9.4 11a2.75 2.75 0 0 0 3.6 3.6"/>',
- move: '<path d="M3 12h18m-14-4-4 4 4 4m10-8 4 4-4 4"/>',
- check: '<path d="m5 12 4 4L19 6"/>',
- merge: '<circle cx="5.5" cy="12" r="3.5"/><circle cx="18.5" cy="12" r="3.5"/><path d="M12 9.5v5m-2.5-2.5h5"/>',
- survey: '<circle cx="12" cy="12" r="8"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1.75"/>',
- planet: '<circle cx="12" cy="12" r="7"/><path d="M17 6c2-1 4-1 4 0 1 2-2 6-7 9s-9 5-10 3c-1-1 0-3 2-5"/>',
- mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
- recipe: '<path d="M9 3h6m-5 0v7l-5 7a2.5 2.5 0 0 0 2 4h10a2.5 2.5 0 0 0 2-4l-5-7V3M8 14h8"/>',
- clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
- heart: '<path d="M12 20 4 12a4.7 4.7 0 0 1 8-5 4.7 4.7 0 0 1 8 5Z"/>',
- reload: '<path d="M20 7v5h-5m5 0a8 8 0 1 0-2.5 5.8"/>',
- notice: '<path d="M19 16.5H9l-4.5 3v-3A2.5 2.5 0 0 1 2 14V6.5A2.5 2.5 0 0 1 4.5 4h15A2.5 2.5 0 0 1 22 6.5V14a2.5 2.5 0 0 1-3 2.5Z"/><path d="M12 6.9c.45 2 1.35 2.9 3.35 3.35-2 .45-2.9 1.35-3.35 3.35-.45-2-1.35-2.9-3.35-3.35 2-.45 2.9-1.35 3.35-3.35Z"/>',
- help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.7 1.4-1.7 2.5m0 3h.01"/>',
- arrow: '<path d="M6 18 18 6M8 6h10v10"/>',
- lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>',
- moon: '<path d="M20 15A8.5 8.5 0 1 1 9 4a9 9 0 0 0 11 11Z"/>',
- flag: '<path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>',
+ upgrade: '<g data-motion="lift"><path d="M12 18V4m-6 6 6-6 6 6"/></g><path d="M5 21h14"/>',
+ home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path data-motion="page" d="M9 22V12h6v10"/>',
+ collection: '<rect data-motion="tile" x="3" y="3" width="7" height="7" rx="1"/><rect data-motion="tile" x="14" y="3" width="7" height="7" rx="1" style="--icon-delay:40ms"/><rect data-motion="tile" x="3" y="14" width="7" height="7" rx="1" style="--icon-delay:40ms"/><rect data-motion="tile" x="14" y="14" width="7" height="7" rx="1" style="--icon-delay:80ms"/>',
+ bag: '<path d="m3 6 3-4h12l3 4v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 6h18"/><path data-motion="lift" d="M8 10a4 4 0 0 0 8 0"/>',
+ storage: '<path d="M21 8v13H3V8m7 4h4"/><rect data-motion="lid" x="2" y="3" width="20" height="5" rx="1"/>',
+ shop: '<path d="M4 12v9h16v-9M10 21v-6h4v6"/><path data-motion="lid" d="m2 10 3-7h14l3 7q-2.5 4-6 0-4 4-8 0-3.5 4-6 0Z"/>',
+ journal: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path data-motion="trace" pathLength="1" d="M8 7h8"/>',
+ story: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2Z"/><path data-motion="page" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z"/>',
+ detail: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6"/><path data-motion="trace" pathLength="1" d="M8 9h2m-2 4h8m-8 4h8"/>',
+ settings: sliders,
+ loading: `<g fill="currentColor" stroke="none">${loadingTiles.join('')}</g>`,
+ gold: '<circle cx="12" cy="12" r="9"/><circle data-motion="tile" cx="12" cy="12" r="5.5" fill="currentColor" stroke="none"/>',
+ sparkle: '<path data-motion="glint" d="M12 2q1 8 10 10-9 2-10 10-1-8-10-10 9-2 10-10Z"/>',
+ close: '<path data-motion="turn" d="m6 6 12 12M18 6 6 18"/>',
+ edit: '<path data-motion="write" d="m16 3 5 5L8 21l-6 1 1-6L16 3Zm-2 3 5 5"/>',
+ eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12Z"/><circle data-motion="look" cx="12" cy="12" r="3"/>',
+ eyeOff: '<path d="M17.94 17.94A10 10 0 0 1 12 20C5 20 1 12 1 12a18 18 0 0 1 5.06-5.94m3.84-1.82A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a17.6 17.6 0 0 1-2.16 3.19M9.88 9.88a3 3 0 0 0 4.24 4.24"/><path data-motion="trace" pathLength="1" d="m2 2 20 20"/>',
+ move: '<g data-motion="tile"><path d="M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></g>',
+ check: '<path data-motion="trace" d="m4 12 5 5L20 6" pathLength="1"/>',
+ merge: '<circle data-motion="in-left" cx="5.5" cy="12" r="3.5"/><circle data-motion="in-right" cx="18.5" cy="12" r="3.5"/><path d="M12 9.5v5m-2.5-2.5h5"/>',
+ survey: '<circle cx="12" cy="12" r="9"/><path data-motion="turn" d="M12 2v5m0 10v5M2 12h5m10 0h5"/>',
+ planet: '<circle cx="12" cy="12" r="7"/><path data-motion="turn" d="M17 6c2-1 4-1 4 0 1 2-2 6-7 9s-9 5-10 3c-1-1 0-3 2-5"/>',
+ mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path data-motion="flap" d="m2 6 10 7 10-7"/>',
+ recipe: '<path d="M9 3h6m-5 0v7l-5 7a2.5 2.5 0 0 0 2 4h10a2.5 2.5 0 0 0 2-4l-5-7V3"/><path data-motion="turn" d="M8 14h8"/>',
+ clock: '<circle cx="12" cy="12" r="10"/><path data-motion="hand" d="M12 6v6l4 2"/>',
+ heart: '<path data-motion="beat" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/>',
+ reload: '<g data-motion="rotate"><path d="M22 4v6h-6M2 20v-6h6"/><path d="M4.5 9a8 8 0 0 1 13.2-4L22 10M2 14l4.3 5a8 8 0 0 0 13.2-4"/></g>',
+ notice: '<path d="M19 16.5H9l-4.5 3v-3A2.5 2.5 0 0 1 2 14V6.5A2.5 2.5 0 0 1 4.5 4h15A2.5 2.5 0 0 1 22 6.5V14a2.5 2.5 0 0 1-3 2.5Z"/><path data-motion="glint" d="M12 6.9q.7 3 3.35 3.35Q12.7 11 12 13.6q-.7-2.6-3.35-3.35Q11.3 9.9 12 6.9Z"/>',
+ help: '<circle cx="12" cy="12" r="10"/><path data-motion="trace" pathLength="1" d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3m.08 4h.01"/>',
+ arrow: '<path data-motion="forward" d="M7 17 17 7M7 7h10v10"/>',
+ lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ moon: '<path data-motion="turn" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>',
+ flag: '<path d="M4 22V3"/><path data-motion="wave" d="M4 3c3-2 5-1 8 0s5 2 8 0v12c-3 2-5 1-8 0s-5-2-8 0Z"/>',
+ cart: '<g data-motion="roll"><path d="M2 3h3l3 12h11l2-9H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></g>',
+ previous: '<path data-motion="back" d="m15 18-6-6 6-6"/>',
+ next: '<path data-motion="roll" d="m9 18 6-6-6-6"/>',
+ send: '<path data-motion="forward" d="m22 2-7 20-4-9-9-4 20-7Zm0 0L11 13"/>',
+ download: '<path d="M3 17v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path data-motion="down" d="M12 2v14m-4-4 4 4 4-4"/>',
+ upload: '<path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/><path data-motion="lift" d="M12 15V3m-5 5 5-5 5 5"/>',
+ volume: '<path d="m11 5-5 4H2v6h4l5 4Z"/><path data-motion="wave" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>',
 };
 
 export function uiIcon(name, className = '') {
@@ -39,4 +65,37 @@ export function uiIcon(name, className = '') {
  if (!shape) throw new Error(`Unknown UI icon: ${name}`);
  const classes = className ? `ui-icon ${className}` : 'ui-icon';
  return `<svg class="${classes}" data-icon="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${shape}</svg>`;
+}
+
+// Delegate to the control so keyboard, touch and dynamically rendered screens use
+// the same feedback. A price or status icon in a list stays still while reading.
+export function bindIconFeedback() {
+ const controls = 'button, a[href], summary, [role="button"]';
+ const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+ function play(control) {
+  if (!control || systemMotion.matches || document.documentElement.matches('.reduce-motion, .simple-effects')) return;
+  if (control.matches(':disabled, [aria-disabled="true"], .is-locked') || control.closest('[hidden], [inert]')) return;
+  const icon = control.querySelector('.ui-icon [data-motion]')?.closest('.ui-icon');
+  if (!icon || icon.closest(controls) !== control || icon.classList.contains('icon-playing')) return;
+  icon.classList.add('icon-playing');
+  // Allow the last staggered tile to finish. Detached controls need no DOM lookup.
+  window.setTimeout(() => icon.classList.remove('icon-playing'), 570);
+ }
+ document.addEventListener('pointerover', event => {
+  if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+  const control = event.target.closest?.(controls);
+  if (control && !(event.relatedTarget instanceof Node && control.contains(event.relatedTarget))) play(control);
+ });
+ document.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch') play(event.target.closest?.(controls));
+ });
+ document.addEventListener('focusin', event => {
+  if (event.target.matches?.(':focus-visible')) play(event.target.closest(controls));
+ });
+ document.addEventListener('click', event => {
+  const control = event.target.closest?.(controls);
+  if (!control) return;
+  // Changing tabs and toggles can replace the button in the same click handler.
+  requestAnimationFrame(() => play(control.isConnected ? control : control.id && document.getElementById(control.id)));
+ }, true);
 }

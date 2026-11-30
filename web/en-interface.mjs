@@ -1,5 +1,6 @@
 // Interface copy, including fragments used by older save records.
 export default [
+  ["라이선스와 출처", "Licenses and credits"],
   ["오늘", "Today"],
   ["관측 기록", "Observation record"],
   ["오늘 밤", "Tonight"],

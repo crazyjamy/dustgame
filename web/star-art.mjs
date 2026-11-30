@@ -11,9 +11,27 @@ const outlines = {
   comet: 'M12 56C12 33 33 21 50 24C64 25 76 14 87 16Q93 18 87 26L74 40C84 54 81 72 68 82C49 97 12 83 12 56Z',
   fan: 'M13 68C7 57 14 48 22 43C18 28 29 18 40 22C41 13 57 10 64 22C77 19 87 30 82 43C93 50 94 61 86 71C76 86 24 87 13 68Z',
   cushion: 'M18 17C29 19 38 23 50 23C62 23 71 19 82 17Q91 16 83 33C78 44 79 56 84 68Q91 85 81 84C70 82 61 77 50 77C39 77 30 82 19 84Q9 85 16 68C21 56 22 44 17 33Q9 16 18 17Z',
+  // Rounded and expressive silhouettes inspired by Material Shapes.
+  scoop: 'M13 47C11 30 20 22 32 26C39 14 57 15 65 24C76 17 89 26 87 40C97 49 92 63 81 67C74 82 61 85 50 80C37 88 25 80 22 72C10 69 6 56 13 47Z',
+  puddle: 'M15 63C9 54 17 44 30 40C42 36 39 19 54 22C69 25 65 38 78 39C91 40 97 51 87 60C91 71 79 79 66 76C53 85 35 83 29 74C22 75 14 71 15 63Z',
+  slanted: 'M40 20H80C90 20 92 26 88 35L67 75Q63 82 54 82H20C10 82 9 75 13 68L32 28Q35 20 40 20Z',
+  hexagon: 'M26 21Q29 16 36 16H64Q71 16 74 21L89 45Q93 51 89 57L74 81Q71 86 64 86H36Q29 86 26 81L11 57Q7 51 11 45Z',
+  arrowhead: 'M20 20Q22 12 31 16L87 44Q99 50 87 57L31 84Q22 88 20 80L28 56Q30 50 28 44Z',
+  bubble: 'M28 33C25 22 33 14 43 17C51 8 65 13 69 24C83 19 91 31 85 43C97 52 90 65 78 67C73 83 58 87 46 79C33 88 20 79 21 67C7 65 8 48 21 44Q23 37 28 33Z',
+  seedPod: 'M50 14C64 13 76 29 72 43C79 56 70 75 57 85Q50 91 43 85C30 75 21 56 28 43C24 29 36 13 50 14Z',
+  pentagon: 'M43 14Q50 9 57 14L83 32Q90 37 87 45L76 77Q74 85 66 85H34Q26 85 24 77L13 45Q10 37 17 32Z',
+  lemon: 'M14 52C9 44 15 38 24 38C32 23 47 20 60 25C73 20 83 28 83 38C96 44 95 55 84 61C79 76 62 82 50 76C33 83 19 72 18 62Q12 59 14 52Z',
+  lavender: 'M22 36C22 27 33 22 39 24C40 13 57 13 60 24C69 21 78 27 78 36C90 37 91 49 83 54C90 63 83 74 73 72C69 84 57 84 50 77C43 84 31 84 27 72C17 74 10 63 17 54C9 49 10 37 22 36Z',
+  bell: 'M50 15C59 15 63 22 65 29C77 35 79 49 79 58Q81 65 86 70Q92 76 84 80Q50 88 16 80Q8 76 14 70Q19 65 21 58C21 49 23 35 35 29C37 22 41 15 50 15Z',
+  crystal: 'M48 10Q52 7 56 12L72 26Q78 29 78 37V62Q78 69 73 73L54 90Q50 94 46 90L27 73Q22 69 22 62V37Q22 29 28 26Z',
+  mushroom: 'M9 47C5 37 17 18 37 16C55 8 81 19 89 35Q99 51 86 56L72 57C78 72 69 84 55 84H45C31 84 22 72 28 57L14 56Q9 55 9 47Z',
+  pinwheel: 'M50 27C60 14 76 11 81 21C84 28 77 35 75 40C92 40 97 55 86 61C80 65 74 62 69 63C76 79 64 90 55 83C49 79 48 73 44 70C32 85 16 80 18 67C19 59 26 56 28 51C11 48 10 33 20 28C30 23 41 29 50 27Z',
+  flame: 'M21 60C18 46 25 35 36 28C38 39 45 39 49 31C56 21 54 12 60 12C71 13 74 32 72 43C83 49 86 63 79 74C68 94 27 90 21 60Z',
+  acorn: 'M13 41C10 26 27 22 40 22C42 14 47 9 52 13Q57 17 55 21C71 21 88 26 87 41C91 48 86 55 79 56C78 70 65 83 54 88Q50 90 46 88C35 83 22 70 21 56C14 55 9 48 13 41Z',
+  echo: 'M16 37C16 27 25 20 36 20H64C75 20 84 27 84 37V47C96 55 95 67 85 73C78 79 67 77 61 74Q50 84 39 74C33 77 22 79 15 73C5 67 4 55 16 47Z',
+  orbitWave: 'M12 59C5 51 12 42 25 40C35 38 41 24 55 24C68 24 72 35 80 36C91 36 97 46 90 55C86 63 75 63 69 68C59 77 48 79 38 74C25 69 18 69 12 59Z',
   blob: 'M50 12C56 12 56 28 68 33C75 37 88 35 89 43C90 50 77 57 75 67C73 77 80 88 73 90C66 92 58 84 50 84C40 84 33 91 27 89C20 86 26 75 24 67C22 57 10 50 11 43C12 35 26 37 33 33C44 28 44 12 50 12Z',
   round: 'M50 13C72 13 87 28 87 51C87 73 71 87 50 87C28 87 13 73 13 51C13 28 28 13 50 13Z',
-  bud: 'M50 13C58 13 62 17 67 23C73 30 87 36 87 51C87 72 70 87 50 87C29 87 13 72 13 51C13 36 27 30 33 23C38 17 42 13 50 13Z',
   square: 'M32 17H68Q84 17 84 34V68Q84 84 68 84H32Q16 84 16 68V34Q16 17 32 17Z',
   triangle: 'M41 20Q50 6 59 20L86 67Q97 84 77 84H23Q4 84 14 67Z',
   pill: 'M40 24H60C80 24 89 37 89 52C89 68 78 79 60 79H40C22 79 11 68 11 52C11 37 21 24 40 24Z',
@@ -44,39 +62,127 @@ const motifs = {
 };
 
 const baseMotifs = {
-  fluff: 'specks', square: 'dots', flower: 'dots', ghost: 'specks', star: 'specks',
+  blob: 'specks', moon: 'dots', fluff: 'specks', square: 'dots', flower: 'dots', ghost: 'specks', star: 'specks',
   pill: 'bands', triangle: 'facets', leaf: 'bands', moss: 'dots', cloud: 'waves',
   heart: 'dots', diamond: 'facets', ripple: 'waves', clover: 'dots', snow: 'specks',
   drop: 'bands', bean: 'waves', gem: 'facets',
 };
 
 const collectionLooks = [
-  ['twin', 'bands'], ['octagon', 'bands'], ['drop', 'dots'], ['cloud', 'waves'], ['gem', 'facets'],
-  ['triangle', 'facets'], ['pill', 'waves'], ['scallop', 'specks'], ['ghost', 'specks'], ['leaf', 'bands'],
-  ['cushion', 'specks'], ['round', 'dots'], ['kite', 'facets'], ['crown', 'specks'], ['flower', 'dots'],
-  ['wave', 'waves'], ['arch', 'dots'], ['gem', 'specks'], ['heart', 'dots'], ['fan', 'dots'],
-  ['shell', 'dots'], ['square', 'dots'], ['comet', 'bands'], ['clover', 'dots'], ['star', 'specks'],
-  ['bow', 'bands'], ['snow', 'specks'], ['triangle', 'bands'], ['bean', 'waves'], ['diamond', 'bands'],
+  ['cushion', 'bands'], ['scoop', 'bands'], ['puddle', 'dots'], ['slanted', 'waves'], ['hexagon', 'facets'],
+  ['arrowhead', 'facets'], ['bubble', 'waves'], ['scallop', 'specks'], ['seedPod', 'specks'], ['pentagon', 'bands'],
+  ['lemon', 'specks'], ['lavender', 'dots'], ['wave', 'facets'], ['crown', 'specks'], ['bell', 'dots'],
+  ['twin', 'waves'], ['crystal', 'dots'], ['mushroom', 'specks'], ['pinwheel', 'dots'], ['comet', 'dots'],
+  ['arch', 'dots'], ['orbitWave', 'waves'], ['flame', 'bands'], ['shell', 'dots'], ['fan', 'specks'],
+  ['octagon', 'bands'], ['bow', 'specks'], ['acorn', 'bands'], ['echo', 'waves'], ['kite', 'bands'],
 ];
 
-const youngOutlines = {
-  blob:'bud', star:'bud', crown:'bud', snow:'bud',
-  square:'arch', octagon:'cushion', diamond:'cushion', gem:'cushion', kite:'drop',
-  clover:'twin', flower:'twin', bow:'twin', fluff:'cloud', scallop:'cloud',
-  ghost:'arch', triangle:'bud', drop:'bud', pill:'bean', leaf:'bean',
-  moon:'shell', shell:'bean', comet:'shell', wave:'moss', ripple:'moss',
-  heart:'fan', fan:'cloud', twin:'pill', cloud:'wave', moss:'wave',
+// Level two introduces one broad feature. The adult outline supplies the finer detail.
+const grain = 'M23 55C23 45 34 37 48 36C62 33 77 41 77 54C78 65 66 72 50 72C34 73 23 67 23 55Z';
+const bead = 'M50 29C62 29 71 40 71 54C71 68 61 76 49 76C35 76 28 67 28 54C28 42 36 29 50 29Z';
+const sliver = 'M29 52C32 40 48 32 60 33C71 34 75 44 71 55C68 66 56 73 42 72C30 71 25 63 29 52Z';
+const buds = {
+  corner: 'M29 37Q34 32 48 32L65 32Q77 33 78 46L78 58Q77 70 64 72L38 72Q24 70 24 58L24 49Q24 42 29 37Z',
+  facet: 'M45 28Q51 24 57 29L74 44Q81 50 75 59L57 74Q50 79 43 73L27 59Q21 53 27 45Z',
+  tip: 'M27 55C27 45 38 44 43 34Q50 21 56 33C60 43 76 43 76 56C76 68 65 75 50 75C35 75 25 68 27 55Z',
+  petals: 'M50 34C59 25 71 30 74 42C81 53 75 70 61 72Q50 76 39 72C25 70 19 53 26 42C29 30 41 25 50 34Z',
+  cloud: 'M24 50C21 42 30 33 39 35C44 26 59 25 65 36C76 35 82 47 77 56C77 67 64 74 50 72C37 76 22 69 23 59Q21 55 24 50Z',
+  dome: 'M24 57C24 40 36 28 50 28C65 28 77 40 77 57Q79 68 68 71Q50 76 32 71Q21 69 24 57Z',
+  sweep: 'M25 55C25 42 37 34 48 33C57 33 65 26 71 29C76 32 71 41 75 48C81 65 64 77 47 75C34 74 23 68 25 55Z',
+  long: 'M19 55C19 43 31 37 43 37L57 36C71 36 82 41 82 53C82 65 69 70 57 69L42 70C29 71 19 67 19 55Z',
 };
+const budFamilies = {
+  corner: ['square', 'octagon', 'cushion', 'slanted', 'pentagon'],
+  facet: ['diamond', 'gem', 'hexagon', 'crystal', 'kite'],
+  tip: ['blob', 'star', 'crown', 'triangle', 'drop', 'arrowhead', 'flame'],
+  petals: ['clover', 'flower', 'bow', 'heart', 'lavender', 'pinwheel', 'twin'],
+  cloud: ['fluff', 'snow', 'cloud', 'ripple', 'scallop', 'wave', 'moss', 'bubble', 'fan', 'scoop'],
+  dome: ['ghost', 'arch', 'bell', 'acorn', 'mushroom', 'echo'],
+  sweep: ['moon', 'shell', 'comet', 'bean', 'leaf', 'lemon'],
+  long: ['pill', 'puddle', 'seedPod', 'orbitWave'],
+};
+const grains = { corner: grain, facet: bead, tip: bead, petals: bead, cloud: grain, dome: bead, sweep: sliver, long: grain };
+const familyFor = new Map(Object.entries(budFamilies).flatMap(([family, names]) => names.map(name => [name, family])));
+const mixPoint = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
-export const starLevelScale = level => [.76, .83, .89, .95, 1][Math.min(level, 5) - 1];
+// Sample our closed, absolute SVG paths by arc length so a long edge and a tiny
+// corner receive proportional space, regardless of the number of Bézier commands.
+function perimeter(path) {
+  const points = [];
+  for (const [, command, args] of path.matchAll(/([MLHVQCZ])([^MLHVQCZ]*)/g)) {
+    const v = args.trim().split(/\s+/).map(Number);
+    const start = points.at(-1);
+    switch (command) {
+      case 'M': case 'L': points.push(v); break;
+      case 'H': points.push([v[0], start[1]]); break;
+      case 'V': points.push([start[0], v[0]]); break;
+      case 'Z': points.push(points[0]); break;
+      default: {
+        const controls = [start, v.slice(0, 2), v.slice(2, 4)];
+        if (command === 'C') controls.push(v.slice(4, 6));
+        for (let i = 1; i <= 10; i++) {
+          let row = controls;
+          while (row.length > 1) row = row.slice(1).map((next, j) => mixPoint(row[j], next, i / 10));
+          points.push(row[0]);
+        }
+      }
+    }
+  }
+  const lengths = [0];
+  for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + distance(points[i - 1], points[i]));
+  let end = 1;
+  const count = 48;
+  return Array.from({ length: count }, (_, i) => {
+    const target = lengths.at(-1) * i / count;
+    while (lengths[end] <= target) end++;
+    return mixPoint(points[end - 1], points[end], (target - lengths[end - 1]) / (lengths[end] - lengths[end - 1]));
+  });
+}
 
-export function starAppearance(shape, stage = 2, level = [1,3,4][stage]) {
-  if (stage === 0) return { path: outlines.round, pattern: '' };
-  if (level === 2) return { path: outlines.bud, pattern: '' };
+function winding(points) {
+  return Math.sign(points.reduce((area, [x, y], i) => {
+    const next = points[(i + 1) % points.length];
+    return area + x * next[1] - y * next[0];
+  }, 0));
+}
+
+function intermediatePaths(bud, adult) {
+  const from = perimeter(bud), to = perimeter(adult);
+  if (winding(from) !== winding(to)) to.reverse();
+  // Match the closest rotation of the two contours before blending. A crescent
+  // and its bud, for example, start at different places in their source SVGs.
+  const n = to.length;
+  let offset = 0, best = Infinity;
+  for (let shift = 0; shift < n; shift++) {
+    const cost = from.reduce((sum, p, i) => sum + distance(p, to[(i + shift) % n]) ** 2, 0);
+    if (cost < best) { best = cost; offset = shift; }
+  }
+  const coord = point => point.map(v => Number(v.toFixed(1))).join(' ');
+  function blend(amount) {
+    const ring = from.map((p, i) => mixPoint(p, to[(i + offset) % n], amount));
+    const middle = i => coord(mixPoint(ring[i], ring[(i + 1) % n], .5));
+    return 'M' + middle(n - 1) + ring.map((p, i) => 'Q' + coord(p) + ' ' + middle(i)).join('') + 'Z';
+  }
+  return [blend(.34), blend(.68)];
+}
+
+const pathsByOutline = new Map();
+const levelIndex = level => Math.max(1, Math.min(level, 5)) - 1;
+export const starLevelScale = level => [.76, .83, .89, .95, 1][levelIndex(level)];
+export const crescentFaceInset = (shape, level) => shape === 'moon' ? [0, 0, 3, 6, 9][levelIndex(level)] : 0;
+
+export function starAppearance(shape, stage = 2, level = [1, 2, 5][stage]) {
   const variant = shape.startsWith('soft-') ? Number(shape.slice(5)) : 0;
-  const [outline, motif] = collectionLooks[variant - 1] || [shape, baseMotifs[shape]];
-  if (stage === 1) return { path: outlines[youngOutlines[outline] || outline] || outlines.bud, pattern: '' };
-  return { path: outlines[outline] || outlines.round, pattern: motifs[motif] || '' };
+  const [name, motif] = collectionLooks[variant - 1] || [shape, baseMotifs[shape]];
+  const index = levelIndex(level);
+  const family = familyFor.get(name) || 'cloud';
+  const bud = buds[family], adult = outlines[name] || outlines.round;
+  if (index === 0) return { path: grains[family], pattern: '' };
+  if (index === 1) return { path: bud, pattern: '' };
+  if (index === 4) return { path: adult, pattern: motifs[motif] || '' };
+  if (!pathsByOutline.has(name)) pathsByOutline.set(name, intermediatePaths(bud, adult));
+  return { path: pathsByOutline.get(name)[index - 2], pattern: '' };
 }
 
 // Use the same soft light in the catalog, on the planet and in the canvas map.

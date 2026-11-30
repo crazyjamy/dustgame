@@ -62,13 +62,13 @@ body.modal-open .app-shell > .navigation {
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
-  gap: 10px;
+  gap: var(--space-related);
   align-items: center;
-  padding: 14px 18px;
+  padding: var(--space-action) var(--space-dialog);
   text-align: start;
 }
 .modal-heading h2 {
-  margin: 3px 0 0;
+  margin: var(--space-caption) 0 0;
   font-size: clamp(var(--text-title-small), 4vw, var(--text-title-large));
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -89,14 +89,13 @@ body.modal-open .app-shell > .navigation {
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  padding: 16px 18px 22px;
+  padding: var(--space-panel) var(--space-dialog) var(--space-section);
 }
 .modal-body > .dust-art { margin-top: 0; }
 @media (min-width: 701px) {
   #modal .modal-card {
     max-width: var(--dialog-desktop-width);
   }
-  .modal-heading, .modal-body { padding-inline: 24px; }
 }
 
 .room-open,

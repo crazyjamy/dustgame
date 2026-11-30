@@ -878,7 +878,10 @@ document.addEventListener('pointercancel',e=>finishRoomDrag(e,true),true);
 document.addEventListener('lostpointercapture',e=>{if(roomDrag?.pointerId===e.pointerId)cancelRoomInteraction();},true);
 window.addEventListener('blur',cancelRoomInteraction);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelRoomInteraction();});
-document.addEventListener('contextmenu',e=>{if(e.target.closest?.('[data-room-item]'))e.preventDefault();});
+// 게임 안의 글자·이미지 복사를 막는다. 별명 입력칸만 예외로 둔다.
+const copyAllowed=target=>Boolean(target?.closest?.('#nicknameInput'));
+for(const type of ['copy','cut','contextmenu','dragstart'])document.addEventListener(type,e=>{if(!copyAllowed(e.target))e.preventDefault();});
+document.addEventListener('selectstart',e=>{if(!e.target?.closest?.('input,textarea,select'))e.preventDefault();});
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'){
   if(!$('#modal').classList.contains('hidden')){close();return;}

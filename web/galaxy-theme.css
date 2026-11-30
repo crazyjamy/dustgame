@@ -3603,3 +3603,20 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   font-size: 0.8125rem;
   line-height: 1.55;
 }
+
+/* Block text and image copying in the game; the star nickname field stays editable. */
+html, body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+img, svg { -webkit-user-drag: none; }
+input, textarea, select {
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+#nicknameInput {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}

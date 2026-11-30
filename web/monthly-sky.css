@@ -296,16 +296,23 @@
 .sky-calendar-tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: stretch;
   gap: var(--space-caption) var(--space-related);
   font-size: var(--type-metadata);
 }
 .sky-calendar-tools label { grid-column: 1 / -1; color: var(--color-text-secondary); }
-#modal .sky-calendar-tools input {
+#modal .sky-calendar-tools :is(input, button) {
   box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
+  height: 44px;
   min-height: 44px;
+  margin: 0;
+}
+#modal .sky-calendar-tools input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: auto;
+  min-width: 0;
+  justify-self: stretch;
   padding: var(--space-related);
   border: 1px solid var(--color-border-control);
   border-radius: .5rem;
@@ -313,7 +320,7 @@
   color: var(--color-text-primary);
   font: inherit;
 }
-#modal .sky-calendar-tools button { margin: 0; }
+
 
 #modal .sky-day-stories {
   margin-block-start: var(--space-panel);

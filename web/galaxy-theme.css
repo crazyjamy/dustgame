@@ -2769,6 +2769,17 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 .reward-amount[data-kind=sparkle] i { color: var(--color-currency-sparkle); }
 .reward-amount i, .reward-amount i svg { display: block; width: 16px; height: 16px; }
 #modal .star-detail .star-profile-summary { margin: 16px 0; }
+#modal .star-detail .dust-art.silhouette + .star-profile-summary {
+  display: grid;
+  gap: var(--space-panel);
+  margin: var(--space-action) 0 0;
+}
+#modal .star-detail .star-profile-summary + .detail-collect-target {
+  margin-top: var(--space-action);
+}
+#modal .star-detail .detail-collect-target > .button {
+  margin-top: 0;
+}
 #modal .star-profile-summary .detail-tags { justify-content: center; margin: 0; }
 #modal .star-profile-summary .star-intro { margin: 8px 0 0; text-align: center; font-size: var(--text-body); line-height: 1.65; color: var(--color-text-primary); word-break: keep-all; overflow-wrap: anywhere; }
 

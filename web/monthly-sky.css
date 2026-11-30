@@ -36,7 +36,7 @@
 }
 .month-card-link{width:100%;margin-top:var(--space-action);padding:var(--space-related);background:transparent;color:inherit;border:1px solid var(--color-border-control);border-radius:.65rem}
 .month-cover{position:relative;isolation:isolate;display:grid;place-items:center;align-content:center;min-height:120px;text-align:center;border-radius:.65rem;padding:var(--space-panel);background:var(--glass-panel-sheen),var(--color-surface-raised);color:var(--color-brand-primary)}
-.month-cover>span{font:2.3rem/1.2 Georgia,serif}.month-cover p{margin:var(--space-caption) 0 0!important;color:var(--color-text-secondary)!important}.month-postcard footer{text-align:right}.month-card-link>b{display:block;margin:var(--space-related)}
+.month-cover>span{font:2.3rem/1.2 Georgia,serif}.month-cover p{margin:var(--space-caption) 0 0!important;color:var(--color-text-secondary)!important}.month-card-link>b{display:block;margin:var(--space-related)}
 .month-nav{display:flex;gap:var(--space-related);margin:var(--space-panel) 0}.month-nav button{flex:1}.month-reader .story-body,.month-postcard .story-body{line-height:1.85}.month-reader .observation-note{margin-top:var(--space-panel)}
 
 
@@ -54,6 +54,24 @@
   font-size: var(--text-body);
 }
 .month-reader > small, .month-postcard footer { color: var(--color-text-secondary); }
+.month-postcard .month-cover { min-height: 0; }
+.month-postcard footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-related);
+  text-align: end;
+}
+.month-postcard-portrait {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+#modal .month-postcard-portrait :is(.dust-art, svg) {
+  display: block;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
 .month-episode:enabled small { color: var(--color-brand-primary); }
 #modal :is(.sky-view,.month-reader) :focus-visible {
   outline: 2px solid var(--color-focus);

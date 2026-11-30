@@ -9,13 +9,14 @@ export function monthlyViews({esc}) {
   const openedEpisodes=new Set();
   const byId = id => monthlyStories.find(s => s.id === id);
   const fmt = id => releaseMonth(id).replace('-', '년 ') + '월';
-  const cover = s => '<div class="month-cover"><span aria-hidden="true">'+stamps[s.id]+'</span><b>'+esc(s.name)+'</b><p>'+esc(s.motif)+'</p></div>';
+  const cover = (s, showMotif) => '<div class="month-cover"><span aria-hidden="true">'+stamps[s.id]+'</span><b>'+esc(s.name)+'</b>'+(showMotif?'<p>'+esc(s.motif)+'</p>':'')+'</div>';
   function storyIcon(s) {
     const figure = constellationFigure(s.name);
     return figure ? art(figure, figure[1].length) : (stamps[s.id] || '✧');
   }
-  function postcard(s, sender) {
-    return '<article class="month-postcard">'+cover(s)+'<p class="story-body">'+esc(s.letter)+'</p><footer>'+esc(sender)+' 보냄</footer></article>';
+  function postcard(s, sender, portrait) {
+    const icon = portrait ? `<span class="month-postcard-portrait" aria-hidden="true">${portrait}</span>` : '';
+    return `<article class="month-postcard">${cover(s)}<p class="story-body">${esc(s.letter)}</p><footer>${icon}<span>${esc(sender)} 보냄</span></footer></article>`;
   }
   function panel(state,day,id) {
     const released = editions.filter(s => releaseMonth(s.id) <= day.slice(0,7));
@@ -46,7 +47,7 @@ export function monthlyViews({esc}) {
         return '<button class="month-episode" '+(open?'data-month-read="'+s.id+'-'+i+'"':'disabled')+'><span>'+releaseDays[i]+'일</span><b>'+esc(title)+'</b><small>'+(open?'읽기':i>=p.due?'공개 예정':'별빛 대기')+'</small></button>';
       }).join('');
       page='<label for="monthlyArchive">읽을 달</label><div class="select-field"><select id="monthlyArchive">'+options+'</select></div><h3>'+esc(s.title)+'</h3><p class="month-count">'+p.opened+'/5편 열림 · 귀환 별빛 '+p.credits+'/5개</p>'+latest+'<p>'+progress+'</p>'+actions+'<div class="story-chapters month-chapters">'+rows+'</div>'+
-        (p.opened===5?'<button class="month-card-link" data-month-card="'+s.id+'">'+cover(s)+'<b>완성 엽서 읽기</b></button>':'');
+        (p.opened===5?'<button class="month-card-link" data-month-card="'+s.id+'">'+cover(s,true)+'<b>완성 엽서 읽기</b></button>':'');
     }
     return '<section class="monthly-book" aria-label="월간 별자리 이야기">'+page+'</section>';
   }

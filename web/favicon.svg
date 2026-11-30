@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 3Q35 3 40 22L58 23Q63 24 59 29L46 41L50 57Q51 62 46 59L32 50L18 59Q13 62 14 57L18 41L5 29Q1 24 6 23L24 22Z" fill="#f7d980"/><circle cx="24" cy="32" r="2.5" fill="#352c58"/><circle cx="40" cy="32" r="2.5" fill="#352c58"/><path d="M28 39q4 5 8 0" fill="none" stroke="#352c58" stroke-width="2.5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="21 24 58 58">
+  <defs>
+    <linearGradient id="dust-light" x1="14%" y1="5%" x2="82%" y2="100%">
+      <stop offset="0" stop-color="#fcedc4"/>
+      <stop offset=".47" stop-color="#f7e17e"/>
+      <stop offset=".76" stop-color="#d9c0b7"/>
+      <stop offset="1" stop-color="#eaccca"/>
+    </linearGradient>
+    <radialGradient id="dust-reflection" cx="24%" cy="17%" r="58%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".72"/>
+      <stop offset=".38" stop-color="#f6fcff" stop-opacity=".27"/>
+      <stop offset="1" stop-color="#f6fcff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="dust-body" d="M50 29C62 29 71 40 71 54C71 68 61 76 49 76C35 76 28 67 28 54C28 42 36 29 50 29Z"/>
+  </defs>
+  <use href="#dust-body" fill="url(#dust-light)"/>
+  <use href="#dust-body" fill="url(#dust-reflection)" stroke="#fff" stroke-opacity=".27" stroke-width=".75"/>
+  <g fill="#352743">
+    <ellipse cx="41" cy="48" rx="2.5" ry="3.6"/>
+    <ellipse cx="59" cy="48" rx="2.5" ry="3.6"/>
+  </g>
+</svg>

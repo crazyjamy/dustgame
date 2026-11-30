@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=sky-calendar';
+import { english } from './english.mjs?v=a2af2a36';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

@@ -26,19 +26,25 @@ export function journal(s){
  }
  return j;
 }
-export function depart(s,pet,lv,essence,random=Math.random,now=Date.now()){
+export function canVisit(d,lv,essence){return lv>=d.level&&(!d.essence||d.essence===essence);}
+// target이 숫자면 지정 탐험: 목적지를 고르고 임무는 기존 가중치로 뽑는다. 엽서와 월간 별빛은 랜덤 탐험에만 남긴다.
+export function depart(s,pet,lv,essence,random=Math.random,now=Date.now(),target=null){
  const j=journal(s);
  if(j.trip||!pet)return false;
  const weighted=items=>items[Math.floor(random()*items.length)];
  const weights=q=>j.counts[q]?1:2;
  const pool=[];
  destinations.forEach((d,i)=>{
-  if(lv>=d.level&&(!d.essence||d.essence===essence))pool.push(i);
+  if(canVisit(d,lv,essence))pool.push(i);
  });
  if(!pool.length)return false;
- const i=weighted(pool),q=weighted([0,1].flatMap(n=>Array(weights(i*2+n)).fill(i*2+n)));
+ const chosen=Number.isInteger(target);
+ if(chosen&&!pool.includes(target))return false;
+ const i=chosen?target:weighted(pool),q=weighted([0,1].flatMap(n=>Array(weights(i*2+n)).fill(i*2+n)));
  const duration=tripSeconds[i]*(1-activeLevel(s,'windchime')*.05);
- j.trip={q,uid:pet.uid,end:now+Math.round(duration*1000),duration,postcardStop:postcardStop(s,pet,random)};return true;
+ j.trip={q,uid:pet.uid,end:now+Math.round(duration*1000),duration,postcardStop:chosen?null:postcardStop(s,pet,random)};
+ if(chosen)j.trip.chosen=true;
+ return true;
 }
 export function pendingReturns(state, now=Date.now()) {
  const trip=state.starTrips?.trip;

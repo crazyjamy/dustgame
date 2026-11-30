@@ -111,4 +111,7 @@ export default [
   [/^(.+) · 이미 받은 엽서 귀환$/, '$1 · Returning with a duplicate postcard'],
   [/^안녕, (.+)!$/, 'Hello, $1!'],
   [/^도안 발견 · (.+)$/, 'Blueprint found · $1'],
+  [/^(.+)로 떠나기$/, 'Go to $1'],
+  [/^얻는 재료 · (.+)$/, 'Material · $1'],
+  [/^Lv\.(\d+) 이상$/, 'Lv.$1+'],
 ];

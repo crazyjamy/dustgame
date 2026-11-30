@@ -4,7 +4,7 @@ import {bindPortraitPet} from './petting.mjs?v=europa-pose';
 import {today,sky,art,light} from './constellation.mjs?v=ae1f07f1';
 import {creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=cf833ec7';
 import {monthlyViews} from './monthly-sky-view.mjs?v=a2af2a36';
-import{destinations,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=cf4d2669';
+import{destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=cf4d2669';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
 import{storyParagraph,sentenceMarkup,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=notes-dec01';
@@ -893,9 +893,9 @@ function furnitureCard(f){
     <button class="button primary full" data-upgrade-furniture="${f.id}" ${price===null||state.gold<price?'disabled':''}>${price===null?'Lv.10 · 가장 포근한 모습':price+' 골드 · Lv.'+(lv+1)+'로 업그레이드'}</button>`;
  }
  return `<article class="furniture-card ${on?'placed':''}"><h2 class="furniture-heading">${f.name}</h2>
-  <div class="furniture-picture" style="--furniture-color:${f.color}">${furnitureArt(f.id,lv||1)}<span>${on?'우리 은하계에 있어요':owned?'보관 중 · 효과 쉼':'새로운 살림'} · ${owned?'Lv.'+lv+' / 10':'퀘스트 보상'}</span></div>
-  <div class="furniture-info"><span class="effect-badge">${furnitureEffect(state,f.id)}</span>${growth}
-   <div class="furniture-toolbar"><button class="button secondary" ${owned?`data-furniture="${f.id}"`:`data-quest-guide="furniture:${f.id}"`}>${on?'회수하기':owned?'은하계에 설치':'획득 퀘스트 보기'}</button><button class="text-button detail-link" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">이야기 ${lv} / 10</button></div>
+  <div class="furniture-picture" style="--furniture-color:${f.color}">${furnitureArt(f.id,lv||1)}${owned?`<span>${on?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span>`:''}</div>
+  <div class="furniture-info"><span class="effect-badge">${furnitureEffect(state,f.id)}</span><button class="text-button detail-link furniture-story-link" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">이야기 ${lv} / 10</button>${growth}
+   <div class="furniture-toolbar"><button class="button secondary" ${owned?`data-furniture="${f.id}"`:`data-quest-guide="furniture:${f.id}"`}>${on?'회수하기':owned?'은하계에 설치':'획득 퀘스트 보기'}</button></div>
   </div></article>`;
 }
 const ringNotes=[
@@ -990,7 +990,10 @@ function dailyWishesContent(all=false){
  const visible=all?wishes:wishes.slice(0,2);
  return `${all?'':`<h3>별들의 오늘의 부탁 <small>${status}</small></h3>`}<p>한국 시간 자정에 바뀌어요.</p>${visible.length?visible.map(({d,w})=>{
   const favorite=personality(d.id).favorite.id,installed=state.decorations.includes(favorite);
-  return `<article class="daily-wish${w.ready&&!w.done?' needs-review':''}"><div><b>${esc(dustName(d))}</b><p>“${esc(w.text)}”</p></div>${w.done?'<small>✓ 완료</small>':w.ready?`<button class="button reward" data-claim-wish="${d.uid}">고마움 받기 · ✧ ${w.reward}</button>`:w.kind===0&&!installed?`<button class="text-button detail-link" data-cozy-place="${d.uid}">${state.ownedFurniture.includes(favorite)?'보관한 설치물 보기':'획득 퀘스트 보기'}</button>`:`<button class="button secondary" data-place-wish="${d.uid}">${w.kind===0?'설치물 곁에 놓기':w.kind===1?'창가에 놓기':'친구 곁에 놓기'}</button>`}</article>`;
+  // 부탁 카드: 받을 고마움(노랑 면) · 진행 중(기본 면) · 완료(면 없이 테두리)로 상태를 구분한다.
+  const wishState=w.done?'is-done':w.ready?'is-ready needs-review':'is-open';
+  const wishLabel=w.done?'✓ 완료':w.ready?'들어줬어요':'진행 중';
+  return `<article class="daily-wish wish-card ${wishState}"><div class="wish-head"><span class="wish-star" aria-hidden="true">${dustArt(d.id,0)}</span><div><b>${esc(dustName(d))}</b><small>${wishLabel}</small></div></div><p class="wish-text">“${esc(w.text)}”</p>${w.done?'':w.ready?`<button class="button reward" data-claim-wish="${d.uid}">고마움 받기 · ✧ ${w.reward}</button>`:w.kind===0&&!installed?`<button class="text-button detail-link" data-cozy-place="${d.uid}">${state.ownedFurniture.includes(favorite)?'보관한 설치물 보기':'획득 퀘스트 보기'}</button>`:`<button class="button secondary" data-place-wish="${d.uid}">${w.kind===0?'설치물 곁에 놓기':w.kind===1?'창가에 놓기':'친구 곁에 놓기'}</button>`}</article>`;
  }).join(''):'<p>은하계에 머무는 별이 생기면 부탁이 여기에 나타나요.</p>'}${!all&&wishes.length>2?'<button class="text-button detail-link" data-quest-guide="wishes-all">부탁 전체 보기</button>':''}`;
 }
 function refreshDailyWishes(uid){
@@ -1072,11 +1075,14 @@ function journalReward(entry){
 function journalEntry(entry, drops=[]){
  const labels={offline:'부재 중 이야기',postcard:'모험에서 온 소식',favorite:'오래 함께한 설치물',friend:'친구와의 발견',wish:'작은 부탁',story:'이야기 다음의 하루'};
  const reward=journalReward(entry);
- const rows=entry.text.split('\n').map((line,index,lines)=>{
-  const stars=DUSTS.filter(d=>line.includes(d.name)||entry.title.startsWith(d.name));
-  const art=stars.map(d=>dustArt(d.id,0)).join('');
+ const lines=entry.text.split('\n');
+ const lineArt=lines.map(line=>DUSTS.filter(d=>line.includes(d.name)||entry.title.startsWith(d.name)).map(d=>dustArt(d.id,0)).join(''));
+ // 한 기록 안의 본문 줄은 같은 왼쪽 선에서 시작한다. 별 그림이 있는 기록만 그림 칸을 모든 줄에 둔다.
+ const artColumn=lineArt.some(Boolean);
+ const rows=lines.map((line,index)=>{
+  const art=lineArt[index];
   const receipt=reward && index===lines.length-1 ? `<small class="journal-sparkles">${uiIcon('sparkle')}<span>반짝이 +${reward}</span></small>` : '';
-  return `<p class="journal-line${receipt?' has-receipt':''}">${art||receipt?`<span class="journal-stars" aria-hidden="true">${art}</span>`:''}<span>${esc(line)}</span>${receipt}</p>`;
+  return `<p class="journal-line${receipt?' has-receipt':''}${artColumn?' has-art-column':''}">${artColumn?`<span class="journal-stars" aria-hidden="true">${art}</span>`:''}<span>${esc(line)}</span>${receipt}</p>`;
  }).join('');
  const links=entry.linkedStories||(entry.storyUid?[entry]:[]);
  const afterword=links.map(story=>{
@@ -1631,6 +1637,8 @@ function skyButton(){
  return `<button class="night-figure${completed?' is-complete':''}" data-trip-tab="sky" aria-label="오늘 밤의 ${f[0]} · ${completed?'완성':'별빛 '+n+'/'+f[1].length}">${art(f,n)}<span aria-hidden="true">${f[0]}${completed?' · 완성':''}</span></button>`;
 }
 let calendarDay='', monthViewId='', skyDatesOpen=false, skyMonthlyOpen=false, skyReaderFocus='';
+// 탐험 목적지 선택: 'random' 또는 destinations 인덱스. 저장하지 않고 수첩을 여는 동안만 유지한다.
+let tripTarget='random';
 const monthly = monthlyViews({esc});
 function chapterRows(chapters, origin) {
  return chapters.map(({story,index,date,fresh})=>`<button type="button" class="shared-record-row${fresh?' needs-review':''}" id="chapter-${origin}-${story.id}-${index}" data-month-origin="${origin}" data-month-read="${story.id}-${index}">
@@ -1798,6 +1806,24 @@ const tripDiscoveries=[
  '달빛에 반짝이던 돌을 찾아왔어요.',
  '분화구에서 달빛석 하나를 골라 왔어요.'
 ];
+function tripTargetPicker(pet){
+ const lv=level(pet.xp),essence=getDust(pet.id).essence;
+ if(tripTarget!=='random'&&!canVisit(destinations[Number(tripTarget)],lv,essence))tripTarget='random';
+ const option=(value,label,meta,ok)=>`<label class="trip-target${ok?'':' is-locked'}"><input type="radio" name="trip-target" value="${value}" ${String(tripTarget)===String(value)?'checked':''} ${ok?'':'disabled'}><span><b>${label}</b><small>${meta}</small></span></label>`;
+ const options=[option('random','랜덤','엽서·별빛',true)].concat(destinations.map((d,i)=>{
+  const ok=canVisit(d,lv,essence);
+  const need=[`Lv.${d.level} 이상`].concat(d.essence?[ESSENCES.find(e=>e.id===d.essence).name+' 별']:[]).join(' · ');
+  return option(i,d.name,ok?d.material:uiIcon('lock')+' '+need,ok);
+ })).join('');
+ const chosen=tripTarget==='random'?null:destinations[Number(tripTarget)];
+ const note=chosen?`<p class="trip-target-note">${icon(chosen.materialArt)}<span>얻는 재료 · ${chosen.material}</span></p><p class="help-text">지정 탐험은 엽서와 별빛을 남기지 않아요.</p>`:'<p>돌아오는 길에 엽서를 보낼 때도 있어요.</p>';
+ return `<fieldset class="trip-targets"><legend>목적지</legend>${options}</fieldset>${note}<button class="button primary full" data-trip-start>${chosen?chosen.name+'로 떠나기':'랜덤 탐험 떠나기'}</button>`;
+}
+document.addEventListener('change',e=>{
+ if(e.target?.name!=='trip-target')return;
+ tripTarget=e.target.value;openTrips('trip');
+ document.querySelector(`input[name="trip-target"][value="${tripTarget}"]`)?.focus();
+});
 function openTrips(tab='trip',focusSelector=''){
  rememberSkySections();
  const j=journal(state),t=j.trip,pet=selected();
@@ -1824,8 +1850,7 @@ function openTrips(tab='trip',focusSelector=''){
   body=`<section class="expedition-entry">
    <header class="expedition-heading"><span class="expedition-icon">${pet?dustPortrait(pet):uiIcon('planet')}</span>
     <div>${pet?`<small>Lv.${level(pet.xp)}</small>`:''}<h3>${pet?esc(dustName(pet))+'의 탐험':'탐험할 별이 필요해요'}</h3></div>
-   </header><p>${pet?'돌아오는 길에 엽서를 보낼 때도 있어요.':'보관함에서 별을 은하계로 데려와 주세요.'}</p>
-   <button class="button primary full" data-trip-start ${pet?'':'disabled'}>랜덤 탐험 떠나기</button></section>`;
+   </header>${pet?tripTargetPicker(pet):'<p>보관함에서 별을 은하계로 데려와 주세요.</p><button class="button primary full" data-trip-start disabled>랜덤 탐험 떠나기</button>'}</section>`;
  }
  modal('루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content">${body}${tab==='trip'&&state.adventures.length?legacyTravelers():''}${tab==='log'?tripButton(uiIcon('mail')+' 받은 모험 엽서 '+state.life.postcards.length,'data-postcards'):''}</div></div>`);
  $('.modal-card').classList.add('trip-book-dialog');
@@ -1869,7 +1894,7 @@ document.addEventListener('click',e=>{
  }
  if('tripUi' in a||a.tripTab)return openTrips(a.tripTab);
  let ok=false;
- if('tripStart' in a){const p=selected();if(p)ok=depart(state,p,level(p.xp),getDust(p.id).essence);}
+ if('tripStart' in a){const p=selected();if(p)ok=depart(state,p,level(p.xp),getDust(p.id).essence,Math.random,Date.now(),tripTarget==='random'?null:Number(tripTarget));}
  else if('tripCollect' in a){
   if(!j.trip)return;
   const quest=j.trip.q,i=Math.floor(quest/2),first=quest%2===0&&!j.blueprints[i];
@@ -1878,14 +1903,16 @@ document.addEventListener('click',e=>{
   const before={gold:state.gold,material:j.stock[i],sparkles:state.sparkles,essence:state.materials.essence[essenceId]};
   const previous=state.life.postcards.length;
   const traveler=state.dusts.find(d=>d.uid===j.trip.uid);
+  const chosenTrip=!!j.trip.chosen;
   if(!collectTrip(state))return;
   const letter=state.life.postcards.length>previous?state.life.postcards[0]:null;
   const day=today(), sender=traveler?dustName(traveler):'별';
-  light(state,sender,!!letter,day);
-  const credited=creditReturn(state,sender,day);
+  // 지정 탐험은 별자리 달력과 월간 별빛을 채우지 않는다.
+  if(!chosenTrip)light(state,sender,!!letter,day);
+  const credited=chosenTrip?null:creditReturn(state,sender,day);
   if(credited)monthViewId=credited.story.id;
   const story=credited?.story||activeStory(state,day);
-  const progress=story&&monthStatus(state,story,day);
+  const progress=!chosenTrip&&story&&monthStatus(state,story,day);
   const completed=credited?.opened&&progress.opened===5;
   const sparkleGain=state.sparkles-before.sparkles;
   const essenceGain=state.materials.essence[essenceId]-before.essence;

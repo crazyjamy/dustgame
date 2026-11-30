@@ -3333,3 +3333,140 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   line-height: 1.45;
   color: var(--color-text-primary);
 }
+
+/* 2026-11-30 화면 코멘트: 설치물 카드는 이름·그림·효과·이야기·버튼을 가운데 정렬 */
+#main .furniture-card > .furniture-heading { text-align: center; }
+#main .furniture-card .furniture-info { text-align: center; }
+#main .furniture-card .furniture-info .effect-badge { display: block; margin-inline: auto; }
+#main .furniture-card .furniture-info .furniture-story-link {
+  display: flex;
+  width: fit-content;
+  margin: var(--space-caption) auto 0;
+}
+#main .furniture-card .journey-cue { justify-content: center; text-align: center; }
+#main .furniture-card .furniture-info .recipe-material { justify-content: center; }
+#main .furniture-info .furniture-toolbar { justify-content: center; }
+
+/* 2026-11-30 화면 코멘트: 생활 기록의 본문 줄은 같은 왼쪽 선에서 시작 */
+.life-dialog .journal-line.has-art-column .journal-stars { min-width: 1.5rem; }
+.life-dialog .journal-line.has-receipt:not(.has-art-column) { display: block; }
+#modal .life-dialog .journal-line.has-receipt:not(.has-art-column) .journal-sparkles {
+  display: flex;
+  align-items: center;
+  gap: var(--space-caption);
+  margin-top: var(--space-caption);
+}
+
+/* 2026-11-30 화면 코멘트: 설치물 카드 간격을 디자인 기준(안쪽 16px, 관련 8px, 행동 12px)으로 정리 */
+#main .furniture-card > .furniture-heading { padding: var(--space-panel) var(--space-panel) 0; }
+#main .furniture-card .furniture-picture {
+  height: auto;
+  padding-block: var(--space-related);
+}
+#main .furniture-card .furniture-picture > span { margin-top: var(--space-caption); }
+#main .furniture-card .furniture-info { padding: 0 var(--space-panel) var(--space-panel); }
+#main .furniture-card .furniture-info .effect-badge { margin-top: 0; }
+#main .furniture-card .furniture-info .furniture-story-link { margin-top: var(--space-caption); }
+
+/* 2026-11-30 화면 코멘트: 나리의 설치물 퀘스트는 모든 항목을 같은 면·여백·글자 위계로 표시 */
+#modal .quest-guide-dialog #furnitureMissions > h3 { margin: 0 0 var(--space-related); }
+#modal .quest-guide-dialog #furnitureMissions .daily-wish {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-related) 12px;
+  padding: 12px;
+  border-radius: var(--radius-field);
+  text-align: start;
+}
+#modal .quest-guide-dialog #furnitureMissions .daily-wish:not(.needs-review) { background: var(--color-surface-raised); }
+#modal .quest-guide-dialog #furnitureMissions .daily-wish + .daily-wish { margin-top: var(--space-action); }
+#modal .quest-guide-dialog #furnitureMissions .furniture-art { width: 36px; height: 36px; }
+#modal .quest-guide-dialog #furnitureMissions .daily-wish b {
+  display: block;
+  font-size: var(--type-item-title);
+  font-weight: 650;
+  line-height: 1.45;
+}
+#modal .quest-guide-dialog #furnitureMissions .daily-wish p {
+  margin: var(--space-caption) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+#modal .quest-guide-dialog #furnitureMissions .daily-wish > small {
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+}
+
+/* 2026-11-30 화면 코멘트: 나리의 오늘의 부탁은 생활 수첩처럼 카드로 표시하고 상태별 면을 나눈다 */
+#modal .quest-guide-dialog #dailyWishes > p { margin: 0 0 var(--space-related); color: var(--color-text-secondary); font-size: var(--type-metadata); }
+#modal .quest-guide-dialog #dailyWishes .wish-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: normal;
+  gap: var(--space-related);
+  padding: var(--space-panel);
+  border-radius: var(--radius-field);
+  text-align: start;
+}
+#modal .quest-guide-dialog #dailyWishes .wish-card + .wish-card { margin-top: var(--space-action); }
+#modal .quest-guide-dialog #dailyWishes .wish-card.is-open { background: var(--color-surface-raised); }
+#modal .quest-guide-dialog #dailyWishes .wish-card.is-done {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+}
+#modal #dailyWishes .wish-head { display: flex; align-items: center; gap: var(--space-related); min-width: 0; }
+#modal #dailyWishes .wish-star { display: inline-flex; flex: none; }
+#modal #dailyWishes .wish-star svg { display: block; width: 2rem; height: 2rem; }
+#modal #dailyWishes .wish-head b { display: block; font-size: var(--type-item-title); font-weight: 650; line-height: 1.45; }
+#modal #dailyWishes .wish-head small { display: block; margin-top: 2px; font-size: var(--type-metadata); line-height: 1.5; color: var(--color-text-secondary); }
+#modal #dailyWishes .wish-card.is-ready .wish-head small { color: var(--color-reward); }
+#modal #dailyWishes .wish-text { margin: 0; font-size: var(--type-reading); line-height: 1.6; color: var(--color-text-reading); }
+#modal #dailyWishes .wish-card.is-done :is(.wish-text, .wish-head b) { color: var(--color-text-secondary); }
+#modal .quest-guide-dialog #dailyWishes .wish-card .button { justify-self: stretch; width: 100%; max-width: none; min-height: var(--size-reading-target); }
+#modal #dailyWishes .wish-card .detail-link { justify-self: start; min-height: var(--size-reading-target); }
+
+/* 2026-11-30 화면 코멘트: 랜덤 탐험 카드 안의 목적지 선택 (Radio Group, 잠긴 곳은 조건 표시) */
+#modal .trip-targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-related);
+  margin: var(--space-related) 0 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+#modal .trip-targets legend {
+  grid-column: 1 / -1;
+  margin-bottom: var(--space-related);
+  padding: 0;
+  font-size: var(--type-metadata);
+  color: var(--color-text-secondary);
+}
+#modal .trip-target {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--size-reading-target);
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-field);
+  cursor: pointer;
+}
+#modal .trip-target input { position: absolute; opacity: 0; pointer-events: none; }
+#modal .trip-target span { display: grid; gap: 2px; min-width: 0; }
+#modal .trip-target b { font-size: var(--text-body); font-weight: 650; color: var(--color-text-primary); }
+#modal .trip-target small { display: inline-flex; align-items: center; gap: 4px; font-size: var(--type-metadata); color: var(--color-text-secondary); }
+#modal .trip-target small svg { width: 12px; height: 12px; }
+#modal .trip-target:has(input:checked) {
+  border-color: var(--color-action-primary);
+  box-shadow: inset 0 0 0 1px var(--color-action-primary);
+}
+#modal .trip-target:has(input:checked) b { color: var(--color-action-primary); }
+#modal .trip-target:has(input:focus-visible) { outline: 2px solid var(--color-action-primary); outline-offset: 2px; }
+#modal .trip-target.is-locked { cursor: not-allowed; opacity: .55; }
+#modal .trip-target-note { display: flex; align-items: center; gap: var(--space-related); margin: var(--space-action) 0 0; }
+#modal .trip-target-note .material-icon { width: 24px; height: 24px; }
+#modal .trip-targets + p, #modal .trip-target-note + .help-text { margin-top: var(--space-caption); }
+#modal .trip-targets ~ [data-trip-start] { margin-top: var(--space-action); }

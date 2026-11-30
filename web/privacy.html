@@ -71,10 +71,16 @@
     @supports (appearance: base-select) and selector(::picker(select)) {
       .select-field::after { display: none; }
       .select-field select {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-caption);
         appearance: base-select;
         padding-inline: var(--space-action);
       }
-      .select-field select::picker-icon { color: var(--color-text-secondary); }
+      .select-field select::picker-icon {
+        margin-inline-start: auto;
+        color: var(--color-text-secondary);
+      }
       .select-field select:open::picker-icon { rotate: 180deg; }
       .select-field select::picker(select) {
         appearance: base-select;

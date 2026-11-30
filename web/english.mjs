@@ -61,6 +61,7 @@ const copy = new Map(`
 같은 설치물은 한 개씩, 다른 설치물 효과는 함께 적용돼요. 골드는 설치물에만 사용해요. 하루 반짝이 수량은 생성할 때 정해져요. 유리병은 은하계를 보는 동안만 자동으로 주워요. 새 엽서와 오늘 첫 수확 보상은 한 번만 받아요.|Place one of each item. Different items combine their effects. Gold upgrades furniture. Daily sparkle yields are set when they appear. The jar collects them while your galaxy is open. Each new postcard and the first harvest of the day award their bonus once.
 성장과 골드 안내|Growth and gold guide
 자세한 게임 설명|How to play
+개인정보 처리방침|Privacy policy
 나의 별 기록|My save
 내보내기에는 성장·수집·설치물·엽서·별명과 설정이 포함돼요.|Your export includes progress, collections, furniture, postcards, nicknames and settings.
 불러오기·초기화 전 기록은 최근 한 개만 복구용으로 보관해요.|One backup is kept before an import or reset.

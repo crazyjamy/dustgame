@@ -1248,6 +1248,9 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 #modal .settings-dialog .record-help:hover {
   background: var(--color-surface-raised);
 }
+#modal .settings-dialog a.record-help {
+  text-decoration: none;
+}
 #modal .settings-dialog .record-help :is(i, span) {
   color: var(--color-accent-highlight);
 }

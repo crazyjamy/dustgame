@@ -2650,7 +2650,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   cursor: pointer;
   z-index: 2;
 }
-.night-figure svg, .sky-calendar svg { display: block; width: 100%; }
+.night-figure svg { display: block; width: 100%; }
 .night-figure svg { filter: drop-shadow(0 0 5px #bfdcff85); }
 .night-figure line { stroke-width: 1.25; }
 .night-figure circle { opacity: .8; }
@@ -2673,8 +2673,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   }
   .night-figure.is-complete span { color: var(--color-currency-gold); }
 }
-.sky-calendar>svg{width:90px;color:#75639e}.sky-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;margin:12px 0}.sky-days button{padding:5px 0;border:0;border-radius:8px;background:transparent;color:inherit}.sky-days button[aria-pressed=true]{background:#e3d8f4;color:#372b48}.sky-calendar input{font:inherit}
-
 .quest-guide-dialog .mission-section > summary {cursor:pointer;min-height:44px;line-height:1.5;align-content:center;overflow-wrap:anywhere}
 .quest-guide-dialog .mission-section > summary small {font-weight:500;margin-inline-start:.4em}
 .quest-guide-dialog details.mission-section:not([open]) {display:block}
@@ -3126,15 +3124,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 .app-shell .collection-record-tabs [role=tab] { flex: 1 0 auto; white-space: nowrap; }
 .sky-collection { display: grid; gap: 4px; text-align: start; }
 .sky-collection > .button { justify-self: start; margin-block-start: 12px; }
-#modal .sky-day-stories { margin: 14px 0 18px; text-align: start; }
-#modal .sky-day-stories > h3 { margin: 0 0 8px; }
-#modal .sky-day-stories > .text-button { min-height: 44px; }
-.sky-calendar .sky-days button { position: relative; }
-.sky-calendar .sky-days button.has-story::after {
-  content: ''; position: absolute; bottom: 1px; inset-inline-start: calc(50% - 2px);
-  width: 4px; height: 4px; border-radius: 50%; background: var(--color-reward);
-}
-.sky-calendar .sky-days button.has-story[aria-pressed=true]::after { background: currentColor; }
 
 /* The dialog is the enclosing surface. Keep controls and reading groups distinct. */
 #mixContent .popup-mix { padding: 0; border: 0; background: transparent; box-shadow: none; }

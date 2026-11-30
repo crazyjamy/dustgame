@@ -21,7 +21,7 @@ export function monthlyViews({esc}) {
     const released = editions.filter(s => releaseMonth(s.id) <= day.slice(0,7));
     const selected = byId(id);
     const s = released.includes(selected) ? selected : (activeStory(state,day) || released.at(-1));
-    let page = '';
+    let page = '<p>아직 공개된 월간 이야기가 없어요.</p>';
     if (s) {
       const p = status(state,s,day), target = activeStory(state,day);
       const options = released.slice().reverse().map(t=>'<option value="'+t.id+'" '+(t===s?'selected':'')+'>'+fmt(t.id)+' · '+esc(t.name)+'</option>').join('');
@@ -48,7 +48,7 @@ export function monthlyViews({esc}) {
       page='<label for="monthlyArchive">읽을 달</label><div class="select-field"><select id="monthlyArchive">'+options+'</select></div><h3>'+esc(s.title)+'</h3><p class="month-count">'+p.opened+'/5편 열림 · 귀환 별빛 '+p.credits+'/5개</p>'+latest+'<p>'+progress+'</p>'+actions+'<div class="story-chapters month-chapters">'+rows+'</div>'+
         (p.opened===5?'<button class="month-card-link" data-month-card="'+s.id+'">'+cover(s)+'<b>완성 엽서 읽기</b></button>':'');
     }
-    return '<section class="monthly-book"><h2>월간 별자리 이야기</h2>'+page+'</section>';
+    return '<section class="monthly-book" aria-label="월간 별자리 이야기">'+page+'</section>';
   }
   function reader(state,day,id,index) {
     const s=byId(id);

@@ -1,9 +1,9 @@
-import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=88f9a59f';
+import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=sky-calendar';
 import {portraitReaction} from './portrait-reactions.mjs';
 import {bindPortraitPet} from './petting.mjs?v=europa-pose';
 import {today,sky,art,light} from './constellation.mjs?v=ae1f07f1';
 import {creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=cf833ec7';
-import {monthlyViews} from './monthly-sky-view.mjs?v=notes-dec01';
+import {monthlyViews} from './monthly-sky-view.mjs?v=sky-calendar';
 import{destinations,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=cf4d2669';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
@@ -515,6 +515,11 @@ function tick(finish=true){
  const trip=state.starTrips?.trip,clock=$('#tripClock');
  if(trip){const seconds=Math.max(0,Math.ceil(((trip.end??0)-Date.now())/1000));
  const door=$('#adventureDoorStatus');if(door&&!pendingReturns(state))door.textContent=seconds?'탐험 중 · '+seconds+'초':'돌아온 별 맞이하기';
+ const nextAction=$('#skyTodayAction[data-sky-in-flight]');
+ if(nextAction&&!seconds){
+  nextAction.removeAttribute('data-sky-in-flight');
+  nextAction.textContent='귀환 보상 받으러 가기';
+ }
  if(clock){if(seconds){clock.textContent=seconds+'초 뒤 돌아와요';clock.previousElementSibling.value=clock.previousElementSibling.max-seconds;}else openTrips();}}
  if(finish&&!document.hidden){tickLife();maybeShowFinalStory();maybeShowReturnBook();}
  if(!finish||page==='explore'||!state.pending)return;
@@ -1625,7 +1630,7 @@ function skyButton(){
  const completed=n>=f[1].length;
  return `<button class="night-figure${completed?' is-complete':''}" data-trip-tab="sky" aria-label="오늘 밤의 ${f[0]} · ${completed?'완성':'별빛 '+n+'/'+f[1].length}">${art(f,n)}<span aria-hidden="true">${f[0]}${completed?' · 완성':''}</span></button>`;
 }
-let calendarDay='', monthViewId='';
+let calendarDay='', monthViewId='', skyDatesOpen=false, skyMonthlyOpen=false, skyReaderFocus='';
 const monthly = monthlyViews({esc});
 function chapterRows(chapters, origin) {
  return chapters.map(({story,index,date,fresh})=>`<button type="button" class="shared-record-row${fresh?' needs-review':''}" id="chapter-${origin}-${story.id}-${index}" data-month-origin="${origin}" data-month-read="${story.id}-${index}">
@@ -1643,6 +1648,7 @@ function showMonthlyCard(id, origin='calendar') {
  const p=monthStatus(state,s,today());
  if(p.opened!==5)return;
  if(!p.cardSeen){state.monthlySky.entries[id].cardSeen=true;save();}
+ rememberSkySections();
  modal(s.name+' 완성 엽서',monthly.postcard(s,p.sender)+monthReturn(origin));
 }
 function monthReturn(origin){
@@ -1659,6 +1665,7 @@ function openMonthlyEpisode(id,index,origin='calendar'){
   if(final)delete entry.finalPending;
   if(first||final)save();
  }
+ rememberSkySections();
  const back=monthReturn(origin);
  modal(chapter.title,chapter.html+back);
  $('.modal-card').dataset.monthOrigin=origin;
@@ -1670,33 +1677,119 @@ function maybeShowFinalStory(){
  const story=pendingFinalStory(state,today());
  if(story)openMonthlyEpisode(story.id,4);
 }
-function openMonthlyChoice(id) {monthViewId=id;openTrips('sky');}
+function rememberSkySections(){
+ const dates=$('#skyDates'), monthlySection=$('#skyMonthly');
+ if(dates)skyDatesOpen=dates.open;
+ if(monthlySection)skyMonthlyOpen=monthlySection.open;
+}
+function openMonthlyChoice(id) {
+ monthViewId=id;
+ openTrips('sky','#monthlyArchive');
+}
 document.addEventListener('change',e=>{
  if(e.target.id==='monthlyArchive')openMonthlyChoice(e.target.value);
 });
 
-function selectCalendarDay(day,focusDate=false){
- calendarDay=day;
- const panel=$('.sky-calendar');
- if(!panel)return;
- panel.outerHTML=calendar();
- $(focusDate?'#skyDate':'[data-sky-day="'+day+'"]')?.focus({preventScroll:true});
+function skyDateLabel(day,monthOnly=false){
+ const options=monthOnly?{year:'numeric',month:'long'}:{month:'long',day:'numeric',weekday:'short'};
+ return new Intl.DateTimeFormat(userPrefs.language==='en'?'en':'ko',{...options,timeZone:'UTC'}).format(new Date(day+'T00:00:00Z'));
 }
-function calendar(){
- const day=calendarDay||today(),f=sky(day),book=state.nightSky,entry=book?.days[day];
- const n=day===today()?book?.counts[f[0]]||0:entry?.count||0;
- const month=day.slice(0,7),first=new Date(month+'-01T00:00:00Z'),days=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
- const chapters=collectedChapters(state,today()),events=new Set(chapters.map(c=>c.date).filter(Boolean));
- const daily=chapters.filter(c=>c.date===day);
- const cells=Array.from({length:days},(_,i)=>{
-  const date=month+'-'+String(i+1).padStart(2,'0');
-  return `<button data-sky-day="${date}" class="${events.has(date)?'has-story':''}" aria-label="${date}${events.has(date)?' · 별자리 이야기':''}" aria-pressed="${date===day}" style="${i===0?'grid-column:'+(first.getUTCDay()+1):''}">${i+1}${book?.days[date]?' ✦':''}</button>`;
+function skyToday(day,chapters,trip){
+ const f=sky(day), count=state.nightSky?.counts[f[0]]||0, total=f[1].length;
+ const target=activeStory(state,day), progress=target&&monthStatus(state,target,day);
+ const fresh=chapters.find(c=>c.fresh);
+ let note='루미에게서 랜덤 탐험 보상을 받으면 별빛 하나가 켜져요.';
+ let action='';
+ if(fresh){
+  note=esc(fresh.story.episodes[fresh.index][0]);
+  action=`<button id="skyTodayAction" type="button" class="button primary full" data-month-read="${fresh.story.id}-${fresh.index}">새 이야기 읽기</button>`;
+ }else if(count<total||progress?.credits<5){
+  const returned=trip&&(trip.end??0)<=Date.now();
+  const label=trip?(returned?'귀환 보상 받으러 가기':'탐험 진행 보기'):'별빛 모으러 가기';
+  if(progress?.credits<5&&progress.opened===progress.due&&progress.credits>progress.opened){
+   note='다음 이야기에 쓸 별빛을 모아 뒀어요.';
+  }else if(count>=total){
+   note='루미에게서 랜덤 탐험 보상을 받아 월간 이야기에 쓸 별빛을 모아요.';
+  }
+  if(!trip&&!selected()){
+   note='별빛을 모으려면 별을 먼저 은하계로 데려와 주세요.';
+   action='<button id="skyTodayAction" type="button" class="button primary full" data-page="storage">별을 데려오러 가기</button>';
+  }else{
+   action=`<button id="skyTodayAction" type="button" class="button primary full" data-trip-tab="trip" ${trip&&!returned?'data-sky-in-flight':''}>${label}</button>`;
+  }
+ }else if(progress?.opened<5){
+  note='다음 이야기에 쓸 별빛을 모두 모았어요.';
+ }else{
+  note='오늘 밤의 별자리를 완성했어요.';
+ }
+ const monthlyProgress=progress?`<div class="sky-month-progress"><div><span>월간 이야기</span><strong>${esc(target.name)}</strong></div><span>${progress.opened} / 5 <span>편 열림</span></span></div>`:'';
+ return `<section class="sky-today" aria-labelledby="skyTodayTitle">
+  <div class="sky-today-main"><div><div class="sky-kicker"><span>오늘 밤</span><time datetime="${day}" translate="no">${skyDateLabel(day)}</time></div>
+  <h3 id="skyTodayTitle" tabindex="-1">${esc(f[0])}</h3><div class="sky-light-count"><span>별빛</span> <strong>${count} / ${total}</strong></div>
+  <progress aria-label="오늘 밤 별빛" max="${total}" value="${count}"></progress></div>
+  <div class="sky-figure">${art(f,count)}</div></div>
+  ${monthlyProgress}
+  <div class="sky-next"><p>${note}</p>${action}</div>
+ </section>`;
+}
+function calendar(day,now,chapters){
+ const book=state.nightSky, entry=book?.days[day];
+ const month=day.slice(0,7),first=new Date(month+'-01T00:00:00Z');
+ const last=new Date(first);last.setUTCMonth(last.getUTCMonth()+1,0);
+ const events=new Set(chapters.map(c=>c.date).filter(Boolean)), daily=chapters.filter(c=>c.date===day);
+ const weekdayLabels=userPrefs.language==='en'?['Su','Mo','Tu','We','Th','Fr','Sa']:[...'일월화수목금토'];
+ const cells=Array.from({length:last.getUTCDate()},(_,i)=>{
+  const date=month+'-'+String(i+1).padStart(2,'0'),hasStory=events.has(date),visited=Boolean(book?.days[date]);
+  const activity=hasStory?'별자리 이야기':visited?'관측 기록':'';
+  const label=skyDateLabel(date)+(activity?' · '+displayCopy(activity):'');
+  return `<button type="button" data-sky-day="${date}" aria-label="${label}" aria-pressed="${date===day}" ${date===now?'aria-current="date"':''} style="${i===0?'grid-column:'+(first.getUTCDay()+1):''}">${i+1}${hasStory||visited?`<span class="sky-marker${hasStory?' has-story':''}" aria-hidden="true"></span>`:''}</button>`;
  }).join('');
- return `<section class="sky-calendar"><label>관측 날짜 <input type="date" value="${day}" id="skyDate"></label><div class="sky-days">${(userPrefs.language==='en'?['Su','Mo','Tu','We','Th','Fr','Sa']:[...'일월화수목금토']).map(d=>'<small>'+d+'</small>').join('')}${cells}</div><section class="sky-day-stories" aria-live="polite"><h3>이날 모은 이야기</h3>
- ${daily.length?chapterRows(daily,'calendar'):'<p>이 날짜에 기록된 이야기가 없어요.</p>'}
- <button class="text-button detail-link" data-sky-collection>모은 별자리 이야기 보기</button></section><h3>${f[0]} · ${n}/${f[1].length}</h3>${art(f,n)}<small>서울 · 밤 9시 기준</small><p>${day===today()?(n===f[1].length?'별자리가 완성됐어요.':'루미에게서 랜덤 탐험 보상을 받으면 별빛 하나가 켜져요.'):'이날 밤의 별자리예요.'}</p>${entry?'<p>함께한 별 · '+entry.names.map(esc).join(', ')+(entry.letters?' · 엽서 '+entry.letters+'장':'')+'</p>':''}</section>`;
+ const figure=sky(day), count=day===now?book?.counts[figure[0]]||0:entry?.count||0;
+ const observation=`<div class="sky-observation"><div class="sky-figure">${art(figure,count)}</div><div><strong>${esc(figure[0])}</strong><p>서울 · 밤 9시 기준</p>
+  ${entry?`<p><span>별빛</span> ${count} / ${figure[1].length}</p><p><span>함께한 별</span> · <span>${entry.names.map(esc).join(', ')}</span></p>${entry.letters?`<p><span>엽서</span> ${entry.letters}</p>`:''}`:''}</div></div>`;
+ return `<div class="sky-calendar">
+  <div class="sky-month-nav">
+   <button type="button" class="button secondary" data-sky-month="-1" aria-label="이전 달" ${month==='0001-01'?'disabled':''}>‹</button>
+   <strong translate="no">${skyDateLabel(month+'-01',true)}</strong>
+   <button type="button" class="button secondary" data-sky-month="1" aria-label="다음 달" ${month==='9999-12'?'disabled':''}>›</button>
+  </div>
+  <div class="sky-days" role="group" aria-label="관측 날짜">${weekdayLabels.map(d=>'<small aria-hidden="true" translate="no">'+d+'</small>').join('')}${cells}</div>
+  ${events.size||Object.keys(book?.days||{}).length?`<div class="sky-legend"><span><i class="sky-marker has-story" aria-hidden="true"></i> <span>별자리 이야기</span></span><span><i class="sky-marker" aria-hidden="true"></i> <span>관측 기록</span></span></div>`:''}
+  <div class="sky-calendar-tools"><label for="skyDate">날짜로 이동</label><input type="date" id="skyDate" value="${day}" min="0001-01-01" max="9999-12-31"><button type="button" class="button secondary" data-sky-today>오늘</button></div>
+  <div class="sky-day-stories">
+   <h3><time datetime="${day}" translate="no">${skyDateLabel(day)}</time></h3>
+   ${daily.length?chapterRows(daily,'calendar'):day===now||entry?'<p>이 날짜에 기록된 이야기가 없어요.</p>':'<p>이 날짜에 관측 기록이 없어요.</p>'}
+   ${observation}
+  </div>
+ </div>`;
 }
-document.addEventListener('change',e=>{if(e.target.id==='skyDate'&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){selectCalendarDay(e.target.value,true);}});
+function renderSky(trip){
+ const now=today(), chapters=collectedChapters(state,now);
+ return `<div class="sky-view">${skyToday(now,chapters,trip)}
+  <details class="sky-section" id="skyDates" ${skyDatesOpen?'open':''}><summary><span>날짜별 관측 기록</span></summary><div id="skyDatePanel">${calendar(calendarDay||now,now,chapters)}</div></details>
+  <details class="sky-section" id="skyMonthly" ${skyMonthlyOpen?'open':''}><summary><span>월간 별자리 이야기</span></summary>${monthly.panel(state,now,monthViewId)}</details>
+  <button type="button" class="text-button detail-link sky-collection-link" data-sky-collection>모은 별자리 이야기 보기</button>
+ </div>`;
+}
+function selectCalendarDay(day,focusSelector){
+ const panel=$('#skyDatePanel');
+ if(!panel)return;
+ calendarDay=day;
+ const now=today();
+ panel.innerHTML=calendar(day,now,collectedChapters(state,now));
+ const selectedDay=panel.querySelector('[aria-pressed="true"]');
+ (panel.querySelector(focusSelector+':not(:disabled)')||selectedDay)?.focus({preventScroll:true});
+}
+function shiftSkyMonth(offset){
+ const date=new Date((calendarDay||today()).slice(0,7)+'-01T00:00:00Z');
+ date.setUTCMonth(date.getUTCMonth()+offset);
+ const day=date.toISOString().slice(0,10);
+ selectCalendarDay(day,`[data-sky-month="${offset}"]`);
+}
+document.addEventListener('change',e=>{
+ const input=e.target;
+ if(input.id==='skyDate'&&input.value&&input.validity.valid)selectCalendarDay(input.value,'#skyDate');
+});
 const tripDiscoveries=[
  '풀숲에 떨어진 나뭇가지를 하나 골라 왔어요.',
  '바람에 굴러가던 나뭇가지를 품에 안고 돌아왔어요.',
@@ -1705,11 +1798,12 @@ const tripDiscoveries=[
  '달빛에 반짝이던 돌을 찾아왔어요.',
  '분화구에서 달빛석 하나를 골라 왔어요.'
 ];
-function openTrips(tab='trip'){
+function openTrips(tab='trip',focusSelector=''){
+ rememberSkySections();
  const j=journal(state),t=j.trip,pet=selected();
  const tabs=[['trip','랜덤 탐험'],['survey','직접 탐사'],['work','도안 단서'],['log','남은 발견'],['sky','별자리 달력']].map(([key,name])=>`<button class="trip-tab" data-trip-tab="${key}" aria-pressed="${key===tab}">${name}</button>`).join('');
  let body='';
- if(tab==='sky'){body=calendar()+monthly.panel(state,today(),monthViewId);}else if(tab==='survey'){
+ if(tab==='sky'){body=renderSky(t);}else if(tab==='survey'){
   body=deskEntryCard();
  }else if(tab==='work'){
   body=destinations.map((d,i)=>{
@@ -1735,6 +1829,9 @@ function openTrips(tab='trip'){
  }
  modal('루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content">${body}${tab==='trip'&&state.adventures.length?legacyTravelers():''}${tab==='log'?tripButton(uiIcon('mail')+' 받은 모험 엽서 '+state.life.postcards.length,'data-postcards'):''}</div></div>`);
  $('.modal-card').classList.add('trip-book-dialog');
+ const nav=$('.trip-book > nav');
+ if(tab==='sky')nav.scrollLeft=nav.scrollWidth;
+ if(focusSelector)($(focusSelector)||$('#skyTodayTitle'))?.focus();
  if(tab==='trip'&&state.adventures.length){adventureDialogOpen=true;updateAdventureUI();}
 }
 document.addEventListener('click',e=>{
@@ -1746,21 +1843,30 @@ document.addEventListener('click',e=>{
   return;
  }
  if('skyCollection' in a){collectionTab='sky';go('collection');return;}
- if('monthBack' in a)return openTrips('sky');
+ if('monthBack' in a)return openTrips('sky',skyReaderFocus);
  if(a.monthTrip){
   if(selectStory(state,monthly.byId(a.monthTrip),today()))save();
   monthViewId=a.monthTrip;
   return openTrips('trip');
  }
  if('monthTarget' in a){if(selectStory(state,monthly.byId(a.monthTarget),today()))save();return openMonthlyChoice(a.monthTarget);}
- if(a.monthCard)return showMonthlyCard(a.monthCard,b.closest('.modal-card')?.dataset.monthOrigin);
+ if(a.monthCard){
+  if(b.closest('#skyMonthly'))skyReaderFocus='#skyMonthly [data-month-card]';
+  return showMonthlyCard(a.monthCard,b.closest('.modal-card')?.dataset.monthOrigin);
+ }
  if(a.monthRead){
+  if(b.closest('.sky-view'))skyReaderFocus=b.id?'#'+b.id:`#skyMonthly [data-month-read="${a.monthRead}"]`;
+  else if(!b.closest('.month-reader'))skyReaderFocus='';
   const [id,index]=a.monthRead.split('-');
   openMonthlyEpisode(id,Number(index),a.monthOrigin||b.closest('.modal-card')?.dataset.monthOrigin||'calendar');
   return;
  }
- if(a.skyDay)return selectCalendarDay(a.skyDay);
- if(a.tripTab==='sky')calendarDay=today();
+ if(a.skyDay)return selectCalendarDay(a.skyDay,'[aria-pressed="true"]');
+ if(a.skyMonth)return shiftSkyMonth(Number(a.skyMonth));
+ if('skyToday' in a)return selectCalendarDay(today(),'[data-sky-today]');
+ if(a.tripTab==='sky'&&!$('#skyDates')){
+  calendarDay=today();skyDatesOpen=false;skyMonthlyOpen=false;skyReaderFocus='';
+ }
  if('tripUi' in a||a.tripTab)return openTrips(a.tripTab);
  let ok=false;
  if('tripStart' in a){const p=selected();if(p)ok=depart(state,p,level(p.xp),getDust(p.id).essence);}

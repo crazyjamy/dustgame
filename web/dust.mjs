@@ -1,5 +1,5 @@
 import { trackFirstPlay } from './first-play-analytics.mjs';
-import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=40e8e832';
+import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=db864d7d';
 import {portraitReaction} from './portrait-reactions.mjs';
 import {bindPortraitPet} from './petting.mjs?v=europa-pose';
 import {today,sky,art,light} from './constellation.mjs?v=ae1f07f1';
@@ -12,15 +12,15 @@ import{storyParagraph,sentenceMarkup,setStoryFormatter,storyNote,observationNote
 import{connectStoryEffects}from'./story-effects.mjs?v=notes-dec01';
 import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=cf4d2669';
 import{questPage,questNotes,roomPage,memoryPage}from'./field-book.mjs?v=notes-dec01';
-import { starLight, starFace, starAppearance, starLevelScale, crescentFaceInset } from './star-art.mjs?v=1.13.81-growth5';
+import { starLight, starFace, starAppearance, starLevelScale, crescentFaceInset } from './star-art.mjs?v=db864d7d';
 import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./daily-sparkles.mjs?v=cf4d2669';
 import{pickMergeDropTarget}from'./merge-drop.mjs';
 import{startDesk,finishDesk,DESK_ITEMS,deskProgress}from'./desk-exploration.mjs?v=1.13.81-3f2b718b';
-import{mountDeskScene}from'./desk-scene.mjs?v=growth5';
+import{mountDeskScene}from'./desk-scene.mjs?v=db864d7d';
 import{APP_VERSION,PREFS_KEY,BACKUP_KEY,loadPreferences}from'./player-settings.mjs?v=1.13.81-3f2b718b';
 import{encodeSave,decodeSave,saveSummary,commitImport,MAX_SAVE_BYTES}from'./save-files.mjs?v=cf4d2669';
 import{createSound}from'./sound.mjs';
-import { showLicenses } from './licenses.mjs';
+import { showLicenses } from './licenses.mjs?v=db864d7d';
 import{THEMES,knownDust,syncCollection,themeProgress,setCollectionTarget,targetDust,materialNeeds,essenceRoute,claimTheme,toggleThemeDecor,routeCollection}from'./collection-book.mjs?v=cf4d2669';
 import{CHARACTERS,characterProfile,dustName,firstGreeting,renameDust,rememberPetReaction}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{ROOM_MEMORY,syncRoomMemory,memoryProgress,readRoomMemory,toggleMemoryDecor}from'./room-memory.mjs?v=cf4d2669';
@@ -33,7 +33,7 @@ import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,furnitureCategory,activeLevel,furni
 import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=cf4d2669';
 import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=cf4d2669';
 import{icon,furnitureArt}from'./icons.mjs?v=window-art-1';
-import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=useanimations2';
+import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=db864d7d';
 
 bindIconFeedback();
 for (const placeholder of document.querySelectorAll('[data-ui-icon]')) {

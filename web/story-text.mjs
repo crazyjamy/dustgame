@@ -5,7 +5,7 @@ export function storySentences(body) {
   if (segmenter) return Array.from(segmenter.segment(text), part => part.segment);
   return text.match(/[^.!?。！？]*[.!?。！？]+[”’"')\]]*\s*|[^.!?。！？]+$/gu) || (text ? [text] : []);
 }
-const escapeText = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const escapeText = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let formatStory = text => text;
 export function setStoryFormatter(format) { formatStory = format; }
 

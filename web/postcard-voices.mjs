@@ -6,5 +6,20 @@ const VOICES={
  puff:{bookshelf:'잎사귀가 흔들리는 박자에 맞춰 활짝 펴졌어요. 숲에는 종이 없는데도 합주가 되네요. 돌아와 바람 종에게 오늘 배운 박자를 알려줄래요.',window:'바람이 창틀을 두드릴 때마다 꽃잎을 활짝 폈어요. 빨랐다 느렸다, 악보는 없었어요. 내 몸이 오늘의 작은 악기가 됐어요.',moonpath:'소리가 없는 밤길에서 춤을 췄어요. 내가 활짝 펼쳐질 때마다 별이 한 번 반짝였어요. 오늘은 눈으로 듣는 합주를 했어요.'},
  violet:{bookshelf:'잎 그늘에 길게 누워 한숨 돌렸어요. 눈을 감으니 햇살이 잎을 통과하는 소리가 들리는 것 같았어요. 조금 졸았지만, 집으로 가는 길은 잊지 않았어요.',window:'따뜻한 유리 곁에서 몸을 길게 늘였어요. 딱 세 번만 숨 쉬고 일어나려 했는데, 구름이 한 칸 움직일 때까지 꿈을 꿨네요.',moonpath:'달빛이 너무 밝아 작은 별을 눈가리개 삼았어요. 잠결에 우리 조명의 빛을 알아봤어요. 멀리 나와도 돌아갈 온도는 기억할 수 있어요.'}
 };
-export function personalPostcard(id,route,base){const d=DUSTS.find(d=>d.id===id);const voice=VOICES[id]?.[route];return voice||`${base}\n\n이 길에서 떠올린 나의 시작\n${d.story}\n\n“${d.quote}”`;
+function profilePostscript(star) {
+ return `\n\n이 길에서 떠올린 나의 시작\n${star.story}\n\n“${star.quote}”`;
+}
+
+export function personalPostcard(id, route, base) {
+ return VOICES[id]?.[route] || base + profilePostscript(DUSTS.find(star => star.id === id));
+}
+
+// Match the complete authored insert so older or edited letters keep their own wording.
+export function postcardPassages(star, text) {
+ const postscript = profilePostscript(star);
+ const start = text.indexOf(postscript);
+ if (start <= 0) return {body: text};
+ const tail = text.slice(start + postscript.length);
+ if (tail && !tail.startsWith(' 돌아오면 ')) return {body: text};
+ return {body: text.slice(0, start) + tail, about: {story: star.story, quote: star.quote}};
 }

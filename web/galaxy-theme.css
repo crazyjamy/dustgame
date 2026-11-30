@@ -100,7 +100,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
   color: var(--color-text-primary);
 }
 :is(.upgrade-card, .fairy-shop-card, .furniture-effects-guide,
-  .mix-box, .recipe-drawer, .return-reward, .goal-cost, .journey-reward, .postcard-paper,
+  .mix-box, .recipe-drawer, .return-reward, .goal-cost, .journey-reward,
   .room-story-cover, .theme-progress, .furniture-info .next-furniture-effect,
   .compact-extra, .compact-footer, .wish-note, .departure-preview) {
   background: var(--color-surface-raised);
@@ -459,11 +459,11 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 }
 #modal .modal-card :where(p, small, label, .hint-caption, .next-story-hint, .quest-footnote,
   .journey-footer > span, .goal-cost > span, .route-title > small, .traveler-heading > span,
-  .story-cover > span, .postcard-paper footer, .merge-preview > span, .recipe-plus) {
+  .story-cover > span, .merge-preview > span, .recipe-plus) {
   color: var(--color-text-secondary);
 }
 #modal .modal-card :where(.kicker, .journey-eyebrow, .journey-now, .journey-reward > span,
-  .text-button, .recipe-drawer summary, .postcard-heading > span, .story-chapters button > i) {
+  .text-button, .recipe-drawer summary, .story-chapters button > i) {
   color: var(--color-link);
 }
 #modal .modal-card :where(.journey-action, .journey-footer, .adventure-intro, .recipe-drawer,
@@ -473,7 +473,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 #modal .modal-card :where(.ingredient, .preference-detail, .memory-progress, .memory-chapters button,
   .room-level-grid > span, .merge-result-preview, .quest-dust-select, .no-traveler,
   .story-chapters .read, .story-chapters button:disabled, .life-entry > span,
-  .furniture-chapters .read, .postcard-heading i) {
+  .furniture-chapters .read) {
   background: var(--color-surface-inset);
   border-color: var(--color-border-subtle);
   color: var(--color-text-primary);
@@ -515,7 +515,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 #modal .modal-card :where(.recipe:hover, .memory-chapters button:hover, .record-help:hover) {
   background: var(--color-surface-hover);
 }
-#modal .modal-card :where(.desk-entry-art, .travel-scene, .mix-preview, .postcard-paper) {
+#modal .modal-card :where(.desk-entry-art, .travel-scene, .mix-preview) {
   background-color: var(--color-surface-raised);
   border-color: var(--color-border-subtle);
 }
@@ -1124,7 +1124,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 }
 :is(#modal .modal-card, #dustPopup .care-dock) :where(.compact-extra, .compact-footer, .care-life, .wish-note,
   .ingredient, .preference-detail,
-  .recipe-drawer, .mix-box, .return-reward, .postcard-paper, .life-entry, .room-story-cover) {
+  .recipe-drawer, .mix-box, .return-reward, .life-entry, .room-story-cover) {
   background-color: var(--color-glass-control);
   border-color: var(--color-glass-edge);
 }
@@ -2292,32 +2292,6 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   color: var(--color-currency-gold);
   font-variant-numeric: tabular-nums;
 }
-:is(#dustPopup, #storagePanel, #main .furniture-card) .journey-cue {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 5px 0 0;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: #b7d1ff09;
-  text-align: start;
-  overflow-wrap: anywhere;
-  word-break: keep-all;
-}
-.journey-cue > span {
-  flex: none;
-  color: var(--color-link);
-  font-size: var(--text-caption);
-}
-.journey-cue-text {
-  position: relative;
-  display: block;
-  color: var(--color-text-primary);
-  font-size: var(--text-body);
-  font-weight: 500;
-  line-height: 1.6;
-}
-.journey-cue-text { --story-shimmer-tint: #bbddff; }
 .shared-story-entrance { display: grid; gap: 12px; margin: 22px 0; padding: 18px; text-align: start; border: 1px solid var(--color-glass-edge); border-radius: 14px; background: #bfd5ff08; }
 .shared-story-entrance > header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .shared-story-entrance h3 { margin: 0; font-size: 16px; }
@@ -2334,8 +2308,6 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .shared-book-clue { padding: 16px 0; border-block: 1px solid var(--color-glass-edge); text-align: start; }
 .shared-book-clue p { margin: 0 0 6px; font-size: 16px; line-height: 1.8; }
 .shared-book-clue .text-button { margin: 0; padding: 6px 0; min-height: 40px; font-size: 14px; text-align: start; }
-.shared-book-clue > small { color: var(--color-text-secondary); font-size: 13px; line-height: 1.7; }
-.shared-book-clue .optional-story-note { display: block; margin-top: 7px; font-size: 12px; }
 .shared-record-sections { display: grid; gap: var(--space-section); margin-top: var(--space-section); text-align: start; }
 .shared-record-section > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .shared-record-section h3 { margin: 0; font-size: 16px; }
@@ -2353,7 +2325,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .shared-detail-return { margin-top: 24px; font-size: 14px; min-height: 44px; }
 .shared-reader-context { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin: 4px 0 24px; text-align: start; color: var(--color-text-secondary); font-size: 13px; }
 .shared-reader-context small { white-space: nowrap; font-size: 12px; }
-.shared-postcard-note, .shared-reader-label { display: block; color: var(--color-text-secondary); font-size: 12px; line-height: 1.7; }
+.shared-reader-label { display: block; color: var(--color-text-secondary); font-size: 12px; line-height: 1.7; }
 .shared-record-reader .story-reader-footer .afterword-change { margin: 0; }
 @media (max-width: 600px) {
   .shared-story-entrance { padding: 14px; }
@@ -2608,9 +2580,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 }
 .reduce-motion .trip-pilot,.simple-effects .trip-pilot {animation:none;transform:translateX(-79px)}
 @media(prefers-reduced-motion:reduce){.trip-pilot {animation:none;transform:translateX(-79px)}}
-#modal .trip-book .blueprint-complete {display:inline-flex;align-items:center;gap:5px;color:var(--color-accent-highlight);font-size:var(--text-label);font-weight:600}
-#modal .trip-book .blueprint-complete svg {width:16px;height:16px;color:var(--color-brand-primary)}
-#modal .trip-book .journey-cue {display:grid;gap:3px;padding:8px 10px;border-radius:var(--radius-field);background:var(--color-glass-control);text-align:start}
 
 #modal .trip-book .desk-entry {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;text-align:start}
 #modal .desk-entry-head {display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:12px}
@@ -2646,10 +2615,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 .trip-discoveries .material-icon { flex: none; width: 20px; height: 20px; }
 .trip-discoveries h3 .material-icon { width: 24px; height: 24px; }
 
-.trip-blueprint > header { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
-.trip-blueprint > header > .furniture-art { width:52px; height:52px; flex:none; }
-#modal .trip-blueprint h3 { margin:0 0 4px; }
-#modal .trip-blueprint .recipe-material { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0; font-variant-numeric:tabular-nums; }
 
 @media (max-width: 700px), (pointer: coarse) {
   #dustPopup .care-dock {
@@ -2920,7 +2885,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   color: inherit;
 }
 
-#modal .trip-blueprint header h3,#modal .trip-blueprint header .recipe-material {font-size:14px;margin:0;}
 
 #modal .settings-dialog .language-setting {
   display: grid;
@@ -3050,12 +3014,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   .app-shell > .topbar .wallet :is(.gold-wallet,.sparkle-wallet) { padding-inline: 0; justify-self: center; }
 }
 
-#modal .preference-detail .journey-cue { display: grid; gap: 6px; margin-block: 12px; }
-#modal .preference-detail .journey-cue > span {
-  justify-self: start; padding: 2px 7px; border-radius: 99px;
-  color: var(--color-link); background: var(--color-surface-raised);
-}
-
 /* Interaction and discovery share the same roles across book, mission and trip screens. */
 :is(.app-shell, #modal) .button.reward:not(:disabled) {
   background: var(--color-reward);
@@ -3107,9 +3065,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #goalPanel .goal-card .journey-action { display: block; padding: 0; border: 0; background: transparent; }
 #goalPanel .goal-card .button { width: 100%; min-height: var(--size-reading-target); margin: 0; }
 
-#modal .story-chapters .is-unread small, #modal .room-unclaimed > b, #modal .return-afterword > b,
-#modal .postcard-paper.is-new .postcard-heading i { color: var(--color-reward); }
-#modal .postcard-paper.is-new .postcard-heading i { background: var(--color-reward-surface); }
+#modal .story-chapters .is-unread small, #modal .room-unclaimed > b, #modal .return-afterword > b { color: var(--color-reward); }
 
 /* Nari's milestone surface is shared by unread stories and pending rewards. */
 :is(#modal, #main) .needs-review,
@@ -3165,7 +3121,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal .merge-intro { margin-block-end: 16px; }
 
 /* Group passive content by surface. Interactive controls keep their own boundaries. */
-#modal .trip-book-content > :is(.expedition-entry,.trip-report,.trip-blueprint,.trip-discoveries,.desk-history,.travelers),
+#modal .trip-book-content > :is(.expedition-entry,.trip-report,.trip-discoveries,.desk-history,.travelers),
 #main :is(.theme-card,.route-collection-card,.furniture-card,.material-card,.storage-card,.upgrade-card,.fairy-shop-card),
 #modal .modal-card :is(.merge-result-preview,.trip-return-card) {
   border: 0; box-shadow: none; background: var(--color-surface-raised);
@@ -3365,7 +3321,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   width: fit-content;
   margin: var(--space-caption) auto 0;
 }
-#main .furniture-card .journey-cue { justify-content: center; text-align: center; }
 #main .furniture-card .furniture-info .recipe-material { justify-content: center; }
 #main .furniture-info .furniture-toolbar { justify-content: center; }
 
@@ -3488,9 +3443,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal .trip-target:has(input:checked) b { color: var(--color-action-primary); }
 #modal .trip-target:has(input:focus-visible) { outline: 2px solid var(--color-action-primary); outline-offset: 2px; }
 #modal .trip-target.is-locked { cursor: not-allowed; opacity: .55; }
-#modal .trip-target-note { display: flex; align-items: center; gap: var(--space-related); margin: var(--space-action) 0 0; }
-#modal .trip-target-note .material-icon { width: 24px; height: 24px; }
-#modal .trip-targets + p, #modal .trip-target-note + .help-text { margin-top: var(--space-caption); }
+#modal .trip-targets + p { margin-top: var(--space-caption); }
 #modal .trip-targets ~ [data-trip-start] { margin-top: var(--space-action); }
 
 /* Card lists share one gutter across the catalogue, storage and shop. */

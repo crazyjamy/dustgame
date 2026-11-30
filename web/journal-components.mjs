@@ -1,0 +1,47 @@
+import {escapeText, sentenceMarkup} from './story-text.mjs?v=journal-components';
+import {ESSENCES} from './dust-data.mjs?v=1.13.81-3f2b718b';
+import {uiIcon} from './ui-icons.mjs?v=db864d7d';
+import {furnitureArt, icon} from './icons.mjs?v=window-art-1';
+
+// Only artwork produced by the game's renderers is passed as markup.
+export function postcardCard({title, body, sender, about, portrait = '', stamp = uiIcon('mail'), context = '', date = '', isNew = false}) {
+  return `<article class="journal-postcard${isNew ? ' is-new' : ''}">
+    <header><div>${context ? `<small>${escapeText(context)}</small>` : ''}<h3>${escapeText(title)}</h3></div>
+      <span class="postcard-stamp" aria-hidden="true">${stamp}</span></header>
+    <p class="postcard-body">${escapeText(body)}</p>
+    <footer><span class="postcard-signature">${portrait ? `<span class="sender-portrait" aria-hidden="true">${portrait}</span>` : ''}<span>${escapeText(sender)} 보냄</span></span>
+      ${date ? `<small>${escapeText(date)}</small>` : ''}</footer>
+    ${about ? `<details class="postcard-about"><summary>보낸 별의 소개</summary><p>${escapeText(about.story)}</p><p>“${escapeText(about.quote)}”</p></details>` : ''}
+  </article>`;
+}
+
+export function clueNote(text, label = '다음 단서') {
+  return `<p class="journey-cue"><span>${escapeText(label)}</span><strong class="journey-cue-text story-shimmer">${sentenceMarkup(text)}</strong></p>`;
+}
+
+export function blueprintCard(destination, {index, discovered, stock, required}) {
+  const ready = discovered && stock >= required;
+  const status = discovered ? (ready ? '제작 가능' : '재료 모으는 중') : '미발견 도안';
+  const {name, level, essence, quests, furniture, art, materialArt, material} = destination;
+  const requirements = [name, `Lv.${level} 이상`];
+ if (essence) requirements.push(ESSENCES.find(item => item.id === essence).name + ' 정수 별');
+ requirements.push(`‘${quests[0]}’ 완료`);
+ const clue = discovered ? '' : clueNote(requirements.join(' · '), '도안 단서');
+  return `<article class="blueprint-card">
+    <header><span class="blueprint-art" aria-hidden="true">${furnitureArt(art, 1)}</span><div>
+      <small>${uiIcon(ready ? 'check' : discovered ? 'bag' : 'lock')}${status}</small><h3>${escapeText(furniture)}</h3>
+    </div></header>
+    ${clue}
+    <p class="recipe-material"><span aria-hidden="true">${icon(materialArt)}</span><span>${escapeText(material)}</span>
+      <span class="material-quantity">보유 ${stock} / 필요 ${required}</span></p>
+    <button type="button" class="button primary full" data-trip-craft="${index}" ${ready ? '' : 'disabled'}>제작하고 놓기</button>
+  </article>`;
+}
+
+// attribute is the existing data-* hook for the owning screen.
+export function choiceFilters({label, className, attribute, resultsId, selected, choices}) {
+  const buttons = choices.map(([id, name, count]) =>
+    `<button type="button" class="filter-choice" ${attribute}="${escapeText(id)}" aria-controls="${resultsId}" aria-pressed="${id === selected}"><span>${escapeText(name)}</span>${count === undefined ? '' : `<small>${escapeText(count)}</small>`}</button>`
+  );
+  return `<div class="selection-filters ${className}" role="group" aria-label="${escapeText(label)}">${buttons.join('')}</div>`;
+}

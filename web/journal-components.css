@@ -1,0 +1,170 @@
+/* Shared reading surfaces for the collection, story records and expedition journal. */
+#modal .journal-postcard,
+:is(#main, #modal) .blueprint-card {
+  display: grid;
+  gap: var(--space-action);
+  min-width: 0;
+  padding: var(--space-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-card);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#modal .journal-postcard {
+  margin-block: var(--space-action);
+  gap: var(--space-panel);
+  border: 1px solid var(--color-border-subtle);
+}
+.journal-postcard > header,
+.blueprint-card > header,
+.journal-postcard > footer,
+.postcard-signature,
+.blueprint-card header small,
+.blueprint-card .recipe-material {
+  display: flex;
+  align-items: center;
+  gap: var(--space-related);
+}
+#modal .journal-postcard header,
+#modal .journal-postcard footer { justify-content: space-between; }
+:is(#modal, #main) :is(.journal-postcard, .blueprint-card) h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--type-item-title);
+  line-height: 1.45;
+}
+:is(#main, #modal) :is(.journal-postcard, .blueprint-card) small {
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+}
+.journal-postcard header small,
+.blueprint-card header small { margin-block-end: var(--space-caption); }
+.journal-postcard header small { display: block; }
+.postcard-stamp {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px dashed currentColor;
+  border-radius: var(--radius-field);
+  color: var(--color-brand-primary);
+}
+.postcard-stamp svg { width: 72%; height: 72%; }
+.journal-postcard.is-new .postcard-stamp { color: var(--color-reward); }
+#modal .journal-postcard .postcard-body {
+  margin: 0;
+  color: var(--color-text-reading);
+  font-size: var(--text-body-large);
+  line-height: 1.8;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+#modal .journal-postcard footer {
+  flex-wrap: wrap;
+  margin: 0;
+  padding: var(--space-action) 0 0;
+  border-block-start: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+}
+#modal .sender-portrait :is(.dust-art, svg), #main .missing-postcards .dust-art {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+}
+:is(#main, #modal) .blueprint-card {
+  align-content: start;
+  border: 1px solid var(--color-border-subtle);
+}
+.blueprint-art { flex: none; }
+:is(#main, #modal) .blueprint-art svg { display: block; width: 3rem; height: 3rem; }
+.blueprint-card header small .ui-icon { width: 1rem; height: 1rem; }
+:is(#main, #modal) .journey-cue {
+  display: grid;
+  gap: var(--space-caption);
+  margin: 0;
+  padding: var(--space-related) var(--space-action);
+  border-radius: var(--radius-field);
+  background: var(--color-surface-panel);
+  text-align: start;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.journey-cue > span {
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+}
+.journey-cue-text {
+  --story-shimmer-tint: var(--color-brand-primary);
+  position: relative;
+  display: block;
+  color: var(--color-text-primary);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.6;
+}
+#main .compact-dock .journey-cue {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-related);
+  margin-top: var(--space-caption);
+}
+.compact-dock .journey-cue > span { flex: none; }
+#modal .preference-detail .journey-cue { margin-block: var(--space-action); }
+:is(#main, #modal) .blueprint-card .recipe-material {
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: var(--text-body);
+}
+#main .furniture-grid > .blueprint-card { display: flex; flex-direction: column; }
+#main .furniture-grid > .blueprint-card .recipe-material { margin-block-start: auto; }
+.blueprint-card .material-quantity { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+:is(#main, #modal) .blueprint-card .button { margin: 0; min-height: var(--size-reading-target); }
+#modal .trip-book-content > .blueprint-card + .blueprint-card { margin-block-start: var(--space-grid); }
+.postcard-about { border-block-start: 1px solid var(--color-border-subtle); }
+.postcard-about summary {
+  align-content: center;
+  min-height: var(--size-reading-target);
+  color: var(--color-link);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+#modal .postcard-about p { margin: 0 0 var(--space-related); color: var(--color-text-reading); line-height: 1.7; }
+.postcard-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-related); }
+.app-shell .postcard-filters .selection-filters { margin: 0; }
+.app-shell .postcard-filters .filter-toggle {
+  min-height: var(--size-reading-target);
+  margin: 0;
+  padding: var(--space-related) var(--space-action);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-field);
+  background: var(--color-surface-panel);
+  color: var(--color-text-secondary);
+}
+.app-shell .postcard-filters .filter-toggle[aria-pressed="true"] { color: var(--color-text-primary); background: var(--glass-selection); border-color: var(--color-brand-primary); }
+.route-postcards > h3 { font-size: var(--type-item-title); margin-block: var(--space-action) var(--space-related); }
+.missing-postcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-related);
+}
+.missing-postcards button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-related);
+  min-height: var(--size-reading-target);
+  padding: var(--space-related);
+  border: 1px dashed var(--color-border-control);
+  border-radius: var(--radius-field);
+  background: var(--color-surface-inset);
+  color: var(--color-text-secondary);
+  text-align: start;
+  font: inherit;
+}
+.missing-postcards button b { flex: 1; font-size: var(--type-metadata); overflow-wrap: anywhere; }
+.missing-postcards .ui-icon { flex: none; width: 1rem; height: 1rem; }
+.postcard-empty { padding: var(--space-panel); border-radius: var(--radius-card); background: var(--color-surface-raised); }
+.postcard-empty p { margin: 0 0 var(--space-action); }

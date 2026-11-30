@@ -1,5 +1,13 @@
 // Interface copy, including fragments used by older save records.
 export default [
+  ["은하계 성장 보기", "View galaxy growth"],
+  ["엽서 도착 장소", "Filter postcards by location"],
+  ["보낸 별의 소개", "About the sender"],
+  ["조합 단서", "Recipe clue"],
+  ["조합 단서 보기", "View recipe clue"],
+  ["단서로 조합하기", "Use this clue to mix"],
+  ["다음 레벨", "Next level"],
+  ["첫 이야기를 읽으면 후일담을 모을 수 있어요.", "Read the first chapter to start collecting epilogues."],
   ["라이선스와 출처", "Licenses and credits"],
   ["오늘", "Today"],
   ["관측 기록", "Observation record"],

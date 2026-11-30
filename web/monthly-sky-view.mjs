@@ -1,5 +1,6 @@
 import {art, constellationFigure} from './constellation.mjs?v=ae1f07f1';
-import {storyParagraph,observationNote} from './story-text.mjs?v=notes-dec01';
+import {storyParagraph,observationNote} from './story-text.mjs?v=journal-components';
+import {postcardCard} from './journal-components.mjs?v=journal-components';
 import { monthlyStories } from './monthly-story-data.mjs';
 import { editions, activeStory, releaseMonth, releaseDays, status } from './monthly-sky.mjs?v=cf833ec7';
 
@@ -15,8 +16,7 @@ export function monthlyViews({esc}) {
     return figure ? art(figure, figure[1].length) : (stamps[s.id] || '✧');
   }
   function postcard(s, sender, portrait) {
-    const icon = portrait ? `<span class="month-postcard-portrait" aria-hidden="true">${portrait}</span>` : '';
-    return `<article class="month-postcard">${cover(s)}<p class="story-body">${esc(s.letter)}</p><footer>${icon}<span>${esc(sender)} 보냄</span></footer></article>`;
+    return postcardCard({title: s.name, body: s.letter, sender, portrait, stamp: storyIcon(s)});
   }
   function panel(state,day,id) {
     const released = editions.filter(s => releaseMonth(s.id) <= day.slice(0,7));
@@ -62,7 +62,7 @@ export function monthlyViews({esc}) {
     openedEpisodes.add(key);
     const attr='data-month-read';
     const steps=[index>0?'<button class="button secondary" '+attr+'="'+id+'-'+(index-1)+'">이전 편</button>':'',index+1<limit?'<button class="button primary" '+attr+'="'+id+'-'+(index+1)+'">다음 편</button>':''].join('');
-    const card=index===4?'<button class="button primary full" '+'data-month-card'+'="'+id+'">완성 엽서 펼치기</button>':'';
+    const card=index===4?'<button class="button primary full" data-month-card="'+id+'">완성 엽서 읽기</button>':'';
     return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyIcon(s)+'</span><small>'+esc(s.name)+' · '+releaseDays[index]+'일'+'</small>'+storyParagraph(body,firstRead,'story-body')+observationNote(note,undefined,firstRead)+'<div class="month-nav">'+steps+'</div>'+card+'</article>'};
   }
   return {byId,panel,reader,postcard};

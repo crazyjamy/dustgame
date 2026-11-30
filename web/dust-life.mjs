@@ -1,5 +1,6 @@
 import{wishReward}from'./furniture.mjs?v=1.13.81-3f2b718b';
-import{personalPostcard}from'./postcard-voices.mjs?v=1.13.81-3f2b718b';
+import{personalPostcard}from'./postcard-voices.mjs?v=journal-components';
+import {POSTCARD_TITLES} from './postcard-titles.mjs';
 import{characterProfile,petReaction}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{afterwordKey,journeyComplete}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{initAfterwords,addAfterword,afterwordScene,aftermathFor}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
@@ -40,7 +41,15 @@ export function roomSpot(s,d,index=residents(s).findIndex(x=>x.uid===d.uid)){
 export function nearFavorite(s,d){if(!residents(s).some(x=>x.uid===d.uid))return false;const id=personality(d.id).favorite.id;return s.decorations.includes(id)&&dist(roomSpot(s,d),s.roomPositions.furniture[id]||FURNITURE_SPOTS[id])<=18;}
 export function companionship(s,d){if(!residents(s).some(x=>x.uid===d.uid))return null;const other=residents(s).find(x=>x.uid!==d.uid&&dist(roomSpot(s,d),roomSpot(s,x))<=14);if(!other)return null;const nap=personality(d.id).favorite.id===personality(other.id).favorite.id||[d,other].some(x=>personality(x.id).mood.name==='느긋한 꿈꾸미');return {other,kind:nap?'nap':'play',label:nap?'나란히 낮잠 중':'그림자 놀이 중'};}
 export function storyCompanion(s,d){const home=residents(s);if(!home.some(x=>x.uid===d.uid))return null;return home.find(x=>x.uid!==d.uid&&x.id!==d.id&&dist(roomSpot(s,d),roomSpot(s,x))<=14)||null;}
-export function recipeHint(id){const d=lookup(id);const essence={leaf:'풀잎이 흔들리는 틈',spark:'따뜻한 햇살 한 조각',moon:'조용한 달빛 아래',dew:'새벽 이슬이 맺힌 자리',ember:'꺼지지 않은 작은 온기',stardust:'밤하늘에서 떨어진 별가루'}[d.essence];return `${essence}에서 ${d.group==='daily'?'포근한':d.group==='pop'?'몽글한':'반짝이는'} 기운을 모아보세요. ${d.rarity==='common'?'평범한 순간':d.rarity==='rare'?'조금 특별한 순간':'아주 드문 순간'}을 기다리는 친구예요.`;}
+export function recipeHint(id, {preview = false} = {}) {
+ const d = lookup(id);
+ const essence = {leaf:'풀잎이 흔들리는 틈', spark:'따뜻한 햇살 한 조각', moon:'조용한 달빛 아래', dew:'새벽 이슬이 맺힌 자리', ember:'꺼지지 않은 작은 온기', stardust:'밤하늘에서 떨어진 별가루'}[d.essence];
+ const group = {daily:'포근한', pop:'몽글한', dream:'반짝이는'}[d.group];
+ const clue = `${essence}에서 ${group} 기운을 모아보세요.`;
+ if (preview) return clue;
+ const rarity = {common:'평범한 순간', rare:'조금 특별한 순간', legend:'아주 드문 순간'}[d.rarity];
+ return `${clue} ${rarity}을 기다리는 친구예요.`;
+}
 export function initLife(s,now=Date.now()){
  if(s.life===undefined)s.life={version:1,lastSeen:now,nextId:1,journal:[],postcards:[],memories:[],pairs:[],requests:{},welcome:null};
  const l=s.life;
@@ -103,9 +112,26 @@ const LETTERS={
  window:[['빛이 지나간 자리','창틀을 따라 움직이는 빛을 기다렸어요. 아무 일도 없는 줄 알았는데 돌아볼 때마다 바닥의 색이 달라져 있었어요.'],['유리 너머의 안부','유리에 비친 나에게 먼저 손을 흔들었어요. 바깥의 새도 고개를 기울였어요. 집에 오면 너에게도 먼저 인사하고 싶었어요.'],['바람을 담는 방법','바람을 주머니에 담아오려 했어요. 아무것도 남지 않았지만, 대신 창가 냄새를 오래 기억하고 있어요.'],['오후의 눈꺼풀','햇살이 눈꺼풀을 덮어줬어요. 밖으로 가지 않아도 멀리 다녀온 꿈을 꿀 수 있다는 걸 알았어요.'],['햇살 꼬리잡기','창틀 위 햇살을 쫓았어요. 잡을 때마다 한 칸 옆으로 도망갔지만 집으로 가는 길까지 밝게 비춰줬어요.']],
  moonpath:[['조용한 별의 대답','작은 별을 보며 한참 서 있었어요. 아무 말도 듣지 못했는데 묻고 싶던 마음이 조금 가벼워졌어요.'],['밤에 보내는 편지','달에게 너의 안부를 전했어요. 달이 조금 밝아진 것 같았어요. 혹시 창문으로 대답이 오면 알려줘요.'],['이름 없는 별자리','아직 이름 없는 별들을 이어봤어요. 우리 은하계 모양과 닮아서 혼자만 아는 귀갓길 지도를 만들었어요.'],['달구름의 담요','달구름 위에서 잠깐 쉬었어요. 손에 잡히지 않는 담요였지만 집의 쿠션처럼 포근했어요. 다음에는 함께 쉬고 싶어요.'],['별과 작은 시합','별과 누가 먼저 눈을 깜박이나 시합했어요. 내가 졌지만 별이 반짝이를 조금 나눠줬어요. 다음엔 꼭 이겨볼 거예요.']]
 };
+// Old receipts stored the sender and the old title, without a postcard ID.
+export function updatePostcardTitles(life) {
+ for (const card of life.postcards) {
+  const title = POSTCARD_TITLES[card.dustId]?.[card.route]?.[0];
+  if (!title || card.title === title || !LETTERS[card.route].some(([oldTitle]) => oldTitle === card.title)) continue;
+  const sender = lookup(card.dustId).name + '에게서 온 엽서';
+  for (const entry of life.journal) {
+   if (entry.kind === 'postcard' && entry.at === card.at && entry.title === sender && entry.text === card.title) {
+    entry.text = title;
+   }
+  }
+  card.title = title;
+ }
+}
+
 export function keepPostcard(s,d,route,now=Date.now()){
  initLife(s,now);const id=d.id+':'+route;if(s.life.postcards.some(p=>p.id===id))return {postcard:s.life.postcards.find(p=>p.id===id),isNew:false};
- const p=personality(d.id),[title,text]=LETTERS[route][(p.index*3)%5];const memory=s.life.memories.includes(String(d.uid))?` 돌아오면 ${p.favorite.name} 곁에서 이 이야기를 들려줄게요.`:'';
+ const p=personality(d.id),[oldTitle,text]=LETTERS[route][(p.index*3)%5];
+ const title = POSTCARD_TITLES[d.id]?.[route]?.[0] ?? oldTitle;
+ const memory=s.life.memories.includes(String(d.uid))?` 돌아오면 ${p.favorite.name} 곁에서 이 이야기를 들려줄게요.`:'';
  const postcard={id,dustId:d.id,route,title,text:personalPostcard(d.id,route,text)+memory,at:now};s.life.postcards.unshift(postcard);record(s,'postcard',lookup(d.id).name+'에게서 온 엽서',title,now);return {postcard,isNew:true};
 }
 export function resumeLife(s,now=Date.now()){

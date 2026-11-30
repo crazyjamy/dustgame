@@ -24,7 +24,7 @@ export function sharedRecords(s,d){
   entries.push({key:'afterword:'+e.kind,section:{favorite:'place',route:'postcards',friend:'friends',complete:'growth'}[e.kind],kind:'afterword',afterwordKind:e.kind,title:scene.title,body:scene.body,change:scene.change,at:e.at||null,read:e.read,available:true,label:e.read?'읽은 후일담':'새 후일담'});
  }
  // Older postcards are species-wide; never attribute one to a specific copy.
- for(const p of s.life.postcards.filter(p=>p.dustId===d.id))entries.push({key:'postcard:'+p.route,section:'postcards',kind:'postcard',title:p.title,body:p.text,at:p.at,available:true,read:true,label:STORY_ROUTES[p.route]+' · 같은 종류의 별이 함께 모은 엽서',shared:true});
+ for(const p of s.life.postcards.filter(p=>p.dustId===d.id))entries.push({key:'postcard:'+p.route,section:'postcards',kind:'postcard',postcard:p,title:p.title,body:p.text,at:p.at,available:true,read:true,label:STORY_ROUTES[p.route]+' · 같은 종류의 별이 함께 모은 엽서',shared:true});
  if(s.life.memories.includes(String(d.uid)))entries.push({key:'memory:favorite',section:'place',kind:'memory',title:particle(favorite.name,'과','와')+' 오래 함께한 자리',body:favorite.memory,available:true,read:true,label:'설치물 Lv.3에서 남긴 추억'});
  for(const pair of s.life.pairs){
   const ids=pair.split(':').map(Number);if(ids.length!==2||!ids.includes(d.uid))continue;

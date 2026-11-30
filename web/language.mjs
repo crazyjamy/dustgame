@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=privacy-policy';
+import { english } from './english.mjs?v=postcard-titles';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

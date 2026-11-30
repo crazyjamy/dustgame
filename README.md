@@ -63,6 +63,7 @@
 ## 배포와 디자인
 
 - [GitHub Pages에 올리기](DEPLOY.md)
+- [공통 컴포넌트와 UX 가이드](COMPONENT-GUIDE.md)
 - [색상과 인터랙션 가이드](COLOR-TOKENS.md)
 - [아이콘 가이드](ICON-GUIDE.md)
 - [게임 라이선스와 출처](LICENSES.md) · 게임에서는 **작은 기록과 설정 → 라이선스와 출처**에서 볼 수 있어요.

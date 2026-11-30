@@ -1,10 +1,10 @@
-import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=a2af2a36';
+import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=40e8e832';
 import {portraitReaction} from './portrait-reactions.mjs';
 import {bindPortraitPet} from './petting.mjs?v=europa-pose';
 import {today,sky,art,light} from './constellation.mjs?v=ae1f07f1';
 import {creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=cf833ec7';
 import {monthlyViews} from './monthly-sky-view.mjs?v=a2af2a36';
-import{destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=cf4d2669';
+import{destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=40e8e832';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
 import{storyParagraph,sentenceMarkup,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=notes-dec01';

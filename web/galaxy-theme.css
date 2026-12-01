@@ -2245,7 +2245,10 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .afterword-row.is-new em { color: var(--color-reward); }
 .afterword-row:is(:hover, :focus-visible):not(.is-locked) { background: #c8d9f313; }
 .afterword-footnote { color: var(--color-text-secondary); font-size: 12px; line-height: 1.7; }
-#modal .story-reader-footer > .afterword-disclosure { display: block; }
+#modal .story-reader-footer > .afterword-disclosure {
+  display: block;
+  border-top: 0;
+}
 .afterword-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .afterword-disclosure > summary small { color: var(--color-text-secondary); font-size: 12px; font-weight: 400; }
 #modal .afterword-disclosure > .afterword-collection { border: 0; margin: 0; padding-top: 12px; }

@@ -1,4 +1,4 @@
-import {bindPostcardFoil} from './postcard-foil.mjs';
+import {bindPostcardFoil} from './postcard-foil.mjs?v=touch';
 import {postcardPassages} from './postcard-voices.mjs?v=journal-components';
 import {postcardCard, clueNote, blueprintCard, choiceFilters} from './journal-components.mjs?v=postcard-release';
 import { trackFirstPlay } from './first-play-analytics.mjs';
@@ -36,7 +36,7 @@ import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,furnitureCategory,activeLevel,furni
 import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=cf4d2669';
 import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=postcard-titles';
 import{icon,furnitureArt}from'./icons.mjs?v=window-art-1';
-import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=reader-birth-icons';
+import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=touch';
 
 bindIconFeedback();
 for (const placeholder of document.querySelectorAll('[data-ui-icon]')) {

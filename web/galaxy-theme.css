@@ -3485,7 +3485,9 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   html:not(.reduce-motion, .simple-effects) #settings .slider-handle {
     transition: transform .3s ease-in-out;
   }
+  html:not(.reduce-motion, .simple-effects) #settings .icon-playing .slider-rail,
   html:not(.reduce-motion, .simple-effects) #settings:is(:focus-visible, :active) .slider-rail { stroke-dasharray: var(--rail-active); }
+  html:not(.reduce-motion, .simple-effects) #settings .icon-playing .slider-handle,
   html:not(.reduce-motion, .simple-effects) #settings:is(:focus-visible, :active) .slider-handle { transform: translateY(var(--slider-shift)); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

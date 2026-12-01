@@ -1,8 +1,10 @@
 export function bindPostcardFoil(card, motionEnabled) {
  if (!card) return;
  const finePointer = window.matchMedia('(any-pointer: fine)');
- card.addEventListener('pointermove', event => {
-  if (event.pointerType === 'touch' || !finePointer.matches || !motionEnabled()) return;
+ let touchId = null;
+ let releaseTimer;
+ function shine(event) {
+  if (!motionEnabled()) return;
   const bounds = card.getBoundingClientRect();
   const fraction = (offset, size) => Math.min(1, Math.max(0, offset / size));
   const x = fraction(event.clientX - bounds.left, bounds.width);
@@ -12,8 +14,26 @@ export function bindPostcardFoil(card, motionEnabled) {
   card.style.setProperty('--foil-tilt-x', (0.5 - y) * 3 + 'deg');
   card.style.setProperty('--foil-tilt-y', (x - 0.5) * 4 + 'deg');
   card.classList.add('foil-active');
+ }
+ function reset() {
+  clearTimeout(releaseTimer);
+  touchId = null;
+  card.classList.remove('foil-active');
+ }
+ card.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'touch' || !event.isPrimary) return;
+  clearTimeout(releaseTimer);
+  touchId = event.pointerId;
+  shine(event);
  });
- const reset = () => card.classList.remove('foil-active');
- card.addEventListener('pointerleave', reset);
+ card.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch' ? event.pointerId === touchId : finePointer.matches) shine(event);
+ });
+ card.addEventListener('pointerup', event => {
+  if (event.pointerId !== touchId) return;
+  touchId = null;
+  releaseTimer = setTimeout(reset, 180);
+ });
+ card.addEventListener('pointerleave', event => { if(event.pointerType !== 'touch') reset(); });
  card.addEventListener('pointercancel', reset);
 }

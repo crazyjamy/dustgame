@@ -2942,7 +2942,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 .target-portrait .dust-art.silhouette { filter: brightness(0) invert(.59); opacity: .82; }
 #modal .nari-tabs[role="tablist"] {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
   overflow: visible;
 }
@@ -3631,3 +3631,42 @@ input, textarea, select {
     animation: birth-infinity 4s ease-in-out infinite;
   }
 }
+
+#modal .trip-book nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; }
+#modal .trip-book nav .trip-tab { padding-inline:4px; white-space:normal; }
+#modal .lumi-options summary { cursor:pointer; min-height:44px; align-content:center; }
+#modal .lumi-options .button { width:100%; margin-block:3px; }
+#modal .lumi-place header > div { display:grid; gap:4px; }
+#modal .lumi-place p { margin-block:6px; }
+#modal .trip-book-content > .button { margin-block:8px; }
+
+/* Keep survey preparation and its history inside the notebook's scrolling panel. */
+#modal .desk-entry .survey-field { display:grid; gap:var(--space-related,8px); min-width:0; }
+#modal .desk-entry .desk-entry-body { gap:12px; }
+#modal .desk-entry .desk-entry-body .detail-link { margin:0; }
+#modal .trip-book-content > .survey-back { margin:12px 0 0; }
+#modal .expedition-entry > .desk-history { margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
+#modal .desk-history article { overflow-wrap:anywhere; }
+.desk-heading > div { min-width:0; overflow-wrap:anywhere; }
+.desk-help { margin-block:8px; color:var(--color-text-secondary); }
+.desk-help summary { cursor:pointer; align-content:center; min-height:44px; }
+.desk-help .desk-input-note { margin-block:0 8px; text-align:start; }
+.desk-controls .button,.desk-heading .button { min-height:44px; }
+@media (max-width:600px) {
+ .desk-controls { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+ .desk-heading { align-items:center; }
+ .desk-heading .button { max-width:45%; white-space:normal; }
+ .desk-page .desk-objectives { gap:4px 8px; }
+}
+.trip-book-dialog .trip-book-content { scrollbar-gutter:stable; }
+
+#modal .nari-tabs > button[role="tab"] { white-space:normal; line-height:1.25; text-align:center; }
+#modal #goalPanel .mission-section { margin:0 0 16px; text-align:start; }
+#modal #goalPanel .nari-wishes { margin-top:16px; }
+#modal #goalPanel .nari-row { display:grid; grid-template-columns:36px minmax(0,1fr); gap:8px 12px; align-items:center; padding:12px; border-radius:var(--radius-card); }
+#modal #goalPanel .nari-row + .nari-row { margin-top:8px; }
+#modal #goalPanel .nari-row:not(.needs-review) { background:var(--color-surface-raised); }
+#modal #goalPanel .nari-row p { margin:4px 0 0; text-align:start; }
+#modal #goalPanel .nari-row > :is(button,small) { grid-column:2; justify-self:start; margin:0; }
+#modal .nari-art, #modal .nari-art > :is(span,svg), #modal .nari-art svg { width:36px; height:36px; display:block; }
+#modal .nari-wishes > small { display:block; margin-top:8px; color:var(--color-text-secondary); }

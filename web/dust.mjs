@@ -7,7 +7,7 @@ import {portraitReaction} from './portrait-reactions.mjs';
 import {bindPortraitPet} from './petting.mjs?v=europa-pose';
 import {today,sky,art,light} from './constellation.mjs?v=ae1f07f1';
 import {completedPostcards, releaseMonth, creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=postcard-release';
-import {monthlyViews} from './monthly-sky-view.mjs?v=postcard-release';
+import {monthlyViews} from './monthly-sky-view.mjs?v=month-nav';
 import{destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=postcard-titles';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
@@ -1841,7 +1841,7 @@ function monthReturn(origin){
  return origin==='collection'?'<button class="button secondary full" data-sky-collection>모은 이야기로</button>':monthBack;
 }
 function openMonthlyEpisode(id,index,origin='calendar'){
- const chapter=monthly.reader(state,today(),id,index);
+ const chapter=monthly.reader(state,today(),id,index,origin);
  if(!chapter)return false;
  {
   monthViewId=id;
@@ -1852,8 +1852,7 @@ function openMonthlyEpisode(id,index,origin='calendar'){
   if(first||final)save();
  }
  rememberSkySections();
- const back=monthReturn(origin);
- modal(chapter.title,chapter.html+back);
+ modal(chapter.title,chapter.html);
  $('.modal-card').dataset.monthOrigin=origin;
  if(page==='collection'&&collectionTab==='sky')$('#collectionPanel').innerHTML=skyCollection();
  return true;

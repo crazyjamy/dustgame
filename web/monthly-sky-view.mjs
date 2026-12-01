@@ -1,3 +1,4 @@
+import {uiIcon} from './ui-icons.mjs?v=touch';
 import {art, constellationFigure} from './constellation.mjs?v=ae1f07f1';
 import {storyParagraph,observationNote} from './story-text.mjs?v=journal-components';
 import {postcardCard} from './journal-components.mjs?v=postcard-release';
@@ -51,7 +52,7 @@ export function monthlyViews({esc}) {
     }
     return '<section class="monthly-book" aria-label="월간 별자리 이야기">'+page+'</section>';
   }
-  function reader(state,day,id,index) {
+  function reader(state,day,id,index,origin='calendar') {
     const s=byId(id);
     if(!s || !Number.isInteger(index) || index<0 || index>4) return null;
     const p=status(state,s,day), limit=p.opened;
@@ -61,9 +62,15 @@ export function monthlyViews({esc}) {
     const firstRead=!openedEpisodes.has(key);
     openedEpisodes.add(key);
     const attr='data-month-read';
-    const steps=[index>0?'<button class="button secondary" '+attr+'="'+id+'-'+(index-1)+'">이전 편</button>':'',index+1<limit?'<button class="button primary" '+attr+'="'+id+'-'+(index+1)+'">다음 편</button>':''].join('');
+    function navButton(icon, label, action) {
+      return `<button type="button" class="button secondary" aria-label="${label}" title="${label}" ${action}>${uiIcon(icon)}</button>`;
+    }
+    const back = origin === 'collection' ? ['모은 이야기로','data-sky-collection'] : ['별자리 달력으로','data-month-back'];
+    const steps = navButton('previous','이전 편',index>0 ? `${attr}="${id}-${index-1}"` : 'disabled')
+      + navButton('menu4',back[0],back[1])
+      + navButton('next','다음 편',index+1<limit ? `${attr}="${id}-${index+1}"` : 'disabled');
     const card=index===4?'<button class="button primary full" data-month-card="'+id+'">완성 엽서 읽기</button>':'';
-    return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyIcon(s)+'</span><small>'+esc(s.name)+' · '+releaseDays[index]+'일'+'</small>'+storyParagraph(body,firstRead,'story-body')+observationNote(note,undefined,firstRead)+'<div class="month-nav">'+steps+'</div>'+card+'</article>'};
+    return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyIcon(s)+'</span><small>'+esc(s.name)+' · '+releaseDays[index]+'일'+'</small>'+storyParagraph(body,firstRead,'story-body')+observationNote(note,undefined,firstRead)+'<nav class="month-nav" aria-label="월간 이야기 탐색">'+steps+'</nav>'+card+'</article>'};
   }
   return {byId,panel,reader,postcard,storyIcon};
 }

@@ -37,7 +37,24 @@
 .month-card-link{width:100%;margin-top:var(--space-action);padding:var(--space-related);background:transparent;color:inherit;border:1px solid var(--color-border-control);border-radius:.65rem}
 .month-cover{position:relative;isolation:isolate;display:grid;place-items:center;align-content:center;min-height:120px;text-align:center;border-radius:.65rem;padding:var(--space-panel);background:var(--glass-panel-sheen),var(--color-surface-raised);color:var(--color-brand-primary)}
 .month-cover>span{font:2.3rem/1.2 Georgia,serif}.month-cover p{margin:var(--space-caption) 0 0!important;color:var(--color-text-secondary)!important}.month-card-link>b{display:block;margin:var(--space-related)}
-.month-nav{display:flex;gap:var(--space-related);margin:var(--space-panel) 0}.month-nav button{flex:1}.month-reader .story-body{line-height:1.85}.month-reader .observation-note{margin-top:var(--space-panel)}
+#modal .month-reader .month-nav {
+  display: flex;
+  justify-content: center;
+  gap: .5rem;
+  margin: 1rem 0 0;
+}
+#modal .month-nav .button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.month-nav .ui-icon { width: 20px; height: 20px; }
+.month-reader .month-nav + .button { margin-top: 1rem; }
+.month-reader .story-body{line-height:1.85}.month-reader .observation-note{margin-top:var(--space-panel)}
 
 
 .monthly-book label {

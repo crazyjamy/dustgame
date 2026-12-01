@@ -3636,8 +3636,25 @@ input, textarea, select {
 #modal .trip-book nav .trip-tab { padding-inline:4px; white-space:normal; }
 #modal .lumi-options summary { cursor:pointer; min-height:44px; align-content:center; }
 #modal .lumi-options .button { width:100%; margin-block:3px; }
-#modal .lumi-place header > div { display:grid; gap:4px; }
-#modal .lumi-place p { margin-block:6px; }
+#modal .lumi-place { display:grid; gap:12px; text-align:start; }
+#modal .lumi-place > header,
+#modal .lumi-place .lumi-recipe > div,
+#modal .lumi-place .lumi-remaining { display:grid; gap:4px; min-width:0; margin:0; }
+#modal .lumi-place :is(h3,h4,p,ul) { margin:0; line-height:1.45; }
+#modal .lumi-place header h3 { font-size:var(--type-item-title); color:var(--color-text-primary); }
+#modal .lumi-place p { font-size:var(--text-body); color:var(--color-text-reading); }
+#modal .lumi-place .lumi-recipe { display:grid; grid-template-columns:36px minmax(0,1fr); align-items:start; gap:8px; }
+#modal .lumi-place .lumi-recipe > .furniture-art { width:36px; height:36px; }
+#modal .lumi-place .lumi-recipe h4 { font-size:var(--text-body); color:var(--color-text-primary); }
+#modal .lumi-place .recipe-material,
+#modal .lumi-place .lumi-remaining h4,
+#modal .lumi-place .help-text { color:var(--color-text-secondary); font-size:var(--type-metadata); }
+#modal .lumi-place .lumi-remaining ul { padding-inline-start:1.2em; color:var(--color-text-reading); font-size:var(--text-body); }
+#modal .lumi-place > .button { margin-block:0; }
+#modal .trip-book-content > .lumi-place[aria-disabled="true"] { background:var(--color-surface-panel); }
+#modal .lumi-place[aria-disabled="true"] :is(h3,h4,p) { color:var(--color-text-disabled); }
+#modal .lumi-place[aria-disabled="true"] .furniture-art { filter:grayscale(1); opacity:.65; }
+
 #modal .trip-book-content > .button { margin-block:8px; }
 
 /* Keep survey preparation and its history inside the notebook's scrolling panel. */
@@ -3670,3 +3687,14 @@ input, textarea, select {
 #modal #goalPanel .nari-row > :is(button,small) { grid-column:2; justify-self:start; margin:0; }
 #modal .nari-art, #modal .nari-art > :is(span,svg), #modal .nari-art svg { width:36px; height:36px; display:block; }
 #modal .nari-wishes > small { display:block; margin-top:8px; color:var(--color-text-secondary); }
+
+/* Completed groups keep their reading and decoration controls available. */
+.completed-cards-heading,
+#modal .completed-cards-heading { grid-column:1 / -1; margin:var(--space-section) 0 0; color:var(--color-text-secondary); font-size:var(--text-label); text-align:start; }
+.completed-cards-heading small { font:inherit; font-variant-numeric:tabular-nums; }
+#modal .progress-complete :is(.nari-art,.furniture-art),
+.theme-card.progress-complete .theme-card-title > svg { filter:grayscale(1); }
+#modal .daily-wish.progress-complete :is(b,p),
+#modal .rooms-dialog .room-decades .progress-complete summary b,
+.theme-card.progress-complete h2,
+#modal .theme-clue-link.progress-complete b { color:var(--color-text-secondary); }

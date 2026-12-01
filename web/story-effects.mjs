@@ -96,10 +96,10 @@ export function connectStoryEffects(dialog) {
 
   return {
     refresh,
-    reset() {
+    reset({keepSeen = false} = {}) {
       cancelAnimationFrame(frame);
       stop();
-      seen = new Set();
+      if (!keepSeen) seen = new Set();
     },
   };
 }

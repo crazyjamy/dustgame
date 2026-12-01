@@ -19,10 +19,18 @@ export function clueNote(text, label = '다음 단서') {
   return `<p class="journey-cue"><span>${escapeText(label)}</span><strong class="journey-cue-text story-shimmer">${sentenceMarkup(text)}</strong></p>`;
 }
 
-export function blueprintCard(destination, {index, discovered, stock, required}) {
+export function blueprintCard(destination, {index, discovered, stock, required, compact = false, crafted = false, clueText = ''}) {
   const ready = discovered && stock >= required;
   const status = discovered ? (ready ? '제작 가능' : '재료 모으는 중') : '미발견 도안';
   const {name, level, essence, quests, furniture, art, materialArt, material} = destination;
+  const materialRow = `<p class="recipe-material"><span aria-hidden="true">${icon(materialArt)}</span><span>${escapeText(material)}</span>
+      <span class="material-quantity">보유 ${stock} / 필요 ${required}</span></p>`;
+  const craftAction = `<button type="button" class="button primary full" data-trip-craft="${index}" ${ready ? '' : 'disabled'}>제작하고 놓기</button>`;
+  if (compact) {
+    const hint = discovered ? '' : `<p class="journey-cue-text story-shimmer">${sentenceMarkup(clueText)}</p>`;
+    return `<div class="lumi-recipe">${furnitureArt(art, 1)}<div><h4>${escapeText(furniture)}</h4>
+      ${crafted ? '<p>제작 완료</p>' : hint + materialRow}</div></div>${ready && !crafted ? craftAction : ''}`;
+  }
   const requirements = [name, `Lv.${level} 이상`];
  if (essence) requirements.push(ESSENCES.find(item => item.id === essence).name + ' 정수 별');
  requirements.push(`‘${quests[0]}’ 완료`);
@@ -32,9 +40,8 @@ export function blueprintCard(destination, {index, discovered, stock, required})
       <small>${uiIcon(ready ? 'check' : discovered ? 'bag' : 'lock')}${status}</small><h3>${escapeText(furniture)}</h3>
     </div></header>
     ${clue}
-    <p class="recipe-material"><span aria-hidden="true">${icon(materialArt)}</span><span>${escapeText(material)}</span>
-      <span class="material-quantity">보유 ${stock} / 필요 ${required}</span></p>
-    <button type="button" class="button primary full" data-trip-craft="${index}" ${ready ? '' : 'disabled'}>제작하고 놓기</button>
+    ${materialRow}
+    ${craftAction}
   </article>`;
 }
 

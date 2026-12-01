@@ -20,11 +20,11 @@ export function storyParagraph(body, firstRead=false, className='') {
   return `<p${classes ? ` class="${escapeText(classes)}"` : ''}>${content}</p>`;
 }
 
-export function storyNote(title, text, {subtitle, source, sourceLabel = '관측 자료 읽기 ↗', firstRead = false} = {}) {
+export function storyNote(title, text, {author = "lumi", subtitle, source, sourceLabel = '관측 자료 읽기 ↗', firstRead = false} = {}) {
   if (!text) return '';
   const caption = subtitle ? `<p class="note-subtitle">${escapeText(subtitle)}</p>` : '';
   const link = source ? `<a href="${escapeText(source)}" target="_blank" rel="noopener noreferrer">${escapeText(sourceLabel)}</a>` : '';
-  return `<section class="observation-note"><h3>${escapeText(title)}</h3>${caption}${storyParagraph(text, firstRead, 'observation-copy')}${link}</section>`;
+  return `<section class="observation-note star-record-card has-foil" data-note-author="${escapeText(author)}"><h3>${escapeText(title)}</h3>${caption}${storyParagraph(text, firstRead, 'observation-copy')}${link}</section>`;
 }
 
 export function observationNote(text, source, firstRead = false) {

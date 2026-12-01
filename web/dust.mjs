@@ -1,4 +1,4 @@
-import {bindPostcardFoil} from './postcard-foil.mjs?v=touch';
+import {bindPostcardFoil} from './postcard-foil.mjs?v=note-hover';
 import {postcardPassages} from './postcard-voices.mjs?v=journal-components';
 import {postcardCard, clueNote, blueprintCard, choiceFilters} from './journal-components.mjs?v=postcard-release';
 import { trackFirstPlay } from './first-play-analytics.mjs';
@@ -438,7 +438,14 @@ function animateNavigation(button){
 function go(next){endRefreshPull();hideDustPopup();cancelRoomInteraction();placementMode=false;if(next==='mix')return openMix();close();page=next;render();window.scrollTo(0,0)}
 const storyEffects=connectStoryEffects($('#modal'));
 let returnFromPostcard=null;
-function modal(title,html,after,{keepSeen=false}={}){returnFromPostcard=null;storyEffects.reset({keepSeen});cancelRoomInteraction();roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;hideTooltip();if($('#modal').classList.contains('hidden'))lastFocus=document.activeElement;$('#modal').innerHTML=`<div class="modal-card" tabindex="0"><header class="modal-heading"><div><h2 id="modalTitle"${isIOSApp ? ' tabindex="-1"' : ''}>${title}</h2></div><button class="close${isIOSApp ? ' close-icon-only' : ''}" aria-label="닫기">${uiIcon('close')}</button></header><div class="modal-body">${html}</div></div>`;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';document.body.classList.add('modal-open');$('.app-shell').inert=true;$('.close').onclick=close;$('#modal').onclick=e=>{if(e.target===$('#modal'))close()};(isIOSApp?$('#modalTitle'):$('#modal .modal-card')).focus({preventScroll:true});after?.();bindPostcardFoil($('#modal .has-foil'),()=>!reduced.matches && userPrefs.visualEffects);storyEffects.refresh()}
+const boundFoilCards = new WeakSet();
+$('#modal').addEventListener('pointerover', event => {
+ const card = event.target.closest('.star-record-card.has-foil');
+ if (!card || boundFoilCards.has(card)) return;
+ bindPostcardFoil(card, () => !reduced.matches && userPrefs.visualEffects);
+ boundFoilCards.add(card);
+}, true);
+function modal(title,html,after,{keepSeen=false}={}){returnFromPostcard=null;storyEffects.reset({keepSeen});cancelRoomInteraction();roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;hideTooltip();if($('#modal').classList.contains('hidden'))lastFocus=document.activeElement;$('#modal').innerHTML=`<div class="modal-card" tabindex="0"><header class="modal-heading"><div><h2 id="modalTitle"${isIOSApp ? ' tabindex="-1"' : ''}>${title}</h2></div><button class="close${isIOSApp ? ' close-icon-only' : ''}" aria-label="닫기">${uiIcon('close')}</button></header><div class="modal-body">${html}</div></div>`;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';document.body.classList.add('modal-open');$('.app-shell').inert=true;$('.close').onclick=close;$('#modal').onclick=e=>{if(e.target===$('#modal'))close()};(isIOSApp?$('#modalTitle'):$('#modal .modal-card')).focus({preventScroll:true});after?.();storyEffects.refresh()}
 function close(){if(returnFromPostcard){const back=returnFromPostcard;returnFromPostcard=null;return back();}storyEffects.reset();const wasOpen=!$('#modal').classList.contains('hidden');if(introOpen){introOpen=false;userPrefs.introSeen=true;persistPreferences();if(trackIntroClose)trackFirstPlay('start');trackIntroClose=false;}roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;$('#modal').classList.add('hidden');$('#modal').innerHTML='';document.body.style.overflow='';document.body.classList.remove('modal-open');$('.app-shell').inert=false;if(wasOpen){
  const opener=lastFocus?.isConnected?lastFocus:lastFocus?.id?document.getElementById(lastFocus.id):null;
  lastFocus=null;
@@ -506,7 +513,7 @@ function starIdentity(star, headingId) {
 }
 function starHeaderActions(star, all) {
  const away=isAway(state,star.uid);
- const picker=all.length>1?`<select id="recordCopy" data-record-copy="${star.id}" aria-label="보유 별 선택">${all.map((v,i)=>`<option value="${v.uid}" ${v.uid===star.uid?'selected':''}>#${i+1} ${esc(dustName(v))}</option>`).join('')}</select>`:'';
+ const picker=all.length>1?`<div class="select-field record-copy-field"><select id="recordCopy" data-record-copy="${star.id}" aria-label="보유 별 선택">${all.map((v,i)=>`<option value="${v.uid}" ${v.uid===star.uid?'selected':''}>#${i+1} ${esc(dustName(v))}</option>`).join('')}</select></div>`:'';
  const locationAction=star.stored?copyAction(star,'take-out','home','은하계로 꺼내기'):away?copyAction(star,'copy','survey','탐험 확인'):copyAction(star,'store','storage','보관하기');
  return `<div class="star-header-tools">${picker}<div class="copy-row">${locationAction}<button class="button primary copy-action" id="detailMix" aria-label="같은 별 한 마리 더" title="같은 별 한 마리 더">${uiIcon('recipe')}</button></div></div>`;
 }
@@ -1399,7 +1406,8 @@ function goalPanelContent(allWishes=false){
  <div class="journey-action"><button class="button ${goal.action==='rug'?'reward':'primary'}" data-next-goal ${goal.action==='birth'&&state.pending?'disabled':''}>${esc(cta)}</button></div>
  ${goal.milestone?`<div class="goal-outcome">${uiIcon('story')}<div><small><span>Lv.${goal.milestone.level} · ${esc(goal.milestone.name)}</span> · <span>이야기 보상</span></small><b>${esc(goal.milestone.reward)}</b></div></div>`:goal.reward?`<div class="goal-outcome">${uiIcon('flag')}<div><small>다음 보상</small><b>${esc(goal.reward)}</b></div></div>`:''}
  </div>`;
- return todayRewards(rewards)+(alreadyReward?'':recommendation)+dailyWishesContent(rewards.wishes,allWishes)+questNotes(note);
+ const currentGoal=alreadyReward?'':`<section class="nari-current-goal">${recommendation}${questNotes(note)}</section>`;
+ return todayRewards(rewards)+currentGoal+dailyWishesContent(rewards.wishes,allWishes);
 
 }
 function updateGoalUI(){

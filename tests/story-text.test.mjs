@@ -30,7 +30,9 @@ test('Nari’s scene and Lumi’s source are sibling notes for every mission top
   for (const goal of goals) {
     const entry = questPage(goal);
     const html = questNotes(entry);
-    const [nari, lumi] = html.split('</section><section class="observation-note">');
+    const [nari, lumi] = html.split('</section><section ');
+    assert.match(nari, /data-note-author="nari"/);
+    assert.match(lumi, /data-note-author="lumi"/);
     assert.ok(nari.includes('<h3>나리의 노트</h3>') && nari.includes(entry[1]));
     assert.doesNotMatch(nari, /<a |루미의 관측 노트/);
     assert.ok(lumi.includes('<h3>루미의 관측 노트</h3>') && lumi.includes(entry[2]) && lumi.includes(entry[3]));

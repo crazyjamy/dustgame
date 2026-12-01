@@ -28,5 +28,5 @@ export const memoryPage = index => memoryPages[index];
 export function questNotes(entry) {
   if (!entry) return '';
   const [subtitle, scene, fact, source] = entry;
-  return storyNote('나리의 노트', scene, {subtitle}) + observationNote(fact, source);
+  return storyNote('나리의 노트', scene, {subtitle, author:"nari"}) + observationNote(fact, source);
 }

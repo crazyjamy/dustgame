@@ -866,6 +866,8 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   font-size: var(--text-body);
   line-height: 1.5;
 }
+.observation-note[data-note-author="nari"] { --record-color: #ffb4da; }
+.observation-note[data-note-author="lumi"] { --record-color: #b6aaff; }
 #modal .observation-note > p {
   margin: 0;
   color: var(--color-text-reading);
@@ -2836,13 +2838,13 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 
 #modal .star-detail .modal-heading:has(.star-header-tools) { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 #modal .star-detail .star-header-tools { display: contents; }
-#modal .star-detail #recordCopy { flex: 0 1 auto; width: 88px; }
+#modal .star-detail .record-copy-field { flex: 0 1 8rem; max-inline-size: 100%; }
 #modal .star-detail .star-header-tools .copy-row { flex: none; gap: 2px; margin-inline-start: auto; }
 #modal .star-detail .modal-heading .close { flex: none; margin: 0; }
 @media (max-width: 640px) {
   :is(#modal .star-detail, #dustPopup) .star-identity h2 { font-size: var(--text-body-large); }
   #modal .star-detail .modal-heading:has(.star-header-tools) > .star-identity { flex: 1 1 92px; }
-  #modal .star-detail #recordCopy { order: 1; flex: 0 0 100%; }
+  #modal .star-detail .record-copy-field { order: 1; flex: 0 0 100%; margin-block-start: var(--space-xs, 4px); }
 }
 
 
@@ -3074,11 +3076,11 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #goalPanel .goal-funds label b { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
 #goalPanel .goal-outcome {
   display: flex; align-items: flex-start; gap: 10px; padding: 12px;
-  border-radius: var(--radius-field); background: var(--color-reward-surface);
+  border-radius: var(--radius-field); background: var(--color-surface-raised);
 }
-#goalPanel .goal-outcome svg { width: 18px; height: 18px; flex: none; color: var(--color-reward); }
+#goalPanel .goal-outcome svg { width: 18px; height: 18px; flex: none; color: var(--color-text-secondary); }
 #goalPanel .goal-outcome div { display: grid; gap: 4px; }
-#goalPanel .goal-outcome small { color: var(--color-reward); font-size: var(--text-meta); }
+#goalPanel .goal-outcome small { color: var(--color-text-secondary); font-size: var(--text-meta); }
 #goalPanel .goal-outcome b { color: var(--color-text-primary); font-size: var(--text-body); line-height: 1.6; }
 #goalPanel .goal-card .journey-action { display: block; padding: 0; border: 0; background: transparent; }
 #goalPanel .goal-card .button { width: 100%; min-height: var(--size-reading-target); margin: 0; }
@@ -3093,8 +3095,9 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   border-radius: var(--radius-field);
   padding: 12px; text-align: start;
 }
+:is(#modal, #main) .shared-record-row.needs-review,
 #modal .shared-record-row.is-unread, #modal .afterword-row.is-new {
-  padding-inline: 12px; background: var(--color-reward-surface); border-radius: var(--radius-field);
+  padding-inline: 12px; background: var(--color-surface-raised); border-radius: var(--radius-field);
 }
 :is(#modal, #main) .shared-record-row.needs-review small,
 #modal .needs-review .trip-heading small { color: var(--color-reward); }
@@ -3688,7 +3691,7 @@ input, textarea, select {
 
 #modal .nari-tabs > button[role="tab"] { white-space:normal; line-height:1.25; text-align:center; }
 #modal #goalPanel .mission-section { margin:0 0 16px; text-align:start; }
-#modal #goalPanel .nari-wishes { margin-top:16px; }
+#modal #goalPanel .nari-wishes { margin-top:24px; }
 #modal #goalPanel .nari-row { display:grid; grid-template-columns:36px minmax(0,1fr); gap:8px 12px; align-items:center; padding:12px; border-radius:var(--radius-card); }
 #modal #goalPanel .nari-row + .nari-row { margin-top:8px; }
 #modal #goalPanel .nari-row:not(.needs-review) { background:var(--color-surface-raised); }
@@ -3714,7 +3717,7 @@ input, textarea, select {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-#modal .star-record-card::after {
+#modal .journal-postcard.star-record-card::after {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -3722,6 +3725,40 @@ input, textarea, select {
   height: 3px;
   background: linear-gradient(90deg, transparent, var(--record-color, var(--color-brand-primary)) 34%, var(--record-color, var(--color-brand-primary)) 57%, transparent);
   opacity: .65;
+}
+/* Use a small new-entry marker; reserve the reward surface for a claim. */
+#modal .life-dialog .journal-section.needs-review {
+  background: var(--color-surface-raised);
+}
+#modal .life-dialog .journal-section.needs-review > h3::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 7px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--color-reward);
+}
+#main .theme-card.progress-complete,
+#modal .quest-guide-dialog .daily-wish.progress-complete {
+  background: transparent;
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: none;
+}
+/* Keep notes visually secondary to their story or current goal. */
+#modal .modal-card .observation-note.star-record-card {
+  background: rgb(0 0 0 / 8%);
+}
+#modal .observation-note > h3::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 7px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--record-color);
 }
 html:not(.simple-effects) .star-record-card.has-foil::before {
   content: "";
@@ -3735,7 +3772,8 @@ html:not(.simple-effects) .star-record-card.has-foil::before {
     linear-gradient(115deg, transparent 25%, #8cf7dd44 41%, #a6bfff66 48%, #ffb4da55 54%, #ffe3ad33 60%, transparent 75%);
   background-size: 100% 100%, 240% 100%;
   background-position: center, var(--foil-x, 50%) center;
-  opacity: .1;
+  --foil-rest-opacity: .1;
+  opacity: var(--foil-rest-opacity);
 }
 html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-within)::before {
   opacity: .27;
@@ -3752,6 +3790,29 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
     transition: opacity var(--motion-state) var(--motion-easing-settle);
   }
 }
+/* The colored reflection gathers around the contact point. */
+@property --note-reflection-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 112px;
+}
+#modal .observation-note.has-foil::before {
+  animation: none;
+  --note-reflection-radius: 112px;
+  background: radial-gradient(circle var(--note-reflection-radius) at var(--foil-x, 50%) var(--foil-y, 50%),
+    color-mix(in srgb, var(--record-color) 84%, white),
+    var(--record-color) 18%,
+    color-mix(in srgb, var(--record-color) 45%, transparent) 52%, transparent);
+  opacity: 0;
+  transition: opacity var(--motion-duration-medium1) var(--motion-easing-settle),
+    --note-reflection-radius var(--motion-duration-medium2) var(--motion-easing-settle);
+}
+#modal .observation-note.has-foil.foil-active::before {
+  --note-reflection-radius: 68px;
+  opacity: .20;
+  transition-duration: var(--motion-settle), var(--motion-duration-medium2);
+}
+#modal .observation-note.has-foil.foil-active { transform: none; }
 @keyframes postcard-foil-reveal {
   0% { background-position: center, 78% center; opacity: 0; }
   50% { opacity: .3; }

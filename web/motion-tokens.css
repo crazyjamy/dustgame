@@ -1,0 +1,43 @@
+/* Material 3 web duration and easing scales. Keep duration literals in ms for JS consumers. */
+:root {
+  --motion-duration-short1: 50ms;
+  --motion-duration-short2: 100ms;
+  --motion-duration-short3: 150ms;
+  --motion-duration-short4: 200ms;
+  --motion-duration-medium1: 250ms;
+  --motion-duration-medium2: 300ms;
+  --motion-duration-medium3: 350ms;
+  --motion-duration-medium4: 400ms;
+  --motion-duration-long1: 450ms;
+  --motion-duration-long2: 500ms;
+  --motion-duration-long3: 550ms;
+  --motion-duration-long4: 600ms;
+  --motion-duration-extra-long1: 700ms;
+  --motion-duration-extra-long2: 800ms;
+  --motion-duration-extra-long3: 900ms;
+  --motion-duration-extra-long4: 1000ms;
+
+  --motion-easing-standard: cubic-bezier(.2, 0, 0, 1);
+  --motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  --motion-easing-standard-accelerate: cubic-bezier(.3, 0, 1, 1);
+  --motion-easing-emphasized: var(--motion-easing-standard);
+  --motion-easing-emphasized-decelerate: cubic-bezier(.05, .7, .1, 1);
+  --motion-easing-emphasized-accelerate: cubic-bezier(.3, 0, .8, .15);
+  --motion-easing-linear: linear;
+
+  /* Shared controls and reading effects retain their play-tested timings. */
+  --motion-press: 80ms;
+  --motion-settle: 160ms;
+  --motion-state: 180ms;
+  --motion-nav-selection: 340ms;
+  --motion-icon-gesture: 420ms;
+  --motion-icon-stagger: 40ms;
+  --motion-icon-rest: 70ms;
+  --motion-command-reflection: 480ms;
+  --motion-postcard-reveal: 1250ms;
+  --motion-story-shimmer: 2000ms;
+  --motion-easing-settle: ease-out;
+  --motion-easing-state: ease;
+  --motion-easing-gesture: ease-in-out;
+  --motion-easing-nav-selection: cubic-bezier(.22, .8, .32, 1);
+}

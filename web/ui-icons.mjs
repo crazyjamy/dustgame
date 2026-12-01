@@ -16,7 +16,7 @@ const paths = {
  infinity: `<g transform="translate(12 12) scale(.75)" stroke-width="2"><g data-motion="beat"><path opacity=".3" d="${infinityPath}"/><path class="infinity-trace" pathLength="100" d="${infinityPath}"/></g></g>`,
  upgrade: '<g data-motion="lift"><path d="M12 18V4m-6 6 6-6 6 6"/></g><path d="M5 21h14"/>',
  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path data-motion="page" d="M9 22V12h6v10"/>',
- collection: '<rect data-motion="tile" x="3" y="3" width="7" height="7" rx="1"/><rect data-motion="tile" x="14" y="3" width="7" height="7" rx="1" style="--icon-delay:40ms"/><rect data-motion="tile" x="3" y="14" width="7" height="7" rx="1" style="--icon-delay:40ms"/><rect data-motion="tile" x="14" y="14" width="7" height="7" rx="1" style="--icon-delay:80ms"/>',
+ collection: '<rect data-motion="tile" x="3" y="3" width="7" height="7" rx="1"/><rect data-motion="tile" x="14" y="3" width="7" height="7" rx="1" style="--icon-delay:var(--motion-icon-stagger)"/><rect data-motion="tile" x="3" y="14" width="7" height="7" rx="1" style="--icon-delay:var(--motion-icon-stagger)"/><rect data-motion="tile" x="14" y="14" width="7" height="7" rx="1" style="--icon-delay:calc(2 * var(--motion-icon-stagger))"/>',
  bag: '<path d="m3 6 3-4h12l3 4v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 6h18"/><path data-motion="lift" d="M8 10a4 4 0 0 0 8 0"/>',
  storage: '<path d="M21 8v13H3V8m7 4h4"/><rect data-motion="lid" x="2" y="3" width="20" height="5" rx="1"/>',
  shop: '<path d="M4 12v9h16v-9M10 21v-6h4v6"/><path data-motion="lid" d="m2 10 3-7h14l3 7q-2.5 4-6 0-4 4-8 0-3.5 4-6 0Z"/>',
@@ -74,7 +74,10 @@ export function bindIconFeedback() {
   if (!icon || icon.closest(controls) !== control || icon.classList.contains('icon-playing')) return;
   icon.classList.add('icon-playing');
   // Allow the last staggered tile to finish. Detached controls need no DOM lookup.
-  window.setTimeout(() => icon.classList.remove('icon-playing'), 570);
+  const timing = getComputedStyle(icon);
+  const milliseconds = name => Number.parseFloat(timing.getPropertyValue(name));
+  const replayAfter = milliseconds('--motion-icon-gesture') + 2 * milliseconds('--motion-icon-stagger') + milliseconds('--motion-icon-rest');
+  window.setTimeout(() => icon.classList.remove('icon-playing'), replayAfter);
  }
  document.addEventListener('pointerover', event => {
   if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;

@@ -323,7 +323,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
   filter: drop-shadow(0 0 5px #ffd67862);
 }
 .dust-room .room-fairy:disabled { opacity: 1; }
-.dust-room .room-fairy .fairy-aura { opacity: 0; transition: opacity .2s ease-out; }
+.dust-room .room-fairy .fairy-aura { opacity: 0; transition: opacity var(--motion-duration-short4) var(--motion-easing-settle); }
 .dust-room .room-fairy > .material-icon { filter: none; }
 .dust-room .room-fairy[data-badge="◉"] .fairy-aura {
   opacity: 1;
@@ -938,7 +938,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 
     html:not(.reduce-motion, .simple-effects) :is(.story-sentence.shimmer-active, #dustPopup .journey-cue .story-sentence) {
       background-color: currentColor;
-      animation: story-shimmer calc(var(--sentence-lines, 1) * var(--motion-story-shimmer)) linear backwards;
+      animation: story-shimmer calc(var(--sentence-lines, 1) * var(--motion-story-shimmer)) var(--motion-easing-linear) backwards;
       background-position: 0 0;
     }
     html:not(.reduce-motion, .simple-effects) #dustPopup .journey-cue .story-sentence {
@@ -1185,12 +1185,12 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   }
   html:not(.reduce-motion, .simple-effects)
     :is(.button.primary, .story-page-nav .story-next):where(:not(:disabled, [aria-disabled="true"], #fairyCollect)):focus-visible::after {
-    animation: command-reflection var(--motion-command-reflection) ease-out;
+    animation: command-reflection var(--motion-command-reflection) var(--motion-easing-settle);
   }
   @media (hover: hover) {
     html:not(.reduce-motion, .simple-effects)
       :is(.button.primary, .story-page-nav .story-next):where(:not(:disabled, [aria-disabled="true"], #fairyCollect)):hover::after {
-      animation: command-reflection var(--motion-command-reflection) ease-out;
+      animation: command-reflection var(--motion-command-reflection) var(--motion-easing-settle);
     }
   }
 }
@@ -1350,14 +1350,16 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
     button:not(:disabled, [aria-disabled="true"], .room-dust, [data-room-item], .navigation button),
     a.button:not([aria-disabled="true"])
   ) {
-    transition: scale .16s ease-out, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+    transition-property: scale, background-color, border-color, box-shadow;
+    transition-duration: var(--motion-settle), var(--motion-state), var(--motion-state), var(--motion-state);
+    transition-timing-function: var(--motion-easing-settle), var(--motion-easing-state), var(--motion-easing-state), var(--motion-easing-state);
   }
   html:not(.reduce-motion, .simple-effects) :is(
     button:not(:disabled, [aria-disabled="true"], .room-dust, [data-room-item], .navigation button),
     a.button:not([aria-disabled="true"])
   ):active {
     scale: .95;
-    transition-duration: .08s;
+    transition-duration: var(--motion-press);
   }
 }
 .reduce-motion :is(.button.primary, .button.secondary, .navigation button, .collection-switch button) {
@@ -1652,7 +1654,9 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   border-radius: var(--radius-glass-control);
   background: var(--color-toast-surface);
   color: var(--color-text-primary);
-  transition: opacity .18s ease, translate .18s ease;
+  transition-property: opacity, translate;
+  transition-duration: var(--motion-state);
+  transition-timing-function: var(--motion-easing-state);
 }
 #toast.show { translate: 0; pointer-events: auto; }
 .toast-mark { color: var(--color-accent-highlight); }
@@ -1930,10 +1934,10 @@ html {
 .navigation:not(:has(> button.active)) > .nav-selection { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .navigation > .nav-selection {
-    transition: transform .34s cubic-bezier(.22,.8,.32,1);
+    transition: transform var(--motion-nav-selection) var(--motion-easing-nav-selection);
   }
   html:not(.reduce-motion, .simple-effects) .navigation .nav-icon {
-    transition: scale .15s ease-out;
+    transition: scale var(--motion-duration-short3) var(--motion-easing-settle);
   }
   html:not(.reduce-motion, .simple-effects) .navigation .nav-drops {
     display: block;
@@ -3477,13 +3481,13 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) #toast.show[data-kind="check"] .toast-mark path {
     stroke-dasharray: 1;
-    animation: draw-check .55s cubic-bezier(.3, 0, .3, 1) both;
+    animation: draw-check var(--motion-duration-long3) cubic-bezier(.3, 0, .3, 1) both;
   }
   html:not(.reduce-motion, .simple-effects) #settings .slider-rail {
-    transition: stroke-dasharray .3s ease-in-out;
+    transition: stroke-dasharray var(--motion-duration-medium2) var(--motion-easing-gesture);
   }
   html:not(.reduce-motion, .simple-effects) #settings .slider-handle {
-    transition: transform .3s ease-in-out;
+    transition: transform var(--motion-duration-medium2) var(--motion-easing-gesture);
   }
   html:not(.reduce-motion, .simple-effects) #settings .icon-playing .slider-rail,
   html:not(.reduce-motion, .simple-effects) #settings:is(:focus-visible, :active) .slider-rail { stroke-dasharray: var(--rail-active); }
@@ -3523,7 +3527,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) :is(.ui-icon.icon-playing, #toast.show:not([data-kind="check"]) .toast-mark .ui-icon) [data-motion] {
-    animation: icon-gesture 420ms ease-in-out var(--icon-delay, 0ms) 1;
+    animation: icon-gesture var(--motion-icon-gesture) var(--motion-easing-gesture) var(--icon-delay, 0ms) 1;
   }
   html:not(.reduce-motion, .simple-effects) .ui-icon.icon-playing [data-motion="trace"] {
     stroke-dasharray: 1;
@@ -3735,14 +3739,14 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil {
-    transition: transform 160ms ease-out;
+    transition: transform var(--motion-settle) var(--motion-easing-settle);
   }
   html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil.foil-active {
     transform: perspective(900px) rotateX(var(--foil-tilt-x)) rotateY(var(--foil-tilt-y));
   }
   html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil::before {
-    animation: postcard-foil-reveal 1250ms ease-in-out;
-    transition: opacity 180ms ease-out;
+    animation: postcard-foil-reveal var(--motion-postcard-reveal) var(--motion-easing-gesture);
+    transition: opacity var(--motion-state) var(--motion-easing-settle);
   }
 }
 @keyframes postcard-foil-reveal {

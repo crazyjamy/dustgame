@@ -36,7 +36,7 @@ import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,furnitureCategory,activeLevel,furni
 import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=cf4d2669';
 import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=postcard-titles';
 import{icon,furnitureArt}from'./icons.mjs?v=window-art-1';
-import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=touch';
+import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=motion-tokens';
 
 bindIconFeedback();
 for (const placeholder of document.querySelectorAll('[data-ui-icon]')) {

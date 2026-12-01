@@ -2,6 +2,21 @@
 
 색상과 유리 효과는 [`web/color-tokens.css`](web/color-tokens.css)에서, 각 화면의 적용 규칙은 [`web/galaxy-theme.css`](web/galaxy-theme.css)에서 관리해요.
 
+## 모션 토큰
+
+시간과 속도 곡선은 [모션 토큰 CSS](web/motion-tokens.css)에서 관리해요. 기존 동작에는 역할 이름을 쓰고, 새로운 전환은 Material 3 시간 단계와 곡선을 골라요. 선택기나 버튼이 놓인 화면이 달라져도 같은 조작에는 같은 토큰을 써요. [디자인 위키의 시간표와 곡선 선택 기준](https://crazyjamy.github.io/lmmwiki/wiki/design-guide.html#motion-tokens)
+
+| 동작 | 시간 토큰 | 곡선 토큰 |
+| --- | --- | --- |
+| 버튼 누름과 해제 | 누름 `--motion-press` 80ms, 크기 복귀 `--motion-settle` 160ms | 크기 변화 `--motion-easing-settle` |
+| 버튼 표면과 토스트 | `--motion-state` 180ms | `--motion-easing-state` |
+| 모험·별자리 엽서 | 기울임 `--motion-settle`, 광택 농도 `--motion-state`, 열 때 한 번 `--motion-postcard-reveal` 1250ms | 기울임·농도 `--motion-easing-settle`, 첫 광택 `--motion-easing-gesture` |
+| 조작 아이콘 | `--motion-icon-gesture` 420ms, 도감 타일 간격 `--motion-icon-stagger` 40ms | `--motion-easing-gesture` |
+| 이야기의 첫 읽기 | `--motion-story-shimmer` 표시 줄당 2000ms | `--motion-easing-linear` |
+
+누르기, 포커스, 화면 이동은 입력 즉시 처리해요. 기기나 게임의 동작 줄이기에서는 엽서 기울임과 아이콘 제스처를 생략해요. 엽서에는 정적인 광택이 남고, 화면 효과까지 끄면 하단의 별 고유색 줄로 발신자를 표현해요.
+
+
 ## Material 3 색상 역할
 
 새 화면의 색을 정할 때는 역할에 맞는 `--color-*` 토큰을 고르고, 바탕과 그 위의 글자·아이콘(`on-*`)을 짝으로 사용해요. 게임에서 쓰는 버튼, 보상, 오류, 유리 효과 토큰은 화면별 역할이 드러나는 이름으로 공통 색상을 참조해요. [Material 3 색상 역할](https://m3.material.io/styles/color/the-color-system)
@@ -104,7 +119,7 @@
 - PC에서는 탐험 수첩을 기준으로 공통 팝업과 별 돌보기 패널에 `--dialog-desktop-width`(40rem)를 사용해요. 모바일은 화면 크기에 맞춰 기존 여백을 사용해요.
 - 긴 팝업은 카드 내부에서 스크롤해요. 제목과 닫기 버튼은 상단에 고정하고, 뒤로 지나가는 내용은 글래스 블러와 `--modal-scroll-fade`로 서서히 가려요. 투명도 감소 설정에서는 불투명한 제목 영역을 사용해요.
 - 이야기 순번과 단순 집계는 배경이나 테두리 없이 텍스트로 표시해요. 탭의 집계는 해당 탭 안에서 보조 텍스트로 보여줘요.
-- 별 이야기, 은하계 성장 이야기, 작은 쉼터의 기억을 처음 읽을 때 본문에 파란빛이 일정한 속도로 한 번 지나가요. `--motion-story-shimmer`(문장당 2초), `--color-story-shimmer`를 사용해요. 다시 읽을 때와 움직임 감소 또는 화면 효과 끄기 설정에서는 모션 없이 표시해요.
+- 별 이야기, 은하계 성장 이야기, 작은 쉼터의 기억을 처음 읽을 때 본문에 파란빛이 일정한 속도로 한 번 지나가요. `--motion-story-shimmer`(표시 줄당 2초), `--color-story-shimmer`를 사용해요. 다시 읽을 때와 움직임 감소 또는 화면 효과 끄기 설정에서는 모션 없이 표시해요.
 - 이야기의 이전·목차·다음 버튼과 관측 자료는 `--size-reading-target`(44px) 이상의 누름 영역을 사용해요. 다음 편을 읽을 수 있을 때는 파란색으로 강조하고, 잠긴 버튼은 빛 효과 없이 표시해요.
 - 별과 기억의 목차는 세로선과 간결한 행으로 연결해요. 현재 읽는 기억에는 선택 표면을, 잠긴 이야기에는 해금 조건을 표시해요. 관측 노트는 펼쳤을 때 사실과 출처 링크가 나타나요.
 - 행성 지평선은 선명한 윤곽을 따라 청록, 블루, 보라가 연속적으로 이어지고, 빛은 표면 안쪽으로 은은하게 번져요.

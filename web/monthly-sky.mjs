@@ -22,7 +22,16 @@ export function status(state, story, day) {
   const saved = state.monthlySky?.entries?.[story.id];
   const travelers = Array.isArray(saved?.travelers) ? saved.travelers.slice(0, 5).filter(n => typeof n === 'string') : [];
   const opened = Math.min(due, travelers.length);
-  return {due, opened, credits:travelers.length, travelers, sender:opened === 5 ? travelers[4] : '', cardSeen:saved?.cardSeen === true};
+  const cardReady = opened === story.episodes.length;
+  return {due, opened, cardReady, credits:travelers.length, travelers, sender:cardReady ? travelers[opened - 1] : '', cardSeen:saved?.cardSeen === true};
+}
+
+export function completedPostcards(state, day) {
+  return editions.flatMap(story => {
+    const progress = status(state, story, day);
+    return progress.cardReady ? [{story, sender:progress.sender,
+      starId:state.monthlySky.entries[story.id].senderStarId}] : [];
+  }).reverse();
 }
 
 export function activeStory(state, day) {
@@ -38,7 +47,7 @@ export function selectStory(state, story, day) {
   return true;
 }
 
-export function creditReturn(state, name, day) {
+export function creditReturn(state, name, day, starId) {
   const story = activeStory(state, day);
   if (!story) return null;
   const old = status(state,story,day);
@@ -49,7 +58,10 @@ export function creditReturn(state, name, day) {
   entry.creditDays = old.travelers.map((_, i) => entry.creditDays?.[i] ?? null).concat(day);
   entry.travelers = [...old.travelers, name];
   entry.cardSeen = false;
-  if (old.credits === 4) entry.finalPending = true;
+  if (old.credits === 4) {
+    entry.finalPending = true;
+    if (starId) entry.senderStarId = starId;
+  }
   if (old.credits === 4 && book.target === story.id) delete book.target;
   return {story, opened:Math.min(old.due,old.credits+1) > old.opened};
 }
@@ -84,5 +96,5 @@ export function markChapterRead(state, story, index, day) {
 
 export function pendingFinalStory(state, day) {
   return editions.find(story => state.monthlySky?.entries?.[story.id]?.finalPending === true
-    && status(state,story,day).opened === 5) || null;
+    && status(state,story,day).cardReady) || null;
 }

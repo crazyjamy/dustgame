@@ -1273,7 +1273,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   flex: 0 0 var(--size-reading-target);
   min-block-size: var(--size-reading-target);
 }
-#modal .switch-control > input {
+:is(#modal, .postcard-controls) .switch-control > input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1450,12 +1450,12 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   border-radius: 50%;
   background: var(--color-link);
 }
-#modal .select-field {
+:is(#modal, .postcard-controls) .select-field {
   position: relative;
   inline-size: 100%;
   min-inline-size: 0;
 }
-#modal .select-field::after {
+:is(#modal, .postcard-controls) .select-field::after {
   content: '';
   position: absolute;
   inset-inline-end: var(--select-icon-inset);
@@ -1468,7 +1468,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   color: var(--color-text-secondary);
   pointer-events: none;
 }
-#modal .select-field > select {
+:is(#modal, .postcard-controls) .select-field > select {
   display: block;
   appearance: none;
   inline-size: 100%;
@@ -1485,36 +1485,36 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   color: var(--color-text-primary);
   cursor: pointer;
 }
-#modal .select-field > select:disabled {
+:is(#modal, .postcard-controls) .select-field > select:disabled {
   background: var(--color-surface-disabled);
   color: var(--color-text-disabled);
   cursor: default;
   opacity: 1;
 }
-#modal .select-field > select:focus-visible {
+:is(#modal, .postcard-controls) .select-field > select:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-#modal .select-field option {
+:is(#modal, .postcard-controls) .select-field option {
   background: var(--color-surface-panel);
   color: var(--color-text-primary);
 }
 #modal .desk-select { margin-block: 6px 13px; }
 @supports (appearance: base-select) and selector(::picker(select)) {
-  #modal .select-field::after { display: none; }
-  #modal .select-field > select {
+  :is(#modal, .postcard-controls) .select-field::after { display: none; }
+  :is(#modal, .postcard-controls) .select-field > select {
     display: inline-flex;
     align-items: center;
     gap: .25rem;
     appearance: base-select;
     padding-inline: .5rem;
   }
-  #modal .select-field > select::picker-icon {
+  :is(#modal, .postcard-controls) .select-field > select::picker-icon {
     margin-inline-start: auto;
     color: var(--color-text-secondary);
   }
-  #modal .select-field > select:open::picker-icon { rotate: 180deg; }
-  #modal .select-field > select::picker(select) {
+  :is(#modal, .postcard-controls) .select-field > select:open::picker-icon { rotate: 180deg; }
+  :is(#modal, .postcard-controls) .select-field > select::picker(select) {
     appearance: base-select;
     max-block-size: min(18rem, 45dvh);
     padding: .25rem;
@@ -1525,21 +1525,21 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
     color: var(--color-text-primary);
     box-shadow: var(--glass-floating-shadow);
   }
-  #modal .select-field option {
+  :is(#modal, .postcard-controls) .select-field option {
     min-block-size: var(--size-reading-target);
     padding-inline: .5rem;
     border-radius: calc(var(--radius-field) - .25rem);
     background: transparent;
   }
-  #modal .select-field option:is(:focus, :hover) { background: var(--color-surface-hover); }
-  #modal .select-field option:checked { background: var(--color-glass-active); }
-  #modal .select-field option::checkmark {
+  :is(#modal, .postcard-controls) .select-field option:is(:focus, :hover) { background: var(--color-surface-hover); }
+  :is(#modal, .postcard-controls) .select-field option:checked { background: var(--color-glass-active); }
+  :is(#modal, .postcard-controls) .select-field option::checkmark {
     order: 1;
     margin-inline-start: auto;
     color: var(--color-brand-primary);
   }
   @media (prefers-reduced-transparency: reduce) {
-    #modal .select-field > select::picker(select) { background: var(--color-surface-panel); }
+    :is(#modal, .postcard-controls) .select-field > select::picker(select) { background: var(--color-surface-panel); }
   }
 }
 #modal .mix-dialog .ingredient small { white-space: normal; }
@@ -3698,3 +3698,107 @@ input, textarea, select {
 #modal .rooms-dialog .room-decades .progress-complete summary b,
 .theme-card.progress-complete h2,
 #modal .theme-clue-link.progress-complete b { color:var(--color-text-secondary); }
+
+#modal .star-record-card {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#modal .star-record-card::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--record-color, var(--color-brand-primary)) 34%, var(--record-color, var(--color-brand-primary)) 57%, transparent);
+  opacity: .65;
+}
+html:not(.simple-effects) .star-record-card.has-foil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at var(--foil-x, 50%) var(--foil-y, 35%), #fcf4ff55, transparent 55%),
+    linear-gradient(115deg, transparent 25%, #8cf7dd44 41%, #a6bfff66 48%, #ffb4da55 54%, #ffe3ad33 60%, transparent 75%);
+  background-size: 100% 100%, 240% 100%;
+  background-position: center, var(--foil-x, 50%) center;
+  opacity: .1;
+}
+html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-within)::before {
+  opacity: .27;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil {
+    transition: transform 160ms ease-out;
+  }
+  html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil.foil-active {
+    transform: perspective(900px) rotateX(var(--foil-tilt-x)) rotateY(var(--foil-tilt-y));
+  }
+  html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil::before {
+    animation: postcard-foil-reveal 1250ms ease-in-out;
+    transition: opacity 180ms ease-out;
+  }
+}
+@keyframes postcard-foil-reveal {
+  0% { background-position: center, 78% center; opacity: 0; }
+  50% { opacity: .3; }
+  100% { background-position: center, var(--foil-x, 50%) center; }
+}
+
+#collectionPanel .postcard-type-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radius-field);
+  background: var(--color-surface-panel);
+  border: 1px solid var(--color-border-subtle);
+  margin-bottom: .75rem;
+}
+#collectionPanel .postcard-type-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .4rem;
+  border: 0;
+  border-radius: 7px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  font: inherit;
+}
+#collectionPanel .postcard-type-switch button[aria-selected="true"] {
+  background: var(--color-glass-active);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.postcard-type-switch .ui-icon { width: 1rem; height: 1rem; }
+.postcard-type-switch small { font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.postcard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.25rem;
+  padding-block: .25rem .75rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: var(--text-label);
+}
+.postcard-place, .postcard-controls .setting-switch {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: var(--size-reading-target);
+}
+.postcard-place label { flex: none; }
+.postcard-place .select-field { width: 10rem; }
+.postcard-controls .setting-switch { cursor: pointer; }
+@media (max-width: 32rem) {
+  .postcard-place, .postcard-controls .setting-switch { width: 100%; justify-content: space-between; }
+  .postcard-place .select-field { flex: 0 1 65%; }
+}

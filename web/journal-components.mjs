@@ -4,8 +4,8 @@ import {uiIcon} from './ui-icons.mjs?v=db864d7d';
 import {furnitureArt, icon} from './icons.mjs?v=window-art-1';
 
 // Only artwork produced by the game's renderers is passed as markup.
-export function postcardCard({title, body, sender, about, portrait = '', stamp = uiIcon('mail'), context = '', date = '', isNew = false}) {
-  return `<article class="journal-postcard${isNew ? ' is-new' : ''}">
+export function postcardCard({title, body, sender, about, color, portrait = '', stamp = uiIcon('mail'), context = '', date = '', isNew = false}) {
+  return `<article class="journal-postcard star-record-card has-foil${isNew ? ' is-new' : ''}"${color ? ` style="--record-color:${escapeText(color)}"` : ''}>
     <header><div>${context ? `<small>${escapeText(context)}</small>` : ''}<h3>${escapeText(title)}</h3></div>
       <span class="postcard-stamp" aria-hidden="true">${stamp}</span></header>
     <p class="postcard-body">${escapeText(body)}</p>

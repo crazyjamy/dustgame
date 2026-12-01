@@ -1,8 +1,8 @@
 import {art, constellationFigure} from './constellation.mjs?v=ae1f07f1';
 import {storyParagraph,observationNote} from './story-text.mjs?v=journal-components';
-import {postcardCard} from './journal-components.mjs?v=journal-components';
+import {postcardCard} from './journal-components.mjs?v=postcard-release';
 import { monthlyStories } from './monthly-story-data.mjs';
-import { editions, activeStory, releaseMonth, releaseDays, status } from './monthly-sky.mjs?v=cf833ec7';
+import { editions, activeStory, releaseMonth, releaseDays, status } from './monthly-sky.mjs?v=postcard-release';
 
 const stamps = Object.fromEntries(`And ✧ Ant ⚙ Aps 🪶 Aqr 🏺 Aql 🦅 Ara 🔥 Ari 🐏 Aur 🐐 Boo ✴ Cae ✒ Cam 🦒 Cnc 🐝 CVn 🌀 CMa ✦ CMi △ Cap 🐐 Car ⚓ Cas ✧ Cen ✉ Cep ♖ Cet 🐋 Cha 🍃 Cir ◯ Col 🕊 Com 🎀 CrA ♕ CrB ♛ Crv 🪶 Crt 🏺 Cru ✛ Cyg 🦢 Del 🐬 Dor 🐟 Dra 🐉 Equ ♘ Eri ≋ For 🪟 Gem ♊ Gru 🪶 Her ✧ Hor ◷ Hya 🐍 Hyi ✉ Ind 🗺 Lac 🦎 Leo ♌ LMi 🐾 Lep 🐇 Lib ⚖ Lup 🐾 Lyn 🐾 Lyr ♫ Men ⛰ Mic 🔬 Mon 🌹 Mus 🪽 Nor 📐 Oct ◎ Oph 🐍 Ori ✦ Pav 🦚 Peg 🪽 Per ✧ Phe 🪶 Pic 🎨 Psc 🐟 PsA ◯ Pup ⚓ Pyx 🧭 Ret ▦ Sge ➶ Sgr 🫖 Sco ♏ Scl ◒ Sct 🛡 Ser 🐍 Sex ◴ Tau ♉ Tel 🔭 Tri △ TrA △ Tuc ☁ UMa 🐻 UMi ✧ Vel ⛵ Vir 🌾 Vol 🐟 Vul 🦊`.split(' ').reduce((pairs, value, i, all) => i%2 ? pairs : [...pairs,[value,all[i+1]]],[]));
 
@@ -15,8 +15,8 @@ export function monthlyViews({esc}) {
     const figure = constellationFigure(s.name);
     return figure ? art(figure, figure[1].length) : (stamps[s.id] || '✧');
   }
-  function postcard(s, sender, portrait) {
-    return postcardCard({title: s.name, body: s.letter, sender, portrait, stamp: storyIcon(s)});
+  function postcard(s, sender, portrait, color) {
+    return postcardCard({title: s.name, body: s.letter, sender, portrait, color, stamp: storyIcon(s)});
   }
   function panel(state,day,id) {
     const released = editions.filter(s => releaseMonth(s.id) <= day.slice(0,7));
@@ -28,7 +28,7 @@ export function monthlyViews({esc}) {
       const options = released.slice().reverse().map(t=>'<option value="'+t.id+'" '+(t===s?'selected':'')+'>'+fmt(t.id)+' · '+esc(t.name)+'</option>').join('');
       const last = p.opened ? s.episodes[p.opened-1] : null;
       let progress;
-      if(p.opened===5)progress='마지막 이야기까지 열렸어요.';
+      if(p.cardReady)progress='마지막 이야기까지 열렸어요.';
       else if(!p.credits)progress='루미에게서 랜덤 탐험 보상을 받으면 첫 이야기가 열려요.';
       else if(p.opened===p.due){
         const dayNumber=releaseDays[p.opened];
@@ -47,7 +47,7 @@ export function monthlyViews({esc}) {
         return '<button class="month-episode" '+(open?'data-month-read="'+s.id+'-'+i+'"':'disabled')+'><span>'+releaseDays[i]+'일</span><b>'+esc(title)+'</b><small>'+(open?'읽기':i>=p.due?'공개 예정':'별빛 대기')+'</small></button>';
       }).join('');
       page='<label for="monthlyArchive">읽을 달</label><div class="select-field"><select id="monthlyArchive">'+options+'</select></div><h3>'+esc(s.title)+'</h3><p class="month-count">'+p.opened+'/5편 열림 · 귀환 별빛 '+p.credits+'/5개</p>'+latest+'<p>'+progress+'</p>'+actions+'<div class="story-chapters month-chapters">'+rows+'</div>'+
-        (p.opened===5?'<button class="month-card-link" data-month-card="'+s.id+'">'+cover(s,true)+'<b>완성 엽서 읽기</b></button>':'');
+        (p.cardReady?'<button class="month-card-link" data-month-card="'+s.id+'">'+cover(s,true)+'<b>완성 엽서 읽기</b></button>':'');
     }
     return '<section class="monthly-book" aria-label="월간 별자리 이야기">'+page+'</section>';
   }
@@ -65,5 +65,5 @@ export function monthlyViews({esc}) {
     const card=index===4?'<button class="button primary full" data-month-card="'+id+'">완성 엽서 읽기</button>':'';
     return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyIcon(s)+'</span><small>'+esc(s.name)+' · '+releaseDays[index]+'일'+'</small>'+storyParagraph(body,firstRead,'story-body')+observationNote(note,undefined,firstRead)+'<div class="month-nav">'+steps+'</div>'+card+'</article>'};
   }
-  return {byId,panel,reader,postcard};
+  return {byId,panel,reader,postcard,storyIcon};
 }

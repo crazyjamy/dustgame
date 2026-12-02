@@ -3851,6 +3851,11 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
   .postcard-place .select-field { flex: 0 1 65%; }
 }
 
+/* All story-note hosts use the same dark panel beneath the raised author cards. */
+#modal .modal-card:has(.observation-note) {
+  background: var(--color-surface-panel);
+}
+
 /* Related records share a surface; controls and available rewards carry the emphasis. */
 #modal :is(.quest-guide-dialog, .life-dialog, .trip-book-dialog, .settings-dialog, .rooms-dialog) {
   --glass-tint: var(--color-surface-panel);

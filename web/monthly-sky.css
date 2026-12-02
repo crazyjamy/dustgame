@@ -54,7 +54,7 @@
 }
 .month-nav .ui-icon { width: 20px; height: 20px; }
 .month-reader .month-nav + .button { margin-top: 1rem; }
-.month-reader .story-body{line-height:1.85}.month-reader .observation-note{margin-top:var(--space-panel)}
+.month-reader .story-body{line-height:1.85}
 
 
 .monthly-book label {

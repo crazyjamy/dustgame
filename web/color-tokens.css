@@ -148,7 +148,21 @@
   --space-grid: var(--space-action);
   --space-dialog: var(--space-panel);
 
-  --radius-tab: 0px;
+  --radius-flat: 0px;
+  --radius-circle: 50%;
+  --radius-level-badge: 5px;
+  --radius-brand-dust: 44% 48% 43% 50%;
+  --radius-dust-speck: 44% 50% 42% 48%;
+  --radius-seed: 46% 51% 43% 50%;
+  --radius-speech: 15px 15px 15px 3px;
+  --radius-keeper: 50% 50% 12px 12px;
+  --radius-glow: 45%;
+  --radius-window: 46% 46% 8px 8px;
+  --radius-window-bar: 3px;
+  --radius-attic: 0 0 40% 40%;
+  --radius-option: calc(var(--radius-field) - .25rem);
+  --radius-segment: max(0px, calc(var(--radius-field) - 3px));
+  --radius-tab: var(--radius-flat);
   --radius-button: 12px;
   --radius-field: 10px;
   --radius-card: 16px;

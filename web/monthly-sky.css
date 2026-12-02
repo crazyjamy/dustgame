@@ -34,8 +34,8 @@
   }
   .night-figure.is-complete span { color: var(--color-currency-gold); }
 }
-.month-card-link{width:100%;margin-top:var(--space-action);padding:var(--space-related);background:transparent;color:inherit;border:1px solid var(--color-border-control);border-radius:.65rem}
-.month-cover{position:relative;isolation:isolate;display:grid;place-items:center;align-content:center;min-height:120px;text-align:center;border-radius:.65rem;padding:var(--space-panel);background:var(--glass-panel-sheen),var(--color-surface-raised);color:var(--color-brand-primary)}
+.month-card-link{width:100%;margin-top:var(--space-action);padding:var(--space-related);background:transparent;color:inherit;border:1px solid var(--color-border-control);border-radius:var(--radius-card)}
+.month-cover{position:relative;isolation:isolate;display:grid;place-items:center;align-content:center;min-height:120px;text-align:center;border-radius:var(--radius-card);padding:var(--space-panel);background:var(--glass-panel-sheen),var(--color-surface-raised);color:var(--color-brand-primary)}
 .month-cover>span{font:2.3rem/1.2 Georgia,serif}.month-cover p{margin:var(--space-caption) 0 0!important;color:var(--color-text-secondary)!important}.month-card-link>b{display:block;margin:var(--space-related)}
 #modal .month-reader .month-nav {
   display: flex;
@@ -126,7 +126,7 @@
   margin: var(--space-panel) 0;
   padding: var(--space-panel);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--color-glass-card);
 }
 #modal .month-latest small { color: var(--color-text-secondary); }
@@ -271,7 +271,7 @@
   min-width: 0;
   padding: 0 0 5px;
   border: 1px solid transparent;
-  border-radius: .5rem;
+  border-radius: var(--radius-button);
   background: transparent;
   color: var(--color-text-primary);
   font: inherit;
@@ -291,7 +291,7 @@
   inset-inline-start: calc(50% - 2px);
   width: 4px;
   height: 4px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background: var(--color-text-secondary);
 }
 .sky-marker.has-story {
@@ -332,7 +332,7 @@
   justify-self: stretch;
   padding: var(--space-related);
   border: 1px solid var(--color-border-control);
-  border-radius: .5rem;
+  border-radius: var(--radius-field);
   background: var(--color-surface-panel);
   color: var(--color-text-primary);
   font: inherit;

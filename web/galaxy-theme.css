@@ -2053,7 +2053,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   align-items: stretch;
   gap: var(--space-section);
   width: 100%;
-  margin: 0 0 var(--space-section);
+  margin: 0 0 var(--space-panel);
   padding: 0;
   overflow-x: auto;
   scrollbar-width: thin;
@@ -2197,7 +2197,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 @media (max-width: 600px) {
   .collection-heading { margin-top: 4px; }
   .collection-heading h1 { font-size: 20px; }
-  :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) { gap: var(--space-panel); margin-bottom: var(--space-panel); }
+  :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) { gap: var(--space-panel); }
   .app-shell .collection-switch button[role="tab"] { gap: 5px; font-size: 13px; }
   .app-shell .collection-switch button[role="tab"] small { font-size: 11px; }
   .collection-switch .ui-icon { display: none; }
@@ -2957,6 +2957,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 
 .target-portrait .dust-art.silhouette { filter: brightness(0) invert(.59); opacity: .82; }
 #modal .nari-tabs[role="tablist"] {
+  margin-block-end: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
@@ -2980,10 +2981,11 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   scrollbar-gutter: auto;
 }
 .quest-guide-dialog .modal-body > :not([role="tabpanel"]) { flex: none; }
-.trip-book-dialog .trip-book { display: flex; flex-direction: column; row-gap: 16px; flex: 1; min-height: 0; }
+.trip-book-dialog .trip-book { display: flex; flex-direction: column; row-gap: 0; flex: 1; min-height: 0; }
 .trip-book-dialog .trip-book > nav, .trip-book-dialog .modal-body > :not(.trip-book) { flex: none; }
 .trip-book-dialog .trip-book-content,
 .quest-guide-dialog [role="tabpanel"]:not([hidden]) {
+  padding-block-start: var(--space-panel);
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
@@ -3805,7 +3807,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
   border-radius: var(--radius-field);
   background: var(--color-surface-panel);
   border: 1px solid var(--color-border-subtle);
-  margin-bottom: .75rem;
+  margin-bottom: var(--space-panel);
 }
 #collectionPanel .postcard-type-switch button {
   display: flex;
@@ -3972,7 +3974,8 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
   font-size: var(--type-section-title);
 }
 #main .inventory-shelf > h2 small { color: var(--color-text-secondary); font-size: var(--type-metadata); }
-#main #shopPanel .shop-materials { margin-block: var(--space-section); container-type: inline-size; }
+#main #shopPanel .shop-materials { container-type: inline-size; }
+#shopPanel .shop-materials + .shop-materials { margin-block-start: var(--space-section); }
 #main #shopPanel .shop-materials > div {
   display: grid; grid-template-columns: minmax(0,1fr); gap: var(--space-action);
 }
@@ -4177,4 +4180,18 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
     color: var(--color-text-primary);
     border-bottom-color: var(--color-border-control);
   }
+}
+
+/* The panel owns its trailing space. Nested postcard tabs share the outer inset. */
+:is(#main, #modal) [role="tabpanel"]:not(#postcardKindPanel),
+#modal .trip-book-content {
+  padding-block-end: var(--space-panel);
+}
+:is(#main, #modal) [role="tabpanel"] > :first-child,
+#modal .trip-book .trip-book-content > :first-child {
+  margin-block-start: 0;
+}
+:is(#main, #modal) [role="tabpanel"] > :last-child,
+#modal .trip-book .trip-book-content > :last-child {
+  margin-block-end: 0;
 }

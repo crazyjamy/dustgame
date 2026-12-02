@@ -93,7 +93,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 
 :is(.modal-card, .care-panel, .dust-card, .furniture-card, .material-card, .storage-card,
   .empty-storage, .collection-target-summary, .collection-clue, .postcard-summary,
-  .route-collection-card, .theme-card, .recipe-journal, .growth-journey, .quest-route,
+  .route-collection-card, .theme-card, .growth-journey, .quest-route,
   .traveler, .desk-entry, .desk-history, .player-options, .save-transfer, .merge-option) {
   background: var(--color-surface-panel);
   border-color: var(--color-border-subtle);
@@ -3196,10 +3196,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-#main :is(.upgrade-card, .fairy-shop-card, #shopPanel .furniture-card, #shopPanel .material-card) {
-  background: var(--color-surface-panel);
-  box-shadow: none;
-}
 #main .upgrade-card .room-capacity { color: var(--color-text-primary); }
 #main .upgrade-card .effect-badge { margin-bottom: 6px; }
 #main .upgrade-card small { display: block; }
@@ -3871,4 +3867,173 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 @media (max-width: 32rem) {
   .postcard-place, .postcard-controls .setting-switch { width: 100%; justify-content: space-between; }
   .postcard-place .select-field { flex: 0 1 65%; }
+}
+
+/* Related records share a surface; controls and available rewards carry the emphasis. */
+#modal :is(.quest-guide-dialog, .life-dialog, .trip-book-dialog, .settings-dialog, .rooms-dialog) {
+  --glass-tint: var(--color-surface-panel);
+  background-color: var(--color-surface-panel);
+}
+#modal .quest-guide-dialog #goalPanel > section:is(.mission-section, .nari-current-goal),
+#modal .quest-guide-dialog .mission-section#furnitureMissions,
+#modal .life-dialog .journal-section,
+#modal :is(.related-themes, .room-decades, .material-set),
+#modal .settings-dialog :is(.settings-shortcuts, .player-options) {
+  min-inline-size: 0;
+  padding: var(--space-panel);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+  box-shadow: none;
+  text-align: start;
+}
+#modal #goalPanel > :is(.mission-section, .nari-current-goal) { margin: 0; }
+#modal .quest-guide-dialog #goalPanel { display: grid; gap: var(--space-section); grid-template-columns: minmax(0, 1fr); }
+#modal #goalPanel > .mission-section { container-type: inline-size; }
+#modal .life-dialog .journal-section + .journal-section { margin-block-start: var(--space-section); }
+#modal #goalPanel .nari-row,
+#modal .quest-guide-dialog #furnitureMissions .daily-wish,
+#modal .life-dialog .journal-section .life-entry,
+#modal .related-themes .theme-clue-link,
+#modal :is(.rooms-dialog, .quest-guide-dialog) .room-decades > details,
+#modal .desk-history article,
+#modal .settings-shortcuts > .record-help,
+#modal .material-set > div > span {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#modal #goalPanel .nari-row:not(.needs-review) { background: transparent; }
+#modal #goalPanel .nari-row + .nari-row,
+#modal #furnitureMissions .daily-wish + .daily-wish,
+#modal .desk-history article + article { margin-block-start: var(--space-action); }
+#modal #goalPanel .mission-section h3,
+#modal #furnitureMissions h3 { margin-block-end: var(--space-related); }
+#modal .life-dialog .journal-section .life-timeline { padding: 0; border: 0; background: transparent; }
+#modal .life-dialog .journal-claims .journal-reward {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-related);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+#modal .journal-claims .journal-reward + .journal-reward { margin-block-start: var(--space-action); }
+#modal .journal-claims .journal-reward small { color: var(--color-text-reading); }
+#modal #goalPanel .goal-outcome { padding-inline: 0; }
+#modal #dailyWishes > .detail-link {
+  display: block;
+  width: 100%;
+  min-height: var(--size-reading-target);
+  margin: var(--space-action) 0 0;
+  border-top: 1px solid var(--color-border-subtle);
+  text-align: center;
+}
+#modal #dailyWishes .progress-complete, #modal #furnitureMissions .progress-complete {
+  background: transparent; border: 0; box-shadow: none;
+}
+#modal #furnitureMissions .progress-complete :is(b, p, small) { color: var(--color-text-secondary); }
+#modal .settings-shortcuts { display: grid; gap: var(--space-action); }
+#modal .settings-dialog .settings-shortcuts .record-help { width: 100%; text-align: start; }
+#modal .material-set > div { gap: var(--space-action); }
+#modal .settings-dialog .player-options > summary { min-block-size: var(--size-reading-target); }
+#modal :is(#goalPanel, #furnitureMissions, .journal-section) .button.secondary {
+  background: var(--color-surface-tag);
+  min-height: var(--size-reading-target);
+}
+@media (hover: hover) {
+  #modal :is(#goalPanel, #furnitureMissions, .journal-section) .button.secondary:enabled:hover,
+  #modal .settings-shortcuts .record-help:hover,
+  #modal .related-themes .theme-clue-link:hover { background: var(--color-surface-hover); }
+}
+@container (min-width: 350px) {
+  #modal #goalPanel .nari-row { grid-template-columns: 36px minmax(0,1fr) auto; }
+  #modal #goalPanel .nari-row > :is(button,small) { grid-column: 3; justify-self: end; }
+}
+
+/* Repeated rows share a surface. Grids of independent cards sit directly on the page. */
+#main .shop-balance, #main #shopPanel .shop-materials {
+  min-width: 0;
+  padding: var(--space-panel);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+  box-shadow: none;
+}
+#main .upgrade-card, #main .fairy-shop-card { background: var(--color-surface-raised); }
+#main .furniture-card .furniture-info .journey-cue,
+#main #shopPanel .blueprint-card .journey-cue,
+#collectionPanel .recipe-journal .recorded-recipe > div > span,
+#modal #goalPanel .nari-current-goal .observation-note {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#main :is(.shop-balance, .upgrade-card, .fairy-shop-card) { margin-block-end: var(--space-section); }
+#main .inventory-shelf + .inventory-shelf { margin-block-start: var(--space-section); }
+#main .shop-currency {
+  min-width: 0; padding: 0; border: 0; background: transparent;
+}
+#main .inventory-shelf > h2, #main #shopPanel .shop-materials > h2 {
+  margin: 0 0 var(--space-action);
+  color: var(--color-text-primary);
+  font-size: var(--type-section-title);
+}
+#main .inventory-shelf > h2 small { color: var(--color-text-secondary); font-size: var(--type-metadata); }
+#main #shopPanel .shop-materials { margin-block: var(--space-section); container-type: inline-size; }
+#main #shopPanel .shop-materials > div {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: var(--space-action);
+}
+#main #shopPanel .shop-materials .material-card {
+  display: grid;
+  grid-template-columns: 36px minmax(0,1fr) auto;
+  grid-template-areas: "art name buy" "art stock buy";
+  gap: 2px var(--space-action);
+  align-items: center;
+  text-align: start; min-width: 0; padding: 0;
+  background: transparent; box-shadow: none; border: 0;
+}
+#main #shopPanel .material-card > :first-child { grid-area: art; width: 36px; height: 36px; margin: 0; }
+#main #shopPanel .material-card > h3 { grid-area: name; margin: 0; font-size: var(--type-item-title); }
+#main #shopPanel .material-card > p { grid-area: stock; margin: 0; color: var(--color-text-secondary); }
+#main #shopPanel .material-card > .button {
+  grid-area: buy; width: auto; min-height: var(--size-reading-target);
+  max-width: 100%; margin: 0; white-space: normal; overflow-wrap: anywhere;
+}
+@container (max-width: 19rem) {
+  #main #shopPanel .shop-materials .material-card {
+    grid-template-columns: 32px minmax(0,1fr);
+    grid-template-areas: "art name" "art stock" ". buy";
+  }
+  #main #shopPanel .material-card > .button { justify-self: start; margin-block-start: var(--space-caption); }
+}
+#main #shopPanel .furniture-card,
+#storagePanel :is(.storage-card, .furniture-card, .empty-storage),
+#collectionPanel :is(.dust-card:not(.undiscovered), .recipe-journal > article, .postcard-thumb:not(.missing-letter)) {
+  background: var(--color-surface-raised); border: 0; border-radius: var(--radius-card); box-shadow: none;
+}
+#main :is(#shopPanel, #storagePanel, #collectionPanel) .button.secondary:enabled {
+  background: var(--color-surface-tag);
+  min-height: var(--size-reading-target);
+}
+#storagePanel .storage-note { margin: 0 0 var(--space-action); padding: 0; border: 0; }
+#main #storagePanel .storage-card {
+  display: grid; grid-template-columns: auto minmax(0,1fr);
+  gap: var(--space-related) var(--space-action); align-content: start; padding: var(--space-panel);
+}
+#storagePanel .storage-actions { grid-column: 1/-1; justify-self: end; flex-wrap: wrap; }
+#main #collectionPanel .dust-card.undiscovered,
+#collectionPanel .missing-letter {
+  background: transparent; border: 1px solid var(--color-border-subtle); box-shadow: none;
+}
+#collectionPanel .route-postcards + .route-postcards { margin-block-start: var(--space-section); }
+@media (hover: hover) {
+  #main :is(#shopPanel, #storagePanel, #collectionPanel) .button.secondary:enabled:hover,
+  #main #collectionPanel .dust-card:hover { background: var(--color-surface-hover); }
 }

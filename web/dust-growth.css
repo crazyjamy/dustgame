@@ -2,7 +2,7 @@
 .room-growth{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;border-radius:inherit}
 .rg-floor{position:absolute;left:0;right:0;bottom:0;height:calc(18% + var(--step)*1.2%);background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--tier-accent) calc(14% + var(--step)*3%),transparent))}
 .rg-light{position:absolute;left:-10%;top:-10%;width:60%;height:70%;background:radial-gradient(ellipse at 20% 15%,color-mix(in srgb,#fff6c2 calc(var(--step)*6%),transparent),transparent 70%)}
-.rg-prop{position:absolute;font-style:normal;font-size:calc(var(--text-label) + var(--i)*1px);color:var(--tier-accent);opacity:.75;animation:rg-twinkle 4s ease-in-out calc(var(--i)*-.6s) infinite}
+.rg-prop{position:absolute;font-style:normal;font-size:calc(var(--text-label) + var(--i)*1px);color:var(--tier-accent);opacity:.75;animation:rg-twinkle var(--motion-rg-twinkle) var(--motion-easing-gesture) calc(var(--i)*var(--motion-window-twinkle-offset)) infinite}
 .rg-window{position:absolute;left:6%;top:5%;width:22%;aspect-ratio:1/1.1;border:3px solid color-mix(in srgb,var(--tier-accent) 75%,#7a7a60);border-radius:var(--radius-window);background:linear-gradient(180deg,#fff9d8aa,#cfe6f2aa);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;overflow:hidden;box-shadow:0 0 28px #fff6bd88}
 .rg-window b{background:#ffffff66;border-radius:var(--radius-window-bar);display:none}
 .rg-window b:nth-child(-n+4){display:block}

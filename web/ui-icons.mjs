@@ -1,3 +1,4 @@
+import {motionMs} from './motion-time.mjs';
 // Shared 24px line icons for game controls. Illustrated game objects use icons.mjs.
 // Standard controls adapt useAnimations 3.1.1 artwork to the game’s 24px grid.
 // Game-specific symbols retain their original silhouettes. See ICON-GUIDE.md.
@@ -75,8 +76,7 @@ export function bindIconFeedback() {
   icon.classList.add('icon-playing');
   // Allow the last staggered tile to finish. Detached controls need no DOM lookup.
   const timing = getComputedStyle(icon);
-  const milliseconds = name => Number.parseFloat(timing.getPropertyValue(name));
-  const replayAfter = milliseconds('--motion-icon-gesture') + 2 * milliseconds('--motion-icon-stagger') + milliseconds('--motion-icon-rest');
+  const replayAfter = motionMs(timing, 'icon-gesture') + 2 * motionMs(timing, 'icon-stagger') + motionMs(timing, 'icon-rest');
   window.setTimeout(() => icon.classList.remove('icon-playing'), replayAfter);
  }
  document.addEventListener('pointerover', event => {

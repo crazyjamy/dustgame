@@ -1,3 +1,4 @@
+import {motionMs} from './motion-time.mjs';
 export function bindPostcardFoil(card, motionEnabled) {
  if (!card) return;
  const finePointer = window.matchMedia('(any-pointer: fine)');
@@ -40,7 +41,7 @@ export function bindPostcardFoil(card, motionEnabled) {
   if (event.pointerId !== touchId) return;
   if (isNote) return reset();
   touchId = null;
-  releaseTimer = setTimeout(reset, 180);
+  releaseTimer = setTimeout(reset, motionMs(getComputedStyle(card), 'postcard-touch-linger'));
  });
  card.addEventListener('pointerleave', event => { if(event.pointerType !== 'touch') reset(); });
  card.addEventListener('pointercancel', reset);

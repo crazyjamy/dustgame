@@ -254,10 +254,10 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 .quest-guide .mission-page { transform-origin: 28px 36px; opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .quest-guide .mission-wing {
-    animation: mission-wing-flap 1.5s ease-in-out infinite;
+    animation: mission-wing-flap var(--motion-mission-wing-flap) var(--motion-easing-gesture) infinite;
   }
   html:not(.reduce-motion, .simple-effects) .quest-guide .mission-page {
-    animation: mission-page-turn 4.2s ease-in-out infinite;
+    animation: mission-page-turn var(--motion-mission-page-turn) var(--motion-easing-gesture) infinite;
   }
 }
 @keyframes mission-wing-flap {
@@ -323,7 +323,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
   filter: drop-shadow(0 0 5px #ffd67862);
 }
 .dust-room .room-fairy:disabled { opacity: 1; }
-.dust-room .room-fairy .fairy-aura { opacity: 0; transition: opacity var(--motion-duration-short4) var(--motion-easing-settle); }
+.dust-room .room-fairy .fairy-aura { opacity: 0; transition: opacity var(--motion-fairy-hover); }
 .dust-room .room-fairy > .material-icon { filter: none; }
 .dust-room .room-fairy[data-badge="◉"] .fairy-aura {
   opacity: 1;
@@ -334,7 +334,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .gold-bubble > .material-icon {
-    animation: gold-coin-spin 3s ease-out infinite;
+    animation: gold-coin-spin var(--motion-gold-coin-spin) var(--motion-easing-settle) infinite;
   }
 }
 @keyframes gold-coin-spin {
@@ -373,7 +373,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .currency-gain {
-    animation: currency-gain-fade 1.35s ease-out both;
+    animation: currency-gain-fade var(--motion-currency-gain-fade) var(--motion-easing-settle) both;
   }
 }
 @keyframes currency-gain-fade {
@@ -1349,19 +1349,19 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 /* Press feedback uses scale separately from the transforms that position room controls. */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) :is(
-    button:not(:disabled, [aria-disabled="true"], .room-dust, [data-room-item], .navigation button),
-    a.button:not([aria-disabled="true"])
+    button:not(:disabled, [aria-disabled="true"], .room-dust, .pet-portrait, [data-room-item], .navigation button),
+    :is(a[href], summary, [role="button"]:not(button)):not([aria-disabled="true"])
   ) {
-    transition-property: scale, background-color, border-color, box-shadow;
-    transition-duration: var(--motion-settle), var(--motion-state), var(--motion-state), var(--motion-state);
-    transition-timing-function: var(--motion-easing-settle), var(--motion-easing-state), var(--motion-easing-state), var(--motion-easing-state);
+    transition: scale var(--motion-button-release), background-color var(--motion-button-state),
+      border-color var(--motion-button-state), box-shadow var(--motion-button-state);
   }
   html:not(.reduce-motion, .simple-effects) :is(
-    button:not(:disabled, [aria-disabled="true"], .room-dust, [data-room-item], .navigation button),
-    a.button:not([aria-disabled="true"])
+    button:not(:disabled, [aria-disabled="true"], .room-dust, .pet-portrait, [data-room-item], .navigation button),
+    :is(a[href], summary, [role="button"]:not(button)):not([aria-disabled="true"])
   ):active {
     scale: .95;
-    transition-duration: var(--motion-press);
+    transition: scale var(--motion-button-press), background-color var(--motion-button-press),
+      border-color var(--motion-button-press), box-shadow var(--motion-button-press);
   }
 }
 .reduce-motion :is(.button.primary, .button.secondary, .navigation button, .collection-switch button) {
@@ -1399,7 +1399,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   position: absolute;
   inset: -240px -24px 0;
   background-size: 340px 240px;
-  animation: galaxy-star-drift 120s linear infinite;
+  animation: galaxy-star-drift var(--motion-galaxy-star-drift) var(--motion-easing-linear) infinite;
 }
 .galaxy-sky::before {
   background-image:
@@ -1412,7 +1412,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   background-image:
     radial-gradient(circle at 25% 52%, #ddecffcc 0 .95px, #94b6e233 1.5px, transparent 3px),
     radial-gradient(circle at 75% 10%, #f3e7d598 0 .75px, #d7bf8e21 1.4px, transparent 2.6px);
-  animation-duration: 84s;
+  animation-duration: var(--motion-galaxy-star-drift-far);
   animation-direction: reverse;
 }
 @keyframes galaxy-star-drift {
@@ -1656,11 +1656,9 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   border-radius: var(--radius-card);
   background: var(--color-toast-surface);
   color: var(--color-text-primary);
-  transition-property: opacity, translate;
-  transition-duration: var(--motion-state);
-  transition-timing-function: var(--motion-easing-state);
+  transition: opacity var(--motion-toast-exit), translate var(--motion-toast-exit);
 }
-#toast.show { translate: 0; pointer-events: auto; }
+#toast.show { transition: opacity var(--motion-toast-enter), translate var(--motion-toast-enter); translate: 0; pointer-events: auto; }
 .toast-mark { color: var(--color-accent-highlight); }
 #toast[data-kind="gold"] .toast-mark { color: var(--color-currency-gold); }
 #toast[data-kind="sparkle"] .toast-mark { color: var(--color-currency-sparkle); }
@@ -1692,9 +1690,9 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #toast { transition: none; }
+  #toast, #toast.show { transition: none; }
 }
-.reduce-motion #toast { transition: none; }
+:is(.reduce-motion,.simple-effects) :is(#toast,#toast.show) { transition: none; }
 
 #uiTooltip {
   position: fixed;
@@ -1939,7 +1937,7 @@ html {
     transition: transform var(--motion-nav-selection) var(--motion-easing-nav-selection);
   }
   html:not(.reduce-motion, .simple-effects) .navigation .nav-icon {
-    transition: scale var(--motion-duration-short3) var(--motion-easing-settle);
+    transition: scale var(--motion-nav-icon-press);
   }
   html:not(.reduce-motion, .simple-effects) .navigation .nav-drops {
     display: block;
@@ -1962,7 +1960,7 @@ html {
   border-radius: var(--radius-circle);
   background: var(--color-brand-primary);
   opacity: 0;
-  animation: nav-drop-in 480ms cubic-bezier(.33,.12,.24,1) backwards;
+  animation: nav-drop-in var(--motion-nav-drop-in) var(--motion-easing-nav-drop) backwards;
 }
 .nav-drops > i:nth-child(3n) { background: var(--color-glass-active); }
 @keyframes nav-drop-in {
@@ -2408,11 +2406,11 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .pet-drowsy { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) [data-pet-motion] > * { transform-origin: 50% 72%; }
-  html:not(.reduce-motion, .simple-effects) [data-pet-motion="peek"] > * { animation: pet-peek .9s ease-in-out; }
-  html:not(.reduce-motion, .simple-effects) [data-pet-motion="curl"] > * { animation: pet-curl 1s ease-in-out; }
-  html:not(.reduce-motion, .simple-effects) [data-pet-motion="curl"] .pet-drowsy { animation: pet-open-eyes 1s step-end; }
-  html:not(.reduce-motion, .simple-effects) [data-pet-motion="curl"] .pet-sleepy { animation: pet-close-eyes 1s step-end; }
-  html:not(.reduce-motion, .simple-effects) [data-pet-motion="hop"] > * { animation: pet-hop .7s ease-out; }
+  html:not(.reduce-motion, .simple-effects) [data-pet-motion="peek"] > * { animation: pet-peek var(--motion-pet-peek) var(--motion-easing-gesture); }
+  html:not(.reduce-motion, .simple-effects) [data-pet-motion="curl"] > * { animation: pet-curl var(--motion-pet-curl) var(--motion-easing-gesture); }
+  html:not(.reduce-motion, .simple-effects) [data-pet-motion="curl"] .pet-drowsy { animation: pet-open-eyes var(--motion-pet-curl) var(--motion-easing-step-end); }
+  html:not(.reduce-motion, .simple-effects) [data-pet-motion="curl"] .pet-sleepy { animation: pet-close-eyes var(--motion-pet-curl) var(--motion-easing-step-end); }
+  html:not(.reduce-motion, .simple-effects) [data-pet-motion="hop"] > * { animation: pet-hop var(--motion-pet-hop) var(--motion-easing-settle); }
 }
 @keyframes pet-peek { 28% { transform: translateY(3px) scale(.96); } 60% { transform: translateY(-3px) rotate(-7deg); } }
 @keyframes pet-curl { 45%, 65% { transform: translateY(4px) scale(1.06,.8); } }
@@ -2483,7 +2481,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 .trip-book section {margin:12px 0;padding:14px;border-radius:var(--radius-card);background:var(--color-surface-raised)}
 .trip-book section h3,.trip-book section p {margin:0 0 10px}
 .trip-prop {position:absolute;transform:translate(-50%,-50%);font-size:32px;border:0;background:transparent;pointer-events:auto}
-.trip-reaction {color:var(--color-brand-primary);animation:trip-arrival .35s ease-out}
+.trip-reaction {color:var(--color-brand-primary);animation:trip-arrival var(--motion-trip-arrival) var(--motion-easing-settle)}
 @keyframes trip-arrival {from{opacity:.3;transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.trip-reaction{animation:none}}
 .trip-reaction {display:flex;align-items:center;gap:8px}
@@ -2581,7 +2579,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 
 #modal .trip-book .trip-orbit {position:relative;display:block;width:min(240px,100%);height:88px;margin:0 auto;color:var(--color-accent-highlight);overflow:hidden}
 .trip-sky {display:block;width:240px;height:88px;position:absolute;left:50%;transform:translateX(-50%)}
-.trip-pilot {position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;display:grid;place-items:center;overflow:hidden;animation:trip-circuit var(--flight-time) linear var(--elapsed) 1 both}
+.trip-pilot {position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;display:grid;place-items:center;overflow:hidden;animation:trip-circuit var(--flight-time) var(--motion-easing-linear) var(--elapsed) 1 both}
 #modal .trip-pilot .dust-art,#modal .trip-pilot svg {position:relative;inset:auto;width:24px;height:24px;margin:0;filter:none}
 @keyframes trip-circuit {
   from {transform:scaleY(.3291) rotate(0turn) translateX(-79px) rotate(0turn) scaleY(3.0385)}
@@ -2800,12 +2798,12 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 .portrait-status { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); }
 .pet-portrait { --gaze-x: 0px; --gaze-y: 0px; }
 .pet-portrait[data-response] .dust-lift { --toward-x: calc(var(--gaze-x) * 2); --toward-y: calc(var(--gaze-y) * 2); }
-.pet-portrait[data-personality="lean"][data-response="invite"] .dust-lift { animation: portrait-peek 1.15s ease-in-out both; }
+.pet-portrait[data-personality="lean"][data-response="invite"] .dust-lift { animation: portrait-peek var(--motion-portrait-peek) var(--motion-easing-gesture) both; }
 .pet-portrait[data-personality="lean"][data-response="reply"] .dust-lift { animation:none; transform:translate(var(--toward-x),calc(var(--toward-y) + 3px)) scale(.96); }
 .pet-portrait[data-personality="lean"][data-response="reply"] .dust-eyes,
 .pet-portrait[data-personality="hop"][data-response="reply"] .dust-eyes > :last-child { transform-box:fill-box; transform-origin:center; scale:1 .18; }
-.pet-portrait[data-personality="hop"][data-response="invite"] .dust-lift { animation: portrait-look .32s ease-in-out, portrait-hop .52s .32s ease-out forwards; }
-.pet-portrait[data-personality="hop"][data-response="reply"] .dust-lift { animation: portrait-hop .38s ease-out 2; }
+.pet-portrait[data-personality="hop"][data-response="invite"] .dust-lift { animation: portrait-look var(--motion-portrait-look) var(--motion-easing-gesture), portrait-hop var(--motion-portrait-hop) var(--motion-portrait-look) var(--motion-easing-settle) forwards; }
+.pet-portrait[data-personality="hop"][data-response="reply"] .dust-lift { animation: portrait-hop var(--motion-portrait-hop-reply) var(--motion-easing-settle) 2; }
 @keyframes portrait-peek { 0%,25% {transform:scale(.95)} 100% {transform:translate(var(--gaze-x),calc(var(--gaze-y) + 2px)) rotate(3deg)} }
 @keyframes portrait-look { 25% {transform:rotate(-6deg)} 75% {transform:rotate(6deg)} }
 @keyframes portrait-hop { 50% {transform:translate(var(--toward-x),calc(var(--toward-y) - 12px))} 100% {transform:translate(var(--gaze-x),var(--gaze-y))} }
@@ -2850,7 +2848,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 
 .pet-pose {display:block;width:100%;pointer-events:none}
 #modal .pet-portrait[data-personality="lean"]:is([data-response="invite"],[data-response="reply"]) .dust-lift {animation:none;transform:none}
-.pet-portrait[data-personality="lean"][data-response="invite"] .pet-pose {animation:europa-lean .6s ease-out both}
+.pet-portrait[data-personality="lean"][data-response="invite"] .pet-pose {animation:europa-lean var(--motion-europa-lean) var(--motion-easing-settle) both}
 .pet-portrait[data-personality="lean"][data-response="reply"] .pet-pose {transform:translate(calc(var(--gaze-x) * 3),7px) rotate(10deg) scale(1.07,.93)}
 @keyframes europa-lean {from {transform:scale(.92)} to {transform:translate(calc(var(--gaze-x) * 2),4px) rotate(6deg) scale(1.07)}}
 #modal .pet-portrait:is([data-response="ready"],[data-response="invite"],[data-response="reply"]) + .portrait-status {position:static;width:auto;height:auto;clip-path:none;color:var(--color-text-primary);font-size:var(--text-label);text-align:center}
@@ -2859,13 +2857,13 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
  .pet-portrait[data-personality="lean"][data-response="invite"] .pet-pose {animation:none;transform:scale(1.04)}
 }
 
-.pet-portrait[data-personality="roll"][data-response="invite"] .pet-pose {animation:pet-turn .65s ease-out both}
-.pet-portrait[data-personality="roll"][data-response="reply"] .pet-pose {animation:pet-roll .75s ease-in-out both}
-.pet-portrait[data-personality="sway"][data-response="invite"] .pet-pose {animation:pet-rock .8s ease-in-out}
-.pet-portrait[data-personality="sway"][data-response="reply"] .pet-pose {animation:pet-rock .42s ease-in-out 2}
-.pet-portrait[data-personality="peek"][data-response="invite"] .pet-pose {animation:pet-peek .85s ease-out both}
+.pet-portrait[data-personality="roll"][data-response="invite"] .pet-pose {animation:pet-turn var(--motion-pet-turn) var(--motion-easing-settle) both}
+.pet-portrait[data-personality="roll"][data-response="reply"] .pet-pose {animation:pet-roll var(--motion-pet-roll) var(--motion-easing-gesture) both}
+.pet-portrait[data-personality="sway"][data-response="invite"] .pet-pose {animation:pet-rock var(--motion-pet-rock) var(--motion-easing-gesture)}
+.pet-portrait[data-personality="sway"][data-response="reply"] .pet-pose {animation:pet-rock var(--motion-pet-rock-reply) var(--motion-easing-gesture) 2}
+.pet-portrait[data-personality="peek"][data-response="invite"] .pet-pose {animation:pet-peek var(--motion-pet-peek-invite) var(--motion-easing-settle) both}
 .pet-portrait[data-personality="peek"][data-response="reply"] .pet-pose {transform:translate(var(--gaze-x),-7px) rotate(8deg)}
-.pet-portrait[data-personality="rest"][data-response="invite"] .pet-pose {animation:pet-settle .9s ease-out both}
+.pet-portrait[data-personality="rest"][data-response="invite"] .pet-pose {animation:pet-settle var(--motion-pet-settle) var(--motion-easing-settle) both}
 .pet-portrait[data-personality="rest"][data-response="reply"] .pet-pose {transform:translateY(6px) scale(1.08,.88)}
 .pet-portrait:is([data-personality="peek"],[data-personality="rest"])[data-response="reply"] .dust-eyes,
 .pet-portrait[data-personality="roll"][data-response="reply"] .dust-eyes > :last-child {transform-box:fill-box;transform-origin:center;scale:1 .18}
@@ -3483,13 +3481,13 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) #toast.show[data-kind="check"] .toast-mark path {
     stroke-dasharray: 1;
-    animation: draw-check var(--motion-duration-long3) cubic-bezier(.3, 0, .3, 1) both;
+    animation: draw-check var(--motion-check-complete) both;
   }
   html:not(.reduce-motion, .simple-effects) #settings .slider-rail {
-    transition: stroke-dasharray var(--motion-duration-medium2) var(--motion-easing-gesture);
+    transition: stroke-dasharray var(--motion-settings-icon);
   }
   html:not(.reduce-motion, .simple-effects) #settings .slider-handle {
-    transition: transform var(--motion-duration-medium2) var(--motion-easing-gesture);
+    transition: transform var(--motion-settings-icon);
   }
   html:not(.reduce-motion, .simple-effects) #settings .icon-playing .slider-rail,
   html:not(.reduce-motion, .simple-effects) #settings:is(:focus-visible, :active) .slider-rail { stroke-dasharray: var(--rail-active); }
@@ -3529,7 +3527,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) :is(.ui-icon.icon-playing, #toast.show:not([data-kind="check"]) .toast-mark .ui-icon) [data-motion] {
-    animation: icon-gesture var(--motion-icon-gesture) var(--motion-easing-gesture) var(--icon-delay, 0ms) 1;
+    animation: icon-gesture var(--motion-icon-gesture) var(--motion-easing-gesture) var(--icon-delay, var(--motion-instant)) 1;
   }
   html:not(.reduce-motion, .simple-effects) .ui-icon.icon-playing [data-motion="trace"] {
     stroke-dasharray: 1;
@@ -3636,7 +3634,7 @@ input, textarea, select {
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .infinity-trace {
-    animation: birth-infinity 4s ease-in-out infinite;
+    animation: birth-infinity var(--motion-birth-infinity) var(--motion-easing-gesture) infinite;
   }
 }
 
@@ -3776,14 +3774,14 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil {
-    transition: transform var(--motion-settle) var(--motion-easing-settle);
+    transition: transform var(--motion-postcard-tilt);
   }
   html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil.foil-active {
     transform: perspective(900px) rotateX(var(--foil-tilt-x)) rotateY(var(--foil-tilt-y));
   }
   html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil::before {
     animation: postcard-foil-reveal var(--motion-postcard-reveal) var(--motion-easing-gesture);
-    transition: opacity var(--motion-state) var(--motion-easing-settle);
+    transition: opacity var(--motion-postcard-highlight);
   }
 }
 /* The colored reflection gathers around the contact point. */
@@ -3800,13 +3798,13 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
     var(--record-color) 18%,
     color-mix(in srgb, var(--record-color) 45%, transparent) 52%, transparent);
   opacity: 0;
-  transition: opacity var(--motion-duration-medium1) var(--motion-easing-settle),
-    --note-reflection-radius var(--motion-duration-medium2) var(--motion-easing-settle);
+  transition: opacity var(--motion-note-release),
+    --note-reflection-radius var(--motion-note-radius);
 }
 #modal .observation-note.has-foil.foil-active::before {
   --note-reflection-radius: 68px;
   opacity: .20;
-  transition-duration: var(--motion-settle), var(--motion-duration-medium2);
+  transition: opacity var(--motion-note-touch), --note-reflection-radius var(--motion-note-radius);
 }
 #modal .observation-note.has-foil.foil-active { transform: none; }
 @keyframes postcard-foil-reveal {
@@ -4036,4 +4034,125 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 @media (hover: hover) {
   #main :is(#shopPanel, #storagePanel, #collectionPanel) .button.secondary:enabled:hover,
   #main #collectionPanel .dust-card:hover { background: var(--color-surface-hover); }
+}
+
+/* State changes stay immediate; only the visual feedback uses these recipes. */
+@keyframes surface-appear { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0; } }
+@keyframes surface-dismiss { to { opacity: 0; translate: 0 3px; } }
+@keyframes blanket-appear { from { background-color: transparent; } }
+@keyframes blanket-dismiss { to { background-color: transparent; } }
+@keyframes tab-underline { from { scale: 0 1; } to { scale: 1; } }
+@keyframes selection-appear { from { opacity: .64; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    html:not(.reduce-motion,.simple-effects) :is(button,a[href],summary,[role="button"]):hover:not(:active,:disabled,[aria-disabled="true"],.room-dust,.pet-portrait,[data-room-item],.navigation button) {
+      transition: background-color var(--motion-button-hover), border-color var(--motion-button-hover),
+        box-shadow var(--motion-button-hover), scale var(--motion-button-release);
+    }
+    html:not(.reduce-motion,.simple-effects) :is(.room-dust,.pet-portrait):hover .dust-art { scale: 1.025; }
+  }
+  html:not(.reduce-motion,.simple-effects) :is(.room-dust,.pet-portrait) .dust-art { transition: scale var(--motion-star-hover); }
+  html:not(.reduce-motion,.simple-effects) :is(.room-dust,.pet-portrait):active .dust-art { scale: .97; transition: scale var(--motion-star-press); }
+
+  html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="enter"] { animation: blanket-appear var(--motion-blanket-enter); }
+  html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="enter"] > .modal-card { animation: surface-appear var(--motion-modal-enter); }
+  html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="exit"] { animation: blanket-dismiss var(--motion-blanket-exit) forwards; }
+  html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="exit"] > .modal-card { animation: surface-dismiss var(--motion-modal-exit) forwards; }
+  html:not(.reduce-motion,.simple-effects) #dustPopup > [data-motion-phase="enter"] { animation: surface-appear var(--motion-popup-enter); }
+  html:not(.reduce-motion,.simple-effects) #dustPopup > [data-motion-phase="exit"] { animation: surface-dismiss var(--motion-popup-exit) forwards; }
+
+  html:not(.reduce-motion,.simple-effects) [data-tab-motion] {
+    position: relative;
+    border-bottom-color: transparent !important;
+  }
+  html:not(.reduce-motion,.simple-effects) [data-tab-motion]::after {
+    content: ''; position: absolute; inset: auto 0 -2px; height: 2px; pointer-events: none;
+    background: var(--color-accent-highlight); transform-origin: left;
+    animation: tab-underline var(--motion-tab-select);
+  }
+  html:not(.reduce-motion,.simple-effects) [data-tab-motion="back"]::after { transform-origin: right; }
+  html:not(.reduce-motion,.simple-effects) [data-selection-motion="tab"] { animation: selection-appear var(--motion-tab-select); }
+  html:not(.reduce-motion,.simple-effects) [data-selection-motion="filter"] { animation: selection-appear var(--motion-filter-select); }
+
+  html:not(.reduce-motion,.simple-effects) .switch-track { transition: background-color var(--motion-switch-toggle), border-color var(--motion-switch-toggle); }
+  html:not(.reduce-motion,.simple-effects) .switch-control > input:checked + .switch-track { justify-content: start; }
+  html:not(.reduce-motion,.simple-effects) .switch-track::before { transition: translate var(--motion-switch-toggle); }
+  html:not(.reduce-motion,.simple-effects) input:checked + .switch-track::before {
+    translate: calc(var(--size-switch-track) - var(--size-switch-thumb) - .25rem - 2px) 0;
+  }
+  html:not(.reduce-motion,.simple-effects) .recipe-drawer summary::before { transition: transform var(--motion-disclosure-toggle); }
+  html:not(.reduce-motion,.simple-effects) details[open] > :not(summary) { animation: selection-appear var(--motion-disclosure-toggle); }
+
+  @supports (transition-behavior: allow-discrete) {
+    html:not(.reduce-motion,.simple-effects) #uiTooltip {
+      transition: opacity var(--motion-tooltip-enter), display var(--motion-tooltip-enter) allow-discrete;
+    }
+    html:not(.reduce-motion,.simple-effects) #uiTooltip[hidden] {
+      opacity: 0; pointer-events: none;
+      transition: opacity var(--motion-tooltip-exit), display var(--motion-tooltip-exit) allow-discrete;
+    }
+    @starting-style { html:not(.reduce-motion,.simple-effects) #uiTooltip:not([hidden]) { opacity: 0; } }
+  }
+  @supports selector(select::picker(select)) {
+    html:not(.reduce-motion,.simple-effects) .select-field select::picker-icon { transition: rotate var(--motion-field-open); }
+    html:not(.reduce-motion,.simple-effects) .select-field select:open::picker(select) { animation: surface-appear var(--motion-field-open); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #modal .observation-note.has-foil::before { transition: none; }
+}
+:is(.reduce-motion,.simple-effects) #modal .observation-note.has-foil::before { transition: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion,.simple-effects) .room-playfield .move-ready::before {
+    animation: selection-appear var(--motion-drag-pickup);
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room.dragging-dust .room-dust .dust-art { scale: 1; }
+  html:not(.reduce-motion,.simple-effects) .dust-room.dragging-dust :is(.selection-aura,.adventure-keeper) {
+    transition: opacity var(--motion-drop-target), box-shadow var(--motion-drop-target);
+  }
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+    html:not(.reduce-motion,.simple-effects) details::details-content {
+      opacity: 0;
+      transition: opacity var(--motion-disclosure-close), content-visibility var(--motion-disclosure-close) allow-discrete;
+    }
+    html:not(.reduce-motion,.simple-effects) details[open]::details-content {
+      opacity: 1;
+      transition: opacity var(--motion-disclosure-toggle), content-visibility var(--motion-disclosure-toggle) allow-discrete;
+    }
+    html:not(.reduce-motion,.simple-effects) details[open] > :not(summary) { animation: none; }
+  }
+  @supports selector(select::picker(select)) and (transition-behavior: allow-discrete) {
+    html:not(.reduce-motion,.simple-effects) .select-field select::picker(select) {
+      opacity: 0;
+      transition: opacity var(--motion-field-close), display var(--motion-field-close) allow-discrete, overlay var(--motion-field-close) allow-discrete;
+    }
+    html:not(.reduce-motion,.simple-effects) .select-field select:open::picker(select) {
+      animation: none;
+      opacity: 1;
+      transition: opacity var(--motion-field-open);
+    }
+    @starting-style { html:not(.reduce-motion,.simple-effects) .select-field select:open::picker(select) { opacity: 0; } }
+  }
+}
+
+/* Native edits, gestures and keyboard focus track the player immediately. */
+:is(input:not([type="checkbox"]), .room-playfield .moving-item, #deskCanvas) {
+  transition-duration: var(--motion-input-direct);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) [data-selection-motion="choice"] {
+    animation: selection-appear var(--motion-choice-change);
+  }
+  html:not(.reduce-motion, .simple-effects) .pull-refresh-feedback {
+    animation: selection-appear var(--motion-refresh-hint);
+  }
+  html:not(.reduce-motion, .simple-effects) .care-mode [data-room-item="furniture"] {
+    transition: scale var(--motion-button-release);
+  }
+  html:not(.reduce-motion, .simple-effects) .care-mode [data-room-item="furniture"]:active {
+    scale: .97;
+    transition: scale var(--motion-button-press);
+  }
 }

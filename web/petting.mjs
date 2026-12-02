@@ -1,3 +1,4 @@
+import {motionMs} from './motion-time.mjs';
 // Gesture state is temporary. Currency is credited only after real movement inside a dust.
 export function withinPetArea(rect,x,y){const rx=Math.max(22,rect.width/2+9),ry=Math.max(22,rect.height/2+9),dx=(x-rect.x-rect.width/2)/rx,dy=(y-rect.y-rect.height/2)/ry;return dx*dx+dy*dy<=1;}
 export function trackRub(previous,sample,threshold=48){
@@ -25,7 +26,7 @@ export function bindPortraitPet(portrait, uid, onPet, personality = null) {
   portrait.dataset.response = next;
   status.textContent = next === 'invite' ? '한 번 더 톡 눌러 주세요' : next ? personality[next] : '';
   portrait.setAttribute('aria-label', next === 'invite' ? '한 번 더 만지기' : originalLabel);
-  if (next) timer = setTimeout(() => react(''), next === 'invite' ? 2600 : 850);
+  if (next) timer = setTimeout(() => react(''), motionMs(getComputedStyle(portrait), next === 'invite' ? 'pet-invite-window' : 'pet-reply-display'));
   else {
    portrait.style.removeProperty('--gaze-x');
    portrait.style.removeProperty('--gaze-y');

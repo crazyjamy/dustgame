@@ -3,6 +3,7 @@ import UIKit
 
 final class GameViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(TonightWidgetPlugin())
         if #available(iOS 26.0, *) {
             bridge?.registerPluginInstance(GameTabBarPlugin())
         }

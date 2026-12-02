@@ -17,7 +17,7 @@ await mkdir(output);
 const index = await readFile(new URL('index.html', root), 'utf8');
 const mobileIndex = index
   .replace(/<!-- web-analytics:start -->[\s\S]*?<!-- web-analytics:end -->\s*/g, '')
-  .replace('</body>', '<script type="module" src="./native-tab-bar.mjs"></script></body>');
+  .replace('</body>', '<script type="module" src="./native-tab-bar.mjs"></script><script type="module" src="./native-tonight-widget.mjs"></script></body>');
 await Promise.all([
   writeFile(new URL('index.html', output), mobileIndex),
   ...gameFiles.map(name => cp(new URL(name, root), new URL(name, output))),
@@ -27,6 +27,7 @@ await Promise.all([
       'native-share-save': fileURLToPath(new URL('./share-save.mjs', import.meta.url)),
       'native-merge-haptics': fileURLToPath(new URL('./merge-haptics.mjs', import.meta.url)),
       'native-tab-bar': fileURLToPath(new URL('./tab-bar.mjs', import.meta.url)),
+      'native-tonight-widget': fileURLToPath(new URL('./tonight-widget.mjs', import.meta.url)),
     },
     outdir: fileURLToPath(output),
     outExtension: { '.js': '.mjs' },

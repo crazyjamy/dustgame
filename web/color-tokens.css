@@ -143,6 +143,7 @@
   --space-related: .5rem;
   --space-action: .75rem;
   --space-panel: 1rem;
+  --space-action-row-outset: var(--space-related);
   --space-section: 1.5rem;
   --space-page: var(--space-panel);
   --space-grid: var(--space-action);

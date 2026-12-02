@@ -1,23 +1,23 @@
 import {motionMs} from './motion-time.mjs';
 import {bindSelectionMotion, enterSurface, exitSurface} from './interaction-motion.mjs';
-import {bindPostcardFoil} from './postcard-foil.mjs?v=action-feedback';
+import {bindPostcardFoil} from './postcard-foil.mjs?v=note-cards';
 import {postcardPassages} from './postcard-voices.mjs?v=journal-components';
-import {postcardCard, clueNote, blueprintCard, choiceFilters} from './journal-components.mjs?v=postcard-release';
+import {postcardCard, clueNote, blueprintCard, choiceFilters} from './journal-components.mjs?v=note-cards';
 import { trackFirstPlay } from './first-play-analytics.mjs';
 import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=postcard-titles';
 import {portraitReaction} from './portrait-reactions.mjs';
 import {bindPortraitPet} from './petting.mjs?v=action-feedback';
 import {today,sky,art,light} from './constellation.mjs?v=ae1f07f1';
 import {completedPostcards, releaseMonth, creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=postcard-release';
-import {monthlyViews} from './monthly-sky-view.mjs?v=month-nav';
+import {monthlyViews} from './monthly-sky-view.mjs?v=note-cards';
 import {designs,designCost,designLayer} from './furniture-designs.mjs?v=soft-ornaments';
 import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=soft-ornaments';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
-import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=journal-components';
+import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=note-cards';
 import{connectStoryEffects}from'./story-effects.mjs?v=completed-276';
 import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=journal-components';
-import{questPage,questNotes,roomPage,memoryPage}from'./field-book.mjs?v=journal-components';
+import{questPage,questNotes,roomPage,memoryPage}from'./field-book.mjs?v=note-cards';
 import { starLight, starFace, starAppearance, starLevelScale, crescentFaceInset } from './star-art.mjs?v=db864d7d';
 import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./daily-sparkles.mjs?v=cf4d2669';
 import{pickMergeDropTarget}from'./merge-drop.mjs';
@@ -1440,7 +1440,7 @@ function goalPanelContent(allWishes=false){
  <div class="journey-action"><button class="button ${goal.action==='rug'?'reward':'primary'}" data-next-goal ${goal.action==='birth'&&state.pending?'disabled':''}>${esc(cta)}</button></div>
  ${goal.milestone?`<div class="goal-outcome">${uiIcon('story')}<div><small><span>Lv.${goal.milestone.level} · ${esc(goal.milestone.name)}</span> · <span>이야기 보상</span></small><b>${esc(goal.milestone.reward)}</b></div></div>`:goal.reward?`<div class="goal-outcome">${uiIcon('flag')}<div><small>다음 보상</small><b>${esc(goal.reward)}</b></div></div>`:''}
  </div>`;
- const currentGoal=alreadyReward?'':`<section class="nari-current-goal">${recommendation}${questNotes(note)}</section>`;
+ const currentGoal=alreadyReward?'':`<section class="nari-current-goal">${recommendation}</section>${note ? `<div class="mission-notes">${questNotes(note)}</div>` : ''}`;
  return todayRewards(rewards)+currentGoal+dailyWishesContent(rewards.wishes,allWishes);
 
 }

@@ -1,7 +1,7 @@
 import {uiIcon} from './ui-icons.mjs?v=touch';
 import {art, constellationFigure} from './constellation.mjs?v=ae1f07f1';
-import {storyParagraph,observationNote} from './story-text.mjs?v=journal-components';
-import {postcardCard} from './journal-components.mjs?v=postcard-release';
+import {storyParagraph,observationNote} from './story-text.mjs?v=note-cards';
+import {postcardCard} from './journal-components.mjs?v=note-cards';
 import { monthlyStories } from './monthly-story-data.mjs';
 import { editions, activeStory, releaseMonth, releaseDays, status } from './monthly-sky.mjs?v=postcard-release';
 
@@ -70,7 +70,7 @@ export function monthlyViews({esc}) {
       + navButton('menu4',back[0],back[1])
       + navButton('next','다음 편',index+1<limit ? `${attr}="${id}-${index+1}"` : 'disabled');
     const card=index===4?'<button class="button primary full" data-month-card="'+id+'">완성 엽서 읽기</button>':'';
-    return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyIcon(s)+'</span><small>'+esc(s.name)+' · '+releaseDays[index]+'일'+'</small>'+storyParagraph(body,firstRead,'story-body')+observationNote(note,undefined,firstRead)+'<nav class="month-nav" aria-label="월간 이야기 탐색">'+steps+'</nav>'+card+'</article>'};
+    return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyIcon(s)+'</span><small>'+esc(s.name)+' · '+releaseDays[index]+'일'+'</small>'+storyParagraph(body,firstRead,'story-body')+observationNote(note)+'<nav class="month-nav" aria-label="월간 이야기 탐색">'+steps+'</nav>'+card+'</article>'};
   }
   return {byId,panel,reader,postcard,storyIcon};
 }

@@ -145,9 +145,6 @@
   --motion-check-complete: var(--motion-duration-long3) var(--motion-easing-check);
   --motion-postcard-tilt: var(--motion-settle) var(--motion-easing-settle);
   --motion-postcard-highlight: var(--motion-state) var(--motion-easing-settle);
-  --motion-note-touch: var(--motion-settle) var(--motion-easing-settle);
-  --motion-note-release: var(--motion-duration-medium1) var(--motion-easing-settle);
-  --motion-note-radius: var(--motion-duration-medium2) var(--motion-easing-settle);
   --motion-settings-icon: var(--motion-duration-medium2) var(--motion-easing-gesture);
   --motion-nav-icon-press: var(--motion-duration-short3) var(--motion-easing-settle);
   --motion-star-label: var(--motion-duration-short4) var(--motion-easing-state);

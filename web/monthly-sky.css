@@ -278,7 +278,12 @@
   font-variant-numeric: tabular-nums;
 }
 #modal .sky-days button[aria-current="date"] { border-color: var(--color-border-control); }
-#modal .sky-days button:hover, .month-episode:enabled:hover { background: var(--color-surface-hover); }
+@media (hover: hover) {
+  #modal .sky-days button:enabled:not([aria-pressed="true"], [aria-disabled="true"]):hover,
+  .month-episode:enabled:not([aria-disabled="true"]):hover {
+    background: var(--color-surface-hover);
+  }
+}
 #modal .sky-days button[aria-pressed="true"] {
   background: var(--glass-selection);
   color: var(--color-brand-primary);

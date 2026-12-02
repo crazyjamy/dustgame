@@ -1,7 +1,8 @@
 import {QUESTS} from './adventures.mjs?v=cf4d2669';
 import {routeUnlocked} from './rooms.mjs?v=1.13.81-3f2b718b';
 import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=postcard-titles';
-import {activeLevel,basketEssenceBonus} from './furniture.mjs?v=1.13.81-3f2b718b';
+import {designs,designCost} from './furniture-designs.mjs?v=soft-ornaments';
+import {furnitureLevel,activeLevel,basketEssenceBonus} from './furniture.mjs?v=1.13.81-3f2b718b';
 
 function postcardStop(s,pet,random){
  const stops=QUESTS.filter(q=>routeUnlocked(s,q.id)&&!s.life.postcards.some(p=>p.dustId===pet.id&&p.route===q.id));
@@ -84,5 +85,27 @@ export function workshop(s,action,i){
  }
  else if(action==='place'&&j.crafted[i])j.placed[i]=!j.placed[i];
  else return false;
+ return true;
+}
+
+export function designLevel(s,id){
+ if(!Object.hasOwn(designs,id))return 0;
+ const i=destinations.findIndex(d=>d.art===id);
+ if(i<0)return furnitureLevel(s,id);
+ const j=journal(s);
+ return j.crafted[i]?j.levels[i]:0;
+}
+
+export function applyFurnitureDesign(s,id,equip){
+ if(designLevel(s,id)<2)return false;
+ const j=journal(s),design=designs[id];
+ const owned=j.ornaments?.[id];
+ if(!owned){
+  const cost=designCost(design);
+  if(!equip||j.stock[design.material]<cost)return false;
+  j.stock[design.material]-=cost;
+ }
+ j.ornaments??={};
+ j.ornaments[id]=equip?'equipped':'stored';
  return true;
 }

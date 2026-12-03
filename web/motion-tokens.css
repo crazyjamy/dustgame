@@ -127,6 +127,13 @@
   --motion-button-state: var(--motion-state) var(--motion-easing-state);
   --motion-star-hover: var(--motion-duration-short2) var(--motion-easing-settle);
   --motion-star-press: var(--motion-press) var(--motion-easing-settle);
+  --motion-content-enter: var(--motion-duration-short3) var(--motion-easing-standard-decelerate);
+  /* Popup sections share the content arrival curve and cap the last start time. */
+  --motion-section-enter: var(--motion-content-enter);
+  --motion-section-stagger: var(--motion-duration-short1);
+  --motion-section-max-delay: var(--motion-duration-short3);
+  --motion-section-start-opacity: .4;
+  --motion-section-offset-y: 3px;
   --motion-tab-select: var(--motion-duration-short3) var(--motion-easing-settle);
   --motion-filter-select: var(--motion-duration-short3) var(--motion-easing-settle);
   --motion-switch-toggle: var(--motion-duration-short3) var(--motion-easing-settle);

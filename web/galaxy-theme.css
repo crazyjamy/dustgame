@@ -4203,3 +4203,26 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 #modal .trip-book .trip-book-content > :last-child {
   margin-block-end: 0;
 }
+
+.furniture-upgrade-row > :only-child { grid-column: 1 / -1; }
+.ornament-controls {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-related);
+  margin-block-start: var(--space-action);
+  text-align: center;
+}
+.ornament-controls > small {
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ornament-controls .ornament-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-related);
+  min-height: var(--size-reading-target);
+  margin: 0;
+}

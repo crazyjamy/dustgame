@@ -998,7 +998,7 @@ function showFurnitureActions(item){
  const upgradeAttr=crafted?`data-trip-upgrade="${i}"`:`data-upgrade-furniture="${f.id}"`;
  const label=price===null?'최고 레벨':`업그레이드 · ${price} 골드`;
  const clue=crafted?(price===null?'최고 레벨에 도달했어요.':`${price}골드로 Lv.${lv+1}이 되면 ${f.name} 탐험 골드가 +${lv}가 돼요.`):price===null?'모든 이야기가 열렸어요. 책을 눌러 다시 읽어보세요.':`${price}골드로 Lv.${lv+1}이 되면 ‘${FURNITURE_STORIES[f.id][lv][0]}’ 이야기가 열려요.`;
- host.innerHTML=`<section id="furnitureActions" class="care-dock care-panel compact-dock" aria-labelledby="furniturePopupName"><div class="compact-top"><div class="compact-profile"><span class="furniture-portrait">${art}</span><div><div class="compact-name"><h2 id="furniturePopupName">${esc(name)}</h2><b>Lv.${lv}</b></div><p class="effect-badge">${esc(effect)}</p></div></div><div class="compact-actions"><button class="text-button" aria-label="이야기 읽기" title="이야기 읽기" ${storyAttr}>${uiIcon("story")}</button><button class="button primary" aria-label="${label}" title="${label}" ${upgradeAttr} ${price===null||state.gold<price?"disabled":""}>${uiIcon(price===null?"check":"upgrade")}</button>${designButton(crafted?f.art:f.id,lv)}</div></div>${price===null?storyParagraph(clue):clueNote(clue,'다음 레벨')}${designHint(lv)}</section>`;
+ host.innerHTML=`<section id="furnitureActions" class="care-dock care-panel compact-dock" aria-labelledby="furniturePopupName"><div class="compact-top"><div class="compact-profile"><span class="furniture-portrait">${art}</span><div><div class="compact-name"><h2 id="furniturePopupName">${esc(name)}</h2><b>Lv.${lv}</b></div><p class="effect-badge">${esc(effect)}</p></div></div><div class="compact-actions"><button class="text-button" aria-label="이야기 읽기" title="이야기 읽기" ${storyAttr}>${uiIcon("story")}</button><button class="button primary" aria-label="${label}" title="${label}" ${upgradeAttr} ${price===null||state.gold<price?"disabled":""}>${uiIcon(price===null?"check":"upgrade")}</button></div></div>${price===null?storyParagraph(clue):clueNote(clue,'다음 레벨')}${ornamentControls(crafted?f.art:f.id,lv)}</section>`;
  enterSurface(host.firstElementChild);
  enterSections(host.firstElementChild);
 }
@@ -1012,7 +1012,7 @@ function furnitureCard(f){
   const next=lv<10?furnitureEffect({...state,furnitureLevels:{...state.furnitureLevels,[f.id]:lv+1}},f.id):null;
   growth=(next?clueNote(next,'다음 레벨'):'<p class="next-furniture-effect">모든 효과와 이야기가 열렸어요.</p>')+
    `<p>${esc(FURNITURE_STORIES[f.id][lv-1][0])}</p>
-    <div class="furniture-upgrade-row"><button class="button primary full" data-upgrade-furniture="${f.id}" ${price===null||state.gold<price?'disabled':''}>${price===null?'Lv.10 · 가장 포근한 모습':price+' 골드 · Lv.'+(lv+1)+'로 업그레이드'}</button>${designButton(f.id,lv)}</div>${designHint(lv)}`;
+    <div class="furniture-upgrade-row"><button class="button primary full" data-upgrade-furniture="${f.id}" ${price===null||state.gold<price?'disabled':''}>${price===null?'Lv.10 · 가장 포근한 모습':price+' 골드 · Lv.'+(lv+1)+'로 업그레이드'}</button></div>${ornamentControls(f.id,lv)}`;
  }
  return `<article class="furniture-card ${on?'placed':''}"><h2 class="furniture-heading">${f.name}</h2>
   <div class="furniture-picture" style="--furniture-color:${f.color}">${furnitureArt(f.id,lv||1)}${owned?`<span>${on?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span>`:''}</div>
@@ -1859,12 +1859,14 @@ function furnitureArt(id,level=1,equipped=state.starTrips?.ornaments?.[id]==='eq
 function tripFurnitureArt(index,level=1){
  return furnitureArt(destinations[index].art,level);
 }
-function designHint(level){
- return level<2?'<small>'+tripCopy('Lv.2로 강화하면 꾸밀 수 있어요.','Upgrade to Lv.2 to decorate.')+'</small>':'';
-}
-function designButton(id,level){
- const label=tripCopy('가구 꾸미기','Decorate furniture');
- return `<button type="button" class="text-button furniture-design-button" data-design="${id}" aria-label="${label}" title="${label}" ${level<2?'disabled':''}>${uiIcon('edit')}</button>`;
+function ornamentControls(id,level){
+ const design=designs[id],j=journal(state),owned=j.ornaments?.[id];
+ const material=tripCopy(destinations[design.material].material,['Twigs','Glow shells','Moonstones'][design.material]);
+ const cost=designCost(design),stock=j.stock[design.material];
+ const hint=level<2?tripCopy(`Lv.2부터 ${material} ${cost}개로 장식을 만들 수 있어요.`,`At Lv.2, craft an ornament with ${cost} ${material}.`):
+  owned?'':tripCopy(`장식 재료 · ${material} ${stock} / ${cost}`,`Ornament material · ${material} ${stock} / ${cost}`);
+ const label=owned?tripCopy('장식 관리','Manage ornament'):stock<cost?tripCopy('장식 미리보기','Preview ornament'):tripCopy('장식 제작','Craft ornament');
+ return `<div class="ornament-controls">${hint?`<small>${esc(hint)}</small>`:''}${level>=2?`<button type="button" class="button secondary ornament-action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:''}</div>`;
 }
 function showDesign(id){
  const level=designLevel(state,id);
@@ -1902,7 +1904,7 @@ function ownedFurnitureShelf(){
  destinations.forEach((d,i)=>{
   if(!j.crafted[i])return;
   const lv=j.levels[i],price=tripUpgradePrice(lv);
-  const card=`<article class="furniture-card ${j.placed[i]?'placed':''}"><h2 class="furniture-heading">${d.furniture}</h2><div class="furniture-picture">${tripFurnitureArt(i,lv)}<span>${j.placed[i]?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span></div><div class="furniture-info"><span class="effect-badge">${d.name} 탐험 골드 +${lv-1}</span>${lv<10?clueNote('탐험 골드 +'+lv,'다음 레벨'):'<p>최고 레벨에 도달했어요.</p>'}<div class="furniture-upgrade-row"><button class="button primary full" data-trip-upgrade="${i}" ${lv>=10||state.gold<price?'disabled':''}>${lv>=10?'최고 레벨':price+' 골드 · Lv.'+(lv+1)+'로 업그레이드'}</button>${designButton(d.art,lv)}</div>${designHint(lv)}<div class="furniture-toolbar">${tripButton(j.placed[i]?'회수하기':'은하계에 설치','data-trip-place="'+i+'"')}</div></div></article>`;
+  const card=`<article class="furniture-card ${j.placed[i]?'placed':''}"><h2 class="furniture-heading">${d.furniture}</h2><div class="furniture-picture">${tripFurnitureArt(i,lv)}<span>${j.placed[i]?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span></div><div class="furniture-info"><span class="effect-badge">${d.name} 탐험 골드 +${lv-1}</span>${lv<10?clueNote('탐험 골드 +'+lv,'다음 레벨'):'<p>최고 레벨에 도달했어요.</p>'}<div class="furniture-upgrade-row"><button class="button primary full" data-trip-upgrade="${i}" ${lv>=10||state.gold<price?'disabled':''}>${lv>=10?'최고 레벨':price+' 골드 · Lv.'+(lv+1)+'로 업그레이드'}</button></div>${ornamentControls(d.art,lv)}<div class="furniture-toolbar">${tripButton(j.placed[i]?'회수하기':'은하계에 설치','data-trip-place="'+i+'"')}</div></div></article>`;
   (j.placed[i]?installedCards:storedCards).push(card);
  });
  function shelf(title,cards){
@@ -2183,7 +2185,7 @@ document.addEventListener('click',e=>{
  }
  if('tripStory' in a){
   const i=Number(a.tripStory),d=destinations[i];
-  if(d&&j.crafted[i])modal(d.furniture+'의 작은 이야기',`<div class="furniture-portrait">${tripFurnitureArt(i,j.levels[i])}</div><p class="story-body">${['풀잎별에서 주워 온 가지 하나가 조금 짧았어요. 나리는 그 다리 밑에 납작한 나무 조각을 받쳤어요. 그제야 별이 폴짝 올라앉아도 스툴이 까딱하지 않았어요.','연잎 밑에서 건져 올린 조개를 창가에 놓았어요. 밤이 되자 조개 안쪽에 남은 빛이 작은 별의 발끝까지 닿았어요.','달빛석을 차곡차곡 놓아 만든 선반에 루미가 첫 엽서를 기대어 두었어요. 은빛 돌 위로 엽서 속 분화구가 희미하게 떠올랐어요.'][i]}</p>`);
+  if(d&&j.crafted[i])modal(d.furniture+'의 작은 이야기',`<div class="furniture-portrait">${tripFurnitureArt(i,j.levels[i])}</div><p class="story-body">${['풀잎별에서 주워 온 가지 하나가 조금 짧았어요. 나리는 그 다리 밑에 납작한 나무 조각을 받쳤어요. 그제야 별이 폴짝 올라앉아도 스툴이 까딱하지 않았어요.','연잎 밑에서 건져 올린 조개를 창가에 놓았어요. 밤이 되자 조개 안쪽에 남은 빛이 작은 별의 발끝까지 닿았어요.','달빛석을 차곡차곡 놓아 만든 선반에 루미가 첫 엽서를 기대어 두었어요. 은빛 돌 위로 엽서 속 분화구가 희미하게 떠올랐어요.'][i]}</p>${ornamentControls(d.art,j.levels[i])}`);
   return;
  }
  if('skyCollection' in a){collectionTab='sky';go('collection');return;}

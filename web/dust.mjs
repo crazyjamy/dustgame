@@ -589,8 +589,18 @@ function detail(id,uid=null){const d=getDust(id),found=knownDust(state,id),all=c
  $('#detailMix').onclick=()=>{close();openMix(found?{group:d.group,rarity:d.rarity,essence:d.essence}:null)};
  })}
 
+let nextGoalDeadline=0;
+function goalDeadline(now){
+ const koreaOffset=9*3600000,day=86400000;
+ const midnight=(Math.floor((now+koreaOffset)/day)+1)*day-koreaOffset;
+ const ends=state.adventures.map(q=>q.end).concat(state.starTrips?.trip?.end);
+ return Math.min(midnight,...ends.filter(end=>end>now));
+}
 function tick(finish=true){
- updateGoldUI();updateGoalUI();updateAdventureUI();
+ const nariOpen=!!$('#modal:not(.hidden) .quest-guide-dialog');
+ if(!nariOpen)updateGoldUI();
+ if(!finish||Date.now()>=nextGoalDeadline)updateGoalUI();
+ updateAdventureUI();
  const trip=state.starTrips?.trip,clock=$('#tripClock');
  if(trip){const seconds=Math.max(0,Math.ceil(((trip.end??0)-Date.now())/1000));
  const door=$('#adventureDoorStatus');if(door&&!pendingReturns(state))door.textContent=seconds?'탐험 중 · '+seconds+'초':'돌아온 별 맞이하기';
@@ -1233,7 +1243,7 @@ function updateDailySparkleUI(){
  }
  if(created.length||auto.amount)syncDailySparkleButtons();
 }
-function tickLife(){const now=Date.now();if(now-lifeLastTick<2000)return;lifeLastTick=now;const events=observeLife(state,now);if(events.length)save();if(!roomDrag?.active){updateLifeView();updateDailySparkleUI();}}
+function tickLife(){const now=Date.now();if(now-lifeLastTick<2000)return;lifeLastTick=now;const events=observeLife(state,now);if(events.length)save();if(!roomDrag?.active&&!$('#modal:not(.hidden) .quest-guide-dialog')){updateLifeView();updateDailySparkleUI();}}
 function acknowledgeLifeBook(ids){
  readLife(state,ids);
  save();
@@ -1534,6 +1544,7 @@ function goalPanelContent(){
 function updateGoalUI(){
  const panel=$('#goalPanel');
  if(!panel)return;
+ nextGoalDeadline=goalDeadline(Date.now());
  panel.classList.toggle('journey-established',firstSteps(state).every(step=>step.done));
  const html=goalPanelContent();
  if(html===goalHTML)return;

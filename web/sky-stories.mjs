@@ -33,7 +33,7 @@ const arcs = {
   bubble: ['혜성의 코마|solar', '혜성의 핵에는 얼음과 먼지가 들어 있어요.', '태양에 가까워지면 얼음에서 기체가 나오고 먼지가 함께 퍼져요.', '핵을 둘러싸고 퍼진 이 기체와 먼지 구름을 코마라고 해요.', '혜성의 꼬리는 태양 반대쪽을 향해 뻗는 경향이 있어요.', '코마는 혜성 그림에 둥근 안개와 길게 이어지는 꼬리를 따로 그렸어요.'],
   petal: ['장미성운과 젊은 성단|rosette', '장미성운 방향에는 가운데에 별이 모인 환한 무리가 보여요.', '중심의 젊은 별은 주위 수소 가스가 빛나도록 에너지를 줘요.', '별에서 나온 바람은 구름을 밀어 중심에 넓은 공간을 만들어요.', '같은 성운도 어떤 파장의 빛을 담았는지에 따라 다른 색으로 보일 수 있어요.', '장미성운은 꽃의 색을 한 가지로 결정하는 대신 관측한 빛의 이름을 붙였어요.'],
   sesame: ['왜행성 세레스|solar', '세레스는 화성과 목성 사이 소행성대에 있어요.', '자신의 중력으로 거의 둥근 모양이 된 세레스는 왜행성이에요.', '공전 경로 주변의 다른 물체를 충분히 정리하지 못한 점은 행성과 구분하는 기준이에요.', '던 탐사선은 세레스에 접근해 표면의 밝은 부분을 살펴봤어요.', '왜행성은 자기가 작은 천체의 지도에도 주소를 남길 수 있다는 게 기뻤어요.'],
-  cocoa: ['얼음 아래의 유로파|solar', '유로파는 목성 둘레를 도는 얼음 위성이에요.', '표면에는 얼음에 난 선과 갈라진 자국이 보여요.', '얼음층 아래에 액체 상태의 바다가 있을 가능성을 보여주는 증거가 있어요.', '유로파의 내부를 이해하는 데는 목성과의 중력 상호작용도 중요해요.', '유로파는 바다를 파랗게 다 칠하지 않고 깊이를 알아갈 빈칸을 남겨 두었어요.'],
+  cocoa: ['얼음 아래의 유로파|europa', '유로파는 목성 둘레를 도는 위성이에요. 얼음 표면에는 붉은 갈색으로 보이는 균열들이 길게 뻗어 있어요.', '표면에는 얼음에 난 선과 갈라진 자국이 보여요.', '얼음층 아래에 액체 상태의 바다가 있을 가능성을 보여주는 증거가 있어요.', '유로파의 내부를 이해하는 데는 목성과의 중력 상호작용도 중요해요.', '유로파는 바다를 파랗게 다 칠하지 않고 깊이를 알아갈 빈칸을 남겨 두었어요.'],
   lemon: ['태양의 대기|sun', '눈으로 보는 밝은 태양 표면을 광구라고 해요.', '그 위에는 채층과 코로나가 이어져요.', '코로나는 광구보다 훨씬 뜨거워요.', '태양 표면을 가린 장비로 바깥 대기를 살피기도 해요.', '헬리아는 제일 눈부신 부분 밖에도 태양의 이야기가 계속된다고 적었어요.'],
   lavender: ['별빛의 색과 온도|stars', '별빛의 색에는 별의 표면 온도에 관한 정보가 담겨요.', '별빛을 나누어 보면 여러 가지 파장의 빛이 나타나요.', '별빛의 스펙트럼에는 물질이 남긴 어두운 선이 보이기도 해요.', '천문학자는 그 선을 이용해 별에 어떤 원소가 있는지 알아내요.', '스텔라는 별빛이 남긴 작은 흔적들을 관측 노트에 베꼈어요.'],
   seafoam: ['해왕성의 위성 트리톤|solar', '트리톤은 해왕성의 가장 큰 위성이에요.', '다른 대부분의 큰 위성과 달리 해왕성의 자전과 반대 방향으로 돌아요.', '그 궤도는 트리톤이 해왕성의 중력에 붙잡혔을 가능성을 보여줘요.', '보이저 2호가 지나가며 트리톤의 표면을 관측했어요.', '트리톤은 남들과 다른 방향을 그린 궤도도 소중히 지도에 남겼어요.'],
@@ -57,6 +57,7 @@ const arcs = {
 };
 
 const sources = {
+  europa: ['NASA · Europa', 'https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/'],
   iau: ['국제천문연맹 · 별자리', 'https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx'],
   sun: ['NASA · 태양', 'https://science.nasa.gov/sun/facts/'],
   solar: ['NASA · 태양계', 'https://science.nasa.gov/solar-system/'],
@@ -85,7 +86,7 @@ export const SKY_STORIES = Object.fromEntries(Object.entries(arcs).map(([id, [he
   })];
 }));
 
-SKY_STORIES.crumb = SOLA_CHAPTERS.map(chapter => ({...chapter, topic:'솔라의 빛과 편지', source:sources.sun}));
+SKY_STORIES.crumb = SOLA_CHAPTERS.map((chapter, index) => ({...chapter, topic:'솔라의 빛과 편지', source:index === 0 ? sources.stars : sources.sun}));
 for (const [id,journey] of Object.entries(STAR_JOURNEYS)) {
   const observations = SKY_STORIES[id];
   const facts = OBSERVATION_FACTS[id] || observations.slice(0,4).map(chapter=>chapter.body);

@@ -4226,3 +4226,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
   min-height: var(--size-reading-target);
   margin: 0;
 }
+
+#modal .modal-heading.story-heading { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; }
+#modal .story-heading .story-back { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:var(--radius-circle); color:inherit; background:transparent; }
+.story-back .ui-icon { width:20px; height:20px; }

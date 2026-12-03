@@ -59,8 +59,8 @@ const sections = [
     heading: ['게임 콘텐츠와 참고 자료', 'Game content and references'],
     items: [
       {
-        name: ['별·이야기·효과음', 'Stars, stories and sound effects'],
-        description: ['별과 가구 그림은 SVG로 그리고 효과음은 Web Audio로 합성해요. 게임 고유 코드·그림·이야기·효과음에는 별도의 공개 재사용 라이선스가 명시되어 있지 않아요.', 'The game draws its stars and furniture in SVG and synthesizes sounds with Web Audio. No public reuse license is specified for the game’s own code, artwork, stories or sounds.']
+        name: ['게임 코드와 에셋 이용 조건', 'Using the game’s code and assets'],
+        description: ['누구나 게임을 플레이할 수 있어요. 자체 제작한 코드, 별·가구 그림, 이야기, 효과음 등을 재사용하려면 법령상 허용되는 경우를 제외하고 해당 권리자의 사전 허락을 받아 주세요. 외부 자료에는 각 자료의 이용 조건이 적용돼요.', 'Everyone is welcome to play. To reuse the game’s original code or assets, including star and furniture artwork, stories and sounds, get prior permission from the relevant rights holder unless the law permits your use. Third-party materials are subject to their own terms.']
       },
       {
         name: ['천문 자료와 사진', 'Astronomy and photography'],
@@ -68,9 +68,14 @@ const sections = [
         links: [['NASA APOD', 'https://apod.nasa.gov/apod/ap240214.html'], ['NASA', 'https://www.nasa.gov/nasa-brand-center/images-and-media/'], ['IAU', 'https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx']]
       },
       {
-        name: 'Material Design 3',
-        description: ['색의 역할, 화면 간격, 별 성장 단계의 윤곽을 설계할 때 참고한 가이드예요.', 'We referred to these guidelines for color roles, spacing and the silhouettes of growing stars.'],
-        links: [['Material Design 3', 'https://m3.material.io/styles/spacing/overview'], ['Material Shapes', 'https://developer.android.com/reference/kotlin/androidx/compose/material3/MaterialShapes']]
+        name: 'Material Design 3 · Material Shapes',
+        description: ['화면의 색과 간격은 Material Design 3를, 별의 성장 단계별 윤곽은 Material Shapes를 참고했어요. AndroidX의 공식 도형 구현에는 Apache License 2.0이 적용돼요.', 'We used Material Design 3 as a reference for color and spacing, and Material Shapes as a reference for the stars’ changing silhouettes. The official AndroidX shape implementation is licensed under the Apache License 2.0.'],
+        links: [
+          ['Material Design 3', 'https://m3.material.io/styles/spacing/overview'],
+          ['Material Shapes', 'https://developer.android.com/reference/kotlin/androidx/compose/material3/MaterialShapes'],
+          [['AndroidX 공식 구현', 'AndroidX source'], 'https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MaterialShapes.kt'],
+          ['Apache License 2.0', 'https://www.apache.org/licenses/LICENSE-2.0']
+        ]
       },
       {
         name: 'Google Tag Manager · Google Analytics',

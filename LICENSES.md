@@ -35,8 +35,9 @@ npm 잠금 파일의 130개 항목을 모바일 실행 의존성 8개와 개발�
 
 ## 게임 콘텐츠와 외부 자료
 
-- 별·가구 원화, 게임 고유 코드와 이야기, Web Audio로 합성한 효과음에는 저장소에서 별도의 공개 재사용 라이선스를 명시하지 않았습니다.
-- Material Design 3의 색상 역할·간격과 Material Shapes는 설계 참고 자료입니다. 별의 단계별 윤곽은 게임 SVG 경로로 그립니다. [간격 가이드](https://m3.material.io/styles/spacing/overview) · [Material Shapes](https://developer.android.com/reference/kotlin/androidx/compose/material3/MaterialShapes)
+- 별·가구 원화, 게임 고유 코드와 이야기, Web Audio로 합성한 효과음 등 자체 제작물의 재사용에는 법령상 허용되는 경우를 제외하고 해당 권리자의 사전 허락이 필요합니다. [자체 제작물 이용 조건](LICENSE)
+- 화면의 색상 역할과 간격은 Material Design 3를, 별의 성장 단계별 윤곽은 Material Shapes를 참고했습니다. 게임은 별의 윤곽을 SVG 경로로 그립니다. [간격 가이드](https://m3.material.io/styles/spacing/overview) · [Material Shapes 도형 목록](https://developer.android.com/reference/kotlin/androidx/compose/material3/MaterialShapes)
+- AndroidX의 공식 도형 구현인 `MaterialShapes.kt`에는 Apache License 2.0이 적용됩니다. 원본의 저작권 표시는 © 2024 The Android Open Source Project입니다. [공식 구현](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MaterialShapes.kt) · [Apache License 2.0 원문](https://www.apache.org/licenses/LICENSE-2.0)
 - 관측 노트는 NASA와 국제천문연맹 자료를 참고합니다. 장미성운 사진은 원본 페이지로 연결하며, 사진의 저작권 표기는 Olivier Bernard와 Philippe Bernhard입니다. [장미성운 사진과 크레디트](https://apod.nasa.gov/apod/ap240214.html) · [NASA 미디어 이용 안내](https://www.nasa.gov/nasa-brand-center/images-and-media/) · [IAU 별자리 자료](https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx)
 - 웹 게임은 Google Tag Manager에서 태그를 불러오고 Google Analytics용 플레이 이벤트를 기록합니다. 모바일 웹 자산을 만들 때는 측정 태그를 제외합니다. [Google Analytics 서비스 약관](https://marketingplatform.google.com/about/analytics/terms/kr/) · [Tag Manager 이용 정책](https://marketingplatform.google.com/about/analytics/tag-manager/use-policy/)
 

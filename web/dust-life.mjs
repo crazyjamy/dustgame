@@ -151,6 +151,7 @@ export function resumeLife(s,now=Date.now()){
  });
  if(!parts.length)parts.push(s.adventures.length||s.starTrips?.trip?'루미가 작은 지도를 펴고 모험을 떠난 친구들의 귀갓길을 살폈어요.':'보관함의 친구들이 각자의 꿈을 꾸며 다음 만남을 기다렸어요.');
  const entry=record(s,'offline','네가 없는 동안에도',parts.join('\n'),now);
+ entry.giftStarUids=home.map(d=>d.uid);
  entry.starUids=friends.map(d=>d.uid);
  if(visitor)entry.newDecoration=true;
  s.life.welcome=entry.id;

@@ -363,3 +363,23 @@
 }
 .sky-observation strong { color: var(--color-text-primary); }
 #modal .sky-collection-link { justify-self: start; min-height: 44px; margin: 0; }
+
+#modal .story-lead {
+  margin: 0 0 var(--space-panel);
+  text-align: start;
+  background: var(--color-surface-raised);
+  padding:var(--space-panel); display:grid; border:0; border-radius:var(--radius-card);
+  gap: var(--space-related);
+}
+#modal .story-lead h3 {
+  margin: 0;
+  font-size: var(--type-item-title);
+  line-height: 1.4;
+}
+
+#modal .story-lead > p { margin:0; color:var(--color-text-reading); font-size: var(--type-reading); line-height: 1.6; }
+#modal .story-lead > .detail-link {
+  justify-self: start;
+  margin: calc(var(--space-action) - var(--space-related)) 0 0;
+}
+#modal .sky-calendar > label { gap: var(--space-related); }

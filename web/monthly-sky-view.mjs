@@ -1,3 +1,4 @@
+import {storyNavigation} from './story-navigation.mjs';
 import {uiIcon} from './ui-icons.mjs?v=touch';
 import {art, constellationFigure} from './constellation.mjs?v=ae1f07f1';
 import {storyParagraph,observationNote} from './story-text.mjs?v=note-cards';
@@ -7,7 +8,7 @@ import { editions, activeStory, releaseMonth, releaseDays, status } from './mont
 
 const stamps = Object.fromEntries(`And ✧ Ant ⚙ Aps 🪶 Aqr 🏺 Aql 🦅 Ara 🔥 Ari 🐏 Aur 🐐 Boo ✴ Cae ✒ Cam 🦒 Cnc 🐝 CVn 🌀 CMa ✦ CMi △ Cap 🐐 Car ⚓ Cas ✧ Cen ✉ Cep ♖ Cet 🐋 Cha 🍃 Cir ◯ Col 🕊 Com 🎀 CrA ♕ CrB ♛ Crv 🪶 Crt 🏺 Cru ✛ Cyg 🦢 Del 🐬 Dor 🐟 Dra 🐉 Equ ♘ Eri ≋ For 🪟 Gem ♊ Gru 🪶 Her ✧ Hor ◷ Hya 🐍 Hyi ✉ Ind 🗺 Lac 🦎 Leo ♌ LMi 🐾 Lep 🐇 Lib ⚖ Lup 🐾 Lyn 🐾 Lyr ♫ Men ⛰ Mic 🔬 Mon 🌹 Mus 🪽 Nor 📐 Oct ◎ Oph 🐍 Ori ✦ Pav 🦚 Peg 🪽 Per ✧ Phe 🪶 Pic 🎨 Psc 🐟 PsA ◯ Pup ⚓ Pyx 🧭 Ret ▦ Sge ➶ Sgr 🫖 Sco ♏ Scl ◒ Sct 🛡 Ser 🐍 Sex ◴ Tau ♉ Tel 🔭 Tri △ TrA △ Tuc ☁ UMa 🐻 UMi ✧ Vel ⛵ Vir 🌾 Vol 🐟 Vul 🦊`.split(' ').reduce((pairs, value, i, all) => i%2 ? pairs : [...pairs,[value,all[i+1]]],[]));
 
-export function monthlyViews({esc}) {
+export function monthlyViews({esc,copy=(ko)=>ko}) {
   const openedEpisodes=new Set();
   const byId = id => monthlyStories.find(s => s.id === id);
   const fmt = id => releaseMonth(id).replace('-', '년 ') + '월';
@@ -19,6 +20,11 @@ export function monthlyViews({esc}) {
   function postcard(s, sender, portrait, color) {
     return postcardCard({title: s.name, body: s.letter, sender, portrait, color, stamp: storyIcon(s)});
   }
+function episodeCard(story,index,label,buttonLabel){
+ const [title,body]=story.episodes[index];
+ const opening=body.split(/(?<=요\.|다\.|[!?])\s+/)[0];
+ return `<article class="month-latest story-lead"><small>${esc(label)}</small><h3>${esc(title)}</h3><p>${esc(opening)}</p><button class="text-button detail-link" data-month-read="${story.id}-${index}">${esc(buttonLabel)}</button></article>`;
+}
   function panel(state,day,id) {
     const released = editions.filter(s => releaseMonth(s.id) <= day.slice(0,7));
     const selected = byId(id);
@@ -62,15 +68,9 @@ export function monthlyViews({esc}) {
     const firstRead=!openedEpisodes.has(key);
     openedEpisodes.add(key);
     const attr='data-month-read';
-    function navButton(icon, label, action) {
-      return `<button type="button" class="button secondary" aria-label="${label}" title="${label}" ${action}>${uiIcon(icon)}</button>`;
-    }
-    const back = origin === 'collection' ? ['모은 이야기로','data-sky-collection'] : ['별자리 달력으로','data-month-back'];
-    const steps = navButton('previous','이전 편',index>0 ? `${attr}="${id}-${index-1}"` : 'disabled')
-      + navButton('menu4',back[0],back[1])
-      + navButton('next','다음 편',index+1<limit ? `${attr}="${id}-${index+1}"` : 'disabled');
+    const steps=storyNavigation(copy,index>0 && `${attr}="${id}-${index-1}"`,index+1<limit && `${attr}="${id}-${index+1}"`);
     const card=index===4?'<button class="button primary full" data-month-card="'+id+'">완성 엽서 읽기</button>':'';
-    return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyIcon(s)+'</span><small>'+esc(s.name)+' · '+releaseDays[index]+'일'+'</small>'+storyParagraph(body,firstRead,'story-body')+observationNote(note)+'<nav class="month-nav" aria-label="월간 이야기 탐색">'+steps+'</nav>'+card+'</article>'};
+    return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyIcon(s)+'</span><small>'+esc(s.name)+' · '+releaseDays[index]+'일'+'</small>'+storyParagraph(body,firstRead,'story-body')+observationNote(note)+steps+card+'</article>'};
   }
-  return {byId,panel,reader,postcard,storyIcon};
+  return {byId,episodeCard,panel,reader,postcard,storyIcon};
 }

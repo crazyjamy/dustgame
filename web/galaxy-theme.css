@@ -4230,3 +4230,42 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 #modal .modal-heading.story-heading { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; }
 #modal .story-heading .story-back { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:var(--radius-circle); color:inherit; background:transparent; }
 .story-back .ui-icon { width:20px; height:20px; }
+
+#modal .modal-card .reader-navigation.story-page-nav {
+  display: grid;
+  gap: var(--space-related);
+  margin-block-start: var(--space-action);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modal .reader-navigation.story-page-nav > .button { width: 100%; min-height: 44px; margin: 0; }
+
+.furniture-upgrade-row > :only-child { grid-column: 1 / -1; }
+
+.shared-book-profile > .furniture-art { height: auto; aspect-ratio: 1; }
+#modal .reader-navigation > button:only-child { grid-column: 1 / -1; }
+
+#modal .rooms-dialog .rooms-intro {
+  padding: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+  margin: 0 0 var(--space-action);
+}
+#modal .rooms-dialog .room-level-next {
+  background: var(--color-surface-raised);
+  border: 0;
+  padding: var(--space-panel);
+  gap: var(--space-related);
+}
+#modal .room-level-next > h3 {
+  margin: 0;
+  font-size: var(--type-item-title);
+  color: var(--color-text-primary);
+}
+#modal .room-level-next > :is(span,small) {
+  font-size: var(--type-metadata);
+  color: var(--color-text-secondary);
+}
+#modal .room-level-next progress::-webkit-progress-bar { background: var(--color-surface-inset); }
+#modal .room-level-next > .button { margin: calc(var(--space-action) - var(--space-related)) 0 0; }

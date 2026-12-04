@@ -83,7 +83,8 @@ export function mountDeskScene({translate = text => text,canvas,state,onUpdate,o
   ctx.restore();text('귀환 포털',x,y+43,16);
  }
  function item(i){const x=i.x*T,y=i.y*T,pulse=calm()?1:1+wave(timing.item)*.12;const g=ctx.createRadialGradient(x,y,0,x,y,35);g.addColorStop(0,'#fff3b9bb');g.addColorStop(1,'#fff3b900');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,35,0,Math.PI*2);ctx.fill();ctx.save();ctx.translate(x,y);ctx.scale(pulse,pulse);ctx.fillStyle=i.color;ctx.strokeStyle='#f8f4d9';ctx.lineWidth=2;
- if(i.id==='leaf'){ctx.beginPath();ctx.ellipse(0,0,11,19,.55,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#77925c';ctx.beginPath();ctx.moveTo(-6,11);ctx.lineTo(8,-13);ctx.stroke();}else if(i.id==='dew'){ctx.beginPath();ctx.moveTo(0,-21);ctx.bezierCurveTo(30,12,6,30,-10,13);ctx.bezierCurveTo(-22,1,-3,-14,0,-21);ctx.fill();ctx.stroke();ctx.fillStyle='#e6f6eb';ctx.beginPath();ctx.ellipse(-4,2,3,7,.4,0,Math.PI*2);ctx.fill();}else{for(const [a,b,r]of[[-10,2,10],[0,-6,13],[11,3,10],[0,8,10]]){ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fill();ctx.stroke();}}
+ if(i.id==='leaf'){ctx.beginPath();ctx.moveTo(-15,8);ctx.lineTo(-8,-12);ctx.lineTo(4,-20);ctx.lineTo(12,-9);ctx.lineTo(6,13);ctx.lineTo(-7,18);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-8,-12);ctx.lineTo(-2,-4);ctx.lineTo(4,-20);ctx.moveTo(-2,-4);ctx.lineTo(-7,18);ctx.stroke();}else if(i.id==='dew'){ctx.beginPath();ctx.moveTo(0,-21);ctx.bezierCurveTo(30,12,6,30,-10,13);ctx.bezierCurveTo(-22,1,-3,-14,0,-21);ctx.fill();ctx.stroke();ctx.fillStyle='#e6f6eb';ctx.beginPath();ctx.ellipse(-4,2,3,7,.4,0,Math.PI*2);ctx.fill();}else{for(const [a,b,r]of[[-10,2,10],[0,-6,13],[11,3,10],[0,8,10]]){ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fill();ctx.stroke();}}
  ctx.restore();text('✧',x+23,y-18,20,'#fff5bd');text(i.label,x,y+39,16,'#f5edff');}
  const heroLight=starLight(info.color,info.rarity);
  function drawHeroBody(){

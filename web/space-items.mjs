@@ -4,20 +4,14 @@ const shade = 'var(--furniture-shade, #aab5c00c)';
 const surface = 'var(--furniture-surface, #aab5c01b)';
 const highlight = 'var(--furniture-highlight, #aab5c029)';
 export const spaceItemArt={
- shellLamp:`<ellipse cx="26" cy="42" rx="14" ry="3" fill="${surface}"/>
-  <path d="M23 38C15 33 8 27 9 21q0-5 5-5 1-6 7-5 4-7 9-2 6-2 8 4 7 1 6 8c-1 7-8 13-15 17Z" fill="${surface}"/>
-  <path d="m15 18 9 14m-3-18 4 16m6-18-4 18m11-14-9 15" stroke="${detail}"/>
-  <circle cx="26" cy="32" r="6" fill="${highlight}"/><circle cx="24" cy="30" r="1.7" fill="${highlight}" stroke="none"/>
-  <path d="M11 33q13 8 30-1-2 10-15 10-12 0-15-9Z" fill="${highlight}"/>`,
+ shellLamp:`<path d="m12 36 5-22 9-7 9 7 5 22-14 6Z" fill="${surface}"/>
+  <path d="m16 30 4-13 6 3-1 15Z m12 5V20l5-3 3 13Z" fill="#b4cf82" fill-opacity=".58"/>
+  <path d="m18 13 8 4 8-4m-24 24 16 6 16-6-2 6-14 4-14-4Z" fill="${highlight}"/>`,
  moonShelf:`<path d="M13 29v12l8-10m11 0v11l8-12" fill="${surface}"/>
   <path d="m7 27 28-6 11 5-30 7Z" fill="${highlight}"/><path d="m7 27 9 6 30-7v5l-30 7-9-6Z" fill="${surface}"/>
   <path d="M30 7a10 10 0 1 0 8 14q-12 1-8-14Z" fill="${highlight}"/>
   <path d="m13 25-1-9 4-1 2 9m2-1-2-11 4-1 2 11" fill="${surface}"/>`,
- woodStool:`<path d="m16 24-4 17q1 2 4 1l5-16m11-1 4 17q3 1 4-1l-4-18" fill="${surface}"/>
-  <path d="m24 26 1 10h4l1-10" fill="${shade}"/>
-  <path d="M9 18q0-6 17-6t17 6v5q-2 6-17 6T9 23Z" fill="${surface}"/>
-  <ellipse cx="26" cy="18" rx="17" ry="6.5" fill="${highlight}"/>
-  <path d="M15 18q6-4 15-3m-8 6q8 0 14-3" stroke="${detail}"/>`,
+ woodStool:`<path d="m14 26-3 12 4 4 7-2 1-13m7 0 1 13 7 2 3-5-4-12" fill="${surface}"/><path d="m7 21 5-6 18-4 12 5 3 7-9 5-23 2-6-4Z" fill="${highlight}"/><path d="m8 22 7 3 21-2 7-5m-24-1 5-1" stroke="${detail}"/>`,
 
  rug:`<circle cx="26" cy="26" r="14" fill="${surface}"/>
   <path d="M16 21q6-6 14-6" stroke="${detail}"/>

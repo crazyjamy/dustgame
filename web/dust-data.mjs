@@ -3,7 +3,7 @@ import{makeMoreDusts}from'./dust-fifty.mjs?v=1.13.81-3f2b718b';
 import{EXTRA_DUSTS}from'./dust-expansion.mjs?v=1.13.81-3f2b718b';
 export const GROUPS=[{id:'daily',name:'포근',icon:'◌'},{id:'pop',name:'몽글',icon:'✿'},{id:'dream',name:'반짝',icon:'✧'}];
 export const RARITIES=[{id:'common',name:'보통',cost:3},{id:'rare',name:'특별',cost:5},{id:'legend',name:'희귀',cost:8}];
-export const ESSENCES=[{id:'leaf',name:'풀잎',icon:'❋'},{id:'spark',name:'햇살',icon:'☀'},{id:'moon',name:'달빛',icon:'☾'},{id:'dew',name:'이슬',icon:'◉',added:true},{id:'ember',name:'잔불',icon:'♧',added:true},{id:'stardust',name:'별가루',icon:'✦',added:true}];
+export const ESSENCES=[{id:'leaf',name:'혜성 얼음',icon:'❄'},{id:'spark',name:'햇살',icon:'☀'},{id:'moon',name:'달빛',icon:'☾'},{id:'dew',name:'이슬',icon:'◉',added:true},{id:'ember',name:'잔불',icon:'♧',added:true},{id:'stardust',name:'별가루',icon:'✦',added:true}];
 // 새로운 별은 여기에 종류와 조합법만 추가하면 방·도감·조합 목록에 함께 표시됩니다.
 export const DUSTS=[
 {id:'crumb',name:'솔라',color:'#f3d447',face:'#273c43',shape:'blob',group:'daily',rarity:'common',essence:'moon',quote:'나 여기 있어.',story:'햇빛 한 줄기 아래에서 발견한 아주 작은 친구. 가끔은 가만히 있는 것만으로도 충분해요.'},

@@ -7,7 +7,7 @@ import{activeLevel,basketEssenceBonus}from'./furniture.mjs?v=1.13.81-3f2b718b';
 import{goldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
 export const MAX_ADVENTURERS=3;
 export const QUESTS=[
- {id:'bookshelf',name:'위성 온실',duration:20000,description:'위성 온실에서 풀잎과 응결된 이슬을 채집해요.',color:'#c3b4ec',rewards:[['group','daily',1],['rarity','common',1],['essence','leaf',2],['essence','dew',1]],sparkles:2},
+ {id:'bookshelf',name:'위성 온실',duration:20000,description:'위성 온실에서 보관 중인 혜성 얼음과 응결된 이슬을 모아요.',color:'#c3b4ec',rewards:[['group','daily',1],['rarity','common',1],['essence','leaf',2],['essence','dew',1]],sparkles:2},
  {id:'window',name:'태양풍 항로',duration:45000,description:'태양풍을 따라 햇살과 잔불 정수를 모아요.',color:'#efdc9e',rewards:[['group','pop',1],['rarity','rare',1],['essence','spark',3],['essence','ember',1]],sparkles:3},
  {id:'moonpath',name:'달 뒤편 성운',duration:90000,description:'달 그림자를 지나 희귀한 별가루를 찾아요.',color:'#d0c5e4',rewards:[['group','dream',1],['rarity','legend',1],['essence','moon',5],['essence','stardust',1]],sparkles:5}
 ];

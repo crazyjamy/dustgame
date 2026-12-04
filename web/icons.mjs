@@ -55,15 +55,15 @@ const materialShapes = {
  common: `<path d="m17 17-4 21q13 5 26 0l-4-21Z" fill="${shade}"/><path d="M20 17v-3a6 6 0 0 1 12 0v3m-17 4h22"/><circle cx="26" cy="30" r="3" fill="${highlight}"/>`,
  rare: `<path d="m13 18 13-9 13 9-3 22H16Z" fill="${surface}"/><path d="m26 18 2.5 6 6.5 1-5 4.5 1 6-5-3-5 3 1-6-5-4.5 6.5-1Z" fill="${shade}"/>`,
  legend: `<path d="m10 19 9-9h14l9 9-16 23Z" fill="${shade}"/><path d="m19 10 3 9 4 23 4-23 3-9m-23 9h32"/><path d="m22 19 4-9 4 9Z" fill="${highlight}"/>`,
- leaf: `<path d="M12 36C8 19 24 9 41 10c1 17-11 31-29 26Z" fill="${shade}"/><path d="m9 42 25-24m-15 14-1-9m7 3h8"/>`,
+ leaf: `<path d="m9 33 7-18 12-7 7 11-6 21-12 4Z" fill="#a1dadb" fill-opacity=".46"/><path d="m16 15 7 7 5-14m-5 14-6 22m6-22 12-3"/><path d="m32 33 7-8 5 4-4 10-8 2Z" fill="#b8e6e7" fill-opacity=".6"/>`,
  spark: `<circle cx="26" cy="26" r="9" fill="${surface}"/><path d="M26 7v5m0 28v5M7 26h5m28 0h5M12 12l4 4m20 20 4 4m-28 0 4-4m20-20 4-4"/>`,
  moon: `<path d="M33 9a18 18 0 1 0 9 27A20 20 0 0 1 33 9Z" fill="${surface}"/><path d="M40 12v6m-3-3h6"/>`,
  dew: `<path d="M26 7c-5 10-14 18-14 26a14 14 0 0 0 28 0c0-8-9-16-14-26Z" fill="${shade}"/><path d="M18 31q-1 7 6 9"/>`,
  ember: `<path d="M29 6q13 17 9 30c-3 12-24 13-25-2q-1-9 8-16-1 8 4 9 7-8 4-21Z" fill="${shade}"/><path d="M26 30q8 9 1 13-8-1-4-9Z" fill="${highlight}"/>`,
  stardust: `<path d="m22 9 3.5 10.5L36 23l-10.5 3.5L22 38l-3.5-11.5L8 23l10.5-3.5Z" fill="${surface}"/><path d="m39 31 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><circle cx="39" cy="13" r="1.5" fill="${highlight}"/>`,
- twig: `<path d="m10 40 12-14-2-12 3-2 3 10L37 9l3 2-11 15 10-3 1 3-15 5-12 12Z" fill="${shade}"/><path d="M29 15q-3-9 7-12 1 8-7 12Z" fill="${surface}"/>`,
- glowShell: `<path d="M21 40 9 28q-5-6 0-10 0-7 7-7 3-7 10-4 7-4 11 3 7 0 7 8 5 5 0 11L31 40Z" fill="${shade}"/><path d="m14 22 9 13m-4-19 5 17m4-18-1 18m10-16-8 18"/><path d="M21 39h11l-2 5h-7Z" fill="${highlight}"/>`,
- moonstone: `<path d="m8 30 6-15 16-7 13 11 1 15-15 10-16-4Z" fill="${shade}"/><path d="m14 15 11 9 18-5-13-11Z" fill="${highlight}"/><path d="m25 24 4 20 15-10-1-15Z" fill="${surface}"/><path d="m17 26 1.5 3.5L22 31l-3.5 1.5L17 36l-1.5-3.5L12 31l3.5-1.5Z" fill="${highlight}" stroke="none"/>`,
+ twig: `<path d="m7 30 5-12 12-7 13 4 8 13-5 10-17 4-12-4Z" fill="#b69883" fill-opacity=".55"/><path d="m10 31 10 5 15-2 8-8"/><ellipse cx="21" cy="22" rx="4" ry="2.8"/><path d="M29 27q3-4 6-1"/>`,
+ glowShell: `<path d="m7 30 7-12 16-8 12 7-2 14-12 10-14-2Z" fill="#b4cf82" fill-opacity=".58"/><path d="m14 18 12 4 16-5m-16 5 2 19m-15-8 7-11" /><path d="m19 18 10-5 6 3-10 3Z" fill="#dfeab9" stroke="none"/>`,
+ moonstone: `<path d="m7 29 6-10 19-4 12 9-2 12-22 4-12-4Z" fill="#707784" fill-opacity=".75"/><path d="m8 29 13 4 21-7m-21 7-1 7"/><path d="m18 22 2-1m7-1 2 1m3 6 2-1m-9-1 1-1" stroke="#cad2d9"/>`,
 };
 
 export function icon(id,cls=''){

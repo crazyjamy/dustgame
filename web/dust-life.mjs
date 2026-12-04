@@ -43,7 +43,7 @@ export function companionship(s,d){if(!residents(s).some(x=>x.uid===d.uid))retur
 export function storyCompanion(s,d){const home=residents(s);if(!home.some(x=>x.uid===d.uid))return null;return home.find(x=>x.uid!==d.uid&&x.id!==d.id&&dist(roomSpot(s,d),roomSpot(s,x))<=14)||null;}
 export function recipeHint(id, {preview = false} = {}) {
  const d = lookup(id);
- const essence = {leaf:'풀잎이 흔들리는 틈', spark:'따뜻한 햇살 한 조각', moon:'조용한 달빛 아래', dew:'새벽 이슬이 맺힌 자리', ember:'꺼지지 않은 작은 온기', stardust:'밤하늘에서 떨어진 별가루'}[d.essence];
+ const essence = {leaf:'혜성 얼음이 남은 자리', spark:'따뜻한 햇살 한 조각', moon:'조용한 달빛 아래', dew:'새벽 이슬이 맺힌 자리', ember:'꺼지지 않은 작은 온기', stardust:'밤하늘에서 떨어진 별가루'}[d.essence];
  const group = {daily:'포근한', pop:'몽글한', dream:'반짝이는'}[d.group];
  const clue = `${essence}에서 ${group} 기운을 모아보세요.`;
  if (preview) return clue;

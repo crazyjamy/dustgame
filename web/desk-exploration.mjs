@@ -5,7 +5,7 @@ import{activeLevel,basketEssenceBonus}from'./furniture.mjs?v=1.13.81-3f2b718b';
 export const DESK={width:20,height:14,tile:48,start:{x:3.5,y:11.5}};
 export const DESK_ITEMS=[
  {id:'cotton',x:5.5,y:11.5,key:'group',material:'daily',amount:1,name:'성운 섬유',label:'포근 재료',color:'#e6d1ff'},
- {id:'leaf',x:14.5,y:10.5,key:'essence',material:'leaf',amount:1,name:'위성 온실의 잎',label:'풀잎 정수',color:'#9fd0bd'},
+ {id:'leaf',x:14.5,y:10.5,key:'essence',material:'leaf',amount:1,name:'온실의 혜성 얼음 표본',label:'혜성 얼음 정수',color:'#a1dadb'},
  {id:'dew',x:10.5,y:3.5,key:'essence',material:'dew',amount:2,name:'응결된 혜성 얼음',label:'이슬 정수',color:'#95dafa'}
 ];
 export function deskWall(x,y){return x<1||y<1||x>=19||y>=13||x>=3&&x<=5&&y>=2&&y<=5||y===8&&x>=2&&x<=7||x>=8&&x<=17&&y===1||x===8&&y>=2&&y<=6||x===17&&y>=2&&y<=6||y===6&&x>=8&&x<=17&&x!==10||x>=12&&x<=15&&y>=2&&y<=4;}

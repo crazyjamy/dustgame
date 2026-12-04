@@ -36,6 +36,7 @@
   --motion-command-reflection: 480ms;
   --motion-postcard-reveal: 1250ms;
   --motion-story-shimmer: 2000ms;
+  --motion-cue-shimmer: 3200ms;
   --motion-easing-settle: ease-out;
   --motion-easing-state: ease;
   --motion-easing-gesture: ease-in-out;

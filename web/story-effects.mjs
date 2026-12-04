@@ -1,105 +1,113 @@
 export function connectStoryEffects(dialog) {
   const selector = '.story-shimmer';
-  let seen = new Set();
+  const dialogSeen = new Set();
+  const dockSeen = new Set();
+  const motion = matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)');
   let current = null;
   let frame = 0;
 
-  function measure(text) {
-    let preceding = 0;
-    for (const sentence of text.querySelectorAll('.story-sentence')) {
-      const rows = new Set([...sentence.getClientRects()]
-        .filter(rect => rect.width > 0 && rect.height > 0)
-        .map(rect => Math.round(rect.top)));
-      const lines = Math.max(1, rows.size);
-      sentence.style.setProperty('--sentence-lines', lines);
-      sentence.style.setProperty('--preceding-lines', preceding);
-      preceding += lines;
+  function scope() {
+    if (document.hidden || !motion.matches ||
+        document.documentElement.matches('.reduce-motion, .simple-effects')) return null;
+    if (!dialog.classList.contains('hidden')) {
+      return dialog.inert ? null : dialog.querySelector('.modal-body');
     }
+    return document.querySelector('#dustPopup > .care-dock:not([inert])');
   }
 
-  function measureVisible() {
-    if (current) measure(current.text);
-    for (const text of document.querySelectorAll('#dustPopup .journey-cue .story-shimmer, #dustPopup .journey-cue.story-shimmer')) measure(text);
+  function measure(sentence) {
+    const rows = new Set([...sentence.getClientRects()]
+      .filter(rect => rect.width > 0 && rect.height > 0)
+      .map(rect => Math.round(rect.top)));
+    sentence.style.setProperty('--sentence-lines', Math.max(1, rows.size));
   }
-
-  new MutationObserver(records => {
-    if (records.some(record => [...record.addedNodes].some(node =>
-      node.nodeType === 1 && (node.matches(selector) || node.querySelector(selector))))) measureVisible();
-  }).observe(document.body, {childList: true, subtree: true});
-  window.addEventListener('resize', measureVisible);
-  document.fonts?.ready.then(measureVisible);
 
   function stop() {
     current?.sentence.classList.remove('shimmer-active');
     current = null;
   }
 
-  function visible(text) {
-    if (text.closest('details:not([open])')) return false;
-    const body = dialog.querySelector('.modal-body');
-    if (!body) return false;
+  function visible(text, panel) {
+    if (!panel?.contains(text) || text.closest('details:not([open])')) return false;
     const box = text.getBoundingClientRect();
-    const bounds = body.getBoundingClientRect();
+    const bounds = panel.getBoundingClientRect();
     const height = Math.min(box.bottom, bounds.bottom, window.innerHeight) -
       Math.max(box.top, bounds.top, 0);
     return box.height > 0 && height >= Math.min(box.height * 0.65, 48);
   }
 
-  function play(text) {
-    const sentences = [...text.querySelectorAll('.story-sentence')];
-    if (!sentences.length) return;
-    measure(text);
-    seen.add(text.textContent);
-    current = {text, remaining: sentences.slice(1), sentence: sentences[0]};
-    current.sentence.classList.add('shimmer-active');
+  function highlight(sentence) {
+    current.sentence = sentence;
+    measure(sentence);
+    sentence.classList.add('shimmer-active');
   }
 
   function refresh(preferred = null) {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      if (document.hidden || dialog.classList.contains('hidden') ||
-          document.documentElement.matches('.reduce-motion, .simple-effects') ||
-          !matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)').matches) {
-        stop();
-        return;
-      }
-      const available = text => text.isConnected && visible(text) && !seen.has(text.textContent);
-      if (current && (!current.text.isConnected || !visible(current.text) ||
+      const panel = scope();
+      if (!panel) return stop();
+      const seen = dialog.contains(panel) ? dialogSeen : dockSeen;
+      const available = text => !seen.has(text.textContent) && visible(text, panel);
+      if (current && (!visible(current.text, panel) || !current.sentence.isConnected ||
           (preferred && preferred !== current.text && available(preferred)))) stop();
       if (current) return;
 
-      const candidates = preferred ? [preferred] : [...dialog.querySelectorAll(selector)];
-      const target = candidates.find(available);
-      if (target) play(target);
+      const candidates = preferred ? [preferred] : [...panel.querySelectorAll(selector)];
+      const text = candidates.find(available);
+      if (!text) return;
+      const [first, ...remaining] = text.querySelectorAll('.story-sentence');
+      if (!first) return;
+      seen.add(text.textContent);
+      current = {text, remaining};
+      highlight(first);
     });
   }
 
-  dialog.addEventListener('animationend', event => {
+  document.addEventListener('animationend', event => {
     if (!current || event.target !== current.sentence || event.animationName !== 'story-shimmer') return;
-    const {text, remaining, sentence} = current;
-    sentence.classList.remove('shimmer-active');
-    if (!remaining.length || !visible(text)) {
-      current = null;
+    current.sentence.classList.remove('shimmer-active');
+    if (current.remaining.length && visible(current.text, scope())) {
+      highlight(current.remaining.shift());
+    } else {
+      stop();
       refresh();
-      return;
     }
-    current.sentence = remaining.shift();
-    current.sentence.classList.add('shimmer-active');
   });
+
+  // The room renderer can replace a whole dock, or only its hints after an upgrade.
+  new MutationObserver(records => {
+    if ((current && !current.sentence.isConnected) || records.some(record =>
+      [...record.addedNodes].some(node => node.nodeType === 1 &&
+        (node.matches(selector) || node.querySelector(selector))))) refresh();
+  }).observe(document.body, {childList: true, subtree: true});
+
+  function remeasure() {
+    if (current) measure(current.sentence);
+    refresh();
+  }
+  window.addEventListener('resize', remeasure);
+  document.fonts?.ready.then(remeasure);
+  motion.addEventListener('change', () => refresh());
+  new MutationObserver(() => refresh()).observe(document.documentElement, {attributes:true, attributeFilter:['class']});
 
   dialog.addEventListener('focusin', event => {
     const text = event.target.closest('[data-shimmer-region], details[open]')?.querySelector(selector);
     if (text) refresh(text);
   });
-  dialog.addEventListener('scroll', () => refresh(), {capture: true, passive: true});
+  document.addEventListener('scroll', () => refresh(), {capture: true, passive: true});
   document.addEventListener('visibilitychange', () => refresh());
 
   return {
     refresh,
+    // A newly opened room popup gets one pass. In-place updates keep their history.
+    beginDock() {
+      dockSeen.clear();
+    },
     reset({keepSeen = false} = {}) {
       cancelAnimationFrame(frame);
       stop();
-      if (!keepSeen) seen = new Set();
+      if (!keepSeen) dialogSeen.clear();
     },
   };
 }

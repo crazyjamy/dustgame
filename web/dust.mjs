@@ -17,7 +17,7 @@ import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,jou
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
 import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=note-cards';
-import{connectStoryEffects}from'./story-effects.mjs?v=completed-276';
+import{connectStoryEffects}from'./story-effects.mjs?v=visible-cue-pass';
 import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=journal-components';
 import{questPage,questNotes,roomPage,memoryPage}from'./field-book.mjs?v=note-cards';
 import { starLight, starFace, starAppearance, starLevelScale, crescentFaceInset } from './star-art.mjs?v=db864d7d';
@@ -575,6 +575,7 @@ function close(){
   document.body.style.overflow='';
   document.body.classList.remove('modal-open');
   $('.app-shell').inert=false;
+  storyEffects.refresh();
   const opener=lastFocus?.isConnected?lastFocus:lastFocus?.id?document.getElementById(lastFocus.id):null;
   lastFocus=null;
   if(opener?.matches('a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),summary,[tabindex]')&&opener.getClientRects().length)opener.focus({preventScroll:true});
@@ -941,7 +942,10 @@ function focusRoomDust(uid,showPopup=false){
  if(showPopup&&!placementMode&&uid===dustPopupUid&&uid===state.selectedUid&&$('#dustPopupName'))return;
  if(!selectDust(state,uid))return;
  save();const active=selected();
- if(showPopup&&!placementMode)dustPopupUid=uid;
+ if(showPopup&&!placementMode){
+  storyEffects.beginDock();
+  dustPopupUid=uid;
+ }
  else if(dustPopupUid!==uid)hideDustPopup();
  document.querySelectorAll('.room-dust').forEach(el=>{
   const on=Number(el.dataset.dust)===uid;
@@ -1087,6 +1091,7 @@ function showFurnitureActions(item,refresh=false){
   const card=host.querySelector('#furnitureActions');
   if(card){card.innerHTML=content;return;}
  }
+ storyEffects.beginDock();
  host.innerHTML=`<section id="furnitureActions" class="care-dock care-panel compact-dock" aria-labelledby="furniturePopupName">${content}</section>`;
  enterSurface(host.firstElementChild);
  enterSections(host.firstElementChild);

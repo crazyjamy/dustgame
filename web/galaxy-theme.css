@@ -932,32 +932,34 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    html:not(.reduce-motion, .simple-effects) :is(.story-sentence.shimmer-active, #dustPopup .journey-cue .story-sentence) {
-      background-image: linear-gradient(90deg, transparent 38%,
+    html:not(.reduce-motion, .simple-effects) .story-sentence.shimmer-active {
+      background-color: currentColor;
+      background-image: var(--cue-shimmer-gradient, linear-gradient(90deg, transparent 38%,
         var(--story-shimmer-tint, var(--color-story-shimmer)) 47%, #fff 49% 51%,
-        var(--story-shimmer-tint, var(--color-story-shimmer)) 53%, transparent 62%);
+        var(--story-shimmer-tint, var(--color-story-shimmer)) 53%, transparent 62%));
       background-repeat: no-repeat;
       background-size: 300% 100%;
       background-position: 0 0;
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
+      animation: story-shimmer calc(var(--sentence-lines, 1) * var(--cue-shimmer-duration, var(--motion-story-shimmer))) var(--motion-easing-linear) backwards;
+      animation-delay: var(--cue-shimmer-delay, var(--motion-instant));
     }
-
-    html:not(.reduce-motion, .simple-effects) :is(.story-sentence.shimmer-active, #dustPopup .journey-cue .story-sentence) {
-      background-color: currentColor;
-      animation: story-shimmer calc(var(--sentence-lines, 1) * var(--motion-story-shimmer)) var(--motion-easing-linear) backwards;
-      background-position: 0 0;
-    }
-    html:not(.reduce-motion, .simple-effects) #dustPopup .journey-cue .story-sentence {
-      animation-delay: calc(var(--preceding-lines, var(--sentence-index)) * var(--motion-story-shimmer));
-    }
-    html:not(.reduce-motion, .simple-effects) body.modal-open #dustPopup .journey-cue .story-sentence { animation: none; background-image: none; }
     @keyframes story-shimmer {
       from { background-position: 100% 0; }
       to { background-position: 0 0; }
     }
   }
+}
+
+/* Keep the text readable at rest and during the single passing highlight. */
+:is(#dustPopup, #modal) .journey-cue-text {
+  color: #afbdce;
+  --cue-shimmer-gradient: linear-gradient(90deg, transparent 35%, #d3e3f3 45%,
+    #eff6ff 50%, #d3e3f3 55%, transparent 65%);
+  --cue-shimmer-duration: var(--motion-cue-shimmer);
+  --cue-shimmer-delay: var(--motion-duration-medium2);
 }
 
 #modal .memory-book {

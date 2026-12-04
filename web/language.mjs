@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=postcard-titles';
+import { english } from './english.mjs?v=english-copy-380';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';
@@ -50,7 +50,9 @@ export function applyLanguage(next) {
   if (next === 'ko') { originals = new WeakMap(); return; }
   observer ||= new MutationObserver(records => {
     for (const record of records) {
-      if (record.target.parentElement?.closest('svg,script,style,textarea,[translate="no"]')) continue;
+      const element = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+      if (element?.closest('script,style,textarea,[translate="no"]')) continue;
+      if (element?.closest('svg') && (record.type !== 'attributes' || !element.matches('svg'))) continue;
       if (record.type === 'attributes') {
         localize(record.target, record.attributeName, record.target.getAttribute(record.attributeName));
       } else if (record.type === 'characterData') visit(record.target);

@@ -25,8 +25,8 @@ import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./dai
 import{pickMergeDropTarget}from'./merge-drop.mjs';
 import{startDesk,finishDesk,DESK_ITEMS,deskProgress}from'./desk-exploration.mjs?v=1.13.81-3f2b718b';
 import{mountDeskScene}from'./desk-scene.mjs?v=action-feedback';
-import{APP_VERSION,PREFS_KEY,BACKUP_KEY,loadPreferences}from'./player-settings.mjs?v=1.13.81-3f2b718b';
-import{encodeSave,decodeSave,saveSummary,commitImport,MAX_SAVE_BYTES}from'./save-files.mjs?v=postcard-titles';
+import{APP_VERSION,PREFS_KEY,BACKUP_KEY,loadPreferences}from'./player-settings.mjs?v=english-default';
+import{encodeSave,decodeSave,saveSummary,commitImport,MAX_SAVE_BYTES}from'./save-files.mjs?v=english-default';
 import{createSound}from'./sound.mjs';
 import { showLicenses } from './licenses.mjs?v=settings-parent-navigation';
 import{THEMES,knownDust,syncCollection,themeProgress,setCollectionTarget,targetDust,materialNeeds,essenceRoute,claimTheme,toggleThemeDecor,routeCollection}from'./collection-book.mjs?v=cf4d2669';
@@ -775,7 +775,7 @@ function settings(){
   ${settingsAction('gold','성장과 골드 안내','data-economy','arrow')}
   ${settingsAction('help','자세한 게임 설명','id="guide"','arrow')}
   ${settingsAction('detail','라이선스와 출처','id="licenses"','arrow')}
-  <a class="record-help action-list-row" href="${privacyUrl}">${settingsRowContent('detail','개인정보 처리방침','arrow')}</a>
+  <a id="privacyPolicy" class="record-help action-list-row" href="${privacyUrl}?lang=${userPrefs.language}">${settingsRowContent('detail','개인정보 처리방침','arrow')}</a>
  </div>
  <section class="settings-actions settings-records action-list" aria-labelledby="settingsRecordsTitle">
   <h3 id="settingsRecordsTitle">나의 별 기록</h3>
@@ -800,6 +800,7 @@ function settings(){
  languageSelect.value = userPrefs.language;
  languageSelect.onchange = () => {
    userPrefs.language = languageSelect.value;
+   $('#privacyPolicy').href=privacyUrl+'?lang='+userPrefs.language;
    const saved = persistPreferences();
    applyLanguage(userPrefs.language);
    render();
@@ -856,7 +857,11 @@ document.addEventListener('click',e=>{if(Date.now()<suppressRoomClickUntil)retur
 document.addEventListener('change',e=>{
  const field=e.target;
  if(field.dataset.pick){selection[field.dataset.pick]=field.value;refreshMix(field.id);}
-});$('#home').onclick=e=>{e.preventDefault();go('room')};document.addEventListener('keydown',e=>{if(e.key==='Tab'&&!$('#modal').classList.contains('hidden')){const nodes=[...$('#modal').querySelectorAll('.modal-card,button,input,select,summary,a[href]')].filter(n=>!n.disabled&&n.getClientRects().length&&(n.type!=='radio'||n.checked));if(toastClose.tabIndex===0)nodes.push(toastClose);const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){last?.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first?.focus();e.preventDefault()}}});document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offlineReturn=Date.now()-state.life.lastSeen>=60000;resumeLife(state);save();render();tick();}});applyPreferences();render();save();if(saveBlocked)recoveryNotice();else if(!userPrefs.introSeen)quickStart({trackFirstEntry:!state.importedCats&&!state.dusts.some(dust=>dust.readStories.length)});setInterval(tick,300);setInterval(()=>{if(!document.hidden)save()},15000);
+});$('#home').onclick=e=>{e.preventDefault();go('room')};document.addEventListener('keydown',e=>{if(e.key==='Tab'&&!$('#modal').classList.contains('hidden')){const nodes=[...$('#modal').querySelectorAll('.modal-card,button,input,select,summary,a[href]')].filter(n=>!n.disabled&&n.getClientRects().length&&(n.type!=='radio'||n.checked));if(toastClose.tabIndex===0)nodes.push(toastClose);const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){last?.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first?.focus();e.preventDefault()}}});document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offlineReturn=Date.now()-state.life.lastSeen>=60000;resumeLife(state);save();render();tick();}});applyPreferences();render();document.documentElement.dataset.languageReady='';
+if (/(^|\.)itch\.(io|zone)$/.test(location.hostname)) {
+ window.gtag?.('event','itch_game_open',{send_to:'G-X33EB761KV'});
+}
+save();if(saveBlocked)recoveryNotice();else if(!userPrefs.introSeen)quickStart({trackFirstEntry:!state.importedCats&&!state.dusts.some(dust=>dust.readStories.length)});setInterval(tick,300);setInterval(()=>{if(!document.hidden)save()},15000);
 
 
 function roomDecor(){return `<div class="room-decor" aria-label="놓아둔 설치물">${tripDecor()}${state.decorations.map(id=>{const p=toPlanetScreen(state.roomPositions.furniture[id]||DEFAULT_DECOR[id]);return `<button type="button" class="decor decor-${id} ${selected()&&personality(selected().id).favorite.id===id?'favorite-decor':''}" data-room-item="furniture" data-room-id="${id}" role="button" tabindex="0" aria-label="${FURNITURE.find(f=>f.id===id).name} · ${placementMode?"위치 이동":"이야기 읽기"}" style="left:${p.x}%;top:${p.y}%;right:auto;bottom:auto;translate:-50% -50%">${furnitureArt(id,furnitureLevel(state,id))}</button>`;}).join('')}</div>`;}

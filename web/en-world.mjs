@@ -317,7 +317,7 @@ const entries = [
   ["그림자 놀이를 했어요.", "played with shadows."],
   ["루미가 작은 지도를 펴고 모험을 떠난 친구들의 귀갓길을 살폈어요.", "Lumi unfolded a little map and checked the way home for the adventurers."],
   ["보관함의 친구들이 각자의 꿈을 꾸며 다음 만남을 기다렸어요.", "The stars in storage dreamed their own dreams and waited for the next hello."],
-  ["네가 없는 동안에도", "While you were away"],
+  ["네가 없는 동안에도", "Life while you were away"],
   ["와 ", " and "],
   ["첫 번째 자리", "The first spot"],
   ["나리가 행성 고리의 말린 끝을 꼭 눌러 주었어요. 작은 별은 둥근 러그에 올라앉아 루미가 가져온 장미성운 사진을 펼쳤어요. “꽃 한가운데에도 별이 있네.” 별이 옆으로 조금 비켜앉자 나리도 고개를 들이밀었어요.", "Nari pressed down the curled edge of the Planet Ring. A little star sat on the round rug and unfolded Lumi’s photo of the Rosette Nebula. “There are stars in the middle of the flower, too!” The star scooted over so Nari could peek."],
@@ -523,10 +523,10 @@ const entries = [
   ["은하계는 이제 방이 아니라 마을이 되었어요. 골목마다 작은 불이 켜지고, 모험에서 돌아온 별들이 서로의 이름을 불러요. 가장 처음 이곳에 앉았던 솔라가 창가에서 속삭였어요. “여기가 우리가 돌아오는 곳이야.”", "The room had grown into a village. Little lights shone in every lane, and returning travelers called one another by name. At the window, Sola, the first to sit here, whispered, “This is where we come home.”"],
   ["태양 둘레의 왕관", "A crown around the Sun"],
   ["루미가 태양을 가린 달의 사진을 보여줬어요. 개기일식 때 달이 밝은 태양 원반을 가리면 바깥 대기인 코로나가 짧게 드러나요. 새 관측창에는 하얀 왕관이 걸렸어요.", "Lumi showed a photograph of the Moon covering the Sun. During a total solar eclipse, the bright disk is hidden and the outer atmosphere, the corona, briefly comes into view. A white crown now hung in the new observation window."],
-  ["햇살 정수 3개 · 열린 창 장식", "3 Sunshine essences · Open Window decoration"],
+  ["햇살 정수 3개 · 열린 창 장식", "Sunshine Essence ×3 · Open Window decoration"],
   ["태양풍이 가리킨 길", "The solar wind’s path"],
   ["태양은 전하를 띤 입자를 우주로 내보내요. 루미가 그 흐름을 새 항로에 그리고, 돌아올 친구를 위해 출발점에 작은 점을 찍었어요.", "The Sun sends charged particles out into space. Lumi drew their flow along a new route and marked its starting point for the friends who would come home."],
-  ["햇살 창가 모험 · 잎사귀 표식", "Sunny Window adventure · Leaf Marker"],
+  ["햇살 창가 모험 · 잎사귀 표식", "Solar Wind Trail expedition · Leaf Marker"],
   ["바람이 머무는 방", "The room where the wind rests"],
   ["고리 곁의 방문자", "A visitor by the rings"],
   ["루미의 지도에는 얼음을 내뿜는 토성의 위성 엔셀라두스가 있었어요. 솔라는 머나먼 위성에서 온 방문객을 상상하며 쉬어갈 자리를 내어주었어요.", "Lumi’s map showed Saturn’s moon Enceladus spraying ice. Imagining a visitor from that distant moon, Sola made a little resting place."],
@@ -544,7 +544,7 @@ const entries = [
   ["귀가의 등불 장식", "Homecoming Lantern"],
   ["달 뒤편의 밤", "Night on the far side"],
   ["달의 같은 면이 대체로 지구를 향하는 것은 자전 주기와 공전 주기가 같기 때문이에요. 반대편에도 낮과 밤이 찾아와요. 루미는 지구에서 보이지 않는 쪽에 다음 항로를 그렸어요.", "The Moon rotates in the same time it takes to orbit Earth, so roughly the same face stays turned toward us. The far side has days and nights, too. Lumi drew a new route on the side hidden from Earth."],
-  ["달빛 다락길 모험 · 온실 리스 · 조합 단서", "Moonlit Attic adventure · Greenhouse Wreath · Recipe clue"],
+  ["달빛 다락길 모험 · 온실 리스 · 조합 단서", "Far-Side Nebula expedition · Greenhouse Wreath · Recipe clue"],
   ["노을 우체국", "Sunset Post Office"],
   ["빛과 함께 보내는 엽서", "A postcard sent with the light"],
   ["탐사선은 먼 곳에서 전파로 관측 자료를 보내요. 전파도 먼 거리를 오는 데 시간이 걸려요. 솔라는 그날 늦게 도착한 엽서부터 읽었어요.", "Probes use radio waves to send observations from far away. Those waves take time to travel, too. That day Sola read the late postcard first."],
@@ -852,6 +852,7 @@ for (const source of essenceClues) {
     }
   }
 }
+const sparkleCount = n => n + (n === '1' ? ' sparkle' : ' sparkles');
 export const patterns = [
   [/^보관함 (\d+)자리가 가득 찼어요\. 은하계를 업그레이드해 주세요\.$/, 'All $1 storage spaces are full. Upgrade your galaxy to make room.'],
   [/^방 (\d+)자리가 가득 찼어요\. 모험 중인 친구 자리도 포함돼요\.$/, 'All $1 galaxy spaces are taken, including places reserved for traveling stars.'],
@@ -860,31 +861,31 @@ export const patterns = [
   [/^쓰다듬기 반짝이 \+(\d+)$/, 'Petting sparkles +$1'],
   [/^골드 시간 −(\d+)%$/, 'Gold production time −$1%'],
   [/^골드 보상 \+(\d+)%$/, 'Gold reward +$1%'],
-  [/^별 이야기 첫 읽기 반짝이 \+(\d+)$/, 'First story reading: +$1 sparkles'],
+  [/^별 이야기 첫 읽기 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' the first time you read a star story'],
   [/^쓰다듬기 간격 −(\d+)ms$/, 'Petting interval −$1 ms'],
-  [/^모험 주 정수·직접 탐사 정수 \+(\d+)$/, 'Main adventure and expedition essence +$1'],
+  [/^모험 주 정수·직접 탐사 정수 \+(\d+)$/, 'Primary adventure essence and field survey essence +$1'],
   [/^모험 시간 −(\d+)%$/, 'Adventure time −$1%'],
   [/^골드 생산 보너스 \+(\d+) · 환산 전$/, 'Gold production bonus +$1 before conversion'],
-  [/^골드 받을 때 반짝이 \+(\d+)$/, 'Collecting gold: +$1 sparkles'],
+  [/^골드 받을 때 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' when you collect gold'],
   [/^하루 반짝이 생성량 \+(\d+)$/, 'Daily sparkle drops +$1'],
   [/^은하계를 보는 동안 (\d+)초마다 하루 반짝이 모두 줍기$/, 'Collect all daily sparkles every $1 seconds while the galaxy is open'],
-  [/^부탁 보상 반짝이 \+(\d+)$/, 'Wish rewards: +$1 sparkles'],
-  [/^새 엽서 첫 수령 반짝이 \+(\d+)$/, 'New postcard: +$1 sparkles'],
-  [/^희귀 별 쓰다듬기 반짝이 \+(\d+)$/, 'Petting rare stars: +$1 sparkles'],
-  [/^Lv\.3 이상 합치기 추가 반짝이 \+(\d+)$/, 'Lv.3+ merge: +$1 extra sparkles'],
-  [/^희귀도 재료 가격 반짝이 −(\d+) \(최소 1\)$/, 'Rarity material cost −$1 sparkles (minimum 1)'],
-  [/^오늘 첫 골드 수령 반짝이 \+(\d+)$/, 'First gold harvest today: +$1 sparkles'],
-  [/^모험 귀환 반짝이 \+(\d+)$/, 'Returning from an adventure: +$1 sparkles'],
-  [/^외곽 관측소 완주 반짝이 \+(\d+)$/, 'Completing the Outlying Observatory: +$1 sparkles'],
+  [/^부탁 보상 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' for granting a wish'],
+  [/^새 엽서 첫 수령 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' for a new postcard'],
+  [/^희귀 별 쓰다듬기 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' when you pet a rare star'],
+  [/^Lv\.3 이상 합치기 추가 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' on a Lv.3+ merge'],
+  [/^희귀도 재료 가격 반짝이 −(\d+) \(최소 1\)$/, (_, n) => 'Rarity materials cost ' + sparkleCount(n) + ' less (minimum cost: 1)'],
+  [/^오늘 첫 골드 수령 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' the first time you collect gold each day'],
+  [/^모험 귀환 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' when a star returns from an adventure'],
+  [/^외곽 관측소 완주 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' for completing the Outer Observatory'],
   [/^은하계 Lv\.(\d+)에서 열리는 길이에요\.$/, 'This route opens at galaxy Lv.$1.'],
   [/^은하계 Lv\.(\d+) · (\d+)마리의 자리$/, 'Galaxy Lv.$1 · Space for $2 stars'],
-  [/^(.+)의 친구와 다시 만나기$/, (_,n) => 'Reunite with a match for '+english(n)],
-  [/^(.+) 두 마리를 합쳐 첫 이야기 열기$/, (_,n) => 'Merge two '+english(n)+' stars to open the first story'],
-  [/^(.+)와 같은 종류의 친구 만나기$/, (_,n) => 'Meet another star like '+english(n)],
-  [/^(.+) 곁에 있고 싶어\.$/, (_,n) => 'I’d like to sit beside the '+english(n)+'.'],
-  [/^(.+)의 오래된 자리$/, (_,n) => english(n)+'’s familiar spot'],
-  [/^(.+)의 작은 고마움$/, (_,n) => 'A little thank-you from '+english(n)],
-  [/^(.+)에게서 온 엽서$/, (_,n) => 'A postcard from '+english(n)],
+  [/^(.+)의 친구와 다시 만나기$/, 'Meet another star like $1'],
+  [/^(.+) 두 마리를 합쳐 첫 이야기 열기$/, 'Merge two $1 stars to unlock the first chapter'],
+  [/^(.+)와 같은 종류의 친구 만나기$/, 'Meet another star like $1'],
+  [/^(.+) 곁에 있고 싶어\.$/, 'I’d like to sit beside the $1.'],
+  [/^(.+)의 오래된 자리$/, '$1’s familiar spot'],
+  [/^(.+)의 작은 고마움$/, 'A little thank-you from $1'],
+  [/^(.+)에게서 온 엽서$/, 'A postcard from $1'],
   [/^(.+)와 (.+), (서로의 .+)$/, (_,a,b,action) => english(a)+' and '+english(b)+' '+english(action)],
   [/^(.+?)(?:은|는) (.+) 곁에서 (나란히 잠을 잤어요\.|그림자 놀이를 했어요\.)$/, (_,a,b,action)=>english(a)+' '+(action.startsWith('나란히')?'napped beside ':'played with shadows with ')+english(b)+'.'],
   [/^(.+?)(?:은|는) (.+)$/, (whole,name,line) => original.has(name)&&original.has(line)?english(name)+' '+english(line)[0].toLowerCase()+english(line).slice(1):whole],
@@ -898,7 +899,7 @@ export function worldText(text, translate) {
   const postcard = text.match(/^(.+) 돌아오면 (.+) 곁에서 이 이야기를 들려줄게요\.$/su);
   if (postcard) return translate(postcard[1])+' When I get back, I’ll tell you this story beside the '+translate(postcard[2])+'.';
   const wish = text.match(/^“(.+)” 그 작은 마음을 알아주었어요\. 반짝이 (\d+)개를 나누었어요\.$/u);
-  if (wish) return '“'+translate(wish[1])+'” You understood that little wish. Your friend shared '+wish[2]+' sparkles.';
+  if (wish) return '“'+translate(wish[1])+'” You understood that little wish. Your friend shared '+sparkleCount(wish[2])+'.';
   const scene = text.match(/^(.+) 장면이 남았어요\. (.+)$/su);
   if (scene) return 'A memory of “'+translate(scene[1])+'” remains. '+translate(scene[2]);
   const title = text.match(/^(.+)의 후일담 · (.+)$/u);

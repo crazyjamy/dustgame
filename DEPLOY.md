@@ -16,7 +16,7 @@
 
 ## itch.io 브라우저판 업데이트
 
-itch.io용 게임 소스는 [`release/itch-html5` 브랜치](https://github.com/crazyjamy/dustgame/tree/release/itch-html5/web)에 보관해요. ZIP 이름은 `where-stars-stay-itch.zip`이고 압축을 열면 첫 단계에 `index.html`이 있어야 해요. 영어 안내와 과거 수첩의 번역을 다듬은 빌드는 `1.13.81-4c38fe76-itch.2`예요. [이 빌드의 소스](https://github.com/crazyjamy/dustgame/tree/c9adbff26b5e9f9337d31b8bfa09883875720570/web)
+itch.io용 게임 소스는 [`release/itch-html5` 브랜치](https://github.com/crazyjamy/dustgame/tree/release/itch-html5/web)에 보관해요. ZIP 이름은 `where-stars-stay-itch.zip`이고 압축을 열면 첫 단계에 `index.html`이 있어야 해요. 영어 안내와 공통 은하계 아이콘을 적용한 빌드는 `1.13.81-7856ff17-itch.3`예요. [이 빌드의 소스](https://github.com/crazyjamy/dustgame/tree/release/itch-html5/web)
 
 | 배포처 | 저장된 언어가 없을 때 | 접속 확인 |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ itch.io용 게임 소스는 [`release/itch-html5` 브랜치](https://github.com/
 
 ```sh
 git fetch origin release/itch-html5
-git archive --format=zip --output=where-stars-stay-itch.zip c9adbff26b5e9f9337d31b8bfa09883875720570:web . ':(exclude).nojekyll'
+git archive --format=zip --output=where-stars-stay-itch.zip FETCH_HEAD:web . ':(exclude).nojekyll'
 ```
 
 기존 itch.io 게임의 **Edit game → Upload files**에서 같은 이름의 ZIP을 올리고 브라우저 실행 옵션을 확인해요. 게임을 열어 첫 안내 언어를 확인한 후, GA4 **보고서 → 실시간 → 이벤트 이름별 이벤트 수**에서 `itch_game_open`을 확인해요. [검증 결과와 배포 상태](https://crazyjamy.github.io/lmmwiki/wiki/save-release.html#itch-launch)

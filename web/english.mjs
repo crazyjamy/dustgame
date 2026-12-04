@@ -1,15 +1,15 @@
 import {POSTCARD_TITLES} from './postcard-titles.mjs';
 import {DUSTS} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import interfaceCopy from './en-interface.mjs?v=journal-components';
+import interfaceCopy from './en-interface.mjs?v=english-copy-380';
 import skyA from './en-sky-a.mjs?v=64ae6460';
 import skyB from './en-sky-b.mjs?v=64ae6460';
 import skyC from './en-sky-c.mjs?v=64ae6460';
 import stars from './en-stars.mjs?v=64ae6460';
 import * as memories from './en-memories.mjs?v=64ae6460';
-import * as world from './en-world.mjs?v=64ae6460';
+import * as world from './en-world.mjs?v=english-copy-380';
 import controlsA from './en-ui-patterns-a.mjs?v=notes-dec01';
-import controlsB from './en-ui-patterns-b.mjs?v=49b24e6e';
-import controlsC from './en-ui-patterns-c.mjs?v=journal-components';
+import controlsB from './en-ui-patterns-b.mjs?v=english-copy-380';
+import controlsC from './en-ui-patterns-c.mjs?v=english-copy-380';
 // Player-facing copy. Source text and save identifiers remain in their original language.
 const copy = new Map(`
 별이 머무는 곳|Where Stars Stay
@@ -88,14 +88,14 @@ const copy = new Map(`
 은하계의 작은 빛을 눌러 무료로 새 별을 만날 수 있어요.|Tap the little light in your galaxy to meet a new star for free.
 골드 · 반짝이 · 저장|Gold, sparkles and saves
 는 별 머리 위 동전을 눌러 받아요. 최대 30분까지 쌓여요.| builds up for up to 30 minutes. Tap the coins above your stars to collect it.
-는 별이 매일 기본 1개씩 바닥에 흘려요. 한국 시간 자정에 갱신되고, 태양광 집광기로 개수를 늘릴 수 있어요.| drop once per star each day at midnight in Korea. A solar collector increases the yield.
+는 별이 매일 기본 1개씩 바닥에 흘려요. 한국 시간 자정에 갱신되고, 태양광 집광기로 개수를 늘릴 수 있어요.| appear on the ground. Each star drops one per day, and the Solar Collector adds more. The daily count resets at midnight in Korea.
 기록|Progress
 은 이 브라우저에 저장돼요. 기기를 옮기기 전에 ‘작은 기록’에서 내보내 주세요.| is saved in this browser. Export it from Settings before switching devices.
 은하계의 요정들|Meet the fairies
 별빛 임무지기 나리|Nari, the quest keeper
 다음 할 일을 알려줘요. 받을 보상이 있으면 빛나요.|Nari helps you find your next task and glows when a reward is ready.
 탐험 요정 루미|Lumi, the explorer
-별을 탐험에 보내고, 돌아오면 선물을 건네줘요.|Lumi sends stars on adventures and brings you their gifts when they return.
+별을 탐험에 보내고, 돌아오면 선물을 건네줘요.|Visit Lumi to send a star exploring. When your traveler comes home, Lumi will have its gifts for you.
 골드 요정 모아|Moa, the gold keeper
 작은 상점에서 만나면 골드를 한 번에 받아줘요.|Meet Moa at the shop to collect all your gold at once.
 은하계로 가기|Enter the galaxy

@@ -25,6 +25,7 @@ const paths = {
  story: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2Z"/><path data-motion="page" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z"/>',
  detail: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6"/><path data-motion="trace" pathLength="1" d="M8 9h2m-2 4h8m-8 4h8"/>',
  settings: sliders,
+ globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
  gold: '<circle cx="12" cy="12" r="9"/><circle data-motion="tile" cx="12" cy="12" r="5.5" fill="currentColor" stroke="none"/>',
  sparkle: '<path data-motion="glint" d="M12 2q1 8 10 10-9 2-10 10-1-8-10-10 9-2 10-10Z"/>',
  close: '<path data-motion="turn" d="m6 6 12 12M18 6 6 18"/>',

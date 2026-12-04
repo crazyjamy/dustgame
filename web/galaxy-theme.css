@@ -784,7 +784,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 .shop-currency small { display: block; margin-top: var(--space-caption); color: var(--color-text-secondary); }
 .upgrade-card, .fairy-shop-card { background: var(--color-surface-panel); }
 
-#modal .modal-card:has(.first-day) { height: 490px; }
+#modal .modal-card:has(.first-day:not(.first-day-replay)) { height: 490px; }
 #modal .modal-card:has(.first-day) .modal-body { overflow: hidden; }
 #modal .first-day {
   display: flex;
@@ -805,20 +805,67 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 .first-day-progress, .first-day-actions { flex-shrink: 0; }
 #modal .first-day [hidden] { display: none; }
 .first-day-progress { display: flex; justify-content: center; align-items: center; gap: 6px; margin-block: 12px 2px; }
-.first-day-progress i { width: 6px; height: 6px; border-radius: var(--radius-circle); background: var(--color-border-control); }
-.first-day-progress .is-current { width: 18px; background: var(--color-link); }
+#modal .modal-card:has(.first-day-replay) .modal-body {
+  display: flex;
+  flex-direction: column;
+}
+#modal .first-day-replay {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  max-width: none;
+}
+.first-day-pager {
+  flex: none;
+  display: grid;
+  grid-template-columns: var(--size-reading-target) auto var(--size-reading-target);
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-related);
+  margin-top: var(--space-panel);
+}
+#modal .first-day-pager button {
+  display: grid;
+  place-items: center;
+  width: var(--size-reading-target);
+  height: var(--size-reading-target);
+  padding: 0;
+  margin: 0;
+}
+.first-day-pager .ui-icon { width: 20px; height: 20px; }
+.first-day-pager .first-day-progress { grid-column: 2; margin: 0; }
+.first-day-pager #firstDayContinue { grid-column: 3; }
+.first-day-progress > span {
+  display: block;
+  flex: none;
+  width: .5rem;
+  height: .5rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-circle);
+}
+.first-day-progress > .is-current {
+  background: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
+}
+@media (forced-colors: active) {
+  .first-day-progress > span { forced-color-adjust: none; border-color: CanvasText; }
+  .first-day-progress > .is-current { background: Highlight; border-color: Highlight; }
+}
 .first-day-welcome { padding-block: 2px 8px; }
 .first-day-art { display: grid; place-items: center; min-height: 124px; background: radial-gradient(ellipse at center, #eed49c28, transparent 68%); }
 #modal .first-day-art .dust-art { width: 94px; margin: 0; }
-#modal .first-day h3 { margin: 0 0 8px; font-size: var(--text-title-small); }
+#modal .first-day h3 { margin: 0 0 8px; font-size: var(--type-section-title); }
 #modal .first-day h3:focus { outline: 0; }
-#modal .first-day-welcome p { margin: 0; line-height: 1.6; }
+#modal .first-day-welcome p { margin: 0; font-size: var(--type-reading); line-height: 1.6; }
 .first-day-guide { text-align: start; }
 .first-day-list { display: grid; gap: 14px; margin: 16px 0; padding: 0; list-style: none; }
 .first-day-list li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 10px; }
 .first-day-list li > span { display: grid; place-items: center; font-size: 22px; color: var(--color-link); }
 .first-day-list svg { display: block; width: 40px; height: 36px; }
-#modal .first-day-list p, #modal .first-day-details p { margin: 3px 0 0; font-size: var(--text-label); line-height: 1.6; }
+#modal .first-day-list li > div > b { font-size: var(--type-item-title); }
+#modal .first-day-list p, #modal .first-day-details p { margin: var(--space-caption) 0 0; font-size: var(--text-body); line-height: 1.6; }
+#modal .first-day-actions button { font-size: var(--text-body); }
 .first-day-details { padding-block: 10px 0; border-top: 1px solid var(--color-border-subtle); text-align: start; }
 .first-day-details summary { padding-block: 6px; cursor: pointer; }
 .first-day-actions { display: grid; gap: 4px; margin-top: 18px; }
@@ -1244,25 +1291,13 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   text-align: start;
   word-break: keep-all;
 }
-#modal .settings-dialog :is(.record-help, .player-options, .save-transfer) {
+#modal .settings-dialog .player-options {
   margin: 0;
   border: 1px solid var(--color-glass-edge);
   border-radius: var(--radius-card);
   background: var(--color-glass-control);
 }
-#modal .settings-dialog .record-help {
-  background-image: var(--glass-edge-light);
-  min-height: 48px;
-  padding: var(--space-action) var(--space-panel);
-}
-@media (hover: hover) {
-  #modal .settings-dialog .record-help:enabled:not([aria-disabled="true"]):hover {
-    background: var(--color-surface-raised);
-  }
-}
-#modal .settings-dialog a.record-help {
-  text-decoration: none;
-}
+#modal .settings-dialog a.record-help { text-decoration: none; }
 #modal .settings-dialog .record-help :is(i, span) {
   color: var(--color-accent-highlight);
 }
@@ -1326,13 +1361,14 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   .switch-track { border-color: CanvasText; }
   .switch-track::before { background: CanvasText; forced-color-adjust: none; }
 }
-#modal .settings-dialog .save-transfer {
-  padding: 14px;
-}
-#modal .settings-dialog .save-transfer h3 { margin: 0; }
-#modal .settings-dialog .reset { justify-self: start; }
-#modal .settings-dialog :is(.settings-note, .player-options label small, .save-transfer p) { font-size: var(--text-body); }
-#modal .settings-dialog .record-help b { font-size: var(--text-body); }
+#modal .settings-dialog #languageStatus:empty { display: none; }
+#modal .settings-dialog :is(.settings-note, .player-options label small, .settings-records p, #languageStatus, #optionsStatus, #testSound, .furniture-effects-guide > p) { font-size: var(--text-body); }
+#modal .settings-dialog :is(.record-help b, .player-options label, .language-setting select) { font-size: var(--type-item-title); }
+#modal .settings-dialog .furniture-effects-guide :is(th, td) { font-size: var(--text-body); }
+#modal .settings-dialog .release-version { font-size: var(--type-metadata); margin-block: 0; }
+#modal .settings-records > :is(h3, p) { text-align: start; margin: 0; }
+#modal .settings-records > h3 { font-size: var(--type-section-title); }
+#modal .settings-records > p { color: var(--color-text-reading); line-height: 1.6; }
 
 .dust-art.pastel-star {
   position: relative;
@@ -2583,7 +2619,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 }
 #modal .trip-book .trip-tab:focus-visible { outline-offset: -3px; }
 #modal .trip-book section,
-#modal .settings-dialog :is(.record-help,.player-options,.save-transfer), #toast {
+#modal .settings-dialog .player-options, #toast {
   border-radius: var(--radius-card);
 }
 #modal .modal-card, #dustPopup .care-dock { border-radius: var(--radius-popup); }
@@ -2917,15 +2953,12 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 
 #modal .settings-dialog .language-setting {
   display: grid;
-  grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   padding-block: 0;
 }
-#modal .language-setting label { white-space: nowrap; }
+#modal .language-setting label { min-width: 0; }
 #modal .language-setting .select-field { min-width: 0; inline-size: 7.5rem; max-inline-size: 100%; }
-#modal .settings-dialog #restoreBackup[hidden] { display: none; }
-#modal .settings-dialog #restoreBackup { min-width: 44px; min-height: 44px; }
-#modal .settings-dialog #reset { justify-self: center; margin-inline: auto; text-align: center; }
 #modal .life-dialog .journal-section > h3 { text-align: left; justify-content: flex-start; }
 
 /* Match the glass and silver ink of the starlight window, at every object size. */
@@ -2971,7 +3004,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   gap: 3px;
 }
 
-#modal .modal-card:is(.quest-guide-dialog, .trip-book-dialog, .mix-dialog) {
+#modal .modal-card:is(.quest-guide-dialog, .trip-book-dialog, .mix-dialog, :has(.first-day-replay)) {
   width: 100%;
   max-width: 500px;
   height: min(700px, 100%);
@@ -3886,7 +3919,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 #modal .quest-guide-dialog .mission-section#furnitureMissions,
 #modal .life-dialog .journal-section,
 #modal :is(.related-themes, .room-decades, .material-set),
-#modal .settings-dialog :is(.settings-shortcuts, .player-options) {
+#modal .settings-dialog :is(.settings-actions, .player-options) {
   min-inline-size: 0;
   padding: var(--space-panel);
   border: 0;
@@ -3905,7 +3938,8 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 #modal .related-themes .theme-clue-link,
 #modal :is(.rooms-dialog, .quest-guide-dialog) .room-decades > details,
 #modal .desk-history article,
-#modal .settings-shortcuts > .record-help,
+#modal .settings-actions > .record-help,
+#modal .settings-dialog .player-options > .record-help,
 #modal .material-set > div > span {
   margin: 0;
   padding: 0;
@@ -3945,8 +3979,24 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
   background: transparent; border: 0; box-shadow: none;
 }
 #modal #furnitureMissions .progress-complete :is(b, p, small) { color: var(--color-text-secondary); }
-#modal .settings-shortcuts { display: grid; gap: var(--space-action); }
-#modal .settings-dialog .settings-shortcuts .record-help { width: 100%; text-align: start; }
+#modal .settings-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-action); }
+#modal .settings-dialog .record-help {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-action);
+  min-block-size: var(--size-reading-target);
+  color: var(--color-text-primary);
+  line-height: 1.5;
+}
+#modal .settings-dialog .record-help > span { flex: 0 0 24px; }
+#modal .settings-dialog .record-help > b { min-width: 0; overflow-wrap: anywhere; text-align: start; }
+#modal .settings-dialog .settings-disclosure { list-style: none; cursor: pointer; }
+#modal .settings-disclosure::-webkit-details-marker { display: none; }
+#modal .settings-disclosure > i { transform: rotate(90deg); }
+#modal details[open] > .settings-disclosure > i { transform: rotate(-90deg); }
+#modal .settings-dialog .settings-field-label { cursor: pointer; }
+#modal .settings-dialog #reset > :is(b, span) { color: var(--color-error-text); }
 #modal .material-set > div { gap: var(--space-action); }
 #modal .settings-dialog .player-options > summary { min-block-size: var(--size-reading-target); }
 #modal :is(#goalPanel, #furnitureMissions, .journal-section) .button.secondary {
@@ -3955,7 +4005,8 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 }
 @media (hover: hover) {
   #modal :is(#goalPanel, #furnitureMissions, .journal-section) .button.secondary:enabled:hover,
-  #modal .settings-shortcuts .record-help:enabled:not([aria-disabled="true"]):hover,
+  #modal .settings-actions > .action-list-row:not(:disabled, [aria-disabled="true"]):hover,
+  #modal .settings-dialog details > summary.settings-disclosure:hover,
   #modal .related-themes .theme-clue-link:enabled:not(.progress-complete, [aria-disabled="true"]):hover { background: var(--color-surface-hover); }
 }
 @container (min-width: 350px) {
@@ -4191,7 +4242,8 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 #dustPopup .compact-actions .furniture-design-button, .furniture-upgrade-row .furniture-design-button {display:inline-grid;place-items:center;width:44px;height:44px;margin:0;padding:0}
 .furniture-upgrade-row .button {margin:0}
 
-#modal .settings-dialog .settings-shortcuts > .record-help,
+#modal .settings-dialog .settings-actions > .action-list-row,
+#modal .settings-dialog details > summary.settings-disclosure,
 #modal .related-themes .theme-clue-link,
 #modal .observation-note[data-note-author="lumi"] > a[href] {
   box-sizing: border-box;
@@ -4347,3 +4399,11 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 }
 
 #mixContent .ingredient:not(.filled) > :first-child { color: var(--color-text-secondary); opacity: .75; }
+
+/* Apply the existing instruction and metadata roles to compact game screens. */
+#main :is(.dust-card > p, .empty-storage > p, .empty-storage > button, .storage-note > small,
+          .room-capacity, .room-upgrade-actions > button, #buyFairy, .selection-filters > .filter-choice) {
+  font-size: var(--text-body);
+}
+#main .dust-card > p { line-height: 1.6; }
+#main :is(.shop-currency dd small, .room-placement > small, .adventure-keeper > small, .birth-glow > small) { font-size: var(--type-metadata); }

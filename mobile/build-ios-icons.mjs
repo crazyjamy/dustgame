@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { uiIcon } from '../web/ui-icons.mjs';
 
 const catalog = new URL('../ios/App/App/Assets.xcassets/', import.meta.url);
-const icons = { room: 'home', collection: 'collection', storage: 'storage', shop: 'shop' };
+const icons = { room: 'planet', collection: 'collection', storage: 'storage', shop: 'shop' };
 const contents = {
   images: [{ filename: 'icon.svg', idiom: 'universal' }],
   info: { author: 'xcode', version: 1 },

@@ -71,4 +71,4 @@
 
 ‘처음 안내 다시 보기’는 탐험 수첩과 같은 크기를 사용해요. 네 장의 위치 표시는 지름 8px인 원으로 유지하고 현재 장을 채워요. 하단의 이전·다음 화살표는 이동 가능한 방향만 표시해요. [설정 공통 행과 처음 안내](https://github.com/crazyjamy/lmmwiki/blob/main/wiki/design/components.md#settings-action-rows) · [글자 크기](https://github.com/crazyjamy/lmmwiki/blob/main/wiki/design/type-spacing.md#settings-guide-type)
 
-소리와 화면 효과, 설치물 효과와 중첩 규칙은 설정에서 공통 크기의 별도 팝업으로 열어요. 설정에서 연 하위 팝업은 `settingsPage`를 사용해요. 헤더 왼쪽 화살표는 직전 화면의 스크롤 위치와 선택한 항목으로 돌아가고, 오른쪽 ×는 게임으로 돌아가요. 처음 안내의 하단 화살표는 안내 안에서만 장을 넘겨요. [설정 팝업의 뒤로가기](https://github.com/crazyjamy/lmmwiki/blob/main/wiki/design/components.md#settings-popup-back)
+소리와 화면 효과, 설치물 효과와 중첩 규칙은 설정에서 공통 크기의 별도 팝업으로 열어요. 화면 너비가 701px 이상이면 [공통 팝업 너비](https://github.com/crazyjamy/lmmwiki/blob/main/wiki/design/components.md#reading-dialog-size)인 40rem(기본 640px)을 사용하고, 그보다 좁으면 가용 너비 안에서 최대 500px로 표시해요. 설정에서 연 하위 팝업은 `settingsPage`를 사용해요. 헤더 왼쪽 화살표는 직전 화면의 스크롤 위치와 선택한 항목으로 돌아가고, 오른쪽 ×는 게임으로 돌아가요. 처음 안내의 하단 화살표는 안내 안에서만 장을 넘겨요. [설정 팝업의 뒤로가기](https://github.com/crazyjamy/lmmwiki/blob/main/wiki/design/components.md#settings-popup-back)

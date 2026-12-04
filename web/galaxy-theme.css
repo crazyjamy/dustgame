@@ -3004,9 +3004,12 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   gap: 3px;
 }
 
+@media (min-width: 701px) {
+  #modal { --reading-dialog-width: var(--dialog-desktop-width); }
+}
 #modal .modal-card:is(.quest-guide-dialog, .trip-book-dialog, .mix-dialog, .settings-detail-dialog, :has(.first-day-replay)) {
   width: 100%;
-  max-width: 500px;
+  max-width: var(--reading-dialog-width, 500px);
   height: min(700px, 100%);
 }
 #modal :is(.quest-guide-dialog, .trip-book-dialog) > .modal-body {

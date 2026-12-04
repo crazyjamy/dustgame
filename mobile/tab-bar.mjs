@@ -9,7 +9,7 @@ async function startTabBar() {
   const buttons = Array.from(nav.querySelectorAll('button[data-page]'));
   const tabBar = registerPlugin(pluginName);
   const isVisible = () => !document.body.classList.contains('modal-open')
-    && !document.documentElement.classList.contains('desk-open');
+    && !document.documentElement.matches('.desk-open, .booting');
 
   let previous;
   async function update() {

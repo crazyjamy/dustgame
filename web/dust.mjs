@@ -2606,3 +2606,4 @@ function openLinkedStoryCalendar(){
 }
 window.addEventListener("hashchange", openLinkedStoryCalendar);
 openLinkedStoryCalendar();maybeShowReturnBook();
+requestAnimationFrame(()=>document.documentElement.classList.remove("booting"));

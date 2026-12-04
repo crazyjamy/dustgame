@@ -4028,6 +4028,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 }
 
 /* State changes stay immediate; only the visual feedback uses these recipes. */
+@keyframes popup-expand { from { opacity: .75; scale: .88; } to { opacity: 1; scale: 1; } }
 @keyframes surface-appear { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0; } }
 @keyframes section-appear { from { opacity: var(--motion-section-start-opacity); translate: 0 var(--motion-section-offset-y); } to { opacity: 1; translate: 0; } }
 @keyframes surface-dismiss { to { opacity: 0; translate: 0 3px; } }
@@ -4048,16 +4049,27 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
   html:not(.reduce-motion,.simple-effects) :is(.room-dust,.pet-portrait):active .dust-art { scale: .97; transition: scale var(--motion-star-press); }
 
   html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="enter"] { animation: blanket-appear var(--motion-blanket-enter); }
-  html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="enter"] > .modal-card,
-  html:not(.reduce-motion,.simple-effects) #modal > .modal-card[data-motion-phase="enter"] { animation: surface-appear var(--motion-modal-enter); }
+  html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="enter"] > .modal-card { transform-origin: center; animation: popup-expand var(--motion-modal-enter); }
   html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="exit"] { animation: blanket-dismiss var(--motion-blanket-exit) forwards; }
   html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="exit"] > .modal-card { animation: surface-dismiss var(--motion-modal-exit) forwards; }
-  html:not(.reduce-motion,.simple-effects) #dustPopup > [data-motion-phase="enter"] { animation: surface-appear var(--motion-popup-enter); }
+  html:not(.reduce-motion,.simple-effects) #dustPopup > [data-motion-phase="enter"] { animation: popup-expand var(--motion-popup-enter); }
   html:not(.reduce-motion,.simple-effects) #dustPopup > [data-motion-phase="exit"] { animation: surface-dismiss var(--motion-popup-exit) forwards; }
 
   html:not(.reduce-motion,.simple-effects) :is(#main, #modal, #dustPopup) .section-enter {
     animation: section-appear var(--motion-section-enter) backwards;
-    animation-delay: min(calc(var(--section-order) * var(--motion-section-stagger)), var(--motion-section-max-delay));
+    animation-delay: calc(var(--section-lead) + min(calc(var(--section-order) * var(--motion-section-stagger)), var(--motion-section-max-delay)));
+  }
+  :is(#modal,#dustPopup) .section-enter {
+    --motion-section-enter: var(--motion-duration-short4) var(--motion-easing-standard-decelerate);
+    --motion-section-stagger: 40ms;
+    --motion-section-offset-y: 2px;
+  }
+  :is(#modal,#dustPopup) .section-opening {
+    --section-lead: var(--motion-duration-short3);
+    --motion-section-stagger: 65ms;
+    --motion-section-max-delay: var(--motion-duration-short4);
+    --motion-section-offset-y: 0px;
+    --motion-section-start-opacity: 0;
   }
   html:not(.reduce-motion,.simple-effects) .content-enter { animation: selection-appear var(--motion-content-enter); }
 

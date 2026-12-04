@@ -130,6 +130,7 @@
   --motion-content-enter: var(--motion-duration-short3) var(--motion-easing-standard-decelerate);
   /* Popup sections share the content arrival curve and cap the last start time. */
   --motion-section-enter: var(--motion-content-enter);
+  --section-lead: 0ms;
   --motion-section-stagger: var(--motion-duration-short1);
   --motion-section-max-delay: var(--motion-duration-short3);
   --motion-section-start-opacity: .4;
@@ -139,11 +140,11 @@
   --motion-switch-toggle: var(--motion-duration-short3) var(--motion-easing-settle);
   --motion-field-open: var(--motion-duration-short3) var(--motion-easing-settle);
   --motion-disclosure-toggle: var(--motion-duration-short3) var(--motion-easing-settle);
-  --motion-modal-enter: var(--motion-duration-medium1) var(--motion-easing-emphasized-decelerate);
+  --motion-modal-enter: var(--motion-duration-medium3) var(--motion-easing-emphasized-decelerate);
   --motion-modal-exit: var(--motion-duration-short2) var(--motion-easing-standard-accelerate);
   --motion-blanket-enter: var(--motion-duration-short4) var(--motion-easing-state);
   --motion-blanket-exit: var(--motion-duration-short2) var(--motion-easing-state);
-  --motion-popup-enter: var(--motion-duration-short3) var(--motion-easing-settle);
+  --motion-popup-enter: var(--motion-duration-medium3) var(--motion-easing-settle);
   --motion-popup-exit: var(--motion-duration-short2) var(--motion-easing-standard-accelerate);
   --motion-tooltip-enter: var(--motion-duration-short2) var(--motion-easing-settle);
   --motion-tooltip-exit: var(--motion-duration-short1) var(--motion-easing-state);

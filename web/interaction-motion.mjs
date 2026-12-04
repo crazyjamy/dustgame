@@ -25,14 +25,17 @@ export function enterSections(container) {
   } while (parent.childElementCount);
   // A running illustration or story reveal already owns its animation.
   sections = sections.filter(section => !section.getAnimations?.().some(effect => effect.animationName));
+  const popup=container.closest('#modal .modal-card, #dustPopup > *');
+  const opening=popup?.getAnimations().some(effect => effect.animationName==='popup-expand');
   sections.forEach((section, index) => {
+    if(opening)section.classList.add('section-opening');
     section.style.setProperty('--section-order', index);
     section.classList.add('section-enter');
   });
   for (const section of sections) {
     const effect = section.getAnimations?.().find(animation => animation.animationName === 'section-appear');
     const clear = () => {
-      section.classList.remove('section-enter');
+      section.classList.remove('section-enter','section-opening');
       section.style.removeProperty('--section-order');
     };
     if (effect) effect.finished.then(clear, clear);

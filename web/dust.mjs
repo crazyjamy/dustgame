@@ -1,6 +1,6 @@
 import {storyNavigation} from './story-navigation.mjs';
 import {motionMs} from './motion-time.mjs';
-import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=page-sections';
+import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=popup-355';
 import {bindPostcardFoil} from './postcard-foil.mjs?v=note-cards';
 import {postcardPassages} from './postcard-voices.mjs?v=journal-components';
 import {postcardCard, clueNote, blueprintCard, choiceFilters} from './journal-components.mjs?v=note-cards';
@@ -542,14 +542,12 @@ function modal(title,html,after,{keepSeen=false,story=false}={}){
  reopenPanel=null;
  returnFromPostcard=null;storyEffects.reset({keepSeen});cancelRoomInteraction();roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;hideTooltip();const dialog=$('#modal');
  const entering=dialog.classList.contains('hidden')||dialog.dataset.motionPhase==='exit';
- const changingPanel=!entering&&dialog.dataset.panelTitle!==title;
  dialog.dataset.panelTitle=title;
  if(dialog.classList.contains('hidden'))lastFocus=document.activeElement;
  delete dialog.dataset.motionPhase;
  dialog.inert=false;
  $('#modal').innerHTML=`<div class="modal-card" tabindex="0"><header class="modal-heading${story&&storyParents.length?' story-heading':''}">${story&&storyParents.length?`<button type="button" class="story-back${isIOSApp ? ' close-icon-only' : ''}" data-story-back aria-label="${tripCopy('뒤로가기','Go back')}" title="${tripCopy('뒤로가기','Go back')}">${uiIcon('previous')}</button>`:''}<div><h2 id="modalTitle"${isIOSApp ? ' tabindex="-1"' : ''}>${title}</h2></div><button class="close${isIOSApp ? ' close-icon-only' : ''}" aria-label="닫기">${uiIcon('close')}</button></header><div class="modal-body">${html}</div></div>`;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';document.body.classList.add('modal-open');$('.app-shell').inert=true;
  if(entering)enterSurface(dialog);
- else if(changingPanel)enterSurface(dialog.firstElementChild);
  const body=dialog.querySelector('.modal-body');
  enterSections(body.querySelector('#tripBookContent, [data-first-day-page]:not([hidden])')||body);
  if(story)dialog.querySelectorAll('[data-story-back]').forEach(b=>b.onclick=backFromStory);

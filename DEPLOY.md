@@ -16,11 +16,11 @@
 
 ## itch.io 브라우저판 업데이트
 
-itch.io용 게임 소스는 [`release/itch-html5` 브랜치](https://github.com/crazyjamy/dustgame/tree/release/itch-html5/web)에 보관해요. ZIP 이름은 `where-stars-stay-itch.zip`이고 압축을 열면 첫 단계에 `index.html`이 있어야 해요. 이번 파일의 빌드는 `1.13.81-4c38fe76-itch.1`이에요. [이 빌드의 소스](https://github.com/crazyjamy/dustgame/tree/4f92501fe96e79894b1656096a24d949d8c46b19/web)
+itch.io용 게임 소스는 [`release/itch-html5` 브랜치](https://github.com/crazyjamy/dustgame/tree/release/itch-html5/web)에 보관해요. ZIP 이름은 `where-stars-stay-itch.zip`이고 압축을 열면 첫 단계에 `index.html`이 있어야 해요. 영어 안내와 과거 수첩의 번역을 다듬은 빌드는 `1.13.81-4c38fe76-itch.2`예요. [이 빌드의 소스](https://github.com/crazyjamy/dustgame/tree/c9adbff26b5e9f9337d31b8bfa09883875720570/web)
 
 | 배포처 | 저장된 언어가 없을 때 | 접속 확인 |
 | --- | --- | --- |
-| GitHub Pages 공개 빌드 `1.13.81-4c38fe76` | 한국어 | 기존 웹 방문·첫 플레이 이벤트 |
+| GitHub Pages 공개판 | 한국어 | 기존 웹 방문·첫 플레이 이벤트 |
 | itch.io 업로드용 ZIP | 영어 | 같은 GA4 속성의 `itch_game_open` |
 
 이미 선택한 한국어·영어는 재접속 후에도 유지돼요. `itch_game_open`은 게임 화면이 열릴 때 한 번 발생하며, 새로고침도 한 번으로 집계해요.
@@ -29,7 +29,7 @@ itch.io용 게임 소스는 [`release/itch-html5` 브랜치](https://github.com/
 
 ```sh
 git fetch origin release/itch-html5
-git archive --format=zip --output=where-stars-stay-itch.zip 4f92501fe96e79894b1656096a24d949d8c46b19:web . ':(exclude).nojekyll'
+git archive --format=zip --output=where-stars-stay-itch.zip c9adbff26b5e9f9337d31b8bfa09883875720570:web . ':(exclude).nojekyll'
 ```
 
 기존 itch.io 게임의 **Edit game → Upload files**에서 같은 이름의 ZIP을 올리고 브라우저 실행 옵션을 확인해요. 게임을 열어 첫 안내 언어를 확인한 후, GA4 **보고서 → 실시간 → 이벤트 이름별 이벤트 수**에서 `itch_game_open`을 확인해요. [검증 결과와 배포 상태](https://crazyjamy.github.io/lmmwiki/wiki/save-release.html#itch-launch)

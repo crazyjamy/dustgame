@@ -1,7 +1,7 @@
 {
   "version": "1.13.81",
-  "build": "1.13.81-4c38fe76-itch.2",
-  "sourceCommit": "4c38fe76e7572409787314cc9175cd175817b8ae",
+  "build": "1.13.81-7856ff17-itch.3",
+  "sourceCommit": "7856ff177f7235de26e554a960903dc5d50eef2d",
   "basePath": "./",
   "distribution": "itch.io"
 }

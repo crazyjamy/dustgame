@@ -3004,7 +3004,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   gap: 3px;
 }
 
-#modal .modal-card:is(.quest-guide-dialog, .trip-book-dialog, .mix-dialog, :has(.first-day-replay)) {
+#modal .modal-card:is(.quest-guide-dialog, .trip-book-dialog, .mix-dialog, .settings-detail-dialog, :has(.first-day-replay)) {
   width: 100%;
   max-width: 500px;
   height: min(700px, 100%);
@@ -3991,10 +3991,6 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 }
 #modal .settings-dialog .record-help > span { flex: 0 0 24px; }
 #modal .settings-dialog .record-help > b { min-width: 0; overflow-wrap: anywhere; text-align: start; }
-#modal .settings-dialog .settings-disclosure { list-style: none; cursor: pointer; }
-#modal .settings-disclosure::-webkit-details-marker { display: none; }
-#modal .settings-disclosure > i { transform: rotate(90deg); }
-#modal details[open] > .settings-disclosure > i { transform: rotate(-90deg); }
 #modal .settings-dialog .settings-field-label { cursor: pointer; }
 #modal .settings-dialog #reset > :is(b, span) { color: var(--color-error-text); }
 #modal .material-set > div { gap: var(--space-action); }
@@ -4006,7 +4002,6 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 @media (hover: hover) {
   #modal :is(#goalPanel, #furnitureMissions, .journal-section) .button.secondary:enabled:hover,
   #modal .settings-actions > .action-list-row:not(:disabled, [aria-disabled="true"]):hover,
-  #modal .settings-dialog details > summary.settings-disclosure:hover,
   #modal .related-themes .theme-clue-link:enabled:not(.progress-complete, [aria-disabled="true"]):hover { background: var(--color-surface-hover); }
 }
 @container (min-width: 350px) {
@@ -4243,7 +4238,6 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 .furniture-upgrade-row .button {margin:0}
 
 #modal .settings-dialog .settings-actions > .action-list-row,
-#modal .settings-dialog details > summary.settings-disclosure,
 #modal .related-themes .theme-clue-link,
 #modal .observation-note[data-note-author="lumi"] > a[href] {
   box-sizing: border-box;

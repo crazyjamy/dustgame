@@ -67,6 +67,8 @@
 
 ## 설정 목록 행과 처음 안내
 
-설정의 바로가기·도움말·기록 관리는 `settingsAction`으로 버튼을 만들고, 링크·펼침·언어 입력은 `settingsRowContent`로 같은 아이콘과 항목명 배치를 사용해요. 아이콘 영역은 24px, 항목명은 16px, 행의 최소 터치 높이는 44px이에요. 이동 행 오른쪽에는 화살표를 두고, 기록 내보내기처럼 바로 실행하는 행에는 왼쪽 동작 아이콘을 사용해요.
+설정의 바로가기·도움말·기록 관리는 `settingsAction`으로 버튼을 만들고, 링크와 언어 입력은 `settingsRowContent`로 같은 아이콘과 항목명 배치를 사용해요. 아이콘 영역은 24px, 항목명은 16px, 행의 최소 터치 높이는 44px이에요. 이동 행 오른쪽에는 화살표를 두고, 기록 내보내기처럼 바로 실행하는 행에는 왼쪽 동작 아이콘을 사용해요.
 
 ‘처음 안내 다시 보기’는 탐험 수첩과 같은 크기를 사용해요. 네 장의 위치 표시는 지름 8px인 원으로 유지하고 현재 장을 채워요. 하단의 이전·다음 화살표는 이동 가능한 방향만 표시해요. [설정 공통 행과 처음 안내](https://github.com/crazyjamy/lmmwiki/blob/main/wiki/design/components.md#settings-action-rows) · [글자 크기](https://github.com/crazyjamy/lmmwiki/blob/main/wiki/design/type-spacing.md#settings-guide-type)
+
+소리와 화면 효과, 설치물 효과와 중첩 규칙은 설정에서 공통 크기의 별도 팝업으로 열어요. 설정에서 연 하위 팝업은 `settingsPage`를 사용해요. 헤더 왼쪽 화살표는 직전 화면의 스크롤 위치와 선택한 항목으로 돌아가고, 오른쪽 ×는 게임으로 돌아가요. 처음 안내의 하단 화살표는 안내 안에서만 장을 넘겨요. [설정 팝업의 뒤로가기](https://github.com/crazyjamy/lmmwiki/blob/main/wiki/design/components.md#settings-popup-back)

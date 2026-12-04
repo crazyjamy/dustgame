@@ -86,7 +86,7 @@ const sections = [
   }
 ];
 
-export function showLicenses(modal, language, back) {
+export function showLicenses(modal, language) {
   const label = value => Array.isArray(value) ? value[language === 'en' ? 1 : 0] : value;
   const loading = label(['원문을 불러오는 중…', 'Loading notice…']);
   const retry = label(['원문을 불러오지 못했어요. 닫았다가 다시 펼쳐주세요.', 'Could not load the notice. Close and reopen this item to try again.']);
@@ -103,10 +103,9 @@ export function showLicenses(modal, language, back) {
     `<section class="license-group"><h3>${label(heading)}</h3>${items.map(item).join('')}</section>`
   ).join('');
   modal(label(['라이선스와 출처', 'Licenses and credits']),
-    `<button type="button" class="button secondary" data-license-back>${label(['설정으로 돌아가기', 'Back to settings'])}</button>${body}`, () => {
+    body, () => {
       const card = document.querySelector('#modal .modal-card');
       card.classList.add('settings-dialog', 'license-dialog');
-      card.querySelector('[data-license-back]').onclick = back;
       for (const block of card.querySelectorAll('[data-notice]')) {
         const details = block.closest('details');
         details.ontoggle = async () => {

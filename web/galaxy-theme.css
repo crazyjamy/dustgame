@@ -2969,7 +2969,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   gap: 3px;
 }
 
-#modal .modal-card:is(.quest-guide-dialog, .trip-book-dialog) {
+#modal .modal-card:is(.quest-guide-dialog, .trip-book-dialog, .mix-dialog) {
   width: 100%;
   max-width: 500px;
   height: min(700px, 100%);
@@ -3135,7 +3135,24 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 
 /* The dialog is the enclosing surface. Keep controls and reading groups distinct. */
 #mixContent .popup-mix { padding: 0; border: 0; background: transparent; box-shadow: none; }
-#mixContent .mix-tools { justify-content: flex-end; gap: 8px; }
+#mixContent .mix-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, var(--size-reading-target));
+  align-items: stretch;
+  gap: var(--space-related);
+  margin-block: var(--space-action) 0;
+}
+#mixContent .mix-tools .summon {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-reading-target);
+  margin: 0;
+}
+#mixContent .mix-preview { margin-block-start: 0; }
+#mixContent .recipe-inputs { margin-block-start: var(--space-panel); }
+#mixContent #mixStatus { min-height: 0; margin: var(--space-related) 0 0; }
+#modal .mix-dialog .recipe-drawer { margin-block-start: var(--space-panel); }
+#modal .mix-dialog .recipe-drawer[open] .recipes { margin-block-start: var(--space-related); }
 #mixContent .mix-tools .text-button {
   display: inline-grid; place-items: center; margin: 0; padding: 0;
   width: var(--size-reading-target); height: var(--size-reading-target);
@@ -4281,3 +4298,50 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 }
 #modal .room-level-next progress::-webkit-progress-bar { background: var(--color-surface-inset); }
 #modal .room-level-next > .button { margin: calc(var(--space-action) - var(--space-related)) 0 0; }
+
+
+/* Keep first-time ornament actions beside the upgrade, with one shared hint. */
+.furniture-upgrade-row {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--space-related);
+}
+.furniture-upgrade-row > .button {
+  min-width: 0;
+  min-height: var(--size-reading-target);
+  height: auto;
+  white-space: normal;
+}
+.furniture-upgrade-row > .button:only-child { grid-column: 1 / -1; }
+.ornament-controls > .ornament-action {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+}
+
+#mixContent .ingredient {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+#mixContent .ingredient-empty, #mixContent .recipe-plus { display: none; }
+#mixContent .recipe-inputs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-related); }
+#mixContent .ingredient { min-width: 0; }
+#mixContent #recipeToggle[aria-expanded="true"] { color: var(--color-link); }
+#mixRecipes[hidden] { display: none; }
+#mixRecipes h3 { margin: 0 0 var(--space-related); font-size: var(--type-item-title); }
+
+/* Selection, inventory hints and recipe disclosure share one stable dialog. */
+#modal .mix-dialog .ingredient > :first-child {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+#modal .mix-dialog .ingredient > small { min-height: 1.5em; }
+#mixContent #mixStatus { min-height: 3em; }
+@media (pointer: coarse) {
+  #modal .mix-dialog .select-field > select { font-size: max(16px, var(--text-label)); }
+}
+
+#mixContent .ingredient:not(.filled) > :first-child { color: var(--color-text-secondary); opacity: .75; }

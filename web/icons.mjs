@@ -45,6 +45,10 @@ const highlight = 'var(--furniture-highlight, #aab5c029)';
 const outlineColor = 'var(--furniture-outline, #a4abb4)';
 
 const materialShapes = {
+ groupSample: `<path d="M10 32q6-10 15-7 8-8 17-3-3 12-14 16-10 4-18-1Z" fill="${surface}"/><path d="M13 32q12 4 23-6"/><circle cx="17" cy="19" r="4" fill="${shade}"/><circle cx="29" cy="13" r="3" fill="${highlight}"/>`,
+ raritySample: `<path d="m11 25 7-11 16-3 8 13-13 17-14-4Z" fill="${shade}"/><path d="m11 25 13-4 10-10m-10 10 5 20 6-16 7-1m-18-3 11 4" /><path d="m18 14 6 7 10-10Z" fill="${highlight}"/>`,
+ essenceSample: `<path d="M21 9h10v5H21Z" fill="${shade}"/><path d="M22 14v6c0 4-10 8-10 15q0 9 14 9t14-9c0-7-10-11-10-15v-6Z" fill="${surface}"/><path d="M15 32q5-3 11 0t11 0q5 10-11 10T15 32Z" fill="${highlight}"/>`,
+
  daily: `<path d="M13 37a8 8 0 0 1-1-16 10 10 0 0 1 17-5 8 8 0 0 1 13 7 7 7 0 0 1-2 14Z" fill="${shade}"/><path d="M12 26q2-5 7-4m5-5q4 0 6 4"/>`,
  pop: `<path d="M25 13c2-9 14-7 12 3 9-2 13 9 4 13 6 8-3 15-10 10-3 10-15 7-14-2-9 2-14-8-6-13-6-7 3-15 10-10Z" fill="${shade}"/><circle cx="26" cy="26" r="5" fill="${highlight}"/>`,
  dream: `<path d="m24 8 5 12 12 5-12 5-5 13-5-13-12-5 12-5Z" fill="${surface}"/><path d="M40 7v7m-3.5-3.5h7"/>`,

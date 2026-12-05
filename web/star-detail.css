@@ -37,7 +37,30 @@
 .star-news-group .text-button svg {width:var(--size-icon-default)}
 .star-favorite-group {display:grid;background:var(--color-surface-raised);border-radius:var(--radius-card)}
 #modal .star-favorite-group .star-link {min-height:var(--size-reading-target);padding-block:var(--space-related)}
-#modal .star-favorite-group .detail-link {justify-self:stretch;display:flex;align-items:center;justify-content:flex-start;text-align:start;min-height:var(--size-reading-target);font-size:var(--text-label);margin:0;padding:var(--space-related) var(--space-panel);padding-inline-start:calc(var(--space-panel) + var(--size-icon-default) + var(--space-action));line-height:1.35}
+#modal .star-favorite-group .detail-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--size-reading-target);
+  margin: 0;
+  padding: var(--space-related) var(--space-panel);
+  color: var(--color-action-primary);
+  font-size: var(--text-label);
+  line-height: 1.35;
+  text-align: center;
+}
+#modal .star-favorite-group .detail-link::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--color-border-subtle);
+  transform: scaleY(.5);
+  pointer-events: none;
+}
+#modal .star-favorite-group .detail-link::after {content: none}
 #modal .star-favorite-group .star-link,#modal .star-news-group .star-link {background:transparent;min-width:0;flex:1}
 #modal .star-growth-link {color:var(--color-action-primary);background:var(--color-surface-raised)}
 .star-growth-body {gap:var(--space-section)}
@@ -86,7 +109,7 @@
 #modal .star-profile-body .profile-bio {margin-block:var(--space-related);gap:var(--space-caption)}
 #modal .profile-bio small {font-size:var(--type-metadata)}
 #modal .star-profile-body .star-quote {font-size:var(--text-body-large)}
-#modal .star-favorite-group .favorite-caption {display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--space-caption) var(--space-related)}
+#modal .star-favorite-group .favorite-caption {display:grid;gap:var(--space-caption);text-align:start}
 
 #modal .first-meeting {text-align:start;margin-block:var(--space-panel)}
 #modal .first-meeting h3 {margin:0;font-size:var(--text-label);color:var(--color-text-secondary)}

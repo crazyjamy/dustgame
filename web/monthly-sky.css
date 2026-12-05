@@ -383,3 +383,18 @@
   margin: calc(var(--space-action) - var(--space-related)) 0 0;
 }
 #modal .sky-calendar > label { gap: var(--space-related); }
+
+#modal .sky-calendar {padding:0;background:transparent}
+#modal .sky-day-summary {margin-block:var(--space-section);text-align:start}
+#modal .sky-day-summary h3 {font-size:var(--text-label);color:var(--color-text-secondary);margin:0 0 var(--space-action)}
+.sky-day-figure {display:grid;grid-template-columns:minmax(0,28%) minmax(0,1fr);align-items:center;gap:var(--space-panel)}
+#modal .sky-day-figure svg {width:100%;max-width:100px;color:var(--color-action-primary)}
+#modal .sky-day-figure h4 {margin:0;font-size:var(--type-item-title)}
+#modal .sky-day-figure p {margin:var(--space-caption) 0;font-size:var(--text-body)}
+.sky-day-figure b {color:var(--color-action-primary)}
+#modal .sky-calendar .sky-day-stories {margin:0;padding:0;border:0;border-radius:var(--radius-card);background:var(--color-surface-raised)}
+.sky-story-content {padding:var(--space-panel)}
+#modal .sky-story-content h3 {margin:0}
+#modal .sky-story-content > p {margin:var(--space-related) 0 0;color:var(--color-text-secondary)}
+
+#skyDates[open] ~ .sky-collection-link {display:none}

@@ -704,7 +704,7 @@ function detail(id,uid=null){
  const favAction=resident?(state.decorations.includes(p.favorite.id)?'좋아하는 설치물 곁에 놓기':state.ownedFurniture.includes(p.favorite.id)?'보관한 설치물 보기':'획득 퀘스트 보기'):'';
  const unread=star&&readableRecords(state,star).find(entry=>!entry.read);
  const story=found&&star?starStoryRow(star,unread):'';
- const favoriteSection=`<div class="star-favorite-group">${favorite}${favAction?`<button class="text-button detail-link" data-cozy-place="${star.uid}">${favAction}</button>`:''}</div>`;
+ const favoriteSection=`<div class="star-favorite-group">${favorite}${favAction?`<button class="text-button detail-link card-footer-action" data-cozy-place="${star.uid}">${favAction}</button>`:''}</div>`;
  const profile=found?`${story}${favoriteSection}${growthAction(d,star)}`:`<div class="detail-collect-target">${clueNote(recipeHint(id),'조합 단서')}<button class="button primary full" data-collect-target="${id}">이 친구를 다음 수집 목표로 →</button><p>정수 단서에 맞는 재료는 ${find(QUESTS,essenceRoute(d.essence)).name}에서 모을 수 있어요.</p><button class="button secondary full" id="detailMix">단서로 직접 조합해보기</button></div>`;
  modal(star?esc(dustName(star)):found?d.name:'아직 만나지 못했어요.',`<div class="star-profile-body">${hero}${found&&!star?`<p class="profile-bio">${esc(displayCopy(d.story))}</p>`:''}${profile}</div>`,()=>{
   $('.modal-card').classList.add('star-detail','star-profile-dialog');
@@ -1345,11 +1345,14 @@ function roomListContent(compact=false){
  const available=ROOM_CHAPTERS.filter(c=>c.level<=state.roomLevel&&!state.roomGrowth.claimed.includes(c.level));
  const title=next?tripCopy(`다음 Lv.${next.level} · ${next.capacity}자리`,`Next Lv.${next.level} · ${next.capacity} spaces`):tripCopy('최고 레벨','Maximum level');
  const funds=next?tripCopy(`반짝이 ${state.sparkles} / ${next.cost}개`,`Sparkles ${state.sparkles} / ${next.cost}`):'';
+ const capacity=next&&compact?tripCopy(`은하계 ${r.capacity}자리 → ${next.capacity}자리`,`Galaxy spaces: ${r.capacity} → ${next.capacity}`):'';
+ const cost=next&&compact?tripCopy(`반짝이 필요 ${next.cost}개 · 보유 ${state.sparkles}개`,`Sparkles needed: ${next.cost} · Owned: ${state.sparkles}`):funds;
+ const storyFooter=compact&&r.level<10?'<button type="button" class="text-button detail-link card-footer-action" data-room-story="1">첫 은하계의 이야기 읽기</button>':'';
  const hint=milestone&&(!compact||milestone.level===next?.level)?`<small>Lv.${milestone.level} · ${esc(displayCopy(milestone.name))} · ${esc(displayCopy(milestone.reward))}</small>`:'';
  const overview=`<p class="rooms-intro">${tripCopy('현재','Current')} Lv.${r.level} / 100 · 은하계 ${homeCount(state)} / ${r.capacity}자리 · 보관함 ${r.storage}자리<br>${r.name} · 골드 +${r.bonus}%${compact?'':'<br>레벨마다 +2마리 · 10레벨마다 새로운 은하계와 이야기'}</p>
- <section class="room-level-next"><h3>${title}</h3>
- ${next?`<span>${funds}</span><progress value="${Math.min(state.sparkles,next.cost)}" max="${next.cost}" aria-label="${funds}"></progress>${hint}
- <button class="button primary full" data-upgrade-room ${state.sparkles<next.cost?'disabled':''}>${state.sparkles<next.cost?tripCopy(`반짝이 ${next.cost-state.sparkles}개 부족`,`Need ${next.cost-state.sparkles} more sparkles`):tripCopy('은하계 넓히기','Expand galaxy')}</button>`:''}</section>${state.roomGrowth.legacyRoutes?'<p class="room-legacy-note">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':''}${available.length?`<div class="room-unclaimed"><b>새 이야기와 보상 ${available.length}개</b>${available.map(c=>`<button class="button secondary" data-room-chapter="${c.level}">Lv.${c.level} · ${c.title} ↗</button>`).join('')}</div>`:''}`;
+ ${compact?'<div class="mission-expansion-card">':''}<section class="room-level-next"><h3>${capacity?`Lv.${next.level} · ${capacity}`:title}</h3>
+ ${next?`<span>${cost}</span><progress value="${Math.min(state.sparkles,next.cost)}" max="${next.cost}" aria-label="${cost}"></progress>${hint}
+ <button class="button primary full" data-upgrade-room ${state.sparkles<next.cost?'disabled':''}>${state.sparkles<next.cost?tripCopy(`반짝이 ${next.cost-state.sparkles}개 부족`,`Need ${next.cost-state.sparkles} more sparkles`):tripCopy('은하계 넓히기','Expand galaxy')}</button>`:''}</section>${compact?storyFooter+'</div>':''}${state.roomGrowth.legacyRoutes?'<p class="room-legacy-note">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':''}${available.length?`<div class="room-unclaimed"><b>새 이야기와 보상 ${available.length}개</b>${available.map(c=>`<button class="button secondary" data-room-chapter="${c.level}">Lv.${c.level} · ${c.title} ↗</button>`).join('')}</div>`:''}`;
  if(compact)return overview;
  return overview+`<div class="room-decades">${renderProgressCards([{level:0,name:'작은 쉼터',title:'처음 펼친 성단 지도',reward:'첫 두 자리에서 시작해요'},...ROOM_CHAPTERS],c=>c.level===0?state.roomLevel>=10:state.roomLevel>=Math.min(100,c.level+9)&&state.roomGrowth.claimed.includes(c.level),(c,done)=>{const lo=c.level||1,hi=c.level===100?100:c.level===0?9:c.level+9,open=state.roomLevel>=lo,claimed=c.level&&state.roomGrowth.claimed.includes(c.level);return `<details class="${done?'progress-complete':''}"${state.roomLevel>=lo&&state.roomLevel<=hi?' open':''}><summary><b>Lv.${lo}${hi>lo?'–'+hi:''} · ${c.name}</b><span>${open?claimed?'수령 완료':c.level?'이야기 열림':state.roomLevel<=hi?'성장 중':'완료':`<span role="img" aria-label="잠김">${uiIcon('lock')}</span>`}</span></summary><p>${c.reward}</p>${c.level?`<button class="button secondary" data-room-chapter="${c.level}" ${open?'':'disabled'}>${claimed?'이야기 다시 읽기':'이야기와 보상 보기'}</button>`:'<button class="text-button detail-link" data-room-story="1">첫 은하계의 이야기 읽기</button>'}${claimed?`<button class="button secondary" data-room-decor="${state.roomGrowth.decor===c.level?0:c.level}">${state.roomGrowth.decor===c.level?'장식 넣어두기':'보상 장식 놓기'}</button>`:''}${growthLevelTable(lo,hi,state.roomLevel)}</details>`;})}</div>`;}
 function openRooms(fromSettings=false){
@@ -1432,7 +1435,7 @@ function wishRow({d,w}){
  if(w.done)action='<small>✓ 완료</small>';
  else if(w.ready)action=`<button class="button reward" data-claim-wish="${d.uid}">고마움 받기 · ✧ ${w.reward}</button>`;
  else if(w.kind===0&&!state.decorations.includes(favorite)){
-  action=`<button class="text-button detail-link" data-cozy-place="${d.uid}">${state.ownedFurniture.includes(favorite)?'보관한 설치물 보기':'획득 퀘스트 보기'}</button>`;
+  action=`<button class="text-button detail-link card-footer-action" data-cozy-place="${d.uid}">${state.ownedFurniture.includes(favorite)?'보관한 설치물 보기':'획득 퀘스트 보기'}</button>`;
  }else{
   action=`<button class="button secondary" data-place-wish="${d.uid}">${['설치물 곁에 놓기','창가에 놓기','친구 곁에 놓기'][w.kind]}</button>`;
  }
@@ -1921,7 +1924,6 @@ function missionProgress(){
  return `<section class="mission-section mission-progress" id="missionProgress" tabindex="-1">
   <h3>은하계 진행도</h3>
   <div id="roomList" data-compact>${roomListContent(true)}</div>
-  ${state.roomLevel<10?'<button class="text-button detail-link" data-room-story="1">첫 은하계의 이야기 읽기</button>':''}
   <button type="button" class="mission-entry" data-room-memory>${uiIcon('story')}<b>작은 쉼터의 기억</b><small>${memory.complete?'복원 완료':`기억 ${memory.pieces}/3`}</small></button>
  </section>`;
 }
@@ -1970,19 +1972,21 @@ function collectionTargetContent(){
  const d=targetDust(state);
  if(!d)return `<section class="collection-target target-refined target-complete"><p>모든 별의 흔적을 발견했어요. 친구들과 다녀온 여행을 엽서로 모아보세요.</p><button class="button primary target-detail-button" data-postcards>모험 엽서 살펴보기</button></section>`;
  const known=knownDust(state,d.id),need=materialNeeds(state,d.id).find(n=>n.key==='essence');
- return `<section class="collection-target target-refined" aria-label="다음에 만날 별의 단서"><header class="target-intro"><div class="target-portrait">${speciesPortrait(d.id,known)}</div><div><span class="target-catalog">도감 ${String(DUSTS.indexOf(d)+1).padStart(2,'0')} · ${known?'발견한 별':'미발견'}</span><h4>${esc(d.name)}</h4></div></header><p class="target-description">${known?'기록한 조합으로 같은 친구를 다시 만날 수 있어요.':recipeHint(d.id, {preview:true})}</p><p class="target-resource" aria-label="${find(ESSENCES,d.essence).name} 정수 보유 ${need.have}개, 필요 ${need.need}개"><i aria-hidden="true">${icon(d.essence)}</i><span>${find(ESSENCES,d.essence).name} 정수 ${need.have}/${need.need}</span></p><div class="target-actions"><button class="button primary target-detail-button" ${known?'data-recipe="'+d.id+'"':'data-detail="'+d.id+'"'}>${known?'기록한 조합으로 만나기':'조합 단서 보기'}</button>${state.collectionBook.target?'<button class="text-button target-recommend" data-clear-target>다른 친구 추천받기</button>':''}</div></section>`;
+ return `<section class="collection-target target-refined" aria-label="다음에 만날 별의 단서"><header class="target-intro"><div class="target-portrait">${speciesPortrait(d.id,known)}</div><div><h4>${esc(d.name)}</h4><span class="target-catalog">도감 ${String(DUSTS.indexOf(d)+1).padStart(2,'0')} · ${known?'발견한 별':'미발견'}</span></div></header><p class="target-description">${known?'기록한 조합으로 같은 친구를 다시 만날 수 있어요.':recipeHint(d.id, {preview:true})}</p><p class="target-resource" aria-label="${find(ESSENCES,d.essence).name} 정수 보유 ${need.have}개, 필요 ${need.need}개"><i aria-hidden="true">${icon(d.essence)}</i><span>${find(ESSENCES,d.essence).name} 정수</span><small>${tripCopy(`보유 ${need.have}개 · 필요 ${need.need}개`,`Owned: ${need.have} · Needed: ${need.need}`)}</small></p><button class="button primary target-detail-button" ${known?'data-recipe="'+d.id+'"':'data-detail="'+d.id+'"'}>${known?'기록한 조합으로 만나기':'단서 살펴보기'}</button></section>${state.collectionBook.target?'<button class="text-button detail-link card-footer-action" data-clear-target>다른 친구 추천받기</button>':''}`;
 }
 function recipeRecord(d,showLabel=true){const needs=materialNeeds(state,d.id);return `<div class="recorded-recipe">${showLabel?'<span>발견한 조합법</span>':''}<div>${needs.map(n=>{const list={group:GROUPS,rarity:RARITIES,essence:ESSENCES}[n.key];return `<span>${icon(n.id)}<b>${find(list,n.id).name} ×${n.need}</b><small>보유 ${n.have}${n.missing?' · '+n.missing+'개 부족':''}</small></span>`;}).join('')}</div></div>`;}
 function renderRecipeJournal(){return `<p class="collection-intro">한 번 만난 별은 기록된 조합으로 다시 만날 수 있어요.</p><div class="recipe-journal">${DUSTS.filter(d=>knownDust(state,d.id)).map(d=>`<article><div class="recipe-journal-title">${speciesPortrait(d.id)}<h2>${d.name}</h2></div>${recipeRecord(d,false)}<button class="button secondary full" data-recipe="${d.id}">이 조합으로 만나기 →</button></article>`).join('')}</div>`;}
 function themeClues(){
  const target=targetDust(state);
  const related=target?THEMES.filter(theme=>theme.members.includes(target.id)):[];
- return `<section class="related-themes">${related.length?'<h3>이 별과 이어진 테마</h3>':''}${renderProgressCards(related,t=>state.collectionBook.claimed.includes(t.id),(theme,done)=>{
-  const progress=themeProgress(state,theme.id);
+ const allThemesButton=footer=>`<button class="text-button detail-link${footer?' card-footer-action':''}" data-open-theme="">모든 테마 보기</button>`;
+ if(!related.length)return allThemesButton(false);
+ return `<section class="related-themes action-list"><div class="theme-clues-content"><h3>이 별과 이어진 테마</h3>${renderProgressCards(related,t=>state.collectionBook.claimed.includes(t.id),(theme,done)=>{
+ const progress=themeProgress(state,theme.id);
   const count=progress.found.length, total=theme.members.length;
   const status=knownDust(state,target.id)?`${count} / ${total}`:`${count} / ${total} → ${count+1} / ${total}`;
-  return `<button class="theme-clue-link${done?' progress-complete':''}" data-open-theme="${theme.id}">${themeArt(theme.id)}<span><b>${esc(theme.name)}</b><small>${esc(theme.reward)}</small></span><span class="theme-clue-progress"><small>${knownDust(state,target.id)?'현재 수집':'첫 만남 후'}</small>${status}</span></button>`;
- })}<button class="text-button detail-link" data-open-theme="">모든 테마 보기</button></section>`;
+  return `<button class="theme-clue-link action-list-row${done?' progress-complete':''}" data-open-theme="${theme.id}">${themeArt(theme.id)}<span><b>${esc(theme.name)}</b><small>${esc(theme.reward)}</small></span><span class="theme-clue-progress"><small>${knownDust(state,target.id)?'현재 수집':'첫 만남 후'}</small>${status}</span></button>`;
+ })}</div>${allThemesButton(true)}</section>`;
 }
 function renderThemes(){
  const currentTarget=targetDust(state)?.id;
@@ -2410,8 +2414,6 @@ function calendar(day,now,chapters){
   return `<button type="button" data-sky-day="${date}" aria-label="${label}" aria-pressed="${date===day}" ${date===now?'aria-current="date"':''} style="${i===0?'grid-column:'+(first.getUTCDay()+1):''}">${i+1}${hasStory||visited?`<span class="sky-marker${hasStory?' has-story':''}" aria-hidden="true"></span>`:''}</button>`;
  }).join('');
  const figure=sky(day), count=day===now?book?.counts[figure[0]]||0:entry?.count||0;
- const observation=`<div class="sky-observation"><div class="sky-figure">${art(figure,count)}</div><div><strong>${esc(figure[0])}</strong><p>서울 · 밤 9시 기준</p>
-  ${entry?`<p><span>별빛</span> ${count} / ${figure[1].length}</p><p><span>함께한 별</span> · <span>${entry.names.map(esc).join(', ')}</span></p>${entry.letters?`<p><span>엽서</span> ${entry.letters}</p>`:''}`:''}</div></div>`;
  return `<div class="sky-calendar">
   <div class="sky-month-nav">
    <button type="button" class="button secondary" id="skyPreviousMonth" data-sky-month="-1" aria-label="이전 달" ${month==='0001-01'?'disabled':''}>${uiIcon('previous')}</button>
@@ -2421,11 +2423,17 @@ function calendar(day,now,chapters){
   <div class="sky-days" role="group" aria-label="관측 날짜">${weekdayLabels.map(d=>'<small aria-hidden="true" translate="no">'+d+'</small>').join('')}${cells}</div>
   ${events.size||Object.keys(book?.days||{}).length?`<div class="sky-legend"><span><i class="sky-marker has-story" aria-hidden="true"></i> <span>별자리 이야기</span></span><span><i class="sky-marker" aria-hidden="true"></i> <span>관측 기록</span></span></div>`:''}
   <div class="sky-calendar-tools"><label for="skyDate">날짜로 이동</label><input type="date" id="skyDate" value="${day}" min="0001-01-01" max="9999-12-31"><button type="button" class="button secondary" data-sky-today>오늘</button></div>
-  <div class="sky-day-stories">
-   <h3><time datetime="${day}" translate="no">${skyDateLabel(day)}</time></h3>
-   ${daily.length?chapterRows(daily,'calendar'):day===now||entry?'<p>이 날짜에 기록된 이야기가 없어요.</p>':'<p>이 날짜에 관측 기록이 없어요.</p>'}
-   ${observation}
-  </div>
+  <section class="sky-day-summary">
+   <h3>${tripCopy('선택한 날의 별자리','Constellation for this day')} · <time datetime="${day}" translate="no">${skyDateLabel(day)}</time></h3>
+   <div class="sky-day-figure">${art(figure,count)}<div><h4>${esc(figure[0])}</h4>
+    ${entry||day===now?`<p>${tripCopy('별빛','Starlight')} ${count}/${figure[1].length}${count===figure[1].length?` · <b>${tripCopy('완성','Complete')}</b>`:''}</p>`:''}
+    <small>서울 · 밤 9시 기준</small></div></div>
+   ${entry?`<p><span>함께한 별</span> · ${entry.names.map(esc).join(', ')}${entry.letters?` · <span>엽서</span> ${entry.letters}`:''}</p>`:''}
+  </section>
+  <section class="sky-day-stories" aria-live="polite"><div class="sky-story-content"><h3>${tripCopy('이날 모은 이야기','Stories from this day')}</h3>
+   ${daily.length?chapterRows(daily,'calendar'):day===now||entry?'<p>이 날짜에 기록된 이야기가 없어요.</p>':'<p>이 날짜에 관측 기록이 없어요.</p>'}</div>
+   <button type="button" class="text-button detail-link card-footer-action" data-sky-collection>모은 별자리 이야기 보기</button>
+  </section>
  </div>`;
 }
 function renderSky(trip){

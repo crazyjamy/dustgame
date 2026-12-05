@@ -4453,3 +4453,40 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   font-size: 0.8125rem;
   line-height: 1.55;
 }
+
+#modal .related-themes.action-list {padding:0;gap:0}
+#modal .theme-clues-content {padding:var(--space-panel)}
+
+.mission-expansion-card {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+#modal .mission-expansion-card > .room-level-next {
+  background: transparent;
+  border: 0;
+  padding: var(--space-panel);
+  gap: var(--space-related);
+}
+
+/* The recommendation heading, clue and optional action share one card. */
+#modal .quest-guide-dialog #missionCollection {
+  display: block;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+}
+#modal #missionCollection > h3 {
+  margin: 0;
+  padding: var(--space-panel) var(--space-panel) 0;
+}
+#modal #missionCollection .target-refined {
+  padding: var(--space-panel);
+  gap: var(--space-related);
+}
+#modal #missionCollection .target-intro h4 { margin: 0; }
+#modal #missionCollection .target-resource small {
+  margin-inline-start: auto;
+  font-size: var(--type-metadata);
+  color: var(--color-text-secondary);
+}

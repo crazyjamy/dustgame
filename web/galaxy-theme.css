@@ -4490,3 +4490,19 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   font-size: var(--type-metadata);
   color: var(--color-text-secondary);
 }
+
+/* Keep a wish's navigation link with its own description. */
+#modal #dailyWishes .nari-row:has(.wish-installation-link) {
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+}
+#modal #dailyWishes .wish-installation-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-caption);
+  min-height: var(--size-reading-target);
+  margin: 0;
+  padding: 0;
+  color: var(--color-action-primary);
+  font-size: var(--text-label);
+}

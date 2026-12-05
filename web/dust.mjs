@@ -1431,15 +1431,16 @@ function wishRow({d,w}){
  const item=personality(d.id).favorite;
  const favorite=item.id;
  const wishText=userPrefs.language==='en'?["I'd like to sit by the "+displayCopy(item.name)+'.',"I'd like a sunny spot by the window today.","I'd like to be close to another star."][w.kind]:w.text;
+ const installationLink=!w.done&&!w.ready&&w.kind===0&&!state.decorations.includes(favorite);
  let action;
  if(w.done)action='<small>✓ 완료</small>';
  else if(w.ready)action=`<button class="button reward" data-claim-wish="${d.uid}">고마움 받기 · ✧ ${w.reward}</button>`;
- else if(w.kind===0&&!state.decorations.includes(favorite)){
-  action=`<button class="text-button detail-link card-footer-action" data-cozy-place="${d.uid}">${state.ownedFurniture.includes(favorite)?'보관한 설치물 보기':'획득 퀘스트 보기'}</button>`;
+ else if(installationLink){
+  action=`<button class="text-button detail-link wish-installation-link" data-cozy-place="${d.uid}">${state.ownedFurniture.includes(favorite)?'보관한 설치물 보기':'획득 퀘스트 보기'}</button>`;
  }else{
   action=`<button class="button secondary" data-place-wish="${d.uid}">${['설치물 곁에 놓기','창가에 놓기','친구 곁에 놓기'][w.kind]}</button>`;
  }
- return `<article class="daily-wish nari-row${w.done?' progress-complete':''}${w.ready&&!w.done?' needs-review':''}"><span class="nari-art" aria-hidden="true">${dustPortrait(d)}</span><div><b>${esc(dustName(d))}</b><p>“${esc(wishText)}”</p></div>${action}</article>`;
+ return `<article class="daily-wish nari-row${w.done?' progress-complete':''}${w.ready&&!w.done?' needs-review':''}"><span class="nari-art" aria-hidden="true">${dustPortrait(d)}</span><div><b>${esc(dustName(d))}</b><p>“${esc(wishText)}”</p>${installationLink?action:''}</div>${installationLink?'':action}</article>`;
 }
 function dailyWishesContent(wishes){
  const ordered=[...wishes].sort((a,b)=>Number(b.w.ready&&!b.w.done)-Number(a.w.ready&&!a.w.done));

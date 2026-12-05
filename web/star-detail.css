@@ -1,3 +1,8 @@
+/* The three destination cards sit one surface level above their dialog. */
+#modal .modal-card.star-profile-dialog {
+  --popup-surface: var(--color-surface-panel);
+}
+
 /* A star's profile and growth sheet share a frame so back navigation feels stable. */
 #modal .modal-card:is(.star-profile-dialog,.star-growth-dialog,.star-preference-dialog) {
  --space-dialog:var(--space-panel);

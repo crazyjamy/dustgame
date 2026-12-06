@@ -1,4 +1,4 @@
-import{restore}from'./dust-engine.mjs?v=postcard-titles';
+import{restore}from'./dust-engine.mjs?v=star-generations';
 import{APP_VERSION,validatePreferences,PREFS_KEY,BACKUP_KEY}from'./player-settings.mjs?v=1.13.81-3f2b718b';
 export const MAX_SAVE_BYTES=5*1024*1024;
 export function encodeSave(state,preferences,now=Date.now()){return JSON.stringify({format:'tiny-dust-save',schemaVersion:3,appVersion:APP_VERSION,exportedAt:new Date(now).toISOString(),data:state,preferences:validatePreferences(preferences)},null,2);}
@@ -11,7 +11,7 @@ export function decodeSave(raw,now=Date.now()){
  }
  return {state:restore(raw,now),preferences:null};
 }
-export function saveSummary(s){return {dusts:s.dusts.length,types:s.collectionBook.discovered.length,gold:s.gold,room:s.roomLevel,furniture:s.ownedFurniture.length,stories:s.dusts.reduce((n,d)=>n+d.readStories.length,0),postcards:s.life.postcards.length};}
+export function saveSummary(s){return {dusts:s.dusts.length,types:s.collectionBook.discovered.length,gold:s.gold,room:s.roomLevel,furniture:s.ownedFurniture.length,stories:s.dusts.reduce((n,d)=>n+d.readStories.length,0),postcards:s.life.postcards.length+Object.keys(s.finalObservations||{}).length+(s.nariObservation?1:0)};}
 // Commit both files together; keep the current game untouched when a write fails.
 export function commitImport(storage,key,next,preferences,currentBackup){
  const oldGame=storage.getItem(key),oldPrefs=storage.getItem(PREFS_KEY),oldBackup=storage.getItem(BACKUP_KEY);

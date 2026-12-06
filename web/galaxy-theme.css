@@ -4506,3 +4506,63 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   color: var(--color-action-primary);
   font-size: var(--text-label);
 }
+
+/* Last observation postcard */
+#modal .final-letters { display: grid; gap: var(--space-related, 12px); }
+/* Both faces occupy the same grid cell so turning the sheet never moves the controls. */
+.final-letter-stage { position: relative; min-width: 0; perspective: 1100px; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
+.final-letter-sheet { display: grid; }
+.final-letter-side { display: grid; grid-area: 1 / 1; min-width: 0; }
+.final-letter-side[aria-hidden="true"] { visibility: hidden; }
+#modal .final-letters .postcard-paper {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .final-letter-sheet {
+    transform-style: preserve-3d;
+    transform: rotateY(var(--final-letter-angle, 0deg));
+    transition: transform var(--motion-postcard-flip);
+  }
+  html:not(.reduce-motion, .simple-effects) .final-letter-sheet[data-show="back"] { --final-letter-angle: 180deg; }
+  html:not(.reduce-motion, .simple-effects) .final-letter-side {
+    visibility: visible;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  html:not(.reduce-motion, .simple-effects) .final-letter-side[data-side="back"] { transform: rotateY(180deg); }
+}
+/* The moving tint stays faint across hover, contact and release. */
+#modal .final-letter-face { position: relative; border-radius: inherit; display: grid; align-content: center; min-height: 12rem; gap: var(--space-related, 12px); padding: 22px 20px; background: radial-gradient(ellipse at var(--letter-light-x, 100%) var(--letter-light-y, 0%), color-mix(in srgb, var(--record-color) 5%, transparent), transparent 70%); text-align: start; }
+#modal .final-letter-face.is-back {
+  --letter-glow: color-mix(in srgb, var(--record-color) 85%, var(--color-text-reading));
+  background-color: var(--color-surface-panel);
+  background-image: radial-gradient(ellipse at var(--letter-light-x, 0%) var(--letter-light-y, 100%),
+    color-mix(in srgb, var(--letter-glow) 5%, transparent), transparent 72%),
+    linear-gradient(to top right, var(--color-surface-raised), var(--color-surface-panel));
+}
+#modal .final-letter-face.is-back :is(h3,p) { color: var(--color-text-primary); }
+#modal .final-letter-face.is-back :is(small,footer) { color: var(--color-text-reading); }
+#modal .final-letter-face.is-back .final-letter-stamp {
+  border-color: var(--letter-glow);
+  background-color: var(--color-glass-control);
+}
+#modal .final-letter-face :is(h3,p,small,footer) { margin: 0; }
+#modal .final-letter-face h3 { padding-inline-end: 52px; font-size: var(--text-heading); }
+#modal .final-letter-face p { font-size: var(--text-body); line-height: 1.65; }
+#modal .final-letter-face :is(small,footer) { font-size: var(--text-label); color: var(--color-text-secondary); }
+.final-letter-stamp { position: absolute; inset: 12px 12px auto auto; padding: 4px; width: 43px; height: 48px; border: 1px dashed var(--record-color); border-radius: var(--radius-option); transform: rotate(5deg); display: grid; place-items: center; }
+#modal .final-letter-stamp .dust-art { width: 32px; height: 32px; }
+#modal .final-letters details { border-top: 1px solid var(--color-border-subtle); }
+#modal .final-letters summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
+#modal .final-letters details p { margin: 0 0 12px; line-height: 1.7; }
+.final-letter-sources { display: grid; gap: 8px; padding-bottom: 8px; overflow-wrap: anywhere; font-size: var(--text-label); }
+.final-letter-sources a { color: var(--color-link); }
+.observation-birth {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-related,12px);text-align:center}
+.observation-birth figure {margin:0}
+.observation-birth .dust-art,.final-letters>article .dust-art {width:4rem;height:4rem;margin:auto}
+.final-letters [data-final-sheet] {display:grid;gap:var(--space-related,12px)}
+.final-letters [data-final-archive] {gap:.5em;flex-wrap:wrap}

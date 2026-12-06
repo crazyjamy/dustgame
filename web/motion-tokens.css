@@ -178,6 +178,7 @@
   --motion-pet-invite-window: 2600ms;
   --motion-pet-reply-display: 850ms;
   --motion-star-happy-display: 1800ms;
+  --motion-postcard-flip: var(--motion-duration-medium4) var(--motion-easing-gesture);
   --motion-postcard-touch-linger: var(--motion-state);
   --motion-tooltip-hover-wait: var(--motion-duration-medium3);
   --motion-tooltip-leave-grace: var(--motion-duration-short3);

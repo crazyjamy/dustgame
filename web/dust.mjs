@@ -689,7 +689,7 @@ function modal(title,html,after,{keepSeen=false,story=false}={}){
  delete dialog.dataset.motionPhase;
  dialog.inert=false;
  const backLabel=storyParents.at(-1)?.settingsRoot?tripCopy('설정으로 돌아가기','Back to settings'):tripCopy('뒤로가기','Go back');
- $('#modal').innerHTML=`<div class="modal-card" tabindex="0"><header class="modal-heading${story&&storyParents.length?' story-heading':''}">${story&&storyParents.length?`<button type="button" class="story-back${isIOSApp ? ' close-icon-only' : ''}" data-story-back aria-label="${backLabel}" title="${backLabel}">${uiIcon('previous')}</button>`:''}<div><h2 id="modalTitle"${isIOSApp ? ' tabindex="-1"' : ''}>${title}</h2></div><button class="close${isIOSApp ? ' close-icon-only' : ''}" aria-label="닫기">${uiIcon('close')}</button></header><div class="modal-body">${previewEnabled&&title!==sceneMenuTitle()?devToolbar():''}${html}</div></div>`;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';document.body.classList.add('modal-open');$('.app-shell').inert=true;
+ $('#modal').innerHTML=`<div class="modal-card" tabindex="0"><header class="modal-heading${story&&storyParents.length?' story-heading':''}">${story&&storyParents.length?`<button type="button" class="story-back${isIOSApp ? ' close-icon-only' : ''}" data-story-back aria-label="${backLabel}" title="${backLabel}">${uiIcon('previous')}</button>`:''}<div><h2 id="modalTitle"${isIOSApp ? ' tabindex="-1"' : ''}>${title}</h2></div><button class="close${isIOSApp ? ' close-icon-only' : ''}" aria-label="닫기">${uiIcon('close')}</button></header><div class="modal-body">${previewEnabled&&title!==sceneMenuTitle()&&title!=='작은 기록과 설정'?devToolbar():''}${html}</div></div>`;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';document.body.classList.add('modal-open');$('.app-shell').inert=true;
  if(entering)enterSurface(dialog);
  const body=dialog.querySelector('.modal-body');
  enterSections(body.querySelector('#tripBookContent, [data-first-day-page]:not([hidden])')||body);
@@ -985,8 +985,7 @@ function settings(){
   ${readLocal(BACKUP_KEY)?settingsAction('reload','이전 기록 복구','id="restoreBackup"','arrow'):''}
   ${damagedRaw?settingsAction('download','읽지 못한 원본 내보내기','id="exportOriginal"'):''}
   ${settingsAction('sparkle','새로운 은하계에서 시작','id="reset"','arrow')}
-  ${settingsSwitch('practiceMode',tripCopy('DEV 모드','DEV mode'),tripCopy('이 탭에서 원하는 장면을 연습해요.','Practice a scene in this tab.'),previewEnabled)}
-  ${previewEnabled?settingsAction('story',sceneMenuTitle(),'data-dev-scenes','arrow'):''}
+  ${settingsAction('story',sceneMenuTitle(),'id="openPracticeMode"','arrow')}
  </section>
  <small class="release-version">게임 버전 ${APP_VERSION}</small>`,()=>{
  $('.modal-card').classList.add('settings-dialog');
@@ -994,7 +993,7 @@ function settings(){
  body.addEventListener('click',event=>{
   event.target.closest('button')?.focus({preventScroll:true});
  },true);
- $('#practiceMode').onchange=e=>switchPracticeMode(e.target.checked);
+ $('#openPracticeMode').onclick=openSceneMenu;
  $('#soundSettings').onclick=openSoundSettings;
  $('#furnitureEffectsSettings').onclick=openFurnitureEffects;
  $('#licenses').onclick=()=>showLicenses(settingsPage,userPrefs.language);
@@ -2854,7 +2853,7 @@ document.addEventListener('click',e=>{
  if(ok){save();render();openTrips('trip');}
 });
 
-function sceneMenuTitle(){return tripCopy('DEV 장면 선택','DEV scene picker');}
+function sceneMenuTitle(){return tripCopy('DEV 모드','DEV mode');}
 function switchPracticeMode(next){
  if(next===previewEnabled)return;
  if(!saveBlocked && !save()){if($('#practiceMode'))$('#practiceMode').checked=previewEnabled;return;}
@@ -2867,7 +2866,7 @@ function switchPracticeMode(next){
   if($('#practiceMode'))$('#practiceMode').checked=previewEnabled;
   return toast(tripCopy('이 탭에 연습 기록을 저장할 수 없어요.','Practice storage is unavailable in this tab.'));
  }
- const url=new URL(location.href);url.hash='';history.replaceState(null,'',url);
+ const url=new URL(location.href);url.hash='dev-mode';history.replaceState(null,'',url);
  location.reload();
 }
 function devToolbar(){
@@ -2886,11 +2885,17 @@ function sceneField(id,label,items,value){
  return `<label class="dev-field"><span>${label}</span><select id="${id}">${options}</select></label>`;
 }
 function openSceneMenu(){
- if(!previewEnabled)return;
+ const toggle=settingsSwitch('practiceMode',sceneMenuTitle(),tripCopy('켜면 이 탭에서 원하는 장면을 연습할 수 있어요.','Turn on to practice a scene in this tab.'),previewEnabled);
+ const openPicker=(content='',bindScenes)=>storyModal('practice-menu',openSceneMenu,sceneMenuTitle(),`<div class="player-options">${toggle}</div>${content}`,()=>{
+  $('.modal-card').classList.add('settings-dialog');
+  $('#practiceMode').onchange=e=>switchPracticeMode(e.target.checked);
+  bindScenes?.();
+ });
+ if(!previewEnabled)return openPicker();
  const pick=activeScene||dev.normalizeScene({mode:'detail',star:'lemon'});
  const english={empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return'};
  const modes=Object.entries(dev.sceneNames).map(([id,name])=>({id,name:tripCopy(name,english[id])}));
- modal(sceneMenuTitle(),`<div class="dev-picker">
+ openPicker(`<div class="dev-picker">
   <p>${tripCopy('확인할 장면에서 바로 시작해요. 연습 기록은 이 탭에 따로 저장돼요.','Jump to a scene. Practice progress is saved separately in this tab.')}</p>
   <section><h3>${tripCopy('두 번째 손길','Second touch')}</h3><div class="dev-shortcuts"><button class="button secondary" data-dev-touch="lemon">헬리아</button><button class="button secondary" data-dev-touch="cocoa">유로파</button></div></section>
   <button type="button" class="button secondary full" data-dev-final>${tripCopy('마지막 관측 엽서 미리보기','Preview final observation postcards')}</button>
@@ -2900,7 +2905,6 @@ function openSceneMenu(){
    <div id="devRankField"></div><div id="devEntryField"></div>
    <button class="button primary full" type="submit">${tripCopy('장면 열기','Open scene')}</button>
   </form><button class="button secondary" data-dev-library>${tripCopy('월간 원고와 엽서 미리보기','Preview monthly stories and postcards')}</button>
-  <button type="button" class="dev-exit" data-dev-exit>${tripCopy('DEV 끄고 내 은하계로','Turn off DEV and return to my galaxy')}</button>
  </div>`,()=>{
   const form=$('#devSceneForm'),mode=$('#devSceneType'),star=$('#devSceneStar');
   const rankField=$('#devRankField'),entryField=$('#devEntryField');
@@ -2969,7 +2973,6 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b||b.disabled)return;
  if(b.hasAttribute('data-dev-scenes'))openSceneMenu();
- else if(b.hasAttribute('data-dev-exit'))switchPracticeMode(false);
  else if(b.hasAttribute('data-dev-final'))openPracticeFinal();
  else if(b.hasAttribute('data-dev-library'))openPracticeLibrary();
  else if(b.hasAttribute('data-dev-restart'))startScene(activeScene);
@@ -3040,6 +3043,12 @@ if(previewEnabled){
  document.title='DEV · '+document.title;
  const tools=document.createElement('div');tools.id='devHomeTools';
  $('#main').before(tools);updateDevHome();
+}
+if(location.hash==='#dev-mode'){
+ history.replaceState(null,'',location.pathname+location.search);
+ settings();
+ openSceneMenu();
+}else if(previewEnabled){
  if(activeScene && location.hash==='#scene')showActiveScene();else openSceneMenu();
 }else {openLinkedStoryCalendar();maybeShowReturnBook();}
 requestAnimationFrame(()=>document.documentElement.classList.remove("booting"));

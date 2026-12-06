@@ -76,7 +76,7 @@ export function mountFinalPostcard(root, {star, art, esc, language, oldName, new
         <div class="final-letter-face${back ? ' is-back' : ''}">
           <small>${back ? backLabel : frontLabel}</small>
           <span class="final-letter-stamp" aria-hidden="true">${art(star.id, back ? 0 : 2, back ? '' : 'story-finished', back ? 1 : 6)}</span>
-          <h3>${esc(letter.title)}</h3><p>${esc(letter[name])}</p><small>${esc(back ? oldName : memory)}</small><footer>${esc(back ? newName : oldName)} · ${esc(date)}</footer>
+          <h3>${esc(letter.title)}</h3><p>${esc(letter[name])}</p>${date?`<small>${esc(back ? oldName : memory)}</small><footer>${esc(back ? newName : oldName)} · ${esc(date)}</footer>`:`<footer>${esc(letter.name)}</footer>`}
         </div>
       </article></div>`;
   }

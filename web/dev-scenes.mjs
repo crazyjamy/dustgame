@@ -1,0 +1,91 @@
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=practice-scenes';
+import {syncCollection} from './collection-book.mjs';
+import {startClock} from './economy.mjs';
+import {keepPostcard, personality} from './dust-life.mjs';
+import {FURNITURE} from './economy.mjs';
+import {depart,journal} from './star-trips.mjs';
+import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs';
+import {STORIES} from './dust-data.mjs';
+import {firstGreeting} from './dust-character.mjs';
+
+export const sceneNames = {
+  ornaments: '가구 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
+  farewell: '마지막 관측 · 배웅 직전', story: '이야기 미리보기', merge: '합치기 직전',
+  newCard: '첫 엽서 귀환', repeatCard: '이미 받은 엽서 귀환'
+};
+export function storyEntries(id) {
+  return [
+    {id:'greeting', name:'첫인사'},
+    ...STORIES[id].map((s,i) => ({id:String(i), name:(i+1)+'화 · '+s.title})),
+    ...AFTERWORD_KINDS.map(kind => ({id:kind, name:'후일담 · '+AFTERWORD_LABELS[kind]}))
+  ];
+}
+export function normalizeScene(input) {
+  if (!input || !Object.hasOwn(sceneNames, input.mode)) return null;
+  const star = getDust(input.star) ? input.star : 'lemon';
+  const rank = Math.max(1,Math.min(input.mode === 'merge' ? 5 : 6,parseInt(input.rank,10) || 1));
+  const entry = storyEntries(star).some(e=>e.id===input.entry) ? input.entry : 'greeting';
+  return {mode:input.mode,star,rank,entry};
+}
+export function sceneLabel(scene) {
+  if (!scene) return '장면 선택';
+  const name = getDust(scene.star).name;
+  switch (scene.mode) {
+    case 'farewell': return name+' · '+sceneNames.farewell;
+    case 'detail': case 'merge': return name+' Lv.'+scene.rank+' · '+sceneNames[scene.mode];
+    case 'story': return name+' · '+storyEntries(scene.star).find(e=>e.id===scene.entry).name;
+    case 'newCard': case 'repeatCard': return name+' · '+sceneNames[scene.mode];
+    default: return sceneNames[scene.mode];
+  }
+}
+export function sceneState(scene, now=Date.now()) {
+  const s = createState(now);
+  s.dusts = [];
+  s.nextUid = 1;
+  s.selectedUid = null;
+  s.collectionBook.discovered = [];
+  if (scene.mode === 'empty') return s;
+  function addStar(rank) {
+    const d = {id:scene.star,uid:s.nextUid++,xp:(rank-1)*2,stored:false,nickname:'',readStories:[]};
+    startClock(s,d,now);
+    s.dusts.push(d);
+    syncCollection(s);
+    return d;
+  }
+  const d = addStar(scene.mode === 'farewell' ? 6 : scene.rank);
+  if (scene.mode === 'farewell') d.readStories = STORIES[d.id].map((_,i)=>i);
+  s.selectedUid = d.uid;
+  if (scene.mode === 'ornaments') {
+    s.ownedFurniture=FURNITURE.map(f=>f.id);
+    s.furnitureLevels=Object.fromEntries(FURNITURE.map(f=>[f.id,f.id==='rug'?1:2]));
+    s.decorations=['rug','plant'];
+    const j=journal(s);
+    j.crafted.fill(true);
+    j.placed[0]=true;
+    j.levels.fill(2);
+    j.stock=[16,9,6];
+    s.gold=Math.max(40,s.gold);
+  }
+  if (scene.mode === 'stored') storeDust(s,d.uid,now);
+  if (scene.mode === 'merge') {
+    d.readStories = Array.from({length:scene.rank-1},(_,i)=>i);
+    addStar(1);
+  }
+  if (scene.mode === 'newCard' || scene.mode === 'repeatCard') {
+    const route = 'bookshelf';
+    if (scene.mode === 'repeatCard') keepPostcard(s,d,route,now-60000);
+    depart(s,d,scene.rank,getDust(d.id).essence,()=>0,now-120000);
+    s.starTrips.trip.postcardStop = route;
+  }
+  return s;
+}
+// This reader only consumes the manuscript. It never invokes a gameplay reward or read action.
+export function sceneStory(scene) {
+  const star = getDust(scene.star);
+  if (scene.entry === 'greeting') return {title:'안녕, '+star.name+'!',greeting:firstGreeting(star)};
+  if (AFTERWORD_KINDS.includes(scene.entry)) {
+    const otherId = star.id==='crumb' ? 'soot' : 'crumb';
+    return afterwordScene(star,{kind:scene.entry,otherId},personality(star.id).favorite);
+  }
+  return STORIES[star.id][Number(scene.entry)];
+}

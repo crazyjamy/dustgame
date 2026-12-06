@@ -33,7 +33,8 @@ export const ROOM_CHAPTERS=[
  {level:90,name:'달구름 은하',color:'#e7e5f1',title:'은하수 안의 우리 자리',body:'밤하늘의 은하수는 우리 은하를 안쪽에서 보는 모습이에요. 태양계도 이 은하에 속해요. 솔라는 은하 지도 한쪽에 돌아올 자리를 표시했어요.',reward:'달구름 문패 장식',decor:'moon'},
  {level:100,name:'우리들의 작은 우주',color:'#e6e8f3',title:'다음 별을 만드는 재료',body:'어떤 별은 초신성으로 폭발하며 원소를 우주로 흩뿌려요. 그 물질은 다음 별과 행성의 재료가 될 수 있어요. 솔라는 마지막 장 뒤에 새 친구를 위한 종이를 끼워 뒀어요.',reward:'완성 이야기 · 귀가의 은하수 특별 장식',decor:'galaxy'}
 ];
-export const ROOMS=Array.from({length:100},(_,i)=>{const level=i+1,t=Math.min(9,Math.floor(level/10)),tier=ROOM_TIERS[t],step=level%10;return {level,name:tier.name,cost:level<=6?LEGACY_ROOMS[level-1].cost:Math.round(1500*(1+(level-6)*.15)),bonus:level<=6?LEGACY_ROOMS[level-1].bonus:Math.round(70+(level-6)*.5),color:tier.color,accent:tier.accent,capacity:level*2,storage:level<=6?LEGACY_ROOMS[level-1].storage:250+(level-6)*10,theme:t,tier:t+1,step,detail:step,storyTitle:tier.storyTitle,story:tier.story};});
+const earlyGoldCosts = {2: 240, 3: 660};
+export const ROOMS=Array.from({length:100},(_,i)=>{const level=i+1,t=Math.min(9,Math.floor(level/10)),tier=ROOM_TIERS[t],step=level%10;return {level,name:tier.name,goldCost:earlyGoldCosts[level],cost:level<=6?LEGACY_ROOMS[level-1].cost:Math.round(1500*(1+(level-6)*.15)),bonus:level<=6?LEGACY_ROOMS[level-1].bonus:Math.round(70+(level-6)*.5),color:tier.color,accent:tier.accent,capacity:level*2,storage:level<=6?LEGACY_ROOMS[level-1].storage:250+(level-6)*10,theme:t,tier:t+1,step,detail:step,storyTitle:tier.storyTitle,story:tier.story};});
 for(const c of ROOM_CHAPTERS){const r=ROOMS[c.level-1];c.name=r.name;c.color=r.color;}
 export function initRoomGrowth(s){
  if(s.roomGrowth===undefined){

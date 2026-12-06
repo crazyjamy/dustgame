@@ -1,4 +1,4 @@
-import {initFinalObservations, remainingSpecies, completedSpecies, finalStar} from './star-lifecycle.mjs';
+import {growCompanion, initFinalObservations, remainingSpecies, completedSpecies, finalStar} from './star-lifecycle.mjs';
 import{syncCollection}from'./collection-book.mjs?v=cf4d2669';
 import{initLife,updatePostcardTitles}from'./dust-life.mjs?v=postcard-titles';
 import{afterwordKey}from'./story-journey.mjs?v=1.13.81-3f2b718b';
@@ -45,7 +45,7 @@ export function mergeDust(s,uid,otherUid,now=Date.now()){
  if(!other)return {ok:false,message:'은하계에 있는 같은 종류의 다른 별을 골라주세요.'};
  // Settle old-level production before the donor disappears or the recipient grows.
  const gold=[uid,otherUid].reduce((sum,id)=>sum+(collectGold(s,id,now).amount||0),0),prev=stage(dust.xp);
- dust.sparkleDropDay=Math.max(dust.sparkleDropDay,other.sparkleDropDay);dust.xp=(mergeResultLevel(dust,other)-1)*2;dust.readStories=[...new Set([...dust.readStories,...other.readStories])].sort();
+ dust.sparkleDropDay=Math.max(dust.sparkleDropDay,other.sparkleDropDay);dust.xp=(mergeResultLevel(dust,other)-1)*2;if(dust.carePoints!==undefined)dust.carePoints=0;dust.readStories=[...new Set([...dust.readStories,...other.readStories])].sort();
  if(s.life.memories.includes(String(otherUid))&&!s.life.memories.includes(String(uid)))s.life.memories.push(String(uid));
  if(s.life.storyMoments.includes(afterwordKey(otherUid))&&!s.life.storyMoments.includes(afterwordKey(uid)))s.life.storyMoments.push(afterwordKey(uid));
  s.life.storyMoments=s.life.storyMoments.filter(key=>key!==afterwordKey(otherUid));
@@ -59,7 +59,7 @@ export function mergeDust(s,uid,otherUid,now=Date.now()){
 export function petSparkles(s,dust){
  return 1+activeLevel(s,'plant')+(getDust(dust.id).rarity==='legend'?Math.ceil(activeLevel(s,'prism')/2):0);
 }
-export function pet(s,now=Date.now(),uid=s.selectedUid){const dust=s.dusts.find(d=>d.uid===uid);if(!dust||dust.stored||isAway(s,uid))return{ok:false,message:'은하계에 있는 별을 쓰다듬어주세요.'};if(now<s.petAt)return{ok:false,message:'좋아서 몽글거리는 중이에요.'};const amount=petSparkles(s,dust);s.sparkles+=amount;s.petAt=now+1100-activeLevel(s,'teacup')*50;const firstHello=finalStar(s,dust)&&!s.finalObservations[dust.id].greeted;if(firstHello)s.finalObservations[dust.id].greeted=true;return{ok:true,amount,firstHello};}
+export function pet(s,now=Date.now(),uid=s.selectedUid){const dust=s.dusts.find(d=>d.uid===uid);if(!dust||dust.stored||isAway(s,uid))return{ok:false,message:'은하계에 있는 별을 쓰다듬어주세요.'};if(now<s.petAt)return{ok:false,message:'좋아서 몽글거리는 중이에요.'};const amount=petSparkles(s,dust);s.sparkles+=amount;s.petAt=now+1100-activeLevel(s,'teacup')*50;const firstHello=finalStar(s,dust)&&!s.finalObservations[dust.id].greeted;if(firstHello)s.finalObservations[dust.id].greeted=true;const grew=growCompanion(s,dust,1);return{ok:true,amount,firstHello,grew};}
 
 export function storeDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||d.stored||isAway(s,uid))return{ok:false,message:'보관할 별을 골라주세요.'};if(!hasStorageSpace(s))return {ok:false,message:'보관함 '+storageCapacity(s)+'자리가 가득 찼어요. 은하계를 업그레이드해 주세요.'};pauseGold(s,d,now);d.stored=true;if(s.selectedUid===uid)s.selectedUid=inRoom(s)[0]?.uid??null;return{ok:true,dust:d};}
 export function takeOutDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||!d.stored)return{ok:false,message:'이미 은하계에 있는 별예요.'};if(!hasHomeSpace(s))return {ok:false,message:'방 '+roomCapacity(s)+'자리가 가득 찼어요. 모험 중인 친구 자리도 포함돼요.'};d.stored=false;d.goldAt=now+d.goldRemaining;s.selectedUid=uid;return{ok:true,dust:d};}

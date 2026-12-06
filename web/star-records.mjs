@@ -33,9 +33,13 @@ export function sharedRecords(s,d){
  if(s.life.memories.includes(String(d.uid)))entries.push({key:'memory:favorite',section:'place',kind:'memory',title:particle(favorite.name,'과','와')+' 오래 함께한 자리',body:favorite.memory,available:true,read:true,label:'설치물 Lv.3에서 남긴 추억'});
  for(const pair of s.life.pairs){
   const ids=pair.split(':').map(Number);if(ids.length!==2||!ids.includes(d.uid))continue;
-  const other=s.dusts.find(x=>x.uid===ids.find(uid=>uid!==d.uid));
-  const retired=Object.entries(s.finalObservations||{}).find(([,a])=>ids.includes(a.oldUid));
-  const name=other?starName(other):retired?(retired[1].nickname||DUSTS.find(x=>x.id===retired[0]).name):'함께 지낸 친구';
+  const otherUid=ids.find(uid=>uid!==d.uid);
+  const other=s.dusts.find(x=>x.uid===otherUid);
+  let name=other?starName(other):'함께 지낸 친구';
+  if(!other)for(const [id,first] of Object.entries(s.finalObservations||{})){
+   const past=first.oldUid===otherUid?first:first.companions?.find(a=>a.oldUid===otherUid);
+   if(past){name=past.nickname||DUSTS.find(x=>x.id===id).name;break;}
+  }
   entries.push({key:'friend:'+pair,section:'friends',kind:'friend',title:particle(name,'과','와')+' 함께한 첫 순간',body:particle(starName(d),'과','와')+' '+name+'의 이름이 같은 페이지에 남아 있어요. 처음 가까이 앉아 서로의 시간을 나누었어요. 지금 서로 다른 자리에 있어도 함께 지낸 첫 순간은 이곳에 남아요.',available:true,read:true,label:'처음 가까이 지낸 날의 기록',otherUid:other?.uid});
  }
  const sections=RECORD_SECTIONS.map(([id,title])=>({id,title,entries:entries.filter(e=>e.section===id)}));

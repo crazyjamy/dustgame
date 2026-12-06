@@ -73,3 +73,57 @@ test('the full 50-species collection closes every birth route without charging m
  assert.equal(Object.keys(loaded.finalObservations).length,DUSTS.length);
  delete loaded.finalObservations[DUSTS.at(-1).id];assert.deepEqual(remainingSpecies(loaded),[DUSTS.at(-1)]);
 });
+
+test('a remaining companion grows through care and each paid return, also after loading an older save', async()=>{
+ const {depart, collectTrip}=await import('../web/star-trips.mjs');
+ const {startDesk, finishDesk}=await import('../web/desk-exploration.mjs');
+ const s=createState(now),first=ready(s.dusts[0]);
+ const d={...first,uid:s.nextUid++,xp:0,readStories:[]};s.dusts.push(d);
+ pet(s,now,d.uid);assert.equal(d.carePoints,undefined);
+ farewell(s,first);
+ const loaded=restore(JSON.stringify(s),now),friend=loaded.dusts.find(x=>x.uid===d.uid);
+ for(const t of [2000,4000,6000])assert.ok(pet(loaded,now+t,friend.uid).ok);
+ assert.equal(friend.xp,1);assert.equal(friend.carePoints,0);
+ assert.equal(pet(loaded,now+6001,friend.uid).ok,false);
+ assert.ok(startAdventure(loaded,friend.uid,'bookshelf',now+8000).ok);
+ assert.equal(pet(loaded,now+14000,friend.uid).ok,false);
+ assert.ok(claimAdventure(loaded,friend.uid,now+35000).ok);
+ assert.equal(claimAdventure(loaded,friend.uid,now+35000).ok,false);
+ assert.equal(friend.xp,2);
+ assert.ok(depart(loaded,friend,2,'leaf',()=>0,now+36000,0));
+ assert.equal(collectTrip(loaded,now+36000),false);
+ assert.ok(collectTrip(loaded,now+65000));assert.equal(collectTrip(loaded,now+65000),false);
+ assert.equal(friend.xp,3);
+ assert.ok(startDesk(loaded,friend.uid,now+70000).ok);finishDesk(loaded,now+71000);
+ assert.equal(friend.xp,3);
+ assert.ok(startDesk(loaded,friend.uid,now+75000).ok);
+ Object.assign(loaded.deskRun,{picked:['cotton','leaf','dew'],pushed:true,secret:true});
+ assert.ok(finishDesk(loaded,now+76000).complete);assert.equal(friend.xp,4);
+});
+
+test('an optional individual farewell frees just its seat and preserves the first postcard and name across saves', async()=>{
+ const {completeCompanionFarewell}=await import('../web/star-lifecycle.mjs');
+ const {collectDailySparkle}=await import('../web/daily-sparkles.mjs');
+ for(const stored of [true,false]){
+  const s=createState(now),first=ready(s.dusts[0]);
+  const friend={...first,uid:s.nextUid++,nickname:'작은별',stored,readStories:[0,1,2,3],goldBanked:2};
+  s.dusts.push(friend);
+  const a=farewell(s,first),final=s.dusts[0],nextUid=s.nextUid;
+  const leave=()=>completeCompanionFarewell(s,friend.uid,readableRecords(s,friend),now);
+  assert.equal(leave(),null);friend.readStories.push(4);
+  if(!stored){
+   assert.ok(startAdventure(s,friend.uid,'bookshelf',now).ok);assert.equal(leave(),null);
+   assert.ok(claimAdventure(s,friend.uid,now+25000).ok);
+  }
+  s.dailySparkles.drops.push({uid:friend.uid,dustId:friend.id,amount:1,x:35,y:65,day:friend.sparkleDropDay});
+  const before=structuredClone(a),earned=goldProduction(s,friend,now).amount,gold=s.gold,sparkles=s.sparkles;
+  const item=leave();assert.equal(item.nickname,'작은별');assert.equal(s.gold,gold+earned);
+  assert.equal(s.sparkles,sparkles);assert.deepEqual(a.records,before.records);
+  assert.equal(a.newUid,final.uid);assert.equal(s.nextUid,nextUid);assert.equal(s.dusts.length,1);
+  assert.equal(leave(),null);assert.equal(completeCompanionFarewell(s,final.uid,[],now),null);
+  const copy=decodeSave(encodeSave(s,defaultPreferences(true),now),now).state;
+  assert.deepEqual(copy.finalObservations.crumb.companions,[item]);assert.deepEqual(copy.dusts.map(x=>x.uid),[a.newUid]);
+  assert.ok(collectDailySparkle(copy,friend.uid,now).ok);assert.equal(collectDailySparkle(copy,friend.uid,now).ok,false);
+  assert.equal(mix(copy,getDust(friend.id),now).reason,'complete');
+ }
+});

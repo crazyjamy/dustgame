@@ -69,7 +69,16 @@ export function buyMaterial(s,key,id,quantity=1){
  const price=materialPrice(key,id,s)*quantity;if(s.sparkles<price)return {ok:false,message:'반짝이가 조금 더 필요해요. 별을 쓰다듬어 모아주세요.'};
  s.sparkles-=price;s.materials[key][id]+=quantity;return {ok:true,price};
 }
-export function upgradeRoom(s){const next=ROOMS[s.roomLevel];if(!next)return {ok:false,message:'가장 포근한 방이에요.'};if(s.sparkles<next.cost)return {ok:false,message:'반짝이가 조금 더 필요해요.'};s.sparkles-=next.cost;s.roomLevel++;return {ok:true};}
+export function upgradeRoom(s, currency = 'sparkles', targetLevel = s.roomLevel + 1) {
+ const next = ROOMS[s.roomLevel];
+ if (!next) return {ok:false, message:'가장 포근한 방이에요.'};
+ const cost = currency === 'sparkles' ? next.cost : currency === 'gold' ? next.goldCost : undefined;
+ if (targetLevel !== next.level || cost === undefined) return {ok:false, message:'확장 비용을 다시 확인해 주세요.'};
+ if (s[currency] < cost) return {ok:false, message:currency === 'gold' ? '골드가 조금 더 필요해요.' : '반짝이가 조금 더 필요해요.'};
+ s[currency] -= cost;
+ s.roomLevel = next.level;
+ return {ok:true};
+}
 export function toggleFurniture(s,id,now=Date.now()){
  const f=FURNITURE.find(x=>x.id===id);if(!f)return {ok:false,message:'가구를 확인해주세요.'};
  if(!s.ownedFurniture.includes(id))return {ok:false,message:'별빛 임무에서 설치물을 먼저 받아요.'};

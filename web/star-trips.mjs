@@ -1,3 +1,4 @@
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs';
 import {QUESTS} from './adventures.mjs?v=cf4d2669';
 import {routeUnlocked} from './rooms.mjs?v=1.13.81-3f2b718b';
 import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=postcard-titles';
@@ -65,6 +66,7 @@ export function collectTrip(s,now=Date.now(),random=Math.random){
   if(stop&&QUESTS.some(q=>q.id===stop)&&keepPostcard(s,pet,stop,now).isNew)s.sparkles+=activeLevel(s,'postbox');
   const unlocked=QUESTS.filter(q=>routeUnlocked(s,q.id));
   const visited=unlocked.find(q=>q.id===stop)||unlocked[Math.floor(random()*unlocked.length)];
+  growCompanion(s,pet,petsPerXp);
   if(visited)recordAfterwordReturn(s,pet,visited.id,now);
  }
  const i=Math.floor(t.q/2);s.adventureCount++;if(t.q%2===0)j.blueprints[i]=true;

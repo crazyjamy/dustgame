@@ -542,6 +542,8 @@ export default [
   ["첫 두 자리에서 시작해요", "Start with two spots"],
   ["이야기 열림", "Story unlocked"],
   ["자리 수", "Spots"],
+  ["첫 두 번의 은하계 확장", "First two galaxy expansions"],
+  ["확장 비용을 다시 확인해 주세요.", "Check the expansion cost again."],
   ["반짝이 비용", "Sparkle cost"],
   ["현재", "Current"],
   ["레벨", "Level"],

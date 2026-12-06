@@ -12,6 +12,11 @@ import controlsB from './en-ui-patterns-b.mjs?v=english-copy-380';
 import controlsC from './en-ui-patterns-c.mjs?v=english-copy-380';
 // Player-facing copy. Source text and save identifiers remain in their original language.
 const copy = new Map(`
+개별 배웅 직전|Ready for a companion farewell
+첫 배웅 뒤에 남은 별|Companions after a first farewell
+함께한 별의 기록|Memories of your stars
+모든 종류의 마지막 별을 만났어요. 곁에 남은 별을 돌보고 도감에서 함께한 추억을 펼쳐보세요.|You’ve met the final star of every species. Care for your companions and revisit their memories in the collection.
+함께 쓴 이야기와 엽서|Shared stories and postcards
 별이 머무는 곳|Where Stars Stay
 별이 머무는 곳 · 은하계로|Where Stars Stay · Go to galaxy
 별이 머무는 곳 · 나의 은하계|Where Stars Stay · My galaxy

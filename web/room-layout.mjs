@@ -25,7 +25,7 @@ export function initRoomLayout(s){
  for(const type of ['dust','furniture']){
   const map=s.roomPositions?.[type];if(!map||typeof map!=='object'||Array.isArray(map))throw Error('invalid room positions');
   for(const [id,p]of Object.entries(map)){
-   const exists=type==='dust'?s.dusts.some(d=>String(d.uid)===id):(s.ownedFurniture.includes(id)||hasTripFurniture(s,id,'crafted'));
+   const exists=type==='dust'?s.dusts.some(d=>String(d.uid)===id):((id==='homecoming-mobile'&&s.roomMemory?.claimed)||s.ownedFurniture.includes(id)||hasTripFurniture(s,id,'crafted'));
    if(!exists||!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<5||p.x>95||p.y<MIN_ROOM_Y||p.y>95)throw Error('invalid room position');
   }
  }
@@ -33,7 +33,7 @@ export function initRoomLayout(s){
 }
 export function moveRoomItem(s,type,id,x,y){
  if(!['dust','furniture'].includes(type)||!Number.isFinite(x)||!Number.isFinite(y))return {ok:false};
- const exists=type==='dust'?s.dusts.some(d=>d.uid===Number(id)&&!d.stored&&!isAway(s,d.uid)):(s.decorations.includes(id)||hasTripFurniture(s,id,'placed'));
+ const exists=type==='dust'?s.dusts.some(d=>d.uid===Number(id)&&!d.stored&&!isAway(s,d.uid)):((id==='homecoming-mobile'&&s.roomMemory?.placed)||s.decorations.includes(id)||hasTripFurniture(s,id,'placed'));
  if(!exists)return {ok:false};
  const p={x:Math.round(Math.max(5,Math.min(95,x))*10)/10,y:Math.round(Math.max(MIN_ROOM_Y,Math.min(95,y))*10)/10};
  s.roomPositions[type][id]=p;return {ok:true,position:p};

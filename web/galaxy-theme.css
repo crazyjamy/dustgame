@@ -4804,3 +4804,13 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   align-items: baseline;
   gap: var(--space-related);
 }
+
+.memory-mobile svg g path {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.memory-mobile { translate: -50% -50%; }
+.memory-mobile svg { animation: none; }
+.placement-mode .memory-mobile { touch-action: none; cursor: grab; }
+.placement-mode .memory-mobile.moving-item { cursor: grabbing; }

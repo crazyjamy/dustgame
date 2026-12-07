@@ -6,7 +6,7 @@ import{mergeAfterwords}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
 import{hasHomeSpace,hasStorageSpace,roomCapacity,storageCapacity}from'./rooms.mjs?v=1.13.81-3f2b718b';
 import{activeLevel}from'./furniture.mjs?v=1.13.81-3f2b718b';
 import{isAway,initAdventures}from'./adventures.mjs?v=cf4d2669';
-import{initEconomy,pauseGold,startClock,installed,collectGold}from'./economy.mjs?v=cf4d2669';
+import{initEconomy,pauseGold,startClock,installed,collectGold}from'./economy.mjs?v=homecoming-return';
 import{DUSTS,GROUPS,RARITIES,ESSENCES,STORIES}from'./dust-data.mjs?v=1.13.81-3f2b718b';
 export const getDust=id=>DUSTS.find(d=>d.id===id);
 export const stage=xp=>xp>=6?2:xp>=2?1:0;

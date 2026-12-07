@@ -495,7 +495,7 @@ function sharedStoryEntry(uid,key){
  else if(entry.kind==='afterword'){const result=readAfterword(state,uid,entry.afterwordKind);if(!result.ok)return;firstRead=result.firstRead;save();render();}
  const sequence=readableRecords(state,d),index=sequence.findIndex(e=>e.key===key),prev=sequence[index-1],next=sequence[index+1];
  const body=entry.postcard?postcardPaper(entry.postcard):storyParagraph(entry.body,firstRead,'story-body');
- storyModal('record',()=>sharedStoryEntry(uid,key),entry.postcard?'모험 엽서':esc(entry.title),`<div class="shared-reader-context"><span>${esc(dustName(d))} · 함께 쓴 이야기</span><small>${index+1} / ${sequence.length}</small></div>${body}<div class="story-reader-footer">${entry.observation?observationNote(entry.observation,entry.source[1],firstRead):''}${entry.change?`<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(entry.change)}</p></aside>`:''}${storyNavigation(tripCopy,prev && `data-shared-entry="${uid}|${prev.key}"`,next && `data-shared-entry="${uid}|${next.key}"`)}<small class="shared-reader-label">${entry.postcard?'같은 종류의 별이 함께 모은 엽서예요.':esc(entry.label)}</small></div>`);
+ storyModal('record',()=>sharedStoryEntry(uid,key),entry.postcard?'모험 엽서':esc(entry.title),`<div class="shared-reader-context"><span>${esc(dustName(d))} · 함께 쓴 이야기</span><small>${index+1} / ${sequence.length}</small></div>${body}${entry.kind==='growth'?finalGrowthLine(d.id,entry.index):''}<div class="story-reader-footer">${entry.observation?observationNote(entry.observation,entry.source[1],firstRead):''}${entry.change?`<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(entry.change)}</p></aside>`:''}${storyNavigation(tripCopy,prev && `data-shared-entry="${uid}|${prev.key}"`,next && `data-shared-entry="${uid}|${next.key}"`)}<small class="shared-reader-label">${entry.postcard?'같은 종류의 별이 함께 모은 엽서예요.':esc(entry.label)}</small></div>`);
  $('.modal-card').classList.add('shared-record-reader');
 }
 function followRecordClue(uid){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const clue=nextStoryClue(state,d);if(clue.action==='read')sharedStoryEntry(uid,clue.key);else if(clue.action==='friend')placeStoryFriend(uid);else if(clue.action==='favorite'){close();placeFavorite(uid);}else if(clue.action==='route')openStoryRoute(uid);else sharedStoryBook(uid);}
@@ -524,8 +524,17 @@ function placeStoryFriend(uid){
 function openStoryRoute(uid){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const route=aftermathFor(d).route;if(!routeUnlocked(state,route))return toast('은하계 Lv.'+routeUnlockLevel(route)+'에서 열리는 항로예요.');if(selectDust(state,uid))save();openTrips();}
 function returnFromAfterword(uid){const d=state.dusts.find(x=>x.uid===uid);close();go('room');if(d&&!d.stored&&!isAway(state,uid))focusRoomDust(uid,true);else toast('후일담은 간직했어요. 별이 은하계에 돌아오면 변화를 만날 수 있어요.','story');}
 function fieldPage(entry,firstRead=false){if(!entry)return '';const [title,story,fact,source]=entry;return `<section class="field-page"><h3>${esc(title)}</h3>${storyParagraph(story,firstRead)}</section>${observationNote(fact,source,firstRead)}`; }
+function finalGrowthLine(id,index){
+ if(index!==4)return '';
+ const lines={
+  crumb:['내 자리로 돌아와서도 솔라가 창가에 켜 둔 등은 금방 찾을 수 있었다.','Even from my own seat, I could pick out the lamp Sola had left by the window.'],
+  cocoa:['멀리서 보면 하얗게 빛나는 유로파 곁에 오늘도 찻잔이 두 개였다. 내 잔 옆에는 “오늘은 네 얘기부터”라고 적혀 있었다.','Europa gleamed white from afar. Up close, I found two teacups and a note beside mine. “Your story first today.”'],
+  violet:['베가의 빛을 따라 리라 곁에 닿자, 밤 지도 위에 내가 그릴 별 하나만큼 자리가 비어 있었다.','I followed Vega’s light to Lyra and found a space on the night map just big enough for me to draw one star.']
+ };
+ return lines[id]?'<aside class="afterword-change"><b>'+tripCopy('루미의 관측 한 줄','From Lumi’s notebook')+'</b><p>'+tripCopy(...lines[id])+'</p></aside>':'';
+}
 function growthReaderBody(d,story,index,firstRead){
- return `<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}<span>${esc(story.topic)} · ${index+1} / 5</span></div>${storyParagraph(story.body,firstRead,'story-body')}`;
+ return `<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}<span>${esc(story.topic)} · ${index+1} / 5</span></div>${storyParagraph(story.body,firstRead,'story-body')}${finalGrowthLine(d.id,index)}`;
 }
 function growthReaderNote(story,firstRead){
  return story.observation?observationNote(story.observation,story.source[1],firstRead):`<a class="story-source" aria-label="관측 자료" href="${esc(story.source[1])}" target="_blank" rel="noopener noreferrer">${esc(story.source[0])} ↗</a>`;
@@ -549,6 +558,10 @@ function render(){if(dustPopupUid!==null&&(page!=='room'||placementMode||selecte
  const previousTab=main.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby');
  main.dataset.pageView=page;
  main.innerHTML=page==='explore'?renderDesk():page==='room'?renderRoom():page==='mix'?renderMix():page==='shop'?renderShop():page==='storage'?renderStorage():renderCollection();document.querySelectorAll('.navigation button').forEach(button=>{const active=button.dataset.page===page;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});tick(false);if(page==='explore')attachDesk();
+ if(page==='room'&&!saveBlocked&&!state.seenMatureHomeNote&&roomResidents(state).some(d=>level(d.xp)>=6)){
+  main.insertAdjacentHTML('beforeend','<aside class="afterword-change"><p>'+tripCopy('조금 떨어져 보니 다 자란 별들이 한눈에 들어와요. 별 상세를 열면 다시 가까이에서 만날 수 있어요.','From here you can see your fully grown stars together. Open a star’s details to see it up close again.')+'</p><button type="button" class="button secondary" data-mature-note-ok>'+tripCopy('확인','Got it')+'</button></aside>');
+  main.querySelector('[data-mature-note-ok]').onclick=e=>{state.seenMatureHomeNote=true;save();e.currentTarget.closest('aside').remove();};
+ }
  if(memoryOrigin&&page!==memoryOrigin.page)main.insertAdjacentHTML('afterbegin',memoryBackButton(false));
  const panel=main.querySelector('[role="tabpanel"]');
  if(pendingHomecomingSway&&page==='room')requestAnimationFrame(playHomecomingSway);

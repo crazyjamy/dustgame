@@ -15,8 +15,8 @@ export function postcardCard({title, body, sender, about, color, portrait = '', 
   </article>`;
 }
 
-export function clueNote(text, label = '다음 단서') {
-  return `<p class="journey-cue"><span>${escapeText(label)}</span><strong class="journey-cue-text story-shimmer">${sentenceMarkup(text)}</strong></p>`;
+export function clueNote(text, label = '다음 단서', tag = 'p') {
+  return `<${tag} class="journey-cue"><span>${escapeText(label)}</span><strong class="journey-cue-text story-shimmer">${sentenceMarkup(text)}</strong></${tag}>`;
 }
 
 export function blueprintCard(destination, {index, discovered, stock, required, compact = false, crafted = false, clueText = ''}) {

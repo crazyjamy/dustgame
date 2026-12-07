@@ -979,7 +979,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    html:not(.reduce-motion, .simple-effects) .story-sentence.shimmer-active {
+    html:not(.reduce-motion, .simple-effects) :is(.story-sentence.shimmer-active, .wish-quest-target > div > b, .wish-quest-target > div > p) {
       background-color: currentColor;
       background-image: var(--cue-shimmer-gradient, linear-gradient(90deg, transparent 38%,
         var(--story-shimmer-tint, var(--color-story-shimmer)) 47%, #fff 49% 51%,
@@ -3115,7 +3115,18 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   text-align: start; background: var(--color-surface-raised);
   border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card);
 }
-#goalPanel .goal-title { margin: 0; font-size: var(--text-title-small); line-height: 1.45; }
+#modal #goalPanel .current-goal-heading,
+#modal #goalPanel #dailyWishes > h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--type-item-title);
+  font-weight: 650;
+  line-height: 1.45;
+}
+#modal #goalPanel .goal-title { margin: 0; font-size: var(--type-item-title); font-weight: 650; line-height: 1.45; }
+#goalPanel .journey-steps li, #goalPanel .journey-steps li > span,
+#modal :is(#goalPanel, .shelter-memory-card) .journey-cue > span { font-size: var(--type-metadata); }
+#modal #goalPanel :is(.goal-card header p, .journey-action .button, .journey-cue-text) { font-size: var(--text-body); }
 #goalPanel .goal-card header p { margin: var(--space-related) 0 0; color: var(--color-text-secondary); line-height: 1.65; }
 #goalPanel .goal-funds { display: grid; gap: 8px; }
 #goalPanel .goal-funds label { display: flex; align-items: center; gap: 6px; font-size: var(--text-label); }
@@ -3952,6 +3963,12 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 }
 #modal #goalPanel > :is(.mission-section, .nari-current-goal) { margin: 0; }
 #modal .quest-guide-dialog #goalPanel { display: grid; gap: var(--space-section); grid-template-columns: minmax(0, 1fr); }
+#modal #goalPanel .nari-postcard > p {
+  margin: 0 0 var(--space-action);
+  color: var(--color-text-reading);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
 #modal #goalPanel > .mission-section { container-type: inline-size; }
 #modal .life-dialog .journal-section + .journal-section { margin-block-start: var(--space-section); }
 #modal #goalPanel .nari-row,
@@ -4001,6 +4018,32 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
   background: transparent; border: 0; box-shadow: none;
 }
 #modal #furnitureMissions .progress-complete :is(b, p, small) { color: var(--color-text-secondary); }
+#modal #furnitureMissions {
+  display: grid;
+  gap: var(--space-action);
+  text-align: start;
+}
+#modal #furnitureMissions .furniture-quest-card {
+  scroll-margin-block-start: var(--space-panel);
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-related) var(--space-action);
+  padding: var(--space-panel);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+}
+#modal .furniture-quest-card > svg { width: 40px; height: 40px; }
+#modal .furniture-quest-card > div { overflow-wrap: anywhere; }
+#modal .furniture-quest-card p { margin: var(--space-related) 0 0; }
+#modal .furniture-quest-card > :is(small, button) { grid-column: 2; justify-self: start; margin: 0; }
+#modal .furniture-quest-card > small {
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+  font-weight: 400;
+}
+#modal #furnitureMissions .furniture-quest-card.needs-review { background: var(--color-reward-surface); }
+#modal #furnitureMissions .furniture-quest-card.progress-complete { background: var(--color-surface-panel); }
 #modal .settings-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-action); }
 #modal .settings-dialog .record-help {
   display: flex;
@@ -4476,6 +4519,67 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 #modal .related-themes.action-list {padding:0;gap:0}
 #modal .theme-clues-content {padding:var(--space-panel)}
 
+#modal .quest-guide-dialog #missionProgress,
+#modal .quest-guide-dialog .shelter-memory-card {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+  text-align: start;
+}
+#modal #missionProgress > h3 {
+  margin: 0;
+  padding: var(--space-panel) var(--space-panel) 0;
+  color: var(--color-text-primary);
+  font-size: var(--type-item-title);
+}
+#modal #missionProgress .rooms-intro {
+  margin: var(--space-related) var(--space-panel) 0;
+}
+#modal #missionProgress .mission-expansion-card { background: transparent; }
+#modal #missionProgress :is(.room-unclaimed, .room-legacy-note) {
+  margin: var(--space-action) var(--space-panel) var(--space-panel);
+}
+#modal .quest-guide-dialog .shelter-memory-card {
+  width: 100%;
+  margin-block-start: var(--space-section);
+  padding: var(--space-panel);
+}
+#modal .shelter-memory-card b { font-size: var(--type-item-title); }
+#modal .memory-overview > .memory-conditions {
+  grid-column: 2 / -1;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+#modal .shelter-memory-card .memory-conditions { display: grid; gap: var(--space-related); }
+#modal .shelter-memory-card .memory-condition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-related);
+}
+#modal .shelter-memory-card .memory-overview,
+#modal .shelter-memory-card .memory-action {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+#modal .shelter-memory-card .memory-action .journey-cue {
+  min-height: var(--size-reading-target);
+  box-sizing: border-box;
+  align-items: center;
+  margin-top: var(--space-related);
+}
+#modal .shelter-memory-card .memory-action .journey-cue::after {
+  content: '›';
+  margin-inline-start: auto;
+  color: var(--color-link);
+}
+#modal .shelter-memory-card .memory-action:hover .journey-cue { background: var(--color-surface-hover); }
+
 .mission-expansion-card {
   background: var(--color-surface-raised);
   border-radius: var(--radius-card);
@@ -4693,4 +4797,10 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
     align-items: start;
     gap: var(--space-section);
   }
+}
+
+#modal :is(#goalPanel, .shelter-memory-card) .journey-cue {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-related);
 }

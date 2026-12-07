@@ -48,7 +48,7 @@
 | 화면 | 조작과 피드백 |
 | --- | --- |
 | 은하계·모은 별·보관함·상점 | 집의 문, 도감의 네 칸, 보관함의 뚜껑, 상점 차양이 각각 반응합니다. 재료 구매 버튼에는 카트를 씁니다. |
-| 별 돌보기·배치 | 합치기는 두 원이 가까워지고, 별 표시 전환은 눈과 빗금으로 현재 상태를 표시합니다. |
+| 별 돌보기·배치 | 합치기는 두 원이 가까워지고, 별 표시 전환은 Visibility V3의 뜬 눈과 감은 눈으로 현재 상태를 표시합니다. |
 | 생활 수첩·별 이야기·엽서 | 기록의 글줄, 책의 오른쪽 페이지, 봉투의 덮개가 움직입니다. |
 | 탐험·달력 | 랜덤 탐험 출발은 종이비행기, 직접 탐사는 조준점입니다. 달력의 이전·다음 화살표는 이동 방향으로 반응합니다. |
 | 설정·기록 관리 | 기록 내보내기와 불러오기는 반대 방향의 화살표, 소리 들어보기는 스피커와 음파로 표시합니다. |
@@ -57,7 +57,7 @@
 
 ## 외부 아이콘의 출처와 배포 고지
 
-설정 슬라이더·보관함·Infinity 대기는 useAnimations 3.1.1을 게임에 맞게 조정한 예입니다. 별 표시 전환의 눈·빗금 등에는 Cole Bemis의 Feather 선 도형을 사용합니다. 둘 다 MIT 라이선스이며 SVG 경로나 움직임을 수정해 배포할 때도 각 저작권 표시와 허가문을 함께 제공합니다. [useAnimations 원문](web/assets/useanimations-LICENSE.txt) · [Feather 원문](web/assets/licenses/feather-MIT.txt)
+설정 슬라이더·보관함·Infinity 대기는 useAnimations 3.1.1을 게임에 맞게 조정한 예입니다. 별 표시 버튼은 [Visibility V3](https://useanimations.com/icons/visibility-v3)를 사용합니다. 하트·달·음량은 게임용 윤곽에 useAnimations의 Heart·Moon·Volume 동작을 적용합니다. [useAnimations MIT 원문](web/assets/useanimations-LICENSE.txt)
 
 새 외부 아이콘을 추가할 때는 사용 화면·버전·출처와 원문을 기록하고, **작은 기록과 설정 → 라이선스와 출처**에도 반영합니다. [게임 전체 라이선스 목록](LICENSES.md)
 

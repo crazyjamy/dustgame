@@ -6,8 +6,7 @@
 
 | 요소 | 게임에서의 사용 | 저작권 표기와 원문 |
 | --- | --- | --- |
-| useAnimations 3.1.1 | 설정 슬라이더, 보관함, 격자 대기 등 표준 조작의 도형과 움직임을 게임의 24px SVG·CSS에 맞춰 조정 | © 2018–2026 useAnimations · MIT. [배포본 원문](web/assets/useanimations-LICENSE.txt) · [아이콘 모음](https://useanimations.com/#icons) |
-| Feather Icons | 별 표시 전환에 쓰는 눈·빗금 등 기본 선 도형 | © 2013–2023 Cole Bemis · MIT. [원문](web/assets/licenses/feather-MIT.txt) · [원본 SVG](https://github.com/feathericons/feather/tree/main/icons) |
+| useAnimations 3.1.1 | 하트·달·음량의 동작, [별 표시 전환(Visibility V3)](https://useanimations.com/icons/visibility-v3), 설정 슬라이더, 보관함, 격자 대기 등 표준 조작의 도형과 움직임을 게임의 24px SVG·CSS에 맞춰 조정 | © 2018–2026 useAnimations · MIT. [배포본 원문](web/assets/useanimations-LICENSE.txt) · [아이콘 모음](https://useanimations.com/#icons) |
 | DM Sans | Google Fonts에서 불러오는 영문·숫자 글꼴 | © 2014 The DM Sans Project Authors · SIL Open Font License 1.1. [원문](web/assets/licenses/dm-sans-OFL.txt) · [공식 파일](https://github.com/google/fonts/blob/main/ofl/dmsans/OFL.txt) |
 | Noto Sans KR | Google Fonts에서 불러오는 한글 글꼴 | © 2014–2021 Adobe · SIL Open Font License 1.1. 원문에 예약 글꼴 이름 ‘Source’가 명시되어 있습니다. [원문](web/assets/licenses/noto-sans-kr-OFL.txt) · [공식 파일](https://github.com/google/fonts/blob/main/ofl/notosanskr/OFL.txt) |
 

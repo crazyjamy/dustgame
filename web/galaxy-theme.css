@@ -3587,6 +3587,18 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 .ui-icon [data-motion="tile"] { --icon-pose: scale(.72); }
 .ui-icon [data-motion="beat"] { --icon-pose: scale(1.12); }
 .ui-icon [data-motion="glint"] { --icon-pose: scale(.83) rotate(14deg); }
+/* Heart, Moon and Volume gestures adapted from useAnimations. */
+@keyframes heart-pulse { 50% { transform: scale(.9); } }
+@keyframes moon-rock {
+  20% { transform: rotate(-14deg) scale(1.04); }
+  40% { transform: rotate(7.7deg) scale(.98); }
+  60% { transform: rotate(-4.24deg); }
+  80% { transform: rotate(2.33deg); }
+}
+@keyframes sound-wave {
+  0%, 100% { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: .15 1; stroke-dashoffset: -.425; }
+}
 @keyframes icon-gesture {
   0%, 100% { transform: none; }
   45% { transform: var(--icon-pose); }
@@ -3597,8 +3609,11 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) :is(.ui-icon.icon-playing, #toast.show:not([data-kind="check"]) .toast-mark .ui-icon) [data-motion] {
-    animation: icon-gesture var(--motion-icon-gesture) var(--motion-easing-gesture) var(--icon-delay, var(--motion-instant)) 1;
+    animation: var(--icon-gesture-name, icon-gesture) var(--motion-icon-gesture) var(--motion-easing-gesture) var(--icon-delay, var(--motion-instant)) 1;
   }
+  .ui-icon [data-motion="heart-pulse"] { --icon-gesture-name: heart-pulse; }
+  .ui-icon [data-motion="moon-rock"] { --icon-gesture-name: moon-rock; }
+  .ui-icon [data-motion="sound-wave"] { --icon-gesture-name: sound-wave; }
   html:not(.reduce-motion, .simple-effects) .ui-icon.icon-playing [data-motion="trace"] {
     stroke-dasharray: 1;
     animation-name: icon-trace;

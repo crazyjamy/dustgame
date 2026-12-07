@@ -5,13 +5,8 @@ const sections = [
     items: [
       {
         name: 'useAnimations 3.1.1', license: 'MIT', file: 'useanimations-LICENSE.txt',
-        description: ['설정 슬라이더, 보관함, 대기 표시 등 조작 아이콘을 게임의 24px SVG와 움직임에 맞게 조정했어요.', 'We adapted the settings sliders, storage, loading indicator and other controls to the game’s 24px SVGs and motion.'],
+        description: ['게임 곳곳의 버튼과 메뉴에 useAnimations의 아이콘과 애니메이션을 사용해요.', 'Buttons and menus throughout the game use icons and animations from useAnimations.'],
         links: [['useAnimations', 'https://useanimations.com/#icons']]
-      },
-      {
-        name: 'Feather Icons', license: 'MIT', file: 'licenses/feather-MIT.txt',
-        description: ['별을 보이거나 숨길 때 쓰는 눈과 빗금 등 기본 선 아이콘의 출처예요.', 'Feather provides line shapes such as the eye and crossed-out eye used to show or hide stars.'],
-        links: [['Feather Icons', 'https://github.com/feathericons/feather']]
       },
       {
         name: 'DM Sans', license: 'SIL OFL 1.1', file: 'licenses/dm-sans-OFL.txt',

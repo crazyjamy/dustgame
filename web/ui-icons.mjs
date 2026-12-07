@@ -12,6 +12,24 @@ const sliders = [[4, 14, 10], [12, 8, 16], [20, 16, 8]].map(([x, rest, active]) 
 
 // useAnimations 3.1.1 Menu V4 resting shape and Infinity loop.
 const infinityPath = 'M-3.264-3.903C-5.706-6.534-10.612-7.135-13.15-4.596C-15.688-2.058-15.688 2.057-13.15 4.597C-10.612 7.135-5.701 6.528-3.259 3.897C-1.196 1.675 1.205-1.657 3.254-3.893C5.679-6.54 10.611-7.135 13.149-4.596C15.688-2.058 15.688 2.057 13.149 4.597C10.611 7.135 5.684 6.545 3.259 3.898C1.21 1.663-1.201-1.68-3.264-3.903Z';
+// Visibility V3's 32px eye, pupil and five lashes, scaled to the game's grid.
+function visibilityEye(hidden) {
+ const open = 'M5 16C5 16 9 8 16 8S27 16 27 16C27 16 23 24 16 24S5 16 5 16Z';
+ const shut = 'M5 16C5 16 9 24 16 24S27 16 27 16C27 16 23 24 16 24S5 16 5 16Z';
+ function transition(attribute, shown, concealed, duration) {
+  const [from, to] = hidden ? [shown, concealed] : [concealed, shown];
+  return `<animate attributeName="${attribute}" from="${from}" to="${to}" begin="indefinite" dur="${duration}s" calcMode="spline" keyTimes="0;1" keySplines=".33 0 .67 1"/>`;
+ }
+ return `<g transform="scale(.75)" stroke-width="2">
+  <circle cx="16" cy="${hidden ? 19 : 16}" r="3" opacity="${hidden ? 0 : 1}">
+   ${transition('cy', 16, 19, .4)}${transition('opacity', 1, 0, .4)}
+  </circle>
+  <path d="${hidden ? shut : open}">${transition('d', open, shut, .4)}</path>
+  <path d="m1.19 22.28 2.3-1.93m3.03 7.9 1.72-2.46M16 27.81v3m7.88-5.09 1.5 2.6m3.13-7.97 2.3 1.93" opacity="${hidden ? 1 : 0}">
+   ${transition('opacity', 0, 1, .57)}
+  </path></g>`;
+}
+
 const paths = {
  menu4: '<path data-motion="in-left" d="M8.625 7.83h6.75"/><path d="M6 12.13h12"/><path data-motion="in-right" d="M8.625 16.37h6.75"/>',
  infinity: `<g transform="translate(12 12) scale(.75)" stroke-width="2"><g data-motion="beat"><path opacity=".3" d="${infinityPath}"/><path class="infinity-trace" pathLength="100" d="${infinityPath}"/></g></g>`,
@@ -21,7 +39,7 @@ const paths = {
  bag: '<path d="m3 6 3-4h12l3 4v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 6h18"/><path data-motion="lift" d="M8 10a4 4 0 0 0 8 0"/>',
  storage: '<path d="M21 8v13H3V8m7 4h4"/><rect data-motion="lid" x="2" y="3" width="20" height="5" rx="1"/>',
  shop: '<path d="M4 12v9h16v-9M10 21v-6h4v6"/><path data-motion="lid" d="m2 10 3-7h14l3 7q-2.5 4-6 0-4 4-8 0-3.5 4-6 0Z"/>',
- journal: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path data-motion="trace" pathLength="1" d="M8 7h8"/>',
+ journal: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18"/><path data-motion="trace" pathLength="1" d="M11 8h6"/>',
  story: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2Z"/><path data-motion="page" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z"/>',
  detail: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6"/><path data-motion="trace" pathLength="1" d="M8 9h2m-2 4h8m-8 4h8"/>',
  settings: sliders,
@@ -30,8 +48,8 @@ const paths = {
  sparkle: '<path data-motion="glint" d="M12 2q1 8 10 10-9 2-10 10-1-8-10-10 9-2 10-10Z"/>',
  close: '<path data-motion="turn" d="m6 6 12 12M18 6 6 18"/>',
  edit: '<path data-motion="write" d="m16 3 5 5L8 21l-6 1 1-6L16 3Zm-2 3 5 5"/>',
- eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12Z"/><circle data-motion="look" cx="12" cy="12" r="3"/>',
- eyeOff: '<path d="M17.94 17.94A10 10 0 0 1 12 20C5 20 1 12 1 12a18 18 0 0 1 5.06-5.94m3.84-1.82A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a17.6 17.6 0 0 1-2.16 3.19M9.88 9.88a3 3 0 0 0 4.24 4.24"/><path data-motion="trace" pathLength="1" d="m2 2 20 20"/>',
+ eye: visibilityEye(false),
+ eyeOff: visibilityEye(true),
  move: '<g data-motion="tile"><path d="M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></g>',
  check: '<path data-motion="trace" d="m4 12 5 5L20 6" pathLength="1"/>',
  merge: '<circle data-motion="in-left" cx="5.5" cy="12" r="3.5"/><circle data-motion="in-right" cx="18.5" cy="12" r="3.5"/><path d="M12 9.5v5m-2.5-2.5h5"/>',
@@ -40,13 +58,13 @@ const paths = {
  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path data-motion="flap" d="m2 6 10 7 10-7"/>',
  recipe: '<path d="M9 3h6m-5 0v7l-5 7a2.5 2.5 0 0 0 2 4h10a2.5 2.5 0 0 0 2-4l-5-7V3"/><path data-motion="turn" d="M8 14h8"/>',
  clock: '<circle cx="12" cy="12" r="10"/><path data-motion="hand" d="M12 6v6l4 2"/>',
- heart: '<path data-motion="beat" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/>',
+ heart: '<path data-motion="heart-pulse" d="M12 20.5C10.2 19.2 3.5 14.6 3.5 9.4c0-2.8 1.9-4.7 4.5-4.7 1.9 0 3.3 1 4 2.6.8-1.6 2.2-2.6 4-2.6 2.6 0 4.5 1.9 4.5 4.7 0 5.2-6.7 9.8-8.5 11.1Z"/>',
  reload: '<g data-motion="rotate"><path d="M22 4v6h-6M2 20v-6h6"/><path d="M4.5 9a8 8 0 0 1 13.2-4L22 10M2 14l4.3 5a8 8 0 0 0 13.2-4"/></g>',
  notice: '<path d="M19 16.5H9l-4.5 3v-3A2.5 2.5 0 0 1 2 14V6.5A2.5 2.5 0 0 1 4.5 4h15A2.5 2.5 0 0 1 22 6.5V14a2.5 2.5 0 0 1-3 2.5Z"/><path data-motion="glint" d="M12 6.9q.7 3 3.35 3.35Q12.7 11 12 13.6q-.7-2.6-3.35-3.35Q11.3 9.9 12 6.9Z"/>',
- help: '<circle cx="12" cy="12" r="10"/><path data-motion="trace" pathLength="1" d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3m.08 4h.01"/>',
+ help: '<circle cx="12" cy="12" r="9"/><path data-motion="trace" pathLength="1" d="M9.4 8.9c.3-1.1 1.3-1.8 2.6-1.8 1.6 0 2.8 1 2.8 2.5 0 2.2-2.8 2.2-2.8 4.4"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/>',
  arrow: '<path data-motion="forward" d="M7 17 17 7M7 7h10v10"/>',
  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
- moon: '<path data-motion="turn" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>',
+ moon: '<path data-motion="moon-rock" d="M16.8 3.9a8.8 8.8 0 1 0 3.9 12.8c-3.6 1.2-7.5-.7-8.5-4.2-1-3.4.9-7.1 4.6-8.6Z"/>',
  flag: '<path d="M4 22V3"/><path data-motion="wave" d="M4 3c3-2 5-1 8 0s5 2 8 0v12c-3 2-5 1-8 0s-5-2-8 0Z"/>',
  cart: '<g data-motion="roll"><path d="M2 3h3l3 12h11l2-9H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></g>',
  previous: '<path data-motion="back" d="m15 18-6-6 6-6"/>',
@@ -54,7 +72,7 @@ const paths = {
  send: '<path data-motion="forward" d="m22 2-7 20-4-9-9-4 20-7Zm0 0L11 13"/>',
  download: '<path d="M3 17v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path data-motion="down" d="M12 2v14m-4-4 4 4 4-4"/>',
  upload: '<path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/><path data-motion="lift" d="M12 15V3m-5 5 5-5 5 5"/>',
- volume: '<path d="m11 5-5 4H2v6h4l5 4Z"/><path data-motion="wave" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+ volume: '<path d="M3 9.5h3.7l4.1-3.7c.7-.6 1.5-.1 1.5.7v11c0 .9-.8 1.3-1.5.7l-4.1-3.7H3Z"/><path data-motion="sound-wave" pathLength="1" d="M15.5 9c1.8 1.6 1.8 4.4 0 6"/><path data-motion="sound-wave" pathLength="1" style="--icon-delay:var(--motion-icon-stagger)" d="M18.4 6.2c3.8 3 3.8 8.6 0 11.6"/>',
 };
 
 export function uiIcon(name, className = '') {

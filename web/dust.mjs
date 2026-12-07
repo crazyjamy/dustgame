@@ -465,10 +465,14 @@ function collectPrologue(step){
  if(!save()){state.nariObservation=prior;return;}
  render();openPrologue(step);
 }
+function postcardEmptyNote(message){
+ return `<p class="collection-intro">${esc(message)}</p>`;
+}
 function archivedPostcards(completed){
+ if(!completed.length)return postcardEmptyNote(tripCopy('배웅한 별의 마지막 엽서를 여기에 간직해요.','Farewell postcards are kept here.'));
  const companions=completed.flatMap(([id,a])=>(a.companions||[]).map(item=>({id,item}))).sort((a,b)=>b.item.at-a.item.at);
  const memories=companions.length?`<h3>${companionTitle()}</h3>${companions.map(({id,item})=>companionArchiveButton(id,item)).join('')}`:'';
- return `<div class="final-letters">${completed.map(([id])=>archiveButton(id)).join('')}${memories}${completed.length?'':`<p>${tripCopy('배웅한 별의 마지막 엽서를 여기에 간직해요.','Farewell postcards are kept here.')}</p>`}</div>`;
+ return `<div class="final-letters">${completed.map(([id])=>archiveButton(id)).join('')}${memories}</div>`;
 }
 
 function sharedStoryBook(uid){
@@ -1962,13 +1966,13 @@ function storyPostcardList(nariCards,monthlyCards,finalCards) {
  })).join('');
  const nariContent=cards
   ? `<div class="postcard-grid">${cards}</div>`
-  : `<p class="empty-letter-note">${tripCopy('나리의 오늘 탭에서 간직한 엽서가 여기에 모여요.','Postcards kept in Nari’s Today tab appear here.')}</p>`;
+  : postcardEmptyNote(tripCopy('나리의 오늘 탭에서 간직한 엽서가 여기에 모여요.','Postcards kept in Nari’s Today tab appear here.'));
  return `<section class="route-postcards"><h2>${tripCopy('나리의 관측 엽서','Nari’s observing postcards')} <small>${nariCards.length}/${prologueText.length}</small></h2>${nariContent}</section>
  <section class="route-postcards"><h2>${tripCopy('별자리 엽서','Constellation postcards')} <small>${monthlyCards.length}</small></h2>${monthlyPostcardList(monthlyCards)}</section>
  <section class="route-postcards"><h2>${finalTitle()} <small>${finalCards.length}</small></h2>${archivedPostcards(finalCards)}</section>`;
 }
 function monthlyPostcardList(completed) {
- if (!completed.length) return `<p class="empty-letter-note">${tripCopy('월간 별자리의 마지막 이야기가 열리면 엽서가 도착해요.','Unlock the final chapter of a monthly constellation to receive its postcard.')}</p>`;
+ if (!completed.length) return postcardEmptyNote(tripCopy('월간 별자리의 마지막 이야기가 열리면 엽서가 도착해요.','Unlock the final chapter of a monthly constellation to receive its postcard.'));
  const cards = completed.map(({story,sender,starId}) =>
   postcardThumb({kind:'monthly', id:story.id, title:story.name, art:monthly.storyIcon(story),
    caption:releaseMonth(story.id)+' · '+(userPrefs.language==='en'?displayCopy(sender):sender), color:getDust(starId)?.color}));
@@ -1999,9 +2003,9 @@ function renderPostcardResults() {
  if (!empty) return sections;
  const available = routes.some(route => routeUnlocked(state, route.id));
  const emptyContent = available
-  ? '<p>랜덤 탐험을 다녀온 별이 가끔 엽서를 보내요.</p><button class="button secondary" data-trip-tab="trip">탐험 수첩 열기</button>'
+  ? postcardEmptyNote('랜덤 탐험을 다녀온 별이 가끔 엽서를 보내요.') + '<button class="button secondary" data-trip-tab="trip">탐험 수첩 열기</button>'
   : '<button class="button secondary" data-quest-guide="progress">은하계 성장 보기</button>';
- return sections + `<div class="postcard-empty">${emptyContent}</div>`;
+ return sections + emptyContent;
 }
 function openPostcard(id) {
  const p = state.life.postcards.find(x => x.id === id);

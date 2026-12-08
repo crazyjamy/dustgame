@@ -315,11 +315,11 @@ function renderDustFilterResults(grownTypes=new Set(state.dusts.filter(d=>stage(
 }
 
 function renderStorage(){
- const tabs=[['stars','보유 별'],['furniture','보유 설치물'],['sky',tripCopy('별자리','Constellations')]].map(([id,label])=>{
+ const tabs=[['stars','보유 별'],['furniture','보유 설치물']].map(([id,label])=>{
   const active=id===storageTab;
   return `<button id="storage-tab-${id}" role="tab" data-storage-tab="${id}" aria-selected="${active}" aria-controls="storagePanel" tabindex="${active?0:-1}" class="${active?'active':''}">${uiIcon(id==='stars'?'collection':'storage','action-glyph')}${label}</button>`;
  }).join('');
- return `<div class="collection-tabs" role="tablist" aria-label="보관함 분류">${tabs}</div><section id="storagePanel" role="tabpanel" aria-labelledby="storage-tab-${storageTab}">${storageTab==='sky'?renderObservingNotebook():storageTab==='stars'?storedStars():ownedFurnitureShelf()}</section>`;
+ return `<div class="collection-tabs" role="tablist" aria-label="보관함 분류">${tabs}</div><section id="storagePanel" role="tabpanel" aria-labelledby="storage-tab-${storageTab}">${storageTab==='stars'?storedStars():ownedFurnitureShelf()}</section>`;
 }
 function storedStars(){const all=state.dusts.filter(d=>d.stored);return `<section class="inventory-shelf"><div class="storage-note"><span>보관한 별 <b>${all.length}</b> / ${storageCapacity(state)}마리</span><small>꺼내면 이어서 키울 수 있어요.</small></div>${all.length?`<div class="storage-grid">${all.map(d=>{const info=getDust(d.id),num=copies(d.id).findIndex(x=>x.uid===d.uid)+1;return `<article class="storage-card">${dustPortrait(d,journeyComplete(d))}<div><h2>${esc(dustName(d))}${copies(d.id).length>1?' #'+num:''}</h2><p>Lv.${level(d.xp)} · ${growthName(level(d.xp))}</p><span class="storage-story-count">이야기 ${unlockedStories(d)} / 5</span></div><div class="storage-actions">${level(d.xp)>=5?`<button class="text-button" data-rename="${d.uid}" aria-label="${esc(dustName(d))} · 별명 짓기" title="별명 짓기">${uiIcon('edit')}</button>`:''}<button class="text-button" data-shared-story="${d.uid}" aria-label="${esc(dustName(d))} · 함께 쓴 이야기" title="함께 쓴 이야기">${uiIcon('story')}</button><button class="button primary" data-take-out="${d.uid}" aria-label="${esc(dustName(d))} · 꺼내서 키우기" title="꺼내서 키우기">${uiIcon('home')}</button></div></article>`}).join('')}</div>`:`<div class="empty-storage"><span>${uiIcon('storage')}</span><h2>아직 쉬고 있는 별이 없어요.</h2><p>별의 은하계에서 ‘보관하기’를 눌러보세요.<br>모든 성장 기록은 그대로 남아요.</p><button class="button secondary" data-page="room">별의 은하계로 →</button></div>`}</section>`;}
 function renderEmptyRoom(){
@@ -2864,8 +2864,8 @@ function chapterRows(chapters, origin) {
 }
 function skyCollection(){
  const chapters=collectedChapters(state,today());
- return `<section class="sky-collection">${chapters.length?chapterRows(chapters,'collection'):'<p class="collection-intro">탐험에서 별빛을 모으면 이곳에 이야기가 쌓여요.</p>'}
- <button class="button secondary" data-trip-tab="sky">별자리 달력 보기</button></section>`;
+ return `${renderObservingNotebook()}<section class="sky-collection"><h2>${tripCopy('월간 별자리 이야기','Monthly constellation stories')}</h2>
+ ${chapters.length?chapterRows(chapters,'collection'):'<p class="collection-intro">탐험에서 별빛을 모으면 이곳에 이야기가 쌓여요.</p>'}</section>`;
 }
 const monthBack = '<button class="button secondary full" data-month-back>별자리 달력으로</button>';
 function showMonthlyCard(id, origin='calendar') {
@@ -2948,7 +2948,7 @@ function renderObservingNotebook(){
   const observation=seoul
    ? `<p>${tripCopy('별빛','Starlight')} ${figure[1].length}/${figure[1].length} · ${tripCopy('완성','Complete')}</p>${date?`<p>${skyReason(date,figure,english,!state.nightSky.days[date].figure)}</p>`:''}`
    : `<p>${otherSkyReason(date,figure,english)}</p><p>${otherSkyView(date,figure,english)}</p>`;
-  return `<details class="stored-sky-note"><summary><strong>${esc(displayCopy(name))}</strong> · ${seoul?tripCopy('별빛 완성','Starlight complete'):tripCopy('관측 노트에 담음','Saved to notebook')} · ${stamp}</summary>
+  return `<details class="stored-sky-note" data-note-name="${esc(name)}"><summary><strong>${esc(displayCopy(name))}</strong> · ${seoul?tripCopy('별빛 완성','Starlight complete'):tripCopy('관측 노트에 담음','Saved to notebook')} · ${stamp}</summary>
    <h3>${tripCopy('관측 기록','Observation')} · ${origin}</h3>${observation}
    <h3>${tripCopy('짧은 이야기','Short story')}</h3><p class="observing-story">${esc(observingStories[name][english?1:0])}</p></details>`;
  }).join('');
@@ -2970,7 +2970,7 @@ function renderOtherSky(day,now){
   `<p>${day>now?tripCopy('이 날짜에 비교 별자리가 공개돼요.','The comparison constellation will appear on this date.'):tripCopy('이날 관측 노트에 담은 별자리가 없어요.','No comparison constellation was saved on this date.')}</p>`;
  return `<section class="sky-day-summary" id="otherSkyCard"><h3>${tripCopy('같은 시각, 다른 하늘','Same time, another sky')}</h3>
   ${content}${current && !card.saved?`<button type="button" class="button secondary full" data-other-sky="${day}" data-figure="${esc(figure[0])}">${tripCopy('기록과 이야기 담기','Save observation and story')}</button>`:''}
-  ${note||card?.saved?`<button type="button" class="text-button" data-storage-tab="sky">${tripCopy('별자리 보관함에서 보기','View in constellation storage')}</button>`:''}</section>`;
+  ${note||card?.saved?`<button type="button" class="text-button" data-sky-collection="${esc(figure[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`:''}</section>`;
 }
 function calendar(){
  const now=today(),day=calendarDay||now,book=state.nightSky,entry=book?.days[day],f=sky(day,entry);
@@ -2996,8 +2996,8 @@ function calendar(){
   <div class="sky-day-figure">${art(f,n)}<div><h4>${f[0]}</h4>
    <p>${tripCopy('별빛','Starlight')} ${n}/${f[1].length}${n===f[1].length?` · <b>${tripCopy('완성','Complete')}</b>`:''}</p>
    <small>${skyReason(day,f,userPrefs.language==='en',entry && !entry.figure)}</small></div></div>
-  ${day===now && n<f[1].length?`<p>${tripCopy('랜덤 탐험 보상으로 별빛을 모두 채우면 관측 기록과 이야기가 보관함에 담겨요.','Fill every star with random exploration rewards to collect the observation and story.')}</p>`:''}
-  ${n>=f[1].length?`<button type="button" class="text-button" data-storage-tab="sky">${tripCopy('별자리 보관함에서 보기','View in constellation storage')}</button>`:''}
+  ${day===now && n<f[1].length?`<p>${tripCopy('랜덤 탐험 보상으로 별빛을 모두 채우면 관측 기록과 이야기가 ‘모은 별 → 별자리 이야기’에 담겨요.','Fill every star with random exploration rewards to collect the observation and story.')}</p>`:''}
+  ${n>=f[1].length?`<button type="button" class="text-button" data-sky-collection="${esc(f[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`:''}
   ${entry?'<p>함께한 별 · '+entry.names.map(esc).join(', ')+(entry.letters?' · 엽서 '+entry.letters+'장':'')+'</p>':''}
  </section>
  ${renderOtherSky(day,now)}
@@ -3169,9 +3169,17 @@ document.addEventListener('click',e=>{
    delete state.otherSkyNotes[now];
    toast(tripCopy('관측 노트를 저장하지 못했어요. 다시 시도해 주세요.','Could not save the observing note. Please try again.'));
   }
+  if(page==='collection'&&collectionTab==='sky')$('#collectionPanel').innerHTML=skyCollection();
   return openTrips('sky',null,null,'#otherSkyTitle');
  }
- if('skyCollection' in a){collectionTab='sky';go('collection');return;}
+ if('skyCollection' in a){
+  collectionTab='sky';
+  go('collection');
+  const note=a.skyCollection && document.querySelector(`details[data-note-name="${CSS.escape(a.skyCollection)}"]`);
+  if(note){note.open=true;note.querySelector('summary').focus();}
+  else $('#collection-tab-sky')?.focus();
+  return;
+ }
  if('monthBack' in a)return openTrips('sky',null,null,skyReaderFocus);
  if(a.monthTrip){
   if(selectStory(state,monthly.byId(a.monthTrip),today()))save();

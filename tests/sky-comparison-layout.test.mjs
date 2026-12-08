@@ -39,3 +39,12 @@ test('calendar detail links reuse one shared chevron and figure sizing excludes 
  assert.doesNotMatch(style,/\.sky-day-figure svg\s*\{/);
  assert.match(style,/\.sky-day-figure \.detail-link\s*\{[^}]*word-break:keep-all/);
 });
+
+test('both comparison targets use the shared always-open Lumi observation note',()=>{
+ const source=read('dust.mjs'), style=read('monthly-sky.css');
+ const calendar=source.slice(source.indexOf('function renderOtherSky('),source.indexOf('const tripDiscoveries='));
+ assert.match(calendar,/observationNote\(otherSkyReason\(/);
+ assert.match(calendar,/observationNote\(skyReason\(/);
+ assert.doesNotMatch(calendar,/sky-observation-info/);
+ assert.match(style,/sky-day-summary > \.observation-note/);
+});

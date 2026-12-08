@@ -2993,13 +2993,13 @@ function renderObservingNotebook(){
 function renderOtherSky(day,now){
  const {figure,saved}=otherSkyCard(state,day);
  const english=userPrefs.language==='en';
- return `<section class="sky-day-summary" id="otherSkyCard"><h3>${tripCopy('같은 시각, 다른 하늘','Same time, another sky')}</h3>
+ return `<div class="sky-day-summary" id="otherSkyCard"><h3>${tripCopy('같은 시각, 다른 하늘','Same time, another sky')}</h3>
   <div class="sky-day-figure">${art(figure,figure[1].length)}<div>
   <h4 id="otherSkyTitle" tabindex="-1">${esc(displayCopy(figure[0]))}</h4>
   <p>${otherSkyView(day,figure,english)}</p></div></div><p>${otherSkyReason(day,figure,english)}</p>
   ${saved?`<button type="button" class="text-button" data-sky-collection="${esc(figure[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`
    :day===now?`<button type="button" class="button secondary full" data-other-sky="${day}" data-figure="${esc(figure[0])}">${tripCopy('기록과 이야기 담기','Save observation and story')}</button>`
-   :`<p>${tripCopy('관측 노트에는 서울 기준 당일에만 담을 수 있어요.','You can save this observation only on the selected date in Seoul.')}</p>`}</section>`;
+   :`<p>${tripCopy('관측 노트에는 서울 기준 당일에만 담을 수 있어요.','You can save this observation only on the selected date in Seoul.')}</p>`}</div>`;
 }
 function calendar(){
  const now=today(),day=calendarDay||now,book=state.nightSky,entry=book?.days[day],f=sky(day,entry);
@@ -3020,7 +3020,8 @@ function calendar(){
  return `<section class="sky-calendar" data-today="${now}" aria-labelledby="skyDateHeading"><h3 id="skyDateHeading">${tripCopy('이날의 별자리','Constellations for this date')}</h3>
  <details class="sky-date-picker"><summary id="skyDateChoice" class="button secondary">${monthLabel} · ${tripCopy('날짜 변경','Change date')}</summary><label>${tripCopy('관측 날짜','Observation date')} <input type="date" min="0001-01-01" max="9999-12-31" value="${day}" id="skyDate"></label></details>
  <div class="sky-five-days" role="group" aria-label="${tripCopy('관측 날짜','Observation date')}">${cells}</div>
- <section class="sky-day-summary">
+ <section class="sky-day-comparison" aria-label="${tripCopy('이날의 하늘 비교','Sky comparison for this date')}">
+ <div class="sky-day-summary">
   <h3>${tripCopy('서울 밤 9시','Seoul at 9 pm')}</h3>
   <div class="sky-day-figure">${art(f,n)}<div><h4>${f[0]}</h4>
    <p>${tripCopy('별빛','Starlight')} ${n}/${f[1].length}${n===f[1].length?` · <b>${tripCopy('완성','Complete')}</b>`:''}</p>
@@ -3028,8 +3029,9 @@ function calendar(){
   ${day===now && n<f[1].length?`<p>${tripCopy('랜덤 탐험 보상으로 별빛을 모두 채우면 관측 기록과 이야기가 ‘모은 별 → 별자리 이야기’에 담겨요.','Fill every star with random exploration rewards to collect the observation and story.')}</p>`:''}
   ${n>=f[1].length?`<button type="button" class="text-button" data-sky-collection="${esc(f[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`:''}
   ${entry?'<p>함께한 별 · '+entry.names.map(esc).join(', ')+(entry.letters?' · 엽서 '+entry.letters+'장':'')+'</p>':''}
- </section>
+ </div>
  ${renderOtherSky(day,now)}
+ </section>
 </section>`;
 }
 document.addEventListener('change',e=>{if(e.target.id==='skyDate'&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){selectCalendarDay(e.target.value);}});

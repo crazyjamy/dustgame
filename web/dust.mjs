@@ -1,3 +1,4 @@
+import {storyStep,storyRow} from './story-timeline.mjs?v=shared-row';
 import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar} from './star-lifecycle.mjs';
 import finalLetters from './final-postcard-text.mjs';
 import {mountFinalPostcard} from './final-postcards.mjs?v=practice-preview';
@@ -15,7 +16,7 @@ import {bindPortraitPet} from './petting.mjs?v=action-feedback';
 import {today,sky,art,light} from './constellation.mjs?v=ae1f07f1';
 import {completedPostcards, releaseMonth, creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=postcard-release';
 import {monthlyStories as practiceStories} from './monthly-story-data.mjs';
-import {monthlyViews} from './monthly-sky-view.mjs?v=growth-cards-353';
+import {monthlyViews} from './monthly-sky-view.mjs?v=shared-row';
 import {designs,designCost,designLayer} from './furniture-designs.mjs?v=soft-ornaments';
 import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=soft-ornaments';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
@@ -322,7 +323,7 @@ function renderEmptyRoom(){
 function archiveDust(uid){const r=storeDust(state,uid);if(!r.ok)return toast(r.message);save();close();render();toast('보관함에서 쉬는 별 · '+dustName(r.dust)+' · 레벨과 이야기는 그대로예요.','storage');}
 function bringBack(uid){const r=takeOutDust(state,uid);if(!r.ok)return toast(r.message);save();close();go('room');toast('다시 만난 별 · '+dustName(r.dust)+' · Lv.'+level(r.dust.xp)+'부터 이어서 키워주세요.');}
 function openStorage(){storageTab='stars';go('storage');}
-function storyList(uid){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const info=getDust(d.id),count=unlockedStories(d);storyModal('growth-list',()=>storyList(uid),info.name+'의 우주 이야기',`${dustPortrait(d,journeyComplete(d))}${hasJourney(d)?`<p class="journey-question">${esc(journeyFor(d).question)}</p>`:''}<p>Lv.${level(d.xp)} · 열린 이야기 ${count} / 5<br>관측 주제 · ${esc(STORIES[d.id][0].topic)}</p><div class="story-chapters">${STORIES[d.id].map((story,i)=>{const open=i<count,read=d.readStories.includes(i);return `<button data-chapter="${uid}:${i}" ${open?'':'disabled'} class="${read?'read':open?'is-unread':''}"><span class="chapter-number">${String(i+1).padStart(2,'0')}</span><span><b>${open?story.title:'아직 잠든 이야기'}</b><small>${open?read?'읽은 이야기':'새 이야기':'Lv.'+(i+2)+'에 열려요'}</small></span><i>${uiIcon(open?'arrow':'lock')}</i></button>`}).join('')}</div>${journeyExtra(d)}`);}
+function storyList(uid){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const info=getDust(d.id),count=unlockedStories(d);storyModal('growth-list',()=>storyList(uid),info.name+'의 우주 이야기',`${dustPortrait(d,journeyComplete(d))}${hasJourney(d)?`<p class="journey-question">${esc(journeyFor(d).question)}</p>`:''}<p>Lv.${level(d.xp)} · 열린 이야기 ${count} / 5<br>관측 주제 · ${esc(STORIES[d.id][0].topic)}</p><ol class="growth-timeline" role="list">${STORIES[d.id].map((story,i)=>{const open=i<count,read=d.readStories.includes(i);return storyStep(open,storyRow({title:open?story.title:'아직 잠든 이야기',label:open?(read?'읽은 이야기':'새 이야기'):'Lv.'+(i+2)+'에 열려요',available:open,unread:!read,action:`data-chapter="${uid}:${i}"`}))}).join('')}</ol>${journeyExtra(d)}`);}
 function unreadAfterwords(d){return (state.life.afterwords||[]).filter(e=>e.uid===d.uid&&!e.read).length;}
 function journeyCue(d){
  const clue=nextStoryClue(state,d);
@@ -475,10 +476,25 @@ function archivedPostcards(completed){
  return `<div class="final-letters">${completed.map(([id])=>archiveButton(id)).join('')}${memories}</div>`;
 }
 
+function storyBookSection(section,uid,empty){
+ const {id,title,entries}=section;
+ const row=e=>storyRow({icon:e.kind==='postcard'?'mail':'story',title:e.title,label:e.label,available:e.available,unread:!e.read,action:`data-shared-entry="${uid}|${e.key}"`});
+ let count=entries.filter(e=>e.available).length+'편';
+ let content=entries.map(row).join('');
+ if(id==='growth'){
+  const chapters=entries.filter(e=>e.kind==='growth');
+  const opened=chapters.filter(e=>e.available).length;
+  count=tripCopy('열린 이야기 '+opened+' / '+chapters.length+'편',opened+' / '+chapters.length+' unlocked');
+  const steps=chapters.map(e=>storyStep(e.available,row(e))).join('');
+  content=`<ol class="growth-timeline" role="list">${steps}</ol>`+entries.filter(e=>e.kind!=='growth').map(row).join('');
+ }
+ return `<section class="shared-record-section" aria-labelledby="record-heading-${id}"><header><h3 id="record-heading-${id}">${title}</h3><small>${count}</small></header>${entries.length?content:`<p class="shared-record-empty">${empty[id]}</p>`}</section>`;
+}
+
 function sharedStoryBook(uid){
  const d=state.dusts.find(x=>x.uid===uid);if(!d)return;
  const sections=sharedRecords(state,d),clue=nextStoryClue(state,d),empty={growth:'아직 열린 성장 이야기가 없어요.',postcards:'아직 도착한 엽서와 여행 이야기가 없어요.',place:'함께 쌓은 자리의 추억이 여기에 남아요.',friends:'친구와 나눈 순간이 여기에 남아요.'};
- storyModal('records',()=>sharedStoryBook(uid),'함께 쓴 이야기',`<header class="shared-book-profile">${dustPortrait(d,journeyComplete(d))}<div><h3>${esc(dustName(d))}</h3><p>${sharedRecordSummary(d)}</p></div></header><section class="first-meeting"><h3>${tripCopy('첫 만남','First meeting')}</h3><p>${esc(displayCopy(getDust(d.id).story))}</p></section><div class="shared-book-clue"><p>${esc(clue.line)}</p>${clue.action==='book'?'':`<button class="text-button detail-link" data-record-clue="${uid}">다음 단서 · ${esc(clue.label)}</button>`}</div><div class="shared-record-sections">${sections.map(section=>`<section class="shared-record-section" aria-labelledby="record-heading-${section.id}"><header><h3 id="record-heading-${section.id}">${section.title}</h3><small>${section.entries.filter(e=>e.available).length}편</small></header>${section.entries.length?section.entries.map(e=>e.available?`<button class="shared-record-row ${e.read?'':'is-unread'}" data-shared-entry="${uid}|${e.key}"><span><b>${esc(e.title)}</b><small>${esc(e.label)}</small></span>${uiIcon(e.kind==='postcard'?'mail':'story')}</button>`:`<div class="shared-record-row is-locked"><span><b>${esc(e.title)}</b><small>${esc(e.label)}</small></span>${uiIcon('lock')}</div>`).join(''):`<p class="shared-record-empty">${empty[section.id]}</p>`}</section>`).join('')}</div>${observationEntry(d)}<button class="text-button detail-link shared-detail-return" data-detail="${d.id}" data-detail-uid="${uid}">별 상세보기</button>`);
+ storyModal('records',()=>sharedStoryBook(uid),'함께 쓴 이야기',`<header class="shared-book-profile">${dustPortrait(d,journeyComplete(d))}<div><h3>${esc(dustName(d))}</h3><p>${sharedRecordSummary(d)}</p></div></header><section class="first-meeting"><h3>${tripCopy('첫 만남','First meeting')}</h3><p>${esc(displayCopy(getDust(d.id).story))}</p></section>${clue.action==='book'?'':`<div class="shared-book-clue"><button class="text-button detail-link" data-record-clue="${uid}">다음 단서 · ${esc(clue.label)}</button></div>`}<div class="shared-record-sections">${sections.map(section=>storyBookSection(section,uid,empty)).join('')}</div>${observationEntry(d)}<button class="text-button detail-link shared-detail-return" data-detail="${d.id}" data-detail-uid="${uid}">별 상세보기</button>`);
  $('.modal-card').classList.add('shared-story-dialog');
 }
 function readGrowthStory(dust,index){
@@ -504,10 +520,13 @@ function journeyExtra(d,compact=false){
  const p=personality(d.id),profile=aftermathFor(d),started=d.readStories.includes(0),entries=state.life.afterwords.filter(e=>e.uid===d.uid);
  const hints={favorite:`${p.favorite.name} 가까이에 놓기 · 설치물 레벨 무관`,route:`${STORY_ROUTES[profile.route]}에서 돌아오기`,friend:'다른 종류의 별과 가까이 지내기',complete:'다섯 이야기를 모두 읽기'};
  const canPlace=started&&!d.stored&&!isAway(state,d.uid);
- const content=`<section class="journey-afterword afterword-collection" aria-label="함께 남긴 후일담">${compact?'':`<header><h3>함께 남긴 후일담</h3><small>열린 장면 ${entries.length} / 4</small></header>`}${!started?'<p>첫 이야기를 읽으면 후일담을 모을 수 있어요.</p>':''}<div class="afterword-rows">${AFTERWORD_KINDS.map(kind=>{
+ const content=`<section class="journey-afterword afterword-collection" aria-label="함께 남긴 후일담">${compact?'':`<header><h3>함께 남긴 후일담</h3><small>열린 장면 ${entries.length} / 4</small></header>`}${!started?'<p>첫 이야기를 읽으면 후일담을 모을 수 있어요.</p>':''}<ol class="growth-timeline" role="list">${AFTERWORD_KINDS.map(kind=>{
   const e=afterwordRecord(state,d,kind);
-  return e?`<button class="afterword-row ${e.read?'is-read':'is-new'}" data-afterword="${d.uid}:${kind}"><span><b>${AFTERWORD_LABELS[kind]}</b><small>${esc(afterwordScene(d,e,p.favorite).title)}</small></span><em>${e.read?'다시 읽기':'새 장면'}</em></button>`:`<div class="afterword-row is-locked"><span><b>${AFTERWORD_LABELS[kind]}</b>${started?`<small>${esc(hints[kind])}</small>`:''}</span>${uiIcon('lock')}${canPlace&&kind==='favorite'?`<button class="button secondary full" data-cozy-place="${d.uid}">${state.decorations.includes(p.favorite.id)?'곁에 놓기':'설치물 찾기'}</button>`:canPlace&&kind==='route'?`<button class="text-button" data-story-route="${d.uid}">${routeUnlocked(state,profile.route)?'랜덤 탐험 수첩 열기':'은하계 Lv.'+routeUnlockLevel(profile.route)}</button>`:canPlace&&kind==='friend'?`<button class="text-button" data-story-friend="${d.uid}">곁에 놓기</button>`:''}</div>`;
- }).join('')}</div><p class="afterword-footnote help-text">읽은 후일담은 은하계의 말과 작은 반응으로 남아요.</p></section>`;
+  const label=e?(e.read?'다시 읽기':'새 장면')+' · '+AFTERWORD_LABELS[kind]:(started?hints[kind]:'첫 이야기 뒤에 이어져요');
+  const row=storyRow({title:e?afterwordScene(d,e,p.favorite).title:AFTERWORD_LABELS[kind],label,available:!!e,unread:e&&!e.read,action:`data-afterword="${d.uid}:${kind}"`});
+  const extra=e?'':(canPlace&&kind==='favorite'?`<button class="button secondary full" data-cozy-place="${d.uid}">${state.decorations.includes(p.favorite.id)?'곁에 놓기':'설치물 찾기'}</button>`:canPlace&&kind==='route'?`<button class="text-button" data-story-route="${d.uid}">${routeUnlocked(state,profile.route)?'랜덤 탐험 수첩 열기':'은하계 Lv.'+routeUnlockLevel(profile.route)}</button>`:canPlace&&kind==='friend'?`<button class="text-button" data-story-friend="${d.uid}">곁에 놓기</button>`:'');
+  return storyStep(!!e,row+extra);
+ }).join('')}</ol><p class="afterword-footnote help-text">읽은 후일담은 은하계의 말과 작은 반응으로 남아요.</p></section>`;
  return compact?`<details class="journey-afterword afterword-disclosure"><summary>함께 남긴 후일담 <small>${entries.length} / 4${unreadAfterwords(d)?` · 새 장면 ${unreadAfterwords(d)}`:''}</small></summary>${content}</details>`:content;
 }
 function afterwordBook(uid,kind='favorite'){
@@ -895,7 +914,7 @@ function starStoryRow(star,unread){
   const entry=profileRow('story',tripCopy('새 이야기','New story'),unread.title,`data-shared-entry="${star.uid}|${esc(unread.key)}"`,'star-news');
   return `<div class="star-news-group">${entry}<button class="text-button" data-shared-story="${star.uid}" aria-label="함께 쓴 이야기" title="함께 쓴 이야기">${uiIcon('journal')}</button></div>`;
  }
- return profileRow('story',tripCopy('함께 쓴 이야기','Our stories'),nextStoryClue(state,star).line,`data-shared-story="${star.uid}"`);
+ return profileRow('story',tripCopy('함께 쓴 이야기','Our stories'),sharedRecordSummary(star),`data-shared-story="${star.uid}"`);
 }
 function growthAction(d,star){
  const rank=star?level(star.xp):0;
@@ -1624,14 +1643,12 @@ function furnitureBook(id,returnIndex=null){
  const lv=furnitureLevel(state,id);
  const rows=FURNITURE_STORIES[id].map(([title],i)=>{
   const open=i<lv;
-  return `<button type="button" class="shared-record-row${open?'':' is-locked'}" data-furniture-chapter="${id}:${i}" ${open?'':'disabled'} ${returnIndex===i?'aria-current="true"':''}>
-   <span><b>${open?esc(title):'잠긴 이야기'}</b><small>${open?'Lv.'+(i+1):'Lv.'+(i+1)+'에 열리는 이야기'}</small></span>
-   ${uiIcon(open?'story':'lock')}</button>`;
+  return storyStep(open,storyRow({title:open?title:'잠긴 이야기',label:open?'Lv.'+(i+1):'Lv.'+(i+1)+'에 열리는 이야기',available:open,action:`data-furniture-chapter="${id}:${i}" ${returnIndex===i?'aria-current="true"':''}`}));
  }).join('');
  storyModal('furniture-list',()=>furnitureBook(id,returnIndex),f.name+'의 작은 이야기',`${furnitureStoryHero(id,lv)}
  ${lv?ornamentControls(id,lv,true):''}
  ${lv?'':'<p>아직 우리 은하계에 오지 않은 설치물예요.<br>별빛 임무에서 보상을 받으면 첫 이야기가 열려요.</p>'}
- <div class="furniture-record-list" role="group" aria-label="가구 이야기 목록">${rows}</div>`,()=>{
+ <ol class="growth-timeline" role="list" aria-label="가구 이야기 목록">${rows}</ol>`,()=>{
   if(returnIndex!==null) $('#modal [aria-current="true"][data-furniture-chapter]')?.focus();
  });
 }
@@ -1701,7 +1718,7 @@ function roomListContent(compact=false){
  ${compact?'<div class="mission-expansion-card">':''}<section class="room-level-next"><h3>${capacity?`Lv.${next.level} · ${capacity}`:title}</h3>
  ${next?roomPaymentControls(next)+hint:''}</section>${compact?storyFooter+'</div>':''}${state.roomGrowth.legacyRoutes?'<p class="room-legacy-note">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':''}${available.length?`<div class="room-unclaimed"><b>새 이야기와 보상 ${available.length}개</b>${available.map(c=>`<button class="button secondary" data-room-chapter="${c.level}">Lv.${c.level} · ${c.title} ↗</button>`).join('')}</div>`:''}`;
  if(compact)return overview;
- return overview+`<div class="room-decades">${renderProgressCards([{level:0,name:'작은 쉼터',title:'처음 펼친 성단 지도',reward:'첫 두 자리에서 시작해요'},...ROOM_CHAPTERS],c=>c.level===0?state.roomLevel>=10:state.roomLevel>=Math.min(100,c.level+9)&&state.roomGrowth.claimed.includes(c.level),(c,done)=>{const lo=c.level||1,hi=c.level===100?100:c.level===0?9:c.level+9,open=state.roomLevel>=lo,claimed=c.level&&state.roomGrowth.claimed.includes(c.level);return `<details class="${done?'progress-complete':''}"${state.roomLevel>=lo&&state.roomLevel<=hi?' open':''}><summary><b>Lv.${lo}${hi>lo?'–'+hi:''} · ${c.name}</b><span>${open?claimed?'수령 완료':c.level?'이야기 열림':state.roomLevel<=hi?'성장 중':'완료':`<span role="img" aria-label="잠김">${uiIcon('lock')}</span>`}</span></summary><p>${c.reward}</p>${c.level?`<button class="button secondary" data-room-chapter="${c.level}" ${open?'':'disabled'}>${claimed?'이야기 다시 읽기':'이야기와 보상 보기'}</button>`:'<button class="text-button detail-link" data-room-story="1">첫 은하계의 이야기 읽기</button>'}${claimed?`<button class="button secondary" data-room-decor="${state.roomGrowth.decor===c.level?0:c.level}">${state.roomGrowth.decor===c.level?'장식 넣어두기':'보상 장식 놓기'}</button>`:''}${growthLevelTable(lo,hi,state.roomLevel)}</details>`;})}</div>`;}
+ return overview+`<div class="room-decades">${renderProgressCards([{level:0,name:'작은 쉼터',title:'처음 펼친 성단 지도',reward:'첫 두 자리에서 시작해요'},...ROOM_CHAPTERS],c=>c.level===0?state.roomLevel>=10:state.roomLevel>=Math.min(100,c.level+9)&&state.roomGrowth.claimed.includes(c.level),(c,done)=>{const lo=c.level||1,hi=c.level===100?100:c.level===0?9:c.level+9,open=state.roomLevel>=lo,claimed=c.level&&state.roomGrowth.claimed.includes(c.level);return storyStep(open,`<details class="${done?'progress-complete':''}"${state.roomLevel>=lo&&state.roomLevel<=hi?' open':''}>${storyRow({title:`Lv.${lo}${hi>lo?'–'+hi:''} · ${c.name}`,label:open?(claimed?'수령 완료':c.level?'이야기 열림':state.roomLevel<=hi?'성장 중':'완료'):'잠김',available:open,disclosure:true})}<p>${c.reward}</p>${c.level?`<button class="button secondary" data-room-chapter="${c.level}" ${open?'':'disabled'}>${claimed?'이야기 다시 읽기':'이야기와 보상 보기'}</button>`:'<button class="text-button detail-link" data-room-story="1">첫 은하계의 이야기 읽기</button>'}${claimed?`<button class="button secondary" data-room-decor="${state.roomGrowth.decor===c.level?0:c.level}">${state.roomGrowth.decor===c.level?'장식 넣어두기':'보상 장식 놓기'}</button>`:''}${growthLevelTable(lo,hi,state.roomLevel)}</details>`);},rows=>`<ol class="growth-timeline" role="list">${rows.join('')}</ol>`)}</div>`;}
 function openRooms(fromSettings=false){
  const open=fromSettings?settingsPage:modal;
  const missionReturn=fromSettings?'':'<button class="text-button mission-return" data-quest-guide="progress">← 별빛 임무</button>';
@@ -1762,17 +1779,17 @@ function preferenceDetails(d,star,resident){
   <section><h3>“${esc(displayCopy(favorite.words))}”</h3><p>${esc(response)}</p></section>
   <section>${label?`<h4>${label}</h4>`:''}<p>${esc(hint)}</p>${action?`<button class="button secondary full" ${action}>${button}</button>`:''}</section></div>`;
 }
-function groupedProgressCards(active,completed){
- if(!completed.length)return active.join('');
- return active.join('')+`<h4 class="completed-cards-heading">${tripCopy('완료','Completed')} <small>${completed.length}</small></h4>`+completed.join('');
+function groupedProgressCards(active,completed,group=rows=>rows.join('')){
+ if(!completed.length)return group(active);
+ return (active.length?group(active):'')+`<h4 class="completed-cards-heading">${tripCopy('완료','Completed')} <small>${completed.length}</small></h4>`+group(completed);
 }
-function renderProgressCards(items,isComplete,renderCard){
+function renderProgressCards(items,isComplete,renderCard,group){
  const active=[],completed=[];
  for(const item of items){
   const done=isComplete(item);
   (done?completed:active).push(renderCard(item,done));
  }
- return groupedProgressCards(active,completed);
+ return groupedProgressCards(active,completed,group);
 }
 function wishRow({d,w}){
  const item=personality(d.id).favorite;
@@ -2341,7 +2358,7 @@ function economyBook(fromSettings=false){
 
 function memoryChapterList(index,progress){
  const m=state.roomMemory;
- return `<ol class="memory-chapters">${ROOM_MEMORY.map((c,i)=>{const read=m.read.includes(i),open=read||i===progress.next&&progress.canRead;return `<li><button data-memory-chapter="${i+1}"${index===i?' aria-current="true"':''} ${open?'':'disabled'}><span>${i===0?'시작':i===4?'완성':'0'+i}</span><div><b>${c.title}</b><small>${read?'읽음 · 다시 읽기':open?i===4?'마지막 기억 읽고 장식 받기':'새 기억 읽기':i<4&&m.unlocked.includes(i)?'행동 완료 · 앞의 기억을 먼저 읽어요':c.condition}</small></div><i>${uiIcon(open?'arrow':'lock')}</i></button></li>`;}).join('')}</ol>`;
+ return `<ol class="growth-timeline" role="list">${ROOM_MEMORY.map((c,i)=>{const read=m.read.includes(i),open=read||i===progress.next&&progress.canRead;return storyStep(open,storyRow({title:c.title,label:(i===0?'시작':i===4?'완성':'0'+i)+' · '+(read?'읽음 · 다시 읽기':open?(i===4?'마지막 기억 읽고 장식 받기':'새 기억 읽기'):i<4&&m.unlocked.includes(i)?'행동 완료 · 앞의 기억을 먼저 읽어요':c.condition),available:open,unread:open&&!read,action:`data-memory-chapter="${i+1}" ${index===i?'aria-current="true"':''}`}));}).join('')}</ol>`;
 }
 function openMemoryGrowth(){
  const stars=roomResidents(state);
@@ -2809,8 +2826,10 @@ let calendarDay='', monthViewId='', skyDatesOpen=false, skyMonthlyOpen=false, sk
 
 const monthly = monthlyViews({esc,copy:tripCopy});
 function chapterRows(chapters, origin) {
- return chapters.map(({story,index,date,fresh})=>`<button type="button" class="shared-record-row${fresh?' needs-review':''}" id="chapter-${origin}-${story.id}-${index}" data-month-origin="${origin}" data-month-read="${story.id}-${index}">
-  <span><b>${esc(story.episodes[index][0])}</b><small><span>${esc(story.name)}</span> · <span>${index+1}화</span>${origin==='collection'?` · <span>${date||'날짜 기록 없음'}</span>`:''}${fresh?' · <span>새 이야기</span>':''}</small></span>${uiIcon('story')}</button>`).join('');
+ return chapters.map(({story,index,date,fresh})=>storyRow({
+  title:story.episodes[index][0],label:[story.name,(index+1)+'화',origin==='collection'?(date||'날짜 기록 없음'):'',fresh?'새 이야기':''].filter(Boolean).join(' · '),
+  unread:fresh,action:`id="chapter-${origin}-${story.id}-${index}" data-month-origin="${origin}" data-month-read="${story.id}-${index}"`
+ })).join('');
 }
 function skyCollection(){
  const chapters=collectedChapters(state,today());
@@ -3024,11 +3043,10 @@ function travelBook(i){
  const records=travelRecords(i),j=journal(state);
  const groups=[[tripCopy('탐험에서 발견한 이야기','Expedition discoveries'),records.slice(0,d.quests.length)],
   [displayCopy(d.furniture),records.slice(d.quests.length)]];
- const sections=groups.map(([title,entries],group)=>`<section class="shared-record-section" aria-labelledby="travel-group-${group}"><header><h3 id="travel-group-${group}">${esc(title)}</h3><small>${entries.filter(e=>e.available).length} / ${entries.length}</small></header>${entries.map(e=>{
+ const sections=groups.map(([title,entries],group)=>`<section class="shared-record-section" aria-labelledby="travel-group-${group}"><header><h3 id="travel-group-${group}">${esc(title)}</h3><small>${entries.filter(e=>e.available).length} / ${entries.length}</small></header><ol class="growth-timeline" role="list">${entries.map(e=>{
   const label=e.available?tripCopy(e.read?'읽은 이야기':'새 이야기',e.read?'Read':'New'):e.condition;
-  const content=`<span><b>${esc(e.available?e.title:tripCopy('잠긴 이야기','Locked story'))}</b><small>${esc(label)}</small></span>${uiIcon(e.available?'story':'lock')}`;
-  return e.available?`<button class="shared-record-row ${e.read?'':'is-unread'}" data-travel-entry="${i}|${e.key}">${content}</button>`:`<div class="shared-record-row is-locked">${content}</div>`;
- }).join('')}</section>`).join('');
+  return storyStep(e.available,storyRow({title:e.available?e.title:tripCopy('잠긴 이야기','Locked story'),label,available:e.available,unread:!e.read,action:`data-travel-entry="${i}|${e.key}"`}));
+ }).join('')}</ol></section>`).join('');
  storyModal('travel-book',()=>travelBook(i),displayCopy('함께 쓴 이야기'),`<header class="shared-book-profile">${tripFurnitureArt(i,j.levels[i]||1)}<div><h3>${esc(displayCopy(d.name))}</h3><p>${tripCopy('읽은 이야기','Stories read')} ${records.filter(e=>e.available&&e.read).length} / ${records.filter(e=>e.available).length}</p></div></header><div class="shared-record-sections">${sections}</div>`);
  $('.modal-card').classList.add('shared-story-dialog');
 }

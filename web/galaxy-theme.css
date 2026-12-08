@@ -643,7 +643,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 }
 .room-dust:has(.rub-bubble.show) :is(.life-bubble, .dust-name) { visibility: hidden; }
 
-#modal .modal-card :where(.rooms-intro, .room-decades > details,
+#modal .modal-card :where(.rooms-intro, .room-decades details,
   .character-gallery article, .desk-return-loot, .desk-entry select) {
   background: var(--color-surface-inset);
   border-color: var(--color-border-subtle);
@@ -3375,11 +3375,11 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   flex: none;
 }
 #modal .rooms-dialog .room-decades { gap: var(--space-related); margin-top: var(--space-section); }
-#modal .rooms-dialog .room-decades > details {
+#modal .rooms-dialog .room-decades details {
   border: 0; background: var(--color-surface-raised);
   padding: 0 var(--space-panel);
 }
-#modal .rooms-dialog .room-decades > details[open] { padding-bottom: var(--space-panel); }
+#modal .rooms-dialog .room-decades details[open] { padding-bottom: var(--space-panel); }
 #modal .rooms-dialog .room-decades summary { min-height: var(--size-reading-target); padding-block: var(--space-related); }
 #modal .rooms-dialog .room-decades summary b { font-size: var(--type-item-title); color: var(--color-text-primary); }
 #modal .rooms-dialog .room-decades summary::after {
@@ -3975,7 +3975,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 #modal .quest-guide-dialog #furnitureMissions .daily-wish,
 #modal .life-dialog .journal-section .life-entry,
 #modal .related-themes .theme-clue-link,
-#modal :is(.rooms-dialog, .quest-guide-dialog) .room-decades > details,
+#modal :is(.rooms-dialog, .quest-guide-dialog) .room-decades details,
 #modal .desk-history article,
 #modal .settings-actions > .record-help,
 #modal .settings-dialog .player-options > .record-help,
@@ -4884,3 +4884,90 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   width: auto;
   margin-inline: calc(-1 * var(--space-panel));
 }
+
+
+:is(#main,#modal) .growth-timeline {
+  border-inline-start: 0;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-action);
+}
+.growth-timeline .growth-step {
+  position: relative;
+  padding-inline-start: 24px;
+  --step-color: var(--color-text-secondary);
+}
+.growth-timeline .growth-step.is-open { --step-color: var(--color-action-primary); }
+.growth-timeline .growth-step::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 2px solid var(--step-color);
+  border-radius: var(--radius-circle);
+  z-index: 1;
+  background: var(--color-surface-panel);
+  pointer-events: none;
+}
+.growth-timeline .is-open::before { background: var(--step-color); }
+.growth-timeline .growth-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 7px;
+  top: 50%;
+  height: auto;
+  bottom: calc(-1 * var(--space-action));
+  width: 2px;
+  background: var(--color-border-subtle);
+  pointer-events: none;
+}
+.growth-timeline .is-open:has(+ .is-open)::after { background: var(--color-action-primary); }
+.growth-timeline + .shared-record-row { margin-top: var(--space-action); }
+
+.growth-timeline > .growth-step { min-width: 0; }
+.growth-timeline > .growth-step:not(:first-child) { --incoming-line: var(--color-border-subtle); }
+.growth-timeline > .is-open + .is-open { --incoming-line: var(--color-action-primary); }
+.growth-timeline > .growth-step {
+  background-image: linear-gradient(var(--incoming-line, transparent), var(--incoming-line, transparent));
+  background-size: 2px 50%;
+  background-position: 7px top;
+  background-repeat: no-repeat;
+}
+.growth-timeline > .growth-step > button { width: 100%; }
+
+:is(#main,#modal) .growth-step .chapter-list-row { margin: 0; }
+#modal .rooms-dialog .room-decades details:has(> .chapter-list-row) { padding-inline: 0; }
+#modal .room-decades details > .chapter-list-row {
+  min-height: 64px;
+  padding: var(--space-action) var(--space-panel);
+}
+#modal .room-decades details > .chapter-list-row > span { display: grid; text-align: start; }
+#modal .room-decades details > .chapter-list-row::after { display: none; }
+#modal .room-decades details > .chapter-list-row ~ * { margin-inline: var(--space-panel); max-width: calc(100% - 2 * var(--space-panel)); }
+#modal .room-decades details > summary.chapter-list-row > span {
+  margin: 0;
+  background: transparent;
+  padding: 0;
+}
+
+:is(#main,#modal) .growth-step .shared-record-row.chapter-list-row,
+:is(#main,#modal) .shared-record-row.chapter-list-row {
+  padding: var(--space-action) var(--space-panel);
+}
+:is(#main,#modal) .chapter-list-row {
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--color-surface-raised);
+  overflow-wrap: anywhere;
+}
+.chapter-list-row + .chapter-list-row { margin-top: var(--space-action); }
+.chapter-list-row > span { gap: var(--space-caption); }
+:is(#main,#modal) .chapter-list-row.is-unread { background: var(--color-reward-surface); }
+:is(#main,#modal) .chapter-list-row.is-locked { background: var(--color-surface-disabled); }
+:is(#main,#modal) button.chapter-list-row:hover { background: var(--color-surface-hover); }

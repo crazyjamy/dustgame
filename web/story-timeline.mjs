@@ -1,0 +1,18 @@
+import {uiIcon} from './ui-icons.mjs?v=settings-rows';
+
+export function storyStep(available, content) {
+  const state = available ? 'is-open' : 'is-locked';
+  return `<li class="growth-step ${state}">${content}</li>`;
+}
+
+export function storyRow({title, label, available = true, unread = false, action = '', icon = 'story', disclosure = false}) {
+  const tag = disclosure ? 'summary' : available ? 'button' : 'div';
+  const state = available ? (unread ? ' is-unread' : '') : ' is-locked';
+  const attrs = disclosure ? '' : available ? 'type="button" ' + action : '';
+  return `<${tag} class="shared-record-row chapter-list-row${state}" ${attrs}>
+    <span><b>${escapeText(title)}</b><small>${escapeText(label)}</small></span>
+    ${uiIcon(available ? icon : 'lock')}</${tag}>`;
+}
+function escapeText(value) {
+  return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}

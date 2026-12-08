@@ -1,3 +1,4 @@
+import {storyStep,storyRow} from './story-timeline.mjs?v=shared-row';
 import {storyNavigation} from './story-navigation.mjs';
 import {uiIcon} from './ui-icons.mjs?v=touch';
 import {art, constellationFigure} from './constellation.mjs?v=ae1f07f1';
@@ -51,9 +52,10 @@ function episodeCard(story,index,label,buttonLabel){
           ? '<button class="button secondary" data-month-target="'+s.id+'">이 별자리에 귀환 별빛 모으기</button>' : '';
       const rows = s.episodes.map(([title],i)=>{
         const open=i<p.opened;
-        return '<button class="month-episode" '+(open?'data-month-read="'+s.id+'-'+i+'"':'disabled')+'><span>'+releaseDays[i]+'일</span><b>'+esc(title)+'</b><small>'+(open?'읽기':i>=p.due?'공개 예정':'별빛 대기')+'</small></button>';
+        return storyStep(open,storyRow({title,label:releaseDays[i]+'일 · '+(open?'읽기':i>=p.due?'공개 예정':'별빛 대기'),available:open,action:`data-month-read="${s.id}-${i}"`}));
+
       }).join('');
-      page='<label for="monthlyArchive">읽을 달</label><div class="select-field"><select id="monthlyArchive">'+options+'</select></div><h3>'+esc(s.title)+'</h3><p class="month-count">'+p.opened+'/5편 열림 · 귀환 별빛 '+p.credits+'/5개</p>'+latest+'<p>'+progress+'</p>'+actions+'<div class="story-chapters month-chapters">'+rows+'</div>'+
+      page='<label for="monthlyArchive">읽을 달</label><div class="select-field"><select id="monthlyArchive">'+options+'</select></div><h3>'+esc(s.title)+'</h3><p class="month-count">'+p.opened+'/5편 열림 · 귀환 별빛 '+p.credits+'/5개</p>'+latest+'<p>'+progress+'</p>'+actions+'<ol class="growth-timeline" role="list">'+rows+'</ol>'+
         (p.cardReady?'<button class="month-card-link" data-month-card="'+s.id+'">'+cover(s,true)+'<b>완성 엽서 읽기</b></button>':'');
     }
     return '<section class="monthly-book" aria-label="월간 별자리 이야기">'+page+'</section>';

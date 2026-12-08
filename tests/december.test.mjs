@@ -1,116 +1,69 @@
-// node --test tests/december.test.mjs (Node 20+, no packages required)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState,restore} from '../web/dust-engine.mjs';
-import {today,light} from '../web/constellation.mjs';
+import {today,light,sky} from '../web/constellation.mjs';
 import {depart,collectTrip} from '../web/star-trips.mjs';
-import {currentStory,activeStory,selectStory,status,creditReturn,markChapterRead,collectedChapters} from '../web/monthly-sky.mjs';
+import {editions,activeStory,selectStory,status,creditReturn,markChapterRead,collectedChapters,completedPostcards} from '../web/monthly-sky.mjs';
 import {monthlyViews} from '../web/monthly-sky-view.mjs';
-
-const boundary=Date.parse('2026-11-30T15:00:00Z');
-const nov='2026-11-30', dec='2026-12-01';
-const cas=currentStory(nov), ori=currentStory(dec);
-const views=()=>monthlyViews({esc:String,notePanel:(title,body)=>title+body});
-const reload=(state,now=boundary)=>restore(JSON.stringify(state),now);
-function seed(n) {
-  const state=createState(boundary-3600000);
-  for(let i=1;i<=n;i++) creditReturn(state,'별'+i,nov);
-  return state;
-}
-test('KST midnight switches the edition at the exact millisecond',t=>{
-  const clock=t.mock.method(Date,'now',()=>boundary-1);
-  assert.equal(today(),nov);
-  assert.equal(currentStory(today()).id,'Cas');
-  clock.mock.mockImplementation(()=>boundary);
-  assert.equal(today(),dec);
-  assert.equal(currentStory(today()).id,'Ori');
-  assert.equal(ori.title,'세 단추 아래의 작은 안개');
+const boundary=Date.parse('2026-11-30T15:00:00Z'),nov='2026-11-30',dec='2026-12-01',day='2026-12-08';
+const cas=editions.find(s=>s.id==='Cas'),ori=editions.find(s=>s.id==='Ori');
+const views=()=>monthlyViews({esc:String});
+const reload=s=>restore(JSON.stringify(s),boundary);
+test('KST midnight changes actual observing target, not a fixed month',t=>{
+ const clock=t.mock.method(Date,'now',()=>boundary-1);
+ assert.equal(today(),nov);assert.equal(activeStory({},today()).name,sky(nov)[0]);
+ clock.mock.mockImplementation(()=>boundary);
+ assert.equal(today(),dec);assert.equal(activeStory({},today()).name,sky(dec)[0]);
 });
-test('completed Cassiopeia stays readable with its original postcard sender',()=>{
-  const s=seed(5);
-  markChapterRead(s,cas,1,nov);
-  s.monthlySky.entries.Cas.cardSeen=true; // value written by the postcard dialog
-  const previous=structuredClone(s.monthlySky.entries.Cas);
-  assert.equal(creditReturn(s,'12월 별',dec).story.id,'Ori');
-  const saved=reload(s), book=views();
-  assert.deepEqual(saved.monthlySky.entries.Cas,previous);
-  assert.equal(collectedChapters(saved,dec).filter(c=>c.story.id==='Cas').length,5);
-  for(let i=0;i<5;i++)assert.equal(book.reader(saved,dec,'Cas',i).title,cas.episodes[i][0]);
-  assert.match(book.panel(saved,dec,'Cas'),/data-month-card="Cas"/);
-  assert.ok(book.postcard(cas,status(saved,cas,dec).sender).includes(cas.letter));
-  assert.ok(book.postcard(cas,status(saved,cas,dec).sender).includes('별5'));
+test('existing Cassiopeia postcard and read state survive migration',()=>{
+ const s=createState();s.monthlySky={entries:{Cas:{travelers:['a','b','c','d','e'],read:[1],cardSeen:true,senderStarId:'crumb'}}};
+ const previous=structuredClone(s.monthlySky.entries.Cas), saved=reload(s);
+ assert.deepEqual(saved.monthlySky.entries.Cas,previous);
+ assert.equal(collectedChapters(saved,day).filter(c=>c.story.id==='Cas').length,5);
+ assert.equal(completedPostcards(saved,day).find(p=>p.story.id==='Cas').sender,'e');
+ assert.match(views().panel(saved,day,'Cas'),/data-month-card="Cas"/);
 });
-test('unfinished unpinned archive does not intercept December returns',()=>{
-  const s=seed(2);
-  const book=views();
-  assert.match(book.panel(s,dec,'Cas'),/data-month-target="Cas"/);
-  assert.equal(activeStory(s,dec).id,'Ori');
-  assert.equal(creditReturn(s,'새 손님',dec).story.id,'Ori');
-  const saved=reload(s);
-  assert.equal(status(saved,cas,dec).credits,2);
-  assert.equal(status(saved,ori,dec).opened,1);
-  assert.ok(book.reader(saved,dec,'Cas',1));
-  assert.equal(book.reader(saved,dec,'Cas',2),null);
-  assert.doesNotMatch(book.panel(saved,dec,'Cas'),/data-month-card="Cas"/);
+test('legacy monthly target does not intercept actual daily returns, saved progress retained',()=>{
+ const s=createState();s.monthlySky={target:'Ori',entries:{Ori:{travelers:['a','b'],creditDays:[dec,dec],read:[0]}}};
+ assert.equal(activeStory(s,day).name,sky(day)[0]);
+ assert.equal(selectStory(s,ori,day),false);
+ assert.equal(creditReturn(s,'new',day).story.name,sky(day)[0]);
+ assert.equal(status(reload(s),ori,day).opened,2);
 });
-for (const day of [nov,dec]) test('pinned archive until its fifth return, selected on '+day,()=>{
-  const s=seed(4);
-  assert.ok(selectStory(s,cas,day));
-  const saved=reload(s);
-  assert.equal(activeStory(saved,dec).id,'Cas');
-  assert.equal(creditReturn(saved,'마지막 손님',dec).story.id,'Cas');
-  assert.equal(status(saved,cas,dec).sender,'마지막 손님');
-  assert.equal(activeStory(reload(saved),dec).id,'Ori');
-  assert.equal(creditReturn(saved,'다음 손님',dec).story.id,'Ori');
+test('five actual returns unlock chapters immediately, no scheduled dates, and one postcard',()=>{
+ const s=createState(), story=activeStory(s,day);
+ for(let i=0;i<5;i++){
+  light(s,'star',false,day);
+  assert.equal(creditReturn(s,'star',day).opened,true);
+  assert.equal(status(s,story,day).opened,i+1);
+  assert.ok(views().reader(s,day,story.id,i));
+ }
+ assert.equal(creditReturn(s,'star',day),null);
+ assert.equal(completedPostcards(reload(s),day).filter(p=>p.story.id===story.id).length,1);
+ assert.equal(collectedChapters(s,day).filter(c=>c.story.id===story.id&&c.date===day).length,5);
+ assert.ok(markChapterRead(s,story,4,day));
+ assert.equal(collectedChapters(reload(s),day).find(c=>c.story.id===story.id&&c.index===4).fresh,false);
 });
-test('Orion release and receipt gates on both sides of every KST midnight',t=>{
-  let now=boundary-1;
-  t.mock.method(Date,'now',()=>now);
-  const s=seed(0), book=views();
-  assert.equal(book.reader(s,today(),'Ori',0),null);
-  now=boundary;
-  assert.equal(book.reader(s,today(),'Ori',0),null);
-  for(let i=0;i<5;i++)creditReturn(s,'동행'+i,today());
-  const saved=reload(s);
-  for(const [i,d] of [1,7,14,21,28].entries()){
-    now=boundary+(d-1)*86400000-1;
-    assert.equal(status(saved,ori,today()).opened,i);
-    assert.equal(book.reader(saved,today(),'Ori',i),null);
-    now++;
-    assert.equal(status(saved,ori,today()).opened,i+1);
-    assert.equal(book.reader(saved,today(),'Ori',i).title,ori.episodes[i][0]);
-    const entry=collectedChapters(saved,today()).find(x=>x.story.id==='Ori'&&x.index===i);
-    assert.equal(entry.date,today());
-    assert.equal(book.panel(saved,today(),'Ori').includes('data-month-card="Ori"'),i===4);
-  }
+test('previous-day trip claimed after KST midnight credits the receipt day exactly once',t=>{
+ let now=boundary-86400000;t.mock.method(Date,'now',()=>now);
+ let s=createState(now);assert.ok(depart(s,s.dusts[0],1,'',()=>0,now));
+ now=boundary;s=reload(s);assert.ok(collectTrip(s,now,()=>0));
+ light(s,'star',false,today());const credited=creditReturn(s,'star',today());
+ assert.equal(credited.story.name,sky(dec)[0]);assert.equal(collectTrip(s,now,()=>0),false);
+ assert.deepEqual(reload(s).monthlySky.entries[credited.story.id].creditDays,[dec]);
 });
-for(const pinned of [false,true])test('November trip claimed after midnight, pinned='+pinned,t=>{
-  let now=boundary-86400000;
-  t.mock.method(Date,'now',()=>now);
-  let s=createState(now);
-  if(pinned)selectStory(s,cas,today());
-  assert.ok(depart(s,s.dusts[0],1,'',()=>0,now));
-  assert.ok(s.starTrips.trip.end<boundary);
-  assert.equal(collectTrip(s,now,()=>0),false);
-  now=boundary;
-  s=reload(s,now);
-  const sender=s.dusts[0].nickname||'동행별';
-  assert.ok(collectTrip(s,now,()=>0));
-  light(s,sender,false,today());
-  const id=pinned?'Cas':'Ori';
-  assert.equal(creditReturn(s,sender,today()).story.id,id);
-  s=reload(s,now);
-  assert.deepEqual(s.monthlySky.entries[id].creditDays,[dec]);
-  assert.equal(status(s,pinned?ori:cas,dec).credits,0);
-  assert.equal(collectTrip(s,now,()=>0),false);
-  assert.equal(status(s,pinned?cas:ori,dec).credits,1);
+test('archive uses constellations, no monthly selector nor duplicate latest preview',()=>{
+ const s=createState();const story=activeStory(s,day);
+ creditReturn(s,'star',day);
+ const html=views().panel(s,day,story.id);
+ assert.match(html,/관측한 별자리 이야기/);assert.match(html,/data-month-trip/);
+ assert.doesNotMatch(html,/읽을 달|최근에 열린 이야기|공개 예정/);
 });
-
-test('zero-credit expedition button names its target in both languages',async()=>{
-  const {english}=await import('../web/english.mjs');
-  for(const story of [cas,ori]){
-    const label=story.name+' 별빛을 모으러 탐험하기';
-    assert.ok(views().panel(seed(0),dec,story.id).includes('data-month-trip="'+story.id+'">'+label+'</button>'));
-    assert.equal(english(label),'Go on an expedition for '+english(story.name)+' starlight');
-  }
+test('old pending credits unlock without losing historical dates or read state',()=>{
+ const s=createState();s.monthlySky={entries:{Ori:{travelers:['a','b','c','d','e'],creditDays:[dec,dec,dec,dec,dec],read:[0]}}};
+ assert.equal(status(s,ori,day).opened,5);
+ const chapters=collectedChapters(s,day).filter(c=>c.story.id==='Ori');
+ assert.equal(chapters.find(c=>c.index===0).date,dec);
+ assert.equal(chapters.find(c=>c.index===4).date,day);
+ assert.equal(chapters.find(c=>c.index===0).fresh,false);
 });

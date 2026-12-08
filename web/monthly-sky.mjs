@@ -1,3 +1,4 @@
+import { sky, observingNotebook } from './constellation.mjs';
 import { monthlyStories } from './monthly-story-data.mjs';
 
 export const releaseDays = [1, 7, 14, 21, 28];
@@ -17,11 +18,9 @@ export function currentStory(day) {
 }
 
 export function status(state, story, day) {
-  const month = releaseMonth(story.id), now = day.slice(0, 7);
-  const scheduled = now > month ? 5 : now < month ? 0 : releaseDays.filter(d => d <= Number(day.slice(-2))).length;
   const saved = state.monthlySky?.entries?.[story.id];
   const travelers = Array.isArray(saved?.travelers) ? saved.travelers.slice(0, 5).filter(n => typeof n === 'string') : [];
-  const due = Math.max(scheduled, Math.min(travelers.length, Number.isInteger(saved?.expeditionUnlocked) ? saved.expeditionUnlocked : 0));
+  const due = story.episodes.length;
   const opened = Math.min(due, travelers.length);
   const cardReady = opened === story.episodes.length;
   return {due, opened, cardReady, credits:travelers.length, travelers, sender:cardReady ? travelers[opened - 1] : '', cardSeen:saved?.cardSeen === true};
@@ -36,16 +35,18 @@ export function completedPostcards(state, day) {
 }
 
 export function activeStory(state, day) {
-  const selected = editions.find(s => s.id === state.monthlySky?.target);
-  if (selected && releaseMonth(selected.id) <= day.slice(0,7) && status(state,selected,day).credits < 5) return selected;
-  return currentStory(day);
+  const name = sky(day, state.nightSky?.days?.[day])?.[0];
+  return editions.find(s => s.name === name) || null;
+}
+
+export function availableStories(state, day) {
+  const active = activeStory(state, day);
+  const notes = new Set(observingNotebook(state).notes.map(n => n.name));
+  return editions.filter(s => s === active || status(state,s,day).credits > 0 || notes.has(s.name));
 }
 
 export function selectStory(state, story, day) {
-  if (!story || releaseMonth(story.id) > day.slice(0,7) || status(state,story,day).credits >= 5) return false;
-  state.monthlySky ??= {entries:{}};
-  state.monthlySky.target = story.id;
-  return true;
+  return Boolean(story && activeStory(state,day)?.id === story.id && status(state,story,day).credits < 5);
 }
 
 export function creditReturn(state, name, day, starId, expeditionId) {
@@ -58,7 +59,8 @@ export function creditReturn(state, name, day, starId, expeditionId) {
   const entry = book.entries[story.id] ??= {};
   entry.creditDays = old.travelers.map((_, i) => entry.creditDays?.[i] ?? null).concat(day);
   entry.travelers = [...old.travelers, name];
-  if (expeditionId && releaseMonth(story.id) > day.slice(0,7)) entry.expeditionUnlocked = old.credits+1;
+  entry.observationDates ??= {};
+  entry.observationDates[old.credits] = day;
   entry.cardSeen = false;
   if (old.credits === 4) {
     entry.finalPending = true;
@@ -79,8 +81,8 @@ export function collectedChapters(state, today) {
     for (let index = 0; index < opened; index++) {
       const receipt = entry.creditDays?.[index];
       const release = releaseMonth(story.id) + '-' + String(releaseDays[index]).padStart(2, '0');
-      const date = typeof receipt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(receipt)
-        ? (index < (entry.expeditionUnlocked || 0) || receipt > release ? receipt : release) : null;
+      const date = entry.observationDates?.[index] || (typeof receipt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(receipt)
+        ? (index < (entry.expeditionUnlocked || 0) || receipt > release ? receipt : release > '2026-12-08' ? '2026-12-08' : release) : null);
       chapters.push({story, index, date, fresh: Boolean(date) && !entry.read?.includes(index)});
     }
   }

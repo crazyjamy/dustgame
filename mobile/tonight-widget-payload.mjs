@@ -1,4 +1,5 @@
 // iOS '오늘 밤' 위젯에 넘길 요약. 게임 기록 전체가 아니라 위젯이 그리는 값만 담는다.
+import { sky } from '../web/constellation.mjs';
 import { activeStory, releaseMonth, status } from '../web/monthly-sky.mjs';
 import skyA from '../web/en-sky-a.mjs';
 import skyB from '../web/en-sky-b.mjs';
@@ -48,7 +49,7 @@ export function tonightWidgetPayload(state, prefs, now = Date.now()) {
     v: 1,
     language: prefs?.language === 'en' ? 'en' : 'ko',
     updatedAt: Math.floor(now / DAY) * DAY,
-    night: { counts },
+    night: { counts, day: today, figure: sky(today, state?.nightSky?.days?.[today])[0] },
     monthly,
   };
 }

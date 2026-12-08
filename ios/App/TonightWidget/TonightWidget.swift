@@ -3,51 +3,93 @@ import WidgetKit
 
 // MARK: - 오늘 밤 별자리 (web/constellation.mjs와 같은 계산)
 
-/// 서울 밤하늘에서 고르는 네 별자리. 좌표는 J2000 적경(시)·적위(도), 선은 그리는 순서.
-struct NightFigure {
+/// The bundled catalogue is the same static JSON array exported to the web game.
+struct NightFigure: Decodable {
+    struct Star: Decodable {
+        let ra: Double, dec: Double, magnitude: Double
+
+        init(from decoder: Decoder) throws {
+            var values = try decoder.unkeyedContainer()
+            ra = try values.decode(Double.self)
+            dec = try values.decode(Double.self)
+            magnitude = try values.decodeIfPresent(Double.self) ?? 7
+        }
+    }
     let name: String
     let english: String
-    let stars: [(ra: Double, dec: Double)]
-    let edges: [(Int, Int)]
+    let stars: [Star]
+    let edges: [[Int]]
 
-    static let all: [NightFigure] = [
-        NightFigure(name: "카시오페이아자리", english: "Cassiopeia",
-                    stars: [(0.153, 59.15), (0.675, 56.54), (0.945, 60.72), (1.43, 60.24), (1.907, 63.67)], edges: []),
-        NightFigure(name: "사자자리", english: "Leo",
-                    stars: [(10.14, 11.97), (10.12, 16.76), (10.33, 19.84), (10.28, 23.42), (9.88, 26.01), (9.76, 23.77)], edges: []),
-        NightFigure(name: "백조자리", english: "Cygnus",
-                    stars: [(20.69, 45.28), (20.37, 40.26), (19.51, 27.96), (19.75, 45.13), (20.77, 33.97)],
-                    edges: [(0, 1), (1, 2), (3, 1), (1, 4)]),
-        NightFigure(name: "오리온자리", english: "Orion",
-                    stars: [(5.92, 7.41), (5.42, 6.35), (5.53, -0.3), (5.60, -1.20), (5.68, -1.94), (5.80, -9.67), (5.24, -8.20)],
-                    edges: [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0), (4, 5), (5, 6), (6, 2)]),
-    ]
+    static let all: [NightFigure] = {
+        let url = Bundle.main.url(forResource: "constellation-catalog", withExtension: "mjs")!
+        let module = try! String(contentsOf: url, encoding: .utf8)
+        let json = module.dropFirst("export default ".count)
+        return try! JSONDecoder().decode([NightFigure].self, from: Data(json.utf8))
+    }()
 
-    var lines: [(Int, Int)] {
-        edges.isEmpty ? (1..<stars.count).map { ($0 - 1, $0) } : edges
-    }
-
-    /// day(한국 날짜)의 밤에 가장 높이 뜨는 별자리.
-    static func tonight(_ day: KoreanDay) -> NightFigure {
-        let rad = Double.pi / 180, lat = 37.57 * rad
-        let days = (day.noonUTC.timeIntervalSince1970 * 1000 - 946_728_000_000) / 86_400_000
-        let angle = 280.46061837 + 360.98564736629 * days + 126.98
-        func lowest(_ figure: NightFigure) -> Double {
-            figure.stars.map { star in
-                sin(lat) * sin(star.dec * rad) + cos(lat) * cos(star.dec * rad) * cos((angle - star.ra * 15) * rad)
-            }.min() ?? -1
-        }
-        return all.dropFirst().reduce(all[0]) { best, next in lowest(next) > lowest(best) ? next : best }
-    }
+    var lines: [(Int, Int)] { edges.map { ($0[0], $0[1]) } }
 
     /// 100×64 상자 안의 점 위치.
     var points: [CGPoint] {
         let rad = Double.pi / 180
-        let raw = stars.map { CGPoint(x: -$0.ra * 15 * cos(stars[0].dec * rad), y: -$0.dec) }
+        let raw = stars.map { star in
+            let delta = (star.ra - stars[0].ra + 36).truncatingRemainder(dividingBy: 24) - 12
+            return CGPoint(x: -delta * 15 * cos(stars[0].dec * rad), y: -star.dec)
+        }
         let xs = raw.map(\.x), ys = raw.map(\.y)
         let minX = xs.min()!, minY = ys.min()!
         let scale = min(88 / (xs.max()! - minX), 52 / (ys.max()! - minY))
         return raw.map { CGPoint(x: 6 + ($0.x - minX) * scale, y: 6 + ($0.y - minY) * scale) }
+    }
+}
+
+/// Replay the same annual calendar as the game, sharing work across timeline entries.
+final class NightRotation {
+    private let recentDays = 30
+    private static let landmarks = NightFigure.all.map { $0.stars.sorted { $0.magnitude < $1.magnitude }.prefix(3) }
+    private var year: Int?
+    private var picks = [Int]()
+    private var counts = Array(repeating: 0, count: NightFigure.all.count)
+
+    func tonight(_ day: KoreanDay) -> NightFigure {
+        let offset = KoreanDay.calendar.ordinality(of: .day, in: .year, for: day.noonUTC)! - 1
+        if year != day.year {
+            year = day.year
+            picks.removeAll(keepingCapacity: true)
+            counts = counts.map { _ in 0 }
+        }
+        let january = day.noonUTC.timeIntervalSince1970 - Double(offset) * 86400
+        while picks.count <= offset {
+            let index = picks.count
+            let best = select(noon: january + Double(index) * 86400)
+            picks.append(best)
+            counts[best] += 1
+            if index >= recentDays { counts[picks[index - recentDays]] -= 1 }
+        }
+        return NightFigure.all[picks[offset]]
+    }
+
+    private func select(noon: TimeInterval) -> Int {
+        let rad = Double.pi / 180, lat = 37.57 * rad
+        let days = (noon - 946_728_000) / 86_400
+        let angle = 280.46061837 + 360.98564736629 * days + 126.98
+        func altitude(_ star: NightFigure.Star) -> Double {
+            asin(sin(lat) * sin(star.dec * rad)
+                + cos(lat) * cos(star.dec * rad) * cos((angle - star.ra * 15) * rad)) / rad
+        }
+        var best = 0, bestCount = Int.max, bestScore = -Double.infinity
+        for (index, figure) in NightFigure.all.enumerated() {
+            let count = counts[index], landmarks = Self.landmarks[index]
+            guard count <= bestCount, landmarks.allSatisfy({ altitude($0) >= 20 }),
+                  figure.stars.filter({ altitude($0) >= 15 }).count * 2 >= figure.stars.count else { continue }
+            let score = landmarks.reduce(0.0) { $0 + altitude($1) - 5 * $1.magnitude } / Double(landmarks.count)
+            if count < bestCount || score > bestScore {
+                best = index
+                bestCount = count
+                bestScore = score
+            }
+        }
+        return best
     }
 }
 
@@ -90,7 +132,7 @@ struct KoreanDay: Comparable {
 // MARK: - 앱이 넘긴 요약 (mobile/tonight-widget-payload.mjs)
 
 struct TonightPayload: Decodable {
-    struct Night: Decodable { let counts: [String: Int] }
+    struct Night: Decodable { let counts: [String: Int]; let day: String?; let figure: String? }
     struct Monthly: Decodable {
         let from: String
         let id: String
@@ -153,12 +195,17 @@ struct TonightEntry: TimelineEntry {
     var complete: Bool { count >= total }
     var figureName: String { english ? figure.english : figure.name }
 
-    init(date: Date, payload: TonightPayload?) {
+    init(date: Date, payload: TonightPayload?, rotation: NightRotation = NightRotation()) {
         let day = KoreanDay(date)
         self.date = date
         self.day = day
         english = payload?.language == "en"
-        figure = NightFigure.tonight(day)
+        if let saved = payload?.night, let date = saved.day, KoreanDay(date) == day,
+           let recorded = NightFigure.all.first(where: { $0.name == saved.figure }) {
+            figure = recorded
+        } else {
+            figure = rotation.tonight(day)
+        }
         count = min(payload?.night.counts[figure.name] ?? 0, figure.stars.count)
         monthly = MonthlyProgress(payload, on: day, english: english)
     }
@@ -179,7 +226,8 @@ struct TonightProvider: TimelineProvider {
         let now = Date()
         let start = KoreanDay(now).startDate
         let midnights = (1...7).compactMap { KoreanDay.calendar.date(byAdding: .day, value: $0, to: start) }
-        let entries = [TonightEntry(date: now, payload: payload)] + midnights.map { TonightEntry(date: $0, payload: payload) }
+        let rotation = NightRotation()
+        let entries = ([now] + midnights).map { TonightEntry(date: $0, payload: payload, rotation: rotation) }
         completion(Timeline(entries: entries, policy: .atEnd))
     }
 }

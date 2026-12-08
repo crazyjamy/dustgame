@@ -832,7 +832,7 @@ function storyModal(key,reopen,title,html,after){
  modal(title,html,after,{story:true});
  reopenPanel=reopen;
 }
-function modal(title,html,after,{keepSeen=false,story=false}={}){
+function modal(title,html,after,{keepSeen=false,story=false,compact=false}={}){
  if(!story&&!restoringStory&&storyPanel)endStoryNavigation();
  reopenPanel=null;
  returnFromPostcard=null;storyEffects.reset({keepSeen});cancelRoomInteraction();roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;hideTooltip();const dialog=$('#modal');
@@ -845,6 +845,9 @@ function modal(title,html,after,{keepSeen=false,story=false}={}){
  $('#modal').innerHTML=`<div class="modal-card" tabindex="0"><header class="modal-heading${story&&storyParents.length?' story-heading':''}">${story&&storyParents.length?`<button type="button" class="story-back${isIOSApp ? ' close-icon-only' : ''}" data-story-back aria-label="${backLabel}" title="${backLabel}">${uiIcon('previous')}</button>`:''}<div><h2 id="modalTitle"${isIOSApp ? ' tabindex="-1"' : ''}>${title}</h2></div><button class="close${isIOSApp ? ' close-icon-only' : ''}" aria-label="닫기">${uiIcon('close')}</button></header><div class="modal-body">${previewEnabled&&title!==sceneMenuTitle()&&title!=='작은 기록과 설정'?devToolbar():''}${html}</div></div>`;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';document.body.classList.add('modal-open');$('.app-shell').inert=true;
  if(entering)enterSurface(dialog);
  const body=dialog.querySelector('.modal-body');
+ // Compact decisions and reward celebrations keep their existing centered surface.
+ const compactContent=body.querySelector('.merge-confirm, .merge-complete, .star-greeting, .returned-dust, .desk-return-seal, .trip-return, .observation-birth, #confirmReset, #applyImport, #nicknameForm, [data-final-confirm]');
+ dialog.dataset.presentation=compact||compactContent?'compact':'page';
  enterSections(body.querySelector('#tripBookContent, [data-first-day-page]:not([hidden])')||body);
  if(memoryOrigin&&!dialog.querySelector('[data-story-back]')){
   const heading=dialog.querySelector('.modal-heading');
@@ -1765,7 +1768,7 @@ function roomChapter(n){const firstRead=!state.roomGrowth.read.includes(n);if(!r
 function ornamentArt(n){const shapes={10:'<path d="M22 72V30a28 28 0 0 1 56 0v42ZM50 4v68M22 40h56"/>',20:'<path d="M22 75Q10 12 78 18Q82 76 22 75ZM22 75l42-42"/>',30:'<path d="M15 55L50 18l35 37M25 48v35h50V48M43 83V61h14v22"/>',40:'<rect x="13" y="12" width="74" height="76" rx="8"/><path d="M50 70V40M50 55Q20 25 28 62M50 53Q80 25 72 62"/>',50:'<path d="M50 5l13 28 31 3-23 22 7 31-28-15-28 15 7-31L6 36l31-3Z"/>',60:'<path d="M50 5v17M30 25h40l10 52H20ZM30 83h40M50 37v24M43 50h14"/>',70:'<circle cx="50" cy="50" r="31"/><path d="M20 30l18 3M65 20l-4 19M80 65l-18-2M35 80l4-18"/>',80:'<path d="M5 22Q50 45 95 22M18 28v38M50 34v38M82 28v38"/><path d="M8 45h20v25H8ZM40 50h20v25H40ZM72 45h20v25H72Z"/>',90:'<path d="M70 15a35 35 0 1 0 15 58A31 31 0 0 1 70 15ZM18 76Q5 55 23 51Q26 34 42 48Q67 38 70 65Q88 80 18 76Z"/>',100:'<ellipse cx="50" cy="50" rx="43" ry="18" transform="rotate(-25 50 50)"/><circle cx="50" cy="50" r="23"/><path d="M22 15v12M16 21h12M82 74v12M76 80h12"/>'};return `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[n]||''}</svg>`;}
 function roomOrnament(){const n=state.roomGrowth.decor,c=ROOM_CHAPTERS.find(c=>c.level===n);return c?`<button class="room-growth-ornament ornament-${n}" data-room-chapter="${n}" aria-label="${esc(displayCopy(c.reward))} · ${esc(displayCopy('이야기 다시 보기'))}">${ornamentArt(n)}</button>`:'';}
 function guestButton(){const v=roomGuest(state);return v?.ready?`<button class="room-guest" data-room-guest aria-label="방문한 별 손님 · 안부 선물 받기">${dustArt(['crumb','pink','violet','soot','puff'][v.index],0)}<span aria-hidden="true">✧</span></button>`:'';}
-function openRoomGuest(){const v=roomGuest(state);if(!v)return;const r=claimRoomGuest(state);if(!r.ok)return toast('오늘의 손님에게 이미 안부를 받았어요.');save();render();modal('잠깐 쉬어가도 될까요?',`${dustArt(['crumb','pink','violet','soot','puff'][v.index],0)}<p>“이 길에서 주웠어. 너희 은하계에 놓으면 좋을 것 같아서.”</p><p>${find(ESSENCES,r.essence).name} 정수 1개를 받았어요.<br>새 손님은 한국 시간 자정에 찾아와요.</p><button class="button secondary full" data-open-rooms>함께 자란 은하계 이야기 보기 →</button>`);}
+function openRoomGuest(){const v=roomGuest(state);if(!v)return;const r=claimRoomGuest(state);if(!r.ok)return toast('오늘의 손님에게 이미 안부를 받았어요.');save();render();modal('잠깐 쉬어가도 될까요?',`${dustArt(['crumb','pink','violet','soot','puff'][v.index],0)}<p>“이 길에서 주웠어. 너희 은하계에 놓으면 좋을 것 같아서.”</p><p>${find(ESSENCES,r.essence).name} 정수 1개를 받았어요.<br>새 손님은 한국 시간 자정에 찾아와요.</p><button class="button secondary full" data-open-rooms>함께 자란 은하계 이야기 보기 →</button>`,undefined,{compact:true});}
 function roomFairy(){return state.fairyOwned?`<button class="room-fairy" id="fairyCollect" aria-label="요정 모아 · 골드 모두 받기"><span class="fairy-aura" aria-hidden="true"></span>${icon('fairy')}<b>골드 모으는 모아</b><small id="fairyStatus">골드 모두 받기</small></button>`:'';}
 
 
@@ -3296,7 +3299,7 @@ document.addEventListener('click',e=>{
   };
   save();render();
   if(letter){
-   modal('새 엽서가 도착했어요',`${postcardPaper(letter,true)}<button class="button primary full" data-close-modal>${completed?'마지막 이야기 읽기':'귀환 결과 보기'}</button>`);
+   modal('새 엽서가 도착했어요',`${postcardPaper(letter,true)}<button class="button primary full" data-close-modal>${completed?'마지막 이야기 읽기':'귀환 결과 보기'}</button>`,undefined,{compact:true});
    returnFromPostcard=result;
   }else result();
   return;

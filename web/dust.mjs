@@ -1523,14 +1523,18 @@ function refreshFurnitureUpgrade(button){
   (dock.querySelector(selector+':enabled')||dock.querySelector('[data-design]')||dock.querySelector('button'))?.focus({preventScroll:true});
   updateGoldUI();
  }else if(card){
-  card.outerHTML=trip?tripShelfCard(id):furnitureCard(FURNITURE.find(f=>f.id===id));
+  const nextCardParent=card.parentElement,cardIndex=Array.from(nextCardParent.children).indexOf(card);
+  const expanded=Array.from(card.querySelectorAll('details[open]'),d=>d.dataset.shelfSection);
+  card.outerHTML=trip?tripShelfCard(id):ownedShelfCard(FURNITURE.find(f=>f.id===id));
+  const updatedCard=nextCardParent.children[cardIndex];
+  for(const section of updatedCard.querySelectorAll('details'))section.open=expanded.includes(section.dataset.shelfSection);
   for(const other of document.querySelectorAll('.furniture-card [data-upgrade-furniture],.furniture-card [data-trip-upgrade]')){
    const price=other.hasAttribute('data-trip-upgrade')?tripUpgradePrice(journal(state).levels[Number(other.dataset.tripUpgrade)]):upgradeCost(state,other.dataset.upgradeFurniture);
    other.disabled=state.gold<price;
   }
   const designId=trip?destinations[id].art:id;
   const next=document.querySelector(selector+':enabled')||document.querySelector(`[data-design="${designId}"]`)||document.querySelector(trip?`[data-trip-story="${id}"]`:`[data-furniture-story^="${id}:"]`);
-  next?.focus({preventScroll:true});
+  (next?.getClientRects().length?next:updatedCard.querySelector('summary'))?.focus({preventScroll:true});
  }else render();
 }
 function togglePlacementStarVisibility(){
@@ -1562,6 +1566,35 @@ function furnitureCard(f){
   <div class="furniture-info"><span class="effect-badge">${furnitureEffect(state,f.id)}</span><button class="text-button detail-link furniture-story-link" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${owned?tripCopy('가구 상세','Furniture details'):'이야기 '+lv+' / 10'}</button>${growth}
    <div class="furniture-toolbar"><button class="button secondary" ${owned?`data-furniture="${f.id}"`:`data-quest-guide="furniture:${f.id}"`}>${on?'회수하기':owned?'은하계에 설치':'획득 퀘스트 보기'}</button></div>
   </div></article>`;
+}
+function shelfHeader(title,art,placed,attribute,level){
+ const status=placed?tripCopy('설치 중','On display'):tripCopy('보관 중','In storage');
+ const action=placed?tripCopy('회수하기','Return to storage'):tripCopy('은하계에 설치','Place in galaxy');
+ return `<header class="inventory-card-header">
+  <div class="inventory-card-identity">${art}<div><small>${status}${level?' · Lv.'+level+' / 10':''}</small><h2>${esc(title)}</h2></div></div>
+  <button type="button" class="button ${placed?'secondary':'primary'}" ${attribute}>${action}</button></header>`;
+}
+function shelfDisclosure(key,title,content){
+ return `<details data-shelf-section="${key}"><summary>${title}</summary>${content}</details>`;
+}
+function leveledShelfCard({title,art,id,level,placed,placement,effect,next,price,upgrade,story,detail}){
+ const end=tripCopy('최고 레벨에 도달했어요.','Maximum level reached.');
+ const effects=`<p>${esc(effect)}</p><p>${next?tripCopy('다음 레벨','Next level')+' · '+esc(next):end}</p>`;
+ const upgradeButton=next?`<button class="button secondary" ${upgrade} ${state.gold<price?'disabled':''}>${price} 골드 · Lv.${level+1}로 업그레이드</button>`:'';
+ return `<article class="furniture-card inventory-shelf-card ${placed?'placed':''}">
+  ${shelfHeader(title,art,placed,placement,level)}
+  ${story?`<p>${esc(story)}</p>`:''}
+  ${placed?'':`<small>${tripCopy('보관 중에는 효과가 쉬어요.','Effects pause while stored.')}</small>`}
+  ${shelfDisclosure('growth',tripCopy('강화 효과','Upgrade effects'),effects+upgradeButton)}
+  ${ornamentControls(id,level,false,'',true)}
+  <button type="button" class="text-button detail-link card-footer-action" ${detail}>${tripCopy('가구 상세','Furniture details')}</button></article>`;
+}
+function ownedShelfCard(f){
+ const level=furnitureLevel(state,f.id);
+ const next=level<10?furnitureEffect({...state,furnitureLevels:{...state.furnitureLevels,[f.id]:level+1}},f.id):null;
+ return leveledShelfCard({title:f.name,art:furnitureArt(f.id,level),id:f.id,level,placed:installed(state,f.id),
+  placement:`data-furniture="${f.id}"`,effect:furnitureEffect(state,f.id),next,price:upgradeCost(state,f.id),
+  upgrade:`data-upgrade-furniture="${f.id}"`,story:FURNITURE_STORIES[f.id][level-1][0],detail:`data-furniture-story="${f.id}:${level-1}"`});
 }
 const ringNotes=[
  '사진을 펼쳐 놓고도 둘이 앉을 자리가 남네. 딱 이만큼이면 되겠다.',
@@ -2666,7 +2699,7 @@ function furnitureArt(id,level=1,equipped=state.starTrips?.ornaments?.[id]==='eq
 function tripFurnitureArt(index,level=1){
  return furnitureArt(destinations[index].art,level);
 }
-function ornamentControls(id,level,detail=false,upgrade=''){
+function ornamentControls(id,level,detail=false,upgrade='',shelf=false){
  const design=designs[id],j=journal(state),owned=j.ornaments?.[id];
  const material=displayCopy(destinations[design.material].material);
  const cost=designCost(design),stock=j.stock[design.material];
@@ -2679,7 +2712,11 @@ function ornamentControls(id,level,detail=false,upgrade=''){
    :tripCopy(`${material} ${cost}개가 준비됐어요.`,`${material}: ready to craft (${cost} needed)`);
  }
  const label=owned?tripCopy('장식 변경','Change ornament'):stock<cost?tripCopy('장식 미리보기','Preview ornament'):tripCopy('장식 제작','Craft ornament');
- const button=level>=2&&(!owned||detail)?`<button type="button" class="button secondary ornament-action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:'';
+ const button=level>=2&&(!owned||detail||shelf)?`<button type="button" class="button secondary ornament-action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:'';
+ if(shelf){
+  const message=hint||tripCopy('제작한 장식이에요.','Already crafted.');
+  return shelfDisclosure('ornament',tripCopy('장식 재료','Ornament materials'),`<p>${esc(message)}</p>${button}`);
+ }
  const note=hint?clueNote(hint,tripCopy('장식 재료','Ornament materials')):'';
  if(detail)return note+(button?`<div class="ornament-controls">${button}</div>`:'');
  const actions=upgrade+button;
@@ -2715,20 +2752,15 @@ function tripShop(){
 
 }
 function tripShelfCard(i){
- const j=journal(state),d=destinations[i];
-  const lv=j.levels[i],price=tripUpgradePrice(lv);
-  return `<article class="furniture-card ${j.placed[i]?'placed':''}"><h2 class="furniture-heading">${d.furniture}</h2><div class="furniture-picture">${tripFurnitureArt(i,lv)}<span>${j.placed[i]?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span></div><div class="furniture-info"><span class="effect-badge">${d.name} 탐험 골드 +${lv-1}</span>${lv<10?clueNote('탐험 골드 +'+lv,'다음 레벨'):'<p>최고 레벨에 도달했어요.</p>'}${furnitureUpgradeRow(d.art,lv,lv<10?price:null,`data-trip-upgrade="${i}"`)}<div class="furniture-toolbar"><button class="button secondary" data-trip-story="${i}" aria-label="${tripCopy('상세보기','View details')}" title="${tripCopy('상세보기','View details')}">${uiIcon('detail')}</button><button class="button secondary" data-trip-place="${i}" aria-label="${j.placed[i]?tripCopy('회수하기','Return to storage'):tripCopy('은하계에 설치','Place in galaxy')}" title="${j.placed[i]?tripCopy('회수하기','Return to storage'):tripCopy('은하계에 설치','Place in galaxy')}">${uiIcon(j.placed[i]?'storage':'home')}</button></div></div></article>`;
+ const j=journal(state),d=destinations[i],level=j.levels[i];
+ return leveledShelfCard({title:d.furniture,art:tripFurnitureArt(i,level),id:d.art,level,placed:j.placed[i],
+  placement:`data-trip-place="${i}"`,effect:d.name+' 탐험 골드 +'+(level-1),next:level<10?'탐험 골드 +'+level:null,
+  price:tripUpgradePrice(level),upgrade:`data-trip-upgrade="${i}"`,detail:`data-trip-story="${i}"`});
 }
 function homecomingShelfCard(placed){
- const title=tripCopy('귀가의 별모빌','Homecoming Star Mobile');
- const action=placed?tripCopy('회수하기','Return to storage'):tripCopy('은하계에 설치','Place in galaxy');
- const status=placed?tripCopy('설치 중','On display'):tripCopy('보관 중','In storage');
  const positionHint=tripCopy('다시 설치하면 마지막 위치에 걸려요.','The mobile returns to its last position.');
- return `<article class="furniture-card homecoming-shelf-card ${placed?'placed':''}">
- <header class="homecoming-shelf-header">
-   <div class="homecoming-shelf-identity">${homecomingMobileArt()}<div><small>${status}</small><h2>${title}</h2></div></div>
-   <button type="button" class="button ${placed?'secondary':'primary'}" data-memory-decor data-shelf-mobile data-tooltip="${positionHint}">${action}</button>
- </header>
+ return `<article class="furniture-card inventory-shelf-card ${placed?'placed':''}">
+ ${shelfHeader(tripCopy('귀가의 별모빌','Homecoming Star Mobile'),homecomingMobileArt(),placed,`data-memory-decor data-shelf-mobile data-tooltip="${positionHint}"`)}
  <p>${tripCopy('작은 쉼터의 기억을 복원해 받은 장식이에요.','A decoration earned by restoring the little shelter’s memories.')}</p>
  <small>${tripCopy('생산 효과 없음','No production effect')}</small>
  <details><summary>${tripCopy('귀환 엽서 힌트','Homecoming postcard hint')}</summary>
@@ -2739,9 +2771,7 @@ function ownedFurnitureShelf(){
  const j=journal(state);
  const installedCards=[], storedCards=[];
  for(const f of FURNITURE){
-  if(!state.ownedFurniture.includes(f.id))continue;
-  const cards=installed(state,f.id)?installedCards:storedCards;
-  cards.push(furnitureCard(f));
+  if(state.ownedFurniture.includes(f.id)) (installed(state,f.id)?installedCards:storedCards).push(ownedShelfCard(f));
  }
  destinations.forEach((d,i)=>{
   if(!j.crafted[i])return;

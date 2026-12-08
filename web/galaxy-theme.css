@@ -4815,7 +4815,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 .placement-mode .memory-mobile { touch-action: none; cursor: grab; }
 .placement-mode .memory-mobile.moving-item { cursor: grabbing; }
 
-#storagePanel .homecoming-shelf-card {
+#storagePanel .inventory-shelf-card {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -4823,52 +4823,62 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   padding: var(--space-panel);
   text-align: start;
 }
-.homecoming-shelf-header, .homecoming-shelf-identity {
+.inventory-card-header, .inventory-card-identity {
   display: flex;
   align-items: center;
   gap: var(--space-related);
 }
-.homecoming-shelf-header {
+.inventory-card-header {
   justify-content: space-between;
   flex-wrap: wrap;
   margin-bottom: var(--space-action);
 }
-.homecoming-shelf-identity .furniture-art {
+.inventory-card-identity .furniture-art {
   width: 2.5rem;
   height: 2.5rem;
   flex: none;
 }
-#storagePanel .homecoming-shelf-identity h2 {
+#storagePanel .inventory-card-identity h2 {
   margin: 0;
   color: var(--color-text-primary);
   font-size: var(--type-item-title);
   line-height: 1.4;
 }
-#storagePanel .homecoming-shelf-header .button {
+#storagePanel .inventory-card-header .button {
   width: auto;
   min-height: var(--size-reading-target);
   margin: 0 0 0 auto;
   padding-inline: var(--space-action);
 }
-#storagePanel .homecoming-shelf-card p {
+#storagePanel .inventory-shelf-card p {
   margin: 0;
   color: var(--color-text-reading);
   font-size: var(--text-body);
   line-height: 1.6;
 }
-.homecoming-shelf-card small {
+.inventory-shelf-card small {
   color: var(--color-text-secondary);
   font-size: var(--type-metadata);
 }
-.homecoming-shelf-card details {
+.inventory-shelf-card details {
   margin-top: var(--space-action);
   border-top: 1px solid var(--color-border-subtle);
 }
-.homecoming-shelf-card summary {
+.inventory-shelf-card summary {
   padding-block: var(--space-action);
   min-height: var(--size-reading-target);
   box-sizing: border-box;
   font-size: var(--text-label);
   color: var(--color-link);
   cursor: pointer;
+}
+
+#storagePanel .inventory-shelf-card details + details { margin-top: 0; }
+#storagePanel .inventory-shelf-card details[open] { padding-bottom: var(--space-action); }
+#storagePanel .inventory-shelf-card details .button { margin-top: var(--space-related); }
+#storagePanel .inventory-shelf-card:has(> .card-footer-action) { padding-bottom: 0; }
+#storagePanel .inventory-shelf-card > .text-button.card-footer-action {
+  align-self: stretch;
+  width: auto;
+  margin-inline: calc(-1 * var(--space-panel));
 }

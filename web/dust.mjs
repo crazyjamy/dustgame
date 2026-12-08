@@ -3043,7 +3043,7 @@ function calendar(){
   <h3>${tripCopy('서울 밤 9시','Seoul at 9 pm')}</h3>
   <div class="sky-day-figure">${art(f,n)}<div><h4>${f[0]}</h4>
    <p>${tripCopy('관측 별빛','Observation lights')} ${n}/${f[1].length}${n===f[1].length?` · <b>${tripCopy('완성','Complete')}</b>`:''}</p>
-   ${storyProgress(f[0],now)}${day===now&&activeStory(state,now)?`<button class="text-button detail-link" data-sky-detail="${activeStory(state,now).id}">${tripCopy('이야기 보기','View stories')} ${uiIcon('next')}</button>`:''}</div></div><details class="sky-observation-info"><summary>${tripCopy('루미의 관측 정보','Lumi’s observing notes')}</summary><p>${skyReason(day,f,userPrefs.language==='en',entry && !entry.figure)}</p></details>
+   ${storyProgress(f[0],now)}${day===now&&activeStory(state,now)?`<button class="text-button detail-link" data-sky-detail="${activeStory(state,now).id}">${tripCopy('이야기 보기','View stories')}</button>`:''}</div></div><details class="sky-observation-info"><summary>${tripCopy('루미의 관측 정보','Lumi’s observing notes')}</summary><p>${skyReason(day,f,userPrefs.language==='en',entry && !entry.figure)}</p></details>
   ${day===now && (n<f[1].length||(activeStory(state,now)&&monthStatus(state,activeStory(state,now),now).opened<5))?`<p>${tripCopy('랜덤 탐험 귀환마다 오늘 별자리의 관측 별빛을 모으고, 처음 5회는 이야기 한 편씩 열어요.','Random returns earn observation light; the first five unlock one chapter each.')}</p>${calendarTripAction()}`:''}
   ${n>=f[1].length?`<button type="button" class="text-button" data-sky-collection="${esc(f[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`:''}
   ${entry?'<p>함께한 별 · '+entry.names.map(esc).join(', ')+(entry.letters?' · 엽서 '+entry.letters+'장':'')+'</p>':''}
@@ -3056,7 +3056,7 @@ document.addEventListener('change',e=>{if(e.target.id==='skyDate'&&/^\d{4}-\d{2}
 function renderSky(){
  const now=today();
  return `<div class="sky-view">${calendar()}${calendarLead(now)}
-  <button class="text-button detail-link sky-archive-link" data-sky-collection="stories">${tripCopy('모은 별자리 이야기 보기','View collected constellation stories')} ${uiIcon('next')}</button></div>`;
+  <button class="text-button detail-link sky-archive-link" data-sky-collection="stories">${tripCopy('모은 별자리 이야기 보기','View collected constellation stories')}</button></div>`;
 }
 const tripDiscoveries=[
  '분화구에서 납작한 암석 조각을 골라 왔어요.',

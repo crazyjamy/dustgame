@@ -4878,6 +4878,8 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 #storagePanel .inventory-shelf-card details .button { margin-top: var(--space-related); }
 #storagePanel .inventory-shelf-card:has(> .card-footer-action) { padding-bottom: 0; }
 #storagePanel .inventory-shelf-card > .text-button.card-footer-action {
+  max-width: none;
+  max-inline-size: none;
   align-self: stretch;
   width: auto;
   margin-inline: calc(-1 * var(--space-panel));

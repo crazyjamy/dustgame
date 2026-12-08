@@ -96,6 +96,35 @@ export function skyReason(day, figure, english, legacy = false) {
 const otherFigures = figures.filter(figure => visibility(figure,
  ([,dec]) => 90 - Math.abs(37.57 - dec)).score === -Infinity);
 
+const seoulFigures = figures.filter(figure => !otherFigures.includes(figure));
+
+// Full outlines and their dated receipts already persist in every game save.
+// Use the earliest full receipt so a later postcard cannot replace the observation.
+export function observingNotebook(state) {
+ const full = new Map();
+ for (const figure of seoulFigures) {
+  const [name,stars] = figure;
+  if ((state.nightSky?.counts?.[name] ?? 0) >= stars.length)
+   full.set(name,{name,source:'seoul',date:null});
+ }
+ if (full.size) for (const [date,entry] of Object.entries(state.nightSky?.days ?? {})) {
+  if (!entry || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date+'T12:00:00Z'))) continue;
+  const [name,stars] = sky(date,entry);
+  const note = full.get(name);
+  if (note && entry.count >= stars.length && (!note.date || date < note.date)) note.date = date;
+ }
+ const other = Object.entries(state.otherSkyNotes ?? {}).map(([date,name]) => ({date,name,source:'other'}));
+ const notes = [...full.values(), ...other].sort((a,b) => (b.date ?? '').localeCompare(a.date ?? ''));
+ const missingSeoul = seoulFigures.filter(([name]) => !full.has(name)).map(([name,stars]) => {
+  const count = state.nightSky?.counts?.[name] ?? 0;
+  const lit = Number.isInteger(count) && count > 0 ? count : 0;
+  return {name, remaining:stars.length-lit};
+ });
+ const savedOther = new Set(other.map(note=>note.name));
+ const missingOther = otherFigures.filter(([name])=>!savedOther.has(name)).map(([name])=>name);
+ return {notes,missingSeoul,missingOther,total:figures.length,seoulCount:full.size,seoulTotal:seoulFigures.length,otherCount:other.length,otherTotal:otherFigures.length};
+}
+
 export function restoreOtherSkyNotes(state) {
  if (state.otherSkyNotes === undefined) return;
  const notes = {}, seen = new Set();
@@ -216,6 +245,7 @@ export function light(state,name,postcard,day=today()){
  const entry=book.days[day]??={names:[],letters:0,figure};
  if(!entry.names.includes(name))entry.names.push(name);
  entry.count=book.counts[figure];if(postcard)entry.letters++;
+ if(count===stars.length-1) return figure;
 }
 export const constellationFigure=name=>figures.find(([label])=>label===name);
 // Monthly postcards keep their original stamps and four illustrated covers.

@@ -417,3 +417,22 @@ body.modal-open #devHomeTools { visibility:hidden; }
 .dev-field select { width:100%; min-width:0; height:44px; border:1px solid var(--color-border-subtle); border-radius:var(--radius-field); color:var(--color-text-primary); background-color:var(--color-surface-panel); padding-inline:10px; font:inherit; }
 .dev-exit { justify-self:center; align-content:center; font-size:14px; }
 .dev-picker [data-dev-final-sheet]{display:grid;gap:var(--space-related,12px)}
+
+#modal .sky-date-picker summary, .stored-sky-note summary {cursor:pointer;min-height:44px;align-content:center}
+#modal .sky-date-picker summary {color:var(--color-action-primary)}
+#modal .sky-date-picker label {margin-block:var(--space-related)}
+.stored-sky-note {padding:var(--space-related) var(--space-panel);background:var(--color-surface-raised);border-radius:var(--radius-card);margin-block:var(--space-related)}
+#modal #skyDateHeading {margin:0}
+#modal #otherSkyCard {border-block-start:1px solid var(--color-border-subtle);padding-block-start:var(--space-panel)}
+
+.sky-five-days {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#modal .sky-five-days button {display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:64px;margin:0;padding:4px;border:1px solid transparent;border-radius:var(--radius-card);background:transparent;color:var(--color-text-primary)}
+#modal .sky-five-days button[aria-pressed="true"] {border-color:var(--color-action-primary);background:var(--color-surface-raised);color:var(--color-action-primary)}
+.sky-five-days i {width:5px;height:5px;border-radius:var(--radius-card)}
+.sky-five-days .has-record {background:var(--color-action-primary)}
+
+.sky-missing {padding-inline:var(--space-panel);background:var(--color-surface-raised);border-radius:var(--radius-card);margin-block:var(--space-related)}
+.sky-missing summary {cursor:pointer;min-height:44px;align-content:center}
+.sky-missing ul {list-style:none;margin:0;padding:0 0 var(--space-related)}
+.sky-missing li {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--space-related);padding-block:var(--space-related);border-top:1px solid var(--color-border-subtle)}
+.sky-missing small {color:var(--color-text-secondary)}

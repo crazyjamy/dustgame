@@ -2989,7 +2989,7 @@ function calendar(){
    <small>${weekday.format(date)}</small><strong>${date.getUTCDate()}</strong><i class="${recorded?'has-record':''}" aria-hidden="true"></i></button>`;
  }).join('');
  return `<section class="sky-calendar" data-today="${now}" aria-labelledby="skyDateHeading"><h3 id="skyDateHeading">${tripCopy('이날의 별자리','Constellations for this date')}</h3>
- <details class="sky-date-picker"><summary id="skyDateChoice">${monthLabel} · ${tripCopy('날짜 변경','Change date')}</summary><label>${tripCopy('관측 날짜','Observation date')} <input type="date" min="0001-01-01" max="9999-12-31" value="${day}" id="skyDate"></label></details>
+ <details class="sky-date-picker"><summary id="skyDateChoice" class="button secondary">${monthLabel} · ${tripCopy('날짜 변경','Change date')}</summary><label>${tripCopy('관측 날짜','Observation date')} <input type="date" min="0001-01-01" max="9999-12-31" value="${day}" id="skyDate"></label></details>
  <div class="sky-five-days" role="group" aria-label="${tripCopy('관측 날짜','Observation date')}">${cells}</div>
  <section class="sky-day-summary">
   <h3>${tripCopy('서울 밤 9시','Seoul at 9 pm')}</h3>
@@ -3007,8 +3007,7 @@ document.addEventListener('change',e=>{if(e.target.id==='skyDate'&&/^\d{4}-\d{2}
 function renderSky(){
  const now=today();
  return `<div class="sky-view">${calendar()}${calendarLead(now)}
-  <section id="skyMonthly">${monthly.panel(state,now,monthViewId)}</section>
-  <button type="button" class="text-button detail-link" data-sky-collection>모은 별자리 이야기 보기</button></div>`;
+  ${monthly.panel(state,now,monthViewId)}</div>`;
 }
 const tripDiscoveries=[
  '분화구에서 납작한 암석 조각을 골라 왔어요.',

@@ -419,11 +419,12 @@ body.modal-open #devHomeTools { visibility:hidden; }
 .dev-picker [data-dev-final-sheet]{display:grid;gap:var(--space-related,12px)}
 
 #modal .sky-date-picker summary, .stored-sky-note summary {cursor:pointer;min-height:44px;align-content:center}
-#modal .sky-date-picker summary {color:var(--color-action-primary)}
+#modal .sky-date-picker summary {display:inline-flex;align-items:center;margin-block:var(--space-related);list-style:none}
+#modal .sky-date-picker summary::-webkit-details-marker {display:none}
 #modal .sky-date-picker label {margin-block:var(--space-related)}
 .stored-sky-note {padding:var(--space-related) var(--space-panel);background:var(--color-surface-raised);border-radius:var(--radius-card);margin-block:var(--space-related)}
 #modal #skyDateHeading {margin:0}
-#modal #otherSkyCard {border-block-start:1px solid var(--color-border-subtle);padding-block-start:var(--space-panel)}
+#modal #otherSkyCard {border-block:0}
 
 .sky-five-days {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 #modal .sky-five-days button {display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:64px;margin:0;padding:4px;border:1px solid transparent;border-radius:var(--radius-card);background:transparent;color:var(--color-text-primary)}

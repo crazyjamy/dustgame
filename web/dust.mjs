@@ -2960,17 +2960,15 @@ function renderObservingNotebook(){
   <button class="button secondary" data-trip-tab="sky">${tripCopy('별자리 달력 보기','Open sky calendar')}</button></section>`;
 }
 function renderOtherSky(day,now){
- const current=day===now, note=state.otherSkyNotes?.[day];
- const card=current?otherSkyCard(state,day):null;
- const figure=card?.figure || (note && constellationFigure(note));
+ const {figure,saved}=otherSkyCard(state,day);
  const english=userPrefs.language==='en';
- const content=figure?`<div class="sky-day-figure">${art(figure,figure[1].length)}<div>
-  <h4 id="otherSkyTitle" tabindex="-1">${esc(displayCopy(figure[0]))}</h4>
-  <p>${otherSkyView(day,figure,english)}</p></div></div><p>${otherSkyReason(day,figure,english)}</p>`:
-  `<p>${day>now?tripCopy('이 날짜에 비교 별자리가 공개돼요.','The comparison constellation will appear on this date.'):tripCopy('이날 관측 노트에 담은 별자리가 없어요.','No comparison constellation was saved on this date.')}</p>`;
  return `<section class="sky-day-summary" id="otherSkyCard"><h3>${tripCopy('같은 시각, 다른 하늘','Same time, another sky')}</h3>
-  ${content}${current && !card.saved?`<button type="button" class="button secondary full" data-other-sky="${day}" data-figure="${esc(figure[0])}">${tripCopy('기록과 이야기 담기','Save observation and story')}</button>`:''}
-  ${note||card?.saved?`<button type="button" class="text-button" data-sky-collection="${esc(figure[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`:''}</section>`;
+  <div class="sky-day-figure">${art(figure,figure[1].length)}<div>
+  <h4 id="otherSkyTitle" tabindex="-1">${esc(displayCopy(figure[0]))}</h4>
+  <p>${otherSkyView(day,figure,english)}</p></div></div><p>${otherSkyReason(day,figure,english)}</p>
+  ${saved?`<button type="button" class="text-button" data-sky-collection="${esc(figure[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`
+   :day===now?`<button type="button" class="button secondary full" data-other-sky="${day}" data-figure="${esc(figure[0])}">${tripCopy('기록과 이야기 담기','Save observation and story')}</button>`
+   :`<p>${tripCopy('관측 노트에는 서울 기준 당일에만 담을 수 있어요.','You can save this observation only on the selected date in Seoul.')}</p>`}</section>`;
 }
 function calendar(){
  const now=today(),day=calendarDay||now,book=state.nightSky,entry=book?.days[day],f=sky(day,entry);

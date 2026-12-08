@@ -79,3 +79,14 @@ test('calendar archive opens explicit constellation detail, not a monthly select
  assert.doesNotMatch(detail,/귀환 별빛|data-month-trip/);
  assert.equal(v.detail(s,day,'missing'),null);
 });
+
+test('collection excludes uncollected today and detail uses real outline and locked rows',()=>{
+ const s=createState(), story=activeStory(s,day), v=views();
+ assert.doesNotMatch(v.archive(s,day),/data-sky-detail/);
+ creditReturn(s,'star',day);
+ const detail=v.detail(s,day,story.id,'collection');
+ assert.match(detail,/sky-story-figure"><svg/);
+ assert.match(detail,/data-month-origin="collection"/);
+ assert.equal((detail.match(/아직 잠든 이야기/g)||[]).length,4);
+ assert.match(v.reader(s,day,story.id,0).html,/month-reader-icon[^>]*><svg/);
+});

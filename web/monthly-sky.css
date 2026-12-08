@@ -472,3 +472,19 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #modal .sky-archive-list > * + *,#modal .sky-archive-list details > * + * {border-block-start:1px solid var(--color-border-subtle)}
 #modal .sky-archive-list summary {min-height:44px;align-content:center;cursor:pointer;color:var(--color-text-secondary)}
 #modal .sky-archive-list .shared-record-row {background:transparent;margin:0;min-width:0}
+
+/* A single visible date control, with the five-day strip as a quick selector. */
+#modal .sky-date-picker {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related);margin-block:var(--space-related);min-width:0}
+#modal .sky-date-picker label {margin:0;color:var(--color-text-secondary);font-size:var(--type-metadata)}
+#modal .sky-date-picker input {box-sizing:border-box;min-width:0;max-width:70%;min-height:44px;padding:var(--space-related);border:1px solid var(--color-border-control);border-radius:var(--radius-field);background:var(--color-surface-panel);color:var(--color-text-primary);font:inherit;color-scheme:dark}
+#modal .sky-day-figure .detail-link {margin:0;min-height:44px}
+#modal .sky-archive-link {justify-self:start;min-height:44px;margin:0}
+#main .sky-archive {display:grid;gap:var(--space-related);text-align:start;min-width:0}
+#main .sky-archive-list {background:var(--color-surface-raised);border-radius:var(--radius-card);padding-inline:var(--space-panel)}
+#main .sky-archive-list .chapter-list-row {margin:0;padding-inline:0;background:transparent;border-radius:var(--radius-field)}
+#main .sky-archive-list .chapter-list-row + .chapter-list-row {border-block-start:1px solid var(--color-border-subtle)}
+#modal .sky-story-detail {text-align:start}
+#modal .sky-story-figure {display:grid;place-items:center;min-height:144px;color:var(--color-brand-primary);padding:var(--space-panel)}
+#modal .sky-story-figure svg {width:min(100%,220px);height:auto;display:block}
+#modal .sky-story-detail>h3,#modal .sky-story-progress {text-align:center}
+#modal .month-reader-icon {width:min(100%,160px)}

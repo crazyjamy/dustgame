@@ -16,6 +16,14 @@ test('calendar distinguishes date-scoped actions from cross-date archive and ref
  assert.match(source,/day===now\?distantCalendarAction/);
  assert.match(source,/day===now && .*calendarTripAction\(\)/);
  assert.match(source,/day!==now\?\x60<button[^>]*data-sky-day/);
- assert.match(source,/\$\{calendar\(\)\}\$\{calendarLead\(now\)\}[\s\S]*?monthly\.archive\(state,now\)/);
+ assert.match(source,/\$\{calendar\(\)\}\$\{calendarLead\(now\)\}[\s\S]*?data-sky-collection="stories"/);
  assert.match(source,/if\(skyView\)skyView\.outerHTML=renderSky\(\)/);
+});
+
+test('calendar displays a single date field and links to the collection',()=>{
+ const source=read('dust.mjs'), calendar=source.slice(source.indexOf('function calendar(){'),source.indexOf('const tripDiscoveries='));
+ assert.equal((calendar.match(/id="skyDate"/g)||[]).length,1);
+ assert.doesNotMatch(calendar,/<details class="sky-date-picker"|monthly\.archive/);
+ assert.match(calendar,/data-sky-collection="stories"/);
+ assert.match(source,/function skyCollection\(\)[\s\S]*?monthly\.archive\(state,today\(\)\)/);
 });

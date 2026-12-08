@@ -2722,11 +2722,18 @@ function tripShelfCard(i){
 function homecomingShelfCard(placed){
  const title=tripCopy('귀가의 별모빌','Homecoming Star Mobile');
  const action=placed?tripCopy('회수하기','Return to storage'):tripCopy('은하계에 설치','Place in galaxy');
- return `<article class="furniture-card ${placed?'placed':''}"><h2 class="furniture-heading">${title}</h2>
- <div class="furniture-picture">${homecomingMobileArt()}<span>${placed?tripCopy('우리 은하계에 있어요','Placed in the galaxy'):tripCopy('보관 중','In storage')}</span></div>
- <div class="furniture-info"><p>${tripCopy('작은 쉼터의 기억을 복원해 받은 장식이에요. 생산 효과는 없어요.','A decoration earned by restoring the little shelter’s memories. It has no production effect.')}</p>
- <p>${tripCopy('걸어두고 탐험 귀환 보상을 받으면 별 세 개가 살짝 흔들려요. 처음 한 번은 〈불을 켜 둔 자리〉도 받아요. 모험 엽서 150장과 별도로 간직해요.','When you collect expedition rewards with the mobile hanging, its three stars sway. The first time, you also receive “A Light Left On”, kept separately from the 150 adventure postcards.')}</p>
- <div class="furniture-toolbar"><button type="button" class="button secondary" data-memory-decor data-shelf-mobile aria-label="${action}" title="${action}">${uiIcon(placed?'storage':'home')}</button></div></div></article>`;
+ const status=placed?tripCopy('설치 중','On display'):tripCopy('보관 중','In storage');
+ const positionHint=tripCopy('다시 설치하면 마지막 위치에 걸려요.','The mobile returns to its last position.');
+ return `<article class="furniture-card homecoming-shelf-card ${placed?'placed':''}">
+ <header class="homecoming-shelf-header">
+   <div class="homecoming-shelf-identity">${homecomingMobileArt()}<div><small>${status}</small><h2>${title}</h2></div></div>
+   <button type="button" class="button ${placed?'secondary':'primary'}" data-memory-decor data-shelf-mobile data-tooltip="${positionHint}">${action}</button>
+ </header>
+ <p>${tripCopy('작은 쉼터의 기억을 복원해 받은 장식이에요.','A decoration earned by restoring the little shelter’s memories.')}</p>
+ <small>${tripCopy('생산 효과 없음','No production effect')}</small>
+ <details><summary>${tripCopy('귀환 엽서 힌트','Homecoming postcard hint')}</summary>
+   <p>${tripCopy('걸어두고 탐험 귀환 보상을 받으면 별 세 개가 살짝 흔들려요. 처음 한 번은 〈불을 켜 둔 자리〉도 받아요. 모험 엽서 150장과 별도로 간직해요.','Collect expedition rewards while the mobile is hanging to see its three stars sway. The first time, you also receive “A Light Left On”, kept separately from the 150 adventure postcards.')}</p>
+ </details></article>`;
 }
 function ownedFurnitureShelf(){
  const j=journal(state);

@@ -459,3 +459,16 @@ body.modal-open #devHomeTools { visibility:hidden; }
 button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background:none; color:inherit; padding:0; }
 .window-constellation { display:grid; place-items:center; min-height:180px; padding:var(--space-panel); border-radius:var(--radius-card); background:var(--color-surface-raised); color:var(--color-currency-gold); }
 .window-constellation svg { width:min(90%, 280px); }
+
+/* Calendar flow: shared surfaces, scoped actions and collection rows. */
+#modal .sky-date-status {display:flex;justify-content:space-between;align-items:center;gap:var(--space-related);color:var(--color-text-secondary);font-size:var(--type-metadata)}
+#modal .sky-date-status .text-button {margin:0;min-height:44px}
+#modal .sky-observation-info {margin-block:var(--space-related);color:var(--color-text-secondary);font-size:var(--type-metadata)}
+#modal .sky-observation-info summary {cursor:pointer;min-height:44px;align-content:center}
+#modal .sky-observation-info p {margin:0 0 var(--space-related);overflow-wrap:anywhere}
+#modal .sky-archive h3,#modal .sky-unread>h3 {margin:0 0 var(--space-related);font-size:var(--type-section-title)}
+#modal .sky-unread .story-lead {margin:0}
+#modal .sky-archive-list {background:var(--color-surface-raised);border-radius:var(--radius-card);padding-inline:var(--space-panel);min-width:0}
+#modal .sky-archive-list > * + *,#modal .sky-archive-list details > * + * {border-block-start:1px solid var(--color-border-subtle)}
+#modal .sky-archive-list summary {min-height:44px;align-content:center;cursor:pointer;color:var(--color-text-secondary)}
+#modal .sky-archive-list .shared-record-row {background:transparent;margin:0;min-width:0}

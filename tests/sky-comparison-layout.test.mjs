@@ -11,3 +11,11 @@ test('daily Seoul and other sky share one surface and preserve observation actio
  assert.match(style,/\.sky-day-summary \+ \.sky-day-summary\s*\{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
  assert.match(style,/\.sky-day-comparison\s*\{[^}]*background: var\(--color-surface-raised\)/s);
 });
+test('calendar distinguishes date-scoped actions from cross-date archive and refreshes after reading',()=>{
+ const source=read('dust.mjs');
+ assert.match(source,/day===now\?distantCalendarAction/);
+ assert.match(source,/day===now && .*calendarTripAction\(\)/);
+ assert.match(source,/day!==now\?\x60<button[^>]*data-sky-day/);
+ assert.match(source,/\$\{calendar\(\)\}\$\{calendarLead\(now\)\}[\s\S]*?monthly\.archive\(state,now\)/);
+ assert.match(source,/if\(skyView\)skyView\.outerHTML=renderSky\(\)/);
+});

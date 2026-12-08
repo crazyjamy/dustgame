@@ -48,6 +48,19 @@ function episodeCard(story,index,label,buttonLabel){
     }
     return '<section id="skyMonthly" class="monthly-book" aria-label="관측한 별자리 이야기">'+page+'</section>';
   }
+  function archive(state,day) {
+    const active=activeStory(state,day);
+    const all=availableStories(state,day).sort((a,b)=>Number(b===active)-Number(a===active)||status(state,b,day).opened-status(state,a,day).opened);
+    const row=s=>storyRow({title:s.name,label:copy('이야기','Stories')+' '+status(state,s,day).opened+'/5',action:'data-sky-detail="'+s.id+'"',icon:'next'});
+    return '<section id="skyMonthly" class="sky-archive"><h3>'+copy('별자리 수집 기록','Constellation collection')+'</h3><div class="sky-archive-list">'+all.slice(0,3).map(row).join('')+(all.length>3?'<details><summary>'+copy('전체 보기','View all')+' ('+all.length+')</summary>'+all.slice(3).map(row).join('')+'</details>':'')+'</div></section>';
+  }
+  function detail(state,day,id) {
+    const s=byId(id);
+    if(!s||!availableStories(state,day).includes(s))return null;
+    const p=status(state,s,day);
+    const rows=s.episodes.map(([title],i)=>storyStep(i<p.opened,storyRow({title,label:copy((i+1)+'화','Episode '+(i+1)),available:i<p.opened,unread:i<p.opened&&!state.monthlySky?.entries?.[id]?.read?.includes(i),action:'data-month-read="'+id+'-'+i+'"'}))).join('');
+    return '<section class="monthly-book"><h3>'+esc(s.title)+'</h3><p>'+copy('이야기','Stories')+' '+p.opened+'/5</p><ol class="growth-timeline" role="list">'+rows+'</ol>'+(p.cardReady?'<button class="button secondary full" data-month-card="'+id+'">'+copy('완성 엽서 읽기','Read completed postcard')+'</button>':'')+'</section>';
+  }
   function reader(state,day,id,index,origin='calendar') {
     const s=byId(id);
     if(!s || !Number.isInteger(index) || index<0 || index>4) return null;
@@ -62,5 +75,5 @@ function episodeCard(story,index,label,buttonLabel){
     const card=index===4?'<button class="button primary full" data-month-card="'+id+'">완성 엽서 읽기</button>':'';
     return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyIcon(s)+'</span><small>'+esc(s.name)+' · '+copy((index+1)+'화','Episode '+(index+1))+'</small>'+storyParagraph(body,firstRead,'story-body')+observationNote(note)+steps+card+'</article>'};
   }
-  return {byId,episodeCard,panel,reader,postcard,storyIcon};
+  return {byId,episodeCard,panel,archive,detail,reader,postcard,storyIcon};
 }

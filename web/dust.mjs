@@ -18,7 +18,7 @@ import {bindPortraitPet} from './petting.mjs?v=action-feedback';
 import {today,sky,skyReason,art,light,observingNotebook,constellationFigure,otherSkyCard,collectOtherSky,otherSkyReason,otherSkyView,distantSkyOptions} from './constellation.mjs?v=observing-cities';
 import {completedPostcards, creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=observing-1';
 import {monthlyStories as practiceStories} from './monthly-story-data.mjs';
-import {monthlyViews} from './monthly-sky-view.mjs?v=observing-1';
+import {monthlyViews} from './monthly-sky-view.mjs?v=calendar-flow-1';
 import {designs,designCost,designLayer} from './furniture-designs.mjs?v=soft-ornaments';
 import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=soft-ornaments';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
@@ -787,6 +787,8 @@ function rememberStoryParent(dialog,focused=document.activeElement){
    dialog.dataset.panelTitle=title;
    [roomDialogOpen,adventureDialogOpen,mixDialogOpen]=flags;
    returnFromPostcard=postcardReturn;
+   const skyView=card.querySelector(".sky-view");
+   if(skyView)skyView.outerHTML=renderSky();
    storyEffects.refresh();
   }
   const current=dialog.firstElementChild;
@@ -796,7 +798,7 @@ function rememberStoryParent(dialog,focused=document.activeElement){
   const scope=section?current.querySelector('[data-story-section="'+CSS.escape(section)+'"]'):current;
   const target=focused?.isConnected&&current.contains(focused)?focused:focusKey&&Array.from(scope?.querySelectorAll('button')||[]).find(b=>b.dataset[focusKey[0]]===focusKey[1]);
   const memoryTarget=focused?.matches('.memory-action')&&(current.querySelector('.memory-action')||current.querySelector('.memory-overview'));
-  (memoryTarget||target||current).focus({preventScroll:true});
+  (memoryTarget||target||current.querySelector('#skyDateChoice')||current).focus({preventScroll:true});
   current.querySelectorAll(scrollSelector).forEach((el,i)=>{
    const offset=offsets[i]??0;
    if(current.matches('.shared-story-dialog')&&el.matches('.modal-body')){
@@ -2907,6 +2909,7 @@ function showMonthlyCard(id, origin='calendar') {
  const recordedStar = getDust(state.monthlySky.entries[id].senderStarId);
  const senderSpecies = recordedStar || DUSTS.find(dust => dust.name === p.sender);
  const portrait = senderSpecies ? speciesPortrait(senderSpecies.id) : '';
+ if(origin==='calendar'&&storyPanel)return storyModal('sky-postcard',()=>showMonthlyCard(id,origin),'완성 엽서',monthly.postcard(s,p.sender,portrait,recordedStar?.color));
  modal('완성 엽서',monthly.postcard(s,p.sender,portrait,recordedStar?.color)+monthReturn(origin));
 }
 function monthReturn(origin){
@@ -2962,7 +2965,7 @@ function calendarLead(day){
  const story=chapters.find(c=>c.story.id===preferred)?.story||chapters[0]?.story;
  if(!story)return '';
  const first=Math.min(...chapters.filter(c=>c.story.id===story.id).map(c=>c.index));
- return '<h3>'+tripCopy('이어지는 별자리 이야기','Continue constellation stories')+'</h3>'+visibleEpisode(story,first);
+ return '<section class="sky-unread"><h3>'+tripCopy('새로 열린 이야기','Newly unlocked story')+'</h3>'+visibleEpisode(story,first)+'</section>';
 }
 function renderObservingNotebook(){
  const {notes,missingSeoul,missingOther,total,seoulCount,seoulTotal,otherCount,otherTotal}=observingNotebook(state);
@@ -2992,7 +2995,7 @@ function renderObservingNotebook(){
 }
 function storyProgress(name,day){
  const story=practiceStories.find(s=>s.name===name);
- return story?'<p>'+tripCopy('이야기','Stories')+' '+monthStatus(state,story,day).opened+'/5</p>':'';
+ return story?'<p>'+tripCopy('전체 이야기 진행','Story progress')+' '+monthStatus(state,story,day).opened+'/5</p>':'';
 }
 function renderOtherSky(day,now){
  const {figure,saved}=otherSkyCard(state,day);
@@ -3000,11 +3003,24 @@ function renderOtherSky(day,now){
  return `<div class="sky-day-summary" id="otherSkyCard"><h3>${tripCopy('같은 시각, 다른 하늘','Same time, another sky')}</h3>
   <div class="sky-day-figure">${art(figure,figure[1].length)}<div>
   <h4 id="otherSkyTitle" tabindex="-1">${esc(displayCopy(figure[0]))}</h4>
-  <p>${otherSkyView(day,figure,english)}</p></div></div><p>${otherSkyReason(day,figure,english)}</p>${storyProgress(figure[0],now)}
-  ${day===now?`<button class="text-button" data-starlight-window>${tripCopy('먼 하늘 탐험','Distant sky expedition')} ›</button>`:''}
+  <p>${otherSkyView(day,figure,english)}</p>${storyProgress(figure[0],now)}</div></div><details class="sky-observation-info"><summary>${tripCopy('루미의 관측 정보','Lumi’s observing notes')}</summary><p>${otherSkyReason(day,figure,english)}</p></details>
+  ${day===now?distantCalendarAction(figure[0],now):''}
   ${saved?`<button type="button" class="text-button" data-sky-collection="${esc(figure[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`
-   :day===now?`<button type="button" class="button secondary full" data-other-sky="${day}" data-figure="${esc(figure[0])}">${tripCopy('기록과 이야기 담기','Save observation and story')}</button>`
-   :`<p>${tripCopy('관측 노트에는 서울 기준 당일에만 담을 수 있어요.','You can save this observation only on the selected date in Seoul.')}</p>`}</div>`;
+   :day===now?`<button type="button" class="button secondary full" data-other-sky="${day}" data-figure="${esc(figure[0])}">${tripCopy('관측 기록 담기','Save observation')}</button>`
+   :`<p>${tripCopy('관측 기록은 당일에만 담을 수 있어요.','Observations can only be saved on the day.')}</p>`}</div>`;
+}
+function calendarTripAction(){
+ const t=journal(state).trip;
+ const label=t?(t.end>Date.now()?tripCopy('탐험 진행 보기','View expedition'):tripCopy('귀환 보상 받기','Claim return rewards')):tripCopy('별빛 모으러 가기','Explore for starlight');
+ return `<button class="button primary full" data-trip-plan="random">${label}</button>`;
+}
+function distantCalendarAction(name,day){
+ const story=practiceStories.find(s=>s.name===name);
+ if(!story||monthStatus(state,story,day).credits>=5)return '';
+ if(currentRoom(state).theme<1)return `<button class="text-button" data-starlight-window>${tripCopy('먼 하늘 탐험 · 은하계 Lv.10','Distant expedition · Galaxy Lv.10')} ›</button>`;
+ if(journal(state).trip)return `<button class="text-button" data-trip-tab="trip">${tripCopy('탐험 진행 보기','View expedition')} ›</button>`;
+ if(!selected()||!distantSkyOptions(day).some(x=>x.name===name))return `<button class="text-button" data-starlight-window>${tripCopy('먼 하늘 탐험 조건 보기','View distant expedition options')} ›</button>`;
+ return `<button class="button secondary full" data-distant-start="${story.id}">${tripCopy('이 별자리로 탐험 보내기','Explore this constellation')}</button>`;
 }
 function calendar(){
  const now=today(),day=calendarDay||now,book=state.nightSky,entry=book?.days[day],f=sky(day,entry);
@@ -3024,14 +3040,15 @@ function calendar(){
  }).join('');
  return `<section class="sky-calendar" data-today="${now}" aria-labelledby="skyDateHeading"><h3 id="skyDateHeading">${tripCopy('이날의 별자리','Constellations for this date')}</h3>
  <details class="sky-date-picker"><summary id="skyDateChoice" class="button secondary">${monthLabel} · ${tripCopy('날짜 변경','Change date')}</summary><label>${tripCopy('관측 날짜','Observation date')} <input type="date" min="0001-01-01" max="9999-12-31" value="${day}" id="skyDate"></label></details>
+ <div class="sky-date-status"><span>${day===now?tripCopy('오늘의 하늘','Today’s sky'):day<now?tripCopy('지난 관측일','Past observation date'):tripCopy('관측 예정','Upcoming observation')}</span>${day!==now?`<button class="text-button" data-sky-day="${now}">${tripCopy('오늘로','Today')}</button>`: ''}</div>
  <div class="sky-five-days" role="group" aria-label="${tripCopy('관측 날짜','Observation date')}">${cells}</div>
  <section class="sky-day-comparison" aria-label="${tripCopy('이날의 하늘 비교','Sky comparison for this date')}">
  <div class="sky-day-summary">
   <h3>${tripCopy('서울 밤 9시','Seoul at 9 pm')}</h3>
   <div class="sky-day-figure">${art(f,n)}<div><h4>${f[0]}</h4>
-   <p>${tripCopy('별빛','Starlight')} ${n}/${f[1].length}${n===f[1].length?` · <b>${tripCopy('완성','Complete')}</b>`:''}</p>
-   <small>${skyReason(day,f,userPrefs.language==='en',entry && !entry.figure)}</small>${storyProgress(f[0],now)}</div></div>
-  ${day===now && n<f[1].length?`<p>${tripCopy('랜덤 탐험 귀환마다 오늘 별자리의 관측 별빛을 모으고, 처음 5회는 이야기 한 편씩 열어요.','Random returns earn observation light; the first five unlock one chapter each.')}</p>`:''}
+   <p>${tripCopy('관측 별빛','Observation lights')} ${n}/${f[1].length}${n===f[1].length?` · <b>${tripCopy('완성','Complete')}</b>`:''}</p>
+   ${storyProgress(f[0],now)}</div></div><details class="sky-observation-info"><summary>${tripCopy('루미의 관측 정보','Lumi’s observing notes')}</summary><p>${skyReason(day,f,userPrefs.language==='en',entry && !entry.figure)}</p></details>
+  ${day===now && (n<f[1].length||(activeStory(state,now)&&monthStatus(state,activeStory(state,now),now).opened<5))?`<p>${tripCopy('랜덤 탐험 귀환마다 오늘 별자리의 관측 별빛을 모으고, 처음 5회는 이야기 한 편씩 열어요.','Random returns earn observation light; the first five unlock one chapter each.')}</p>${calendarTripAction()}`:''}
   ${n>=f[1].length?`<button type="button" class="text-button" data-sky-collection="${esc(f[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`:''}
   ${entry?'<p>함께한 별 · '+entry.names.map(esc).join(', ')+(entry.letters?' · 엽서 '+entry.letters+'장':'')+'</p>':''}
  </div>
@@ -3043,7 +3060,7 @@ document.addEventListener('change',e=>{if(e.target.id==='skyDate'&&/^\d{4}-\d{2}
 function renderSky(){
  const now=today();
  return `<div class="sky-view">${calendar()}${calendarLead(now)}
-  ${monthly.panel(state,now,monthViewId)}</div>`;
+  ${monthly.archive(state,now)}</div>`;
 }
 const tripDiscoveries=[
  '분화구에서 납작한 암석 조각을 골라 왔어요.',
@@ -3233,6 +3250,9 @@ document.addEventListener('click',e=>{
   return openTrips('trip');
  }
  if('monthTarget' in a){if(selectStory(state,monthly.byId(a.monthTarget),today()))save();return openMonthlyChoice(a.monthTarget);}
+ if(a.skyDetail){
+  const id=a.skyDetail;const show=()=>{const html=monthly.detail(state,today(),id);if(html)storyModal('sky-detail',show,displayCopy(monthly.byId(id).name),html);};return show();
+ }
  if(a.monthCard){
   if(b.closest('#skyMonthly'))skyReaderFocus='#skyMonthly [data-month-card]';
   return showMonthlyCard(a.monthCard,b.closest('#postcardKindPanel')?'postcards':a.monthOrigin||b.closest('.modal-card')?.dataset.monthOrigin);

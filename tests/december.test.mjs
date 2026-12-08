@@ -67,3 +67,15 @@ test('old pending credits unlock without losing historical dates or read state',
  assert.equal(chapters.find(c=>c.index===4).date,day);
  assert.equal(chapters.find(c=>c.index===0).fresh,false);
 });
+test('calendar archive opens explicit constellation detail, not a monthly selector',()=>{
+ const s=createState();const story=activeStory(s,day);
+ creditReturn(s,'star',day);
+ const v=views(), archive=v.archive(s,day), detail=v.detail(s,day,story.id);
+ assert.match(archive,new RegExp('data-sky-detail="'+story.id+'"'));
+ assert.match(archive,/<button[^>]*data-sky-detail/);
+ assert.doesNotMatch(archive,/data-month-read|<select/);
+ assert.match(detail,new RegExp('data-month-read="'+story.id+'-0"'));
+ assert.doesNotMatch(detail,new RegExp('data-month-read="'+story.id+'-1"'));
+ assert.doesNotMatch(detail,/귀환 별빛|data-month-trip/);
+ assert.equal(v.detail(s,day,'missing'),null);
+});

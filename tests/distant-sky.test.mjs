@@ -18,7 +18,7 @@ test('distant returns share one archive and do not advance monthly target',()=>{
  assert.equal(status(saved,story,'2028-11-01').opened,5);
  assert.equal(completedPostcards(saved,day).filter(p=>p.story.id===story.id).length,1);
  assert.equal(collectedChapters(saved,day).filter(c=>c.story.id===story.id&&c.date===day).length,5);
- assert.equal(activeStory(saved,day).id,'Ori');
+ assert.equal(activeStory(saved,day).name, '페르세우스자리');
  assert.equal(status(saved,activeStory(saved,day),day).credits,0);
 });
 test('expedition metadata survives reload and target options have suitable cities',()=>{

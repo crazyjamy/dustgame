@@ -1,3 +1,4 @@
+import {isPracticeHost} from './practice-host.mjs';
 import {observingStories} from './observing-stories.mjs';
 import {storyStep,storyRow} from './story-timeline.mjs?v=shared-row';
 import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar} from './star-lifecycle.mjs';
@@ -58,7 +59,12 @@ import{DUSTS,GROUPS,RARITIES,ESSENCES,STAGES,STORIES}from'./dust-data.mjs?v=1.13
 import{createState,restore,migrateCats,getDust,stage,recipe,checkMix,mix,finishMix,mergeDust,mergeCandidates,firstSola,firstSolaPair,mergeResultLevel,pet,petSparkles,level,unlockedStories,inRoom,storeDust,takeOutDust,swapStoredDust,readStory}from'./dust-engine.mjs?v=homecoming-return';
 const KEY='tiny-dust-club-v1',$=s=>document.querySelector(s);
 const practiceFlag='dustgame-practice-mode';
-function isPracticeMode(){try{return sessionStorage.getItem(practiceFlag)==='on';}catch{return false;}}
+const practiceAllowed=isPracticeHost(location.hostname) && !globalThis.Capacitor?.isNativePlatform?.();
+function isPracticeMode(){if(!practiceAllowed)return false;try{
+ const url=new URL(location.href);
+ if(url.searchParams.get('dev')==='1'){sessionStorage.setItem(practiceFlag,'on');url.searchParams.delete('dev');history.replaceState(null,'',url);}
+ return sessionStorage.getItem(practiceFlag)==='on';
+}catch{return false;}}
 const previewEnabled=isPracticeMode();
 const dev=previewEnabled?await import('./dev-scenes.mjs'):null;
 function gameStorage(){return previewEnabled?sessionStorage:localStorage;}
@@ -1150,7 +1156,7 @@ function settings(){
   ${readLocal(BACKUP_KEY)?settingsAction('reload','이전 기록 복구','id="restoreBackup"','arrow'):''}
   ${damagedRaw?settingsAction('download','읽지 못한 원본 내보내기','id="exportOriginal"'):''}
   ${settingsAction('sparkle','새로운 은하계에서 시작','id="reset"','arrow')}
-  ${settingsAction('story',sceneMenuTitle(),'id="openPracticeMode"','arrow')}
+  ${practiceAllowed?settingsAction('story',sceneMenuTitle(),'id="openPracticeMode"','arrow'):""}
  </section>
  <small class="release-version">게임 버전 ${APP_VERSION}</small>`,()=>{
  $('.modal-card').classList.add('settings-dialog');
@@ -1158,7 +1164,7 @@ function settings(){
  body.addEventListener('click',event=>{
   event.target.closest('button')?.focus({preventScroll:true});
  },true);
- $('#openPracticeMode').onclick=openSceneMenu;
+ if($('#openPracticeMode'))$('#openPracticeMode').onclick=openSceneMenu;
  $('#soundSettings').onclick=openSoundSettings;
  $('#furnitureEffectsSettings').onclick=openFurnitureEffects;
  $('#licenses').onclick=()=>showLicenses(settingsPage,userPrefs.language);
@@ -3301,6 +3307,7 @@ document.addEventListener('click',e=>{
 
 function sceneMenuTitle(){return tripCopy('DEV 모드','DEV mode');}
 function switchPracticeMode(next){
+ if(!practiceAllowed)return;
  if(next===previewEnabled)return;
  if(!saveBlocked && !save()){if($('#practiceMode'))$('#practiceMode').checked=previewEnabled;return;}
  try{
@@ -3331,6 +3338,7 @@ function sceneField(id,label,items,value){
  return `<label class="dev-field"><span>${label}</span><select id="${id}">${options}</select></label>`;
 }
 function openSceneMenu(){
+ if(!practiceAllowed)return;
  const toggle=settingsSwitch('practiceMode',sceneMenuTitle(),tripCopy('켜면 이 탭에서 원하는 장면을 연습할 수 있어요.','Turn on to practice a scene in this tab.'),previewEnabled);
  const openPicker=(content='',bindScenes)=>storyModal('practice-menu',openSceneMenu,sceneMenuTitle(),`<div class="player-options">${toggle}</div>${content}`,()=>{
   $('.modal-card').classList.add('settings-dialog');
@@ -3496,7 +3504,7 @@ if(previewEnabled){
  const tools=document.createElement('div');tools.id='devHomeTools';
  $('#main').before(tools);updateDevHome();
 }
-if(location.hash==='#dev-mode'){
+if(practiceAllowed&&location.hash==='#dev-mode'){
  history.replaceState(null,'',location.pathname+location.search);
  settings();
  openSceneMenu();

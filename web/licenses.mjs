@@ -58,6 +58,11 @@ const sections = [
         description: ['누구나 게임을 플레이할 수 있어요. 자체 제작한 코드, 별·가구 그림, 이야기, 효과음 등을 재사용하려면 법령상 허용되는 경우를 제외하고 해당 권리자의 사전 허락을 받아 주세요. 외부 자료에는 각 자료의 이용 조건이 적용돼요.', 'Everyone is welcome to play. To reuse the game’s original code or assets, including star and furniture artwork, stories and sounds, get prior permission from the relevant rights holder unless the law permits your use. Third-party materials are subject to their own terms.']
       },
       {
+        name: 'D3-Celestial', license: 'BSD-3-Clause', file: 'licenses/d3-celestial.txt',
+        description: ['별자리 달력에 별무늬 좌표와 겉보기등급을 사용해요.', 'The calendar uses constellation outlines and apparent stellar magnitudes.'],
+        links: [['D3-Celestial', 'https://github.com/ofrohn/d3-celestial']]
+      },
+      {
         name: ['천문 자료와 사진', 'Astronomy and photography'],
         description: ['관측 노트는 NASA와 국제천문연맹 자료를 참고해요. 장미성운 사진은 NASA의 오늘의 천체사진에서 열려요. 사진의 저작권자는 Olivier Bernard와 Philippe Bernhard예요.', 'The observation notes refer to NASA and the International Astronomical Union. The Rosette Nebula photo opens on NASA’s Astronomy Picture of the Day, with image credit and copyright to Olivier Bernard and Philippe Bernhard.'],
         links: [['NASA APOD', 'https://apod.nasa.gov/apod/ap240214.html'], ['NASA', 'https://www.nasa.gov/nasa-brand-center/images-and-media/'], ['IAU', 'https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx']]

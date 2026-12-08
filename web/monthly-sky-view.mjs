@@ -1,7 +1,7 @@
 import {storyStep,storyRow} from './story-timeline.mjs?v=shared-row';
 import {storyNavigation} from './story-navigation.mjs';
 import {uiIcon} from './ui-icons.mjs?v=touch';
-import {art, constellationFigure} from './constellation.mjs?v=ae1f07f1';
+import {art, postcardFigure} from './constellation.mjs?v=seoul-88';
 import {storyParagraph,observationNote} from './story-text.mjs?v=note-cards';
 import {postcardCard} from './journal-components.mjs?v=note-cards';
 import { monthlyStories } from './monthly-story-data.mjs';
@@ -15,7 +15,7 @@ export function monthlyViews({esc,copy=(ko)=>ko}) {
   const fmt = id => releaseMonth(id).replace('-', '년 ') + '월';
   const cover = (s, showMotif) => '<div class="month-cover"><span aria-hidden="true">'+stamps[s.id]+'</span><b>'+esc(s.name)+'</b>'+(showMotif?'<p>'+esc(s.motif)+'</p>':'')+'</div>';
   function storyIcon(s) {
-    const figure = constellationFigure(s.name);
+    const figure = postcardFigure(s.name);
     return figure ? art(figure, figure[1].length) : (stamps[s.id] || '✧');
   }
   function postcard(s, sender, portrait, color) {
@@ -58,7 +58,7 @@ function episodeCard(story,index,label,buttonLabel){
       page='<label for="monthlyArchive">읽을 달</label><div class="select-field"><select id="monthlyArchive">'+options+'</select></div><h3>'+esc(s.title)+'</h3><p class="month-count">'+p.opened+'/5편 열림 · 귀환 별빛 '+p.credits+'/5개</p>'+latest+'<p>'+progress+'</p>'+actions+'<ol class="growth-timeline" role="list">'+rows+'</ol>'+
         (p.cardReady?'<button class="month-card-link" data-month-card="'+s.id+'">'+cover(s,true)+'<b>완성 엽서 읽기</b></button>':'');
     }
-    return '<section class="monthly-book" aria-label="월간 별자리 이야기">'+page+'</section>';
+    return '<section id="skyMonthly" class="monthly-book" aria-label="월간 별자리 이야기">'+page+'</section>';
   }
   function reader(state,day,id,index,origin='calendar') {
     const s=byId(id);

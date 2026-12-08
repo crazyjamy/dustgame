@@ -18,9 +18,10 @@ export function currentStory(day) {
 
 export function status(state, story, day) {
   const month = releaseMonth(story.id), now = day.slice(0, 7);
-  const due = now > month ? 5 : now < month ? 0 : releaseDays.filter(d => d <= Number(day.slice(-2))).length;
+  const scheduled = now > month ? 5 : now < month ? 0 : releaseDays.filter(d => d <= Number(day.slice(-2))).length;
   const saved = state.monthlySky?.entries?.[story.id];
   const travelers = Array.isArray(saved?.travelers) ? saved.travelers.slice(0, 5).filter(n => typeof n === 'string') : [];
+  const due = Math.max(scheduled, Math.min(travelers.length, Number.isInteger(saved?.expeditionUnlocked) ? saved.expeditionUnlocked : 0));
   const opened = Math.min(due, travelers.length);
   const cardReady = opened === story.episodes.length;
   return {due, opened, cardReady, credits:travelers.length, travelers, sender:cardReady ? travelers[opened - 1] : '', cardSeen:saved?.cardSeen === true};
@@ -47,8 +48,8 @@ export function selectStory(state, story, day) {
   return true;
 }
 
-export function creditReturn(state, name, day, starId) {
-  const story = activeStory(state, day);
+export function creditReturn(state, name, day, starId, expeditionId) {
+  const story = expeditionId ? editions.find(s => s.id === expeditionId) : activeStory(state, day);
   if (!story) return null;
   const old = status(state,story,day);
   if (old.credits >= 5) return null;
@@ -57,13 +58,14 @@ export function creditReturn(state, name, day, starId) {
   const entry = book.entries[story.id] ??= {};
   entry.creditDays = old.travelers.map((_, i) => entry.creditDays?.[i] ?? null).concat(day);
   entry.travelers = [...old.travelers, name];
+  if (expeditionId && releaseMonth(story.id) > day.slice(0,7)) entry.expeditionUnlocked = old.credits+1;
   entry.cardSeen = false;
   if (old.credits === 4) {
     entry.finalPending = true;
     if (starId) entry.senderStarId = starId;
   }
   if (old.credits === 4 && book.target === story.id) delete book.target;
-  return {story, opened:Math.min(old.due,old.credits+1) > old.opened};
+  return {story, opened:status(state,story,day).opened > old.opened};
 }
 
 
@@ -78,7 +80,7 @@ export function collectedChapters(state, today) {
       const receipt = entry.creditDays?.[index];
       const release = releaseMonth(story.id) + '-' + String(releaseDays[index]).padStart(2, '0');
       const date = typeof receipt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(receipt)
-        ? (receipt > release ? receipt : release) : null;
+        ? (index < (entry.expeditionUnlocked || 0) || receipt > release ? receipt : release) : null;
       chapters.push({story, index, date, fresh: Boolean(date) && !entry.read?.includes(index)});
     }
   }

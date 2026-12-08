@@ -258,3 +258,11 @@ export function art(figure,count){
  const p=points.map(([x,y])=>[6+(x-Math.min(...xs))*scale,6+(y-Math.min(...ys))*scale]);
  return '<svg viewBox="0 0 100 64" aria-hidden="true">'+edges.map(([a,b])=>'<line x1="'+p[a][0]+'" y1="'+p[a][1]+'" x2="'+p[b][0]+'" y2="'+p[b][1]+'" stroke="currentColor" opacity="'+(Math.max(a,b)<count?.9:.25)+'"/>').join('')+p.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(i<count?3:2)+'" fill="currentColor" opacity="'+(i<count?1:.55)+'"/>').join('')+'</svg>';
 }
+
+// Distant excursions use the same geometric thresholds as the comparison calendar.
+export function distantSkyOptions(day) {
+ return otherFigures.flatMap(figure => {
+  const city = comparisonCity(day,figure);
+  return city?.suitable ? [{name:figure[0],city}] : [];
+ });
+}

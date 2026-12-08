@@ -437,3 +437,7 @@ body.modal-open #devHomeTools { visibility:hidden; }
 .sky-missing ul {list-style:none;margin:0;padding:0 0 var(--space-related)}
 .sky-missing li {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--space-related);padding-block:var(--space-related);border-top:1px solid var(--color-border-subtle)}
 .sky-missing small {color:var(--color-text-secondary)}
+
+button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background:none; color:inherit; padding:0; }
+.window-constellation { display:grid; place-items:center; min-height:180px; padding:var(--space-panel); border-radius:var(--radius-card); background:var(--color-surface-raised); color:var(--color-currency-gold); }
+.window-constellation svg { width:min(90%, 280px); }

@@ -5006,3 +5006,53 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 :is(#main,#modal) .card-footer-action {min-block-size:var(--size-reading-target)}
 /* A price/action pair stays together without forcing a wide primary button. */
 :is(#main,#modal) .furniture-upgrade-row > .action-compact {justify-self:start}
+
+/* Card grouping + spacing: repeated rows, not nested independent cards. */
+#modal :is(#goalPanel, #furnitureMissions) .task-row-group {
+  display: grid; min-width: 0; gap: var(--space-panel);
+}
+#modal #furnitureMissions { gap: var(--space-panel); }
+#modal #furnitureMissions .task-row-group {
+  padding: var(--space-panel);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+}
+#modal #furnitureMissions .task-row-group > .furniture-quest-card {
+  padding: 0; margin: 0; background: transparent; border: 0; box-shadow: none;
+}
+#modal #furnitureMissions .task-row-group > .furniture-quest-card.needs-review {
+  padding: var(--space-related); border-radius: var(--radius-field);
+  background: var(--color-reward-surface);
+}
+#modal #furnitureMissions .furniture-quest-card p { margin-block-start: var(--space-caption); }
+#modal #goalPanel .task-row-group > .nari-row { margin: 0; }
+#modal #goalPanel .task-row-group > .nari-row p { margin-block-start: var(--space-caption); }
+#main #storagePanel .storage-row-group {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: var(--space-panel);
+  padding: var(--space-panel); border-radius: var(--radius-card);
+  background: var(--color-surface-raised); container-type: inline-size;
+}
+#main #storagePanel .storage-row-group > .storage-card {
+  padding: 0; margin: 0; min-width: 0; background: transparent; border: 0;
+  grid-template-columns: 48px minmax(0,1fr);
+  align-items: center; gap: var(--space-related) var(--space-action);
+}
+#main #storagePanel .storage-row-group > .storage-card > :first-child {
+  width: 48px; height: 48px; max-width: 100%; margin: 0;
+}
+#main #storagePanel .storage-row-group .storage-card h2 { margin: 0 0 var(--space-caption); }
+#main #storagePanel .storage-row-group .storage-card p { margin: 0 0 var(--space-caption); }
+#main #storagePanel .storage-row-group .storage-actions { gap: var(--space-caption); }
+@container (min-width: 390px) {
+  #main #storagePanel .storage-row-group > .storage-card {
+    grid-template-columns: 48px minmax(0,1fr) auto;
+  }
+  #main #storagePanel .storage-row-group .storage-actions { grid-column: 3; }
+}
+#main #shopPanel .shop-materials > div { gap: var(--space-panel); }
+#main #shopPanel .shop-materials .material-card { row-gap: var(--space-caption); }
+#main #shopPanel .shop-materials:has(+ .shop-materials) { margin-block-end: 0; }
+#main #shopPanel .shop-materials + .shop-materials { margin-block-start: var(--space-related); }
+#main :is(.shop-balance,.upgrade-card):has(+ :is(.upgrade-card,.fairy-shop-card)) {
+  margin-block-end: var(--space-related);
+}

@@ -327,7 +327,7 @@ function renderStorage(){
  }).join('');
  return `<div class="collection-tabs" role="tablist" aria-label="보관함 분류">${tabs}</div><section id="storagePanel" role="tabpanel" aria-labelledby="storage-tab-${storageTab}">${storageTab==='stars'?storedStars():ownedFurnitureShelf()}</section>`;
 }
-function storedStars(){const all=state.dusts.filter(d=>d.stored);return `<section class="inventory-shelf"><div class="storage-note"><span>보관한 별 <b>${all.length}</b> / ${storageCapacity(state)}마리</span><small>꺼내면 이어서 키울 수 있어요.</small></div>${all.length?`<div class="storage-grid">${all.map(d=>{const info=getDust(d.id),num=copies(d.id).findIndex(x=>x.uid===d.uid)+1;return `<article class="storage-card">${dustPortrait(d,journeyComplete(d))}<div><h2>${esc(dustName(d))}${copies(d.id).length>1?' #'+num:''}</h2><p>Lv.${level(d.xp)} · ${growthName(level(d.xp))}</p><span class="storage-story-count">이야기 ${unlockedStories(d)} / 5</span></div><div class="storage-actions">${level(d.xp)>=5?`<button class="text-button" data-rename="${d.uid}" aria-label="${esc(dustName(d))} · 별명 짓기" title="별명 짓기">${uiIcon('edit')}</button>`:''}<button class="text-button" data-shared-story="${d.uid}" aria-label="${esc(dustName(d))} · 함께 쓴 이야기" title="함께 쓴 이야기">${uiIcon('story')}</button><button class="button primary action-compact action-icon" data-take-out="${d.uid}" aria-label="${esc(dustName(d))} · 꺼내서 키우기" title="꺼내서 키우기">${uiIcon('home')}</button></div></article>`}).join('')}</div>`:`<div class="empty-storage"><span>${uiIcon('storage')}</span><h2>아직 쉬고 있는 별이 없어요.</h2><p>별의 은하계에서 ‘보관하기’를 눌러보세요.<br>모든 성장 기록은 그대로 남아요.</p><button class="button secondary" data-page="room">별의 은하계로 →</button></div>`}</section>`;}
+function storedStars(){const all=state.dusts.filter(d=>d.stored);return `<section class="inventory-shelf"><div class="storage-note"><span>보관한 별 <b>${all.length}</b> / ${storageCapacity(state)}마리</span><small>꺼내면 이어서 키울 수 있어요.</small></div>${all.length?`<div class="storage-grid storage-row-group">${all.map(d=>{const info=getDust(d.id),num=copies(d.id).findIndex(x=>x.uid===d.uid)+1;return `<article class="storage-card">${dustPortrait(d,journeyComplete(d))}<div><h2>${esc(dustName(d))}${copies(d.id).length>1?' #'+num:''}</h2><p>Lv.${level(d.xp)} · ${growthName(level(d.xp))}</p><span class="storage-story-count">이야기 ${unlockedStories(d)} / 5</span></div><div class="storage-actions">${level(d.xp)>=5?`<button class="text-button" data-rename="${d.uid}" aria-label="${esc(dustName(d))} · 별명 짓기" title="별명 짓기">${uiIcon('edit')}</button>`:''}<button class="text-button" data-shared-story="${d.uid}" aria-label="${esc(dustName(d))} · 함께 쓴 이야기" title="함께 쓴 이야기">${uiIcon('story')}</button><button class="button primary action-compact action-icon" data-take-out="${d.uid}" aria-label="${esc(dustName(d))} · 꺼내서 키우기" title="꺼내서 키우기">${uiIcon('home')}</button></div></article>`}).join('')}</div>`:`<div class="empty-storage"><span>${uiIcon('storage')}</span><h2>아직 쉬고 있는 별이 없어요.</h2><p>별의 은하계에서 ‘보관하기’를 눌러보세요.<br>모든 성장 기록은 그대로 남아요.</p><button class="button secondary" data-page="room">별의 은하계로 →</button></div>`}</section>`;}
 function renderEmptyRoom(){
  const c=counts();
  const action=c.away || !c.stored ? '' : '<button class="button primary" data-open-storage>보관함에서 꺼내기 →</button>';
@@ -1824,6 +1824,7 @@ function groupedProgressCards(active,completed,group=rows=>rows.join('')){
  if(!completed.length)return group(active);
  return (active.length?group(active):'')+`<h4 class="completed-cards-heading">${tripCopy('완료','Completed')} <small>${completed.length}</small></h4>`+group(completed);
 }
+const taskRowGroup=rows=>rows.length?`<div class="task-row-group">${rows.join('')}</div>`:'';
 function renderProgressCards(items,isComplete,renderCard,group){
  const active=[],completed=[];
  for(const item of items){
@@ -1853,7 +1854,7 @@ function dailyWishesContent(wishes){
  const ordered=[...wishes].sort((a,b)=>Number(b.w.ready&&!b.w.done)-Number(a.w.ready&&!a.w.done));
  return `<section class="mission-section nari-wishes" id="dailyWishes" tabindex="-1">
   <h3>${tripCopy('별의 부탁','Star wishes')}</h3>
-  ${ordered.length?renderProgressCards(ordered,entry=>entry.w.done,wishRow):'<p>은하계에 머무는 별이 생기면 부탁이 여기에 나타나요.</p>'}
+  ${ordered.length?renderProgressCards(ordered,entry=>entry.w.done,wishRow,taskRowGroup):'<p>은하계에 머무는 별이 생기면 부탁이 여기에 나타나요.</p>'}
   <small>한국 시간 자정에 바뀌어요.</small></section>`;
 }
 function refreshDailyWishes(uid){
@@ -2146,7 +2147,7 @@ function todayRewards({furniture,chapters}){
  if(!count)return '';
  const items=furniture.map(({f,condition})=>`<article class="daily-wish nari-row needs-review"><span class="nari-art" aria-hidden="true">${furnitureArt(f.id)}</span><div><b>${f.name}</b><p>${condition}</p></div><button class="button reward action-compact" data-claim-furniture="${f.id}">${tripCopy('받아서 놓기','Claim and place')}</button></article>`);
  for(const c of chapters)items.push(`<article class="daily-wish nari-row needs-review"><span class="nari-art" aria-hidden="true">${uiIcon('story')}</span><div><b>${c.title}</b><p>${c.reward}</p></div><button class="button reward action-compact" data-room-reward="${c.level}">${tripCopy('보상 받기','Claim reward')}</button></article>`);
- return `<section class="mission-section nari-rewards"><h3>${tripCopy('받을 보상','Ready to claim')} <small>${count}</small></h3>${items.join('')}</section>`;
+ return `<section class="mission-section nari-rewards"><h3>${tripCopy('받을 보상','Ready to claim')} <small>${count}</small></h3>${taskRowGroup(items)}</section>`;
 }
 function missionFairyArt(){
  return `<svg viewBox="0 0 56 48" aria-hidden="true">
@@ -2247,7 +2248,7 @@ function furnitureMissionRow({f,condition,ready,owned}){
 }
 function furnitureMissions(quests){
  const ordered=[...quests.filter(q=>q.ready&&!q.owned),...quests.filter(q=>!q.ready&&!q.owned),...quests.filter(q=>q.owned)];
- return `<section id="furnitureMissions" aria-label="${tripCopy('설치물 퀘스트','Furniture quests')}" tabindex="-1">${renderProgressCards(ordered,q=>q.owned,furnitureMissionRow)}</section>`;
+ return `<section id="furnitureMissions" aria-label="${tripCopy('설치물 퀘스트','Furniture quests')}" tabindex="-1">${renderProgressCards(ordered,q=>q.owned,furnitureMissionRow,taskRowGroup)}</section>`;
 }
 function receiveFurniture(id){
  const fromToday=!!$('#goalPanel');

@@ -59,3 +59,14 @@ test('explicit action size variants preserve shared colors and touch targets',()
  assert.match(source,/action-compact" data-buy-material/);
  assert.match(source,/action-compact action-icon" data-take-out/);
 });
+test('repeated task and storage rows share surfaces with token spacing',()=>{
+ const source=read('dust.mjs'), css=read('galaxy-theme.css');
+ assert.match(source,/wishRow,taskRowGroup/);
+ assert.match(source,/furnitureMissionRow,taskRowGroup/);
+ assert.match(source,/taskRowGroup\(items\)/);
+ assert.match(source,/storage-grid storage-row-group/);
+ assert.match(css,/\.task-row-group\s*\{[^}]*gap: var\(--space-panel\)/);
+ assert.match(css,/\.task-row-group > \.furniture-quest-card\.needs-review\s*\{[^}]*var\(--color-reward-surface\)/);
+ assert.match(css,/\.storage-row-group > \.storage-card\s*\{[^}]*background: transparent/);
+ assert.match(css,/\.shop-materials \.material-card\s*\{ row-gap: var\(--space-caption\)/);
+});

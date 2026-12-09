@@ -42,3 +42,12 @@
     animation: none;
   }
 }
+
+/* Reading and navigation surfaces share a stable desktop height; compact
+   confirmations and rewards remain content-sized. */
+@media (min-width: 768px) {
+  #modal[data-presentation="page"] > .modal-card {
+    height: min(700px, 100%);
+    max-height: 100%;
+  }
+}

@@ -5083,3 +5083,30 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 .sky-notebook .record-list-group + .record-list-group { margin-block-start: var(--space-panel); }
 .sky-notebook > .detail-link { min-height: 44px; margin-block-start: var(--space-related); }
 .growth-timeline + .record-list-group { margin-block-start: var(--space-action); }
+
+/* Common disclosure: native keyboard/touch behavior, one right chevron. */
+:is(#main,#modal) details.ui-disclosure > summary.ui-disclosure-summary {
+ display: flex; align-items: center; justify-content: space-between;
+ gap: var(--space-action); min-height: var(--size-reading-target);
+ padding-block: var(--space-related); box-sizing: border-box; cursor: pointer;
+ list-style: none; color: var(--color-text-primary);
+}
+:is(#main,#modal) .ui-disclosure-summary::-webkit-details-marker { display: none; }
+.ui-disclosure-summary > span { min-width: 0; overflow-wrap: anywhere; }
+.ui-disclosure-summary > span > b { font-weight: 600; }
+.ui-disclosure-summary > span > small { display: block; color: var(--color-text-secondary); }
+.ui-disclosure-summary > .ui-icon { flex: 0 0 auto; width: 20px; height: 20px; }
+details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rotate(90deg); }
+.ui-disclosure > summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+#storagePanel .inventory-shelf-card :is(.shelf-growth,.shelf-ornament) {
+ display: grid; gap: var(--space-related); padding-block: var(--space-action);
+ border-block-start: 1px solid var(--color-border-subtle);
+}
+#storagePanel .inventory-shelf-card :is(.shelf-growth,.shelf-ornament) h3 { margin: 0; font-size: var(--type-item-title); }
+#storagePanel .inventory-shelf-card :is(.shelf-growth,.shelf-ornament) .button { margin: 0; justify-self: start; max-width: 100%; white-space: normal; }
+#modal .trip-destination-summary { display: grid; gap: var(--space-caption); min-width: 0; }
+#modal .trip-destination-summary p { margin: 0; }
+#modal .trip-destination-summary small { color: var(--color-text-secondary); }
+#modal .lumi-options .button { white-space: normal; }
+.sky-missing-section { margin-block-start: var(--space-section); }
+.sky-missing-more { padding-block-end: var(--space-related); }

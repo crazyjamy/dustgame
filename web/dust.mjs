@@ -1,6 +1,6 @@
 import {isPracticeHost} from './practice-host.mjs';
 import {observingStories} from './observing-stories.mjs';
-import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=shared-list-1';
+import {storyStep,storyRow,recordGroup,disclosureSummary} from './story-timeline.mjs?v=accordion-qa-1';
 import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar} from './star-lifecycle.mjs';
 import finalLetters from './final-postcard-text.mjs';
 import {mountFinalPostcard} from './final-postcards.mjs?v=practice-preview';
@@ -410,7 +410,7 @@ function openFinalObservation(uid){
  const warning=tripCopy(`이제 ${name}에게 마지막 인사를 건네요. 추억은 엽서에 남아요. 이제 만날 ${letter.name}가 이 종류의 마지막 별이에요. 새 친구와는 계속 함께 지낼 수 있어요.`,`Your travels with ${name} will come to a close. Your memories will stay on this postcard. The new ${letter.name} will be the last of this species. You can keep caring for your new friend.`);
  storyModal('farewell',()=>openFinalObservation(uid),finalTitle(),`<div class="final-letters">
  <article class="postcard-paper"><div class="final-letter-face">${dustPortrait(d,true)}<small>${esc(name)}</small><h3>${esc(letter.title)}</h3><p>${esc(letter.front)}</p><small>${esc(memoryLine(memory))}</small></div></article>
- <p>${esc(letter.story)}</p><details><summary>${tripCopy('루미의 관측 노트','Lumi’s observing note')}</summary><p>${esc(letter.note)}</p>${finalSources(d.id)}</details>
+ <p>${esc(letter.story)}</p><details class="ui-disclosure">${disclosureSummary(tripCopy('루미의 관측 노트','Lumi’s observing note'))}<p>${esc(letter.note)}</p>${finalSources(d.id)}</details>
  <p>${esc(warning)}</p>${reason?`<p role="status">${reason}</p>`:''}
  <button class="button secondary full" data-shared-story="${uid}">${tripCopy('지금처럼 함께 지내기','Stay together for now')}</button>
  <button class="button primary full" data-final-confirm="${uid}" ${reason?'disabled':''}>${tripCopy('배웅하고 새 별 만나기','Say farewell and meet the new star')}</button></div>`);
@@ -448,7 +448,7 @@ function confirmObservation(uid){
  <p>${esc(letter.back)}</p>${archiveButton(id)}<button class="button primary full" data-detail="${id}" data-detail-uid="${archive.newUid}">${tripCopy('새 별 만나기','Meet your new star')}</button></div>`);
 }
 function archiveRecordsMarkup(a){
- return a.records.map(e=>`<details><summary>${esc(displayCopy(e.title))}</summary>${e.shared?`<small>${tripCopy('같은 종류가 함께 모은 기록','Shared species record')}</small>`:''}<p>${esc(displayCopy(e.body))}</p>${e.observation?`<p>${esc(displayCopy(e.observation))}</p>`:''}</details>`).join('');
+ return a.records.map(e=>`<details class="ui-disclosure">${disclosureSummary(displayCopy(e.title))}${e.shared?`<small>${tripCopy('같은 종류가 함께 모은 기록','Shared species record')}</small>`:''}<p>${esc(displayCopy(e.body))}</p>${e.observation?`<p>${esc(displayCopy(e.observation))}</p>`:''}</details>`).join('');
 }
 function openFinalArchive(id){
  const a=state.finalObservations?.[id];if(!a)return;
@@ -456,7 +456,7 @@ function openFinalArchive(id){
  const oldName=archiveName(id,a),next=state.dusts.find(d=>d.uid===a.newUid);
  const records=archiveRecordsMarkup(a);
  storyModal('final-postcard',()=>openFinalArchive(id),finalTitle(),`<section class="final-letters" translate="no"><div data-final-sheet></div>
- <details><summary>${esc(oldName)} · ${tripCopy('함께한 기록','Memories together')}</summary>${records}</details>
+ <details class="ui-disclosure">${disclosureSummary(oldName+' · '+tripCopy('함께한 기록','Memories together'))}${records}</details>
  <button class="button secondary full" data-detail="${id}" data-detail-uid="${a.newUid}">${tripCopy('새 별의 기록','New star’s profile')}</button></section>`,()=>{
  mountFinalPostcard($('#modal [data-final-sheet]'),{star:getDust(id),art:dustArt,esc,language:userPrefs.language,oldName,newName:next?.nickname||letterFor(id).name,date:archiveDate(a),memory:memoryLine(memory)});
  });
@@ -539,7 +539,7 @@ function journeyExtra(d,compact=false){
   const extra=e?'':(canPlace&&kind==='favorite'?`<button class="button secondary full" data-cozy-place="${d.uid}">${state.decorations.includes(p.favorite.id)?'곁에 놓기':'설치물 찾기'}</button>`:canPlace&&kind==='route'?`<button class="text-button" data-story-route="${d.uid}">${routeUnlocked(state,profile.route)?'랜덤 탐험 수첩 열기':'은하계 Lv.'+routeUnlockLevel(profile.route)}</button>`:canPlace&&kind==='friend'?`<button class="text-button" data-story-friend="${d.uid}">곁에 놓기</button>`:'');
   return storyStep(!!e,row+extra);
  }).join('')}</ol><p class="afterword-footnote help-text">읽은 후일담은 은하계의 말과 작은 반응으로 남아요.</p></section>`;
- return compact?`<details class="journey-afterword afterword-disclosure" data-story-section="afterwords"><summary>함께 남긴 후일담 <small>${entries.length} / 4${unreadAfterwords(d)?` · 새 장면 ${unreadAfterwords(d)}`:''}</small></summary>${content}</details>`:content;
+ return compact?`<details class="journey-afterword afterword-disclosure ui-disclosure" data-story-section="afterwords" ${unreadAfterwords(d)?'open':''}>${disclosureSummary(tripCopy('함께 남긴 후일담','Afterwords'),entries.length+' / 4'+(unreadAfterwords(d)?tripCopy(' · 새 장면 ',' · New ')+unreadAfterwords(d):''))}${content}</details>`:content;
 }
 function afterwordBook(uid,kind='favorite'){
  const r=readAfterword(state,uid,kind);if(!r.ok)return;
@@ -1634,9 +1634,6 @@ function shelfHeader(title,art,placed,attribute,level){
   <div class="inventory-card-identity">${art}<div><small>${status}${level?' · Lv.'+level+' / 10':''}</small><h2>${esc(title)}</h2></div></div>
   <button type="button" class="button ${placed?'secondary':'primary'} action-compact" ${attribute}>${action}</button></header>`;
 }
-function shelfDisclosure(key,title,content){
- return `<details data-shelf-section="${key}"><summary>${title}</summary>${content}</details>`;
-}
 function leveledShelfCard({title,art,id,level,placed,placement,effect,next,price,upgrade,story,detail}){
  const end=tripCopy('최고 레벨에 도달했어요.','Maximum level reached.');
  const effects=`<p>${esc(effect)}</p><p>${next?tripCopy('다음 레벨','Next level')+' · '+esc(next):end}</p>`;
@@ -1645,7 +1642,7 @@ function leveledShelfCard({title,art,id,level,placed,placement,effect,next,price
   ${shelfHeader(title,art,placed,placement,level)}
   ${story?`<p>${esc(story)}</p>`:''}
   ${placed?'':`<small>${tripCopy('보관 중에는 효과가 쉬어요.','Effects pause while stored.')}</small>`}
-  ${shelfDisclosure('growth',tripCopy('강화 효과','Upgrade effects'),effects+upgradeButton)}
+  <section class="shelf-growth"><h3>${tripCopy('강화 효과','Upgrade effects')}</h3>${effects}${upgradeButton}</section>
   ${ornamentControls(id,level,false,'',true)}
   <button type="button" class="text-button detail-link card-footer-action" ${detail}>${tripCopy('가구 상세','Furniture details')}</button></article>`;
 }
@@ -2394,7 +2391,7 @@ function economyBook(fromSettings=false){
  const baseRows=RARITIES.map(r=>{const samples=DUSTS.filter(d=>d.rarity===r.id).map(d=>baseGoldInterval(d)/1000);return [r.name,`${Math.min(...samples)}~${Math.max(...samples)}초`,`${goldAmount(baseState,{...DUSTS.find(d=>d.rarity===r.id),xp:0})} 골드`];});
  const currentRows=residents.map(p=>[getDust(p.dust.id).name+` <small>Lv.${level(p.dust.xp)}</small>`,`${goldInterval(state,p.dust)/1000}초`,`${goldAmount(state,p.dust)} 골드`,`${p.amount} 골드${p.capped?' · 가득 참':''}`]);
  const open=fromSettings?settingsPage:modal;
- open('성장과 골드 안내',`<div class="economy-book">${offlineReturn?`<p>돌아온 소식 · 받을 골드 ${goldOverview(state).ready}개</p>`:''}<p class="economy-lead">지금 할 일은 나리의 별빛 임무에서 이어가요.<br>아래 표는 실제 게임에 적용된 수치예요.</p><section><h3>처음 만나는 세 걸음</h3><p>새 게임은 60 골드와 반짝이 6개로 시작해요. 기존 기록의 재화는 그대로 유지해요.</p>${economyTable(['행동','필요한 재화','얻는 것'],[['별 탄생','무료 · 재료 없이 랜덤','별 1마리'],['첫 이야기','같은 종류 Lv.1 두 마리 합치기','첫 이야기 해금'],['첫 설치물','별의 첫 이야기 읽기','합치기 반짝이 +1 · 설치물 이야기']])}<p>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요. ${tripCopy('첫 배웅 후 남은 일반 별은 쓰다듬기나 탐험으로도 성장해요.','After a first farewell, remaining ordinary stars also grow through petting or expeditions.')} ${tripCopy('반짝이는 재료와 요정, 은하계 확장에 써요. Lv.2·3 확장과 설치물 강화에는 골드도 쓸 수 있어요.','Spend sparkles on materials, fairies and galaxy expansions. Gold can pay for the Lv.2 and Lv.3 expansions and furniture upgrades.')}</p></section><section class="offline-policy"><h3>골드는 최대 30분까지 쌓여요</h3><p>은하계에 남은 별이 접속 중에도, 창을 닫은 동안에도 모아요. 별별 30분에 해당하는 <b>완성된 생산 횟수</b>까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.</p><p><b>받는 방법</b> 머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 돌아왔다고 자동 지급되지는 않아요.</p><small>예: Lv.1 솔라 · 기본 20초마다 1 골드 → 최대 90회, 90 골드. 레벨·방·설치물에 따라 실제 수치가 달라져요. 기기 시간을 기준으로 계산해요.</small></section><section><h3>골드 생산량</h3><p>기본값은 Lv.1 · 작은 쉼터 · 설치물 없음 기준이에요. 같은 희귀도 안에서도 별마다 간격이 달라요.</p>${economyTable(['희귀도','기본 생산 간격','1회 생산'],baseRows)}<p>레벨·은하계·설치물 효과를 적용한 1회 생산량을 ${GOLD_PRODUCTION_DIVISOR}으로 나누고 올림해요. 항법 비콘은 생산 시간을 줄여요. 오르골 반짝이는 모인 횟수와 관계없이 별별 <b>수령 한 번에</b> 지급돼요.</p>${currentRows.length?`<h4>지금 우리 은하계 · 적용된 효과 포함</h4>${economyTable(['별','생산 간격','1회 생산','지금 받을 양'],currentRows)}`:'<p>은하계에 쉬는 별이 오면 현재 생산량이 여기에 표시돼요.</p>'}<details><summary>50종 기본 생산표 펼치기</summary>${economyTable(['별','희귀도','생산 간격','1회 생산'],DUSTS.map(d=>[d.name,find(RARITIES,d.rarity).name,`${baseGoldInterval(d)/1000}초`,`${goldAmount(baseState,{...d,xp:0})} 골드`]))}</details></section><section><h3>설치물 획득 · 업그레이드</h3><p>퀘스트 보상은 Lv.1로 받아요. 업그레이드는 모든 설치물에 같은 비용이 적용되며, Lv.10까지 순서대로 키워요. 넣어두기·다시 놓기는 무료예요.</p>${economyTable(['설치물','획득 퀘스트','처음 놓았을 때'],FURNITURE.map(f=>[f.name,furnitureQuest(state,f.id).condition,furnitureEffect({...state,ownedFurniture:[f.id],furnitureLevels:{[f.id]:1}},f.id)]))}${economyTable(['업그레이드','비용','열리는 것'],Array.from({length:9},(_,i)=>i+2).map(l=>[`Lv.${l-1} → ${l}`,`${upgradeCost({...state,ownedFurniture:['rug'],furnitureLevels:{rug:l-1}},'rug')} 골드`,`설치물 효과 강화 · ${l}번째 이야기`]))}<p>Lv.1에서 Lv.10까지 강화에 총 3,700 골드가 들어요.</p></section><section><h3>${tripCopy('은하계 확장 비용과 보상','Galaxy expansion costs and rewards')}</h3><p>한 단계씩 업그레이드해요. 아래는 이전 은하계에서 올라가는 비용이에요.</p>${economyTable(['방','업그레이드','골드 보너스','방 / 보관함'],ROOMS.filter(r=>r.level===1||r.goldCost||r.level%10===0).map((r)=>[`Lv.${r.level} ${r.name}`,r.level>1?roomCostText(r):'시작 방',`+${r.bonus}%`,`${r.capacity} / ${r.storage}자리`]))}</section><section><h3>반짝이로 만나는 요정과 조합 재료</h3>${economyTable(['구매 항목','비용'],[['골드 요정 모아',`반짝이 ${FAIRY_PRICE}개 · 한 번 구매`],['그룹 재료 1개','반짝이 8개'],['보통 / 특별 / 희귀 재료 1개',`반짝이 ${materialPrice('rarity','common',state)} / ${materialPrice('rarity','rare',state)} / ${materialPrice('rarity','legend',state)}개`],['정수 1개','반짝이 3개']])}<p>확정 조합은 그룹 1개 + 희귀도 1개 + 정수 3 / 5 / 8개를 사용해요. 전부 상점에서 산다면 반짝이 보통 ${8+materialPrice('rarity','common',state)+9} · 특별 ${8+materialPrice('rarity','rare',state)+15} · 희귀 ${8+materialPrice('rarity','legend',state)+24}개예요. 조합대를 놓으면 위 가격에 할인이 반영돼요. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요.</p></section><button class="button primary full" data-page="room">우리 은하계에서 목표 이어가기 →</button></div>`);
+ open('성장과 골드 안내',`<div class="economy-book">${offlineReturn?`<p>돌아온 소식 · 받을 골드 ${goldOverview(state).ready}개</p>`:''}<p class="economy-lead">지금 할 일은 나리의 별빛 임무에서 이어가요.<br>아래 표는 실제 게임에 적용된 수치예요.</p><section><h3>처음 만나는 세 걸음</h3><p>새 게임은 60 골드와 반짝이 6개로 시작해요. 기존 기록의 재화는 그대로 유지해요.</p>${economyTable(['행동','필요한 재화','얻는 것'],[['별 탄생','무료 · 재료 없이 랜덤','별 1마리'],['첫 이야기','같은 종류 Lv.1 두 마리 합치기','첫 이야기 해금'],['첫 설치물','별의 첫 이야기 읽기','합치기 반짝이 +1 · 설치물 이야기']])}<p>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요. ${tripCopy('첫 배웅 후 남은 일반 별은 쓰다듬기나 탐험으로도 성장해요.','After a first farewell, remaining ordinary stars also grow through petting or expeditions.')} ${tripCopy('반짝이는 재료와 요정, 은하계 확장에 써요. Lv.2·3 확장과 설치물 강화에는 골드도 쓸 수 있어요.','Spend sparkles on materials, fairies and galaxy expansions. Gold can pay for the Lv.2 and Lv.3 expansions and furniture upgrades.')}</p></section><section class="offline-policy"><h3>골드는 최대 30분까지 쌓여요</h3><p>은하계에 남은 별이 접속 중에도, 창을 닫은 동안에도 모아요. 별별 30분에 해당하는 <b>완성된 생산 횟수</b>까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.</p><p><b>받는 방법</b> 머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 돌아왔다고 자동 지급되지는 않아요.</p><small>예: Lv.1 솔라 · 기본 20초마다 1 골드 → 최대 90회, 90 골드. 레벨·방·설치물에 따라 실제 수치가 달라져요. 기기 시간을 기준으로 계산해요.</small></section><section><h3>골드 생산량</h3><p>기본값은 Lv.1 · 작은 쉼터 · 설치물 없음 기준이에요. 같은 희귀도 안에서도 별마다 간격이 달라요.</p>${economyTable(['희귀도','기본 생산 간격','1회 생산'],baseRows)}<p>레벨·은하계·설치물 효과를 적용한 1회 생산량을 ${GOLD_PRODUCTION_DIVISOR}으로 나누고 올림해요. 항법 비콘은 생산 시간을 줄여요. 오르골 반짝이는 모인 횟수와 관계없이 별별 <b>수령 한 번에</b> 지급돼요.</p>${currentRows.length?`<h4>지금 우리 은하계 · 적용된 효과 포함</h4>${economyTable(['별','생산 간격','1회 생산','지금 받을 양'],currentRows)}`:'<p>은하계에 쉬는 별이 오면 현재 생산량이 여기에 표시돼요.</p>'}<details class="ui-disclosure">${disclosureSummary(tripCopy('50종 기본 생산표 펼치기','View all 50 production rates'))}${economyTable(['별','희귀도','생산 간격','1회 생산'],DUSTS.map(d=>[d.name,find(RARITIES,d.rarity).name,`${baseGoldInterval(d)/1000}초`,`${goldAmount(baseState,{...d,xp:0})} 골드`]))}</details></section><section><h3>설치물 획득 · 업그레이드</h3><p>퀘스트 보상은 Lv.1로 받아요. 업그레이드는 모든 설치물에 같은 비용이 적용되며, Lv.10까지 순서대로 키워요. 넣어두기·다시 놓기는 무료예요.</p>${economyTable(['설치물','획득 퀘스트','처음 놓았을 때'],FURNITURE.map(f=>[f.name,furnitureQuest(state,f.id).condition,furnitureEffect({...state,ownedFurniture:[f.id],furnitureLevels:{[f.id]:1}},f.id)]))}${economyTable(['업그레이드','비용','열리는 것'],Array.from({length:9},(_,i)=>i+2).map(l=>[`Lv.${l-1} → ${l}`,`${upgradeCost({...state,ownedFurniture:['rug'],furnitureLevels:{rug:l-1}},'rug')} 골드`,`설치물 효과 강화 · ${l}번째 이야기`]))}<p>Lv.1에서 Lv.10까지 강화에 총 3,700 골드가 들어요.</p></section><section><h3>${tripCopy('은하계 확장 비용과 보상','Galaxy expansion costs and rewards')}</h3><p>한 단계씩 업그레이드해요. 아래는 이전 은하계에서 올라가는 비용이에요.</p>${economyTable(['방','업그레이드','골드 보너스','방 / 보관함'],ROOMS.filter(r=>r.level===1||r.goldCost||r.level%10===0).map((r)=>[`Lv.${r.level} ${r.name}`,r.level>1?roomCostText(r):'시작 방',`+${r.bonus}%`,`${r.capacity} / ${r.storage}자리`]))}</section><section><h3>반짝이로 만나는 요정과 조합 재료</h3>${economyTable(['구매 항목','비용'],[['골드 요정 모아',`반짝이 ${FAIRY_PRICE}개 · 한 번 구매`],['그룹 재료 1개','반짝이 8개'],['보통 / 특별 / 희귀 재료 1개',`반짝이 ${materialPrice('rarity','common',state)} / ${materialPrice('rarity','rare',state)} / ${materialPrice('rarity','legend',state)}개`],['정수 1개','반짝이 3개']])}<p>확정 조합은 그룹 1개 + 희귀도 1개 + 정수 3 / 5 / 8개를 사용해요. 전부 상점에서 산다면 반짝이 보통 ${8+materialPrice('rarity','common',state)+9} · 특별 ${8+materialPrice('rarity','rare',state)+15} · 희귀 ${8+materialPrice('rarity','legend',state)+24}개예요. 조합대를 놓으면 위 가격에 할인이 반영돼요. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요.</p></section><button class="button primary full" data-page="room">우리 은하계에서 목표 이어가기 →</button></div>`);
  $('.modal-card').classList.add('economy-dialog');
 }
 
@@ -2733,7 +2730,7 @@ function deskEntryCard(){
 }
 function beginDesk(){const r=startDesk(state,Number($('#deskDust')?.value));if(!r.ok)return toast(r.message);save();go('explore');}
 function pauseDesk(){save();go('room');toast('탐사 위치와 시료를 저장했어요. 루미의 탐험 수첩에서 이어갈 수 있어요.');}
-function renderDesk(){const r=state.deskRun,d=state.dusts.find(d=>d.uid===r.uid);return `<section class="desk-page"><header class="desk-heading"><div><h1>외곽 관측소 <small>${esc(dustName(d))}와 함께</small></h1></div><button class="button secondary" data-desk-pause>나중에 계속</button></header><div class="desk-objectives" aria-label="탐사 진행"><span id="deskGoalPush">○ 화물 상자 밀기</span><span id="deskGoalSecret">○ 숨은 통로 발견</span><span id="deskGoalItems">재료 0 / 3</span><small id="deskSeen">지도 탐사율</small></div><div class="desk-frame"><canvas id="deskCanvas" tabindex="0" aria-label="외곽 관측소 탐사 지도. 클릭하거나 터치한 바닥으로 이동합니다. 방향키로도 이동하고, E키로 화물 상자 밀기, 스페이스 키로 재료 줍기가 가능합니다."></canvas></div><p id="deskMessage" class="desk-message" role="status" aria-live="polite">지도에서 이동할 곳을 눌러요.</p><div class="desk-controls"><button class="button secondary" id="deskPush">화물 상자 밀러 가기</button><button class="button secondary" id="deskPick" disabled>가까운 재료 줍기</button><button class="button secondary" id="deskHome">귀환 지점으로 걷기</button><button class="button primary" id="deskExit">은하계로 귀환</button></div><div class="desk-pouch"><span>수집한 시료 <small>귀환하면 재료 가방에 넣어요</small></span><div id="deskPouch"></div></div><details class="desk-help"><summary>${tripCopy('탐사 조작 방법','Survey controls')}</summary><p class="desk-input-note help-text">클릭·터치로 이동 · 반짝이는 재료에 다가가면 주워요 · 화물 상자를 누르면 다가가서 밀어요<br>키보드: 방향키 이동 / E 밀기 / Space 줍기 · ‘나중에 계속’으로 중단해도 이어갈 수 있어요.</p></details></section>`;}
+function renderDesk(){const r=state.deskRun,d=state.dusts.find(d=>d.uid===r.uid);return `<section class="desk-page"><header class="desk-heading"><div><h1>외곽 관측소 <small>${esc(dustName(d))}와 함께</small></h1></div><button class="button secondary" data-desk-pause>나중에 계속</button></header><div class="desk-objectives" aria-label="탐사 진행"><span id="deskGoalPush">○ 화물 상자 밀기</span><span id="deskGoalSecret">○ 숨은 통로 발견</span><span id="deskGoalItems">재료 0 / 3</span><small id="deskSeen">지도 탐사율</small></div><div class="desk-frame"><canvas id="deskCanvas" tabindex="0" aria-label="외곽 관측소 탐사 지도. 클릭하거나 터치한 바닥으로 이동합니다. 방향키로도 이동하고, E키로 화물 상자 밀기, 스페이스 키로 재료 줍기가 가능합니다."></canvas></div><p id="deskMessage" class="desk-message" role="status" aria-live="polite">지도에서 이동할 곳을 눌러요.</p><div class="desk-controls"><button class="button secondary" id="deskPush">화물 상자 밀러 가기</button><button class="button secondary" id="deskPick" disabled>가까운 재료 줍기</button><button class="button secondary" id="deskHome">귀환 지점으로 걷기</button><button class="button primary" id="deskExit">은하계로 귀환</button></div><div class="desk-pouch"><span>수집한 시료 <small>귀환하면 재료 가방에 넣어요</small></span><div id="deskPouch"></div></div><details class="desk-help ui-disclosure">${disclosureSummary(tripCopy('탐사 조작 방법','Survey controls'))}<p class="desk-input-note help-text">클릭·터치로 이동 · 반짝이는 재료에 다가가면 주워요 · 화물 상자를 누르면 다가가서 밀어요<br>키보드: 방향키 이동 / E 밀기 / Space 줍기 · ‘나중에 계속’으로 중단해도 이어갈 수 있어요.</p></details></section>`;}
 function attachDesk(){const r=state.deskRun,d=state.dusts.find(d=>d.uid===r.uid);deskScene=mountDeskScene({translate:displayCopy,canvas:$('#deskCanvas'),state,onSave:save,onUpdate:updateDesk,onExit:returnDesk,onPause:pauseDesk,reduced:()=>reduced.matches,visuals:()=>userPrefs.visualEffects,sound:kind=>sounds.play(kind),bodyPath:starAppearance(getDust(d.id).shape,stage(d.xp),level(d.xp)).path, growthStage:stage(d.xp),growthLevel:level(d.xp)});}
 function updateDesk(p){if(page!=='explore'||!state.deskRun)return;if(p.message)$('#deskMessage').textContent=p.message;const r=state.deskRun,progress=deskProgress(r);$('#deskGoalPush').classList.toggle('complete',progress.pushed);$('#deskGoalSecret').classList.toggle('complete',progress.secret);$('#deskGoalItems').classList.toggle('complete',progress.picked===progress.total);$('#deskGoalPush').textContent=(progress.pushed?'✓ ':'○ ')+'화물 상자 밀기';$('#deskGoalSecret').textContent=(progress.secret?'✓ ':'○ ')+'숨은 통로 발견';$('#deskGoalItems').textContent='재료 '+progress.picked+' / 3';$('#deskSeen').textContent='지도 탐사율 '+progress.seen+'%';$('#deskPush').disabled=progress.pushed;$('#deskPush').textContent=progress.pushed?'화물 상자 밀기 완료':p.canPush?'화물 상자 밀기 →':'화물 상자 밀러 가기';$('#deskPick').disabled=!p.nearItem;$('#deskExit').disabled=!progress.atExit;$('#deskExit').textContent=progress.complete?'재료 챙겨 은하계로 귀환':'은하계로 귀환';const html=r.picked.map(id=>{const i=DESK_ITEMS.find(i=>i.id===id);return `<span>${icon(i.material)}${i.label} ×${i.amount}</span>`;}).join('')||'<small>아직 비어 있어요. 주변의 반짝임을 찾아보세요.</small>';if($('#deskPouch').innerHTML!==html)$('#deskPouch').innerHTML=html;}
 function returnDesk(){const result=finishDesk(state);if(!result.ok)return toast(result.message);if(result.complete||result.rewards.length)greetReturningStar(state.dusts.find(d=>d.uid===result.record.uid));save();go('room');sounds.play(result.complete?'birth':'gold');modal(result.complete?'외곽 관측소 탐사 완료':'다시 우리 은하계로.',`<div class="desk-return-seal">${result.complete?'✧':'⌂'}</div><p>${result.complete?'화물 상자를 밀고 숨은 길을 찾아,<br>세 가지 재료를 모두 모아 돌아왔어요.':'주머니에 챙긴 재료를 들고 돌아왔어요.<br>다음에는 아직 못 본 틈도 살펴볼까요?'}</p><div class="desk-return-loot">${result.rewards.map(i=>`<span>${icon(i.material)}<b>${i.label} ×${i.amount}</b></span>`).join('')||'<p>이번에는 빈손이지만, 다음 걸음은 조금 덜 낯설 거예요.</p>'}</div>${result.sparkles?`<p>이슬정원의 축하 · ${rewardAmount(uiIcon('sparkle'),'반짝이',result.sparkles,'sparkle')}</p>`:''}<p class="desk-return-story">${result.complete?'“커다란 물건 사이에도 내 몸 하나 지나갈 길이 있었어. 화물 상자가 비켜준 자리에 작은 이슬이 기다리고 있었어.”':tripCopy('“나에게는 멀었던 길이, 은하계에서 보면 작은 궤도 한 바퀴였어.”','“It felt so far out there. From home, it was just one tiny orbit.”')}</p><button class="button primary full" id="deskReturnDone">우리 은하계에서 쉬기 →</button><button class="text-button detail-link" data-desk-history>귀환 기록 다시 보기</button>`,()=>$('#deskReturnDone').onclick=close);}
@@ -2774,7 +2771,7 @@ function ornamentControls(id,level,detail=false,upgrade='',shelf=false){
  const button=level>=2&&(!owned||detail||shelf)?`<button type="button" class="button secondary ornament-action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:'';
  if(shelf){
   const message=hint||tripCopy('제작한 장식이에요.','Already crafted.');
-  return shelfDisclosure('ornament',tripCopy('장식 재료','Ornament materials'),`<p>${esc(message)}</p>${button}`);
+  return `<section class="shelf-ornament"><h3>${tripCopy('장식 재료','Ornament materials')}</h3><p>${esc(message)}</p>${button}</section>`;
  }
  const note=hint?clueNote(hint,tripCopy('장식 재료','Ornament materials')):'';
  if(detail)return note+(button?`<div class="ornament-controls">${button}</div>`:'');
@@ -2822,7 +2819,7 @@ function homecomingShelfCard(placed){
  ${shelfHeader(tripCopy('귀가의 별모빌','Homecoming Star Mobile'),homecomingMobileArt(),placed,`data-memory-decor data-shelf-mobile data-tooltip="${positionHint}"`)}
  <p>${tripCopy('작은 쉼터의 기억을 복원해 받은 장식이에요.','A decoration earned by restoring the little shelter’s memories.')}</p>
  <small>${tripCopy('생산 효과 없음','No production effect')}</small>
- <details><summary>${tripCopy('귀환 엽서 힌트','Homecoming postcard hint')}</summary>
+ <details class="ui-disclosure">${disclosureSummary(tripCopy('귀환 엽서 힌트','Homecoming postcard hint'))}
    <p>${tripCopy('걸어두고 탐험 귀환 보상을 받으면 별 세 개가 살짝 흔들려요. 처음 한 번은 〈불을 켜 둔 자리〉도 받아요. 모험 엽서 150장과 별도로 간직해요.','Collect expedition rewards while the mobile is hanging to see its three stars sway. The first time, you also receive “A Light Left On”, kept separately from the 150 adventure postcards.')}</p>
  </details></article>`;
 }
@@ -2895,7 +2892,7 @@ function chapterRows(chapters, origin) {
  })).join('');
 }
 function skyCollection(){
- return `${renderObservingNotebook()}${monthly.archive(state,today())}`;
+ return `${renderObservingNotebook()}${monthly.archive(state,today())}${renderMissingSky()}`;
 }
 const monthBack = '<button class="button secondary full" data-month-back>별자리 달력으로</button>';
 function showMonthlyCard(id, origin='calendar') {
@@ -2968,11 +2965,6 @@ function calendarLead(day){
 function renderObservingNotebook(){
  const {notes,missingSeoul,missingOther,total,seoulCount,seoulTotal,otherCount,otherTotal}=observingNotebook(state);
  const english=userPrefs.language==='en';
- const compareNames=(a,b)=>displayCopy(a).localeCompare(displayCopy(b),english?'en':'ko');
- const seoulRows=missingSeoul.sort((a,b)=>a.remaining-b.remaining||compareNames(a.name,b.name))
-  .map(({name,remaining})=>`<li><span>${esc(displayCopy(name))}</span><small>${tripCopy('별빛 '+remaining+'개 남음',remaining+' starlight left')}</small></li>`).join('');
- const otherRows=missingOther.sort(compareNames)
-  .map(name=>`<li><span>${esc(displayCopy(name))}</span><small>${tripCopy('관측 노트에 안 담음','Not in notebook')}</small></li>`).join('');
  const rows=notes.map(({date,name,source})=>{
   const figure=constellationFigure(name), seoul=source==='seoul';
   const origin=seoul?tripCopy('서울 밤 9시','Seoul at 9 pm'):tripCopy('같은 시각, 다른 하늘','Same time, another sky');
@@ -2984,11 +2976,26 @@ function renderObservingNotebook(){
    <h3>${tripCopy('관측 기록','Observation')} · ${origin}</h3>${observation}
    <h3>${tripCopy('짧은 이야기','Short story')}</h3><p class="observing-story">${esc(observingStories[name][english?1:0])}</p></div></details>`;
  }).join('');
- return `<section class="inventory-shelf sky-notebook"><h2>${tripCopy('모은 별자리','Collected constellations')} · ${notes.length}/${total}</h2>
+ return `<section class="inventory-shelf sky-notebook"><h2>${tripCopy('별자리 관측 기록','Constellation observation records')} · ${notes.length}/${total}</h2>
   <p>${tripCopy('서울 밤 9시','Seoul at 9 pm')} ${seoulCount}/${seoulTotal} · ${tripCopy('같은 시각, 다른 하늘','Same time, another sky')} ${otherCount}/${otherTotal}</p>
-  ${recordGroup([seoulRows?`<details class="sky-missing" data-missing="seoul">${storyRow({title:tripCopy('서울 밤 9시','Seoul at 9 pm'),label:tripCopy('미완성','Unfinished')+' · '+missingSeoul.length,disclosure:true,icon:'next'})}<ul>${seoulRows}</ul></details>`:'',otherRows?`<details class="sky-missing" data-missing="other">${storyRow({title:tripCopy('다른 하늘','Other skies'),label:tripCopy('미수집','Not collected')+' · '+missingOther.length,disclosure:true,icon:'next'})}<ul>${otherRows}</ul></details>`:''],'sky-missing-group')}
+
   ${recordGroup(rows,'sky-notes-group')||`<p>${tripCopy('서울 별자리의 별빛을 완성하거나 다른 하늘의 관측 노트를 담으면 기록과 이야기가 모여요.','Complete a Seoul outline or save an observation from another sky to collect its record and story.')}</p>`}
   <button class="text-button detail-link" data-trip-tab="sky">${tripCopy('별자리 달력 보기','Open sky calendar')}</button></section>`;
+}
+function renderMissingSky(){
+ const {missingSeoul,missingOther}=observingNotebook(state);
+ const english=userPrefs.language==='en';
+ const compareNames=(a,b)=>displayCopy(a).localeCompare(displayCopy(b),english?'en':'ko');
+ const seoulRows=missingSeoul.sort((a,b)=>a.remaining-b.remaining||compareNames(a.name,b.name))
+  .map(({name,remaining})=>`<li><span>${esc(displayCopy(name))}</span><small>${tripCopy('별빛 '+remaining+'개 남음',remaining+' starlight left')}</small></li>`);
+ const otherRows=missingOther.sort(compareNames)
+  .map(name=>`<li><span>${esc(displayCopy(name))}</span><small>${tripCopy('관측 노트에 안 담음','Not in notebook')}</small></li>`);
+ const list=rows=>`<ul>${rows.slice(0,5).join('')}</ul>${rows.length>5?`<details class="ui-disclosure sky-missing-more">${disclosureSummary(tripCopy('나머지 '+(rows.length-5)+'개 보기','View '+(rows.length-5)+' more'))}<ul>${rows.slice(5).join('')}</ul></details>`:''}`;
+ const groups=recordGroup([
+  seoulRows.length?`<details class="sky-missing" name="sky-missing-region" data-missing="seoul">${storyRow({title:tripCopy('서울 밤 9시','Seoul at 9 pm'),label:tripCopy('미완성','Unfinished')+' · '+missingSeoul.length,disclosure:true,icon:'next'})}${list(seoulRows)}</details>`:'',
+  otherRows.length?`<details class="sky-missing" name="sky-missing-region" data-missing="other">${storyRow({title:tripCopy('다른 하늘','Other skies'),label:tripCopy('미수집','Not collected')+' · '+missingOther.length,disclosure:true,icon:'next'})}${list(otherRows)}</details>`:''
+ ],'sky-missing-group');
+ return groups?`<section class="inventory-shelf sky-missing-section"><h2>${tripCopy('아직 만나지 못한 별자리','Constellations yet to discover')}</h2>${groups}</section>`:'';
 }
 function storyProgress(name,day){
  const story=practiceStories.find(s=>s.name===name);
@@ -3159,10 +3166,10 @@ function departureOptions(pet,target){
  const d=destinations[target];
  const name=esc(displayCopy(dustName(pet)));
  const menu=destinations.map((place,i)=>tripButton(esc(displayCopy(place.name))+' · '+(canSendTo(pet,place)?esc(displayCopy(place.material)):destinationCondition(place)),`data-trip-plan="${i}"`,canSendTo(pet,place))).join('');
- return `<p>${d?tripCopy('재료를 가져와요. 엽서와 별빛은 랜덤 탐험에서 얻어요.','Bring back materials. Random trips can also earn postcards and starlight.'):tripCopy('별이 잠깐 다녀와서 재료를 가져와요.','Your star will be back soon with materials.')}</p>
-  <button class="button primary full action-large" data-trip-start="${d?target:''}">${d?tripCopy(d.name+' 탐험 시작','Set out for '+displayCopy(d.name)):tripCopy(name+' 탐험 보내기','Send '+name+' exploring')}</button>
-  <details class="lumi-options"><summary>${tripCopy('목적지 고르기','Choose a destination')}</summary>
-  ${tripButton(tripCopy('랜덤 탐험 · 엽서와 별빛','Random trip · Postcards and starlight'),'data-trip-plan="random"')}${menu}</details>`;
+ return `<div class="trip-destination-summary"><small>${tripCopy('탐험 목적지','Destination')}</small><strong>${d?esc(displayCopy(d.name)):tripCopy('랜덤 탐험','Random trip')}</strong><p>${d?tripCopy('재료를 가져와요. 엽서와 별빛은 랜덤 탐험에서 얻어요.','Bring back materials. Random trips can also earn postcards and starlight.'):tripCopy('엽서와 관측 별빛을 발견할 수 있어요.','Discover postcards and observation starlight.')}</p></div>
+  <details class="lumi-options ui-disclosure">${disclosureSummary(tripCopy('목적지 변경','Change destination'))}
+  ${tripButton(tripCopy('랜덤 탐험 · 엽서와 별빛','Random trip · Postcards and starlight'),'data-trip-plan="random"')}${menu}</details>
+  <button class="button primary full action-large" data-trip-start="${d?target:''}">${d?tripCopy(d.name+' 탐험 시작','Set out for '+displayCopy(d.name)):tripCopy(name+' 탐험 보내기','Send '+name+' exploring')}</button>`;
 }
 function openTrips(tab='trip',target=null,focusPlace=null,focusSelector=''){
 

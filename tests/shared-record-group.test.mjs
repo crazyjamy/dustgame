@@ -26,3 +26,20 @@ test('shared groups use flat row tokens and retain notebook interaction selector
   assert.match(source,/recordGroup\(rows,'sky-notes-group'\)/);
   assert.match(sky,/recordGroup\(all.map\(row\),'sky-archive-list'\)/);
 });
+
+test('QA disclosure and priority flows retain actions and limit initial missing list',async()=>{
+ const {disclosureSummary}=await import('../web/story-timeline.mjs');
+ assert.match(disclosureSummary('A < B','3/5'), /<summary class="ui-disclosure-summary">.*A &lt; B.*3\/5.*data-icon="next"/);
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../web/mobile-dialog.css',import.meta.url),'utf8');
+ assert.match(source,/renderObservingNotebook\(\)\}\$\{monthly.archive\(state,today\(\)\)\}\$\{renderMissingSky\(\)/);
+ assert.match(source,/rows.slice\(0,5\)/);
+ assert.match(source,/rows.slice\(5\)/);
+ assert.match(source,/name="sky-missing-region"/);
+ const departure=source.slice(source.indexOf('function departureOptions'),source.indexOf('function openTrips'));
+ assert.ok(departure.indexOf('trip-destination-summary')<departure.indexOf('data-trip-start'));
+ assert.ok(departure.indexOf('data-trip-plan="random"')<departure.indexOf('data-trip-start'));
+ assert.match(source,/<section class="shelf-growth">[^\n]*\$\{upgradeButton\}/);
+ assert.match(source,/<section class="shelf-ornament">[^\n]*\$\{button\}/);
+ assert.match(css,/@media \(min-width: 768px\)[\s\S]*data-presentation="page"[\s\S]*height: min\(700px, 100%\)/);
+});

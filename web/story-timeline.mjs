@@ -22,3 +22,8 @@ export function storyRow({title, label, available = true, unread = false, action
 function escapeText(value) {
   return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 }
+
+// Shared disclosure header, preserving native keyboard and touch interaction.
+export function disclosureSummary(title, label='') {
+  return `<summary class="ui-disclosure-summary"><span><b>${escapeText(title)}</b>${label?`<small>${escapeText(label)}</small>`:''}</span>${uiIcon('next')}</summary>`;
+}

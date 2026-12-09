@@ -490,3 +490,21 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 
 /* Shared Lumi note inside the raised comparison surface uses the next surface level. */
 #modal .sky-day-summary > .observation-note {margin:var(--space-action) 0;background:var(--color-surface-container-high)}
+
+/* Calendar comparison: one spacing owner, with the action after the record. */
+#modal .sky-day-comparison > .sky-day-summary {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: var(--space-action);
+}
+#modal .sky-day-comparison > .sky-day-summary > :is(h3,p,.observation-note,.button,.text-button) {
+  margin: 0;
+}
+#modal .sky-day-summary > p { line-height: 1.6; }
+#modal .sky-day-summary > .sky-day-record { font-size: var(--type-metadata); }
+#modal .sky-day-summary > .button {
+  min-width: 0; min-height: var(--size-reading-target);
+  box-shadow: none; white-space: normal; word-break: keep-all;
+}
+#modal .sky-day-summary > .button.action-large { min-height: var(--size-action-large); }
+#modal .sky-day-summary > .text-button { justify-self: start; min-height: var(--size-reading-target); }

@@ -70,3 +70,10 @@ test('repeated task and storage rows share surfaces with token spacing',()=>{
  assert.match(css,/\.storage-row-group > \.storage-card\s*\{[^}]*background: transparent/);
  assert.match(css,/\.shop-materials \.material-card\s*\{ row-gap: var\(--space-caption\)/);
 });
+test('comparison summary controls its own spacing and places record before action',()=>{
+ const source=read('dust.mjs'),css=read('monthly-sky.css');
+ const calendar=source.slice(source.indexOf('function calendar(){'),source.indexOf('const tripDiscoveries='));
+ assert.ok(calendar.indexOf('class="sky-day-record"') < calendar.indexOf('${calendarTripAction()}'));
+ assert.match(css,/\.sky-day-comparison > \.sky-day-summary\s*\{[^}]*gap: var\(--space-action\)/);
+ assert.match(css,/\.sky-day-summary > :is\(h3,p,\.observation-note,\.button,\.text-button\)\s*\{\s*margin: 0/);
+});

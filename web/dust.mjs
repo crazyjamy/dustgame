@@ -47,7 +47,7 @@ import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,store
 import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost}from'./furniture.mjs?v=1.13.81-3f2b718b';
 import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=homecoming-return';
 import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=postcard-titles';
-import{icon,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=fairy-portrait-2';
+import{icon,collectibleGoldArt,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=gold-art-1';
 import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=away-notice-1';
 
 bindIconFeedback();
@@ -1242,7 +1242,7 @@ document.addEventListener('change',e=>{
 
 function roomDecor(){return `<div class="room-decor" aria-label="놓아둔 설치물">${tripDecor()}${state.decorations.map(id=>{const p=toPlanetScreen(state.roomPositions.furniture[id]||DEFAULT_DECOR[id]);return `<button type="button" class="decor decor-${id} ${selected()&&personality(selected().id).favorite.id===id?'favorite-decor':''}" data-room-item="furniture" data-room-id="${id}" role="button" tabindex="0" aria-label="${FURNITURE.find(f=>f.id===id).name} · ${placementMode?"위치 이동":"이야기 읽기"}" style="left:${p.x}%;top:${p.y}%;right:auto;bottom:auto;translate:-50% -50%">${furnitureArt(id,furnitureLevel(state,id))}</button>`;}).join('')}</div>`;}
 function goldBubble(d,amount){
- return `<button type="button" class="gold-bubble" data-collect-gold="${d.uid}" aria-label="${esc(dustName(d))} 골드 ${amount} 받기">${icon('coin')}</button>`;
+ return `<button type="button" class="gold-bubble" data-collect-gold="${d.uid}" aria-label="${esc(dustName(d))} 골드 ${amount} 받기">${collectibleGoldArt()}</button>`;
 }
 function selectedIncome(){
  return `<button class="compact-income" data-economy aria-label="골드 생산량과 가격 안내" title="골드 생산량과 가격 안내"><strong id="selectedGoldTimer">${uiIcon('gold')}${uiIcon('clock')}<span id="goldTimerValue"></span></strong></button>`;

@@ -91,6 +91,20 @@ export function fairyArt(id,cls=''){
  </svg>`;
 }
 
+// Collectible room gold: separate from compact wallet and shop icons.
+let goldSerial=0;
+export function collectibleGoldArt(){
+ const key='collectible-gold-'+(++goldSerial);
+ return `<svg class="material-icon collectible-gold-art" viewBox="0 0 32 32" aria-hidden="true" fill="none">
+ <defs><radialGradient id="${key}" cx="31%" cy="22%" r="82%"><stop stop-color="#fff5c7"/><stop offset=".55" stop-color="#f7d77e"/><stop offset="1" stop-color="#d7a34d"/></radialGradient></defs>
+ <circle cx="16" cy="16" r="13.5" fill="#be8842"/>
+ <circle cx="16" cy="14.9" r="12.7" fill="url(#${key})"/>
+ <circle cx="16" cy="14.9" r="10" stroke="#fff3c0" stroke-opacity=".55" stroke-width=".8"/>
+ <path d="M16 7.6Q17.5 13.4 23.2 14.9Q17.5 16.4 16 22.2Q14.5 16.4 8.8 14.9Q14.5 13.4 16 7.6Z" fill="#b98138" fill-opacity=".85"/>
+ <path d="M16 7Q17.5 12.8 23.2 14.3Q17.5 15.8 16 21.6Q14.5 15.8 8.8 14.3Q14.5 12.8 16 7Z" fill="#fff3c0"/>
+ </svg>`;
+}
+
 export function icon(id,cls=''){
  if (Object.hasOwn(FAIRIES,id)) return fairyArt(id,cls);
  const material = materialShapes[id];

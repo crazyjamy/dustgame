@@ -308,9 +308,9 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 }
 .dust-room .gold-bubble > .material-icon {
   display: block;
-  width: 25px;
-  height: 25px;
-  filter: drop-shadow(0 0 5px #ffd67862);
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 0 4px #ffd67848);
 }
 .dust-room .room-fairy:disabled { opacity: 1; }
 .dust-room .room-fairy .fairy-aura { opacity: 0; transition: opacity var(--motion-fairy-hover); }
@@ -329,7 +329,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 }
 @keyframes gold-coin-spin {
   0% { transform: perspective(100px) rotateY(0deg); }
-  22%, 100% { transform: perspective(100px) rotateY(360deg); }
+  40%, 100% { transform: perspective(100px) rotateY(360deg); }
 }
 .currency-gain,
 .currency-flight {

@@ -1,5 +1,11 @@
 import {uiIcon} from './ui-icons.mjs?v=settings-rows';
 
+// A related list owns its surface; its rows never own rounded card borders.
+export function recordGroup(rows, className = '', mode = 'divided') {
+  const content = Array.isArray(rows) ? rows.filter(Boolean).join('') : rows;
+  return content ? `<div class="${className ? className + ' ' : ''}record-list-group record-list-${mode}">${content}</div>` : '';
+}
+
 export function storyStep(available, content) {
   const state = available ? 'is-open' : 'is-locked';
   return `<li class="growth-step ${state}">${content}</li>`;

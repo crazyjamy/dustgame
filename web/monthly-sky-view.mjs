@@ -1,4 +1,4 @@
-import {storyStep,storyRow} from './story-timeline.mjs?v=shared-row';
+import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=shared-list-1';
 import {storyNavigation} from './story-navigation.mjs';
 import {uiIcon} from './ui-icons.mjs?v=touch';
 import {art, postcardFigure, constellationFigure} from './constellation.mjs?v=seoul-88';
@@ -53,7 +53,7 @@ function episodeCard(story,index,label,buttonLabel){
     const notes=new Set(observingNotebook(state).notes.map(n=>n.name));
     const all=availableStories(state,day).filter(s=>status(state,s,day).credits>0||notes.has(s.name)).sort((a,b)=>status(state,b,day).opened-status(state,a,day).opened);
     const row=s=>storyRow({title:s.name,label:copy('열린 이야기','Unlocked stories')+' '+status(state,s,day).opened+'/5',action:'data-sky-detail="'+s.id+'"',icon:'next'});
-    return '<section id="skyMonthly" class="sky-archive"><h2>'+copy('별자리 이야기','Constellation stories')+'</h2>'+(all.length?'<div class="sky-archive-list">'+all.map(row).join('')+'</div>':'<p class="collection-intro">'+copy('탐험하거나 관측 기록을 담으면 별자리 이야기가 모여요.','Explore or save observations to collect constellation stories.')+'</p>')+'</section>';
+    return '<section id="skyMonthly" class="sky-archive"><h2>'+copy('별자리 이야기','Constellation stories')+'</h2>'+(all.length?recordGroup(all.map(row),'sky-archive-list'):'<p class="collection-intro">'+copy('탐험하거나 관측 기록을 담으면 별자리 이야기가 모여요.','Explore or save observations to collect constellation stories.')+'</p>')+'</section>';
   }
   function storyFigure(s) {
     const figure=constellationFigure(s.name);

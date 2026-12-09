@@ -5056,3 +5056,30 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 #main :is(.shop-balance,.upgrade-card):has(+ :is(.upgrade-card,.fairy-shop-card)) {
   margin-block-end: var(--space-related);
 }
+
+/* Shared grouped records: one rounded surface, straight interior dividers. */
+:is(#main,#modal) .record-list-divided {
+  min-width: 0; background: var(--color-surface-raised);
+  border-radius: var(--radius-card); padding-inline: var(--space-panel);
+}
+:is(#main,#modal) .record-list-divided > * + * { border-block-start: 1px solid var(--color-border-subtle); }
+:is(#main,#modal) .record-list-divided > details {
+  margin: 0; padding: 0; background: transparent; border-radius: var(--radius-flat);
+}
+:is(#main,#modal) .record-list-divided > .chapter-list-row,
+:is(#main,#modal) .record-list-divided > details > .chapter-list-row {
+  margin: 0; padding: var(--space-action) 0; min-width: 0; min-height: 64px;
+  border-radius: var(--radius-flat); background: transparent; box-shadow: none;
+}
+:is(#main,#modal) .record-list-divided > .chapter-list-row + .chapter-list-row {
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+:is(#main,#modal) .record-list-divided .chapter-list-row.is-locked { color: var(--color-text-secondary); }
+:is(#main,#modal) .record-list-divided .chapter-list-row.is-unread small { color: var(--color-reward); }
+:is(#main,#modal) .record-list-divided summary { list-style: none; cursor: pointer; }
+:is(#main,#modal) .record-list-divided summary::-webkit-details-marker { display: none; }
+:is(#main,#modal) .record-list-divided details[open] > summary > .ui-icon { transform: rotate(90deg); }
+.record-list-content { padding-block-end: var(--space-panel); overflow-wrap: anywhere; }
+.sky-notebook .record-list-group + .record-list-group { margin-block-start: var(--space-panel); }
+.sky-notebook > .detail-link { min-height: 44px; margin-block-start: var(--space-related); }
+.growth-timeline + .record-list-group { margin-block-start: var(--space-action); }

@@ -47,7 +47,7 @@ import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,store
 import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost}from'./furniture.mjs?v=1.13.81-3f2b718b';
 import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=homecoming-return';
 import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=postcard-titles';
-import{icon,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=fairy-portrait-1';
+import{icon,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=fairy-portrait-2';
 import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=away-notice-1';
 
 bindIconFeedback();

@@ -9,6 +9,7 @@ test('fairies share shaded portrait renderer with distinct shapes and unique gra
   assert.ok(art[i].includes('data-fairy="'+ids[i]+'"'));
   assert.match(art[i],/<radialGradient/);
   assert.match(art[i],/fairy-wings/);
+  assert.doesNotMatch(art[i],/mission-page|translate\(/);
   assert.notEqual(art[i],icon(ids[i]));
  }
  assert.equal(new Set(art.map(x=>x.match(/<radialGradient id="([^"]+)/)[1])).size,3);

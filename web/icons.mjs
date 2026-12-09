@@ -68,13 +68,13 @@ const materialShapes = {
 const FAIRIES = {
   keeper: {color:'#b9dcf5', light:'#f4fbff', shade:'#887ad1',
     body:'M32 6C19 3 8 14 8 27C8 40 20 47 32 42C39 39 43 32 41 27C40 24 37 29 32 25C23 19 25 10 32 6Z',
-    eyes:[19,27,30], accessory:'<g transform="translate(39 39)"><circle r="7" fill="#9bbbdc" stroke="#e2f3ff" stroke-width="1"/><path d="M0-6 2-2 6 0 2 2 0 6-2 2-6 0-2-2Z" fill="#e9faff"/><circle r="1.3" fill="#7da4d6"/></g>'},
+    eyes:[19,27,30]},
   fairy: {color:'#f2cd75', light:'#fff7db', shade:'#d99b68',
     body:'M22 8Q26 2 30 8L35 17 44 19Q50 21 45 27L38 34 39 42Q39 48 33 45L26 41 19 45Q13 48 13 42L14 34 7 27Q2 21 8 19L17 17Z',
-    eyes:[21,31,26], accessory:'<g transform="translate(43 42) rotate(15)"><ellipse rx="6.5" ry="8" fill="#d49a49"/><ellipse cx="-1" rx="5.2" ry="6.8" fill="#ffe4a2"/><path d="M-1-4 0-1 3 0 0 1-1 4-2 1-5 0-2-1Z" fill="#dba451"/></g>'},
+    eyes:[21,31,26]},
   nari: {color:'#d0bdf0', light:'#fff4ff', shade:'#9578ce',
     body:'M30 5C35 3 38 9 34 12C27 17 40 20 43 29C47 41 37 46 30 43C26 48 17 46 14 41C6 41 5 32 10 25C15 17 25 15 25 9Q26 5 30 5Z',
-    eyes:[20,30,29], accessory:'<g transform="translate(34 37)"><path d="M-1 1Q4-2 9 1Q14-2 19 0V10Q14 9 9 12Q4 9-1 10Z" fill="#a891c7"/><path d="M0 0Q5-2 9 1Q14-2 18-1V8Q13 7 9 10Q5 7 0 8Z" fill="#fff1d7"/><path d="M9 1V10" stroke="#c7a980" stroke-width=".8"/><path class="mission-page" d="M9 1Q13-2 18-1V8Q14 7 9 10Z" fill="#fff9ea"/></g><path d="M40 4 41.5 7.5 45 9 41.5 10.5 40 14 38.5 10.5 35 9 38.5 7.5Z" fill="#ffe49e"/>'}
+    eyes:[20,30,29]}
 };
 let fairySerial=0;
 export function fairyArt(id,cls=''){
@@ -88,7 +88,7 @@ export function fairyArt(id,cls=''){
  <path d="${f.body}" fill="url(#${key})"/>
  <g fill="#554467"><ellipse cx="${left}" cy="${y}" rx="1.6" ry="2.2"/><ellipse cx="${right}" cy="${y}" rx="1.6" ry="2.2"/></g>
  <path d="M${(left+right)/2-2} ${y+4}q2 2 4 0" stroke="#554467" stroke-width=".9" stroke-linecap="round"/>
- ${f.accessory}</svg>`;
+ </svg>`;
 }
 
 export function icon(id,cls=''){

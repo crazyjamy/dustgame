@@ -5200,3 +5200,5 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 .dust-art.silhouette, .dust-art.silhouette svg { filter: none; animation: none; }
 .dust-art.silhouette { opacity: 1; }
 .dust-card.undiscovered .dust-art.silhouette, .collection-clue .dust-art.silhouette { opacity: 1; filter: none; }
+
+#modal .first-day-welcome .first-day-next-step { margin-top: var(--space-related); color: var(--color-text-secondary); font-size: var(--text-body); }

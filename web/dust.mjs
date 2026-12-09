@@ -12,7 +12,7 @@ import {bindPostcardFoil} from './postcard-foil.mjs?v=note-cards';
 import {postcardPassages} from './postcard-voices.mjs?v=journal-components';
 import {postcardCard, clueNote, blueprintCard, choiceFilters} from './journal-components.mjs?v=nari-memory';
 import { trackFirstPlay } from './first-play-analytics.mjs';
-import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=english-copy-380';
+import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=moa-flame-1';
 import {portraitReaction} from './portrait-reactions.mjs';
 import {bindPortraitPet} from './petting.mjs?v=action-feedback';
 import {today,sky,skyReason,art,light,observingNotebook,constellationFigure,otherSkyCard,collectOtherSky,otherSkyReason,otherSkyView,distantSkyOptions} from './constellation.mjs?v=observing-cities';
@@ -26,7 +26,7 @@ import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecor
 import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=note-cards';
 import{connectStoryEffects}from'./story-effects.mjs?v=visible-cue-pass';
 import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=star-generations';
-import{roomPage,memoryPage}from'./field-book.mjs?v=note-cards';
+import{roomPage,memoryPage}from'./field-book.mjs?v=moa-flame-1';
 import { starLight, starFace, starAppearance, starLevelScale, crescentFaceInset } from './star-art.mjs?v=db864d7d';
 import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./daily-sparkles.mjs?v=cf4d2669';
 import{pickMergeDropTarget}from'./merge-drop.mjs';
@@ -47,7 +47,7 @@ import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,store
 import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost}from'./furniture.mjs?v=1.13.81-3f2b718b';
 import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=homecoming-return';
 import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=postcard-titles';
-import{icon,collectibleGoldArt,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=gold-art-1';
+import{icon,collectibleGoldArt,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=moa-flame-1';
 import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=away-notice-1';
 
 bindIconFeedback();
@@ -1462,7 +1462,7 @@ function receiveAdventure(uid){const r=claimAdventure(state,uid);if(!r.ok)return
 document.addEventListener('dblclick',event=>{if(event.target.closest?.('.room-dust'))event.preventDefault();});
 
 
-function fairyShopCard(){return `<section class="fairy-shop-card ${state.fairyOwned?'has-fairy':''}"><div class="fairy-portrait">${icon('fairy')}</div><div><h2>골드 모으는 요정, 모아</h2><span class="effect-badge">골드 한 번에 수령</span></div>${state.fairyOwned?'<button class="button reward" id="fairyCollect"><span id="fairyStatus">골드 모두 받기</span></button>':`<button class="button primary" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>반짝이 ${FAIRY_PRICE}개 · 요정 데려오기</button>`}</section>`;}
+function fairyShopCard(){return `<section class="fairy-shop-card ${state.fairyOwned?'has-fairy':''}"><div class="fairy-portrait">${icon('fairy')}</div><div><h2>골드 모으는 요정, 모아</h2><span class="effect-badge">골드 한 번에 수령</span><p>${tripCopy("태양의 작은 불꽃에서 깨어난 모아는 별들이 남긴 온기를 모아요.","Born from a tiny solar flame, Moa gathers the warmth left by your stars.")}</p></div>${state.fairyOwned?'<button class="button reward" id="fairyCollect"><span id="fairyStatus">골드 모두 받기</span></button>':`<button class="button primary" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>반짝이 ${FAIRY_PRICE}개 · 요정 데려오기</button>`}</section>`;}
 
 function setSpeechAnchor(el,x,y){if(el.dataset.roomItem==='dust'){el.style.setProperty('--room-x',x+'cqw');el.dataset.speechBelow=String(y<28);}}
 function setItemAnchor(el,x,y){setSpeechAnchor(el,x,y);el.style.left=x+'%';el.style.top=y+'%';const gold=el.dataset.roomItem==='dust'?document.querySelector(`[data-gold-slot="${el.dataset.roomId}"]`):null;if(gold){gold.style.left=x+'%';gold.style.top=y+'%';gold.style.animation='none';}}
@@ -2599,11 +2599,12 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
     <div class="first-day-art" aria-hidden="true">${dustArt('crumb',0)}</div>
     <h3 tabindex="-1">솔라에게 인사해요</h3>
     <p>“${esc(firstGreeting(getDust('crumb')))}”</p>
+    <p class="first-day-next-step">${tripCopy("은하계에서 솔라를 선택하고 쓰다듬어 첫 별을 키워요.","Choose Sola in your galaxy and pet your first star to help it grow.")}</p>
    </section>
    <section class="first-day-guide" data-first-day-page hidden>
     <h3 tabindex="-1">별과 노는 법</h3>
     <ul class="first-day-list">
-     <li><span aria-hidden="true">♡</span><div><b>쓰다듬기</b><p>별을 선택하고 별 상세에서 별을 살살 문질러요.</p></div></li>
+     <li><span aria-hidden="true">♡</span><div><b>쓰다듬기</b><p>별을 선택하고 별 상세를 열어 살살 쓰다듬어요.</p></div></li>
      <li><span aria-hidden="true">↔</span><div><b>합치기와 이동</b><p>별을 길게 눌러 같은 종류 위로 끌면 합쳐져요. 빈 곳에 놓으면 이동해요.</p></div></li>
      <li><span aria-hidden="true">✧</span><div><b>새 별 만나기</b><p>은하계의 작은 빛을 눌러 무료로 새 별을 만날 수 있어요.</p></div></li>
     </ul>
@@ -2611,8 +2612,8 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
    <section class="first-day-guide" data-first-day-page hidden>
     <h3 tabindex="-1">골드 · 반짝이 · 저장</h3>
     <ul class="first-day-list first-day-resources">
-     <li><span aria-hidden="true">${icon('coin')}</span><p><b>골드</b>는 별 머리 위 동전을 눌러 받아요. 최대 30분까지 쌓여요.</p></li>
-     <li><span aria-hidden="true">${uiIcon('sparkle')}</span><p><b>반짝이</b>는 별이 매일 기본 1개씩 바닥에 흘려요. 한국 시간 자정에 갱신되고, 태양광 집광기로 개수를 늘릴 수 있어요.</p></li>
+     <li><span aria-hidden="true">${collectibleGoldArt()}</span><p><b>골드</b>는 별 머리 위 동전을 눌러 받아요. 최대 30분까지 쌓여요.</p></li>
+     <li><span aria-hidden="true">${uiIcon('sparkle')}</span><p><b>반짝이</b>는 바닥의 빛을 눌러 받아요. 별마다 하루에 기본 1개씩 생겨요.</p></li>
      <li><span aria-hidden="true">${uiIcon('journal')}</span><p><b>기록</b>은 ${saveLocation}에 저장돼요. 기기를 옮기기 전에 ‘작은 기록’에서 내보내 주세요.</p></li>
     </ul>
    </section>
@@ -2621,7 +2622,7 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
     <ul class="first-day-list">
      <li><span aria-hidden="true">${missionFairyArt()}</span><div><b>별빛 임무지기 나리</b><p>다음 할 일을 알려줘요. 받을 보상이 있으면 빛나요.</p></div></li>
      <li><span aria-hidden="true">${icon('keeper')}</span><div><b>탐험 요정 루미</b><p>별을 탐험에 보내고, 돌아오면 선물을 건네줘요.</p></div></li>
-     <li><span aria-hidden="true">${icon('fairy')}</span><div><b>골드 요정 모아</b><p>작은 상점에서 만나면 골드를 한 번에 받아줘요.</p></div></li>
+     <li><span aria-hidden="true">${icon('fairy')}</span><div><b>골드 요정 모아</b><p>태양의 작은 불꽃에서 깨어난 요정이에요. 작은 상점에서 데려오면 골드를 한 번에 받아줘요.</p></div></li>
     </ul>
    </section>
    ${replay ? `<nav class="first-day-pager" aria-label="${tripCopy('안내 페이지 이동','Guide navigation')}">
@@ -2681,8 +2682,9 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
     $('#firstDayContinue').hidden=index===pages.length-1||(!replay&&index===0);
     if(!replay){
      $('#beginPlaying').hidden=index>0&&index<pages.length-1;
-     $('#firstDayContinue').textContent=index===1?'다음':'요정 만나기';
-     $('#firstDayExplore').hidden=index!==0;
+     $('#firstDayContinue').textContent=index===1?tripCopy('다음','Next'):tripCopy('요정 만나기','Meet the fairies');
+     $('#firstDayExplore').hidden=index===pages.length-1;
+     $('#firstDayExplore').textContent=index===0?tripCopy('조작과 요정 둘러보기','Learn the controls and meet the fairies'):tripCopy('안내 건너뛰고 시작하기','Skip guide and start');
     }
     enterSections(pages[index]);
     pages[index].scrollTop=0;
@@ -2694,7 +2696,7 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
      close();
      if(page!=='room')go('room');
     };
-    $('#firstDayExplore').onclick=()=>showPage(1);
+    $('#firstDayExplore').onclick=()=>{if(index===0)showPage(1);else $('#beginPlaying').click();};
    }
    $('#firstDayContinue').onclick=()=>showPage(index+1);
    $('#firstDayBack').onclick=()=>showPage(index-1);

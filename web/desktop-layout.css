@@ -1,0 +1,28 @@
+/* Expanded timeline cards keep the marker on the chapter header, not on
+   the center of the expanded table. The incoming and outgoing lines meet
+   at the same anchor in both collapsed and expanded states. */
+#modal .room-decades .growth-step:has(> details > summary.chapter-list-row) {
+  --chapter-header-size: 4rem;
+  --timeline-anchor: calc(var(--chapter-header-size) / 2);
+  background-size: 2px var(--timeline-anchor);
+}
+#modal .room-decades .growth-step:has(> details > summary.chapter-list-row)::before,
+#modal .room-decades .growth-step:has(> details > summary.chapter-list-row):not(:last-child)::after {
+  top: var(--timeline-anchor);
+}
+#modal .room-decades .growth-step > details > summary.chapter-list-row {
+  min-height: var(--chapter-header-size);
+}
+
+/* Desktop reading surfaces retain the shared dialog size. Reserve the
+   largest table track for expansion costs, rather than the short level. */
+@media (min-width: 768px) {
+  #modal[data-presentation="page"] > .modal-card > .modal-body {
+    min-inline-size: 0;
+  }
+  #modal .rooms-dialog .growth-levels th:first-child { width: 28%; }
+  #modal .rooms-dialog .growth-levels thead th:nth-child(2) { width: 18%; }
+  #modal .rooms-dialog .growth-levels :is(th, td) {
+    overflow-wrap: anywhere;
+  }
+}

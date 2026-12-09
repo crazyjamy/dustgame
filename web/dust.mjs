@@ -1130,13 +1130,14 @@ function openSoundSettings(){
  });
 }
 function settings(){
+ const welcomeGuideLabel=()=>tripCopy('게임 사용법 · 처음 안내','Welcome guide');
  const privacyUrl = isNativeApp ? 'https://crazyjamy.github.io/dustgame/privacy.html' : './privacy.html';
  modal('작은 기록과 설정',`
  ${saveBlocked?'<p class="save-error">기존 기록을 읽지 못해 덮어쓰기를 멈췄어요. 원본을 먼저 내보내주세요.</p>':''}
  <div class="settings-actions action-list">
   ${settingsAction('planet','은하계 성장 지도','data-open-rooms data-from-settings','arrow')}
   ${settingsAction('reload','게임 새로고침','data-refresh-game')}
-  ${settingsAction('heart',tripCopy('게임 사용법 · 처음 안내','Welcome guide'),'data-quick-start','arrow')}
+  ${settingsAction('heart',welcomeGuideLabel(),'data-quick-start','arrow')}
  </div>
  <div class="settings-actions action-list">
   ${settingsAction('volume','소리와 화면 효과','id="soundSettings"','arrow')}
@@ -1183,6 +1184,7 @@ function settings(){
    $('#privacyPolicy').href=privacyUrl+'?lang='+userPrefs.language;
    const saved = persistPreferences();
    applyLanguage(userPrefs.language);
+   body.querySelector('[data-quick-start] b').textContent=welcomeGuideLabel();
    render();
    $('#languageStatus').textContent = saved ? '' : userPrefs.language === 'en' ? 'Could not save. Language applies to this session only.' : '언어를 저장하지 못해 이번 접속에만 적용돼요.';
  };

@@ -2597,32 +2597,30 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
   ['탐험·수집·꾸미기','Explore, collect and decorate','planet'],
  ];
  const count=topics.length;
- const topicButtons=topics.slice(1).map(([ko,en,glyph],i)=>`<button type="button" class="record-help action-list-row first-day-topic" data-guide-topic="${i+1}">${settingsRowContent(glyph,tripCopy(ko,en),'arrow')}</button>`).join('');
  const progressDots=`<div class="first-day-progress" role="img" aria-label="${progressLabel(1,count)}">
     ${topics.map((_,i)=>`<span class="${i===0?'is-current':''}"></span>`).join('')}
    </div>`;
  const open=replay?settingsPage:modal;
  open(replay?tripCopy('게임 사용법','How to play'):'별과 함께하는 첫날',`
   <div class="first-day${replay?' first-day-replay':''}">
-   <section class="${replay?'first-day-guide first-day-index':'first-day-welcome'}" data-first-day-page>
-    ${replay?`<h3 tabindex="-1">${tripCopy('어떤 도움이 필요하세요?','What would you like to learn?')}</h3>
-    <p>${tripCopy('보고 싶은 주제를 선택하거나 아래 화살표로 안내를 넘겨요.','Choose a topic or use the arrows below to browse the guide.')}</p>
-    <div class="action-list first-day-topics">${topicButtons}</div>`:`
+   <section class="first-day-welcome" data-first-day-page>
     <div class="first-day-art" aria-hidden="true">${dustArt('crumb',0)}</div>
     <h3 tabindex="-1">솔라에게 인사해요</h3>
     <p>“${esc(firstGreeting(getDust('crumb')))}”</p>
-    <p class="first-day-next-step">${tripCopy("은하계에서 솔라를 선택하고 쓰다듬어 첫 별을 키워요.","Choose Sola in your galaxy and pet your first star to help it grow.")}</p>`}
+    <p class="first-day-next-step">${tripCopy("은하계에서 솔라를 선택하고 쓰다듬어 첫 별을 키워요.","Choose Sola in your galaxy and pet your first star to help it grow.")}</p>
    </section>
    <section class="first-day-guide" data-first-day-page hidden>
     <h3 tabindex="-1">${tripCopy("별 키우기와 조작","Raising stars and controls")}</h3>
+    <p class="first-day-lead">${tripCopy('별을 만나고 돌보면서 천천히 자라게 해요.','Meet and care for your stars as they grow.')}</p>
     <ul class="first-day-list">
      <li><span aria-hidden="true">${uiIcon("heart")}</span><div><b>쓰다듬기</b><p>별을 선택하고 별 상세를 열어 살살 쓰다듬어요.</p></div></li>
-     <li><span aria-hidden="true">↔</span><div><b>합치기와 이동</b><p>${tripCopy('같은 종류 위로 끌어 합쳐요. 빈 곳에 놓으면 이동해요. 테두리가 나타날 때까지 길게 눌러요.','Hold until the outline appears. Drag onto a star of the same species to merge, or onto an empty spot to move.')}</p></div></li>
+     <li><span aria-hidden="true">${uiIcon("move")}</span><div><b>합치기와 이동</b><p>${tripCopy('같은 종류 위로 끌어 합쳐요. 빈 곳에 놓으면 이동해요. 테두리가 나타날 때까지 길게 눌러요.','Hold until the outline appears. Drag onto a star of the same species to merge, or onto an empty spot to move.')}</p></div></li>
      <li><span aria-hidden="true">${uiIcon("sparkle")}</span><div><b>새 별 만나기</b><p>${tripCopy("새 별 만나기를 눌러요. 재료 없이 랜덤으로 만나거나 세 재료를 조합해요.","Tap Meet a new star. Meet a random star without materials, or combine three materials.")}</p></div></li>
     </ul>
    </section>
    <section class="first-day-guide" data-first-day-page hidden>
     <h3 tabindex="-1">골드 · 반짝이 · 저장</h3>
+    <p class="first-day-lead">${tripCopy('별들이 건네는 작은 선물로 은하계를 가꿔요.','Build your galaxy with the little gifts your stars leave.')}</p>
     <ul class="first-day-list first-day-resources">
      <li><span aria-hidden="true">${collectibleGoldArt()}</span><div><b>골드</b><p>${tripCopy("별 위의 동전을 눌러 받아요. 설치물 강화 등에 쓸 수 있어요. 최대 30분까지 쌓여요.","Tap the coin above a star. Use gold for furniture upgrades and more. It builds up for up to 30 minutes.")}</p></div></li>
      <li><span aria-hidden="true">${uiIcon('sparkle')}</span><div><b>반짝이</b><p>${tripCopy("바닥의 빛을 눌러 받아요. 별마다 하루에 기본 1개씩 생겨요. 재료와 요정을 만날 때 사용해요.","Tap the light on the ground. Each star drops one by default per day. Use sparkles for materials and fairies.")}</p></div></li>
@@ -2631,6 +2629,7 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
    </section>
    <section class="first-day-guide" data-first-day-page hidden>
     <h3 tabindex="-1">은하계의 요정들</h3>
+    <p class="first-day-lead">${tripCopy('길을 잃지 않도록 세 요정이 곁에서 도와줘요.','Three fairies are here to help you find your way.')}</p>
     <ul class="first-day-list">
      <li><span aria-hidden="true">${missionFairyArt()}</span><div><b>별빛 임무지기 나리</b><p>다음 할 일을 알려줘요. 받을 보상이 있으면 빛나요.</p></div></li>
      <li><span aria-hidden="true">${icon('keeper')}</span><div><b>탐험 요정 루미</b><p>별을 탐험에 보내고, 돌아오면 선물을 건네줘요.</p></div></li>
@@ -2639,24 +2638,19 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
    </section>
    <section class="first-day-guide" data-first-day-page hidden>
     <h3 tabindex="-1">${tripCopy('탐험·수집·꾸미기','Explore, collect and decorate')}</h3>
+    <p class="first-day-lead">${tripCopy('별과 함께 새로운 장소와 이야기를 발견해요.','Discover new places and stories with your stars.')}</p>
     <ul class="first-day-list">
      <li><span aria-hidden="true">${icon('keeper')}</span><div><b>${tripCopy('탐험 보내기','Send an expedition')}</b><p>${tripCopy('루미에게 별을 보내고 돌아오면 보상을 받아요. 탐험을 통해 재료와 엽서를 만날 수 있어요.','Send stars exploring with Lumi and collect rewards when they return. Expeditions can bring materials and postcards.')}</p></div></li>
      <li><span aria-hidden="true">${uiIcon('collection')}</span><div><b>${tripCopy('모은 별과 이야기','Stars and stories')}</b><p>${tripCopy('하단 모은 별에서 발견한 별, 조합 기록과 엽서를 다시 봐요.','Open Collection in the bottom menu to revisit stars, recipes and postcards.')}</p></div></li>
      <li><span aria-hidden="true">${uiIcon('planet')}</span><div><b>${tripCopy('은하계 꾸미기','Decorate your galaxy')}</b><p>${tripCopy('나리의 임무에서 설치물 단서를 찾고, 상점에서 제작하거나 강화해요. 배치하기로 위치를 바꿔요.','Find furniture clues in Nari’s missions, then craft or upgrade in the shop. Use placement mode to rearrange.')}</p></div></li>
     </ul>
    </section>
-   <div class="first-day-count" aria-live="polite"><span id="firstDayCount">1 / ${count}</span>${replay?`<button type="button" class="text-button" id="firstDayIndex" hidden>${tripCopy('목차','Contents')}</button>`:''}</div>
-   ${replay ? `<nav class="first-day-pager" aria-label="${tripCopy('안내 페이지 이동','Guide navigation')}">
+   <nav class="first-day-pager" aria-label="${tripCopy('안내 페이지 이동','Guide navigation')}">
     <button type="button" class="button secondary" id="firstDayBack" aria-label="${tripCopy('이전 페이지','Previous page')}" hidden>${uiIcon('previous')}</button>
-    ${progressDots}
+    <div class="first-day-page-status"><span id="firstDayCount" aria-live="polite">1 / ${count}</span>${progressDots}</div>
     <button type="button" class="button secondary" id="firstDayContinue" aria-label="${tripCopy('다음 페이지','Next page')}">${uiIcon('next')}</button>
-   </nav>` : `<div class="first-day-actions">
-    <button type="button" class="button primary" id="beginPlaying">은하계로 가기</button>
-    <button type="button" class="button primary" id="firstDayContinue" hidden>요정 만나기</button>
-    <button type="button" class="text-button detail-link" id="firstDayExplore">조작과 요정 둘러보기</button>
-    <button type="button" class="text-button" id="firstDayBack" hidden>이전</button>
-   </div>
-   ${progressDots}`}
+   </nav>
+   ${replay?'':`<div class="first-day-actions"><button type="button" class="button primary" id="beginPlaying">은하계로 가기</button></div>`}
   </div>`,()=>{
    const pages=[...document.querySelectorAll('[data-first-day-page]')];
    const deck=$('.first-day');
@@ -2697,33 +2691,24 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
     if(next<0 || next>=pages.length || next===index)return;
     index=next;
     deck.querySelector("#firstDayCount").textContent=`${index+1} / ${pages.length}`;
-    if(replay)deck.querySelector("#firstDayIndex").hidden=index===0;
     pages.forEach((page,i)=>{page.hidden=i!==index;});
     [...progress.children].forEach((dot,i)=>dot.classList.toggle('is-current',i===index));
     progress.setAttribute('aria-label',progressLabel(index+1,pages.length));
     $('#firstDayBack').hidden=index===0;
-    $('#firstDayContinue').hidden=index===pages.length-1||(!replay&&index===0);
+    $('#firstDayContinue').hidden=index===pages.length-1;
     if(!replay){
-     $('#beginPlaying').hidden=index>0&&index<pages.length-1;
-     $('#firstDayContinue').textContent=tripCopy('다음','Next');
-     $('#firstDayExplore').hidden=index===pages.length-1;
-     $('#firstDayExplore').textContent=index===0?tripCopy('조작과 요정 둘러보기','Learn the controls and meet the fairies'):tripCopy('안내 건너뛰고 시작하기','Skip guide and start');
+     $('#beginPlaying').textContent=index===0||index===pages.length-1?tripCopy('은하계로 가기','Enter the galaxy'):tripCopy('안내 건너뛰고 시작하기','Skip guide and start');
     }
     enterSections(pages[index]);
     pages[index].scrollTop=0;
     pages[index].querySelector('h3').focus({preventScroll:true});
    }
 
-   if(replay){
-    deck.querySelectorAll('[data-guide-topic]').forEach(button=>{button.onclick=()=>showPage(Number(button.dataset.guideTopic));});
-    deck.querySelector('#firstDayIndex').onclick=()=>showPage(0);
-   }
    if(!replay){
     $('#beginPlaying').onclick=()=>{
      close();
      if(page!=='room')go('room');
     };
-    $('#firstDayExplore').onclick=()=>{if(index===0)showPage(1);else $('#beginPlaying').click();};
    }
    $('#firstDayContinue').onclick=()=>showPage(index+1);
    $('#firstDayBack').onclick=()=>showPage(index-1);

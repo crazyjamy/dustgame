@@ -774,7 +774,6 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 .shop-currency small { display: block; margin-top: var(--space-caption); color: var(--color-text-secondary); }
 .upgrade-card, .fairy-shop-card { background: var(--color-surface-panel); }
 
-#modal .modal-card:has(.first-day:not(.first-day-replay)) { height: 490px; }
 #modal .modal-card:has(.first-day) .modal-body { overflow: hidden; }
 #modal .first-day {
   display: flex;
@@ -795,11 +794,11 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 .first-day-progress, .first-day-actions { flex-shrink: 0; }
 #modal .first-day [hidden] { display: none; }
 .first-day-progress { display: flex; justify-content: center; align-items: center; gap: 6px; margin-block: 12px 2px; }
-#modal .modal-card:has(.first-day-replay) .modal-body {
+#modal .modal-card:has(.first-day) .modal-body {
   display: flex;
   flex-direction: column;
 }
-#modal .first-day-replay {
+#modal .first-day {
   flex: 1 1 0;
   min-height: 0;
   height: auto;
@@ -824,7 +823,8 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   margin: 0;
 }
 .first-day-pager .ui-icon { width: 20px; height: 20px; }
-.first-day-pager .first-day-progress { grid-column: 2; margin: 0; }
+.first-day-pager .first-day-page-status { grid-column: 2; display: grid; justify-items: center; gap: var(--space-caption); color: var(--color-text-secondary); font-size: var(--text-caption); }
+.first-day-pager .first-day-progress { margin: 0; }
 .first-day-pager #firstDayContinue { grid-column: 3; }
 .first-day-progress > span {
   display: block;
@@ -849,8 +849,8 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 #modal .first-day h3:focus { outline: 0; }
 #modal .first-day-welcome p { margin: 0; font-size: var(--type-reading); line-height: 1.6; }
 .first-day-guide { text-align: start; }
-.first-day-list { display: grid; gap: 14px; margin: 16px 0; padding: 0; list-style: none; }
-.first-day-list li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 10px; }
+.first-day-list { display: grid; gap: var(--space-panel); margin: var(--space-panel) 0; padding: 0; list-style: none; }
+.first-day-list li { display: grid; grid-template-columns: var(--size-reading-target) minmax(0, 1fr); align-items: start; gap: var(--space-related); }
 .first-day-list li > span { display: grid; place-items: center; font-size: 22px; color: var(--color-link); }
 .first-day-list svg { display: block; width: 40px; height: 36px; }
 #modal .first-day-list li > div > b { font-size: var(--type-item-title); }
@@ -858,7 +858,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 #modal .first-day-actions button { font-size: var(--text-body); }
 .first-day-details { padding-block: 10px 0; border-top: 1px solid var(--color-border-subtle); text-align: start; }
 .first-day-details summary { padding-block: 6px; cursor: pointer; }
-.first-day-actions { display: grid; gap: 4px; margin-top: 18px; }
+.first-day-actions { display: grid; gap: var(--space-related); margin-top: var(--space-panel); }
 #modal .first-day-actions button { min-height: 44px; margin: 0; }
 #modal .first-day-actions .primary { width: 100%; }
 
@@ -2997,7 +2997,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 @media (min-width: 701px) {
   #modal { --reading-dialog-width: var(--dialog-desktop-width); }
 }
-#modal .modal-card:is(.quest-guide-dialog, .trip-book-dialog, .mix-dialog, .settings-detail-dialog, :has(.first-day-replay)) {
+#modal .modal-card:is(.quest-guide-dialog, .trip-book-dialog, .mix-dialog, .settings-detail-dialog, :has(.first-day)) {
   width: 100%;
   max-width: var(--reading-dialog-width, 500px);
   height: min(700px, 100%);
@@ -5203,14 +5203,9 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 
 #modal .first-day-welcome .first-day-next-step { margin-top: var(--space-related); color: var(--color-text-secondary); font-size: var(--text-body); }
 
-/* Welcome guide: topic overview, stable footer, clear pagination. */
-#modal .first-day-count { flex:none; display:flex; align-items:center; justify-content:center; min-height:44px; gap:var(--space-related); color:var(--color-text-secondary); font-size:var(--text-caption); }
-#modal .first-day-count .text-button { min-height:44px; margin:0; }
-#modal .first-day-index > p { color:var(--color-text-secondary); margin:0 0 var(--space-panel); }
-#modal .first-day-topics { display:grid; gap:var(--space-related); }
-#modal .first-day-topic { width:100%; min-height:44px; text-align:start; }
-#modal .first-day-list { gap:var(--space-panel); }
-#modal .first-day-list li { align-items:start; }
-#modal .first-day-list li > span { min-height:40px; }
-#modal .first-day-list li > div { min-width:0; }
-#modal .first-day-replay .first-day-pager { margin-top:0; }
+/* Welcome guide: no nested panels, shared reading typography and pager. */
+#modal .first-day-guide .first-day-lead { margin: 0; color: var(--color-text-secondary); font-size: var(--text-body); line-height: 1.6; }
+#modal .first-day-list li > span { min-height: var(--size-reading-target); }
+#modal .first-day-list li > div { min-width: 0; }
+#modal .first-day-pager { margin-top: var(--space-panel); }
+#modal .first-day-list .ui-icon { width: 24px; height: 24px; }

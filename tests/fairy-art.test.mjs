@@ -25,10 +25,10 @@ test('Moa solar flame differs from star silhouette and welcome guide keeps optio
  const guide=source.slice(source.indexOf('function quickStart('),source.indexOf('function recoveryNotice('));
  assert.equal((guide.match(/<section[^>]*data-first-day-page/g)||[]).length,5);
  assert.match(guide,/first-day-next-step/);
- assert.match(guide,/data-guide-topic/);
- assert.match(guide,/firstDayIndex/);
+ assert.doesNotMatch(guide,/data-guide-topic|first-day-topic|firstDayIndex/);
+ assert.match(guide,/first-day-page-status/);
  assert.match(guide,/탐험·수집·꾸미기/);
  assert.match(guide,/collectibleGoldArt\(\)/);
- assert.match(guide,/if\(index===0\)showPage\(1\);else \$\('#beginPlaying'\)\.click\(\)/);
+ assert.match(guide,/firstDayContinue.*showPage\(index\+1\)/);
  assert.match(guide,/안내 건너뛰고 시작하기/);
 });

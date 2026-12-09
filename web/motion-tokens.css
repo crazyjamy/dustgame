@@ -75,7 +75,7 @@
   --motion-glow-orbit-busy: var(--motion-duration-extra-long4);
   --motion-glow-ring: 2700ms;
   --motion-glow-twinkle: 2700ms;
-  --motion-gold-coin-float: 3000ms;
+  --motion-gold-coin-spin: 3000ms;
   --motion-happy-squish: var(--motion-duration-long1);
   --motion-happy-squish-idle: 850ms;
   --motion-heart-float: 1500ms;

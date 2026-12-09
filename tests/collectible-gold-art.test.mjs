@@ -13,5 +13,8 @@ test('room gold uses separate shaded star coin, unique gradient and unchanged hi
  assert.match(source,/function goldBubble[\s\S]*?data-collect-gold[\s\S]*?\$\{collectibleGoldArt\(\)\}/);
  const css=readFileSync(new URL('../web/galaxy-theme.css',import.meta.url),'utf8');
  assert.match(css,/\.dust-room \.gold-slot \{ width: 44px; height: 44px; \}/);
+ assert.match(css,/animation: gold-coin-spin var/);
+ assert.match(css,/rotateY\(0deg\)/);
+ assert.match(css,/40%, 100% \{ transform: perspective\(100px\) rotateY\(360deg\)/);
  assert.match(css,/html:not\(\.reduce-motion, \.simple-effects\) \.gold-bubble/);
 });

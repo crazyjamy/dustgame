@@ -324,12 +324,12 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .gold-bubble > .material-icon {
-    animation: gold-coin-float var(--motion-gold-coin-float) var(--motion-easing-settle) infinite;
+    animation: gold-coin-spin var(--motion-gold-coin-spin) var(--motion-easing-settle) infinite;
   }
 }
-@keyframes gold-coin-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
+@keyframes gold-coin-spin {
+  0% { transform: perspective(100px) rotateY(0deg); }
+  40%, 100% { transform: perspective(100px) rotateY(360deg); }
 }
 .currency-gain,
 .currency-flight {

@@ -4971,3 +4971,38 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 :is(#main,#modal) .chapter-list-row.is-unread { background: var(--color-reward-surface); }
 :is(#main,#modal) .chapter-list-row.is-locked { background: var(--color-surface-disabled); }
 :is(#main,#modal) button.chapter-list-row:hover { background: var(--color-surface-hover); }
+
+/* Action size is independent of the existing primary, secondary and reward colors. */
+:is(#main,#modal) .button.action-large {
+  min-block-size: var(--size-action-large);
+  padding-block: var(--space-related);
+  font-size: var(--text-body);
+  border-radius: var(--radius-button);
+}
+:is(#main,#modal) .button.action-compact {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-block-size: var(--size-reading-target);
+  min-inline-size: var(--size-reading-target);
+  padding: var(--space-related) var(--space-action);
+  font-size: var(--text-meta);
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  border-radius: var(--radius-button);
+}
+:is(#main,#modal) .button.action-compact.action-icon {
+  inline-size: var(--size-reading-target);
+  block-size: var(--size-reading-target);
+  padding: 0;
+}
+:is(#main,#modal) .button.action-large.full {inline-size:100%}
+#modal #goalPanel .nari-row > .action-compact,
+#modal #furnitureMissions .furniture-quest-card > .action-compact {justify-self:start}
+@container (min-width: 350px) {
+  #modal #goalPanel .nari-row > .action-compact {justify-self:end}
+}
+:is(#main,#modal) .card-footer-action {min-block-size:var(--size-reading-target)}
+/* A price/action pair stays together without forcing a wide primary button. */
+:is(#main,#modal) .furniture-upgrade-row > .action-compact {justify-self:start}

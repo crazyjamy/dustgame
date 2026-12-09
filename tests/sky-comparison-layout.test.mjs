@@ -48,3 +48,14 @@ test('both comparison targets use the shared always-open Lumi observation note',
  assert.doesNotMatch(calendar,/sky-observation-info/);
  assert.match(style,/sky-day-summary > \.observation-note/);
 });
+test('explicit action size variants preserve shared colors and touch targets',()=>{
+ const source=read('dust.mjs'), style=read('galaxy-theme.css'), tokens=read('color-tokens.css');
+ assert.match(tokens,/--size-action-large: 3rem/);
+ assert.match(style,/\.button\.action-large\s*\{[^}]*var\(--size-action-large\)/);
+ assert.match(style,/\.button\.action-compact\s*\{[^}]*min-block-size: var\(--size-reading-target\)/);
+ assert.match(source,/action-large" data-trip-start/);
+ assert.match(source,/action-large" data-trip-collect/);
+ assert.match(source,/action-compact" data-claim-wish/);
+ assert.match(source,/action-compact" data-buy-material/);
+ assert.match(source,/action-compact action-icon" data-take-out/);
+});

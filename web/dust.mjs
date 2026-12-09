@@ -1087,7 +1087,7 @@ function welcomeNewStar({dust,isNew,mode}){
   });
 }
 
-function guide(){settingsPage('별은 이렇게 자라요.',`<div class="guide-list"><p><b>◌ + ◌ 별 합치기</b>같은 종류의 별을 길게 눌러 다른 친구 위에 놓으면 합쳐져요.<br>빛나는 테두리와 ‘놓으면 레벨업’ 표시를 확인하세요. 겹쳐 놓은 대상의 별명·자리를 유지해요.<br>별을 선택한 뒤 ‘별 합치기’에서 함께할 친구와 결과를 확인해요.<br>${tripCopy('쓰다듬으면 반짝이를 받아요. 한 종류의 첫 배웅을 마치면, 곁에 남은 같은 종류의 일반 별은 쓰다듬기와 탐험으로도 자라요.','Pet stars to gather sparkles. After the first farewell of a species, its other ordinary stars also grow through petting and expeditions.')}</p><p><b>♡ 별의 취향과 작은 부탁</b>좋아하는 설치물 가까이에 놓으면 특별한 반응을 보여요.</p><p><b>♡ 별의 취향과 작은 부탁</b>좋아하는 설치물 가까이에 놓으면 특별한 반응을 보여요.<br>설치물을 Lv.3까지 키우고 곁에 두면 작은 추억이 열려요.<br>${tripCopy('부탁은 한국 시간으로 매일 바뀌어요. 들어준 뒤 나리의 ‘오늘’에서 반짝이를 받으세요.','Wishes change daily at midnight in Korea. Claim your sparkles in Nari’s Today tab after helping a star.')}</p><p><b>▤ 생활 수첩</b>랜덤 탐험을 다녀온 별이 가끔 엽서를 보내요.<br>${tripCopy('받은 엽서는 도감의 ‘엽서’에서 다시 볼 수 있어요.','Find your postcards in Collection → Postcards.')}<br>친구들을 가까이 두면 첫 만남도 기록돼요.<br>접속하지 않은 동안의 기록은 배치와 취향으로 엮은 작은 이야기예요.</p><p><b>↔ 별과 설치물 옮기기</b>몸이나 설치물을 잠깐(약 0.7초) 가만히 누른 뒤 테두리가 나타나면 끌어주세요.<br>원하는 곳에 놓으면 위치가 저장돼요.<br>가만히 누르다 손을 떼면 이동은 취소돼요.<br>‘배치하기’에서는 기다리지 않고 끌 수 있어요.<br>키보드는 선택 후 Alt + 방향키로 옮길 수 있어요.</p><p><b>◉ 별이 모아주는 골드</b>별마다 기본 20~46초에 한 번 골드가 준비돼요.<br>머리 위 골드를 눌러 받아요.<br>상점에서 요정 모아를 데려오면 은하계에 찾아와요.<br>은하계의 모아를 누르거나 상점에서 한 번에 받을 수 있어요.<br>접속 중이든 쉬는 중이든, 별마다 최대 30분의 완성된 생산분을 보관해요.<br>가득 차면 생산이 멈추고, 받아야 다시 모여요.<br>보관함·모험 중에는 생산이 멈추며 이미 모인 골드는 유지돼요.<br>자세한 수치는 ‘성장과 골드 안내’에서 확인할 수 있어요.</p><p><b>⌂ 은하계와 설치물</b>${tripCopy('은하계를 넓히면 별이 머물 자리가 두 곳 늘어요. Lv.2와 Lv.3으로 넓힐 때는 반짝이 또는 골드를 골라 써요.','Each expansion adds two spaces for stars. Spend sparkles or gold to reach Lv.2 and Lv.3.')}<br>${tripCopy('나리의 ‘은하계 성장’ 탭에서 다음 레벨과 이야기 보상을 확인해요.','See the next level and story rewards in Nari’s Galaxy growth tab.')}<br>별빛 임무에서 설치물을 받으면 은하계에 바로 놓이고 효과가 적용돼요.<br>설치물은 Lv.10까지 자라고 단계마다 이야기가 열려요.<br>넣어둔 설치물은 효과가 멈추고 다시 무료로 놓을 수 있어요.<br>작은 상점에서 소행성 암석 조각은 골드로, 감람석 결정과 달 현무암은 반짝이로 사요.</p><p><b>✧ 반짝이 쓰기</b>쓰다듬어서 모은 반짝이는 재료 구매, 은하계 확장, 요정 구매에 써요.</p><p><b>▤ 레벨마다 열리는 이야기</b>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요.<br>Lv.2부터 Lv.6까지 한 편씩, 총 5편을 읽을 수 있어요.</p><p><b>◌ 잠시 보관하기</b>은하계에서 별을 선택한 뒤 ‘보관하기’를 누르세요.<br>하단 ‘보관함’에서 꺼내면 레벨과 이야기가 이어져요.</p><p><b>♡ 살짝 쓰다듬기</b>별 상세에서 별을 문지르면 반짝이를 받아요. 별을 끌면 위치를 옮겨요.</p><p><b>+ 새로운 별 만나기</b>은하계의 빛나는 곳을 눌러 팝업을 열어요.<br>세 재료를 조합하면 정해진 별, 모두 비우면 랜덤한 별이 태어나요.<br>같은 별이 와도 각각 따로 자라요.</p><p><b>⚑ 작은 모험</b>모험 관리인 루미를 누르면 별에게 맞는 목적지와 임무를 무작위로 만나요.<br>별을 루미에게 끌어놓아도 같은 수첩이 열려요. 랜덤 탐험을 누르면 출발해요.<br>루미를 다시 누르면 모험 소식과 돌아온 선물을 확인해요.<br>모험 중에는 돌보기·보관·골드 생산을 잠시 쉬어요.<br>창을 닫아도 모험은 계속되고 보상은 한 번만 받을 수 있어요.</p></div><button class="button primary full" id="guideDone">별 보러 가기</button>`,()=>{$('#guideDone').onclick=close;})}
+function guide(){settingsPage(tripCopy('자세한 게임 설명','Detailed game guide'),`<div class="guide-list"><p><b>◌ + ◌ 별 합치기</b>같은 종류의 별을 길게 눌러 다른 친구 위에 놓으면 합쳐져요.<br>빛나는 테두리와 ‘놓으면 레벨업’ 표시를 확인하세요. 겹쳐 놓은 대상의 별명·자리를 유지해요.<br>별을 선택한 뒤 ‘별 합치기’에서 함께할 친구와 결과를 확인해요.<br>${tripCopy('쓰다듬으면 반짝이를 받아요. 한 종류의 첫 배웅을 마치면, 곁에 남은 같은 종류의 일반 별은 쓰다듬기와 탐험으로도 자라요.','Pet stars to gather sparkles. After the first farewell of a species, its other ordinary stars also grow through petting and expeditions.')}</p><p><b>♡ 별의 취향과 작은 부탁</b>좋아하는 설치물 가까이에 놓으면 특별한 반응을 보여요.<br>설치물을 Lv.3까지 키우고 곁에 두면 작은 추억이 열려요.<br>${tripCopy('부탁은 한국 시간으로 매일 바뀌어요. 들어준 뒤 나리의 ‘오늘’에서 반짝이를 받으세요.','Wishes change daily at midnight in Korea. Claim your sparkles in Nari’s Today tab after helping a star.')}</p><p><b>▤ 생활 수첩</b>랜덤 탐험을 다녀온 별이 가끔 엽서를 보내요.<br>${tripCopy('받은 엽서는 도감의 ‘엽서’에서 다시 볼 수 있어요.','Find your postcards in Collection → Postcards.')}<br>친구들을 가까이 두면 첫 만남도 기록돼요.<br>접속하지 않은 동안의 기록은 배치와 취향으로 엮은 작은 이야기예요.</p><p><b>↔ 별과 설치물 옮기기</b>몸이나 설치물을 잠깐(약 0.7초) 가만히 누른 뒤 테두리가 나타나면 끌어주세요.<br>원하는 곳에 놓으면 위치가 저장돼요.<br>가만히 누르다 손을 떼면 이동은 취소돼요.<br>‘배치하기’에서는 기다리지 않고 끌 수 있어요.<br>키보드는 선택 후 Alt + 방향키로 옮길 수 있어요.</p><p><b>◉ 별이 모아주는 골드</b>별마다 기본 20~46초에 한 번 골드가 준비돼요.<br>머리 위 골드를 눌러 받아요.<br>상점에서 요정 모아를 데려오면 은하계에 찾아와요.<br>은하계의 모아를 누르거나 상점에서 한 번에 받을 수 있어요.<br>접속 중이든 쉬는 중이든, 별마다 최대 30분의 완성된 생산분을 보관해요.<br>가득 차면 생산이 멈추고, 받아야 다시 모여요.<br>보관함·모험 중에는 생산이 멈추며 이미 모인 골드는 유지돼요.<br>자세한 수치는 ‘성장과 골드 안내’에서 확인할 수 있어요.</p><p><b>⌂ 은하계와 설치물</b>${tripCopy('은하계를 넓히면 별이 머물 자리가 두 곳 늘어요. Lv.2와 Lv.3으로 넓힐 때는 반짝이 또는 골드를 골라 써요.','Each expansion adds two spaces for stars. Spend sparkles or gold to reach Lv.2 and Lv.3.')}<br>${tripCopy('나리의 ‘은하계 성장’ 탭에서 다음 레벨과 이야기 보상을 확인해요.','See the next level and story rewards in Nari’s Galaxy growth tab.')}<br>별빛 임무에서 설치물을 받으면 은하계에 바로 놓이고 효과가 적용돼요.<br>설치물은 Lv.10까지 자라고 단계마다 이야기가 열려요.<br>넣어둔 설치물은 효과가 멈추고 다시 무료로 놓을 수 있어요.<br>작은 상점에서 소행성 암석 조각은 골드로, 감람석 결정과 달 현무암은 반짝이로 사요.</p><p><b>✧ 반짝이 쓰기</b>쓰다듬어서 모은 반짝이는 재료 구매, 은하계 확장, 요정 구매에 써요.</p><p><b>▤ 레벨마다 열리는 이야기</b>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요.<br>Lv.2부터 Lv.6까지 한 편씩, 총 5편을 읽을 수 있어요.</p><p><b>◌ 잠시 보관하기</b>은하계에서 별을 선택한 뒤 ‘보관하기’를 누르세요.<br>하단 ‘보관함’에서 꺼내면 레벨과 이야기가 이어져요.</p><p><b>♡ 살짝 쓰다듬기</b>별 상세에서 별을 문지르면 반짝이를 받아요. 별을 끌면 위치를 옮겨요.</p><p><b>+ 새로운 별 만나기</b>은하계의 빛나는 곳을 눌러 팝업을 열어요.<br>세 재료를 조합하면 정해진 별, 모두 비우면 랜덤한 별이 태어나요.<br>같은 별이 와도 각각 따로 자라요.</p><p><b>⚑ 작은 모험</b>모험 관리인 루미를 누르면 별에게 맞는 목적지와 임무를 무작위로 만나요.<br>별을 루미에게 끌어놓아도 같은 수첩이 열려요. 랜덤 탐험을 누르면 출발해요.<br>루미를 다시 누르면 모험 소식과 돌아온 선물을 확인해요.<br>모험 중에는 돌보기·보관·골드 생산을 잠시 쉬어요.<br>창을 닫아도 모험은 계속되고 보상은 한 번만 받을 수 있어요.</p></div><button class="button primary full" id="guideDone">별 보러 가기</button>`,()=>{$('.modal-card').classList.add('settings-dialog','settings-detail-dialog');$('#guideDone').onclick=close;})}
 function settingsSwitch(id,label,description,checked){
  return `<label class="setting-switch"><span><span id="${id}Label">${label}</span>${description?`<small id="${id}Description">${description}</small>`:''}</span><span class="switch-control"><input id="${id}" type="checkbox" role="switch" aria-labelledby="${id}Label" ${description?`aria-describedby="${id}Description"`:''} ${checked?'checked':''}><span class="switch-track" aria-hidden="true"></span></span></label>`;
 }
@@ -1136,7 +1136,7 @@ function settings(){
  <div class="settings-actions action-list">
   ${settingsAction('planet','은하계 성장 지도','data-open-rooms data-from-settings','arrow')}
   ${settingsAction('reload','게임 새로고침','data-refresh-game')}
-  ${settingsAction('heart','처음 안내 다시 보기','data-quick-start','arrow')}
+  ${settingsAction('heart',tripCopy('게임 사용법 · 처음 안내','How to play · Welcome guide'),'data-quick-start','arrow')}
  </div>
  <div class="settings-actions action-list">
   ${settingsAction('volume','소리와 화면 효과','id="soundSettings"','arrow')}
@@ -2589,32 +2589,44 @@ async function downloadText(text, name, notify = false) {
 }
 function quickStart({replay=false,trackFirstEntry=false}={}){
  const progressLabel=(page,count)=>tripCopy(`첫날 안내 ${page} / ${count}`,`Welcome guide ${page} / ${count}`);
- const progressDots=`<div class="first-day-progress" role="img" aria-label="${progressLabel(1,4)}">
-    <span class="is-current"></span><span></span><span></span><span></span>
+ const topics=[
+  ['솔라와 첫날','Your first day','heart'],
+  ['별 키우기와 조작','Raising stars and controls','heart'],
+  ['골드·반짝이·저장','Gold, sparkles and saves','gold'],
+  ['은하계의 요정들','Meet the fairies','sparkle'],
+  ['탐험·수집·꾸미기','Explore, collect and decorate','planet'],
+ ];
+ const count=topics.length;
+ const topicButtons=topics.slice(1).map(([ko,en,glyph],i)=>`<button type="button" class="record-help action-list-row first-day-topic" data-guide-topic="${i+1}">${settingsRowContent(glyph,tripCopy(ko,en),'arrow')}</button>`).join('');
+ const progressDots=`<div class="first-day-progress" role="img" aria-label="${progressLabel(1,count)}">
+    ${topics.map((_,i)=>`<span class="${i===0?'is-current':''}"></span>`).join('')}
    </div>`;
  const open=replay?settingsPage:modal;
- open('별과 함께하는 첫날',`
+ open(replay?tripCopy('게임 사용법','How to play'):'별과 함께하는 첫날',`
   <div class="first-day${replay?' first-day-replay':''}">
-   <section class="first-day-welcome" data-first-day-page>
+   <section class="${replay?'first-day-guide first-day-index':'first-day-welcome'}" data-first-day-page>
+    ${replay?`<h3 tabindex="-1">${tripCopy('어떤 도움이 필요하세요?','What would you like to learn?')}</h3>
+    <p>${tripCopy('보고 싶은 주제를 선택하거나 아래 화살표로 안내를 넘겨요.','Choose a topic or use the arrows below to browse the guide.')}</p>
+    <div class="action-list first-day-topics">${topicButtons}</div>`:`
     <div class="first-day-art" aria-hidden="true">${dustArt('crumb',0)}</div>
     <h3 tabindex="-1">솔라에게 인사해요</h3>
     <p>“${esc(firstGreeting(getDust('crumb')))}”</p>
-    <p class="first-day-next-step">${tripCopy("은하계에서 솔라를 선택하고 쓰다듬어 첫 별을 키워요.","Choose Sola in your galaxy and pet your first star to help it grow.")}</p>
+    <p class="first-day-next-step">${tripCopy("은하계에서 솔라를 선택하고 쓰다듬어 첫 별을 키워요.","Choose Sola in your galaxy and pet your first star to help it grow.")}</p>`}
    </section>
    <section class="first-day-guide" data-first-day-page hidden>
-    <h3 tabindex="-1">별과 노는 법</h3>
+    <h3 tabindex="-1">${tripCopy("별 키우기와 조작","Raising stars and controls")}</h3>
     <ul class="first-day-list">
-     <li><span aria-hidden="true">♡</span><div><b>쓰다듬기</b><p>별을 선택하고 별 상세를 열어 살살 쓰다듬어요.</p></div></li>
-     <li><span aria-hidden="true">↔</span><div><b>합치기와 이동</b><p>별을 길게 눌러 같은 종류 위로 끌면 합쳐져요. 빈 곳에 놓으면 이동해요.</p></div></li>
-     <li><span aria-hidden="true">✧</span><div><b>새 별 만나기</b><p>은하계의 작은 빛을 눌러 무료로 새 별을 만날 수 있어요.</p></div></li>
+     <li><span aria-hidden="true">${uiIcon("heart")}</span><div><b>쓰다듬기</b><p>별을 선택하고 별 상세를 열어 살살 쓰다듬어요.</p></div></li>
+     <li><span aria-hidden="true">↔</span><div><b>합치기와 이동</b><p>${tripCopy('같은 종류 위로 끌어 합쳐요. 빈 곳에 놓으면 이동해요. 테두리가 나타날 때까지 길게 눌러요.','Hold until the outline appears. Drag onto a star of the same species to merge, or onto an empty spot to move.')}</p></div></li>
+     <li><span aria-hidden="true">${uiIcon("sparkle")}</span><div><b>새 별 만나기</b><p>${tripCopy("새 별 만나기를 눌러요. 재료 없이 랜덤으로 만나거나 세 재료를 조합해요.","Tap Meet a new star. Meet a random star without materials, or combine three materials.")}</p></div></li>
     </ul>
    </section>
    <section class="first-day-guide" data-first-day-page hidden>
     <h3 tabindex="-1">골드 · 반짝이 · 저장</h3>
     <ul class="first-day-list first-day-resources">
-     <li><span aria-hidden="true">${collectibleGoldArt()}</span><p><b>골드</b>는 별 머리 위 동전을 눌러 받아요. 최대 30분까지 쌓여요.</p></li>
-     <li><span aria-hidden="true">${uiIcon('sparkle')}</span><p><b>반짝이</b>는 바닥의 빛을 눌러 받아요. 별마다 하루에 기본 1개씩 생겨요.</p></li>
-     <li><span aria-hidden="true">${uiIcon('journal')}</span><p><b>기록</b>은 ${saveLocation}에 저장돼요. 기기를 옮기기 전에 ‘작은 기록’에서 내보내 주세요.</p></li>
+     <li><span aria-hidden="true">${collectibleGoldArt()}</span><div><b>골드</b><p>${tripCopy("별 위의 동전을 눌러 받아요. 설치물 강화 등에 쓸 수 있어요. 최대 30분까지 쌓여요.","Tap the coin above a star. Use gold for furniture upgrades and more. It builds up for up to 30 minutes.")}</p></div></li>
+     <li><span aria-hidden="true">${uiIcon('sparkle')}</span><div><b>반짝이</b><p>${tripCopy("바닥의 빛을 눌러 받아요. 별마다 하루에 기본 1개씩 생겨요. 재료와 요정을 만날 때 사용해요.","Tap the light on the ground. Each star drops one by default per day. Use sparkles for materials and fairies.")}</p></div></li>
+     <li><span aria-hidden="true">${uiIcon('journal')}</span><div><b>기록</b><p>${tripCopy(`기록은 ${saveLocation}에 저장돼요. 기기를 옮기기 전 설정에서 기록을 내보내 주세요.`,isNativeApp?"Progress is saved on this device. Export your save in Settings before switching devices.":"Progress is saved in this browser. Export your save in Settings before switching devices.")}</p></div></li>
     </ul>
    </section>
    <section class="first-day-guide" data-first-day-page hidden>
@@ -2625,6 +2637,15 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
      <li><span aria-hidden="true">${icon('fairy')}</span><div><b>골드 요정 모아</b><p>태양의 작은 불꽃에서 깨어난 요정이에요. 작은 상점에서 데려오면 골드를 한 번에 받아줘요.</p></div></li>
     </ul>
    </section>
+   <section class="first-day-guide" data-first-day-page hidden>
+    <h3 tabindex="-1">${tripCopy('탐험·수집·꾸미기','Explore, collect and decorate')}</h3>
+    <ul class="first-day-list">
+     <li><span aria-hidden="true">${icon('keeper')}</span><div><b>${tripCopy('탐험 보내기','Send an expedition')}</b><p>${tripCopy('루미에게 별을 보내고 돌아오면 보상을 받아요. 탐험을 통해 재료와 엽서를 만날 수 있어요.','Send stars exploring with Lumi and collect rewards when they return. Expeditions can bring materials and postcards.')}</p></div></li>
+     <li><span aria-hidden="true">${uiIcon('collection')}</span><div><b>${tripCopy('모은 별과 이야기','Stars and stories')}</b><p>${tripCopy('하단 모은 별에서 발견한 별, 조합 기록과 엽서를 다시 봐요.','Open Collection in the bottom menu to revisit stars, recipes and postcards.')}</p></div></li>
+     <li><span aria-hidden="true">${uiIcon('planet')}</span><div><b>${tripCopy('은하계 꾸미기','Decorate your galaxy')}</b><p>${tripCopy('나리의 임무에서 설치물 단서를 찾고, 상점에서 제작하거나 강화해요. 배치하기로 위치를 바꿔요.','Find furniture clues in Nari’s missions, then craft or upgrade in the shop. Use placement mode to rearrange.')}</p></div></li>
+    </ul>
+   </section>
+   <div class="first-day-count" aria-live="polite"><span id="firstDayCount">1 / ${count}</span>${replay?`<button type="button" class="text-button" id="firstDayIndex" hidden>${tripCopy('목차','Contents')}</button>`:''}</div>
    ${replay ? `<nav class="first-day-pager" aria-label="${tripCopy('안내 페이지 이동','Guide navigation')}">
     <button type="button" class="button secondary" id="firstDayBack" aria-label="${tripCopy('이전 페이지','Previous page')}" hidden>${uiIcon('previous')}</button>
     ${progressDots}
@@ -2675,6 +2696,8 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
    function showPage(next){
     if(next<0 || next>=pages.length || next===index)return;
     index=next;
+    deck.querySelector("#firstDayCount").textContent=`${index+1} / ${pages.length}`;
+    if(replay)deck.querySelector("#firstDayIndex").hidden=index===0;
     pages.forEach((page,i)=>{page.hidden=i!==index;});
     [...progress.children].forEach((dot,i)=>dot.classList.toggle('is-current',i===index));
     progress.setAttribute('aria-label',progressLabel(index+1,pages.length));
@@ -2682,7 +2705,7 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
     $('#firstDayContinue').hidden=index===pages.length-1||(!replay&&index===0);
     if(!replay){
      $('#beginPlaying').hidden=index>0&&index<pages.length-1;
-     $('#firstDayContinue').textContent=index===1?tripCopy('다음','Next'):tripCopy('요정 만나기','Meet the fairies');
+     $('#firstDayContinue').textContent=tripCopy('다음','Next');
      $('#firstDayExplore').hidden=index===pages.length-1;
      $('#firstDayExplore').textContent=index===0?tripCopy('조작과 요정 둘러보기','Learn the controls and meet the fairies'):tripCopy('안내 건너뛰고 시작하기','Skip guide and start');
     }
@@ -2691,6 +2714,10 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
     pages[index].querySelector('h3').focus({preventScroll:true});
    }
 
+   if(replay){
+    deck.querySelectorAll('[data-guide-topic]').forEach(button=>{button.onclick=()=>showPage(Number(button.dataset.guideTopic));});
+    deck.querySelector('#firstDayIndex').onclick=()=>showPage(0);
+   }
    if(!replay){
     $('#beginPlaying').onclick=()=>{
      close();

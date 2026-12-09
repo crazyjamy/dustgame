@@ -23,8 +23,11 @@ test('Moa solar flame differs from star silhouette and welcome guide keeps optio
  assert.match(moa,/data-fairy="fairy"/);
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const guide=source.slice(source.indexOf('function quickStart('),source.indexOf('function recoveryNotice('));
- assert.equal((guide.match(/<section[^>]*data-first-day-page/g)||[]).length,4);
+ assert.equal((guide.match(/<section[^>]*data-first-day-page/g)||[]).length,5);
  assert.match(guide,/first-day-next-step/);
+ assert.match(guide,/data-guide-topic/);
+ assert.match(guide,/firstDayIndex/);
+ assert.match(guide,/탐험·수집·꾸미기/);
  assert.match(guide,/collectibleGoldArt\(\)/);
  assert.match(guide,/if\(index===0\)showPage\(1\);else \$\('#beginPlaying'\)\.click\(\)/);
  assert.match(guide,/안내 건너뛰고 시작하기/);

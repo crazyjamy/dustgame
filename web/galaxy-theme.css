@@ -5202,3 +5202,15 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 .dust-card.undiscovered .dust-art.silhouette, .collection-clue .dust-art.silhouette { opacity: 1; filter: none; }
 
 #modal .first-day-welcome .first-day-next-step { margin-top: var(--space-related); color: var(--color-text-secondary); font-size: var(--text-body); }
+
+/* Welcome guide: topic overview, stable footer, clear pagination. */
+#modal .first-day-count { flex:none; display:flex; align-items:center; justify-content:center; min-height:44px; gap:var(--space-related); color:var(--color-text-secondary); font-size:var(--text-caption); }
+#modal .first-day-count .text-button { min-height:44px; margin:0; }
+#modal .first-day-index > p { color:var(--color-text-secondary); margin:0 0 var(--space-panel); }
+#modal .first-day-topics { display:grid; gap:var(--space-related); }
+#modal .first-day-topic { width:100%; min-height:44px; text-align:start; }
+#modal .first-day-list { gap:var(--space-panel); }
+#modal .first-day-list li { align-items:start; }
+#modal .first-day-list li > span { min-height:40px; }
+#modal .first-day-list li > div { min-width:0; }
+#modal .first-day-replay .first-day-pager { margin-top:0; }

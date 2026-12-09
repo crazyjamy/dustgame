@@ -31,3 +31,7 @@ test('saved journal scenes and short companion statuses use their own sentence p
   assert.equal(english('서리 곁에서 그림자 놀이 중', ['서리']), 'Playing with shadows beside 서리');
   assert.notEqual(english('자리를 비운 동안'), english('네가 없는 동안에도'));
 });
+
+test('Moa solar flame origin and concise welcome guide are translated',()=>{
+ for(const text of ['태양의 작은 불꽃에서 깨어난 요정이에요. 작은 상점에서 데려오면 골드를 한 번에 받아줘요.','는 바닥의 빛을 눌러 받아요. 별마다 하루에 기본 1개씩 생겨요.','태양의 작은 불꽃에서 깨어난 모아는 저마다 다른 때 도착한 빛을 따뜻하게 모아 한 장의 편지에 담았어요. “별들이 건넨 온기는 하나도 놓치지 않을게.”'])assert.doesNotMatch(english(text),/[가-힣]/);
+});

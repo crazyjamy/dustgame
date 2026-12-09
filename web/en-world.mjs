@@ -645,7 +645,7 @@ const entries = [
   ["루미는 항로의 끝을 점선으로 남겼어요. 돌아오는 친구가 그 자리에 자기 엽서를 끼울 거예요.", "Lumi left a dotted line at the end of the route. A returning traveler could tuck a postcard there."],
   ["태양풍은 태양에서 흘러나오는 전하를 띤 입자의 흐름이에요. 지구 근처에서 오로라를 일으키는 데 관여해요.", "The solar wind is a stream of charged particles from the Sun. It helps produce auroras near Earth."],
   ["늦게 도착한 인사", "A greeting that arrived late"],
-  ["모아가 저마다 다른 때 도착한 빛을 받아 한 장의 편지에 담았어요.", "Moa gathered light that had arrived at different times and tucked it all into a single letter."],
+  ["태양의 작은 불꽃에서 깨어난 모아는 저마다 다른 때 도착한 빛을 따뜻하게 모아 한 장의 편지에 담았어요. “별들이 건넨 온기는 하나도 놓치지 않을게.”", "Born from a tiny flame of the Sun, Moa gathered the light arriving at different times into one warm letter. “I won’t let any of the warmth the stars share slip away.”"],
   ["태양에서 나온 빛이 지구에 닿기까지 약 8분이 걸려요.", "Light from the Sun takes about eight minutes to reach Earth."],
   ["지도 밖에 남긴 자리", "A place beyond the map"],
   ["한 장으로 모자란 지도를 펼치자 솔라가 다음 친구가 앉을 자리를 그렸어요.", "The map had outgrown a single sheet. Sola unfolded it and drew a place for the next friend to sit."],

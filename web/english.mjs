@@ -6,7 +6,7 @@ import skyB from './en-sky-b.mjs?v=64ae6460';
 import skyC from './en-sky-c.mjs?v=64ae6460';
 import stars from './en-stars.mjs?v=64ae6460';
 import * as memories from './en-memories.mjs?v=64ae6460';
-import * as world from './en-world.mjs?v=english-copy-380';
+import * as world from './en-world.mjs?v=moa-flame-1';
 import controlsA from './en-ui-patterns-a.mjs?v=notes-dec01';
 import controlsB from './en-ui-patterns-b.mjs?v=english-copy-380';
 import controlsC from './en-ui-patterns-c.mjs?v=english-copy-380';
@@ -86,14 +86,14 @@ const copy = new Map(`
 “안녕, 나 솔라야. 네 옆에 앉아도 돼?”|“Hi, I’m Sola. Can I sit next to you?”
 별과 노는 법|Playing with stars
 쓰다듬기|Pet your star
-별을 선택하고 별 상세에서 별을 살살 문질러요.|Select a star, open its profile and gently rub its portrait.
+별을 선택하고 별 상세를 열어 살살 쓰다듬어요.|Select a star, open its profile and gently pet it.
 합치기와 이동|Merge and move
 별을 길게 눌러 같은 종류 위로 끌면 합쳐져요. 빈 곳에 놓으면 이동해요.|Hold a star and drag it onto another of its kind to merge. Drop it in an empty spot to move it.
 새 별 만나기|Meet a new star
 은하계의 작은 빛을 눌러 무료로 새 별을 만날 수 있어요.|Tap the little light in your galaxy to meet a new star for free.
 골드 · 반짝이 · 저장|Gold, sparkles and saves
 는 별 머리 위 동전을 눌러 받아요. 최대 30분까지 쌓여요.| builds up for up to 30 minutes. Tap the coins above your stars to collect it.
-는 별이 매일 기본 1개씩 바닥에 흘려요. 한국 시간 자정에 갱신되고, 태양광 집광기로 개수를 늘릴 수 있어요.| appear on the ground. Each star drops one per day, and the Solar Collector adds more. The daily count resets at midnight in Korea.
+는 바닥의 빛을 눌러 받아요. 별마다 하루에 기본 1개씩 생겨요.| appear on the ground. Tap the light to collect them; each star drops one per day.
 기록|Progress
 은 이 브라우저에 저장돼요. 기기를 옮기기 전에 ‘작은 기록’에서 내보내 주세요.| is saved in this browser. Export it from Settings before switching devices.
 은하계의 요정들|Meet the fairies
@@ -102,7 +102,7 @@ const copy = new Map(`
 탐험 요정 루미|Lumi, the explorer
 별을 탐험에 보내고, 돌아오면 선물을 건네줘요.|Visit Lumi to send a star exploring. When your traveler comes home, Lumi will have its gifts for you.
 골드 요정 모아|Moa, the gold keeper
-작은 상점에서 만나면 골드를 한 번에 받아줘요.|Meet Moa at the shop to collect all your gold at once.
+태양의 작은 불꽃에서 깨어난 요정이에요. 작은 상점에서 데려오면 골드를 한 번에 받아줘요.|A fairy born from a tiny solar flame. Invite Moa from the shop to collect all your gold at once.
 은하계로 가기|Enter the galaxy
 요정 만나기|Meet the fairies
 조작과 요정 둘러보기|Learn the controls and meet the fairies

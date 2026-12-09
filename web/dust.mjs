@@ -1,6 +1,6 @@
 import {isPracticeHost} from './practice-host.mjs';
 import {observingStories} from './observing-stories.mjs';
-import {storyStep,storyRow,recordGroup,disclosureSummary} from './story-timeline.mjs?v=accordion-qa-1';
+import {storyStep,storyRow,recordGroup,disclosureSummary,notificationRow} from './story-timeline.mjs?v=nari-journal-1';
 import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar} from './star-lifecycle.mjs';
 import finalLetters from './final-postcard-text.mjs';
 import {mountFinalPostcard} from './final-postcards.mjs?v=practice-preview';
@@ -1952,14 +1952,10 @@ function journalEntry(entry){
  const labels={offline:'부재 중 이야기',postcard:'모험에서 온 소식',favorite:'오래 함께한 설치물',friend:'친구와의 발견',wish:'작은 부탁',story:'이야기 다음의 하루'};
  const reward=journalReward(entry);
  const lines=entry.text.split('\n');
- const lineArt=lines.map(line=>DUSTS.filter(d=>line.includes(d.name)||entry.title.startsWith(d.name)).map(d=>speciesPortrait(d.id)).join(''));
- // 한 기록 안의 본문 줄은 같은 왼쪽 선에서 시작한다. 별 그림이 있는 기록만 그림 칸을 모든 줄에 둔다.
- const artColumn=lineArt.some(Boolean);
- const rows=lines.map((line,index)=>{
-  const art=lineArt[index];
-  const receipt=reward && index===lines.length-1 ? `<small class="journal-sparkles">${uiIcon('sparkle')}<span>반짝이 +${reward}</span></small>` : '';
-  return `<p class="journal-line${receipt?' has-receipt':''}${artColumn?' has-art-column':''}">${artColumn?`<span class="journal-stars" aria-hidden="true">${art}</span>`:''}<span>${esc(line)}</span>${receipt}</p>`;
- }).join('');
+ const stars=DUSTS.filter(d=>lines.some(line=>line.includes(d.name))||entry.title.startsWith(d.name));
+ const art=stars.slice(0,3).map(d=>speciesPortrait(d.id)).join('')||uiIcon('story');
+ const rows=lines.map(line=>`<p class="journal-line">${esc(line)}</p>`).join('');
+ const receipt=reward?`<small class="journal-sparkles">${uiIcon('sparkle')}<span>반짝이 +${reward}</span></small>`:'';
  const links=entry.linkedStories||(entry.storyUid?[entry]:[]);
  const afterword=links.map(story=>{
   const star=state.dusts.find(d=>d.uid===story.storyUid);
@@ -1976,8 +1972,11 @@ function journalEntry(entry){
   const label=links.length>1?esc(dustName(star))+'의 후일담 읽기':'후일담 읽기';
   return `<button class="text-button detail-link" data-shared-entry="${story.storyUid}|afterword:${story.afterwordKind}">${label}</button>`;
  }).join('');
- const title=entry.kind==='offline'&&entry.title==='네가 없는 동안에도'?'':`<h4>${esc(entry.title)}</h4>`;
- return `<article class="life-entry"><div>${title}<small>${lifeDate(entry.at)} · ${labels[entry.kind]}${entry.repeats?` · ${entry.repeats}회`:''}</small>${rows}${afterword}</div></article>`;
+ const title=entry.kind==='offline'&&entry.title==='네가 없는 동안에도'
+  ?stars.length===1?tripCopy(stars[0].name+'의 하루',displayCopy(stars[0].name)+'’s day'):tripCopy('부재 중 이야기','While you were away')
+  :entry.title;
+ return notificationRow({title,time:new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(entry.at),label:labels[entry.kind]+(entry.repeats?` · ${entry.repeats}회`:''),art,body:rows,receipt,actions:afterword});
+
 }
 function claimJournalGifts(button){
  const gifts=JSON.parse(button.dataset.journalSparkle);
@@ -2008,7 +2007,16 @@ function lifeBook(){
  const stories=unread.length?unread:gifts.length?offline.slice(0,1):[];
  const fresh=entries.find(e=>!e.seen&&!stories.includes(e));
  const previous=groupJournalHistory(entries.filter(e=>e.seen&&!stories.includes(e)));
- const section=(title,items,isNew)=>items.length?`<section class="journal-section${isNew?' needs-review':''}"><h3>${title}</h3><div class="life-timeline">${items.map(journalEntry).join('')}</div></section>`:'';
+ const dateGroups=items=>{
+  const groups=[];
+  for(const item of items){
+   const day=new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(item.at);
+   if(groups.at(-1)?.day!==day)groups.push({day,items:[]});
+   groups.at(-1).items.push(item);
+  }
+  return groups.map(({day,items})=>`<div class="journal-date-group"><h4 class="journal-date">${esc(day)}</h4>${recordGroup(items.map(journalEntry),'life-timeline notification-group')}</div>`).join('');
+ };
+ const section=(title,items,isNew)=>items.length?`<section class="journal-section${isNew?' needs-review':''}"><h3>${title}</h3>${dateGroups(items)}</section>`:'';
  let away='';
  if(stories.length){
   const lines=[...new Set(stories.slice().reverse().flatMap(e=>e.text.split('\n')))];
@@ -2020,7 +2028,7 @@ function lifeBook(){
    const keys=JSON.stringify(gifts.map(d=>[d.uid,d.day]));
    reward=`<div class="journal-reward"><small>${esc(names)} · ${tripCopy('별들이 머물던 자리에 작은 빛이 모였어요.','Little lights gathered where the stars had rested.')}</small><button class="button reward" data-journal-sparkle="${keys}">${tripCopy('반짝이 '+amount+'개 받기','Collect '+amount+(amount===1?' sparkle':' sparkles'))}</button></div>`;
   }
-  away=`<section class="journal-section journal-claims"><h3>${tripCopy('자리를 비운 동안','While you were away')}</h3><div class="life-timeline">${journalEntry(story)}</div>${reward}</section>`;
+  away=`<section class="journal-section journal-claims"><h3>${tripCopy('자리를 비운 동안','While you were away')}</h3>${dateGroups([story])}${reward}</section>`;
  }
  const timeline=away+section('새 소식',unread.length?[]:fresh?[fresh]:[],true)+section('네가 없는 동안에도',previous,false);
  modal('은하계 생활 수첩',`${timeline||'<p class="empty-life">아직 별들이 남긴 기록이 없어요.</p>'}<p class="life-footnote help-text">생활 기록은 최근 120개, 발견한 엽서·추억·후일담은 계속 보관해요.</p>`,()=>{
@@ -2166,13 +2174,14 @@ function questGuide(){
  ${missionFairyArt()}<span>별빛 임무지기 나리</span>${count?`<i class="quest-reward-count" aria-hidden="true">${count}</i>`: ''}</button>`;
 }
 function openQuestGuide(focusSection,highlightQuest=false){
- const keys=['today','growth','furniture','progress'];
+ if(focusSection?.startsWith('furniture')||focusSection==='quests-all')return openFurnitureMissions(focusSection,highlightQuest);
+ const keys=['today','growth','progress'];
  const focusWishes=focusSection?.startsWith('wishes')||false;
- const active=!focusSection||focusSection==='today'||focusWishes?'today':focusSection.startsWith('furniture')||focusSection==='quests-all'?'furniture':focusSection==='progress'?'progress':'growth';
+ const active=!focusSection||focusSection==='today'||focusWishes?'today':focusSection==='progress'?'progress':'growth';
  const existing=$('#modal:not(.hidden) .quest-guide-dialog .nari-tabs');
  const switchingPanel=existing?.querySelector('[aria-selected="true"]')?.id!=='nari-tab-'+active;
  if(!existing){
-  const labels={today:tripCopy('오늘','Today'),growth:tripCopy('별 단서','Star clues'),furniture:tripCopy('설치물','Furniture'),progress:tripCopy('은하계 성장','Galaxy growth')};
+  const labels={today:tripCopy('오늘','Today'),growth:tripCopy('별 단서','Star clues'),progress:tripCopy('은하계 성장','Galaxy growth')};
   const tabs=keys.map(key=>`<button type="button" role="tab" id="nari-tab-${key}" aria-controls="nari-panel-${key}" data-quest-guide="${key}">${labels[key]}</button>`).join('');
   const panels=keys.map(key=>`<div role="tabpanel" id="nari-panel-${key}" aria-labelledby="nari-tab-${key}" hidden></div>`).join('');
   modal('별빛 임무지기 나리',`<div class="collection-tabs nari-tabs" role="tablist" aria-label="별빛 임무">${tabs}</div>${panels}`);
@@ -2212,8 +2221,6 @@ function openQuestGuide(focusSection,highlightQuest=false){
   const companion=state.dusts.find(d=>d.uid===state.selectedUid&&remainingCompanion(state,d))||state.dusts.find(d=>remainingCompanion(state,d));
   const care=companion?`<section class="mission-section"><h3>${tripCopy('첫 배웅 뒤에 남은 별','Companions after a first farewell')}</h3><p>${esc(companionHint(companion))}</p><button class="button secondary" data-detail="${companion.id}" data-detail-uid="${companion.uid}">${esc(dustName(companion))} · ${tripCopy('별 상세보기','View star')}</button></section>`:'';
   html=`${care}<section class="mission-section" id="missionCollection" tabindex="-1"><h3>다음에 만날 별</h3>${collectionTargetContent()}</section>${themeClues()}`;
- }else if(active==='furniture'){
-  html=furnitureMissions(FURNITURE.map(f=>furnitureQuest(state,f.id)));
  }else{
   html=missionProgress();
  }
@@ -2228,18 +2235,21 @@ function openQuestGuide(focusSection,highlightQuest=false){
   const section=$(focusSection==='collection'?'#missionCollection':'#missionProgress');
   section.focus();
  }
- if(focusSection?.startsWith('furniture:')){
-  const id=focusSection.split(':')[1];
-  const row=document.getElementById('furniture-mission-'+id);
-  if(highlightQuest&&row){
-   row.focus({preventScroll:true});
-   row.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
-   row.classList.add('wish-quest-target');
-  }else{
-   (row||$('#furnitureMissions'))?.focus();
-  }
+}
+function openFurnitureMissions(focusSection='furniture',highlightQuest=false){
+ const id=focusSection.split(':')[1];
+ const quests=FURNITURE.map(f=>furnitureQuest(state,f.id));
+ modal(tripCopy('설치물 획득 조건','Furniture requirements'),`<button class="text-button detail-link" data-quest-guide="today">${uiIcon('previous')} ${tripCopy('나리의 오늘로 돌아가기','Back to Nari’s today')}</button>${furnitureMissions(quests)}`);
+ $('.modal-card').classList.add('quest-guide-dialog','furniture-mission-dialog');
+ reopenPanel=()=>openFurnitureMissions(focusSection,highlightQuest);
+ const row=id?document.getElementById('furniture-mission-'+id):null;
+ if(row){
+  row.focus({preventScroll:true});
+  row.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+  if(highlightQuest)row.classList.add('wish-quest-target');
  }
 }
+
 function furnitureMissionRow({f,condition,ready,owned}){
  return `<article id="furniture-mission-${f.id}" tabindex="-1" class="furniture-quest-card${owned?' progress-complete':''}${ready&&!owned?' needs-review':''}">${furnitureArt(f.id)}<div><b>${f.name}</b><p>${condition}</p>${!owned&&f.id==='rug'?'<p>받으면 행성 고리가 은하계에 바로 놓여요.</p>':''}</div>${owned?'<small>✓ 완료</small>':ready?`<button class="button reward action-compact" data-claim-furniture="${f.id}">${tripCopy('받아서 놓기','Claim and place')}</button>`:''}</article>`;
 }
@@ -2293,7 +2303,7 @@ function goalPanelContent(){
  ${goal.milestone?`<div class="goal-outcome">${uiIcon('story')}<div><small><span>Lv.${goal.milestone.level} · ${esc(goal.milestone.name)}</span> · <span>이야기 보상</span></small><b>${esc(goal.milestone.reward)}</b></div></div>`:goal.reward?clueNote(goal.reward,tripCopy('다음 보상','Next reward')):''}
  </div>`;
  const currentGoal=alreadyReward?'':`<section class="nari-current-goal">${recommendation}</section>`;
- return nariPostcardSection()+todayRewards(rewards)+currentGoal+dailyWishesContent(rewards.wishes);
+ return nariPostcardSection()+todayRewards(rewards)+currentGoal+dailyWishesContent(rewards.wishes)+`<section class="mission-section nari-furniture-link">${storyRow({title:tripCopy('설치물 획득 조건','Furniture requirements'),label:tripCopy('아직 만나지 못한 설치물을 확인해요.','See furniture you have yet to discover.'),action:'data-quest-guide="furniture"',icon:'next'})}</section>`;
 
 }
 function updateGoalUI(){

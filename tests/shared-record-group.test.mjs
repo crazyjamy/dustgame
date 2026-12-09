@@ -54,3 +54,23 @@ test('Nari shelter next action precedes mission checklist and furniture rows sha
  const css=readFileSync(new URL('../web/galaxy-theme.css',import.meta.url),'utf8');
  assert.match(css,/\.furniture-quest-card \+ \.furniture-quest-card \{ border-block-start: 1px solid var\(--color-border-subtle\)/);
 });
+
+test('Nari furniture requirements are accessible without a persistent tab',()=>{
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ assert.match(source,/const keys=\['today','growth','progress'\]/);
+ assert.match(source,/return openFurnitureMissions\(focusSection,highlightQuest\)/);
+ assert.match(source,/function openFurnitureMissions[\s\S]*?data-quest-guide="today"[\s\S]*?row.scrollIntoView/);
+ assert.match(source,/nari-furniture-link[\s\S]*?data-quest-guide="furniture"/);
+ assert.match(source,/function todayRewards[\s\S]*?data-claim-furniture/);
+});
+
+test('notification rows retain receipt and action markup with escaped metadata',async()=>{
+ const {notificationRow}=await import('../web/story-timeline.mjs');
+ const html=notificationRow({title:'A < B',time:'4:10',label:'offline & story',art:'<svg/>',body:'<p>Story</p>',receipt:'<small>+3</small>',actions:'<button>Read</button>'});
+ assert.match(html,/A &lt; B/);
+ assert.match(html,/offline &amp; story/);
+ assert.match(html,/<p>Story<\/p>[\s\S]*?<small>\+3<\/small><button>Read<\/button>/);
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ assert.match(source,/recordGroup\(items.map\(journalEntry\),'life-timeline notification-group'\)/);
+ assert.match(source,/notificationRow\(\{title,time:/);
+});

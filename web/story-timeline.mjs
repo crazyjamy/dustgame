@@ -27,3 +27,8 @@ function escapeText(value) {
 export function disclosureSummary(title, label='') {
   return `<summary class="ui-disclosure-summary"><span><b>${escapeText(title)}</b>${label?`<small>${escapeText(label)}</small>`:''}</span>${uiIcon('next')}</summary>`;
 }
+
+// Read-only notification row: trusted rendered art/body/actions, escaped identity and metadata.
+export function notificationRow({title,time,label,art,body,receipt='',actions=''}) {
+ return `<article class="life-entry notification-row"><span class="notification-art" aria-hidden="true">${art}</span><div class="notification-copy"><header class="notification-heading"><h4>${escapeText(title)}</h4><small>${escapeText(time)}</small></header><small class="notification-meta">${escapeText(label)}</small><div class="notification-body">${body}</div>${receipt}${actions}</div></article>`;
+}

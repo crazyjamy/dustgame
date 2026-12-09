@@ -99,6 +99,22 @@
   --color-action-primary-hover: #b4d4ff;
   --color-action-primary-pressed: #73a7eb;
   --color-action-on-primary: var(--color-on-primary);
+  /* Flat action surfaces: importance is independent of size and layout. */
+  --color-button-neutral: #303740;
+  --color-button-neutral-hover: #39424d;
+  --color-button-neutral-pressed: #434e5b;
+  --color-button-on-neutral: #d0d8e0;
+  --color-button-accent: #293f5e;
+  --color-button-accent-hover: #324d72;
+  --color-button-accent-pressed: #3a5a83;
+  --color-button-on-accent: #a9d1ff;
+  --color-button-primary: var(--color-glass-action);
+  --color-button-primary-hover: var(--color-glass-action-hover);
+  --color-button-primary-pressed: #204b89;
+  --color-button-on-primary: var(--color-text-primary);
+  --color-button-disabled: var(--color-surface-disabled);
+  --color-button-on-disabled: var(--color-text-disabled);
+
   /* Collectible rewards and new discoveries share one status palette. */
   --color-benefit: var(--color-on-tertiary-container);
   --color-benefit-surface: var(--color-tertiary-container);

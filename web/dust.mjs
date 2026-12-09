@@ -1642,7 +1642,7 @@ function shelfHeader(title,art,placed,attribute,level){
 function leveledShelfCard({title,art,id,level,placed,placement,effect,next,price,upgrade,story,detail}){
  const end=tripCopy('최고 레벨에 도달했어요.','Maximum level reached.');
  const effects=`<p>${esc(effect)}</p><p>${next?tripCopy('다음 레벨','Next level')+' · '+esc(next):end}</p>`;
- const upgradeButton=next?`<button class="button secondary action-compact" ${upgrade} ${state.gold<price?'disabled':''}>${price} 골드 · Lv.${level+1}로 업그레이드</button>`:'';
+ const upgradeButton=next?`<button class="button secondary action-accent action-compact" ${upgrade} ${state.gold<price?'disabled':''}>${price} 골드 · Lv.${level+1}로 업그레이드</button>`:'';
  return `<article class="furniture-card inventory-shelf-card ${placed?'placed':''}">
   ${shelfHeader(title,art,placed,placement,level)}
   ${story?`<p>${esc(story)}</p>`:''}
@@ -1737,7 +1737,7 @@ function roomPaymentControls(room) {
   const missing=cost-balance;
   const count=balance.toLocaleString(userPrefs.language);
   const detail=missing>0 ? tripCopy('보유 '+count+' · '+missing.toLocaleString('ko')+' 부족','Have '+count+' · Need '+missing.toLocaleString('en')+' more') : tripCopy('보유 '+count,'Have '+count);
-  return `<button type="button" class="button secondary" data-upgrade-room="${currency}" data-target-level="${room.level}" aria-label="${tripCopy(price+'로 은하계 넓히기','Expand galaxy for '+price)}" ${missing>0?'disabled':''}>
+  return `<button type="button" class="button secondary action-accent" data-upgrade-room="${currency}" data-target-level="${room.level}" aria-label="${tripCopy(price+'로 은하계 넓히기','Expand galaxy for '+price)}" ${missing>0?'disabled':''}>
    <span>${uiIcon(currency==='gold'?'gold':'sparkle')}${price}</span><small>${detail}</small></button>`;
  }).join('');
  return `<div class="room-payment"><span>${label}</span><div class="room-payment-options">${buttons}</div></div>`;
@@ -1848,7 +1848,7 @@ function wishRow({d,w}){
    ?`<button class="text-button detail-link wish-installation-link" data-cozy-place="${d.uid}">보관한 설치물 보기</button>`
    :`<button class="text-button detail-link wish-installation-link" data-quest-guide="furniture:${favorite}" data-highlight-quest>획득 퀘스트 보기</button>`;
  }else{
-  action=`<button class="button secondary action-compact" data-place-wish="${d.uid}">${['설치물 곁에 놓기','창가에 놓기','친구 곁에 놓기'][w.kind]}</button>`;
+  action=`<button class="button secondary action-accent action-compact" data-place-wish="${d.uid}">${['설치물 곁에 놓기','창가에 놓기','친구 곁에 놓기'][w.kind]}</button>`;
  }
  return `<article class="daily-wish nari-row${w.done?' progress-complete':''}${w.ready&&!w.done?' needs-review':''}"><span class="nari-art" aria-hidden="true">${dustPortrait(d)}</span><div><b>${esc(dustName(d))}</b><p>“${esc(wishText)}”</p>${installationLink?action:''}</div>${installationLink?'':action}</article>`;
 }
@@ -2786,7 +2786,7 @@ function ornamentControls(id,level,detail=false,upgrade='',shelf=false){
    :tripCopy(`${material} ${cost}개가 준비됐어요.`,`${material}: ready to craft (${cost} needed)`);
  }
  const label=owned?tripCopy('장식 변경','Change ornament'):stock<cost?tripCopy('장식 미리보기','Preview ornament'):tripCopy('장식 제작','Craft ornament');
- const button=level>=2&&(!owned||detail||shelf)?`<button type="button" class="button secondary ornament-action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:'';
+ const button=level>=2&&(!owned||detail||shelf)?`<button type="button" class="button secondary ${!owned&&stock>=cost?'action-accent':''} ornament-action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:'';
  if(shelf){
   const message=hint||tripCopy('제작한 장식이에요.','Already crafted.');
   return `<section class="shelf-ornament"><h3>${tripCopy('장식 재료','Ornament materials')}</h3><p>${esc(message)}</p>${button}</section>`;

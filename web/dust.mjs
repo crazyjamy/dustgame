@@ -107,6 +107,9 @@ function dustArt(id, s=0, extra='', rank=[1,2,5][s]){
  const hidden=extra.includes('silhouette'),mature=s===2,calm=mature&&extra.includes('story-finished');
  const glowing=d.rarity==='legend'&&!hidden;
  const {path,pattern}=starAppearance(d.shape,s,rank);
+ // A flat SVG avoids filter-compositing artifacts while scrolling on mobile.
+ if(hidden)return `<span class="dust-art ${extra}" role="img" aria-label="아직 만나지 못한 별"><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) scale(${starLevelScale(rank)}) translate(-50 -50)"><path d="${path}" fill="var(--color-outline)"/></g></svg></span>`;
+
  const showPattern=!hidden&&!!pattern;
  const artId=hidden?0:++dustArtSequence;
  const gradientId='dust-glow-'+artId;

@@ -230,8 +230,8 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 }
 .dust-card.undiscovered p { color: var(--color-text-secondary); }
 .dust-card.undiscovered .silhouette, .collection-clue .silhouette {
-  filter: brightness(0) saturate(100%) invert(83%) drop-shadow(0 0 6px #c9d1d940);
-  opacity: .65;
+  filter: none;
+  opacity: 1;
 }
 .dust-room .rub-bubble, .dust-room .rub-bubble::after {
   background: var(--color-surface-panel);
@@ -562,7 +562,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
   border-block: 1px solid var(--color-border-subtle);
 }
 #modal .star-detail .modal-body > .dust-art.silhouette { filter: none; opacity: 1; }
-#modal .star-detail .modal-body > .dust-art.silhouette .dust-body > path { fill: var(--color-outline); }
+
 .growth-preview > div { min-width: 0; text-align: center; }
 .growth-pair > div > span { color: var(--color-text-primary); }
 .growth-pair > div > small { color: var(--color-text-secondary); }
@@ -2990,7 +2990,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   #modal .language-setting #gameLanguage:hover { background: var(--color-surface-hover); }
 }
 
-.target-portrait .dust-art.silhouette { filter: brightness(0) invert(.59); opacity: .82; }
+.target-portrait .dust-art.silhouette { filter: none; opacity: 1; }
 #modal .nari-tabs[role="tablist"] {
   margin-block-end: 0;
   display: grid;
@@ -5205,3 +5205,8 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 #modal .furniture-mission-dialog #furnitureMissions .task-row-group > .furniture-quest-card + .furniture-quest-card {
  border-block-start:1px solid color-mix(in srgb,var(--color-border-subtle) 45%,transparent);
 }
+
+/* Shared undiscovered portrait: no GPU-dependent recoloring, glow, or motion. */
+.dust-art.silhouette, .dust-art.silhouette svg { filter: none; animation: none; }
+.dust-art.silhouette { opacity: 1; }
+.dust-card.undiscovered .dust-art.silhouette, .collection-clue .dust-art.silhouette { opacity: 1; filter: none; }

@@ -79,6 +79,7 @@ test('offline notification fallback has a dedicated quiet Z icon, preserving cha
  const {uiIcon}=await import('../web/ui-icons.mjs');
  assert.match(uiIcon('away'),/data-icon="away"/);
  assert.match(uiIcon('away'),/stroke="var\(--color-tertiary\)"/);
+ assert.match(uiIcon('away'),/transform="translate\(5\.4 5\.4\) scale\(\.55\)"/);
  assert.doesNotMatch(uiIcon('away'),/data-motion|animate/);
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  assert.match(source,/stars\.slice\(0,3\)\.map\(d=>speciesPortrait\(d\.id\)\)\.join\(''\)\|\|uiIcon\(entry\.kind==='offline'\?'away':'story'\)/);

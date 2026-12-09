@@ -32,3 +32,17 @@ test('Moa solar flame differs from star silhouette and welcome guide keeps optio
  assert.match(guide,/firstDayContinue.*showPage\(index\+1\)/);
  assert.match(guide,/안내 건너뛰고 시작하기/);
 });
+
+test('welcome copy separates sparkle care from merging and names the English replay',()=>{
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const firstPage=source.slice(source.indexOf('class="first-day-welcome"'),source.indexOf('class="first-day-guide"'));
+ assert.match(firstPage,/별 상세보기.*쓰다듬어 반짝이를 받아요/);
+ assert.match(firstPage,/Star profile.*pet Sola to earn a sparkle/);
+ assert.doesNotMatch(firstPage,/키워요|grow/i);
+ const secondPage=source.slice(source.indexOf('class="first-day-guide"'),source.indexOf('class="first-day-guide"',source.indexOf('class="first-day-guide"')+1));
+ assert.match(secondPage,/같은 종류의 별 위에 놓으면 합쳐져 레벨이 올라요/);
+ assert.match(secondPage,/same species to merge and level up/);
+ assert.match(source,/tripCopy\('게임 사용법 · 처음 안내','Welcome guide'\),'data-quick-start'/);
+ assert.match(source,/tripCopy\('게임 사용법','Welcome guide'\)/);
+ assert.match(source,/'자세한 게임 설명','id="guide"'/);
+});

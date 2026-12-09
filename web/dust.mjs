@@ -1136,7 +1136,7 @@ function settings(){
  <div class="settings-actions action-list">
   ${settingsAction('planet','은하계 성장 지도','data-open-rooms data-from-settings','arrow')}
   ${settingsAction('reload','게임 새로고침','data-refresh-game')}
-  ${settingsAction('heart',tripCopy('게임 사용법 · 처음 안내','How to play · Welcome guide'),'data-quick-start','arrow')}
+  ${settingsAction('heart',tripCopy('게임 사용법 · 처음 안내','Welcome guide'),'data-quick-start','arrow')}
  </div>
  <div class="settings-actions action-list">
   ${settingsAction('volume','소리와 화면 효과','id="soundSettings"','arrow')}
@@ -2601,20 +2601,20 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
     ${topics.map((_,i)=>`<span class="${i===0?'is-current':''}"></span>`).join('')}
    </div>`;
  const open=replay?settingsPage:modal;
- open(replay?tripCopy('게임 사용법','How to play'):'별과 함께하는 첫날',`
+ open(replay?tripCopy('게임 사용법','Welcome guide'):'별과 함께하는 첫날',`
   <div class="first-day${replay?' first-day-replay':''}">
    <section class="first-day-welcome" data-first-day-page>
     <div class="first-day-art" aria-hidden="true">${dustArt('crumb',0)}</div>
     <h3 tabindex="-1">솔라에게 인사해요</h3>
     <p>“${esc(firstGreeting(getDust('crumb')))}”</p>
-    <p class="first-day-next-step">${tripCopy("은하계에서 솔라를 선택하고 쓰다듬어 첫 별을 키워요.","Choose Sola in your galaxy and pet your first star to help it grow.")}</p>
+    <p class="first-day-next-step">${tripCopy("솔라를 눌러 ‘별 상세보기’를 열고, 살살 쓰다듬어 반짝이를 받아요.","Select Sola, open Star profile, and gently pet Sola to earn a sparkle.")}</p>
    </section>
    <section class="first-day-guide" data-first-day-page hidden>
     <h3 tabindex="-1">${tripCopy("별 키우기와 조작","Raising stars and controls")}</h3>
-    <p class="first-day-lead">${tripCopy('별을 만나고 돌보면서 천천히 자라게 해요.','Meet and care for your stars as they grow.')}</p>
+    <p class="first-day-lead">${tripCopy('별을 쓰다듬어 반짝이를 모으고, 같은 종류의 별을 합쳐 키워요.','Pet stars to earn sparkles. Merge two stars of the same species to level up.')}</p>
     <ul class="first-day-list">
      <li><span aria-hidden="true">${uiIcon("heart")}</span><div><b>쓰다듬기</b><p>별을 선택하고 별 상세를 열어 살살 쓰다듬어요.</p></div></li>
-     <li><span aria-hidden="true">${uiIcon("move")}</span><div><b>합치기와 이동</b><p>${tripCopy('같은 종류 위로 끌어 합쳐요. 빈 곳에 놓으면 이동해요. 테두리가 나타날 때까지 길게 눌러요.','Hold until the outline appears. Drag onto a star of the same species to merge, or onto an empty spot to move.')}</p></div></li>
+     <li><span aria-hidden="true">${uiIcon("move")}</span><div><b>합치기와 이동</b><p>${tripCopy('테두리가 나타날 때까지 길게 누른 뒤 같은 종류의 별 위에 놓으면 합쳐져 레벨이 올라요. 빈 곳에 놓으면 이동해요.','Hold until the outline appears, then drag onto a star of the same species to merge and level up. Drop onto an empty spot to move.')}</p></div></li>
      <li><span aria-hidden="true">${uiIcon("sparkle")}</span><div><b>새 별 만나기</b><p>${tripCopy("새 별 만나기를 눌러요. 재료 없이 랜덤으로 만나거나 세 재료를 조합해요.","Tap Meet a new star. Meet a random star without materials, or combine three materials.")}</p></div></li>
     </ul>
    </section>

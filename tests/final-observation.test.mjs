@@ -127,3 +127,14 @@ test('an optional individual farewell frees just its seat and preserves the firs
   assert.equal(mix(copy,getDust(friend.id),now).reason,'complete');
  }
 });
+
+test('farewell UI reveals successor story only after confirmation and depicts actual mature successor', async()=>{
+ const {readFileSync}=await import('node:fs');
+ const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const preview=ui.slice(ui.indexOf('function openFinalObservation('),ui.indexOf('function finalSources('));
+ const result=ui.slice(ui.indexOf('function confirmObservation('),ui.indexOf('function archiveRecordsMarkup('));
+ assert.doesNotMatch(preview,/esc\(letter\.story\)/);
+ assert.match(result,/esc\(letter\.story\)/);
+ assert.match(result,/dustPortrait\(state\.dusts\.find\(d=>d\.uid===archive\.newUid\)\)/);
+ assert.match(preview,/data-detail-uid="\$\{uid\}">\$\{tripCopy\('지금처럼 함께 지내기'/);
+});

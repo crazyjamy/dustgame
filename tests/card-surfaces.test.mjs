@@ -18,3 +18,7 @@ test('stored stars use one 5% group edge instead of nested row outlines',()=>{
  assert.doesNotMatch(css,/\.storage-card, \.empty-storage/);
  assert.match(css,/\.storage-row-group > \.storage-card \{[^}]*background: transparent;[^}]*border: 0;[^}]*border-radius: var\(--radius-flat\);[^}]*box-shadow: none;/s);
 });
+
+test('farewell independent cards share the edge while postcard artwork is exempt',()=>{
+ assert.match(css,/\.farewell-memory-card, \.observation-birth > figure\)[\s\S]*?box-shadow: inset 0 0 0 1px var\(--color-card-edge\)/);
+});

@@ -377,7 +377,7 @@ function companionArchiveButton(id,item){
 function openCompanionArchive(id,uid,afterFarewell=false){
  const item=state.finalObservations[id]?.companions?.find(a=>a.oldUid===uid);
  if(!item)return;
- const html=`<section class="final-letters"><h3>${esc(archiveName(id,item))}</h3><small>${esc(archiveDate(item))}</small>${archiveRecordsMarkup(item)}</section>`;
+ const html=`<section class="final-letters"><div class="farewell-memory-card"><h3>${esc(archiveName(id,item))}</h3><small>${esc(archiveDate(item))}</small>${archiveRecordsMarkup(item)}</div></section>`;
  if(afterFarewell)modal(companionTitle(),html);
  else storyModal('companion-memory',()=>openCompanionArchive(id,uid),companionTitle(),html);
 }
@@ -406,16 +406,16 @@ function openFinalObservation(uid){
   const warning=tripCopy(`배웅하면 ${where}에 한 자리가 비어요. 새 별은 태어나지 않고, 이 별과 함께한 날들은 추억으로 남아요.`,
    `Saying farewell frees one space ${d.stored?'in storage':'at home'}. No new star will be born. Your memories stay in the collection.`);
   return storyModal('companion-farewell',()=>openFinalObservation(uid),tripCopy('이 별 배웅하기','Say farewell to this star'),
-   `<section class="final-letters"><h3>${esc(name)}</h3><p>${esc(memoryLine(memory))}</p><p>${esc(warning)}</p>${reason?`<p role="status">${reason}</p>`:''}
+   `<section class="final-letters"><div class="farewell-memory-card">${dustPortrait(d,true)}<h3>${esc(name)}</h3><p>${esc(memoryLine(memory))}</p></div><p>${esc(warning)}</p>${reason?`<p role="status">${reason}</p>`:''}
    <button class="button secondary full" data-detail="${d.id}" data-detail-uid="${uid}">${tripCopy('지금처럼 함께 지내기','Stay together for now')}</button>
    <button class="button primary full" data-final-confirm="${uid}" ${reason?'disabled':''}>${tripCopy('추억을 간직하고 배웅하기','Keep these memories and say farewell')}</button></section>`);
  }
- const warning=tripCopy(`이제 ${name}에게 마지막 인사를 건네요. 추억은 엽서에 남아요. 이제 만날 ${letter.name}가 이 종류의 마지막 별이에요. 새 친구와는 계속 함께 지낼 수 있어요.`,`Your travels with ${name} will come to a close. Your memories will stay on this postcard. The new ${letter.name} will be the last of this species. You can keep caring for your new friend.`);
+ const warning=tripCopy(`이제 ${name}에게 마지막 인사를 건네요. 추억은 엽서에 남아요. 이 별이 남긴 빛을 이어받은 ${letter.name}가 성장 완료 상태로 같은 자리에 머물러요. 같은 종류의 새 별은 더 태어나지 않아요. 이미 함께하는 별들은 그대로 남아요.`,`Your travels with ${name} will come to a close. Your memories will stay on this postcard. A new ${letter.name} will carry on this light in the same place, with growth complete. No more stars of this species will be born. Existing companions will stay.`);
  storyModal('farewell',()=>openFinalObservation(uid),finalTitle(),`<div class="final-letters">
  <article class="postcard-paper"><div class="final-letter-face">${dustPortrait(d,true)}<small>${esc(name)}</small><h3>${esc(letter.title)}</h3><p>${esc(letter.front)}</p><small>${esc(memoryLine(memory))}</small></div></article>
- <p>${esc(letter.story)}</p><details class="ui-disclosure">${disclosureSummary(tripCopy('루미의 관측 노트','Lumi’s observing note'))}<p>${esc(letter.note)}</p>${finalSources(d.id)}</details>
+ <details class="ui-disclosure">${disclosureSummary(tripCopy('루미의 관측 노트','Lumi’s observing note'))}<p>${esc(letter.note)}</p>${finalSources(d.id)}</details>
  <p>${esc(warning)}</p>${reason?`<p role="status">${reason}</p>`:''}
- <button class="button secondary full" data-shared-story="${uid}">${tripCopy('지금처럼 함께 지내기','Stay together for now')}</button>
+ <button class="button secondary full" data-detail="${d.id}" data-detail-uid="${uid}">${tripCopy('지금처럼 함께 지내기','Stay together for now')}</button>
  <button class="button primary full" data-final-confirm="${uid}" ${reason?'disabled':''}>${tripCopy('배웅하고 새 별 만나기','Say farewell and meet the new star')}</button></div>`);
 }
 function finalSources(id){return finalLetters[id].sources.map(s=>`<a class="story-source" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a>`).join(' ');}
@@ -447,8 +447,8 @@ function confirmObservation(uid){
  const id=old.id,letter=letterFor(id);
  modal(tripCopy('다음 별이 눈을 떴어요','A new star opens its eyes'),`<div class="final-letters"><div class="observation-birth">
  <figure>${dustPortrait(old,true)}<figcaption>${esc(archiveName(id,archive))} · ${tripCopy('마지막 관측','Farewell')}</figcaption></figure>
- <figure>${dustArt(id,0,'',1)}<figcaption>${esc(letter.name)} · ${tripCopy('첫 빛','First light')}</figcaption></figure></div>
- <p>${esc(letter.back)}</p>${archiveButton(id)}<button class="button primary full" data-detail="${id}" data-detail-uid="${archive.newUid}">${tripCopy('새 별 만나기','Meet your new star')}</button></div>`);
+ <figure>${dustPortrait(state.dusts.find(d=>d.uid===archive.newUid))}<figcaption>${esc(letter.name)} · ${completionLabel()}</figcaption></figure></div>
+ <p>${esc(letter.story)}</p><p>${esc(letter.back)}</p>${archiveButton(id)}<button class="button primary full" data-detail="${id}" data-detail-uid="${archive.newUid}">${tripCopy('새 별 만나기','Meet your new star')}</button></div>`);
 }
 function archiveRecordsMarkup(a){
  return a.records.map(e=>`<details class="ui-disclosure">${disclosureSummary(displayCopy(e.title))}${e.shared?`<small>${tripCopy('같은 종류가 함께 모은 기록','Shared species record')}</small>`:''}<p>${esc(displayCopy(e.body))}</p>${e.observation?`<p>${esc(displayCopy(e.observation))}</p>`:''}</details>`).join('');

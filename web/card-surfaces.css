@@ -44,3 +44,16 @@
   border-radius: var(--radius-flat);
   box-shadow: none;
 }
+
+/* Farewell uses neutral independent memory cards; the postcard art keeps its own treatment. */
+#modal :is(.farewell-memory-card, .observation-birth > figure) {
+  min-width: 0;
+  padding: var(--space-card, 16px);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--color-card-edge);
+}
+#modal .farewell-memory-card { display: grid; gap: var(--space-related, 8px); }
+#modal .farewell-memory-card > :is(h3,p,small) { margin: 0; overflow-wrap: anywhere; }
+#modal .farewell-memory-card > .dust-art { width: 4rem; height: 4rem; }
+#modal .observation-birth > figure > figcaption { overflow-wrap: anywhere; }

@@ -4971,3 +4971,115 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 :is(#main,#modal) .chapter-list-row.is-unread { background: var(--color-reward-surface); }
 :is(#main,#modal) .chapter-list-row.is-locked { background: var(--color-surface-disabled); }
 :is(#main,#modal) button.chapter-list-row:hover { background: var(--color-surface-hover); }
+
+/* Action size is independent of the existing primary, secondary and reward colors. */
+:is(#main,#modal) .button.action-large {
+  min-block-size: var(--size-action-large);
+  padding-block: var(--space-related);
+  font-size: var(--text-body);
+  border-radius: var(--radius-button);
+}
+:is(#main,#modal) .button.action-compact {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-block-size: var(--size-reading-target);
+  min-inline-size: var(--size-reading-target);
+  padding: var(--space-related) var(--space-action);
+  font-size: var(--text-meta);
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  border-radius: var(--radius-button);
+}
+:is(#main,#modal) .button.action-compact.action-icon {
+  inline-size: var(--size-reading-target);
+  block-size: var(--size-reading-target);
+  padding: 0;
+}
+:is(#main,#modal) .button.action-large.full {inline-size:100%}
+#modal #goalPanel .nari-row > .action-compact,
+#modal #furnitureMissions .furniture-quest-card > .action-compact {justify-self:start}
+@container (min-width: 350px) {
+  #modal #goalPanel .nari-row > .action-compact {justify-self:end}
+}
+:is(#main,#modal) .card-footer-action {min-block-size:var(--size-reading-target)}
+/* A price/action pair stays together without forcing a wide primary button. */
+:is(#main,#modal) .furniture-upgrade-row > .action-compact {justify-self:start}
+
+/* Card grouping + spacing: repeated rows, not nested independent cards. */
+#modal :is(#goalPanel, #furnitureMissions) .task-row-group {
+  display: grid; min-width: 0; gap: var(--space-panel);
+}
+#modal #furnitureMissions { gap: var(--space-panel); }
+#modal #furnitureMissions .task-row-group {
+  padding: var(--space-panel);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+}
+#modal #furnitureMissions .task-row-group > .furniture-quest-card {
+  padding: 0; margin: 0; background: transparent; border: 0; box-shadow: none;
+}
+#modal #furnitureMissions .task-row-group > .furniture-quest-card.needs-review {
+  padding: var(--space-related); border-radius: var(--radius-field);
+  background: var(--color-reward-surface);
+}
+#modal #furnitureMissions .furniture-quest-card p { margin-block-start: var(--space-caption); }
+#modal #goalPanel .task-row-group > .nari-row { margin: 0; }
+#modal #goalPanel .task-row-group > .nari-row p { margin-block-start: var(--space-caption); }
+#main #storagePanel .storage-row-group {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: var(--space-panel);
+  padding: var(--space-panel); border-radius: var(--radius-card);
+  background: var(--color-surface-raised); container-type: inline-size;
+}
+#main #storagePanel .storage-row-group > .storage-card {
+  padding: 0; margin: 0; min-width: 0; background: transparent; border: 0;
+  grid-template-columns: 48px minmax(0,1fr);
+  align-items: center; gap: var(--space-related) var(--space-action);
+}
+#main #storagePanel .storage-row-group > .storage-card > :first-child {
+  width: 48px; height: 48px; max-width: 100%; margin: 0;
+}
+#main #storagePanel .storage-row-group .storage-card h2 { margin: 0 0 var(--space-caption); }
+#main #storagePanel .storage-row-group .storage-card p { margin: 0 0 var(--space-caption); }
+#main #storagePanel .storage-row-group .storage-actions { gap: var(--space-caption); }
+@container (min-width: 390px) {
+  #main #storagePanel .storage-row-group > .storage-card {
+    grid-template-columns: 48px minmax(0,1fr) auto;
+  }
+  #main #storagePanel .storage-row-group .storage-actions { grid-column: 3; }
+}
+#main #shopPanel .shop-materials > div { gap: var(--space-panel); }
+#main #shopPanel .shop-materials .material-card { row-gap: var(--space-caption); }
+#main #shopPanel .shop-materials:has(+ .shop-materials) { margin-block-end: 0; }
+#main #shopPanel .shop-materials + .shop-materials { margin-block-start: var(--space-related); }
+#main :is(.shop-balance,.upgrade-card):has(+ :is(.upgrade-card,.fairy-shop-card)) {
+  margin-block-end: var(--space-related);
+}
+
+/* Shared grouped records: one rounded surface, straight interior dividers. */
+:is(#main,#modal) .record-list-divided {
+  min-width: 0; background: var(--color-surface-raised);
+  border-radius: var(--radius-card); padding-inline: var(--space-panel);
+}
+:is(#main,#modal) .record-list-divided > * + * { border-block-start: 1px solid var(--color-border-subtle); }
+:is(#main,#modal) .record-list-divided > details {
+  margin: 0; padding: 0; background: transparent; border-radius: var(--radius-flat);
+}
+:is(#main,#modal) .record-list-divided > .chapter-list-row,
+:is(#main,#modal) .record-list-divided > details > .chapter-list-row {
+  margin: 0; padding: var(--space-action) 0; min-width: 0; min-height: 64px;
+  border-radius: var(--radius-flat); background: transparent; box-shadow: none;
+}
+:is(#main,#modal) .record-list-divided > .chapter-list-row + .chapter-list-row {
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+:is(#main,#modal) .record-list-divided .chapter-list-row.is-locked { color: var(--color-text-secondary); }
+:is(#main,#modal) .record-list-divided .chapter-list-row.is-unread small { color: var(--color-reward); }
+:is(#main,#modal) .record-list-divided summary { list-style: none; cursor: pointer; }
+:is(#main,#modal) .record-list-divided summary::-webkit-details-marker { display: none; }
+:is(#main,#modal) .record-list-divided details[open] > summary > .ui-icon { transform: rotate(90deg); }
+.record-list-content { padding-block-end: var(--space-panel); overflow-wrap: anywhere; }
+.sky-notebook .record-list-group + .record-list-group { margin-block-start: var(--space-panel); }
+.sky-notebook > .detail-link { min-height: 44px; margin-block-start: var(--space-related); }
+.growth-timeline + .record-list-group { margin-block-start: var(--space-action); }

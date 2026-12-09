@@ -43,3 +43,14 @@ test('QA disclosure and priority flows retain actions and limit initial missing 
  assert.match(source,/<section class="shelf-ornament">[^\n]*\$\{button\}/);
  assert.match(css,/@media \(min-width: 768px\)[\s\S]*data-presentation="page"[\s\S]*height: min\(700px, 100%\)/);
 });
+
+test('Nari shelter next action precedes mission checklist and furniture rows share compact tokens',()=>{
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const content=source.slice(source.indexOf('function missionProgress()'),source.indexOf('function greetReturningStar'));
+ assert.match(content,/data-room-memory/);
+ assert.match(content,/<\/button>\$\{nextAction\}\s*<div class="memory-conditions"/);
+ assert.match(content,/role="listitem"/);
+ assert.match(content,/memory\.canRead/);
+ const css=readFileSync(new URL('../web/galaxy-theme.css',import.meta.url),'utf8');
+ assert.match(css,/\.furniture-quest-card \+ \.furniture-quest-card \{ border-block-start: 1px solid var\(--color-border-subtle\)/);
+});

@@ -5110,3 +5110,50 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 #modal .lumi-options .button { white-space: normal; }
 .sky-missing-section { margin-block-start: var(--space-section); }
 .sky-missing-more { padding-block-end: var(--space-related); }
+
+/* Nari: next action first, compact aligned mission rows. */
+#modal .quest-guide-dialog .shelter-memory-card {
+  display: grid; gap: var(--space-action); margin-block-start: var(--space-panel);
+  box-sizing: border-box;
+}
+#modal .shelter-memory-card .memory-overview {
+  grid-template-columns: 24px minmax(0, 1fr) auto 16px;
+  gap: var(--space-related); min-height: var(--size-reading-target);
+}
+#modal .memory-overview > .ui-icon:last-child { width: 16px; height: 16px; color: var(--color-text-secondary); }
+#modal .shelter-memory-card .memory-action {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-action); min-height: var(--size-reading-target);
+  padding: var(--space-action); box-sizing: border-box;
+  border-radius: var(--radius-field); background: var(--color-surface-panel);
+  color: var(--color-text-primary);
+}
+#modal .memory-action-copy { display: grid; gap: var(--space-caption); min-width: 0; }
+#modal .memory-action-copy small { color: var(--color-text-secondary); font-size: var(--type-metadata); }
+#modal .memory-action-copy b { overflow-wrap: anywhere; }
+#modal .memory-action > .ui-icon { flex: none; width: 20px; height: 20px; color: var(--color-link); }
+#modal .shelter-memory-card .memory-conditions {
+  gap: 0; border-block-start: 1px solid var(--color-border-subtle);
+}
+#modal .shelter-memory-card .memory-condition {
+  padding-block: var(--space-related); min-width: 0;
+  font-size: var(--text-label); color: var(--color-text-primary); line-height: 1.5;
+}
+#modal .memory-condition > small { white-space: nowrap; color: var(--color-text-secondary); font-size: var(--type-metadata); }
+#modal .memory-condition.is-complete { color: var(--color-text-secondary); }
+#modal #furnitureMissions .task-row-group { gap: 0; }
+#modal #furnitureMissions .task-row-group > .furniture-quest-card {
+  grid-template-columns: var(--size-furniture-art) minmax(0, 1fr);
+  column-gap: var(--space-action); row-gap: var(--space-related);
+  padding-block: var(--space-action); border-radius: var(--radius-flat);
+}
+#modal #furnitureMissions .task-row-group > .furniture-quest-card:first-child { padding-block-start: 0; }
+#modal #furnitureMissions .task-row-group > .furniture-quest-card:last-child { padding-block-end: 0; }
+#modal #furnitureMissions .task-row-group > .furniture-quest-card + .furniture-quest-card { border-block-start: 1px solid var(--color-border-subtle); }
+#modal #furnitureMissions .furniture-quest-card > svg { width: var(--size-furniture-art); height: var(--size-furniture-art); align-self: start; }
+#modal #furnitureMissions .furniture-quest-card > div { min-width: 0; }
+#modal #furnitureMissions .furniture-quest-card b { font-size: var(--type-item-title); line-height: 1.4; }
+#modal #furnitureMissions .furniture-quest-card p { font-size: var(--text-label); line-height: 1.5; margin: var(--space-caption) 0 0; }
+#modal #furnitureMissions .task-row-group > .furniture-quest-card.needs-review {
+  padding: var(--space-related); border-radius: var(--radius-field);
+}

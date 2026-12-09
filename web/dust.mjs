@@ -2424,7 +2424,7 @@ function missionProgress(){
  ];
  const checklist=conditions.map((label,i)=>{
   const done=state.roomMemory.unlocked.includes(i+1);
-  return `<span class="memory-condition"><span>${label}</span><small>${done?tripCopy('✓ 완료','✓ Done'):tripCopy('미완료','To do')}</small></span>`;
+  return `<span role="listitem" class="memory-condition${done?' is-complete':''}"><span>${label}</span><small>${done?tripCopy('✓ 완료','✓ Done'):tripCopy('미완료','To do')}</small></span>`;
  }).join('');
  let nextAction='';
  if(!memory.complete){
@@ -2437,7 +2437,7 @@ function missionProgress(){
   else if(memory.next===1)target='data-memory-grow';
   else if(memory.next===2)target=state.ownedFurniture.length?'data-storage-tab="furniture"':'data-quest-guide="furniture"';
   else target='data-open-adventure';
-  nextAction=`<button type="button" class="memory-action" ${target}>${clueNote(action,tripCopy('다음 할 일','Next step'),'span')}</button>`;
+  nextAction=`<button type="button" class="memory-action" ${target}><span class="memory-action-copy"><small>${tripCopy('다음 할 일','Next step')}</small><b>${esc(action)}</b></span>${uiIcon('next')}</button>`;
  }
  return `<section class="mission-progress" id="missionProgress" tabindex="-1" aria-labelledby="mission-progress-title">
   <h3 id="mission-progress-title">${tripCopy('은하계 진행도','Galaxy progress')}</h3>
@@ -2445,7 +2445,8 @@ function missionProgress(){
  </section>
  <section class="shelter-memory-card"><button type="button" class="mission-entry memory-overview" data-room-memory>
   ${uiIcon('story')}<b>${tripCopy('작은 쉼터의 기억','Memories of the little shelter')}</b><small>${memory.complete?tripCopy('복원 완료','Restored'):tripCopy(`기억 ${memory.pieces}/3`,`Memories ${memory.pieces}/3`)}</small>
-  <span class="memory-conditions">${checklist}</span></button>${nextAction}
+  ${uiIcon('next')}</button>${nextAction}
+  <div class="memory-conditions" role="list" aria-label="${tripCopy('기억 복원 미션','Memory restoration missions')}">${checklist}</div>
  </section>`;
 }
 function greetReturningStar(star){

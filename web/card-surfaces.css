@@ -1,6 +1,6 @@
 /* Neutral card edges are independent of the scenery behind the card. */
 :root {
-  --color-card-edge: rgba(163, 175, 188, .12);
+  --color-card-edge: rgba(163, 175, 188, .05);
 }
 
 /* Independent cards and grouped surfaces, not individual rows or art. */

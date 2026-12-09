@@ -40,6 +40,7 @@ const paths = {
  storage: '<path d="M21 8v13H3V8m7 4h4"/><rect data-motion="lid" x="2" y="3" width="20" height="5" rx="1"/>',
  shop: '<path d="M4 12v9h16v-9M10 21v-6h4v6"/><path data-motion="lid" d="m2 10 3-7h14l3 7q-2.5 4-6 0-4 4-8 0-3.5 4-6 0Z"/>',
  journal: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18"/><path data-motion="trace" pathLength="1" d="M11 8h6"/>',
+ away: '<g stroke="var(--color-tertiary)" transform="translate(5.4 5.4) scale(.55)"><path d="M3 15h6l-6 6h6"/><path d="M12 3h9l-9 9h9"/></g>',
  story: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2Z"/><path data-motion="page" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z"/>',
  detail: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6"/><path data-motion="trace" pathLength="1" d="M8 9h2m-2 4h8m-8 4h8"/>',
  settings: sliders,

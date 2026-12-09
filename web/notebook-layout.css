@@ -1,0 +1,76 @@
+/* Shared spacing for the notebook and furniture story list. */
+#modal .furniture-story-status { margin-block: var(--space-related) var(--space-panel); }
+#modal .furniture-story-art:has(+ .furniture-story-status) {
+  margin-block: var(--space-related);
+}
+#modal .furniture-story-status + .journey-cue { margin-block: 0 var(--space-panel); }
+#modal .furniture-story-status ~ .growth-timeline { margin-block-start: var(--space-panel); }
+
+#modal .quest-guide-dialog #goalPanel { gap: var(--space-action); }
+#modal .lumi-place { gap: var(--space-action); }
+#modal .lumi-place .lumi-recipe > div { gap: var(--space-related); }
+#modal .lumi-place .recipe-material {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-caption) var(--space-related);
+}
+#modal .lumi-place .recipe-material > span:first-child { flex: none; display: inline-flex; }
+#modal .lumi-place .recipe-material .material-icon { width: 20px; height: 20px; }
+#modal .trip-book-content > .button[data-postcards] { margin-block-start: var(--space-action); }
+
+@media (max-width: 767px) {
+  #modal :is(.nari-tabs, .trip-book > nav)[data-scroll-tabs] {
+    box-sizing: border-box;
+    min-block-size: 0;
+    max-block-size: var(--notebook-tabs-height);
+    overflow: hidden;
+    overflow-anchor: none;
+    transition: max-block-size var(--motion-notebook-tabs-show),
+      opacity var(--motion-notebook-tabs-show);
+  }
+  #modal :is(.nari-tabs, .trip-book > nav)[data-scroll-tabs].notebook-tabs-hidden:not(:focus-within) {
+    max-block-size: 0;
+    opacity: 0;
+    pointer-events: none;
+    border-color: transparent;
+    transition: max-block-size var(--motion-notebook-tabs-hide),
+      opacity var(--motion-notebook-tabs-hide);
+  }
+  #modal :is(.quest-guide-dialog [role="tabpanel"], .trip-book-content) { overflow-anchor: none; }
+  html:is(.reduce-motion, .simple-effects) #modal :is(.nari-tabs, .trip-book > nav)[data-scroll-tabs] {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #modal :is(.nari-tabs, .trip-book > nav)[data-scroll-tabs] { transition: none; }
+}
+
+/* Expanded timeline cards keep the marker on the chapter header, not on
+   the center of the expanded table. The incoming and outgoing lines meet
+   at the same anchor in both collapsed and expanded states. */
+#modal .room-decades .growth-step:has(> details > summary.chapter-list-row) {
+  --chapter-header-size: 4rem;
+  --timeline-anchor: calc(var(--chapter-header-size) / 2);
+  background-size: 2px var(--timeline-anchor);
+}
+#modal .room-decades .growth-step:has(> details > summary.chapter-list-row)::before,
+#modal .room-decades .growth-step:has(> details > summary.chapter-list-row):not(:last-child)::after {
+  top: var(--timeline-anchor);
+}
+#modal .room-decades .growth-step > details > summary.chapter-list-row {
+  min-height: var(--chapter-header-size);
+}
+
+/* Desktop reading surfaces retain the shared dialog size. Reserve the
+   largest table track for expansion costs, rather than the short level. */
+@media (min-width: 768px) {
+  #modal[data-presentation="page"] > .modal-card > .modal-body {
+    min-inline-size: 0;
+  }
+  #modal .rooms-dialog .growth-levels th:first-child { width: 28%; }
+  #modal .rooms-dialog .growth-levels thead th:nth-child(2) { width: 18%; }
+  #modal .rooms-dialog .growth-levels :is(th, td) {
+    overflow-wrap: anywhere;
+  }
+}

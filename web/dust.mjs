@@ -48,7 +48,7 @@ import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,furnitureCategory,activeLevel,furni
 import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=homecoming-return';
 import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=postcard-titles';
 import{icon,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=material-samples-368';
-import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=settings-rows';
+import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=away-notice-1';
 
 bindIconFeedback();
 for (const placeholder of document.querySelectorAll('[data-ui-icon]')) {
@@ -1956,7 +1956,7 @@ function journalEntry(entry){
  const reward=journalReward(entry);
  const lines=entry.text.split('\n');
  const stars=DUSTS.filter(d=>lines.some(line=>line.includes(d.name))||entry.title.startsWith(d.name));
- const art=stars.slice(0,3).map(d=>speciesPortrait(d.id)).join('')||uiIcon('story');
+ const art=stars.slice(0,3).map(d=>speciesPortrait(d.id)).join('')||uiIcon(entry.kind==='offline'?'away':'story');
  const rows=lines.map(line=>`<p class="journal-line">${esc(line)}</p>`).join('');
  const receipt=reward?`<small class="journal-sparkles">${uiIcon('sparkle')}<span>반짝이 +${reward}</span></small>`:'';
  const links=entry.linkedStories||(entry.storyUid?[entry]:[]);

@@ -74,3 +74,14 @@ test('notification rows retain receipt and action markup with escaped metadata',
  assert.match(source,/recordGroup\(items.map\(journalEntry\),'life-timeline notification-group'\)/);
  assert.match(source,/notificationRow\(\{title,time:/);
 });
+
+test('offline notification fallback has a dedicated quiet Z icon, preserving character art and other book icons',async()=>{
+ const {uiIcon}=await import('../web/ui-icons.mjs');
+ assert.match(uiIcon('away'),/data-icon="away"/);
+ assert.match(uiIcon('away'),/stroke="var\(--color-tertiary\)"/);
+ assert.doesNotMatch(uiIcon('away'),/data-motion|animate/);
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ assert.match(source,/stars\.slice\(0,3\)\.map\(d=>speciesPortrait\(d\.id\)\)\.join\(''\)\|\|uiIcon\(entry\.kind==='offline'\?'away':'story'\)/);
+ const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
+ assert.match(html,/data-life-book[^>]*>[\s\S]*?data-ui-icon="journal"/);
+});

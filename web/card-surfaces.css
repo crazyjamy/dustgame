@@ -5,7 +5,7 @@
 
 /* Independent cards and grouped surfaces, not individual rows or art. */
 #main :is(.upgrade-card, .fairy-shop-card, .shop-balance, .furniture-card,
-  .storage-card, .empty-storage, .dust-card, .collection-clue, .collection-target-summary,
+  .storage-row-group, .empty-storage, .dust-card, .collection-clue, .collection-target-summary,
   .theme-card, .route-collection-card, .postcard-thumb, .blueprint-card, .growth-journey,
   .desk-entry, .desk-pouch, .furniture-effects-guide, .recipe-journal > article,
   #shopPanel .shop-materials):not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]),
@@ -24,7 +24,7 @@
 
 /* Raised neutral surfaces remain opaque so bright sky patches cannot erase edges. */
 #main :is(.upgrade-card, .fairy-shop-card, .shop-balance, .furniture-card,
-  .storage-card, .empty-storage, .collection-clue, .collection-target-summary,
+  .storage-row-group, .empty-storage, .collection-clue, .collection-target-summary,
   .theme-card, .route-collection-card, .blueprint-card, .growth-journey,
   .desk-entry, .desk-pouch, .furniture-effects-guide, .recipe-journal > article,
   #shopPanel .shop-materials, .dust-card:not(.undiscovered), .postcard-thumb:not(.missing-letter)):not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
@@ -36,3 +36,24 @@
   border-color: transparent;
   box-shadow: inset 0 0 0 1px var(--color-card-edge);
 }
+
+/* Stored stars are rows of one shared card, never independent outlined cards. */
+#main #storagePanel .storage-row-group > .storage-card {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-flat);
+  box-shadow: none;
+}
+
+/* Farewell uses neutral independent memory cards; the postcard art keeps its own treatment. */
+#modal :is(.farewell-memory-card, .observation-birth > figure) {
+  min-width: 0;
+  padding: var(--space-card, 16px);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--color-card-edge);
+}
+#modal .farewell-memory-card { display: grid; gap: var(--space-related, 8px); }
+#modal .farewell-memory-card > :is(h3,p,small) { margin: 0; overflow-wrap: anywhere; }
+#modal .farewell-memory-card > .dust-art { width: 4rem; height: 4rem; }
+#modal .observation-birth > figure > figcaption { overflow-wrap: anywhere; }

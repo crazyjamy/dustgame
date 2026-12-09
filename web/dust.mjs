@@ -47,7 +47,7 @@ import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,store
 import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost}from'./furniture.mjs?v=1.13.81-3f2b718b';
 import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=homecoming-return';
 import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=postcard-titles';
-import{icon,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=material-samples-368';
+import{icon,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=fairy-portrait-2';
 import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=away-notice-1';
 
 bindIconFeedback();
@@ -2157,19 +2157,7 @@ function todayRewards({furniture,chapters}){
  for(const c of chapters)items.push(`<article class="daily-wish nari-row needs-review"><span class="nari-art" aria-hidden="true">${uiIcon('story')}</span><div><b>${c.title}</b><p>${c.reward}</p></div><button class="button reward action-compact" data-room-reward="${c.level}">${tripCopy('보상 받기','Claim reward')}</button></article>`);
  return `<section class="mission-section nari-rewards"><h3>${tripCopy('받을 보상','Ready to claim')} <small>${count}</small></h3>${taskRowGroup(items)}</section>`;
 }
-function missionFairyArt(){
- return `<svg viewBox="0 0 56 48" aria-hidden="true">
-  <path class="mission-wing mission-wing-left" d="M19 24C9 9 2 17 7 27c3 5 7 6 13 5Z" fill="#e5def4" stroke="#a69cb9" stroke-width="1.3"/>
-  <path class="mission-wing mission-wing-right" d="M37 24c10-15 17-7 12 3-3 5-7 6-13 5Z" fill="#e5def4" stroke="#a69cb9" stroke-width="1.3"/>
-  <path d="M13 24c0-9 6-15 15-15s15 6 15 15-6 15-15 15-15-6-15-15Z" fill="#c9bce5" stroke="#9686b0" stroke-width="1.4"/>
-  <path d="m28 2 2 4 4 1-4 2-2 4-2-4-4-2 4-1Z" fill="#f8de8e" stroke="#b99f63" stroke-width="1"/>
-  <circle cx="23" cy="23" r="1.5" fill="#615478"/><circle cx="33" cy="23" r="1.5" fill="#615478"/>
-  <path d="M26 27q2 2 4 0" fill="none" stroke="#615478" stroke-width="1.1" stroke-linecap="round"/>
-  <path d="M18 32q5-3 10 1 5-4 10-1v10q-5-2-10 2-5-4-10-2Z" fill="#fff4d7" stroke="#9c8fa3" stroke-width="1.3" stroke-linejoin="round"/>
-  <path d="M28 34v8" stroke="#9c8fa3" stroke-width="1.2"/>
-  <path class="mission-page" d="M28 34q4-4 10-2v9q-5-2-10 1Z" fill="#fff9ea" stroke="#9c8fa3" stroke-width=".8"/>
- </svg>`;
-}
+function missionFairyArt(){return icon('nari');}
 function questGuide(){
  const {count}=readyMissionRewards();
  const label=count ? `별빛 임무지기 나리 · 받을 보상 ${count}개` : '별빛 임무지기 나리';

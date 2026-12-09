@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { icon } from '../web/icons.mjs';
+import { readFileSync } from 'node:fs';
+test('fairies share shaded portrait renderer with distinct shapes and unique gradient IDs',()=>{
+ const ids=['keeper','fairy','nari'];
+ const art=ids.map(id=>icon(id));
+ for(let i=0;i<ids.length;i++){
+  assert.ok(art[i].includes('data-fairy="'+ids[i]+'"'));
+  assert.match(art[i],/<radialGradient/);
+  assert.match(art[i],/fairy-wings/);
+  assert.notEqual(art[i],icon(ids[i]));
+ }
+ assert.equal(new Set(art.map(x=>x.match(/<radialGradient id="([^"]+)/)[1])).size,3);
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ assert.match(source,/function missionFairyArt\(\)\{return icon\('nari'\);\}/);
+});

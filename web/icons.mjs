@@ -10,8 +10,6 @@ const shapes={
  windchime:'<path d="M26 4V12M13 22Q13 10 26 10Q39 10 39 22Z" fill="#bbd5d4"/><path d="M26 22V42M17 23V34M35 23V33"/><ellipse cx="26" cy="43" rx="5" ry="3" fill="#dfc995"/><circle cx="17" cy="36" r="3" fill="#d2b8cb"/><circle cx="35" cy="35" r="3" fill="#c3d2ac"/>',
  hourglass:'<path d="M12 6H40M12 46H40M16 7Q16 20 26 26Q36 32 36 45M36 7Q36 20 26 26Q16 32 16 45" stroke="#a89bb0" stroke-width="3"/><path d="M17 11H35Q33 20 26 23Q19 20 17 11ZM19 42Q22 34 26 32Q30 34 33 42Z" fill="#e4cf9f" stroke="none"/><path d="M26 27V30" stroke="#d4b471"/>',
  musicbox:'<path d="M8 28H44V44Q26 50 8 44Z" fill="#d8b2bd"/><path d="M8 28L15 15H43L44 28Z" fill="#ead0d3"/><path d="M15 17L17 8H43V16" fill="#e4c6cd"/><path d="M44 35H49V41M25 20V31M25 20L34 17V28" stroke="#a391a0"/><ellipse cx="22" cy="31" rx="4" ry="3" fill="#baa6bf"/><ellipse cx="31" cy="28" rx="4" ry="3" fill="#baa6bf"/>',
- fairy:'<g class="fairy-wings" fill="#f1e7c1" stroke="#c5bc8e"><ellipse cx="11" cy="24" rx="9" ry="6" transform="rotate(-25 11 24)"/><ellipse cx="41" cy="24" rx="9" ry="6" transform="rotate(25 41 24)"/></g><path d="M26 6L31 17L43 19L34 28L36 40L26 34L16 40L18 28L9 19L21 17Z" fill="#f2cf6e" stroke="#c4a251"/><g fill="#766b45" stroke="none"><circle cx="22" cy="23" r="1.4"/><circle cx="30" cy="23" r="1.4"/></g><path d="M23 28Q26 31 29 28" stroke="#ac874a"/><path d="M23 34L18 39L26 43L34 39L29 34Z" fill="#a6c9d0" stroke="#7ea5ad"/><path d="M34 32Q43 29 45 39Q44 48 35 47Q29 44 34 36Z" fill="#d7b86b" stroke="#b19758"/><circle cx="38" cy="40" r="3" fill="#f6e0a0" stroke="#bc9e4e"/>',
- keeper:'<g class="fairy-wings" fill="#dceeff" stroke="#83add7"><path d="M17 22Q1 12 5 30Q10 35 18 28Z"/><path d="M35 22Q51 12 47 30Q42 35 34 28Z"/></g><path d="M17 27Q9 37 13 45Q26 49 39 45Q43 37 35 27Z" fill="#6b9bce" stroke="#477cae"/><ellipse cx="26" cy="23" rx="12" ry="12" fill="#e5d9b8" stroke="#8fa7bd"/><path d="M12 18Q16 3 35 9L41 17Q25 14 12 18Z" fill="#75a8db" stroke="#4c7eaf"/><path d="M28 10Q30 0 40 3Q39 11 28 10Z" fill="#b5dbff" stroke="#6597c8"/><g fill="#354c68" stroke="none"><circle cx="22" cy="23" r="1.5"/><circle cx="30" cy="23" r="1.5"/></g><path d="M24 28Q26 30 28 28M18 34L32 44" stroke="#5a758e"/><path d="M26 34L34 31L43 35V45L34 42L26 45Z" fill="#dcecff" stroke="#769abc"/><path d="M34 31V42M29 38L32 36L38 39L41 37" stroke="#7ba1c8"/>',
  catalog:'<rect x="11" y="7" width="30" height="38" rx="6" fill="#e3dfbf"/><path d="M19 7V45M25 18H34M25 25H34M25 32H31"/>',
  residents:'<path d="M7 24L26 8L45 24V44H7Z" fill="#d9cbea"/><path d="M21 44V30H32V44"/><path d="M7 24L26 8L45 24" stroke="#a589c3"/>',
 
@@ -66,7 +64,35 @@ const materialShapes = {
  moonstone: `<path d="m7 29 6-10 19-4 12 9-2 12-22 4-12-4Z" fill="#707784" fill-opacity=".75"/><path d="m8 29 13 4 21-7m-21 7-1 7"/><path d="m18 22 2-1m7-1 2 1m3 6 2-1m-9-1 1-1" stroke="#cad2d9"/>`,
 };
 
+// Shared fairy portraits: original rounded silhouettes, soft star-like shading.
+const FAIRIES = {
+  keeper: {color:'#b9dcf5', light:'#f4fbff', shade:'#887ad1',
+    body:'M32 6C19 3 8 14 8 27C8 40 20 47 32 42C39 39 43 32 41 27C40 24 37 29 32 25C23 19 25 10 32 6Z',
+    eyes:[19,27,30], accessory:'<g transform="translate(39 39)"><circle r="7" fill="#9bbbdc" stroke="#e2f3ff" stroke-width="1"/><path d="M0-6 2-2 6 0 2 2 0 6-2 2-6 0-2-2Z" fill="#e9faff"/><circle r="1.3" fill="#7da4d6"/></g>'},
+  fairy: {color:'#f2cd75', light:'#fff7db', shade:'#d99b68',
+    body:'M22 8Q26 2 30 8L35 17 44 19Q50 21 45 27L38 34 39 42Q39 48 33 45L26 41 19 45Q13 48 13 42L14 34 7 27Q2 21 8 19L17 17Z',
+    eyes:[21,31,26], accessory:'<g transform="translate(43 42) rotate(15)"><ellipse rx="6.5" ry="8" fill="#d49a49"/><ellipse cx="-1" rx="5.2" ry="6.8" fill="#ffe4a2"/><path d="M-1-4 0-1 3 0 0 1-1 4-2 1-5 0-2-1Z" fill="#dba451"/></g>'},
+  nari: {color:'#d0bdf0', light:'#fff4ff', shade:'#9578ce',
+    body:'M30 5C35 3 38 9 34 12C27 17 40 20 43 29C47 41 37 46 30 43C26 48 17 46 14 41C6 41 5 32 10 25C15 17 25 15 25 9Q26 5 30 5Z',
+    eyes:[20,30,29], accessory:'<g transform="translate(34 37)"><path d="M-1 1Q4-2 9 1Q14-2 19 0V10Q14 9 9 12Q4 9-1 10Z" fill="#a891c7"/><path d="M0 0Q5-2 9 1Q14-2 18-1V8Q13 7 9 10Q5 7 0 8Z" fill="#fff1d7"/><path d="M9 1V10" stroke="#c7a980" stroke-width=".8"/><path class="mission-page" d="M9 1Q13-2 18-1V8Q14 7 9 10Z" fill="#fff9ea"/></g><path d="M40 4 41.5 7.5 45 9 41.5 10.5 40 14 38.5 10.5 35 9 38.5 7.5Z" fill="#ffe49e"/>'}
+};
+let fairySerial=0;
+export function fairyArt(id,cls=''){
+ const f=FAIRIES[id];
+ if(!f)return '';
+ const key='fairy-'+id+'-'+(++fairySerial);
+ const [left,right,y]=f.eyes;
+ return `<svg class="material-icon fairy-art ${cls}" data-fairy="${id}" viewBox="0 0 56 52" fill="none" stroke="none" aria-hidden="true">
+ <defs><radialGradient id="${key}" cx="32%" cy="23%" r="84%"><stop stop-color="${f.light}"/><stop offset=".55" stop-color="${f.color}"/><stop offset="1" stop-color="${f.shade}"/></radialGradient><linearGradient id="${key}-wing" x2="0" y2="1"><stop stop-color="${f.light}" stop-opacity=".85"/><stop offset="1" stop-color="${f.shade}" stop-opacity=".38"/></linearGradient></defs>
+ <g class="fairy-wings" fill="url(#${key}-wing)"><path class="mission-wing mission-wing-left" d="M15 25C3 9 0 19 5 30Q9 35 15 31Z"/><path class="mission-wing mission-wing-right" d="M39 25C51 9 54 19 49 30Q45 35 39 31Z"/></g>
+ <path d="${f.body}" fill="url(#${key})"/>
+ <g fill="#554467"><ellipse cx="${left}" cy="${y}" rx="1.6" ry="2.2"/><ellipse cx="${right}" cy="${y}" rx="1.6" ry="2.2"/></g>
+ <path d="M${(left+right)/2-2} ${y+4}q2 2 4 0" stroke="#554467" stroke-width=".9" stroke-linecap="round"/>
+ ${f.accessory}</svg>`;
+}
+
 export function icon(id,cls=''){
+ if (Object.hasOwn(FAIRIES,id)) return fairyArt(id,cls);
  const material = materialShapes[id];
  const art = material || shapes[id] || materialShapes.dream;
  const stroke = material ? outlineColor : '#716281';

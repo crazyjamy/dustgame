@@ -251,7 +251,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 .quest-guide .mission-wing-left { transform-origin: 18px 27px; }
 .quest-guide .mission-wing-right { transform-origin: 38px 27px; --wing-tilt: 14deg; }
 .quest-guide .mission-wing-left { --wing-tilt: -14deg; }
-.quest-guide .mission-page { transform-origin: 28px 36px; opacity: 0; }
+.quest-guide .mission-page { transform-box: fill-box; transform-origin: left center; opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .quest-guide .mission-wing {
     animation: mission-wing-flap var(--motion-mission-wing-flap) var(--motion-easing-gesture) infinite;

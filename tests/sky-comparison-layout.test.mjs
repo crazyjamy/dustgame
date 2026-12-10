@@ -82,6 +82,6 @@ test("discovery links to survey history and designs live in Collections",()=>{
  const source=read("dust.mjs");
  const discovery=source.slice(source.indexOf('  const history=state.deskArchive.records.length?storyRow'),source.indexOf(" modal('루미의 탐험 수첩'"));
  assert.match(discovery,/data-desk-history/);
- assert.doesNotMatch(discovery,/data-postcards|data-sky-collection|destinationCards/);
+ assert.doesNotMatch(discovery,/data-postcards|data-sky-collection|destinationCards|lumi-discovery-records|recordGroup\(history\)/);
  assert.match(source,/class="collection-designs"[\s\S]*?destinationCards\(journal\(state\),selectedDesign\)/);
 });

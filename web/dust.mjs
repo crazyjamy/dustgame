@@ -3253,8 +3253,7 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
  }else if(tab==='discover'){
   const rewards=(tripReady?body:'')+legacyTravelers(state.adventures.filter(q=>q.end<=now));
   const history=state.deskArchive.records.length?storyRow({title:tripCopy('탐사 기록 보기','View survey records'),action:'data-desk-history',icon:'next'}):'';
-  body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+
-   (history?`<section class="trip-report lumi-discovery-records"><h3>${tripCopy('발견 기록','Discovery records')}</h3>${recordGroup(history)}</section>`:'');
+  body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+history;
   if(!body)body=`<p class="collection-intro">${tripCopy('탐험에서 돌아오면 이곳에서 발견과 보상을 확인할 수 있어요.','Return from an expedition to see discoveries and rewards here.')}</p>`;
 
  }

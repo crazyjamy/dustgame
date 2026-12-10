@@ -4285,6 +4285,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 
 #modal .settings-dialog .settings-actions > .action-list-row,
 #main .collection-designs .design-expedition > button.chapter-list-row,
+#main .sky-notebook .sky-notes-group > details > summary.chapter-list-row,
 #main .sky-archive .sky-archive-list > button.chapter-list-row,
 #modal .related-themes .theme-clue-link,
 #modal .observation-note[data-note-author="lumi"] > a[href] {
@@ -5067,20 +5068,24 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   padding-block: var(--space-action);
   background: transparent;
 }
+#main .sky-notebook .sky-notes-group,
 #main .sky-archive .sky-archive-list {
   display: grid;
   gap: var(--space-related);
 }
+#main .sky-notebook .sky-notes-group > details + details,
 #main .sky-archive .sky-archive-list > .chapter-list-row + .chapter-list-row {
   border-block-start: 0;
 }
 @media (hover: hover) {
   #main .collection-designs .design-expedition .chapter-list-row:enabled:hover,
+  #main .sky-notebook .sky-notes-group summary.chapter-list-row:hover,
   #main .sky-archive .sky-archive-list .chapter-list-row:enabled:hover {
     background: var(--color-surface-hover);
   }
 }
 #main .collection-designs .design-expedition .chapter-list-row:focus-visible,
+#main .sky-notebook .sky-notes-group summary.chapter-list-row:focus-visible,
 #main .sky-archive .sky-archive-list .chapter-list-row:focus-visible,
 #modal .trip-book-content > [data-desk-history]:focus-visible {
   outline: 2px solid var(--color-focus);

@@ -3211,14 +3211,17 @@ function destinationCards(j){
   const ready=known&&!crafted&&j.stock[i]>=recipeQuantity;
   const done=crafted&&!missing.length;
   const status=crafted?tripCopy('제작 완료','Crafted'):ready?tripCopy('제작 가능','Ready to craft'):known?tripCopy('도안 획득','Design found'):tripCopy('도안 미발견','Design undiscovered');
+  const storyLabel=esc(displayCopy(d.furniture)+' · '+tripCopy('탐험 이야기 보기','View expedition stories'));
+  const canPrepare=!done&&!ready&&!j.trip&&canSendTo(pet,d);
   const card=`<article id="lumi-place-${i}" tabindex="-1" class="theme-card trip-blueprint${done?' progress-complete':''}" aria-labelledby="design-name-${i}">
-   <div class="theme-card-title">${furnitureArt(d.art,1)}<div><h2 id="design-name-${i}">${esc(displayCopy(d.furniture))}</h2><p>${status}</p></div></div>
-   ${collectionProgress(displayCopy(d.material)+' · '+tripCopy('보유 '+j.stock[i]+' / 필요 '+recipeQuantity,'Owned '+j.stock[i]+' / Required '+recipeQuantity),j.stock[i],recipeQuantity,'var(--color-progress-fill)')}
-   <div class="theme-prize design-expedition">
+   <div class="theme-card-title">${furnitureArt(d.art,1)}<div><h2 id="design-name-${i}">${esc(displayCopy(d.furniture))}</h2><p>${status}</p></div>
+    <button type="button" class="text-button design-story-link" data-trip-story="${i}" aria-label="${storyLabel}" title="${storyLabel}">${uiIcon('journal')}</button></div>
+   <div class="theme-progress"><b>${esc(displayCopy(d.material))} · ${tripCopy('보유 '+j.stock[i]+' / 필요 '+recipeQuantity,'Owned '+j.stock[i]+' / Required '+recipeQuantity)}</b></div>
+   <div class="material-stamps" aria-hidden="true">${Array.from({length:recipeQuantity},(_,slot)=>slot<j.stock[i]?`<span class="filled">${icon(d.materialArt)}</span>`:'<span></span>').join('')}</div>
+   ${ready||canPrepare?`<div class="theme-prize design-expedition">
    ${ready?`<button type="button" class="button primary full" data-trip-craft="${i}">${tripCopy('제작하고 놓기','Craft and place')}</button>`:''}
-   ${!done&&!ready&&!j.trip&&canSendTo(pet,d)?`<button type="button" class="button primary full action-large" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))}</button>`:''}
-   ${storyRow({title:tripCopy('탐험 이야기 보기','View expedition stories'),action:`data-trip-story="${i}"`,icon:'next'})}
-   </div></article>`;
+   ${canPrepare?`<button type="button" class="button primary full action-large" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))}</button>`:''}
+   </div>`: ''}</article>`;
   (done?completedCards:activeCards).push(card);
  });
  return groupedProgressCards(activeCards,completedCards,rows=>`<div class="theme-grid design-list">${rows.join('')}</div>`);

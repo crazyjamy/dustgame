@@ -74,3 +74,54 @@
     overflow-wrap: anywhere;
   }
 }
+
+#modal .trip-book-content .lumi-design-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-related);
+  align-items: start;
+  padding: 0;
+  background: transparent;
+}
+#modal .lumi-design-list > details {
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-popup);
+  background: var(--color-surface-raised);
+}
+#modal .lumi-design-list > details[open] { grid-column: 1 / -1; }
+#modal .design-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: 156px;
+  padding: 16px 10px;
+  box-sizing: border-box;
+  list-style: none;
+  text-align: center;
+  cursor: pointer;
+  background: #fffaf6;
+  color: #302b2d;
+}
+#modal .design-tile::-webkit-details-marker { display: none; }
+#modal .design-tile > small { color: #665751; font-size: var(--type-metadata); }
+#modal .design-tile > .ui-icon { position: absolute; top: 12px; right: 10px; width: 14px; transform: rotate(90deg); }
+#modal details[open] > .design-tile > .ui-icon { transform: rotate(-90deg); }
+#modal .design-ring, #modal .design-ring > span { display: grid; place-items: center; border-radius: var(--radius-circle); }
+#modal .design-ring {
+  width: 58px;
+  height: 58px;
+  margin-bottom: 4px;
+  background: conic-gradient(#d95536 var(--fill), #e8dbd4 0);
+}
+#modal .design-ring > span { width: 48px; height: 48px; background: #fffaf6; }
+#modal .design-ring .furniture-art { width: 34px; height: 34px; }
+#modal .lumi-design-list .record-list-content { padding: var(--space-panel); }
+#modal .design-tile:focus-visible { outline: 3px solid #834aca; outline-offset: -4px; }
+@media (hover: hover) {
+  #modal .design-tile:hover { background: #fff1e6; }
+}

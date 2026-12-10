@@ -3182,8 +3182,12 @@ function destinationCards(j,pet,focusPlace){
   const ready=known&&!crafted&&j.stock[i]>=recipeQuantity;
   const done=crafted&&!missing.length;
   const progress=crafted?tripCopy('제작 완료','Crafted'):!known?tripCopy('도안 미발견','Design undiscovered'):ready?tripCopy('제작 가능','Ready to craft'):tripCopy('도안 획득 · 재료 ','Design found · Materials ')+j.stock[i]+'/'+recipeQuantity;
+  const fill=crafted?1:known?Math.min(j.stock[i]/recipeQuantity,1):0;
   const card=`<details id="lumi-place-${i}"${focusPlace===i?' open':''}>
-   ${storyRow({title:displayCopy(d.furniture),label:progress,disclosure:true,icon:'next'})}
+   <summary class="design-tile">
+    <span class="design-ring" style="--fill:${fill}turn" aria-hidden="true"><span>${furnitureArt(d.art,1)}</span></span>
+    <strong>${esc(displayCopy(d.furniture))}</strong><small>${esc(progress)}</small>${uiIcon('next')}
+   </summary>
    <div class="trip-blueprint lumi-place record-list-content">
    ${blueprintCard(d,{index:i,discovered:known,stock:j.stock[i],required:recipeQuantity,compact:true,crafted,clueText:tripCopy('‘'+d.quests[0]+'’에서 도안을 발견해요.','Find the design on “'+displayCopy(d.quests[0])+'”.')})}
    <header><h3>${d.name}</h3><p>${notes[i]}</p></header>
@@ -3193,7 +3197,7 @@ function destinationCards(j,pet,focusPlace){
   </div></details>`;
   (done?completedCards:activeCards).push(card);
  });
- return groupedProgressCards(activeCards,completedCards,rows=>recordGroup(rows,'lumi-design-list'));
+ return groupedProgressCards(activeCards,completedCards,rows=>`<div class="lumi-design-list">${rows.join('')}</div>`);
 }
 function departureOptions(pet,target){
  const d=destinations[target];

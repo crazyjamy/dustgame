@@ -1,0 +1,22 @@
+// A return receipt is informational only: rewards are granted by the existing claim functions.
+import {dustName} from './dust-character.mjs';
+export function expeditionHistory(state) {
+  return Array.isArray(state.expeditionHistory) ? state.expeditionHistory.filter(validReceipt) : [];
+}
+function validReceipt(e) {
+  return e && Number.isFinite(e.at) && e.at >= 0 &&
+    ['random','chosen','distant','legacy'].includes(e.kind) &&
+    ['dustId','name','destination','result'].every(key => typeof e[key]==='string') &&
+    (e.skyTarget===undefined || typeof e.skyTarget==='string') &&
+    Array.isArray(e.loot) && e.loot.every(item => item && Number.isSafeInteger(item.amount) && item.amount>0 &&
+      (typeof item.label==='string' || (['group','rarity','essence'].includes(item.key) && typeof item.id==='string')));
+}
+export function appendExpeditionReturn(state, {at, dust, kind, destination, skyTarget, result, loot}) {
+  const record = {at, dustId:dust?.id || '', name:dust ? dustName(dust) : '별', kind, destination,
+    ...(skyTarget ? {skyTarget} : {}), result, loot:loot.filter(item => item.amount > 0)};
+  state.expeditionHistory = [record, ...expeditionHistory(state)];
+  return record;
+}
+export function unreadStories(state, chapters) {
+  return chapters.filter(c => !state.monthlySky?.entries?.[c.story.id]?.read?.includes(c.index));
+}

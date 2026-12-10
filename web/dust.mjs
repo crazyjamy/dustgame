@@ -1,3 +1,4 @@
+import {expeditionHistory,unreadStories} from './expedition-history.mjs';
 import {isPracticeHost} from './practice-host.mjs';
 import {observingStories} from './observing-stories.mjs';
 import {storyStep,storyRow,recordGroup,disclosureSummary,notificationRow} from './story-timeline.mjs?v=nari-journal-1';
@@ -20,7 +21,7 @@ import {completedPostcards, creditReturn, selectStory, activeStory, pendingFinal
 import {monthlyStories as practiceStories} from './monthly-story-data.mjs';
 import {monthlyViews} from './monthly-sky-view.mjs?v=shared-list-1';
 import {designs,designCost,designLayer} from './furniture-designs.mjs?v=soft-ornaments';
-import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?survey-backlog-1';
+import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=records-refresh-1';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
 import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=note-cards';
@@ -46,7 +47,7 @@ import{keepPostcard,personality,roomSpot,nearFavorite,companionship,storyCompani
 import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,storedCount,currentRoom,ROOM_CHAPTERS,readRoomChapter,claimRoomChapter,equipRoomDecor,roomGuest,claimRoomGuest,routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=1.13.81-3f2b718b';
 import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost}from'./furniture.mjs?survey-backlog-1';
 import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=homecoming-return';
-import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?survey-backlog-1';
+import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=records-refresh-1';
 import{icon,collectibleGoldArt,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=moa-flame-1';
 import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=away-notice-1';
 
@@ -796,6 +797,7 @@ function rememberStoryParent(dialog,focused=document.activeElement){
    returnFromPostcard=postcardReturn;
    const skyView=card.querySelector(".sky-view");
    if(skyView)skyView.outerHTML=renderSky();
+   if(card.querySelector('.trip-tab[data-trip-tab="discover"][aria-pressed="true"]'))refreshRecordStory(card);
    storyEffects.refresh();
   }
   const current=dialog.firstElementChild;
@@ -805,7 +807,7 @@ function rememberStoryParent(dialog,focused=document.activeElement){
   const scope=section?current.querySelector('[data-story-section="'+CSS.escape(section)+'"]'):current;
   const target=focused?.isConnected&&current.contains(focused)?focused:focusKey&&Array.from(scope?.querySelectorAll('button')||[]).find(b=>b.dataset[focusKey[0]]===focusKey[1]);
   const memoryTarget=focused?.matches('.memory-action')&&(current.querySelector('.memory-action')||current.querySelector('.memory-overview'));
-  (memoryTarget||target||current.querySelector('#skyDate')||current).focus({preventScroll:true});
+  (memoryTarget||target||current.querySelector('.sky-unread [data-month-read]')||current.querySelector('.survey-journal h3')||current.querySelector('#skyDate')||current).focus({preventScroll:true});
   current.querySelectorAll(scrollSelector).forEach((el,i)=>{
    const offset=offsets[i]??0;
    if(current.matches('.shared-story-dialog')&&el.matches('.modal-body')){
@@ -2777,10 +2779,21 @@ function updateDesk(p){if(page!=='explore'||!state.deskRun)return;if(p.message)$
 function returnDesk(legacyReturn=false){const result=finishDesk(state,Date.now(),{legacyReturn:legacyReturn===true});if(!result.ok)return toast(result.message);if(result.complete||result.rewards.length)greetReturningStar(state.dusts.find(d=>d.uid===result.record.uid));save();go('room');sounds.play(result.complete?'birth':'gold');modal(result.complete?'외곽 관측소 탐사 완료':'다시 우리 은하계로.',`<div class="desk-return-seal">${result.complete?'✧':'⌂'}</div><p>${result.complete?'화물 상자를 밀고 숨은 길을 찾아,<br>세 가지 재료를 모두 모아 돌아왔어요.':'주머니에 챙긴 재료를 들고 돌아왔어요.<br>루미와 함께 다른 탐험을 이어가요.'}</p><div class="desk-return-loot">${result.rewards.map(i=>`<span>${icon(i.material)}<b>${i.label} ×${i.amount}</b></span>`).join('')||'<p>이번에는 빈손이지만, 다음 걸음은 조금 덜 낯설 거예요.</p>'}</div>${result.sparkles?`<p>혜성 얼음 시료 · ${rewardAmount(uiIcon('sparkle'),'반짝이',result.sparkles,'sparkle')}</p>`:''}<p class="desk-return-story">${result.complete?'“커다란 물건 사이에도 내 몸 하나 지나갈 길이 있었어. 화물 상자가 비켜준 자리에 작은 이슬이 기다리고 있었어.”':tripCopy('“나에게는 멀었던 길이, 은하계에서 보면 작은 궤도 한 바퀴였어.”','“It felt so far out there. From home, it was just one tiny orbit.”')}</p><button class="button primary full" id="deskReturnDone">우리 은하계에서 쉬기 →</button><button class="text-button detail-link" data-desk-history>귀환 기록 다시 보기</button>`,()=>$('#deskReturnDone').onclick=close);}
 function deskHistory(){openTrips('survey-history');}
 function deskHistoryPanel(){return surveyLog()+surveyBack(state.deskRun?'survey':'discover',state.deskRun?tripCopy('탐사 이어가기','Resume survey'):tripCopy('기록으로','Back to records'));}
-function surveyLog(){
+function surveyLog(includeExpeditions=false){
  const {records,clears}=state.deskArchive;
  const time=new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
- const rows=journalDateGroups(records,e=>{
+ const history=includeExpeditions?expeditionHistory(state):[];
+ const all=[...records.map(e=>({...e,kind:'survey'})),...history].sort((a,b)=>b.at-a.at);
+ const rows=journalDateGroups(all,e=>{
+  if(e.kind!=='survey'){
+   const kind=({random:tripCopy('랜덤 탐험','Random expedition'),chosen:tripCopy('지정 탐험','Chosen expedition'),distant:tripCopy('먼 하늘 원정','Distant sky expedition'),legacy:tripCopy('모험','Adventure')})[e.kind];
+   const skyName=e.skyTarget&&practiceStories.find(s=>s.id===e.skyTarget)?.name;
+   const loot=e.loot.map(item=>{
+    const label=item.label||({group:GROUPS,rarity:RARITIES,essence:ESSENCES}[item.key]||[]).find(x=>x.id===item.id)?.name||item.id;
+    return displayCopy(label)+' ×'+item.amount;
+   }).join(' · ');
+   return notificationRow({title:displayCopy(skyName||e.destination),time:time.format(e.at),label:displayCopy(e.name)+' · '+kind,art:getDust(e.dustId)?speciesPortrait(e.dustId):uiIcon('journal'),body:`<p class="journal-line">${esc(displayCopy(e.result))}</p>${loot?`<p class="journal-line">${esc(tripCopy('획득 · ','Collected · ')+loot)}</p>`:''}`});
+  }
   const loot=e.items.map((id,index)=>{
    const item=DESK_ITEMS.find(item=>item.id===id);
    return displayCopy(item.label)+(e.amounts?' ×'+e.amounts[index]:'');
@@ -2788,10 +2801,12 @@ function surveyLog(){
   if(e.sparkles)loot.push(tripCopy('반짝이','Sparkles')+' ×'+e.sparkles);
   const result=loot.length?tripCopy('획득 · ','Collected · ')+loot.join(' · '):tripCopy('가져온 재료 없음','No materials collected');
   return notificationRow({title:tripCopy('외곽 관측소','Outer Observatory'),time:time.format(e.at),
-   label:e.name+' · '+(e.complete?tripCopy('숨은 길까지 완주','Hidden route completed'):tripCopy('잠깐의 산책','Short outing')),
+   label:e.name+' · '+(includeExpeditions?tripCopy('직접 탐사 · ','Field survey · '):'')+(e.complete?tripCopy('숨은 길까지 완주','Hidden route completed'):tripCopy('잠깐의 산책','Short outing')),
    art:speciesPortrait(e.dustId),body:`<p class="journal-line">${esc(result)}</p>`});
  });
- return `<section class="desk-entry expedition-entry survey-journal journal-section"><header class="expedition-heading"><span class="expedition-icon">${uiIcon('journal')}</span><div><h3>${tripCopy('외곽 관측소의 탐사 일지','Observatory survey log')}</h3><small>${tripCopy('완주 '+clears+'회','Completed surveys: '+clears)}</small></div></header>${rows||'<p>'+tripCopy('아직 탐사 기록이 없어요.','No surveys recorded yet.')+'</p>'}</section>`;
+ const previous=includeExpeditions?Math.max(0,state.adventureCount-clears-history.length):0;
+ const prior=previous?`<p class="journal-line">${tripCopy('이전 탐험 '+previous+'회 · 상세 기록은 이번 업데이트부터 남아요.','Earlier expeditions: '+previous+' · Detailed records begin with this update.')}</p>`:'';
+ return `<section class="desk-entry expedition-entry survey-journal journal-section"><header class="expedition-heading"><span class="expedition-icon">${uiIcon('journal')}</span><div><h3 tabindex="-1">${includeExpeditions?tripCopy('탐험과 탐사 일지','Expedition and survey log'):tripCopy('외곽 관측소의 탐사 일지','Observatory survey log')}</h3><small>${includeExpeditions?tripCopy('탐험 '+Math.max(0,state.adventureCount-clears)+'회 · 직접 탐사 완주 '+clears+'회','Expeditions: '+Math.max(0,state.adventureCount-clears)+' · Completed surveys: '+clears):tripCopy('완주 '+clears+'회','Completed surveys: '+clears)}</small></div></header>${prior}${rows||(!previous?'<p>'+tripCopy('아직 탐사 기록이 없어요.','No surveys recorded yet.')+'</p>':'')}</section>`;
 }
 
 document.addEventListener('change',event=>{if(event.target.matches('[data-record-copy]')){const id=event.target.dataset.recordCopy,uid=Number(event.target.value);detail(id,uid);$('#recordCopy')?.focus();}});
@@ -3008,14 +3023,19 @@ function selectCalendarDay(day,focusSelector='.sky-five-days [aria-pressed="true
  $(focusSelector)?.focus({preventScroll:true});
 }
 function calendarLead(day){
- const chapters=collectedChapters(state,day).filter(c=>!state.monthlySky.entries[c.story.id].read?.includes(c.index));
+ const chapters=unreadStories(state,collectedChapters(state,day));
  const preferred=activeStory(state,day)?.id;
  const story=chapters.find(c=>c.story.id===preferred)?.story||chapters[0]?.story;
  if(!story)return '';
  const first=Math.min(...chapters.filter(c=>c.story.id===story.id).map(c=>c.index));
  const episode=first+1;
  const row=storyRow({title:displayCopy(story.episodes[first][0]),label:displayCopy(story.name)+' · '+tripCopy(episode+'화 읽기','Read episode '+episode),unread:true,icon:'next',action:`data-month-read="${story.id}-${first}"`});
- return '<section class="trip-report sky-unread"><h3>'+tripCopy('새로 열린 이야기','Newly unlocked story')+'</h3>'+row+'</section>';
+ return '<section class="trip-report sky-unread"><h3>'+tripCopy('새로 열린 이야기','Newly unlocked story')+(chapters.length>1?' · '+chapters.length:'')+'</h3>'+row+'</section>';
+}
+function refreshRecordStory(card){
+ const old=card.querySelector('.sky-unread'),html=calendarLead(today());
+ if(old){if(html)old.outerHTML=html;else old.remove();}
+ else if(html)card.querySelector('.survey-journal')?.insertAdjacentHTML('beforebegin',html);
 }
 function renderObservingNotebook(){
  const {notes,missingSeoul,missingOther,total,seoulCount,seoulTotal,otherCount,otherTotal}=observingNotebook(state);
@@ -3267,7 +3287,7 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
   body=(state.deskRun&&!ready?survey:'')+body+lumiDistantCard(distantTarget)+(state.deskRun&&ready?survey:'')+legacy;
  }else if(tab==='discover'){
   const rewards=(tripReady?body:'')+legacyTravelers(state.adventures.filter(q=>q.end<=now));
-  body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+surveyLog();
+  body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+surveyLog(true);
 
  }
  modal('루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content" id="tripBookContent">${body}</div></div>`,undefined,{keepSeen:!!document.querySelector("#modal:not(.hidden) .trip-book")});
@@ -3337,7 +3357,8 @@ document.addEventListener('click',e=>{
   if(b.closest('.sky-view'))skyReaderFocus=b.id?'#'+b.id:b.closest('.story-lead')?'#skyDate':`#skyMonthly [data-month-read="${a.monthRead}"]`;
   else if(!b.closest('.month-reader'))skyReaderFocus='';
   const [id,index]=a.monthRead.split('-');
-  openMonthlyEpisode(id,Number(index),a.monthOrigin||b.closest('.modal-card')?.dataset.monthOrigin||'calendar');
+  const read=()=>openMonthlyEpisode(id,Number(index),a.monthOrigin||b.closest('.modal-card')?.dataset.monthOrigin||'calendar');
+  if(b.closest('.sky-unread'))readFromStoryRow(b,read);else read();
   return;
  }
  if(a.skyDay)return selectCalendarDay(a.skyDay);

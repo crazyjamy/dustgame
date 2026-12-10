@@ -1,3 +1,4 @@
+import {appendExpeditionReturn} from './expedition-history.mjs';
 import {growCompanion, petsPerXp} from './star-lifecycle.mjs';
 import{level}from'./dust-engine.mjs?v=cf4d2669';
 import{routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=1.13.81-3f2b718b';
@@ -60,6 +61,7 @@ export function claimAdventure(s,uid,now=Date.now()){
  const afterword=recordAfterwordReturn(s,d,route.id,now);
  if(letter.isNew){const bonus=activeLevel(s,'postbox');s.sparkles+=bonus;rewards.sparkles+=bonus;}
  growCompanion(s,d,petsPerXp);
+ appendExpeditionReturn(s,{at:now,dust:d,kind:'legacy',destination:route.name,result:route.description,loot:[...rewards.materials.map(([key,id,amount])=>({key,id,amount})),{label:'반짝이',amount:rewards.sparkles}]});
  return {ok:true,dust:d,route,rewards,...letter,afterword};
 }
 

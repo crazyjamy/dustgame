@@ -34,3 +34,21 @@ test('all 50 species differentiate ordinary and favorite faces and follow exact 
  }
  assert.ok(ordinary.size>=5);assert.ok(favorite.size>=5);
 });
+import {idleGiftFace,sampleGiftFace,giftShapePath} from '../web/gift-face-tween.mjs';
+test('all 50 stars smoothly interpolate fixed topology at every millisecond and return to original pose',()=>{
+ const dist=(a,b)=>Math.max(...a.eyes.flatMap((v,i)=>v.map((x,j)=>Math.abs(x-b.eyes[i][j]))),...a.mouth.map((v,i)=>Math.abs(v-b.mouth[i])));
+ for(const d of DUSTS)for(const rank of [3,4,5])for(const preferred of [false,true]){
+  const base=idleGiftFace(d,rank),p=giftMotion(d.id,preferred);
+  let previous=sampleGiftFace(p,base,0);
+  assert.equal(previous.opacity,0);
+  for(let t=1;t<=p.duration;t++){
+   const next=sampleGiftFace(p,base,t);
+   assert.ok(dist(previous.face,next.face)<.2);
+   assert.ok(Math.abs(previous.opacity-next.opacity)<.05);
+   previous=next;
+  }
+  assert.equal(previous.opacity,0);assert.ok(dist(previous.face,base)<1e-9);
+  assert.match(giftShapePath(sampleGiftFace(p,base,p.boundaries[1]).face.eyes[0]),/^M.* C.* C.* C.* C.* Z$/);
+  assert.equal(sampleGiftFace(giftMotion(d.id,preferred,true),base,0).opacity,1);
+ }
+});

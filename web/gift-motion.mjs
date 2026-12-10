@@ -22,14 +22,14 @@ export function giftMotion(id,preferred=false,reduced=false){
  const duration=reduced?0:preferred?1450:1100;
  const intensity=preferred?1:.65;
  const [a,b]=poses[motion];
- const last=motion==='roll'?'rotate(360deg)':'none';
+ const last=transform([0,0,motion==='roll'?360:0,1,1],1);
  const [normalFace,preferredFace]=expressionPair(id,personality(id).mood.name);
  const face=preferred?preferredFace:normalFace;
  const boundaries=preferred?[180,550,1050]:[150,400,800];
- return {motion,face,normalFace,boundaries,duration,frames:[{transform:'none',offset:0},{transform:transform(a,intensity),offset:.28},{transform:transform(b,intensity),offset:.68},{transform:last,offset:1}]};
+ return {motion,face,normalFace,boundaries,duration,frames:[{transform:transform([0,0,0,1,1],1),offset:0},{transform:transform(a,intensity),offset:.28},{transform:transform(b,intensity),offset:.68},{transform:last,offset:1}]};
 }
 export function playGiftMotion(element,id,preferred=false,reduced=false){
  const plan=giftMotion(id,preferred,reduced);
- const animation=plan.duration?element.animate(plan.frames,{duration:plan.duration,easing:'ease-in-out',fill:'none',iterations:1}):null;
+ const animation=plan.duration?element.animate(plan.frames.map(f=>({...f,easing:'cubic-bezier(.42,0,.58,1)'})),{duration:plan.duration,easing:'linear',fill:'none',iterations:1}):null;
  return {plan,animation};
 }

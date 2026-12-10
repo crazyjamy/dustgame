@@ -2266,16 +2266,8 @@ function openFurnitureQuest(id){
  </section>`);
  $('.modal-card').classList.add('quest-guide-dialog','furniture-quest-dialog');
 }
-function missionMeter(progress){
- if(!progress)return '';
- const {kind,value,target}=progress;
- const ratio=value/target;
- if(kind==='level')return `<div class="mission-level"><strong>Lv.${value}</strong><span>/ ${target}</span><progress aria-label="${tripCopy('은하계 성장','Galaxy growth')}" max="${target}" value="${value}"></progress></div>`;
- const label=kind==='returns'?tripCopy('귀환','Returns'):kind==='postcards'?tripCopy('엽서','Postcards'):tripCopy('발견','Discovered');
- return `<div class="mission-meter"><span class="mission-${kind}" style="--ratio:${ratio};--steps:${target}" aria-hidden="true"></span><b>${label} ${value}/${target}</b></div>`;
-}
-function furnitureMissionRow({f,condition,ready,owned,progress}){
- return `<article id="furniture-mission-${f.id}" tabindex="-1" class="furniture-quest-card${owned?' progress-complete':''}${ready&&!owned?' needs-review':''}">${furnitureArt(f.id)}<div><b>${f.name}</b><p>${condition}</p>${!owned&&!ready?missionMeter(progress):''}${!owned&&f.id==='rug'?'<p>받으면 행성 고리가 은하계에 바로 놓여요.</p>':''}</div>${owned?'<small>✓ 완료</small>':ready?`<button class="button reward action-compact" data-claim-furniture="${f.id}">${tripCopy('받아서 놓기','Claim and place')}</button>`:''}</article>`;
+function furnitureMissionRow({f,condition,ready,owned}){
+ return `<article id="furniture-mission-${f.id}" tabindex="-1" class="furniture-quest-card${owned?' progress-complete':''}${ready&&!owned?' needs-review':''}">${furnitureArt(f.id)}<div><b>${f.name}</b><p>${condition}</p>${!owned&&f.id==='rug'?'<p>받으면 행성 고리가 은하계에 바로 놓여요.</p>':''}</div>${owned?'<small>✓ 완료</small>':ready?`<button class="button reward action-compact" data-claim-furniture="${f.id}">${tripCopy('받아서 놓기','Claim and place')}</button>`:''}</article>`;
 }
 function furnitureMissions(quests){
  const ordered=[...quests.filter(q=>q.ready&&!q.owned),...quests.filter(q=>!q.ready&&!q.owned),...quests.filter(q=>q.owned)];
@@ -3188,15 +3180,15 @@ function destinationDetail(i){
   const missing=d.quests.filter((q,n)=>!j.counts[2*i+n]&&(known||n!==0));
   const ready=known&&!crafted&&j.stock[i]>=recipeQuantity;
   const done=crafted&&!missing.length;
- storyModal('trip-design-'+i,()=>destinationDetail(i),displayCopy(d.furniture),`   <div class="trip-blueprint lumi-place record-list-content">
+ return `<section aria-labelledby="lumi-place-${i}" class="trip-blueprint lumi-place record-list-content">
    ${blueprintCard(d,{index:i,discovered:known,stock:j.stock[i],required:recipeQuantity,compact:true,crafted,clueText:tripCopy('‘'+d.quests[0]+'’에서 도안을 발견해요.','Find the design on “'+displayCopy(d.quests[0])+'”.')})}
    <header><h3>${d.name}</h3><p>${notes[i]}</p></header>
    ${missing.length?`<div class="lumi-remaining"><h4>${tripCopy('남은 발견','Still to discover')}</h4><ul>${missing.map(q=>`<li>${esc(displayCopy(q))}</li>`).join('')}</ul></div>`:''}
    ${!done&&!ready&&!j.trip?(canSendTo(pet,d)?`<button type="button" class="button primary full action-large" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))}</button>`:`<p class="help-text">${pet?destinationCondition(d):tripCopy('탐험할 별이 필요해요.','Bring a star to explore.')}</p>`):''}
    ${crafted||j.counts[2*i]||j.counts[2*i+1]?storyRow({title:tripCopy('탐험 이야기 보기','View expedition stories'),action:`data-trip-story="${i}"`,icon:'next'}):''}
-  </div>`);
+  </section>`;
 }
-function destinationCards(j){
+function destinationCards(j,focusPlace){
  const activeCards=[],completedCards=[];
  destinations.forEach((d,i)=>{
   const known=j.blueprints[i],crafted=j.crafted[i];
@@ -3204,7 +3196,7 @@ function destinationCards(j){
   const done=crafted&&d.quests.every((q,n)=>j.counts[2*i+n]||(!known&&n===0));
   const progress=crafted?tripCopy('제작 완료','Crafted'):!known?tripCopy('도안 미발견','Design undiscovered'):ready?tripCopy('제작 가능','Ready to craft'):tripCopy('도안 획득 · 재료 ','Design found · Materials ')+j.stock[i]+'/'+recipeQuantity;
   const fill=crafted?1:known?Math.min(j.stock[i]/recipeQuantity,1):0;
-  const card=`<button type="button" id="lumi-place-${i}" class="design-tile" data-trip-design="${i}">
+  const card=`<button type="button" id="lumi-place-${i}" class="design-tile" aria-controls="lumiDesignDetail" aria-pressed="${i===focusPlace}" data-trip-design="${i}">
     <span class="design-ring" style="--fill:${fill}turn" aria-hidden="true"><span>${furnitureArt(d.art,1)}</span></span>
     <strong>${esc(displayCopy(d.furniture))}</strong><small>${esc(progress)}</small>${uiIcon('next')}
    </button>`;
@@ -3259,7 +3251,7 @@ function openTrips(tab='trip',target=null,focusPlace=null,focusSelector='',dista
    state.deskArchive.records.length?storyRow({title:tripCopy('이전 탐사 기록 보기','View past survey records'),action:'data-desk-history',icon:'next'}):''
   ]);
   body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+
-   `<section class="trip-report lumi-discovery-records"><h3>${tripCopy('발견 기록','Discovery records')}</h3>${records}</section><h3 class="lumi-section-title">${tripCopy('도안과 설치물','Designs and furniture')}</h3>`+destinationCards(j);
+   `<section class="trip-report lumi-discovery-records"><h3>${tripCopy('발견 기록','Discovery records')}</h3>${records}</section><h3 class="lumi-section-title">${tripCopy('도안과 설치물','Designs and furniture')}</h3>`+destinationCards(j,focusPlace)+`<div id="lumiDesignDetail">${focusPlace===null?'':destinationDetail(focusPlace)}</div>`;
  }
  modal('루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content" id="tripBookContent">${body}</div></div>`,undefined,{keepSeen:!!document.querySelector("#modal:not(.hidden) .trip-book")});
  if(focusPlace!==null)document.getElementById('lumi-place-'+focusPlace)?.focus();
@@ -3335,7 +3327,14 @@ document.addEventListener('click',e=>{
  if(a.skyDay)return selectCalendarDay(a.skyDay);
  if(a.tripTab==='sky'&&!calendarDay)calendarDay=today();
  if('tripPlan' in a)return openTrips(pendingReturns(state)?'discover':'trip',a.tripPlan==='random'?null:Number(a.tripPlan));
- if('tripDesign' in a)return destinationDetail(Number(a.tripDesign));
+ if('tripDesign' in a){
+  const i=Number(a.tripDesign),panel=$('#lumiDesignDetail');
+  if(!panel||!b.classList.contains('design-tile'))return openTrips('discover',null,i);
+  for(const tile of document.querySelectorAll('.design-tile'))tile.setAttribute('aria-pressed',String(tile===b));
+  panel.innerHTML=destinationDetail(i);
+  panel.scrollIntoView({block:'nearest'});
+  return;
+ }
  if('tripUi' in a||a.tripTab)return openTrips(a.tripTab);
  let ok=false;
  if('tripStart' in a){const p=selected();if(p)ok=depart(state,p,level(p.xp),getDust(p.id).essence,Math.random,Date.now(),a.tripStart===''?null:Number(a.tripStart));}
@@ -3399,7 +3398,7 @@ document.addEventListener('click',e=>{
   }else result();
   return;
  }
- else {const action=['buy','craft','place','upgrade'].find(k=>b.hasAttribute('data-trip-'+k));if(!action)return;ok=workshop(state,action,Number(b.getAttribute('data-trip-'+action)));if(ok){save();if(action==='upgrade')refreshFurnitureUpgrade(b);else render();if(action==='craft'){if(b.closest('.trip-blueprint')){openTrips('discover',null,Number(a.tripCraft));destinationDetail(Number(a.tripCraft));}toast('가구를 제작했어요. 보관함에서 강화할 수 있어요.','check');}}return;}
+ else {const action=['buy','craft','place','upgrade'].find(k=>b.hasAttribute('data-trip-'+k));if(!action)return;ok=workshop(state,action,Number(b.getAttribute('data-trip-'+action)));if(ok){save();if(action==='upgrade')refreshFurnitureUpgrade(b);else render();if(action==='craft'){if(b.closest('.trip-blueprint'))openTrips('discover',null,Number(a.tripCraft));toast('가구를 제작했어요. 보관함에서 강화할 수 있어요.','check');}}return;}
  if(ok){save();render();openTrips('trip');}
 });
 

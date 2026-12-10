@@ -54,7 +54,7 @@ test('all 50 stars smoothly interpolate fixed topology at every millisecond and 
 });
 import {emotionMotion} from '../web/gift-motion.mjs';
 import {emotionNames} from '../web/gift-face-tween.mjs';
-test('all five emotions have character-specific face geometry and preserve gift behavior',()=>{
+test('all expanded emotions have character-specific face geometry and preserve gift behavior',()=>{
  for(const d of DUSTS){
   const base=idleGiftFace(d,5),faces=new Set();
   for(const mood of Object.keys(emotionNames)){
@@ -67,6 +67,24 @@ test('all five emotions have character-specific face geometry and preserve gift 
    if(mood==='sad')assert.ok(target.mouth[4]<0);
    if(mood==='surprise')assert.equal(target.mouth[4],0);
   }
-  assert.equal(faces.size,5);assert.equal(giftMotion(d.id,false).targetFace,undefined);
+  assert.equal(faces.size,Object.keys(emotionNames).length);assert.equal(giftMotion(d.id,false).targetFace,undefined);
+ }
+});
+test('32 expressions across all stars and growth levels preserve finite continuous face accents and return',()=>{
+ assert.equal(Object.keys(emotionNames).length,32);
+ for(const d of DUSTS)for(const rank of [3,4,5])for(const key of Object.keys(emotionNames)){
+  const base=idleGiftFace(d,rank),p=emotionMotion(d.id,key);
+  const values=f=>[...f.eyes.flat(),...f.mouth,f.blush,f.shine,f.brow,f.tear];
+  let prev=values(sampleGiftFace(p,base,0).face);
+  for(let t=1;t<=1450;t+=16){
+   const cur=values(sampleGiftFace(p,base,t).face);
+   assert.ok(cur.every(Number.isFinite));
+   assert.ok(cur.every((v,i)=>Math.abs(v-prev[i])<1.5));prev=cur;
+  }
+  assert.ok(values(sampleGiftFace(p,base,1450).face).every((v,i)=>Math.abs(v-values(base)[i])<1e-9));
+  const face=p.targetFace;
+  if(key==='angry')assert.ok(face.brow>0);
+  if(key==='cry')assert.ok(face.tear>0);
+  if(key==='yawn')assert.ok(face.mouth[3]>face.mouth[2]);
  }
 });

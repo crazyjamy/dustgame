@@ -14,7 +14,12 @@ const poses={
  look:[[-3,0,-7,1,1],[3,-3,6,1.03,1.03]],
  knead:[[-3,3,-5,1.12,.88],[3,3,5,1.12,.88]],
  roll:[[0,2,22,1,1],[0,0,360,1,1]],
- sway:[[0,-2,-12,1.04,1.04],[0,-2,12,1.04,1.04]]
+ sway:[[0,-2,-12,1.04,1.04],[0,-2,12,1.04,1.04]],
+ droop:[[0,3,0,1.04,.93],[0,6,-3,1.07,.86]],
+ recoil:[[0,-3,-4,.95,1.04],[-4,3,5,.96,.94]],
+ grumble:[[2,1,4,1.04,.96],[-2,1,-4,1.04,.96]],
+ nod:[[0,3,0,1.03,.96],[0,0,0,1,1]],
+ stretch:[[0,4,0,1.08,.9],[0,-3,0,.94,1.09]]
 };
 const transform=(p,k)=>'translate('+p[0]*k+'px,'+p[1]*k+'px) rotate('+p[2]*(p[2]===360?1:k)+'deg) scale('+(1+(p[3]-1)*k)+','+(1+(p[4]-1)*k)+')';
 export function giftMotion(id,preferred=false,reduced=false){
@@ -32,9 +37,11 @@ export function giftMotion(id,preferred=false,reduced=false){
 export function emotionMotion(id,emotion,reduced=false){
  if(!Object.hasOwn(emotionNames,emotion))throw Error('unknown emotion');
  const plan=giftMotion(id,true,reduced),mood=personality(id).mood.name;
- const motion=emotion==='happy'?plan.motion:emotion==='surprise'?'hop':emotion==='sad'||emotion==='calm'?'rest':'peek';
+ const motionByEmotion={surprise:'hop',sad:'rest',calm:'rest',shy:'peek',delight:'hop',amused:'sway',love:'lean',proud:'stretch',grateful:'nod',relief:'rest',curious:'look',awe:'stretch',confused:'look',focused:'lean',doubt:'look',anticipation:'hop',sleepy:'droop',tired:'droop',lazy:'rest',bored:' lean',yawn:'stretch',asleep:'rest',disappointed:'droop',lonely:'droop',worried:'peek',fear:'recoil',embarrassed:'peek',angry:'grumble',annoyed:'grumble',disgust:'recoil',cry:'droop'};
+ const motion=emotion==='happy'?plan.motion:motionByEmotion[emotion].trim();
  const [a,b]=poses[motion];
- const intensity=emotion==='sad'||emotion==='calm'?.5:emotion==='surprise'?.65:.72;
+ const energy={'조용한 관찰자':.66,'느긋한 꿈꾸미':.52,'수줍은 다정함':.72,'장난꾸러기':1.08,'호기심 수집가':.9}[mood]||.66;
+ const intensity=(['sad','calm','sleepy','tired','asleep','lazy'].includes(emotion)?.55:.82)*energy;
  return {...plan,motion,targetFace:emotionalFace(mood,emotion),frames:[{transform:transform([0,0,0,1,1],1),offset:0},{transform:transform(a,intensity),offset:.28},{transform:transform(b,intensity),offset:.68},{transform:transform([0,0,motion==='roll'?360:0,1,1],1),offset:1}]};
 }
 export function playGiftMotion(element,id,preferred=false,reduced=false,emotion=null){

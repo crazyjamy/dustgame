@@ -15,8 +15,8 @@ test('calendar distinguishes date-scoped actions from cross-date archive and ref
  const source=read('dust.mjs');
  assert.match(source,/day===now\?distantCalendarAction/);
  assert.match(source,/day===now && .*calendarTripAction\(\)/);
- assert.match(source,/day!==now\?\x60<button[^>]*data-sky-day/);
- assert.match(source,/\$\{calendar\(\)\}[\s\S]*?data-sky-collection="stories"/);
+ assert.match(source,/sky-today-button" data-sky-day="\$\{now\}"/);
+ assert.match(source,/lumi-record-actions[\s\S]*?data-sky-collection="stories"/);
  assert.match(source,/if\(skyView\)skyView\.outerHTML=renderSky\(\)/);
 });
 
@@ -24,7 +24,7 @@ test('calendar displays a single date field and links to the collection',()=>{
  const source=read('dust.mjs'), calendar=source.slice(source.indexOf('function calendar(){'),source.indexOf('const tripDiscoveries='));
  assert.equal((calendar.match(/id="skyDate"/g)||[]).length,1);
  assert.doesNotMatch(calendar,/<details class="sky-date-picker"|monthly\.archive/);
- assert.match(calendar,/data-sky-collection="stories"/);
+ assert.doesNotMatch(calendar,/data-sky-collection="stories"/);
  assert.match(source,/function skyCollection\(\)[\s\S]*?monthly\.archive\(state,today\(\)\)/);
 });
 
@@ -32,7 +32,7 @@ test('calendar detail links reuse one shared chevron and figure sizing excludes 
  const source=read('dust.mjs'), style=read('monthly-sky.css'), shared=read('galaxy-theme.css');
  const calendar=source.slice(source.indexOf('function calendar(){'),source.indexOf('const tripDiscoveries='));
  const links=[...calendar.matchAll(/<button class="text-button detail-link[^"]*"[^>]*>[\s\S]*?<\/button>/g)];
- assert.equal(links.length,2);
+ assert.equal(links.length,1);
  for(const [link] of links)assert.doesNotMatch(link,/uiIcon\('next'\)|<svg/);
  assert.match(shared,/\.text-button\.detail-link::after/);
  assert.match(style,/\.sky-day-figure > svg\s*\{/);
@@ -77,3 +77,5 @@ test('comparison summary controls its own spacing and places record before actio
  assert.match(css,/\.sky-day-comparison > \.sky-day-summary\s*\{[^}]*gap: var\(--space-action\)/);
  assert.match(css,/\.sky-day-summary > :is\(h3,p,\.observation-note,\.button,\.text-button\)\s*\{\s*margin: 0/);
 });
+
+test("discovery record actions use independent full-width rows",()=>{const source=read("dust.mjs"),style=read("monthly-sky.css");assert.match(source,/lumi-record-actions[\s\S]*?class="button secondary full" data-sky-collection="stories"/);assert.match(style,/lumi-record-actions \{display:grid;grid-template-columns:minmax\(0,1fr\)/);});

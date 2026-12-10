@@ -1628,9 +1628,10 @@ function furnitureCard(f){
  }
  return `<article class="furniture-card ${on?'placed':''}"><h2 class="furniture-heading">${f.name}</h2>
   <div class="furniture-picture" style="--furniture-color:${f.color}">${furnitureArt(f.id,lv||1)}${owned?`<span>${on?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span>`:''}</div>
-  <div class="furniture-info"><span class="effect-badge">${furnitureEffect(state,f.id)}</span><button class="text-button detail-link furniture-story-link" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${owned?tripCopy('가구 상세','Furniture details'):'이야기 '+lv+' / 10'}</button>${growth}
-   <div class="furniture-toolbar"><button class="button secondary action-compact" ${owned?`data-furniture="${f.id}"`:`data-quest-guide="furniture:${f.id}"`}>${on?'회수하기':owned?'은하계에 설치':'획득 퀘스트 보기'}</button></div>
-  </div></article>`;
+  <div class="furniture-info"><span class="effect-badge">${furnitureEffect(state,f.id)}</span>${growth}
+   <div class="furniture-toolbar"><button class="button secondary ${owned?'':'action-accent'} action-compact" ${owned?`data-furniture="${f.id}"`:`data-quest-guide="furniture:${f.id}"`}>${on?'회수하기':owned?'은하계에 설치':'획득 퀘스트 보기'}</button></div>
+  </div>
+  <button type="button" class="text-button card-footer-action furniture-story-footer" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${owned?tripCopy('가구 상세','Furniture details'):`${uiIcon('story')}<span>${tripCopy('이야기 보기','View stories')}</span><small>${lv} / 10</small>`}</button></article>`;
 }
 function shelfHeader(title,art,placed,attribute,level){
  const status=placed?tripCopy('설치 중','On display'):tripCopy('보관 중','In storage');
@@ -1642,7 +1643,7 @@ function shelfHeader(title,art,placed,attribute,level){
 function leveledShelfCard({title,art,id,level,placed,placement,effect,next,price,upgrade,story,detail}){
  const end=tripCopy('최고 레벨에 도달했어요.','Maximum level reached.');
  const effects=`<p>${esc(effect)}</p><p>${next?tripCopy('다음 레벨','Next level')+' · '+esc(next):end}</p>`;
- const upgradeButton=next?`<button class="button secondary action-compact" ${upgrade} ${state.gold<price?'disabled':''}>${price} 골드 · Lv.${level+1}로 업그레이드</button>`:'';
+ const upgradeButton=next?`<button class="button secondary action-accent action-compact" ${upgrade} ${state.gold<price?'disabled':''}>${price} 골드 · Lv.${level+1}로 업그레이드</button>`:'';
  return `<article class="furniture-card inventory-shelf-card ${placed?'placed':''}">
   ${shelfHeader(title,art,placed,placement,level)}
   ${story?`<p>${esc(story)}</p>`:''}
@@ -1737,7 +1738,7 @@ function roomPaymentControls(room) {
   const missing=cost-balance;
   const count=balance.toLocaleString(userPrefs.language);
   const detail=missing>0 ? tripCopy('보유 '+count+' · '+missing.toLocaleString('ko')+' 부족','Have '+count+' · Need '+missing.toLocaleString('en')+' more') : tripCopy('보유 '+count,'Have '+count);
-  return `<button type="button" class="button secondary" data-upgrade-room="${currency}" data-target-level="${room.level}" aria-label="${tripCopy(price+'로 은하계 넓히기','Expand galaxy for '+price)}" ${missing>0?'disabled':''}>
+  return `<button type="button" class="button secondary action-accent" data-upgrade-room="${currency}" data-target-level="${room.level}" aria-label="${tripCopy(price+'로 은하계 넓히기','Expand galaxy for '+price)}" ${missing>0?'disabled':''}>
    <span>${uiIcon(currency==='gold'?'gold':'sparkle')}${price}</span><small>${detail}</small></button>`;
  }).join('');
  return `<div class="room-payment"><span>${label}</span><div class="room-payment-options">${buttons}</div></div>`;
@@ -1846,9 +1847,9 @@ function wishRow({d,w}){
  else if(installationLink){
   action=state.ownedFurniture.includes(favorite)
    ?`<button class="text-button detail-link wish-installation-link" data-cozy-place="${d.uid}">보관한 설치물 보기</button>`
-   :`<button class="text-button detail-link wish-installation-link" data-quest-guide="furniture:${favorite}" data-highlight-quest>획득 퀘스트 보기</button>`;
+   :`<button class="text-button detail-link wish-installation-link" data-quest-guide="furniture:${favorite}">획득 퀘스트 보기</button>`;
  }else{
-  action=`<button class="button secondary action-compact" data-place-wish="${d.uid}">${['설치물 곁에 놓기','창가에 놓기','친구 곁에 놓기'][w.kind]}</button>`;
+  action=`<button class="button secondary action-accent action-compact" data-place-wish="${d.uid}">${['설치물 곁에 놓기','창가에 놓기','친구 곁에 놓기'][w.kind]}</button>`;
  }
  return `<article class="daily-wish nari-row${w.done?' progress-complete':''}${w.ready&&!w.done?' needs-review':''}"><span class="nari-art" aria-hidden="true">${dustPortrait(d)}</span><div><b>${esc(dustName(d))}</b><p>“${esc(wishText)}”</p>${installationLink?action:''}</div>${installationLink?'':action}</article>`;
 }
@@ -2167,7 +2168,8 @@ function questGuide(){
  ${missionFairyArt()}<span>별빛 임무지기 나리</span>${count?`<i class="quest-reward-count" aria-hidden="true">${count}</i>`: ''}</button>`;
 }
 function openQuestGuide(focusSection,highlightQuest=false){
- if(focusSection?.startsWith('furniture')||focusSection==='quests-all')return openFurnitureMissions(focusSection,highlightQuest);
+ if(focusSection?.startsWith('furniture:'))return openFurnitureQuest(focusSection.split(':')[1]);
+ if(focusSection==='furniture'||focusSection==='quests-all')return openFurnitureMissions();
  const keys=['today','growth','progress'];
  const focusWishes=focusSection?.startsWith('wishes')||false;
  const active=!focusSection||focusSection==='today'||focusWishes?'today':focusSection==='progress'?'progress':'growth';
@@ -2229,20 +2231,39 @@ function openQuestGuide(focusSection,highlightQuest=false){
   section.focus();
  }
 }
-function openFurnitureMissions(focusSection='furniture',highlightQuest=false){
- const id=focusSection.split(':')[1];
+function openFurnitureMissions(){
  const quests=FURNITURE.map(f=>furnitureQuest(state,f.id));
  modal(tripCopy('설치물 획득 조건','Furniture requirements'),`<button class="text-button detail-link" data-quest-guide="today">${uiIcon('previous')} ${tripCopy('나리의 오늘로 돌아가기','Back to Nari’s today')}</button>${furnitureMissions(quests)}`);
  $('.modal-card').classList.add('quest-guide-dialog','furniture-mission-dialog');
- reopenPanel=()=>openFurnitureMissions(focusSection,highlightQuest);
- const row=id?document.getElementById('furniture-mission-'+id):null;
- if(row){
-  row.focus({preventScroll:true});
-  row.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
-  if(highlightQuest)row.classList.add('wish-quest-target');
- }
+ reopenPanel=openFurnitureMissions;
 }
-
+function furnitureQuestNext(id){
+ if(['plant','cushion','bookshelf','teacup','starlamp','prism','workbench'].includes(id))return ['data-page="collection"',tripCopy('별 도감 보기','View star collection')];
+ if(['lamp','hourglass','musicbox','glassjar','starmobile','candle'].includes(id))return ['data-quest-guide="progress"',tripCopy('은하계 성장 보기','View galaxy growth')];
+ if(['basket','windchime','blanket'].includes(id))return ['data-open-adventure',tripCopy('탐험 수첩 열기','Open adventure journal')];
+ if(id==='wishboard')return ['data-room-memory',tripCopy('작은 쉼터의 기억 보기','View shelter memories')];
+ if(id==='postbox')return ['data-postcards',tripCopy('모험 엽서 보기','View adventure postcards')];
+ if(id==='terrarium')return ['data-open-survey',tripCopy('외곽 관측소 보기','View outer observatory')];
+ const star=state.dusts.find(d=>!d.stored&&!isAway(state,d.uid));
+ if(id==='rug'&&star)return [`data-detail="${star.id}" data-detail-uid="${star.uid}"`,tripCopy('별 상세보기','View star')];
+ return null;
+}
+function openFurnitureQuest(id){
+ const q=furnitureQuest(state,id);
+ if(!q)return openFurnitureMissions();
+ const {f,condition,owned,ready}=q;
+ const done=owned||ready;
+ const next=done?null:furnitureQuestNext(id);
+ const status=owned?tripCopy('획득 완료','Collected'):ready?tripCopy('수령 가능','Ready to collect'):tripCopy('미완료','To do');
+ const title=tripCopy('획득 퀘스트','Unlock quest');
+ storyModal('furniture-quest:'+id,()=>openFurnitureQuest(id),title,`<section class="shelter-memory-card furniture-quest-detail" aria-labelledby="furnitureQuestTitle">
+ <div class="furniture-quest-heading">${furnitureArt(id)}<div><h3 id="furnitureQuestTitle">${esc(displayCopy(f.name))}</h3><small>${status}</small></div><small>${done?'1 / 1':'0 / 1'}</small></div>
+ ${next?`<button type="button" class="memory-action" ${next[0]}><span class="memory-action-copy"><small>${tripCopy('다음 할 일','Next step')}</small><b>${esc(next[1])}</b></span>${uiIcon('next')}</button>`:''}
+ <div class="memory-conditions" role="list" aria-label="${tripCopy('획득 조건','Unlock conditions')}"><span role="listitem" class="memory-condition${done?' is-complete':''}"><span>${esc(displayCopy(condition))}</span><small>${done?tripCopy('✓ 완료','✓ Done'):tripCopy('미완료','To do')}</small></span></div>
+ ${ready?`<button class="button reward full" data-claim-furniture="${id}">${tripCopy('받아서 놓기','Claim and place')}</button>`:''}
+ </section>`);
+ $('.modal-card').classList.add('quest-guide-dialog','furniture-quest-dialog');
+}
 function furnitureMissionRow({f,condition,ready,owned}){
  return `<article id="furniture-mission-${f.id}" tabindex="-1" class="furniture-quest-card${owned?' progress-complete':''}${ready&&!owned?' needs-review':''}">${furnitureArt(f.id)}<div><b>${f.name}</b><p>${condition}</p>${!owned&&f.id==='rug'?'<p>받으면 행성 고리가 은하계에 바로 놓여요.</p>':''}</div>${owned?'<small>✓ 완료</small>':ready?`<button class="button reward action-compact" data-claim-furniture="${f.id}">${tripCopy('받아서 놓기','Claim and place')}</button>`:''}</article>`;
 }
@@ -2252,10 +2273,12 @@ function furnitureMissions(quests){
 }
 function receiveFurniture(id){
  const fromToday=!!$('#goalPanel');
+ const fromDetail=!!$('.furniture-quest-detail');
  const reward=claimFurnitureQuest(state,id);
  if(!reward.ok)return toast(reward.message);
  save();render();
  if(id==='rug')readFurnitureChapter(id,0);
+ else if(fromDetail)openFurnitureQuest(id);
  else openQuestGuide(fromToday?'today':'furniture');
  toast('은하계에 놓았어요 · '+reward.furniture.name,'check');
 }
@@ -2786,7 +2809,7 @@ function ornamentControls(id,level,detail=false,upgrade='',shelf=false){
    :tripCopy(`${material} ${cost}개가 준비됐어요.`,`${material}: ready to craft (${cost} needed)`);
  }
  const label=owned?tripCopy('장식 변경','Change ornament'):stock<cost?tripCopy('장식 미리보기','Preview ornament'):tripCopy('장식 제작','Craft ornament');
- const button=level>=2&&(!owned||detail||shelf)?`<button type="button" class="button secondary ornament-action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:'';
+ const button=level>=2&&(!owned||detail||shelf)?`<button type="button" class="button secondary ${!owned&&stock>=cost?'action-accent':''} ornament-action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:'';
  if(shelf){
   const message=hint||tripCopy('제작한 장식이에요.','Already crafted.');
   return `<section class="shelf-ornament"><h3>${tripCopy('장식 재료','Ornament materials')}</h3><p>${esc(message)}</p>${button}</section>`;

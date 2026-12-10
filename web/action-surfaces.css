@@ -1,0 +1,75 @@
+/* Shared action treatments. A button's size, position and semantics stay independent.
+   Deliberately exclude text links, tabs, form controls, game objects and card edges. */
+:is(#main, #modal) .button:is(.secondary, .primary, .reward):not(.text-button) {
+  --action-bg: var(--color-button-neutral);
+  --action-fg: var(--color-button-on-neutral);
+  --action-hover: var(--color-button-neutral-hover);
+  --action-pressed: var(--color-button-neutral-pressed);
+  border-color: transparent;
+  box-shadow: none;
+  background: var(--action-bg);
+  color: var(--action-fg);
+}
+:is(#main, #modal) .button.secondary.action-accent {
+  --action-bg: var(--color-button-accent);
+  --action-fg: var(--color-button-on-accent);
+  --action-hover: var(--color-button-accent-hover);
+  --action-pressed: var(--color-button-accent-pressed);
+}
+:is(#main, #modal) .button.primary:not(.reward) {
+  --action-bg: var(--color-button-primary);
+  --action-fg: var(--color-button-on-primary);
+  --action-hover: var(--color-button-primary-hover);
+  --action-pressed: var(--color-button-primary-pressed);
+}
+:is(#main, #modal) .button.reward {
+  --action-bg: var(--color-reward);
+  --action-fg: var(--color-on-reward);
+  --action-hover: var(--color-reward-hover);
+  --action-pressed: var(--color-reward-pressed);
+}
+/* Override existing panel-specific glass finishes without changing their layout. */
+:is(#main#main, #modal#modal) .button:is(.secondary, .primary, .reward):not(.text-button):is(:enabled, :disabled, [aria-disabled="true"]) {
+  background: var(--action-bg);
+  color: var(--action-fg);
+  border-color: transparent;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  :is(#main#main, #modal#modal) .button:is(.secondary, .primary, .reward):not(.text-button):enabled:not([aria-disabled="true"]):hover {
+    background: var(--action-hover);
+    box-shadow: none;
+  }
+}
+:is(#main#main, #modal#modal) .button:is(.secondary, .primary, .reward):not(.text-button):enabled:not([aria-disabled="true"]):active {
+  background: var(--action-pressed);
+  box-shadow: none;
+}
+:is(#main, #modal) .button:is(.secondary, .primary, .reward):not(.text-button):is(:disabled, [aria-disabled="true"]) {
+  --action-bg: var(--color-button-disabled);
+  --action-fg: var(--color-button-on-disabled);
+  opacity: 1;
+}
+:is(#main, #modal) .button:is(.secondary, .primary, .reward):not(.text-button):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+:is(#main, #modal) .button.primary:not(.text-button)::after { content: none; }
+
+/* Shop story entry uses the same full-width card footer as all themes. */
+#main #shopPanel .furniture-card > .furniture-story-footer {
+  gap: var(--space-related);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#main #shopPanel .furniture-story-footer > .ui-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+#main #shopPanel .furniture-story-footer > small {
+  font-size: var(--type-metadata);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}

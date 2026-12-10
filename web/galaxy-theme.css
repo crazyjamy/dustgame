@@ -3402,11 +3402,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #main .furniture-card > .furniture-heading { text-align: center; }
 #main .furniture-card .furniture-info { text-align: center; }
 #main .furniture-card .furniture-info .effect-badge { display: block; margin-inline: auto; }
-#main .furniture-card .furniture-info .furniture-story-link {
-  display: flex;
-  width: fit-content;
-  margin: var(--space-caption) auto 0;
-}
 #main .furniture-card .furniture-info .recipe-material { justify-content: center; }
 #main .furniture-info .furniture-toolbar { justify-content: center; }
 
@@ -3429,7 +3424,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #main .furniture-card .furniture-picture > span { margin-top: var(--space-caption); }
 #main .furniture-card .furniture-info { padding: 0 var(--space-panel) var(--space-panel); }
 #main .furniture-card .furniture-info .effect-badge { margin-top: 0; }
-#main .furniture-card .furniture-info .furniture-story-link { margin-top: var(--space-caption); }
 
 /* 2026-11-30 화면 코멘트: 나리의 설치물 퀘스트는 모든 항목을 같은 면·여백·글자 위계로 표시 */
 #modal .quest-guide-dialog #furnitureMissions > h3 { margin: 0 0 var(--space-related); }
@@ -5209,3 +5203,15 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 #modal .first-day-list li > div { min-width: 0; }
 #modal .first-day-pager { margin-top: var(--space-panel); }
 #modal .first-day-list .ui-icon { width: 24px; height: 24px; }
+
+/* Single furniture quest: shared shelter checklist, no scroll-to-target. */
+#modal .furniture-quest-detail { margin-block-start:0; }
+#modal .furniture-quest-heading {
+ display:grid; grid-template-columns:var(--size-furniture-art) minmax(0,1fr) auto;
+ align-items:center; gap:var(--space-action); min-width:0;
+}
+#modal .furniture-quest-heading > svg { width:var(--size-furniture-art); height:var(--size-furniture-art); }
+#modal .furniture-quest-heading h3 { margin:0; overflow-wrap:anywhere; }
+#modal .furniture-quest-heading small { color:var(--color-text-secondary); font-size:var(--type-metadata); }
+#modal .furniture-quest-detail .memory-condition > span { min-width:0; overflow-wrap:anywhere; }
+#modal .furniture-quest-detail .button { margin:0; }

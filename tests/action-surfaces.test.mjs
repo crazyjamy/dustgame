@@ -32,3 +32,14 @@ test('shop furniture story uses a separate full-width card footer after quest ac
  assert.doesNotMatch(src,/furniture-story-link/);
  assert.match(read('star-detail.css'),/\.text-button\.card-footer-action\s*\{/);
 });
+
+test('disabled action surfaces and shortage metadata stay readable',()=>{
+ const css=read('action-surfaces.css'), tokens=read('color-tokens.css');
+ assert.match(tokens,/--color-button-disabled: var\(--color-surface-container-highest\)/);
+ assert.match(tokens,/--color-button-on-disabled: #a0aab5/);
+ assert.match(css,/:is\(:disabled, \[aria-disabled="true"\]\) small \{\s*opacity: 1;\s*color: var\(--color-button-disabled-detail\)/);
+ assert.match(read('dust.mjs'),/missing>0\?'disabled':''/);
+});
+test('shop artwork background has no elliptical lighting',()=>{
+ assert.match(read('action-surfaces.css'),/#main #shopPanel \.furniture-card \.furniture-picture \{ background: transparent; \}/);
+});

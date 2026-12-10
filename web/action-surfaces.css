@@ -50,6 +50,19 @@
   --action-fg: var(--color-button-on-disabled);
   opacity: 1;
 }
+/* Disabled actions remain readable, including shortage/requirement details. */
+:is(#main#main, #modal#modal) .button:is(.secondary, .primary, .reward):not(.text-button):is(:disabled, [aria-disabled="true"]) {
+  opacity: 1;
+  background: var(--color-button-disabled);
+  color: var(--color-button-on-disabled);
+  border-color: transparent;
+  cursor: not-allowed;
+  transform: none;
+}
+:is(#main#main, #modal#modal) .button:is(.secondary, .primary, .reward):not(.text-button):is(:disabled, [aria-disabled="true"]) small {
+  opacity: 1;
+  color: var(--color-button-disabled-detail);
+}
 :is(#main, #modal) .button:is(.secondary, .primary, .reward):not(.text-button):focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -73,3 +86,6 @@
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
 }
+
+/* Shop artwork sits directly on the shared card surface, without a lighting oval. */
+#main #shopPanel .furniture-card .furniture-picture { background: transparent; }

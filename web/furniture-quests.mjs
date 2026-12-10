@@ -20,7 +20,7 @@ const missions = {
  workbench: ['별 20종 발견하기', s => s.collectionBook.discovered.length >= 20],
  candle: ['은하계 Lv.10 달성하기', s => s.roomLevel >= 10],
  blanket: ['루미의 모험 귀환 보상 6번 받기', s => s.adventureCount >= 6],
- terrarium: ['외곽 관측소 완주하기', s => s.deskArchive.clears >= 1],
+ terrarium: ['루미의 모험 귀환 보상 10번 받기', s => (s.deskArchive?.clears ?? 0) >= 1 || s.adventureCount >= 10],
 };
 
 export function furnitureQuest(s, id) {

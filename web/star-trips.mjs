@@ -1,9 +1,10 @@
+import {appendExpeditionReturn} from './expedition-history.mjs';
 import {growCompanion, petsPerXp} from './star-lifecycle.mjs';
-import {QUESTS} from './adventures.mjs?v=cf4d2669';
+import {QUESTS} from './adventures.mjs?survey-backlog-1';
 import {routeUnlocked} from './rooms.mjs?v=1.13.81-3f2b718b';
 import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=postcard-titles';
 import {designs,designCost} from './furniture-designs.mjs?v=soft-ornaments';
-import {furnitureLevel,activeLevel,basketEssenceBonus} from './furniture.mjs?v=1.13.81-3f2b718b';
+import {furnitureLevel,activeLevel,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?survey-backlog-1';
 
 function postcardStop(s,pet,random){
  const stops=QUESTS.filter(q=>routeUnlocked(s,q.id)&&!s.life.postcards.some(p=>p.dustId===pet.id&&p.route===q.id));
@@ -61,6 +62,7 @@ export function collectTrip(s,now=Date.now(),random=Math.random){
  const j=journal(s),t=j.trip;
  if(!t||now<(t.end??0))return false;
  const pet=s.dusts.find(d=>d.uid===t.uid);
+ const before={gold:s.gold,sparkles:s.sparkles};
  if(pet){
   const stop=t.postcardStop===undefined?postcardStop(s,pet,random):t.postcardStop;
   if(stop&&QUESTS.some(q=>q.id===stop)&&keepPostcard(s,pet,stop,now).isNew)s.sparkles+=activeLevel(s,'postbox');
@@ -71,9 +73,12 @@ export function collectTrip(s,now=Date.now(),random=Math.random){
  }
  const i=Math.floor(t.q/2);s.adventureCount++;if(t.q%2===0)j.blueprints[i]=true;
  const essence=destinations[i].rewardEssence;
+ const beforeEssence=s.materials.essence[essence];
  s.materials.essence[essence]+=basketEssenceBonus(activeLevel(s,'basket'));
- s.sparkles+=Math.ceil(activeLevel(s,'blanket')/2);
- j.counts[t.q]++;j.stock[i]++;s.gold+=tripGold(s,i);j.trip=null;return true;
+ s.sparkles+=Math.ceil(activeLevel(s,'blanket')/2)+takeFirstExpeditionBonus(s,now);
+ j.counts[t.q]++;j.stock[i]++;s.gold+=tripGold(s,i);j.trip=null;
+ appendExpeditionReturn(s,{at:now,dust:pet,kind:t.skyTarget?'distant':t.chosen?'chosen':'random',destination:destinations[i].name,skyTarget:t.skyTarget,result:destinations[i].quests[t.q%2],loot:[{label:'골드',amount:s.gold-before.gold},{label:destinations[i].material,amount:1},{label:'반짝이',amount:s.sparkles-before.sparkles},{key:'essence',id:essence,amount:s.materials.essence[essence]-beforeEssence}]});
+ return true;
 }
 export function workshop(s,action,i){
  const d=destinations[i],j=journal(s);

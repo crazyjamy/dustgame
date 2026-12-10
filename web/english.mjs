@@ -6,7 +6,7 @@ import skyB from './en-sky-b.mjs?v=64ae6460';
 import skyC from './en-sky-c.mjs?v=64ae6460';
 import stars from './en-stars.mjs?v=64ae6460';
 import * as memories from './en-memories.mjs?v=64ae6460';
-import * as world from './en-world.mjs?v=moa-flame-1';
+import * as world from './en-world.mjs?survey-backlog-1';
 import controlsA from './en-ui-patterns-a.mjs?v=notes-dec01';
 import controlsB from './en-ui-patterns-b.mjs?v=english-copy-380';
 import controlsC from './en-ui-patterns-c.mjs?v=english-copy-380';

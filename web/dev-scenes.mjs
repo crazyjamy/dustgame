@@ -3,7 +3,7 @@ import {syncCollection} from './collection-book.mjs';
 import {startClock} from './economy.mjs';
 import {keepPostcard, personality} from './dust-life.mjs';
 import {FURNITURE} from './economy.mjs';
-import {depart,journal} from './star-trips.mjs';
+import {depart,journal} from './star-trips.mjs?survey-backlog-1';
 import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs';
 import {completeObservation} from './star-lifecycle.mjs';
 import {readableRecords} from './star-records.mjs';

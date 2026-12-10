@@ -81,7 +81,7 @@ test('comparison summary controls its own spacing and places record before actio
 test("Records shows survey history and designs live in Collections",()=>{
  const source=read("dust.mjs");
  const discovery=source.slice(source.indexOf('  const rewards=(tripReady?body:'),source.indexOf(" modal('루미의 탐험 수첩'"));
- assert.match(discovery,/surveyLog\(\)/);
+ assert.match(discovery,/surveyLog\(true\)/);
  assert.doesNotMatch(discovery,/data-postcards|data-sky-collection|destinationCards|lumi-discovery-records|recordGroup\(history\)/);
  assert.match(source,/class="collection-designs"[\s\S]*?destinationCards\(journal\(state\)\)/);
 });

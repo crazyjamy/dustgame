@@ -3724,14 +3724,11 @@ input, textarea, select {
 #modal .lumi-options .button { width:100%; margin-block:3px; }
 #modal .lumi-place { display:grid; gap:12px; text-align:start; }
 #modal .lumi-place > header,
-#modal .lumi-place .lumi-recipe > div,
+#modal .lumi-place .lumi-recipe,
 #modal .lumi-place .lumi-remaining { display:grid; gap:4px; min-width:0; margin:0; }
 #modal .lumi-place :is(h3,h4,p,ul) { margin:0; line-height:1.45; }
 #modal .lumi-place header h3 { font-size:var(--type-item-title); color:var(--color-text-primary); }
 #modal .lumi-place p { font-size:var(--text-body); color:var(--color-text-reading); }
-#modal .lumi-place .lumi-recipe { display:grid; grid-template-columns:36px minmax(0,1fr); align-items:start; gap:8px; }
-#modal .lumi-place .lumi-recipe > .furniture-art { width:36px; height:36px; }
-#modal .lumi-place .lumi-recipe h4 { font-size:var(--text-body); color:var(--color-text-primary); }
 #modal .lumi-place .recipe-material,
 #modal .lumi-place .lumi-remaining h4,
 #modal .lumi-place .help-text { color:var(--color-text-secondary); font-size:var(--type-metadata); }

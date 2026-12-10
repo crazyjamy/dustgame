@@ -28,7 +28,7 @@ export function blueprintCard(destination, {index, discovered, stock, required, 
   const craftAction = `<button type="button" class="button primary full" data-trip-craft="${index}" ${ready ? '' : 'disabled'}>제작하고 놓기</button>`;
   if (compact) {
     const hint = discovered ? '' : `<p class="journey-cue-text story-shimmer">${sentenceMarkup(clueText)}</p>`;
-    return `<div class="lumi-recipe">${furnitureArt(art, 1)}<div>${materialRow}${hint}</div></div>${ready && !crafted ? craftAction : ''}`;
+    return `<div class="lumi-recipe">${materialRow}${hint}</div>${ready && !crafted ? craftAction : ''}`;
   }
   const requirements = [name, `Lv.${level} 이상`];
  if (essence) requirements.push(ESSENCES.find(item => item.id === essence).name + ' 정수 별');

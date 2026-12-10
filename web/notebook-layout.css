@@ -8,7 +8,7 @@
 
 #modal .quest-guide-dialog #goalPanel { gap: var(--space-action); }
 #modal .lumi-place { gap: var(--space-action); }
-#modal .lumi-place .lumi-recipe > div { gap: var(--space-related); }
+#modal .lumi-place .lumi-recipe { gap: var(--space-related); }
 #modal .lumi-place .recipe-material {
   display: flex;
   align-items: center;
@@ -110,7 +110,25 @@
 #modal .design-tile::-webkit-details-marker { display: none; }
 #modal .design-tile > small { color: var(--color-text-secondary); font-size: var(--type-metadata); }
 #modal .design-tile > .ui-icon { position: absolute; top: 12px; right: 10px; width: 14px; transform: rotate(90deg); }
-#modal details[open] > .design-tile > .ui-icon { transform: rotate(-90deg); }
+#modal details[open] > .design-tile {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "ring title toggle" "ring status toggle";
+  justify-items: start;
+  align-items: center;
+  min-height: 76px;
+  padding: var(--space-action) var(--space-panel);
+  gap: 2px var(--space-action);
+  text-align: start;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+#modal details[open] > .design-tile .design-ring { grid-area: ring; margin: 0; }
+#modal details[open] > .design-tile > strong { grid-area: title; align-self: end; }
+#modal details[open] > .design-tile > small { grid-area: status; align-self: start; }
+#modal details[open] > .design-tile > .ui-icon {
+  grid-area: toggle;
+  position: static;
+  transform: rotate(-90deg);
+}
 #modal .design-ring, #modal .design-ring > span { display: grid; place-items: center; border-radius: var(--radius-circle); }
 #modal .design-ring {
   width: 58px;

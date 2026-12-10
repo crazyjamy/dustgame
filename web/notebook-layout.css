@@ -129,3 +129,4 @@
 #modal .travel-guide dt,
 #modal .travel-guide section p { color: var(--color-text-secondary); }
 #modal .travel-guide ul { padding-inline-start: 1.2em; }
+#modal .travel-guide + .chapter-list-row { margin-block: var(--space-section); }

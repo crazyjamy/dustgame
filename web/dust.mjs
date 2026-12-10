@@ -3162,9 +3162,7 @@ function travelDetail(i){
    ${!known?clueNote(tripCopy('‘'+d.quests[0]+'’에서 도안을 발견해요.','Find the design on “'+displayCopy(d.quests[0])+'”.'),tripCopy('도안 단서','Design clue')):''}
    ${missing.length?`<section><h3>${tripCopy('남은 발견','Still to discover')}</h3><ul>${missing.map(q=>`<li>${esc(displayCopy(q))}</li>`).join('')}</ul></section>`:''}
   </div>
-  <section class="shared-story-entrance"><header><h3>${displayCopy('함께 쓴 이야기')}</h3></header>
-  <p>${tripCopy('탐험에서 발견한 것과 돌아와 함께 만든 가구의 기록이에요.','Discoveries from the expedition and stories of the furniture you made back home.')}</p>
-  <small>${caption}</small><button type="button" class="button primary full" data-travel-book="${i}">${displayCopy('함께 쓴 이야기 읽기')}</button></section>
+  ${storyRow({title:displayCopy('함께 쓴 이야기'),label:caption,action:`data-travel-book="${i}"`,icon:'next'})}
   ${ornament}`);
  const title=$('#modalTitle'),identity=title.parentElement;
  identity.classList.add('star-identity');

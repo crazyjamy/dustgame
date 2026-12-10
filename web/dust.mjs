@@ -94,7 +94,6 @@ let offlineReturn=Date.now()-state.life.lastSeen>=60000,goalHTML='',lastShownRet
 resumeLife(state);
 let dustFilter='all',postcardKind='adventure',postcardRoute='all',postcardShowMissing=false;
 let roomDialogOpen=false,lifeLastTick=0,hidePlacementStars=false,placementMode=false;
-let selectedDesign=null;
 let collectionTab='dust',shopTab='furniture',storageTab='stars',adventureDialogOpen=false;
 
 let deskScene=null;
@@ -2592,7 +2591,7 @@ function renderThemes(){
     <div class="theme-prize"><span>꾸미기 보상 · ${t.reward}</span>${action}</div></article>`;
  });
  return `<section class="collection-designs"><h2>${tripCopy('도안과 설치물','Designs and furniture')}</h2>
- ${destinationCards(journal(state),selectedDesign)}<div id="lumiDesignDetail">${selectedDesign===null?'':destinationDetail(selectedDesign)}</div></section>
+ ${destinationCards(journal(state))}</section>
  <section><h2>${tripCopy('테마 수집','Theme collection')} <small>${state.collectionBook.claimed.length}/${THEMES.length}</small></h2><p class="collection-intro">테마를 완성하면 은하계를 꾸밀 장식을 받아요.</p><div class="theme-grid">${cards}</div></section>`;
 }
 function themeArt(id){const shape=id==='neighbors'?'<rect x="12" y="17" width="76" height="64" rx="6" fill="#f4e6bf" stroke="#b5a477" stroke-width="4"/><g fill="#e4be6c"><circle cx="33" cy="41" r="9"/><circle cx="58" cy="41" r="9"/><circle cx="32" cy="64" r="9"/><circle cx="56" cy="64" r="9"/><circle cx="76" cy="53" r="8"/></g>':id==='forest'?'<path d="M6 18Q50 56 94 18" stroke="#a3b28b" fill="none" stroke-width="3"/><g fill="#acc58d"><ellipse cx="23" cy="38" rx="8" ry="16" transform="rotate(-30 23 38)"/><ellipse cx="50" cy="48" rx="8" ry="16"/><ellipse cx="77" cy="38" rx="8" ry="16" transform="rotate(30 77 38)"/></g>':'<circle cx="50" cy="48" r="36" fill="#e9e2bd" opacity=".3"/><path d="M64 18A32 32 0 1 0 80 66A31 31 0 0 1 64 18" fill="#e7d68f" stroke="#b6a573" stroke-width="2"/><path d="m77 20 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#cfbdde"/>';return `<svg viewBox="0 0 100 100" aria-hidden="true">${shape}</svg>`;}
@@ -3175,41 +3174,34 @@ function destinationCondition(d){
 function canSendTo(pet,d){
  return pet && canVisit(d,level(pet.xp),getDust(pet.id).essence);
 }
-function destinationDetail(i){
- const d=destinations[i];if(!d)return;
- const j=journal(state),pet=selected();
+function destinationCards(j){
+ const pet=selected();
  const notes=[
   tripCopy('분화구 가장자리에 납작한 돌들이 모여 있었어.','I found a whole row of flat stones on the rim of the crater.'),
   tripCopy('바위 틈에 햇살이 들면 연둣빛 점이 보여.','See that little green glint between the rocks? It shows up when the sun hits it.'),
   tripCopy('여기서 바다처럼 보이는 저 자리가 검은 돌로 덮인 평원이래.','From up here, I thought it was a sea. Down there, it’s dark rock as far as you can see.')
  ];
+ const activeCards=[],completedCards=[];
+ destinations.forEach((d,i)=>{
   const known=j.blueprints[i],crafted=j.crafted[i];
   const missing=d.quests.filter((q,n)=>!j.counts[2*i+n]&&(known||n!==0));
   const ready=known&&!crafted&&j.stock[i]>=recipeQuantity;
   const done=crafted&&!missing.length;
- return `<section aria-labelledby="lumi-place-${i}" class="trip-blueprint lumi-place record-list-content">
-   ${blueprintCard(d,{index:i,discovered:known,stock:j.stock[i],required:recipeQuantity,compact:true,crafted,clueText:tripCopy('‘'+d.quests[0]+'’에서 도안을 발견해요.','Find the design on “'+displayCopy(d.quests[0])+'”.')})}
+  const status=crafted?tripCopy('제작 완료','Crafted'):ready?tripCopy('제작 가능','Ready to craft'):known?tripCopy('도안 획득','Design found'):tripCopy('도안 미발견','Design undiscovered');
+  const card=`<article id="lumi-place-${i}" tabindex="-1" class="theme-card trip-blueprint${done?' progress-complete':''}" aria-labelledby="design-name-${i}">
+   <div class="theme-card-title">${furnitureArt(d.art,1)}<div><h2 id="design-name-${i}">${esc(displayCopy(d.furniture))}</h2><p>${status}</p></div></div>
+   ${collectionProgress(displayCopy(d.material)+' · '+tripCopy('보유 '+j.stock[i]+' / 필요 '+recipeQuantity,'Owned '+j.stock[i]+' / Required '+recipeQuantity),j.stock[i],recipeQuantity,'var(--color-progress-fill)')}
+   <div class="theme-prize design-expedition">
+   ${!known?clueNote(tripCopy('‘'+d.quests[0]+'’에서 도안을 발견해요.','Find the design on “'+displayCopy(d.quests[0])+'”.'),tripCopy('도안 단서','Design clue')):''}
    <header><h3>${d.name}</h3><p>${notes[i]}</p></header>
    ${missing.length?`<div class="lumi-remaining"><h4>${tripCopy('남은 발견','Still to discover')}</h4><ul>${missing.map(q=>`<li>${esc(displayCopy(q))}</li>`).join('')}</ul></div>`:''}
+   ${ready?`<button type="button" class="button primary full" data-trip-craft="${i}">${tripCopy('제작하고 놓기','Craft and place')}</button>`:''}
    ${!done&&!ready&&!j.trip?(canSendTo(pet,d)?`<button type="button" class="button primary full action-large" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))}</button>`:`<p class="help-text">${pet?destinationCondition(d):tripCopy('탐험할 별이 필요해요.','Bring a star to explore.')}</p>`):''}
    ${crafted||j.counts[2*i]||j.counts[2*i+1]?storyRow({title:tripCopy('탐험 이야기 보기','View expedition stories'),action:`data-trip-story="${i}"`,icon:'next'}):''}
-  </section>`;
-}
-function destinationCards(j,focusPlace){
- const activeCards=[],completedCards=[];
- destinations.forEach((d,i)=>{
-  const known=j.blueprints[i],crafted=j.crafted[i];
-  const ready=known&&!crafted&&j.stock[i]>=recipeQuantity;
-  const done=crafted&&d.quests.every((q,n)=>j.counts[2*i+n]||(!known&&n===0));
-  const progress=crafted?tripCopy('제작 완료','Crafted'):!known?tripCopy('도안 미발견','Design undiscovered'):ready?tripCopy('제작 가능','Ready to craft'):tripCopy('도안 획득 · 재료 ','Design found · Materials ')+j.stock[i]+'/'+recipeQuantity;
-  const fill=crafted?1:known?Math.min(j.stock[i]/recipeQuantity,1):0;
-  const card=`<button type="button" id="lumi-place-${i}" class="design-tile" aria-controls="lumiDesignDetail" aria-pressed="${i===focusPlace}" data-trip-design="${i}">
-    <span class="design-ring" style="--fill:${fill}turn" aria-hidden="true"><span>${furnitureArt(d.art,1)}</span></span>
-    <strong>${esc(displayCopy(d.furniture))}</strong><small>${esc(progress)}</small>${uiIcon('next')}
-   </button>`;
+   </div></article>`;
   (done?completedCards:activeCards).push(card);
  });
- return groupedProgressCards(activeCards,completedCards,rows=>`<div class="lumi-design-list">${rows.join('')}</div>`);
+ return groupedProgressCards(activeCards,completedCards,rows=>`<div class="theme-grid design-list">${rows.join('')}</div>`);
 }
 function departureOptions(pet,target){
  const d=destinations[target];
@@ -3329,14 +3321,9 @@ document.addEventListener('click',e=>{
  if(a.tripTab==='sky'&&!calendarDay)calendarDay=today();
  if('tripPlan' in a)return openTrips(pendingReturns(state)?'discover':'trip',a.tripPlan==='random'?null:Number(a.tripPlan));
  if('tripDesign' in a){
-  const i=Number(a.tripDesign),panel=$('#lumiDesignDetail');
-  selectedDesign=i;
-  if(!panel||!b.classList.contains('design-tile')){
-   collectionTab='themes';go('collection');document.getElementById('lumi-place-'+i)?.focus();return;
-  }
-  for(const tile of document.querySelectorAll('.design-tile'))tile.setAttribute('aria-pressed',String(tile===b));
-  panel.innerHTML=destinationDetail(i);
-  panel.scrollIntoView({block:'nearest'});
+  collectionTab='themes';
+  go('collection');
+  document.getElementById('lumi-place-'+a.tripDesign)?.focus();
   return;
  }
  if('tripUi' in a||a.tripTab)return openTrips(a.tripTab);

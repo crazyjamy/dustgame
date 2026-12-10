@@ -68,48 +68,7 @@
   }
 }
 
-#collectionPanel .lumi-design-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: var(--space-related);
-  align-items: start;
-  padding: 0;
-  background: transparent;
-}
-#collectionPanel .design-tile {
-  width: 100%; min-width: 0; margin: 0; border: 0; border-radius: var(--radius-card);
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 6px;
-  min-height: 156px;
-  padding: 16px 10px;
-  box-sizing: border-box;
-  list-style: none;
-  text-align: center;
-  cursor: pointer;
-  background: var(--color-surface-raised);
-  color: var(--color-text-primary);
-}
-#collectionPanel .design-tile > small { color: var(--color-text-secondary); font-size: var(--type-metadata); }
-#collectionPanel .design-tile > .ui-icon { position: absolute; top: 12px; right: 10px; width: 14px; }
-#collectionPanel .design-ring, #collectionPanel .design-ring > span { display: grid; place-items: center; border-radius: var(--radius-circle); }
-#collectionPanel .design-ring {
-  width: 58px;
-  height: 58px;
-  margin-bottom: 4px;
-  background: conic-gradient(var(--color-progress-fill) var(--fill), var(--color-progress-track) 0);
-}
-#collectionPanel .design-ring > span { width: 48px; height: 48px; background: var(--color-surface-raised); }
-#collectionPanel .design-ring .furniture-art { width: 34px; height: 34px; }
-#collectionPanel .trip-blueprint.record-list-content { padding: var(--space-panel); border-radius: var(--radius-card); background: var(--color-surface-raised); }
-#collectionPanel .design-tile:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -4px; }
-@media (hover: hover) {
-  #collectionPanel .design-tile:hover { background: var(--color-surface-hover); }
-}
-
-#collectionPanel .design-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-action-primary); }
-#collectionPanel #lumiDesignDetail:empty { display: none; }
-
+#collectionPanel .design-list { grid-template-columns: minmax(0, 1fr); }
+#collectionPanel .design-expedition { display: grid; gap: var(--space-related); }
+#collectionPanel .design-expedition :is(h3,h4,p,ul,button) { margin-block: 0; }
 #collectionPanel .collection-designs {display:grid;gap:var(--space-related);margin-bottom:var(--space-section)}

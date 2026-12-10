@@ -112,8 +112,9 @@
   --color-button-primary-hover: var(--color-glass-action-hover);
   --color-button-primary-pressed: #204b89;
   --color-button-on-primary: var(--color-text-primary);
-  --color-button-disabled: var(--color-surface-disabled);
-  --color-button-on-disabled: var(--color-text-disabled);
+  --color-button-disabled: var(--color-surface-container-highest);
+  --color-button-on-disabled: #a0aab5;
+  --color-button-disabled-detail: #929ca8;
 
   /* Collectible rewards and new discoveries share one status palette. */
   --color-benefit: var(--color-on-tertiary-container);

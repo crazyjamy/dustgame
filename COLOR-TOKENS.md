@@ -112,7 +112,9 @@
 | 강조 보조 | `--color-button-accent` (#293F5E) / `--color-button-on-accent` (#A9D1FF) | 강화, 제작 가능, 부탁 진행 |
 | 일반 보조 | `--color-button-neutral` (#303740) / `--color-button-on-neutral` (#D0D8E0) | 회수, 미리보기, 장식 변경 |
 | 즉시 보상 | 기존 `--color-reward` / `--color-on-reward` | 실제 보상 받기 |
-| 비활성 | `--color-button-disabled` / `--color-button-on-disabled` | 재화 부족, 잠김 |
+| 비활성 | `--color-button-disabled` (#2B3138) / `--color-button-on-disabled` (#A0AAB5) | 재화 부족, 잠김 |
+
+비활성 보조 설명은 `--color-button-disabled-detail` (#929CA8), 버튼과 설명 모두 opacity 1. 카드보다 밝은 중립 면으로 경계를 인지시키고 활성 보조보다 낮은 위계를 유지한다.
 
 공통 실행 버튼은 불투명 단색 면, 투명 경계, 그림자와 반사 없이 표시한다. 호버·누름은 역할별 명도 토큰, 키보드 포커스는 2px 공통 윤곽선을 사용한다. 기존 크기·간격·클릭 정책은 유지한다. 탭, 선택 입력, 아이콘 전용 탐색, 카드 하단 텍스트 링크와 카드 자체 외곽선은 별도 구성 규칙 유지. 이야기 다음 화살표 등 탐색 전용 버튼은 기존 방식 유지.
 

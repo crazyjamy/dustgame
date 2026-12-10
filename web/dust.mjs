@@ -3185,8 +3185,8 @@ function destinationCards(j,pet,focusPlace){
   const card=`<details id="lumi-place-${i}"${focusPlace===i?' open':''}>
    ${storyRow({title:displayCopy(d.furniture),label:progress,disclosure:true,icon:'next'})}
    <div class="trip-blueprint lumi-place record-list-content">
-   <header><h3>${d.name}</h3><p>${notes[i]}</p></header>
    ${blueprintCard(d,{index:i,discovered:known,stock:j.stock[i],required:recipeQuantity,compact:true,crafted,clueText:tripCopy('‘'+d.quests[0]+'’에서 도안을 발견해요.','Find the design on “'+displayCopy(d.quests[0])+'”.')})}
+   <header><h3>${d.name}</h3><p>${notes[i]}</p></header>
    ${crafted||j.counts[2*i]||j.counts[2*i+1]?tripButton(tripCopy('탐험 이야기 보기','View expedition stories'),`data-trip-story="${i}"`):''}
    ${missing.length?`<div class="lumi-remaining"><h4>${tripCopy('남은 발견','Still to discover')}</h4><ul>${missing.map(q=>`<li>${esc(displayCopy(q))}</li>`).join('')}</ul></div>`:''}
    ${!done&&!ready&&!j.trip?(canSendTo(pet,d)?tripButton(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)),`data-trip-plan="${i}"`):`<p class="help-text">${pet?destinationCondition(d):tripCopy('탐험할 별이 필요해요.','Bring a star to explore.')}</p>`):''}

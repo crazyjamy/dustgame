@@ -5062,8 +5062,8 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 :is(#main,#modal) .record-list-divided summary { list-style: none; cursor: pointer; }
 :is(#main,#modal) .record-list-divided summary::-webkit-details-marker { display: none; }
 :is(#main,#modal) .record-list-divided details[open] > summary > .ui-icon { transform: rotate(90deg); }
-#main .collection-designs .design-expedition > .chapter-list-row {
-  min-height: 64px;
+#main .collection-designs .design-expedition > button.chapter-list-row {
+  min-block-size: 64px;
   padding-block: var(--space-action);
   background: transparent;
 }

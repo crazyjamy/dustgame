@@ -5063,6 +5063,15 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 :is(#main,#modal) .record-list-divided summary { list-style: none; cursor: pointer; }
 :is(#main,#modal) .record-list-divided summary::-webkit-details-marker { display: none; }
 :is(#main,#modal) .record-list-divided details[open] > summary > .ui-icon { transform: rotate(90deg); }
+@media (hover: hover) {
+  #modal :is(.lumi-discovery-records, .lumi-design-list) .chapter-list-row:hover {
+    background: var(--color-surface-hover);
+  }
+}
+#modal :is(.lumi-discovery-records, .lumi-design-list) .chapter-list-row:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: -2px;
+}
 .record-list-content { padding-block-end: var(--space-panel); overflow-wrap: anywhere; }
 .sky-notebook .record-list-group + .record-list-group { margin-block-start: var(--space-panel); }
 .sky-notebook > .detail-link { min-height: 44px; margin-block-start: var(--space-related); }

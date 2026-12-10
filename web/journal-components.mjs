@@ -29,7 +29,7 @@ export function blueprintCard(destination, {index, discovered, stock, required, 
   if (compact) {
     const hint = discovered ? '' : `<p class="journey-cue-text story-shimmer">${sentenceMarkup(clueText)}</p>`;
     return `<div class="lumi-recipe">${furnitureArt(art, 1)}<div><h4>${escapeText(furniture)}</h4>
-      ${crafted ? '<p>제작 완료</p>' : hint + materialRow}</div></div>${ready && !crafted ? craftAction : ''}`;
+      ${crafted ? '<p>제작 완료</p>' : hint}${materialRow}</div></div>${ready && !crafted ? craftAction : ''}`;
   }
   const requirements = [name, `Lv.${level} 이상`];
  if (essence) requirements.push(ESSENCES.find(item => item.id === essence).name + ' 정수 별');

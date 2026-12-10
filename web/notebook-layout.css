@@ -68,7 +68,42 @@
   }
 }
 
-#collectionPanel .design-list { grid-template-columns: minmax(0, 1fr); }
-#collectionPanel .design-expedition { display: grid; gap: var(--space-related); }
+/* Survey dates and design cards each own the spacing between their children. */
+#modal .trip-book .survey-journal {
+  padding: var(--space-panel);
+  gap: var(--space-related);
+}
+#modal .survey-journal .expedition-heading > div { display: grid; gap: var(--space-caption); }
+#modal .survey-journal .journal-date-group + .journal-date-group {
+  margin-block-start: calc(var(--space-section) - var(--space-related));
+}
+#modal .survey-journal .notification-group {
+  gap: var(--space-action);
+  padding: 0;
+  margin: 0;
+}
+#modal .survey-journal .notification-group > .notification-row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#modal .survey-journal .notification-group > .notification-row + .notification-row { border: 0; }
+
+#collectionPanel .collection-designs {
+  display: grid;
+  gap: var(--space-related);
+  margin-bottom: var(--space-section);
+}
+#collectionPanel .collection-designs > h2 { margin: 0; }
+#collectionPanel .design-list { grid-template-columns: minmax(0, 1fr); gap: var(--space-action); }
+#collectionPanel .design-list .theme-card { padding: var(--space-panel); }
+#collectionPanel .design-list .theme-card-title { gap: var(--space-action); }
+#collectionPanel .design-list .theme-card-title h2 { margin: 0 0 var(--space-caption); }
+#collectionPanel .design-list .theme-progress { margin: var(--space-action) 0 var(--space-related); }
+#collectionPanel .design-list .growth-track { margin: 0; }
+#collectionPanel .design-expedition {
+  display: grid;
+  gap: var(--space-related);
+  margin-top: var(--space-action);
+}
 #collectionPanel .design-expedition :is(h3,h4,p,ul,button) { margin-block: 0; }
-#collectionPanel .collection-designs {display:grid;gap:var(--space-related);margin-bottom:var(--space-section)}

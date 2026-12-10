@@ -3214,8 +3214,8 @@ function destinationCards(j){
   const storyLabel=esc(displayCopy(d.furniture)+' · '+tripCopy('탐험 이야기 보기','View expedition stories'));
   const canPrepare=!done&&!ready&&!j.trip&&canSendTo(pet,d);
   const card=`<article id="lumi-place-${i}" tabindex="-1" class="theme-card trip-blueprint${done?' progress-complete':''}" aria-labelledby="design-name-${i}">
-   <div class="theme-card-title">${furnitureArt(d.art,1)}<div><h2 id="design-name-${i}">${esc(displayCopy(d.furniture))}</h2><p>${status}</p></div>
-    <button type="button" class="text-button design-story-link" data-trip-story="${i}" aria-label="${storyLabel}" title="${storyLabel}">${uiIcon('journal')}</button></div>
+   <div class="theme-card-title">${furnitureArt(d.art,1)}<div class="design-heading"><div class="design-name"><h2 id="design-name-${i}">${esc(displayCopy(d.furniture))}</h2>
+    <button type="button" class="button secondary action-compact action-icon design-story-link" data-trip-story="${i}" aria-label="${storyLabel}" title="${storyLabel}">${uiIcon('journal')}</button></div><p>${status}</p></div></div>
    <div class="theme-progress"><b>${esc(displayCopy(d.material))} · ${tripCopy('보유 '+j.stock[i]+' / 필요 '+recipeQuantity,'Owned '+j.stock[i]+' / Required '+recipeQuantity)}</b></div>
    <div class="material-stamps" aria-hidden="true">${Array.from({length:recipeQuantity},(_,slot)=>slot<j.stock[i]?`<span class="filled">${icon(d.materialArt)}</span>`:'<span></span>').join('')}</div>
    ${ready||canPrepare?`<div class="theme-prize design-expedition">

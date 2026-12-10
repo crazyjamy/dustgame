@@ -144,15 +144,23 @@
 #modal .travel-guide ul { padding-inline-start: 1.2em; }
 #modal .travel-guide + .chapter-list-row { margin-block: var(--space-section); }
 
-#collectionPanel .design-story-link {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 44px;
-  min-height: 44px;
-  margin-inline-start: auto;
-  padding: 0;
-  border-radius: var(--radius-button);
+#collectionPanel .design-heading { flex: 1; min-width: 0; }
+#collectionPanel .design-name {
+  position: relative;
+  padding-inline-end: calc(var(--size-reading-target) + var(--space-action));
+  margin-block-end: var(--space-caption);
 }
-@media (hover: hover) {
-  #collectionPanel .design-story-link:hover { background: var(--color-surface-hover); }
+#collectionPanel .design-name h2 { margin: 0; }
+#collectionPanel .design-story-link {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+#collectionPanel .design-story-link .ui-icon {
+  width: var(--size-icon-default);
+  height: var(--size-icon-default);
 }

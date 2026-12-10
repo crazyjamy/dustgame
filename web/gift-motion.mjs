@@ -1,0 +1,32 @@
+// Isolated gift reaction prototype. No player-state or reward dependency.
+import {DUSTS} from './dust-data.mjs';
+import {personality} from './dust-life.mjs';
+import {characterProfile} from './dust-character.mjs';
+const moods={'조용한 관찰자':'lean','느긋한 꿈꾸미':'rest','수줍은 다정함':'peek','장난꾸러기':'hop','호기심 수집가':'look'};
+const unique={knead:'knead',roll:'roll',peek:'peek',dance:'sway',sleep:'rest'};
+const poses={
+ lean:[[-2,2,-5,1.02,.97],[3,2,5,1.02,.97]],
+ rest:[[0,5,0,1.08,.86],[0,3,0,1.04,.94]],
+ peek:[[0,4,0,.94,.94],[0,-5,-5,1.03,1.03]],
+ hop:[[0,3,0,1.10,.88],[0,-12,0,.95,1.05]],
+ look:[[-3,0,-7,1,1],[3,-3,6,1.03,1.03]],
+ knead:[[-3,3,-5,1.12,.88],[3,3,5,1.12,.88]],
+ roll:[[0,2,22,1,1],[0,0,360,1,1]],
+ sway:[[0,-2,-12,1.04,1.04],[0,-2,12,1.04,1.04]]
+};
+const transform=(p,k)=>'translate('+p[0]*k+'px,'+p[1]*k+'px) rotate('+p[2]*(p[2]===360?1:k)+'deg) scale('+(1+(p[3]-1)*k)+','+(1+(p[4]-1)*k)+')';
+export function giftMotion(id,preferred=false,reduced=false){
+ if(!DUSTS.some(d=>d.id===id))throw Error('unknown star');
+ const special=characterProfile(id),motion=unique[special?.motion]||moods[personality(id).mood.name];
+ const duration=reduced?0:preferred?1450:1100;
+ const intensity=preferred?1:.65;
+ const [a,b]=poses[motion];
+ const last=motion==='roll'?'rotate(360deg)':'none';
+ const face=special?.face||({lean:'content',rest:'sleep',peek:'blush',hop:'joy',look:'smile'}[motion]);
+ return {motion,face,duration,frames:[{transform:'none',offset:0},{transform:transform(a,intensity),offset:.28},{transform:transform(b,intensity),offset:.68},{transform:last,offset:1}]};
+}
+export function playGiftMotion(element,id,preferred=false,reduced=false){
+ const plan=giftMotion(id,preferred,reduced);
+ const animation=plan.duration?element.animate(plan.frames,{duration:plan.duration,easing:'ease-in-out',fill:'none',iterations:1}):null;
+ return {plan,animation};
+}

@@ -4284,6 +4284,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 .furniture-upgrade-row .button {margin:0}
 
 #modal .settings-dialog .settings-actions > .action-list-row,
+#main .collection-designs .design-expedition > button.chapter-list-row,
 #main .sky-archive .sky-archive-list > button.chapter-list-row,
 #modal .related-themes .theme-clue-link,
 #modal .observation-note[data-note-author="lumi"] > a[href] {
@@ -5061,6 +5062,11 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 :is(#main,#modal) .record-list-divided summary { list-style: none; cursor: pointer; }
 :is(#main,#modal) .record-list-divided summary::-webkit-details-marker { display: none; }
 :is(#main,#modal) .record-list-divided details[open] > summary > .ui-icon { transform: rotate(90deg); }
+#main .collection-designs .design-expedition > .chapter-list-row {
+  min-height: 64px;
+  padding-block: var(--space-action);
+  background: transparent;
+}
 #main .sky-archive .sky-archive-list {
   display: grid;
   gap: var(--space-related);
@@ -5069,10 +5075,12 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   border-block-start: 0;
 }
 @media (hover: hover) {
+  #main .collection-designs .design-expedition .chapter-list-row:enabled:hover,
   #main .sky-archive .sky-archive-list .chapter-list-row:enabled:hover {
     background: var(--color-surface-hover);
   }
 }
+#main .collection-designs .design-expedition .chapter-list-row:focus-visible,
 #main .sky-archive .sky-archive-list .chapter-list-row:focus-visible,
 #modal .trip-book-content > [data-desk-history]:focus-visible {
   outline: 2px solid var(--color-focus);

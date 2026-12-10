@@ -20,3 +20,15 @@ test('furniture shelf distinguishes upgrade, available ornament and placement',(
  assert.match(src,/placed\?'secondary':'primary'/);
  assert.match(src,/text-button detail-link card-footer-action/);
 });
+
+test('shop furniture story uses a separate full-width card footer after quest action',()=>{
+ const src=read('dust.mjs').split('function furnitureCard(f){')[1].split('function shelfHeader')[0];
+ assert.match(src,/owned\?'':'action-accent'/);
+ assert.ok(src.indexOf('furniture-toolbar')<src.indexOf('card-footer-action furniture-story-footer'));
+ assert.match(src,/data-furniture-story=/);
+ assert.match(src,/uiIcon\('story'\)/);
+ assert.match(src,/tripCopy\('이야기 보기','View stories'\)/);
+ assert.match(src,/<small>\$\{lv\} \/ 10<\/small>/);
+ assert.doesNotMatch(src,/furniture-story-link/);
+ assert.match(read('star-detail.css'),/\.text-button\.card-footer-action\s*\{/);
+});

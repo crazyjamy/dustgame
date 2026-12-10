@@ -3402,11 +3402,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #main .furniture-card > .furniture-heading { text-align: center; }
 #main .furniture-card .furniture-info { text-align: center; }
 #main .furniture-card .furniture-info .effect-badge { display: block; margin-inline: auto; }
-#main .furniture-card .furniture-info .furniture-story-link {
-  display: flex;
-  width: fit-content;
-  margin: var(--space-caption) auto 0;
-}
 #main .furniture-card .furniture-info .recipe-material { justify-content: center; }
 #main .furniture-info .furniture-toolbar { justify-content: center; }
 
@@ -3429,7 +3424,6 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #main .furniture-card .furniture-picture > span { margin-top: var(--space-caption); }
 #main .furniture-card .furniture-info { padding: 0 var(--space-panel) var(--space-panel); }
 #main .furniture-card .furniture-info .effect-badge { margin-top: 0; }
-#main .furniture-card .furniture-info .furniture-story-link { margin-top: var(--space-caption); }
 
 /* 2026-11-30 화면 코멘트: 나리의 설치물 퀘스트는 모든 항목을 같은 면·여백·글자 위계로 표시 */
 #modal .quest-guide-dialog #furnitureMissions > h3 { margin: 0 0 var(--space-related); }

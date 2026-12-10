@@ -1628,9 +1628,10 @@ function furnitureCard(f){
  }
  return `<article class="furniture-card ${on?'placed':''}"><h2 class="furniture-heading">${f.name}</h2>
   <div class="furniture-picture" style="--furniture-color:${f.color}">${furnitureArt(f.id,lv||1)}${owned?`<span>${on?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span>`:''}</div>
-  <div class="furniture-info"><span class="effect-badge">${furnitureEffect(state,f.id)}</span><button class="text-button detail-link furniture-story-link" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${owned?tripCopy('가구 상세','Furniture details'):'이야기 '+lv+' / 10'}</button>${growth}
-   <div class="furniture-toolbar"><button class="button secondary action-compact" ${owned?`data-furniture="${f.id}"`:`data-quest-guide="furniture:${f.id}"`}>${on?'회수하기':owned?'은하계에 설치':'획득 퀘스트 보기'}</button></div>
-  </div></article>`;
+  <div class="furniture-info"><span class="effect-badge">${furnitureEffect(state,f.id)}</span>${growth}
+   <div class="furniture-toolbar"><button class="button secondary ${owned?'':'action-accent'} action-compact" ${owned?`data-furniture="${f.id}"`:`data-quest-guide="furniture:${f.id}"`}>${on?'회수하기':owned?'은하계에 설치':'획득 퀘스트 보기'}</button></div>
+  </div>
+  <button type="button" class="text-button card-footer-action furniture-story-footer" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${owned?tripCopy('가구 상세','Furniture details'):`${uiIcon('story')}<span>${tripCopy('이야기 보기','View stories')}</span><small>${lv} / 10</small>`}</button></article>`;
 }
 function shelfHeader(title,art,placed,attribute,level){
  const status=placed?tripCopy('설치 중','On display'):tripCopy('보관 중','In storage');

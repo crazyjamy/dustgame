@@ -55,3 +55,21 @@
   outline-offset: 2px;
 }
 :is(#main, #modal) .button.primary:not(.text-button)::after { content: none; }
+
+/* Shop story entry uses the same full-width card footer as all themes. */
+#main #shopPanel .furniture-card > .furniture-story-footer {
+  gap: var(--space-related);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#main #shopPanel .furniture-story-footer > .ui-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+#main #shopPanel .furniture-story-footer > small {
+  font-size: var(--type-metadata);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}

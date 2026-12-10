@@ -77,7 +77,7 @@
 #modal .survey-journal .journal-date-group + .journal-date-group {
   margin-block-start: calc(var(--space-section) - var(--space-related));
 }
-#modal .survey-journal .notification-group {
+#modal .trip-book .survey-journal .notification-group {
   gap: var(--space-action);
   padding: 0;
   margin: 0;

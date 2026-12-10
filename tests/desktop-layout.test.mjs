@@ -12,5 +12,5 @@ test('expanded chapter markers and connectors share the header anchor', () => {
 test('desktop table reserves 54 percent for expansion cost and loads the layout stylesheet', () => {
   assert.match(css, /@media \(min-width: 768px\)[\s\S]*?growth-levels th:first-child \{ width: 28%; \}/);
   assert.match(css, /thead th:nth-child\(2\) \{ width: 18%; \}/);
-  assert.match(html, /notebook-layout\.css\?v=pc-layout-1/);
+  assert.match(html, /notebook-layout\.css\?v=record-scroll-1/);
 });

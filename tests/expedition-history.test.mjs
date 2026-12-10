@@ -58,3 +58,22 @@ test('four record conditions, next unread episode and final removal use actual r
  assert.deepEqual(render(0),['탐사 일지']);
  assert.match(source,/if\(card.querySelector\('\.trip-tab\[data-trip-tab="discover"\]\[aria-pressed="true"\]'\)\)refreshRecordStory\(card\)/);
 });
+
+test('combined public log reveals five records at a time without removing saved records',()=>{
+ const state=createState(now);
+ state.expeditionHistory=Array.from({length:35},(_,i)=>({at:now+i,dustId:'crumb',kind:'random',destination:'Trip '+i,name:'Sol',result:'returned',loot:[]}));
+ state.deskArchive={version:1,records:[{at:now+36,dustId:'crumb',name:'Sol',items:[],complete:true}],clears:1};
+ state.adventureCount=36;
+ const before=JSON.stringify(state);
+ const ctx={state,expeditionHistory,Intl,userPrefs:{language:'en'},tripCopy:(ko,en)=>en,displayCopy:x=>x,esc:x=>x,uiIcon:()=>'',getDust:()=>null,speciesPortrait:()=>'',DESK_ITEMS:[],notificationRow:r=>'<article>'+r.title+'</article>',journalDateGroups:(rows,render)=>rows.map(render).join('')};
+ vm.createContext(ctx);
+ vm.runInContext(source.slice(source.indexOf('const RECORD_PAGE_SIZE='),source.indexOf("\ndocument.addEventListener('change'",source.indexOf('const RECORD_PAGE_SIZE='))),ctx);
+ for(const n of [5,10,15,20,25,30,35,40]){
+  const html=vm.runInContext('surveyLog(true,'+n+')',ctx);
+  assert.equal((html.match(/<article>/g)||[]).length,Math.min(n,36));
+  assert.match(html,/Outer Observatory/);
+  assert.equal(html.includes('data-expedition-more'),n<36);
+ }
+ assert.equal(JSON.stringify(state),before);
+ assert.equal(expeditionHistory(restore(before,now+100)).length,35);
+});

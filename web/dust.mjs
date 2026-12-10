@@ -2779,12 +2779,13 @@ function updateDesk(p){if(page!=='explore'||!state.deskRun)return;if(p.message)$
 function returnDesk(legacyReturn=false){const result=finishDesk(state,Date.now(),{legacyReturn:legacyReturn===true});if(!result.ok)return toast(result.message);if(result.complete||result.rewards.length)greetReturningStar(state.dusts.find(d=>d.uid===result.record.uid));save();go('room');sounds.play(result.complete?'birth':'gold');modal(result.complete?'외곽 관측소 탐사 완료':'다시 우리 은하계로.',`<div class="desk-return-seal">${result.complete?'✧':'⌂'}</div><p>${result.complete?'화물 상자를 밀고 숨은 길을 찾아,<br>세 가지 재료를 모두 모아 돌아왔어요.':'주머니에 챙긴 재료를 들고 돌아왔어요.<br>루미와 함께 다른 탐험을 이어가요.'}</p><div class="desk-return-loot">${result.rewards.map(i=>`<span>${icon(i.material)}<b>${i.label} ×${i.amount}</b></span>`).join('')||'<p>이번에는 빈손이지만, 다음 걸음은 조금 덜 낯설 거예요.</p>'}</div>${result.sparkles?`<p>혜성 얼음 시료 · ${rewardAmount(uiIcon('sparkle'),'반짝이',result.sparkles,'sparkle')}</p>`:''}<p class="desk-return-story">${result.complete?'“커다란 물건 사이에도 내 몸 하나 지나갈 길이 있었어. 화물 상자가 비켜준 자리에 작은 이슬이 기다리고 있었어.”':tripCopy('“나에게는 멀었던 길이, 은하계에서 보면 작은 궤도 한 바퀴였어.”','“It felt so far out there. From home, it was just one tiny orbit.”')}</p><button class="button primary full" id="deskReturnDone">우리 은하계에서 쉬기 →</button><button class="text-button detail-link" data-desk-history>귀환 기록 다시 보기</button>`,()=>$('#deskReturnDone').onclick=close);}
 function deskHistory(){openTrips('survey-history');}
 function deskHistoryPanel(){return surveyLog()+surveyBack(state.deskRun?'survey':'discover',state.deskRun?tripCopy('탐사 이어가기','Resume survey'):tripCopy('기록으로','Back to records'));}
-function surveyLog(includeExpeditions=false){
+const RECORD_PAGE_SIZE=5;
+function surveyLog(includeExpeditions=false,limit=RECORD_PAGE_SIZE){
  const {records,clears}=state.deskArchive;
  const time=new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
  const history=includeExpeditions?expeditionHistory(state):[];
  const all=[...records.map(e=>({...e,kind:'survey'})),...history].sort((a,b)=>b.at-a.at);
- const rows=journalDateGroups(all,e=>{
+ const rows=journalDateGroups(includeExpeditions?all.slice(0,limit):all,e=>{
   if(e.kind!=='survey'){
    const kind=({random:tripCopy('랜덤 탐험','Random expedition'),chosen:tripCopy('지정 탐험','Chosen expedition'),distant:tripCopy('먼 하늘 원정','Distant sky expedition'),legacy:tripCopy('모험','Adventure')})[e.kind];
    const skyName=e.skyTarget&&practiceStories.find(s=>s.id===e.skyTarget)?.name;
@@ -2806,7 +2807,7 @@ function surveyLog(includeExpeditions=false){
  });
  const previous=includeExpeditions?Math.max(0,state.adventureCount-clears-history.length):0;
  const prior=previous?`<p class="journal-line">${tripCopy('이전 탐험 '+previous+'회 · 상세 기록은 이번 업데이트부터 남아요.','Earlier expeditions: '+previous+' · Detailed records begin with this update.')}</p>`:'';
- return `<section class="desk-entry expedition-entry survey-journal journal-section"><header class="expedition-heading"><span class="expedition-icon">${uiIcon('journal')}</span><div><h3 tabindex="-1">${includeExpeditions?tripCopy('탐험과 탐사 일지','Expedition and survey log'):tripCopy('외곽 관측소의 탐사 일지','Observatory survey log')}</h3><small>${includeExpeditions?tripCopy('탐험 '+Math.max(0,state.adventureCount-clears)+'회 · 직접 탐사 완주 '+clears+'회','Expeditions: '+Math.max(0,state.adventureCount-clears)+' · Completed surveys: '+clears):tripCopy('완주 '+clears+'회','Completed surveys: '+clears)}</small></div></header>${prior}${rows||(!previous?'<p>'+tripCopy('아직 탐사 기록이 없어요.','No surveys recorded yet.')+'</p>':'')}</section>`;
+ return `<section class="desk-entry expedition-entry survey-journal journal-section"><header class="expedition-heading"><span class="expedition-icon">${uiIcon('journal')}</span><div><h3 tabindex="-1">${includeExpeditions?tripCopy('탐험과 탐사 일지','Expedition and survey log'):tripCopy('외곽 관측소의 탐사 일지','Observatory survey log')}</h3><small>${includeExpeditions?tripCopy('탐험 '+Math.max(0,state.adventureCount-clears)+'회 · 직접 탐사 완주 '+clears+'회','Expeditions: '+Math.max(0,state.adventureCount-clears)+' · Completed surveys: '+clears):tripCopy('완주 '+clears+'회','Completed surveys: '+clears)}</small></div></header>${prior}${rows||(!previous?'<p>'+tripCopy('아직 탐사 기록이 없어요.','No surveys recorded yet.')+'</p>':'')}${includeExpeditions&&all.length>limit?`<button class="button secondary full" data-expedition-more="${limit+RECORD_PAGE_SIZE}">${tripCopy('더 보기','Show more')} · ${Math.min(limit,all.length)}/${all.length}</button>`:''}</section>`;
 }
 
 document.addEventListener('change',event=>{if(event.target.matches('[data-record-copy]')){const id=event.target.dataset.recordCopy,uid=Number(event.target.value);detail(id,uid);$('#recordCopy')?.focus();}});
@@ -3290,7 +3291,7 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
   body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+surveyLog(true);
 
  }
- modal('루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content" id="tripBookContent">${body}</div></div>`,undefined,{keepSeen:!!document.querySelector("#modal:not(.hidden) .trip-book")});
+ modal('루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content" id="tripBookContent" data-trip-panel="${tab}">${body}</div></div>`,undefined,{keepSeen:!!document.querySelector("#modal:not(.hidden) .trip-book")});
  $('.modal-card').classList.add('trip-book-dialog');
  const nav=$('.trip-book > nav');
  if(tab==='sky')nav.scrollLeft=0;
@@ -3300,6 +3301,19 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const a=b.dataset,j=journal(state);
+ if(a.expeditionMore){
+  const section=b.closest('.survey-journal'),limit=Number(a.expeditionMore);
+  if(!section||!Number.isSafeInteger(limit)||limit<RECORD_PAGE_SIZE)return;
+  const parent=section.parentElement,scroller=section.closest('.trip-book-content'),top=scroller?.scrollTop;
+  const displayed=section.querySelectorAll('.notification-row').length;
+  section.outerHTML=surveyLog(true,limit);
+  const updated=parent.querySelector('.survey-journal');
+  const next=updated.querySelectorAll('.notification-row')[displayed];
+  if(next){next.tabIndex=-1;next.focus({preventScroll:true});}
+  else updated.querySelector('h3')?.focus({preventScroll:true});
+  if(scroller)scroller.scrollTop=top;
+  return;
+ }
  if('starlightWindow' in a)return windowStory();
  if(a.distantPlan)return openTrips('trip',null,'#lumi-distant-target',a.distantPlan);
  if(a.distantStart){

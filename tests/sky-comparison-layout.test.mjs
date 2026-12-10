@@ -32,7 +32,7 @@ test('calendar detail links reuse one shared chevron and figure sizing excludes 
  const source=read('dust.mjs'), style=read('monthly-sky.css'), shared=read('galaxy-theme.css');
  const calendar=source.slice(source.indexOf('function calendar(){'),source.indexOf('const tripDiscoveries='));
  const links=[...calendar.matchAll(/<button class="text-button detail-link[^"]*"[^>]*>[\s\S]*?<\/button>/g)];
- assert.equal(links.length,3);
+ assert.equal(links.length,2);
  for(const [link] of links)assert.doesNotMatch(link,/uiIcon\('next'\)|<svg/);
  assert.match(shared,/\.text-button\.detail-link::after/);
  assert.match(style,/\.sky-day-figure > svg\s*\{/);

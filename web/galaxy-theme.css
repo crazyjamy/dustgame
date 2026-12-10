@@ -3718,7 +3718,7 @@ input, textarea, select {
   }
 }
 
-#modal .trip-book nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; }
+#modal .trip-book nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; }
 #modal .trip-book nav .trip-tab { padding-inline:4px; white-space:normal; }
 #modal .lumi-options summary { cursor:pointer; min-height:44px; align-content:center; }
 #modal .lumi-options .button { width:100%; margin-block:3px; }

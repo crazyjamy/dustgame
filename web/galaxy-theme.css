@@ -3722,21 +3722,21 @@ input, textarea, select {
 #modal .trip-book nav .trip-tab { padding-inline:4px; white-space:normal; }
 #modal .lumi-options summary { cursor:pointer; min-height:44px; align-content:center; }
 #modal .lumi-options .button { width:100%; margin-block:3px; }
-#modal .lumi-place { display:grid; gap:12px; text-align:start; }
-#modal .lumi-place > header,
-#modal .lumi-place .lumi-recipe,
-#modal .lumi-place .lumi-remaining { display:grid; gap:4px; min-width:0; margin:0; }
-#modal .lumi-place :is(h3,h4,p,ul) { margin:0; line-height:1.45; }
-#modal .lumi-place header h3 { font-size:var(--type-item-title); color:var(--color-text-primary); }
-#modal .lumi-place p { font-size:var(--text-body); color:var(--color-text-reading); }
-#modal .lumi-place .recipe-material,
-#modal .lumi-place .lumi-remaining h4,
-#modal .lumi-place .help-text { color:var(--color-text-secondary); font-size:var(--type-metadata); }
-#modal .lumi-place .lumi-remaining ul { padding-inline-start:1.2em; color:var(--color-text-reading); font-size:var(--text-body); }
-#modal .lumi-place > .button { margin-block:0; }
+#collectionPanel .lumi-place { display:grid; gap:12px; text-align:start; }
+#collectionPanel .lumi-place > header,
+#collectionPanel .lumi-place .lumi-recipe,
+#collectionPanel .lumi-place .lumi-remaining { display:grid; gap:4px; min-width:0; margin:0; }
+#collectionPanel .lumi-place :is(h3,h4,p,ul) { margin:0; line-height:1.45; }
+#collectionPanel .lumi-place header h3 { font-size:var(--type-item-title); color:var(--color-text-primary); }
+#collectionPanel .lumi-place p { font-size:var(--text-body); color:var(--color-text-reading); }
+#collectionPanel .lumi-place .recipe-material,
+#collectionPanel .lumi-place .lumi-remaining h4,
+#collectionPanel .lumi-place .help-text { color:var(--color-text-secondary); font-size:var(--type-metadata); }
+#collectionPanel .lumi-place .lumi-remaining ul { padding-inline-start:1.2em; color:var(--color-text-reading); font-size:var(--text-body); }
+#collectionPanel .lumi-place > .button { margin-block:0; }
 #modal .trip-book-content > .lumi-place[aria-disabled="true"] { background:var(--color-surface-panel); }
-#modal .lumi-place[aria-disabled="true"] :is(h3,h4,p) { color:var(--color-text-disabled); }
-#modal .lumi-place[aria-disabled="true"] .furniture-art { filter:grayscale(1); opacity:.65; }
+#collectionPanel .lumi-place[aria-disabled="true"] :is(h3,h4,p) { color:var(--color-text-disabled); }
+#collectionPanel .lumi-place[aria-disabled="true"] .furniture-art { filter:grayscale(1); opacity:.65; }
 
 #modal .trip-book-content > .button { margin-block:8px; }
 

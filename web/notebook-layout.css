@@ -7,16 +7,16 @@
 #modal .furniture-story-status ~ .growth-timeline { margin-block-start: var(--space-panel); }
 
 #modal .quest-guide-dialog #goalPanel { gap: var(--space-action); }
-#modal .lumi-place { gap: var(--space-action); }
-#modal .lumi-place .lumi-recipe { gap: var(--space-related); }
-#modal .lumi-place .recipe-material {
+#collectionPanel .lumi-place { gap: var(--space-action); }
+#collectionPanel .lumi-place .lumi-recipe { gap: var(--space-related); }
+#collectionPanel .lumi-place .recipe-material {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-caption) var(--space-related);
 }
-#modal .lumi-place .recipe-material > span:first-child { flex: none; display: inline-flex; }
-#modal .lumi-place .recipe-material .material-icon { width: 20px; height: 20px; }
+#collectionPanel .lumi-place .recipe-material > span:first-child { flex: none; display: inline-flex; }
+#collectionPanel .lumi-place .recipe-material .material-icon { width: 20px; height: 20px; }
 #modal .trip-book-content > .button[data-postcards] { margin-block-start: var(--space-action); }
 
 @media (max-width: 767px) {
@@ -75,7 +75,7 @@
   }
 }
 
-#modal .trip-book-content .lumi-design-list {
+#collectionPanel .lumi-design-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
   gap: var(--space-related);
@@ -83,8 +83,8 @@
   padding: 0;
   background: transparent;
 }
-#modal .design-tile {
-  width: 100%; min-width: 0; margin: 0; border: 0; border-radius: var(--radius-popup);
+#collectionPanel .design-tile {
+  width: 100%; min-width: 0; margin: 0; border: 0; border-radius: var(--radius-card);
   position: relative;
   display: grid;
   justify-items: center;
@@ -99,22 +99,24 @@
   background: var(--color-surface-raised);
   color: var(--color-text-primary);
 }
-#modal .design-tile > small { color: var(--color-text-secondary); font-size: var(--type-metadata); }
-#modal .design-tile > .ui-icon { position: absolute; top: 12px; right: 10px; width: 14px; }
-#modal .design-ring, #modal .design-ring > span { display: grid; place-items: center; border-radius: var(--radius-circle); }
-#modal .design-ring {
+#collectionPanel .design-tile > small { color: var(--color-text-secondary); font-size: var(--type-metadata); }
+#collectionPanel .design-tile > .ui-icon { position: absolute; top: 12px; right: 10px; width: 14px; }
+#collectionPanel .design-ring, #collectionPanel .design-ring > span { display: grid; place-items: center; border-radius: var(--radius-circle); }
+#collectionPanel .design-ring {
   width: 58px;
   height: 58px;
   margin-bottom: 4px;
   background: conic-gradient(var(--color-progress-fill) var(--fill), var(--color-progress-track) 0);
 }
-#modal .design-ring > span { width: 48px; height: 48px; background: var(--color-surface-raised); }
-#modal .design-ring .furniture-art { width: 34px; height: 34px; }
-#modal .trip-blueprint.record-list-content { padding: var(--space-panel); border-radius: var(--radius-card); background: var(--color-surface-raised); }
-#modal .design-tile:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -4px; }
+#collectionPanel .design-ring > span { width: 48px; height: 48px; background: var(--color-surface-raised); }
+#collectionPanel .design-ring .furniture-art { width: 34px; height: 34px; }
+#collectionPanel .trip-blueprint.record-list-content { padding: var(--space-panel); border-radius: var(--radius-card); background: var(--color-surface-raised); }
+#collectionPanel .design-tile:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -4px; }
 @media (hover: hover) {
-  #modal .design-tile:hover { background: var(--color-surface-hover); }
+  #collectionPanel .design-tile:hover { background: var(--color-surface-hover); }
 }
 
-#modal .design-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-action-primary); }
-#modal #lumiDesignDetail:empty { display: none; }
+#collectionPanel .design-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-action-primary); }
+#collectionPanel #lumiDesignDetail:empty { display: none; }
+
+#collectionPanel .collection-designs {display:grid;gap:var(--space-related);margin-bottom:var(--space-section)}

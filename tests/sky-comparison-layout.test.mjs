@@ -16,7 +16,7 @@ test('calendar distinguishes date-scoped actions from cross-date archive and ref
  assert.match(source,/day===now\?distantCalendarAction/);
  assert.match(source,/day===now && .*calendarTripAction\(\)/);
  assert.match(source,/sky-today-button" data-sky-day="\$\{now\}"/);
- assert.match(source,/const records=recordGroup[\s\S]*?data-sky-collection="stories"/);
+ assert.match(source,/collectionTab==='sky'\?skyCollection\(\)/);
  assert.match(source,/if\(skyView\)skyView\.outerHTML=renderSky\(\)/);
 });
 
@@ -78,11 +78,10 @@ test('comparison summary controls its own spacing and places record before actio
  assert.match(css,/\.sky-day-summary > :is\(h3,p,\.observation-note,\.button,\.text-button\)\s*\{\s*margin: 0/);
 });
 
-test("discovery records share one list of navigation rows",()=>{
+test("discovery links to survey history and designs live in Collections",()=>{
  const source=read("dust.mjs");
- const group=source.match(/const records=recordGroup\(\[([\s\S]*?)\]\);/)[1];
- for(const action of ['data-postcards','data-sky-collection="stories"','data-desk-history']){
-  assert.ok(group.split('\n').some(line=>line.includes('storyRow(')&&line.includes(action)));
- }
- assert.match(source,/lumi-discovery-records[^\n]+\$\{records\}/);
+ const discovery=source.slice(source.indexOf('  const history=state.deskArchive.records.length?storyRow'),source.indexOf(" modal('루미의 탐험 수첩'"));
+ assert.match(discovery,/data-desk-history/);
+ assert.doesNotMatch(discovery,/data-postcards|data-sky-collection|destinationCards/);
+ assert.match(source,/class="collection-designs"[\s\S]*?destinationCards\(journal\(state\),selectedDesign\)/);
 });

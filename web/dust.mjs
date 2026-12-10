@@ -94,6 +94,7 @@ let offlineReturn=Date.now()-state.life.lastSeen>=60000,goalHTML='',lastShownRet
 resumeLife(state);
 let dustFilter='all',postcardKind='adventure',postcardRoute='all',postcardShowMissing=false;
 let roomDialogOpen=false,lifeLastTick=0,hidePlacementStars=false,placementMode=false;
+let selectedDesign=null;
 let collectionTab='dust',shopTab='furniture',storageTab='stars',adventureDialogOpen=false;
 
 let deskScene=null;
@@ -298,7 +299,7 @@ function setMixRecipesOpen(open){
 function refreshMix(focusId=null){if(!mixDialogOpen||!$('#mixContent'))return;const recipesOpen=$('#recipeToggle')?.getAttribute('aria-expanded')==='true';$('#mixContent').innerHTML=mixContent();if(recipesOpen)setMixRecipesOpen(true);if(focusId)$('#'+focusId)?.focus({preventScroll:true});}
 function renderMix(){return renderRoom();}
 function renderCollection(){
- const tabs=[['dust','collection','모은 별'],['recipes','recipe','조합 기록',state.collectionBook.discovered.length],['postcards','mail',tripCopy('엽서','Postcards')],['sky','story','별자리 이야기'],['themes','sparkle','테마 수집',state.collectionBook.claimed.length+'/'+THEMES.length]];
+ const tabs=[['dust','collection','모은 별'],['recipes','recipe','조합 기록',state.collectionBook.discovered.length],['postcards','mail',tripCopy('엽서','Postcards')],['sky','story','별자리 이야기'],['themes','sparkle',tripCopy('수집','Collections')]];
  return `<div class="collection-switch collection-record-tabs" role="tablist" aria-label="모은 기록">${tabs.map(([id,glyph,label,count])=>`<button id="collection-tab-${id}" role="tab" data-collection-tab="${id}" aria-selected="${collectionTab===id}" aria-controls="collectionPanel" tabindex="${collectionTab===id?0:-1}" class="${collectionTab===id?'active':''}">${uiIcon(glyph)}<span class="tab-label">${label}</span>${count===undefined?'':`<small>${count}</small>`}</button>`).join('')}</div><section id="collectionPanel" role="tabpanel" tabindex="0" aria-labelledby="collection-tab-${collectionTab}">${collectionTab==='dust'?renderDustCollection():collectionTab==='recipes'?renderRecipeJournal():collectionTab==='themes'?renderThemes():collectionTab==='sky'?skyCollection():renderPostcards()}</section>`;
 }
 
@@ -2591,7 +2592,9 @@ function renderThemes(){
     <div class="theme-members">${members}</div>
     <div class="theme-prize"><span>꾸미기 보상 · ${t.reward}</span>${action}</div></article>`;
  });
- return `<p class="collection-intro">테마를 완성하면 은하계를 꾸밀 장식을 받아요.</p><div class="theme-grid">${cards}</div>`;
+ return `<section class="collection-designs"><h2>${tripCopy('도안과 설치물','Designs and furniture')}</h2>
+ ${destinationCards(journal(state),selectedDesign)}<div id="lumiDesignDetail">${selectedDesign===null?'':destinationDetail(selectedDesign)}</div></section>
+ <section><h2>${tripCopy('테마 수집','Theme collection')} <small>${state.collectionBook.claimed.length}/${THEMES.length}</small></h2><p class="collection-intro">테마를 완성하면 은하계를 꾸밀 장식을 받아요.</p><div class="theme-grid">${cards}</div></section>`;
 }
 function themeArt(id){const shape=id==='neighbors'?'<rect x="12" y="17" width="76" height="64" rx="6" fill="#f4e6bf" stroke="#b5a477" stroke-width="4"/><g fill="#e4be6c"><circle cx="33" cy="41" r="9"/><circle cx="58" cy="41" r="9"/><circle cx="32" cy="64" r="9"/><circle cx="56" cy="64" r="9"/><circle cx="76" cy="53" r="8"/></g>':id==='forest'?'<path d="M6 18Q50 56 94 18" stroke="#a3b28b" fill="none" stroke-width="3"/><g fill="#acc58d"><ellipse cx="23" cy="38" rx="8" ry="16" transform="rotate(-30 23 38)"/><ellipse cx="50" cy="48" rx="8" ry="16"/><ellipse cx="77" cy="38" rx="8" ry="16" transform="rotate(30 77 38)"/></g>':'<circle cx="50" cy="48" r="36" fill="#e9e2bd" opacity=".3"/><path d="M64 18A32 32 0 1 0 80 66A31 31 0 0 1 64 18" fill="#e7d68f" stroke="#b6a573" stroke-width="2"/><path d="m77 20 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#cfbdde"/>';return `<svg viewBox="0 0 100 100" aria-hidden="true">${shape}</svg>`;}
 function themeDecorations(){return `<div class="theme-room-decor" aria-label="테마 수집으로 받은 장식">${THEMES.filter(t=>state.collectionBook.placed.includes(t.id)).map(t=>`<span class="theme-room-item theme-${t.id}" role="img" aria-label="수집 완성 보상 · ${t.reward}">${themeArt(t.id)}</span>`).join('')}</div>`;}
@@ -2976,7 +2979,7 @@ function maybeShowFinalStory(){
 }
 function openMonthlyChoice(id) {
  monthViewId=id;
- openTrips('sky',null,null,'#monthlyArchive');
+ openTrips('sky',null,'#monthlyArchive');
 }
 document.addEventListener('change',e=>{
  if(e.target.id==='windowStoryChoice')return windowStory(e.target.value);
@@ -3223,7 +3226,7 @@ function lumiDistantCard(target=''){
  const options=targets.map(({story,city})=>`<button class="button secondary full" data-distant-start="${story.id}" ${busy||!pet?'disabled':''} ${target===story.id?'id="lumi-distant-target"':''}>${esc(displayCopy(story.name))} · ${esc(userPrefs.language==='en'?city.english:city.name)} · ${monthStatus(state,story,day).credits}/5</button>`).join('');
  return `<section class="trip-report" id="lumi-distant" tabindex="-1"><h3>${tripCopy('먼 하늘 원정','Distant sky expedition')}</h3><p>${tripCopy('다른 하늘의 별자리와 이야기를 발견해요.','Discover constellations and stories in distant skies.')}</p>${locked?`<p>${tripCopy('은하계 Lv.10에서 열려요.','Opens at Galaxy Lv.10.')}</p>`:busy?`<p>${tripCopy('별이 돌아오면 새로운 원정을 시작할 수 있어요.','Start a new expedition when your star returns.')}</p>`:options||`<p>${tripCopy('지금 관측할 수 있는 새로운 먼 하늘이 없어요.','No new distant sky is available right now.')}</p>`}</section>`;
 }
-function openTrips(tab='trip',target=null,focusPlace=null,focusSelector='',distantTarget=''){
+function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
 
  const j=journal(state),t=j.trip,pet=selected();
  const surveyPage=tab==='survey'||tab==='survey-history';
@@ -3249,16 +3252,13 @@ function openTrips(tab='trip',target=null,focusPlace=null,focusSelector='',dista
   body=(state.deskRun&&!ready?survey:'')+body+lumiDistantCard(distantTarget)+(state.deskRun&&ready?survey:'')+legacy;
  }else if(tab==='discover'){
   const rewards=(tripReady?body:'')+legacyTravelers(state.adventures.filter(q=>q.end<=now));
-  const records=recordGroup([
-   state.life.postcards.length?storyRow({title:tripCopy('받은 모험 엽서','Expedition postcards'),label:tripCopy(state.life.postcards.length+'장',String(state.life.postcards.length)),action:'data-postcards',icon:'next'}):'',
-   storyRow({title:tripCopy('모은 별자리 이야기 보기','View collected constellation stories'),action:'data-sky-collection="stories"',icon:'next'}),
-   state.deskArchive.records.length?storyRow({title:tripCopy('이전 탐사 기록 보기','View past survey records'),action:'data-desk-history',icon:'next'}):''
-  ]);
+  const history=state.deskArchive.records.length?storyRow({title:tripCopy('탐사 기록 보기','View survey records'),action:'data-desk-history',icon:'next'}):'';
   body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+
-   `<section class="trip-report lumi-discovery-records"><h3>${tripCopy('발견 기록','Discovery records')}</h3>${records}</section><h3 class="lumi-section-title">${tripCopy('도안과 설치물','Designs and furniture')}</h3>`+destinationCards(j,focusPlace)+`<div id="lumiDesignDetail">${focusPlace===null?'':destinationDetail(focusPlace)}</div>`;
+   (history?`<section class="trip-report lumi-discovery-records"><h3>${tripCopy('발견 기록','Discovery records')}</h3>${recordGroup(history)}</section>`:'');
+  if(!body)body=`<p class="collection-intro">${tripCopy('탐험에서 돌아오면 이곳에서 발견과 보상을 확인할 수 있어요.','Return from an expedition to see discoveries and rewards here.')}</p>`;
+
  }
  modal('루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content" id="tripBookContent">${body}</div></div>`,undefined,{keepSeen:!!document.querySelector("#modal:not(.hidden) .trip-book")});
- if(focusPlace!==null)document.getElementById('lumi-place-'+focusPlace)?.focus();
  $('.modal-card').classList.add('trip-book-dialog');
  const nav=$('.trip-book > nav');
  if(tab==='sky')nav.scrollLeft=0;
@@ -3269,7 +3269,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const a=b.dataset,j=journal(state);
  if('starlightWindow' in a)return windowStory();
- if(a.distantPlan)return openTrips('trip',null,null,'#lumi-distant-target',a.distantPlan);
+ if(a.distantPlan)return openTrips('trip',null,'#lumi-distant-target',a.distantPlan);
  if(a.distantStart){
   const p=selected(),story=practiceStories.find(s=>s.id===a.distantStart);
   if(currentRoom(state).theme<1||!p||!story||monthStatus(state,story,today()).credits>=5||!distantSkyOptions(today()).some(x=>x.name===story.name))return;
@@ -3296,7 +3296,7 @@ document.addEventListener('click',e=>{
    toast(tripCopy('관측 노트를 저장하지 못했어요. 다시 시도해 주세요.','Could not save the observing note. Please try again.'));
   }
   if(page==='collection'&&collectionTab==='sky')$('#collectionPanel').innerHTML=skyCollection();
-  return openTrips('sky',null,null,'#otherSkyTitle');
+  return openTrips('sky',null,'#otherSkyTitle');
  }
  if('skyCollection' in a){
   collectionTab='sky';
@@ -3307,7 +3307,7 @@ document.addEventListener('click',e=>{
   else $('#collection-tab-sky')?.focus();
   return;
  }
- if('monthBack' in a)return openTrips('sky',null,null,skyReaderFocus);
+ if('monthBack' in a)return openTrips('sky',null,skyReaderFocus);
  if(a.monthTrip){
   if(selectStory(state,monthly.byId(a.monthTrip),today()))save();
   monthViewId=a.monthTrip;
@@ -3333,7 +3333,10 @@ document.addEventListener('click',e=>{
  if('tripPlan' in a)return openTrips(pendingReturns(state)?'discover':'trip',a.tripPlan==='random'?null:Number(a.tripPlan));
  if('tripDesign' in a){
   const i=Number(a.tripDesign),panel=$('#lumiDesignDetail');
-  if(!panel||!b.classList.contains('design-tile'))return openTrips('discover',null,i);
+  selectedDesign=i;
+  if(!panel||!b.classList.contains('design-tile')){
+   collectionTab='themes';go('collection');document.getElementById('lumi-place-'+i)?.focus();return;
+  }
   for(const tile of document.querySelectorAll('.design-tile'))tile.setAttribute('aria-pressed',String(tile===b));
   panel.innerHTML=destinationDetail(i);
   panel.scrollIntoView({block:'nearest'});
@@ -3402,7 +3405,7 @@ document.addEventListener('click',e=>{
   }else result();
   return;
  }
- else {const action=['buy','craft','place','upgrade'].find(k=>b.hasAttribute('data-trip-'+k));if(!action)return;ok=workshop(state,action,Number(b.getAttribute('data-trip-'+action)));if(ok){save();if(action==='upgrade')refreshFurnitureUpgrade(b);else render();if(action==='craft'){if(b.closest('.trip-blueprint'))openTrips('discover',null,Number(a.tripCraft));toast('가구를 제작했어요. 보관함에서 강화할 수 있어요.','check');}}return;}
+ else {const action=['buy','craft','place','upgrade'].find(k=>b.hasAttribute('data-trip-'+k));if(!action)return;ok=workshop(state,action,Number(b.getAttribute('data-trip-'+action)));if(ok){save();if(action==='upgrade')refreshFurnitureUpgrade(b);else render();if(action==='craft'){if(b.closest('.trip-blueprint'))document.getElementById('lumi-place-'+a.tripCraft)?.focus();toast('가구를 제작했어요. 보관함에서 강화할 수 있어요.','check');}}return;}
  if(ok){save();render();openTrips('trip');}
 });
 

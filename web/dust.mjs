@@ -2007,6 +2007,15 @@ function claimJournalGifts(button){
  sounds.play('gold');
  toast(tripCopy('반짝이 '+amount+'개를 받았어요.','Collected '+amount+' sparkles.'),'sparkle');
 }
+function journalDateGroups(items,renderEntry){
+  const groups=[];
+  for(const item of items){
+   const day=new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(item.at);
+   if(groups.at(-1)?.day!==day)groups.push({day,items:[]});
+   groups.at(-1).items.push(item);
+  }
+  return groups.map(({day,items})=>`<div class="journal-date-group"><h4 class="journal-date">${esc(day)}</h4>${recordGroup(items.map(renderEntry),'life-timeline notification-group')}</div>`).join('');
+ }
 function lifeBook(){
  const entries=journalCards(state.life.journal).sort((a,b)=>b.at-a.at);
  const offline=entries.filter(e=>e.kind==='offline');
@@ -2019,16 +2028,7 @@ function lifeBook(){
  const stories=unread.length?unread:gifts.length?offline.slice(0,1):[];
  const fresh=entries.find(e=>!e.seen&&!stories.includes(e));
  const previous=groupJournalHistory(entries.filter(e=>e.seen&&!stories.includes(e)));
- const dateGroups=items=>{
-  const groups=[];
-  for(const item of items){
-   const day=new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(item.at);
-   if(groups.at(-1)?.day!==day)groups.push({day,items:[]});
-   groups.at(-1).items.push(item);
-  }
-  return groups.map(({day,items})=>`<div class="journal-date-group"><h4 class="journal-date">${esc(day)}</h4>${recordGroup(items.map(journalEntry),'life-timeline notification-group')}</div>`).join('');
- };
- const section=(title,items,isNew)=>items.length?`<section class="journal-section${isNew?' needs-review':''}"><h3>${title}</h3>${dateGroups(items)}</section>`:'';
+ const section=(title,items,isNew)=>items.length?`<section class="journal-section${isNew?' needs-review':''}"><h3>${title}</h3>${journalDateGroups(items,journalEntry)}</section>`:'';
  let away='';
  if(stories.length){
   const lines=[...new Set(stories.slice().reverse().flatMap(e=>e.text.split('\n')))];
@@ -2040,7 +2040,7 @@ function lifeBook(){
    const keys=JSON.stringify(gifts.map(d=>[d.uid,d.day]));
    reward=`<div class="journal-reward"><small>${esc(names)} · ${tripCopy('별들이 머물던 자리에 작은 빛이 모였어요.','Little lights gathered where the stars had rested.')}</small><button class="button reward" data-journal-sparkle="${keys}">${tripCopy('반짝이 '+amount+'개 받기','Collect '+amount+(amount===1?' sparkle':' sparkles'))}</button></div>`;
   }
-  away=`<section class="journal-section journal-claims"><h3>${tripCopy('자리를 비운 동안','While you were away')}</h3>${dateGroups([story])}${reward}</section>`;
+  away=`<section class="journal-section journal-claims"><h3>${tripCopy('자리를 비운 동안','While you were away')}</h3>${journalDateGroups([story],journalEntry)}${reward}</section>`;
  }
  const timeline=away+section('새 소식',unread.length?[]:fresh?[fresh]:[],true)+section('네가 없는 동안에도',previous,false);
  modal('은하계 생활 수첩',`${timeline||'<p class="empty-life">아직 별들이 남긴 기록이 없어요.</p>'}<p class="life-footnote help-text">생활 기록은 최근 120개, 발견한 엽서·추억·후일담은 계속 보관해요.</p>`,()=>{
@@ -2777,7 +2777,22 @@ function updateDesk(p){if(page!=='explore'||!state.deskRun)return;if(p.message)$
 function returnDesk(legacyReturn=false){const result=finishDesk(state,Date.now(),{legacyReturn:legacyReturn===true});if(!result.ok)return toast(result.message);if(result.complete||result.rewards.length)greetReturningStar(state.dusts.find(d=>d.uid===result.record.uid));save();go('room');sounds.play(result.complete?'birth':'gold');modal(result.complete?'외곽 관측소 탐사 완료':'다시 우리 은하계로.',`<div class="desk-return-seal">${result.complete?'✧':'⌂'}</div><p>${result.complete?'화물 상자를 밀고 숨은 길을 찾아,<br>세 가지 재료를 모두 모아 돌아왔어요.':'주머니에 챙긴 재료를 들고 돌아왔어요.<br>루미와 함께 다른 탐험을 이어가요.'}</p><div class="desk-return-loot">${result.rewards.map(i=>`<span>${icon(i.material)}<b>${i.label} ×${i.amount}</b></span>`).join('')||'<p>이번에는 빈손이지만, 다음 걸음은 조금 덜 낯설 거예요.</p>'}</div>${result.sparkles?`<p>혜성 얼음 시료 · ${rewardAmount(uiIcon('sparkle'),'반짝이',result.sparkles,'sparkle')}</p>`:''}<p class="desk-return-story">${result.complete?'“커다란 물건 사이에도 내 몸 하나 지나갈 길이 있었어. 화물 상자가 비켜준 자리에 작은 이슬이 기다리고 있었어.”':tripCopy('“나에게는 멀었던 길이, 은하계에서 보면 작은 궤도 한 바퀴였어.”','“It felt so far out there. From home, it was just one tiny orbit.”')}</p><button class="button primary full" id="deskReturnDone">우리 은하계에서 쉬기 →</button><button class="text-button detail-link" data-desk-history>귀환 기록 다시 보기</button>`,()=>$('#deskReturnDone').onclick=close);}
 function deskHistory(){openTrips('survey-history');}
 function deskHistoryPanel(){return surveyLog()+surveyBack(state.deskRun?'survey':'discover',state.deskRun?tripCopy('탐사 이어가기','Resume survey'):tripCopy('기록으로','Back to records'));}
-function surveyLog(){return `<section class="desk-entry expedition-entry"><header class="expedition-heading"><span class="expedition-icon">${uiIcon('journal')}</span><h3>외곽 관측소의 탐사 일지</h3></header><p>완주 ${state.deskArchive.clears}회 · 최근 귀환 기록을 간직해요.<br>함께 발견한 길의 기록을 그대로 간직해요.</p><div class="desk-history">${state.deskArchive.records.map(e=>`<article><b>${esc(e.name)} · ${e.complete?'숨은 길까지 완주':'잠깐의 산책'}</b><small>${new Date(e.at).toLocaleString(userPrefs.language)}</small><p>${e.items.length?e.items.map(id=>DESK_ITEMS.find(i=>i.id===id).name).join(' · '):'가벼운 주머니로 돌아왔어요.'}</p></article>`).join('')||'<p>아직 첫 발자국을 기다리고 있어요.</p>'}</div></section>`;}
+function surveyLog(){
+ const {records,clears}=state.deskArchive;
+ const time=new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
+ const rows=journalDateGroups(records,e=>{
+  const loot=e.items.map((id,index)=>{
+   const item=DESK_ITEMS.find(item=>item.id===id);
+   return displayCopy(item.label)+(e.amounts?' ×'+e.amounts[index]:'');
+  });
+  if(e.sparkles)loot.push(tripCopy('반짝이','Sparkles')+' ×'+e.sparkles);
+  const result=loot.length?tripCopy('획득 · ','Collected · ')+loot.join(' · '):tripCopy('가져온 재료 없음','No materials collected');
+  return notificationRow({title:tripCopy('외곽 관측소','Outer Observatory'),time:time.format(e.at),
+   label:e.name+' · '+(e.complete?tripCopy('숨은 길까지 완주','Hidden route completed'):tripCopy('잠깐의 산책','Short outing')),
+   art:speciesPortrait(e.dustId),body:`<p class="journal-line">${esc(result)}</p>`});
+ });
+ return `<section class="desk-entry expedition-entry survey-journal journal-section"><header class="expedition-heading"><span class="expedition-icon">${uiIcon('journal')}</span><div><h3>${tripCopy('외곽 관측소의 탐사 일지','Observatory survey log')}</h3><small>${tripCopy('완주 '+clears+'회','Completed surveys: '+clears)}</small></div></header>${rows||'<p>'+tripCopy('아직 탐사 기록이 없어요.','No surveys recorded yet.')+'</p>'}</section>`;
+}
 
 document.addEventListener('change',event=>{if(event.target.matches('[data-record-copy]')){const id=event.target.dataset.recordCopy,uid=Number(event.target.value);detail(id,uid);$('#recordCopy')?.focus();}});
 

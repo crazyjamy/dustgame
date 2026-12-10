@@ -83,16 +83,8 @@
   padding: 0;
   background: transparent;
 }
-#modal .lumi-design-list > details {
-  margin: 0;
-  min-width: 0;
-  padding: 0;
-  overflow: hidden;
-  border-radius: var(--radius-popup);
-  background: var(--color-surface-raised);
-}
-#modal .lumi-design-list > details[open] { grid-column: 1 / -1; }
 #modal .design-tile {
+  width: 100%; min-width: 0; margin: 0; border: 0; border-radius: var(--radius-popup);
   position: relative;
   display: grid;
   justify-items: center;
@@ -107,28 +99,8 @@
   background: var(--color-surface-raised);
   color: var(--color-text-primary);
 }
-#modal .design-tile::-webkit-details-marker { display: none; }
 #modal .design-tile > small { color: var(--color-text-secondary); font-size: var(--type-metadata); }
-#modal .design-tile > .ui-icon { position: absolute; top: 12px; right: 10px; width: 14px; transform: rotate(90deg); }
-#modal details[open] > .design-tile {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "ring title toggle" "ring status toggle";
-  justify-items: start;
-  align-items: center;
-  min-height: 76px;
-  padding: var(--space-action) var(--space-panel);
-  gap: 2px var(--space-action);
-  text-align: start;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-#modal details[open] > .design-tile .design-ring { grid-area: ring; margin: 0; }
-#modal details[open] > .design-tile > strong { grid-area: title; align-self: end; }
-#modal details[open] > .design-tile > small { grid-area: status; align-self: start; }
-#modal details[open] > .design-tile > .ui-icon {
-  grid-area: toggle;
-  position: static;
-  transform: rotate(-90deg);
-}
+#modal .design-tile > .ui-icon { position: absolute; top: 12px; right: 10px; width: 14px; }
 #modal .design-ring, #modal .design-ring > span { display: grid; place-items: center; border-radius: var(--radius-circle); }
 #modal .design-ring {
   width: 58px;
@@ -138,8 +110,33 @@
 }
 #modal .design-ring > span { width: 48px; height: 48px; background: var(--color-surface-raised); }
 #modal .design-ring .furniture-art { width: 34px; height: 34px; }
-#modal .lumi-design-list .record-list-content { padding: var(--space-panel); }
+#modal .trip-blueprint.record-list-content { padding: var(--space-panel); border-radius: var(--radius-card); background: var(--color-surface-raised); }
 #modal .design-tile:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -4px; }
 @media (hover: hover) {
   #modal .design-tile:hover { background: var(--color-surface-hover); }
 }
+
+#modal .mission-meter, #modal .mission-level {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-related);
+  margin-top: var(--space-related);
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+}
+#modal .mission-meter > span {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  background: conic-gradient(var(--color-progress-fill) calc(var(--ratio) * 1turn), var(--color-progress-track) 0);
+  mask: radial-gradient(transparent 50%, black 53%);
+}
+#modal .mission-meter > .mission-returns {
+  width: min(96px, 100%);
+  height: 9px;
+  background: linear-gradient(to right,var(--color-currency-gold) calc(var(--ratio) * 100%),var(--color-progress-track) 0);
+  mask: repeating-linear-gradient(to right,black 0 calc(100% / var(--steps) - 2px),transparent 0 calc(100% / var(--steps)));
+}
+#modal .mission-level strong { color: var(--color-progress-fill); font-size: var(--type-item-title); }
+#modal .mission-level progress { width: 100%; height: 6px; accent-color: var(--color-progress-fill); }

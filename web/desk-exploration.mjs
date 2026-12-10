@@ -19,6 +19,10 @@ export function initDesk(s){
  if(s.deskRun===undefined)s.deskRun=null;if(s.deskArchive===undefined)s.deskArchive={version:1,clears:0,records:[]};const a=s.deskArchive;
  if(!a||a.version!==1||!Number.isSafeInteger(a.clears)||a.clears<0||!Array.isArray(a.records)||a.records.length>12)throw Error('invalid exploration archive');
  for(const e of a.records)if(!DUSTS.some(d=>d.id===e.dustId)||(e.uid!==undefined&&(!Number.isSafeInteger(e.uid)||e.uid<1||e.uid>=s.nextUid))||typeof e.name!=='string'||e.name.length>100||typeof e.complete!=='boolean'||!Number.isFinite(e.at)||e.at<0||!Array.isArray(e.items)||new Set(e.items).size!==e.items.length||!e.items.every(id=>DESK_ITEMS.some(i=>i.id===id)))throw Error('invalid exploration record');
+ for(const e of a.records){
+  if(e.amounts!==undefined&&(!Array.isArray(e.amounts)||e.amounts.length!==e.items.length||!e.amounts.every(n=>Number.isSafeInteger(n)&&n>0)))throw Error('invalid survey material amounts');
+  if(e.sparkles!==undefined&&(!Number.isSafeInteger(e.sparkles)||e.sparkles<0))throw Error('invalid survey sparkles');
+ }
  const r=s.deskRun;if(r===null)return s;
  if(!r||r.version!==1||!s.dusts.some(d=>d.uid===r.uid&&!d.stored)||s.adventures.some(q=>q.uid===r.uid)||!Number.isFinite(r.x)||!Number.isFinite(r.y)||r.x<1||r.y<1||r.x>=19||r.y>=13||typeof r.pushed!=='boolean'||typeof r.secret!=='boolean'||r.secret&&!r.pushed||!Number.isFinite(r.startedAt)||r.startedAt<0||!Array.isArray(r.picked)||new Set(r.picked).size!==r.picked.length||!r.picked.every(id=>DESK_ITEMS.some(i=>i.id===id))||!Array.isArray(r.seen)||r.seen.length>280||new Set(r.seen).size!==r.seen.length||!r.seen.every(i=>Number.isInteger(i)&&i>=0&&i<280)||deskBlocked(r,Math.floor(r.x),Math.floor(r.y)))throw Error('invalid exploration');
  if(r.picked.includes('dew')&&!r.secret)throw Error('locked exploration reward');return s;
@@ -42,5 +46,6 @@ export function pushDesk(r){if(!canPushDesk(r))return {ok:false};r.pushed=true;c
 export function finishDesk(s,now=Date.now()){
  const r=s.deskRun;if(!r||!deskProgress(r).atExit)return {ok:false,message:'집으로 이어지는 종이 표지판까지 돌아와 주세요.'};const d=s.dusts.find(d=>d.uid===r.uid),complete=deskProgress(r).complete,rewards=[];
  for(const id of r.picked){const item=DESK_ITEMS.find(i=>i.id===id),amount=item.amount+(item.key==='essence'?basketEssenceBonus(activeLevel(s,'basket')):0);s.materials[item.key][item.material]+=amount;rewards.push({...item,amount});}
- const record={uid:d.uid,dustId:d.id,name:d.nickname||DUSTS.find(x=>x.id===d.id).name,at:now,complete,items:[...r.picked]};s.deskArchive.records.unshift(record);s.deskArchive.records=s.deskArchive.records.slice(0,12);const sparkles=complete?activeLevel(s,'terrarium'):0;s.sparkles+=sparkles;if(complete){growCompanion(s,d,petsPerXp);s.deskArchive.clears++;s.adventureCount++;}d.goldAt=now+d.goldRemaining;s.selectedUid=d.uid;s.deskRun=null;return {ok:true,complete,rewards,record,sparkles};
+ const sparkles=complete?activeLevel(s,'terrarium'):0;
+ const record={uid:d.uid,dustId:d.id,name:d.nickname||DUSTS.find(x=>x.id===d.id).name,at:now,complete,items:[...r.picked],amounts:rewards.map(item=>item.amount),sparkles};s.deskArchive.records.unshift(record);s.deskArchive.records=s.deskArchive.records.slice(0,12);s.sparkles+=sparkles;if(complete){growCompanion(s,d,petsPerXp);s.deskArchive.clears++;s.adventureCount++;}d.goldAt=now+d.goldRemaining;s.selectedUid=d.uid;s.deskRun=null;return {ok:true,complete,rewards,record,sparkles};
 }

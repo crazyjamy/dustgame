@@ -16,7 +16,7 @@ export function storyRow({title, label, available = true, unread = false, action
   const state = available ? (unread ? ' is-unread' : '') : ' is-locked';
   const attrs = disclosure ? '' : available ? 'type="button" ' + action : '';
   return `<${tag} class="shared-record-row chapter-list-row${state}" ${attrs}>
-    <span><b>${escapeText(title)}</b><small>${escapeText(label)}</small></span>
+    <span><b>${escapeText(title)}</b>${label != null ? `<small>${escapeText(label)}</small>` : ''}</span>
     ${uiIcon(available ? icon : 'lock')}</${tag}>`;
 }
 function escapeText(value) {

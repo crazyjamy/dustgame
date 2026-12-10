@@ -446,7 +446,16 @@ body.modal-open #devHomeTools { visibility:hidden; }
 
 .sky-five-days {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 #modal .sky-five-days button {display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:64px;margin:0;padding:4px;border:1px solid transparent;border-radius:var(--radius-card);background:transparent;color:var(--color-text-primary)}
-#modal .sky-five-days button[aria-pressed="true"] {border-color:var(--color-action-primary);background:var(--color-surface-raised);color:var(--color-action-primary)}
+@media (hover: hover) {
+  #modal .sky-five-days button[aria-pressed="false"]:hover {
+    background: var(--color-button-neutral-hover);
+  }
+}
+#modal .sky-five-days button[aria-pressed="true"] {
+  border-color: var(--color-action-primary);
+  background: var(--color-button-accent);
+  color: var(--color-button-on-accent);
+}
 .sky-five-days i {width:5px;height:5px;border-radius:var(--radius-card)}
 .sky-five-days .has-record {background:var(--color-action-primary)}
 
@@ -461,15 +470,18 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 .window-constellation svg { width:min(90%, 280px); }
 
 /* Calendar flow: shared surfaces, scoped actions and collection rows. */
-#modal .sky-date-status {display:flex;justify-content:space-between;align-items:center;gap:var(--space-related);color:var(--color-text-secondary);font-size:var(--type-metadata)}
-#modal .sky-date-status .text-button {margin:0;min-height:44px}
 #modal .sky-archive h3,#modal .sky-unread>h3 {margin:0 0 var(--space-related);font-size:var(--type-section-title)}
-#modal .sky-unread .story-lead {margin:0}
+#modal .sky-date-card {
+  margin: 0;
+  padding: var(--space-panel);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+}
 
 /* A single visible date control, with the five-day strip as a quick selector. */
 #modal .sky-date-picker {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related);margin-block:var(--space-related);min-width:0}
 #modal .sky-date-picker label {margin:0;color:var(--color-text-secondary);font-size:var(--type-metadata)}
-#modal .sky-date-picker input {box-sizing:border-box;min-width:0;max-width:70%;min-height:44px;padding:var(--space-related);border:1px solid var(--color-border-control);border-radius:var(--radius-field);background:var(--color-surface-panel);color:var(--color-text-primary);font:inherit;color-scheme:dark}
+#modal .sky-date-picker input {box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;padding:var(--space-related);border:1px solid var(--color-border-control);border-radius:var(--radius-field);background:var(--color-surface-panel);color:var(--color-text-primary);font:inherit;color-scheme:dark}
 #modal .sky-day-figure .detail-link {margin:0;min-height:var(--size-reading-target);width:auto;word-break:keep-all;overflow-wrap:normal;flex-wrap:nowrap}
 .sky-day-figure > div {min-width:0}
 #modal .sky-archive-link {word-break:keep-all;overflow-wrap:normal}
@@ -501,3 +513,9 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 }
 #modal .sky-day-summary > .button.action-large { min-height: var(--size-action-large); }
 #modal .sky-day-summary > .text-button { justify-self: start; min-height: var(--size-reading-target); }
+
+#modal .sky-date-actions {display:flex;align-items:center;justify-content:flex-end;gap:var(--space-related);min-width:0;flex:1}
+#modal .sky-date-actions input {flex:0 1 auto;width:auto;min-width:0}
+#modal .sky-date-actions .sky-today-button {flex:none;min-height:44px;margin:0;white-space:nowrap}
+#modal .sky-date-picker label {flex:none}
+@media(max-width:360px){#modal .sky-date-picker {flex-wrap:wrap}#modal .sky-date-actions {flex:1 1 auto}}

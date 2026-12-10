@@ -3722,24 +3722,21 @@ input, textarea, select {
 #modal .trip-book nav .trip-tab { padding-inline:4px; white-space:normal; }
 #modal .lumi-options summary { cursor:pointer; min-height:44px; align-content:center; }
 #modal .lumi-options .button { width:100%; margin-block:3px; }
-#modal .lumi-place { display:grid; gap:12px; text-align:start; }
-#modal .lumi-place > header,
-#modal .lumi-place .lumi-recipe > div,
-#modal .lumi-place .lumi-remaining { display:grid; gap:4px; min-width:0; margin:0; }
-#modal .lumi-place :is(h3,h4,p,ul) { margin:0; line-height:1.45; }
-#modal .lumi-place header h3 { font-size:var(--type-item-title); color:var(--color-text-primary); }
-#modal .lumi-place p { font-size:var(--text-body); color:var(--color-text-reading); }
-#modal .lumi-place .lumi-recipe { display:grid; grid-template-columns:36px minmax(0,1fr); align-items:start; gap:8px; }
-#modal .lumi-place .lumi-recipe > .furniture-art { width:36px; height:36px; }
-#modal .lumi-place .lumi-recipe h4 { font-size:var(--text-body); color:var(--color-text-primary); }
-#modal .lumi-place .recipe-material,
-#modal .lumi-place .lumi-remaining h4,
-#modal .lumi-place .help-text { color:var(--color-text-secondary); font-size:var(--type-metadata); }
-#modal .lumi-place .lumi-remaining ul { padding-inline-start:1.2em; color:var(--color-text-reading); font-size:var(--text-body); }
-#modal .lumi-place > .button { margin-block:0; }
+#collectionPanel .lumi-place { display:grid; gap:12px; text-align:start; }
+#collectionPanel .lumi-place > header,
+#collectionPanel .lumi-place .lumi-recipe,
+#collectionPanel .lumi-place .lumi-remaining { display:grid; gap:4px; min-width:0; margin:0; }
+#collectionPanel .lumi-place :is(h3,h4,p,ul) { margin:0; line-height:1.45; }
+#collectionPanel .lumi-place header h3 { font-size:var(--type-item-title); color:var(--color-text-primary); }
+#collectionPanel .lumi-place p { font-size:var(--text-body); color:var(--color-text-reading); }
+#collectionPanel .lumi-place .recipe-material,
+#collectionPanel .lumi-place .lumi-remaining h4,
+#collectionPanel .lumi-place .help-text { color:var(--color-text-secondary); font-size:var(--type-metadata); }
+#collectionPanel .lumi-place .lumi-remaining ul { padding-inline-start:1.2em; color:var(--color-text-reading); font-size:var(--text-body); }
+#collectionPanel .lumi-place > .button { margin-block:0; }
 #modal .trip-book-content > .lumi-place[aria-disabled="true"] { background:var(--color-surface-panel); }
-#modal .lumi-place[aria-disabled="true"] :is(h3,h4,p) { color:var(--color-text-disabled); }
-#modal .lumi-place[aria-disabled="true"] .furniture-art { filter:grayscale(1); opacity:.65; }
+#collectionPanel .lumi-place[aria-disabled="true"] :is(h3,h4,p) { color:var(--color-text-disabled); }
+#collectionPanel .lumi-place[aria-disabled="true"] .furniture-art { filter:grayscale(1); opacity:.65; }
 
 #modal .trip-book-content > .button { margin-block:8px; }
 
@@ -4287,6 +4284,9 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 .furniture-upgrade-row .button {margin:0}
 
 #modal .settings-dialog .settings-actions > .action-list-row,
+#main .collection-designs .design-expedition > button.chapter-list-row,
+#main .sky-notebook .sky-notes-group > details > summary.chapter-list-row,
+#main .sky-archive .sky-archive-list > button.chapter-list-row,
 #modal .related-themes .theme-clue-link,
 #modal .observation-note[data-note-author="lumi"] > a[href] {
   box-sizing: border-box;
@@ -5063,6 +5063,34 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 :is(#main,#modal) .record-list-divided summary { list-style: none; cursor: pointer; }
 :is(#main,#modal) .record-list-divided summary::-webkit-details-marker { display: none; }
 :is(#main,#modal) .record-list-divided details[open] > summary > .ui-icon { transform: rotate(90deg); }
+#main .collection-designs .design-expedition > button.chapter-list-row {
+  min-block-size: 64px;
+  padding-block: var(--space-action);
+  background: transparent;
+}
+#main .sky-notebook .sky-notes-group,
+#main .sky-archive .sky-archive-list {
+  display: grid;
+  gap: var(--space-related);
+}
+#main .sky-notebook .sky-notes-group > details + details,
+#main .sky-archive .sky-archive-list > .chapter-list-row + .chapter-list-row {
+  border-block-start: 0;
+}
+@media (hover: hover) {
+  #main .collection-designs .design-expedition .chapter-list-row:enabled:hover,
+  #main .sky-notebook .sky-notes-group summary.chapter-list-row:hover,
+  #main .sky-archive .sky-archive-list .chapter-list-row:enabled:hover {
+    background: var(--color-surface-hover);
+  }
+}
+#main .collection-designs .design-expedition .chapter-list-row:focus-visible,
+#main .sky-notebook .sky-notes-group summary.chapter-list-row:focus-visible,
+#main .sky-archive .sky-archive-list .chapter-list-row:focus-visible,
+#modal .trip-book-content > [data-desk-history]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
 .record-list-content { padding-block-end: var(--space-panel); overflow-wrap: anywhere; }
 .sky-notebook .record-list-group + .record-list-group { margin-block-start: var(--space-panel); }
 .sky-notebook > .detail-link { min-height: 44px; margin-block-start: var(--space-related); }
@@ -5146,37 +5174,37 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 #modal .nari-tabs[role="tablist"] { grid-template-columns: repeat(3,minmax(0,1fr)); }
 #modal .nari-furniture-link .shared-record-row { padding: 0; width:100%; text-align:start; }
 #modal .furniture-mission-dialog #furnitureMissions { margin-block-start: var(--space-action); }
-#modal .life-dialog .journal-date-group + .journal-date-group { margin-block-start:var(--space-section); }
-#modal .life-dialog .journal-date { font-size:var(--type-metadata); color:var(--color-text-secondary); margin:0 0 var(--space-related); }
-#modal .life-dialog .journal-section .notification-group {
+#modal :is(.life-dialog,.survey-journal) .journal-date-group + .journal-date-group { margin-block-start:var(--space-section); }
+#modal :is(.life-dialog,.survey-journal) .journal-date { font-size:var(--type-metadata); color:var(--color-text-secondary); margin:0 0 var(--space-related); }
+#modal :is(.life-dialog .journal-section,.survey-journal) .notification-group {
   display:grid; gap:0; margin-inline:calc(-1 * var(--space-panel));
 }
-#modal .life-dialog .journal-section .notification-row {
+#modal :is(.life-dialog .journal-section,.survey-journal) .notification-row {
   display:grid; grid-template-columns:var(--size-furniture-art) minmax(0,1fr);
   gap:var(--space-action); padding:var(--space-action) var(--space-panel);
   min-width:0; border:0; background:transparent;
 }
-#modal .life-dialog .notification-group > .notification-row + .notification-row {
+#modal :is(.life-dialog,.survey-journal) .notification-group > .notification-row + .notification-row {
   border-block-start:1px solid color-mix(in srgb,var(--color-border-subtle) 45%,transparent);
 }
-#modal .life-dialog .notification-art {
+#modal :is(.life-dialog,.survey-journal) .notification-art {
   display:flex; flex-wrap:wrap; justify-content:center; align-content:start;
   width:var(--size-furniture-art); color:var(--color-text-secondary);
 }
-#modal .life-dialog .notification-art svg { width:100%; max-width:var(--size-furniture-art); height:var(--size-furniture-art); }
-#modal .life-dialog .notification-art svg:not(:only-child) { width:50%; height:18px; }
-#modal .life-dialog .notification-copy { display:grid; gap:var(--space-caption); min-width:0; }
-#modal .life-dialog .notification-heading { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:var(--space-caption); }
-#modal .life-dialog .notification-heading h4 { margin:0; font-size:var(--type-item-title); overflow-wrap:anywhere; }
-#modal .life-dialog .notification-heading small { white-space:nowrap; }
-#modal .life-dialog .notification-copy small { color:var(--color-text-secondary); }
-#modal .life-dialog .notification-body { display:grid; gap:var(--space-caption); }
-#modal .life-dialog .notification-row .journal-line {
+#modal :is(.life-dialog,.survey-journal) .notification-art svg { width:100%; max-width:var(--size-furniture-art); height:var(--size-furniture-art); }
+#modal :is(.life-dialog,.survey-journal) .notification-art svg:not(:only-child) { width:50%; height:18px; }
+#modal :is(.life-dialog,.survey-journal) .notification-copy { display:grid; gap:var(--space-caption); min-width:0; }
+#modal :is(.life-dialog,.survey-journal) .notification-heading { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:var(--space-caption); }
+#modal :is(.life-dialog,.survey-journal) .notification-heading h4 { margin:0; font-size:var(--type-item-title); overflow-wrap:anywhere; }
+#modal :is(.life-dialog,.survey-journal) .notification-heading small { white-space:nowrap; }
+#modal :is(.life-dialog,.survey-journal) .notification-copy small { color:var(--color-text-secondary); }
+#modal :is(.life-dialog,.survey-journal) .notification-body { display:grid; gap:var(--space-caption); }
+#modal :is(.life-dialog,.survey-journal) .notification-row .journal-line {
  display:block; margin:0; font-size:var(--text-body); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere;
 }
-#modal .life-dialog .notification-row .journal-sparkles { display:flex; align-items:center; gap:var(--space-caption); color:var(--color-reward); }
-#modal .life-dialog .notification-row .journal-sparkles svg { margin:0; }
-#modal .life-dialog .notification-row > .notification-art {
+#modal :is(.life-dialog,.survey-journal) .notification-row .journal-sparkles { display:flex; align-items:center; gap:var(--space-caption); color:var(--color-reward); }
+#modal :is(.life-dialog,.survey-journal) .notification-row .journal-sparkles svg { margin:0; }
+#modal :is(.life-dialog,.survey-journal) .notification-row > .notification-art {
   height:auto; min-height:var(--size-furniture-art); background:transparent; border-radius:var(--radius-flat);
 }
 #modal .notification-art > .dust-art { display:block; width:100%; height:auto; }
@@ -5215,3 +5243,6 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 #modal .furniture-quest-heading small { color:var(--color-text-secondary); font-size:var(--type-metadata); }
 #modal .furniture-quest-detail .memory-condition > span { min-width:0; overflow-wrap:anywhere; }
 #modal .furniture-quest-detail .button { margin:0; }
+
+#modal .lumi-reward-count:not([hidden]) { display:inline-block; min-width:18px; padding:2px 5px; border-radius:var(--radius-pill); background:var(--color-action-primary); color:var(--color-action-on-primary); font-size:var(--text-caption); }
+#modal .lumi-section-title { margin:0; font-size:var(--text-title-small); text-align:left; }

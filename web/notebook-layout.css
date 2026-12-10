@@ -7,16 +7,9 @@
 #modal .furniture-story-status ~ .growth-timeline { margin-block-start: var(--space-panel); }
 
 #modal .quest-guide-dialog #goalPanel { gap: var(--space-action); }
-#modal .lumi-place { gap: var(--space-action); }
-#modal .lumi-place .lumi-recipe > div { gap: var(--space-related); }
-#modal .lumi-place .recipe-material {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-caption) var(--space-related);
-}
-#modal .lumi-place .recipe-material > span:first-child { flex: none; display: inline-flex; }
-#modal .lumi-place .recipe-material .material-icon { width: 20px; height: 20px; }
+#collectionPanel .lumi-place { gap: var(--space-action); }
+#collectionPanel .lumi-place .lumi-recipe { display: block; }
+#collectionPanel .lumi-recipe .journey-cue-text { margin-top: var(--space-related); }
 #modal .trip-book-content > .button[data-postcards] { margin-block-start: var(--space-action); }
 
 @media (max-width: 767px) {
@@ -73,4 +66,101 @@
   #modal .rooms-dialog .growth-levels :is(th, td) {
     overflow-wrap: anywhere;
   }
+}
+
+/* Survey dates and design cards each own the spacing between their children. */
+#modal .trip-book .survey-journal {
+  padding: var(--space-panel);
+  gap: var(--space-related);
+}
+#modal .survey-journal .expedition-heading > div { display: grid; gap: var(--space-caption); }
+#modal .survey-journal .journal-date-group + .journal-date-group {
+  margin-block-start: calc(var(--space-section) - var(--space-related));
+}
+#modal .trip-book .survey-journal .notification-group {
+  gap: var(--space-action);
+  padding: 0;
+  margin: 0;
+}
+#modal .survey-journal .notification-group > .notification-row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#modal .survey-journal .notification-group > .notification-row + .notification-row { border: 0; }
+
+#collectionPanel .collection-designs {
+  display: grid;
+  gap: var(--space-related);
+  margin-bottom: var(--space-section);
+}
+#collectionPanel .collection-designs > h2 { margin: 0; }
+#collectionPanel .design-list { grid-template-columns: minmax(0, 1fr); gap: var(--space-action); }
+#collectionPanel .design-list .theme-card { padding: var(--space-panel); }
+#collectionPanel .design-list .theme-card-title { gap: var(--space-action); }
+#collectionPanel .design-list .theme-card-title h2 { margin: 0 0 var(--space-caption); }
+#collectionPanel .design-list .theme-progress { margin-block-start: var(--space-action); }
+.design-list .material-stamps { display: flex; gap: var(--space-action); }
+.design-list .material-stamps > span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px dashed var(--color-border-control);
+  background: var(--color-surface-inset);
+  border-radius: var(--radius-circle);
+}
+.design-list .material-stamps > .filled {
+  border: 2px solid var(--color-brand-primary);
+  background: var(--color-primary-container);
+}
+.design-list .material-stamps svg { width: 24px; height: 24px; }
+#collectionPanel .design-expedition {
+  display: grid;
+  gap: var(--space-related);
+}
+#collectionPanel .design-expedition :is(h3,h4,p,ul,button) { margin-block: 0; }
+
+#modal .travel-guide {
+  display: grid;
+  gap: var(--space-section);
+  padding: var(--space-panel);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-panel);
+  text-align: start;
+}
+#modal .travel-guide section,
+#modal .travel-guide ul { display: grid; gap: var(--space-action); }
+#modal .travel-guide :is(h3, p, dl, dd, ul) { margin: 0; }
+#modal .travel-guide h3 { font-size: var(--text-body-large); }
+#modal .travel-guide dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-caption) var(--space-related);
+  font-size: var(--text-body);
+}
+#modal .travel-guide dt,
+#modal .travel-guide section p { color: var(--color-text-secondary); }
+#modal .travel-guide ul { padding-inline-start: 1.2em; }
+#modal .travel-guide + .chapter-list-row { margin-block: var(--space-section); }
+
+#collectionPanel .design-heading { flex: 1; min-width: 0; }
+#collectionPanel .design-name {
+  position: relative;
+  padding-inline-end: calc(var(--size-reading-target) + var(--space-action));
+  margin-block-end: var(--space-caption);
+}
+#collectionPanel .design-name h2 { margin: 0; }
+#collectionPanel .design-story-link {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+#collectionPanel .design-story-link .ui-icon {
+  width: var(--size-icon-default);
+  height: var(--size-icon-default);
 }

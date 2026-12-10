@@ -15,7 +15,7 @@
   .trip-book-content > .desk-history, .trip-book-content > .travelers,
   .settings-dialog .settings-actions, .settings-dialog .player-options,
   .related-themes, .room-decades, .material-set, .shelter-memory-card,
-  .sky-day-comparison, .sky-day-stories, .sky-missing, .blueprint-card,
+  .sky-date-card, .sky-day-comparison, .sky-day-stories, .sky-missing, .blueprint-card,
   .observation-note, .trip-return-card):not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
   background-image: none;
   border-color: transparent;

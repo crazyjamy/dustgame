@@ -76,7 +76,7 @@ test('notification rows retain receipt and action markup with escaped metadata',
  assert.match(html,/offline &amp; story/);
  assert.match(html,/<p>Story<\/p>[\s\S]*?<small>\+3<\/small><button>Read<\/button>/);
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
- assert.match(source,/recordGroup\(items.map\(journalEntry\),'life-timeline notification-group'\)/);
+ assert.match(source,/recordGroup\(items.map\(renderEntry\),'life-timeline notification-group'\)/);
  assert.match(source,/notificationRow\(\{title,time:/);
 });
 

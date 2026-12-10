@@ -1,10 +1,10 @@
 import {growCompanion, petsPerXp} from './star-lifecycle.mjs';
 import{level}from'./dust-engine.mjs?v=cf4d2669';
 import{routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=1.13.81-3f2b718b';
-import{initDesk}from'./desk-exploration.mjs?v=1.13.81-3f2b718b';
+import{initDesk}from'./desk-exploration.mjs?survey-backlog-1';
 import{pauseGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 import{keepPostcard,recordAfterwordReturn}from'./dust-life.mjs?v=postcard-titles';
-import{activeLevel,basketEssenceBonus}from'./furniture.mjs?v=1.13.81-3f2b718b';
+import{activeLevel,basketEssenceBonus,takeFirstExpeditionBonus}from'./furniture.mjs?survey-backlog-1';
 import{goldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
 export const MAX_ADVENTURERS=3;
 export const QUESTS=[
@@ -53,6 +53,7 @@ export function claimAdventure(s,uid,now=Date.now()){
  const q=s.adventures.find(x=>x.uid===uid);if(!q||now<q.end)return {ok:false,message:'아직 모험 중이에요. 조금만 기다려주세요.'};
  const d=s.dusts.find(x=>x.uid===uid),route=QUESTS.find(x=>x.id===q.route);
  const rewards=adventureRewards(s,route,q.partySize,q.starLevel);
+ rewards.sparkles+=takeFirstExpeditionBonus(s,now);
  for(const [key,id,amount]of rewards.materials)s.materials[key][id]+=amount;
  s.sparkles+=rewards.sparkles;s.adventureCount++;s.adventures=s.adventures.filter(x=>x.uid!==uid);d.goldAt=now+d.goldRemaining;s.selectedUid=uid;
  const letter=keepPostcard(s,d,route.id,now);

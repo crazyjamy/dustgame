@@ -1,4 +1,4 @@
-import{NEW_FURNITURE,furnitureChapters}from'./furniture-twenty.mjs?v=1.13.81-3f2b718b';
+import{NEW_FURNITURE,furnitureChapters}from'./furniture-twenty.mjs?survey-backlog-1';
 import{MORE_FURNITURE_STORIES}from'./furniture-extra.mjs?v=furniture-chapters-fix';
 export const FURNITURE_STORIES={
  rug:[
@@ -49,7 +49,7 @@ export const jarInterval=s=>activeLevel(s,'glassjar')?(60-5*(activeLevel(s,'glas
 export const wishReward=s=>3+activeLevel(s,'wishboard');
 // The basket improves essence yield in four steps, rather than per level.
 export const basketEssenceBonus=level=>Math.ceil(level/3);
-export function furnitureEffect(s,id){const l=furnitureLevel(s,id)||1;return {rug:`합치기 반짝이 +${l}`,plant:`쓰다듬기 반짝이 +${l}`,lamp:`골드 시간 −${20+(l-1)*5}%`,cushion:`골드 보상 +${25+(l-1)*10}%`,bookshelf:`별 이야기 첫 읽기 반짝이 +${l}`,teacup:`쓰다듬기 간격 −${l*50}ms`,basket:`모험 주 정수·직접 탐사 정수 +${basketEssenceBonus(l)}`,windchime:`모험 시간 −${l*5}%`,hourglass:`골드 생산 보너스 +${l*2} · 환산 전`,musicbox:`골드 받을 때 반짝이 +${l}`,starlamp:`하루 반짝이 생성량 +${l}`,glassjar:`은하계를 보는 동안 ${60-5*(l-1)}초마다 하루 반짝이 모두 줍기`,wishboard:`부탁 보상 반짝이 +${l}`,postbox:`새 엽서 첫 수령 반짝이 +${l}`,prism:`희귀 별 쓰다듬기 반짝이 +${Math.ceil(l/2)}`,starmobile:`Lv.3 이상 합치기 추가 반짝이 +${Math.ceil(l/2)}`,workbench:`희귀도 재료 가격 반짝이 −${l} (최소 1)`,candle:`오늘 첫 골드 수령 반짝이 +${l*2}`,blanket:`모험 귀환 반짝이 +${Math.ceil(l/2)}`,terrarium:`외곽 관측소 완주 반짝이 +${l}`}[id];}
+export function furnitureEffect(s,id){const l=furnitureLevel(s,id)||1;return {rug:`합치기 반짝이 +${l}`,plant:`쓰다듬기 반짝이 +${l}`,lamp:`골드 시간 −${20+(l-1)*5}%`,cushion:`골드 보상 +${25+(l-1)*10}%`,bookshelf:`별 이야기 첫 읽기 반짝이 +${l}`,teacup:`쓰다듬기 간격 −${l*50}ms`,basket:`모험 주 정수 +${basketEssenceBonus(l)}`,windchime:`모험 시간 −${l*5}%`,hourglass:`골드 생산 보너스 +${l*2} · 환산 전`,musicbox:`골드 받을 때 반짝이 +${l}`,starlamp:`하루 반짝이 생성량 +${l}`,glassjar:`은하계를 보는 동안 ${60-5*(l-1)}초마다 하루 반짝이 모두 줍기`,wishboard:`부탁 보상 반짝이 +${l}`,postbox:`새 엽서 첫 수령 반짝이 +${l}`,prism:`희귀 별 쓰다듬기 반짝이 +${Math.ceil(l/2)}`,starmobile:`Lv.3 이상 합치기 추가 반짝이 +${Math.ceil(l/2)}`,workbench:`희귀도 재료 가격 반짝이 −${l} (최소 1)`,candle:`오늘 첫 골드 수령 반짝이 +${l*2}`,blanket:`모험 귀환 반짝이 +${Math.ceil(l/2)}`,terrarium:`오늘 첫 탐험 귀환 반짝이 +${l}`}[id];}
 export function initFurniture(s){
  if(s.furnitureDaily===undefined)s.furnitureDaily={candleDay:-1,jarAt:0};
  if(!s.furnitureDaily||!Number.isSafeInteger(s.furnitureDaily.candleDay)||s.furnitureDaily.candleDay< -1||!Number.isFinite(s.furnitureDaily.jarAt)||s.furnitureDaily.jarAt<0)throw Error('invalid furniture daily');
@@ -57,4 +57,12 @@ export function initFurniture(s){
  if(!s.furnitureLevels||typeof s.furnitureLevels!=='object'||Array.isArray(s.furnitureLevels))throw Error('invalid furniture levels');
  for(const [id,l]of Object.entries(s.furnitureLevels))if(!s.ownedFurniture.includes(id)||!Number.isInteger(l)||l<1||l>MAX_FURNITURE_LEVEL)throw Error('invalid furniture level');
  for(const id of s.ownedFurniture)if(s.furnitureLevels[id]===undefined)s.furnitureLevels[id]=1;
+}
+
+// One installed sample bonus per Korean calendar day, shared by all timed returns.
+export function takeFirstExpeditionBonus(s,now=Date.now()){
+ const day=new Date(now+9*3600000).toISOString().slice(0,10);
+ if(s.firstExpeditionReturnDay===day)return 0;
+ s.firstExpeditionReturnDay=day;
+ return activeLevel(s,'terrarium');
 }

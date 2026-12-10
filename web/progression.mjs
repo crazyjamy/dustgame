@@ -1,7 +1,7 @@
 import{mergeCandidates}from'./dust-engine.mjs?v=cf4d2669';
 import{DUSTS}from'./dust-data.mjs?v=1.13.81-3f2b718b';
 import{ROOMS,ROOM_CHAPTERS}from'./rooms.mjs?v=1.13.81-3f2b718b';
-import{isAway}from'./adventures.mjs?v=cf4d2669';
+import{isAway}from'./adventures.mjs?survey-backlog-1';
 import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=cf4d2669';
 
 export function firstSteps(s){return [

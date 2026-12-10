@@ -1,7 +1,7 @@
 import {goldProduction} from './economy.mjs';
 import {DUSTS, STORIES} from './dust-data.mjs?v=1.13.81-3f2b718b';
 import {roomSpot} from './dust-life.mjs?v=postcard-titles';
-import {isAway} from './adventures.mjs?v=cf4d2669';
+import {isAway} from './adventures.mjs?survey-backlog-1';
 
 export const completedSpecies = (s, id) => Object.hasOwn(s.finalObservations || {}, id);
 export const remainingSpecies = s => DUSTS.filter(d => !completedSpecies(s, d.id));

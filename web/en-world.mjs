@@ -757,6 +757,10 @@ const entries = [
   ["은하계 Lv.10 달성하기", "Reach galaxy Lv.10"],
   ["루미의 모험 귀환 보상 6번 받기", "Collect 6 return rewards from Lumi"],
   ["외곽 관측소 완주하기", "Finish the Outlying Observatory expedition"],
+  ["루미의 모험 귀환 보상 10번 받기", "Collect 10 return rewards from Lumi"],
+  ["루미와 탐험을 다녀온 별이 혜성 얼음 시료를 가져왔어요. 투명한 결정 속에 먼 하늘의 빛이 조용히 머물렀어요.", "A star returned from an expedition with Lumi carrying a comet ice sample. Light from a distant sky rested quietly inside the clear crystal."],
+  ["함께 발견한 길의 기록을 그대로 간직해요.", "We keep the records of the paths we discovered together."],
+  ["루미와 함께 다른 탐험을 이어가요.", "Continue exploring with Lumi."],
   ["설치물을 확인해주세요.", "Check the furniture item."],
   ["이미 보유한 설치물이에요.", "You already own this item."],
   ["별빛 임무에 표시된 조건을 먼저 달성해주세요.", "Complete the requirement shown in Starlight Quests first."],
@@ -805,7 +809,7 @@ const entries = [
   ["이제 손을 떼 보세요", "Lift your hand now"],
 ];
 
-import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs';
+import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?survey-backlog-1';
 
 const original = new Map(entries);
 const english = text => original.get(text) ?? text;
@@ -876,6 +880,8 @@ export const patterns = [
   [/^희귀도 재료 가격 반짝이 −(\d+) \(최소 1\)$/, (_, n) => 'Rarity materials cost ' + sparkleCount(n) + ' less (minimum cost: 1)'],
   [/^오늘 첫 골드 수령 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' the first time you collect gold each day'],
   [/^모험 귀환 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' when a star returns from an adventure'],
+  [/^오늘 첫 탐험 귀환 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' on the first expedition return today'],
+  [/^모험 주 정수 \+(\d+)$/, 'Primary adventure essence +$1'],
   [/^외곽 관측소 완주 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' for completing the Outer Observatory'],
   [/^은하계 Lv\.(\d+)에서 열리는 길이에요\.$/, 'This route opens at galaxy Lv.$1.'],
   [/^은하계 Lv\.(\d+) · (\d+)마리의 자리$/, 'Galaxy Lv.$1 · Space for $2 stars'],

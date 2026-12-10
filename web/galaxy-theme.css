@@ -308,8 +308,8 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 }
 .dust-room .gold-bubble > .material-icon {
   display: block;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   filter: drop-shadow(0 0 4px #ffd67848);
 }
 .dust-room .room-fairy:disabled { opacity: 1; }

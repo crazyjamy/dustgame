@@ -12,7 +12,7 @@ export function installNotebookTabs(modal) {
   const mobile = matchMedia('(max-width: 767px)');
   let active = null, state = {anchor: 0, hidden: false};
   let touching = false, pointerY = null, direction = 0;
-  const scopes = '.quest-guide-dialog [role="tabpanel"]:not([hidden]), .trip-book-dialog .trip-book-content';
+  const scopes = '.quest-guide-dialog [role="tabpanel"]:not([hidden]), .trip-book-dialog .trip-book-content:not([data-trip-panel="discover"])';
   const findNav = el => el.closest('.quest-guide-dialog')?.querySelector('.nari-tabs') ||
     el.closest('.trip-book')?.querySelector('nav');
   function show(nav) {

@@ -164,3 +164,13 @@
   width: var(--size-icon-default);
   height: var(--size-icon-default);
 }
+
+/* Long expedition logs keep their viewport stable during touch momentum.
+   Other notebook tabs retain the shared directional collapse behavior. */
+#modal .trip-book-content[data-trip-panel="discover"] {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+#modal .survey-journal .notification-art * {
+  animation: none;
+}

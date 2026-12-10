@@ -3278,7 +3278,7 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
   body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+expeditionLog();
 
  }
- modal('루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content" id="tripBookContent">${body}</div></div>`,undefined,{keepSeen:!!document.querySelector("#modal:not(.hidden) .trip-book")});
+ modal('루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content" id="tripBookContent" data-trip-panel="${tab}">${body}</div></div>`,undefined,{keepSeen:!!document.querySelector("#modal:not(.hidden) .trip-book")});
  $('.modal-card').classList.add('trip-book-dialog');
  const nav=$('.trip-book > nav');
  if(tab==='sky')nav.scrollLeft=0;
@@ -3291,10 +3291,13 @@ document.addEventListener('click',e=>{
  if(a.expeditionMore){
   const section=b.closest('.survey-journal'),limit=Number(a.expeditionMore);
   if(!section||!Number.isSafeInteger(limit)||limit<EXPEDITION_PAGE_SIZE)return;
-  const parent=section.parentElement,scroller=section.closest('.modal-body'),top=scroller?.scrollTop;
+  const parent=section.parentElement,scroller=section.closest('.trip-book-content'),top=scroller?.scrollTop;
+  const displayed=section.querySelectorAll('.notification-row').length;
   section.outerHTML=expeditionLog(limit);
   const updated=parent.querySelector('.survey-journal');
-  (updated.querySelector('[data-expedition-more]')||updated.querySelector('h3'))?.focus({preventScroll:true});
+  const next=updated.querySelectorAll('.notification-row')[displayed];
+  if(next){next.tabIndex=-1;next.focus({preventScroll:true});}
+  else updated.querySelector('h3')?.focus({preventScroll:true});
   if(scroller)scroller.scrollTop=top;
   return;
  }

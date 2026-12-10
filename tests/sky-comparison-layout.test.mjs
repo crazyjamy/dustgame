@@ -78,10 +78,10 @@ test('comparison summary controls its own spacing and places record before actio
  assert.match(css,/\.sky-day-summary > :is\(h3,p,\.observation-note,\.button,\.text-button\)\s*\{\s*margin: 0/);
 });
 
-test("discovery links to survey history and designs live in Collections",()=>{
+test("Records shows survey history and designs live in Collections",()=>{
  const source=read("dust.mjs");
- const discovery=source.slice(source.indexOf('  const history=state.deskArchive.records.length?storyRow'),source.indexOf(" modal('루미의 탐험 수첩'"));
- assert.match(discovery,/data-desk-history/);
+ const discovery=source.slice(source.indexOf('  const rewards=(tripReady?body:'),source.indexOf(" modal('루미의 탐험 수첩'"));
+ assert.match(discovery,/surveyLog\(\)/);
  assert.doesNotMatch(discovery,/data-postcards|data-sky-collection|destinationCards|lumi-discovery-records|recordGroup\(history\)/);
  assert.match(source,/class="collection-designs"[\s\S]*?destinationCards\(journal\(state\),selectedDesign\)/);
 });

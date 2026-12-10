@@ -1463,7 +1463,7 @@ function updateAdventureUI(){
  }
  if(door)door.textContent=ready?`${ready}마리 돌아왔어요!`:state.adventures.length?`${state.adventures.length}마리 모험 중`:'별을 이곳으로 ↗';
  const rewardTab=$('#modal:not(.hidden) [data-trip-tab="discover"].trip-tab');
- if(rewardTab){const count=rewardTab.querySelector('.lumi-reward-count');if(count){const changed=Number(count.textContent)!==ready;count.hidden=!ready;count.textContent=String(ready);if(changed&&$('.trip-book-content')&&!$('.desk-history')&&!$('.sky-view')&&!$('.desk-entry')){openTrips(rewardTab.getAttribute('aria-pressed')==='true'?'discover':'trip');return;}}}
+ if(rewardTab){const count=rewardTab.querySelector('.lumi-reward-count');if(count){const changed=Number(count.textContent)!==ready;count.hidden=!ready;count.textContent=String(ready);if(changed&&$('.trip-book-content')&&!$('.sky-view')&&(!$('.desk-entry')||rewardTab.getAttribute('aria-pressed')==='true'&&!$('.survey-back'))){openTrips(rewardTab.getAttribute('aria-pressed')==='true'?'discover':'trip');return;}}}
  if(!adventureDialogOpen)return;
  for(const q of state.adventures){const card=document.querySelector(`[data-traveler="${q.uid}"]`);if(!card)continue;const complete=q.end<=now,progress=Math.max(0,Math.min(1,(now-q.start)/(q.end-q.start)));card.style.setProperty('--travel-progress',String(progress));card.classList.toggle('returned',complete);card.classList.toggle('needs-review',complete);card.querySelector('[data-quest-time]').textContent=complete?'돌아왔어요!':Math.ceil((q.end-now)/1000)+'초 남음';const button=card.querySelector('[data-claim-quest]');button.disabled=!complete;button.textContent=complete?'돌아온 별 맞이하고 선물 받기':'모험 중이에요';}
 }
@@ -2778,7 +2778,8 @@ function attachDesk(){const r=state.deskRun,d=state.dusts.find(d=>d.uid===r.uid)
 function updateDesk(p){if(page!=='explore'||!state.deskRun)return;if(p.message)$('#deskMessage').textContent=p.message;const r=state.deskRun,progress=deskProgress(r);$('#deskGoalPush').classList.toggle('complete',progress.pushed);$('#deskGoalSecret').classList.toggle('complete',progress.secret);$('#deskGoalItems').classList.toggle('complete',progress.picked===progress.total);$('#deskGoalPush').textContent=(progress.pushed?'✓ ':'○ ')+'화물 상자 밀기';$('#deskGoalSecret').textContent=(progress.secret?'✓ ':'○ ')+'숨은 통로 발견';$('#deskGoalItems').textContent='재료 '+progress.picked+' / 3';$('#deskSeen').textContent='지도 탐사율 '+progress.seen+'%';$('#deskPush').disabled=progress.pushed;$('#deskPush').textContent=progress.pushed?'화물 상자 밀기 완료':p.canPush?'화물 상자 밀기 →':'화물 상자 밀러 가기';$('#deskPick').disabled=!p.nearItem;$('#deskExit').disabled=!progress.atExit;$('#deskExit').textContent=progress.complete?'재료 챙겨 은하계로 귀환':'은하계로 귀환';const html=r.picked.map(id=>{const i=DESK_ITEMS.find(i=>i.id===id);return `<span>${icon(i.material)}${i.label} ×${i.amount}</span>`;}).join('')||'<small>아직 비어 있어요. 주변의 반짝임을 찾아보세요.</small>';if($('#deskPouch').innerHTML!==html)$('#deskPouch').innerHTML=html;}
 function returnDesk(legacyReturn=false){const result=finishDesk(state,Date.now(),{legacyReturn:legacyReturn===true});if(!result.ok)return toast(result.message);if(result.complete||result.rewards.length)greetReturningStar(state.dusts.find(d=>d.uid===result.record.uid));save();go('room');sounds.play(result.complete?'birth':'gold');modal(result.complete?'외곽 관측소 탐사 완료':'다시 우리 은하계로.',`<div class="desk-return-seal">${result.complete?'✧':'⌂'}</div><p>${result.complete?'화물 상자를 밀고 숨은 길을 찾아,<br>세 가지 재료를 모두 모아 돌아왔어요.':'주머니에 챙긴 재료를 들고 돌아왔어요.<br>루미와 함께 다른 탐험을 이어가요.'}</p><div class="desk-return-loot">${result.rewards.map(i=>`<span>${icon(i.material)}<b>${i.label} ×${i.amount}</b></span>`).join('')||'<p>이번에는 빈손이지만, 다음 걸음은 조금 덜 낯설 거예요.</p>'}</div>${result.sparkles?`<p>혜성 얼음 시료 · ${rewardAmount(uiIcon('sparkle'),'반짝이',result.sparkles,'sparkle')}</p>`:''}<p class="desk-return-story">${result.complete?'“커다란 물건 사이에도 내 몸 하나 지나갈 길이 있었어. 화물 상자가 비켜준 자리에 작은 이슬이 기다리고 있었어.”':tripCopy('“나에게는 멀었던 길이, 은하계에서 보면 작은 궤도 한 바퀴였어.”','“It felt so far out there. From home, it was just one tiny orbit.”')}</p><button class="button primary full" id="deskReturnDone">우리 은하계에서 쉬기 →</button><button class="text-button detail-link" data-desk-history>귀환 기록 다시 보기</button>`,()=>$('#deskReturnDone').onclick=close);}
 function deskHistory(){openTrips('survey-history');}
-function deskHistoryPanel(){return `<section class="desk-entry expedition-entry"><header class="expedition-heading"><span class="expedition-icon">${uiIcon('journal')}</span><h3>외곽 관측소의 탐사 일지</h3></header><p>완주 ${state.deskArchive.clears}회 · 최근 귀환 기록을 간직해요.<br>함께 발견한 길의 기록을 그대로 간직해요.</p><div class="desk-history">${state.deskArchive.records.map(e=>`<article><b>${esc(e.name)} · ${e.complete?'숨은 길까지 완주':'잠깐의 산책'}</b><small>${new Date(e.at).toLocaleString(userPrefs.language)}</small><p>${e.items.length?e.items.map(id=>DESK_ITEMS.find(i=>i.id===id).name).join(' · '):'가벼운 주머니로 돌아왔어요.'}</p></article>`).join('')||'<p>아직 첫 발자국을 기다리고 있어요.</p>'}</div></section>${surveyBack(state.deskRun?'survey':'discover',state.deskRun?tripCopy('탐사 이어가기','Resume survey'):tripCopy('발견과 보상으로','Back to discoveries and rewards'))}`;}
+function deskHistoryPanel(){return surveyLog()+surveyBack(state.deskRun?'survey':'discover',state.deskRun?tripCopy('탐사 이어가기','Resume survey'):tripCopy('기록으로','Back to records'));}
+function surveyLog(){return `<section class="desk-entry expedition-entry"><header class="expedition-heading"><span class="expedition-icon">${uiIcon('journal')}</span><h3>외곽 관측소의 탐사 일지</h3></header><p>완주 ${state.deskArchive.clears}회 · 최근 귀환 기록을 간직해요.<br>함께 발견한 길의 기록을 그대로 간직해요.</p><div class="desk-history">${state.deskArchive.records.map(e=>`<article><b>${esc(e.name)} · ${e.complete?'숨은 길까지 완주':'잠깐의 산책'}</b><small>${new Date(e.at).toLocaleString(userPrefs.language)}</small><p>${e.items.length?e.items.map(id=>DESK_ITEMS.find(i=>i.id===id).name).join(' · '):'가벼운 주머니로 돌아왔어요.'}</p></article>`).join('')||'<p>아직 첫 발자국을 기다리고 있어요.</p>'}</div></section>`;}
 
 document.addEventListener('change',event=>{if(event.target.matches('[data-record-copy]')){const id=event.target.dataset.recordCopy,uid=Number(event.target.value);detail(id,uid);$('#recordCopy')?.focus();}});
 
@@ -3233,7 +3234,7 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
  const now=Date.now(), ready=pendingReturns(state,now), tripReady=!!t&&t.end<=now;
  if(tab==='work'||tab==='log')tab='discover';
  if(target!==null&&!canSendTo(pet,destinations[target]))target=null;
- const tabs=[['trip',tripCopy('탐험','Explore')],['sky',tripCopy('별자리','Constellations')],['discover',tripCopy('발견과 보상','Discover & rewards')]].map(([key,name])=>`<button class="trip-tab" aria-controls="tripBookContent" data-trip-tab="${key}" aria-pressed="${key===(tab==='survey-history'?'discover':surveyPage?'trip':tab)}">${name}${key==='discover'?` <span class="lumi-reward-count" ${ready?'':'hidden'}>${ready}</span>`:''}</button>`).join('');
+ const tabs=[['trip',tripCopy('탐험','Explore')],['sky',tripCopy('별자리','Constellations')],['discover',tripCopy('기록','Records')]].map(([key,name])=>`<button class="trip-tab" aria-controls="tripBookContent" data-trip-tab="${key}" aria-pressed="${key===(tab==='survey-history'?'discover':surveyPage?'trip':tab)}">${name}${key==='discover'?` <span class="lumi-reward-count" ${ready?'':'hidden'}>${ready}</span>`:''}</button>`).join('');
  let body='';
  if(tab==='survey'){body=deskEntryCard();}else if(tab==='survey-history'){body=deskHistoryPanel();}else if(tab==='sky'){body=renderSky();}else if(t&&(tab==='trip'||tab==='discover'&&tripReady)){
   const d=destinations[Math.floor(t.q/2)],traveler=state.dusts.find(dust=>dust.uid===t.uid);
@@ -3252,9 +3253,7 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
   body=(state.deskRun&&!ready?survey:'')+body+lumiDistantCard(distantTarget)+(state.deskRun&&ready?survey:'')+legacy;
  }else if(tab==='discover'){
   const rewards=(tripReady?body:'')+legacyTravelers(state.adventures.filter(q=>q.end<=now));
-  const history=state.deskArchive.records.length?storyRow({title:tripCopy('탐사 기록 보기','View survey records'),action:'data-desk-history',icon:'next'}):'';
-  body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+history;
-  if(!body)body=`<p class="collection-intro">${tripCopy('탐험에서 돌아오면 이곳에서 발견과 보상을 확인할 수 있어요.','Return from an expedition to see discoveries and rewards here.')}</p>`;
+  body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+surveyLog();
 
  }
  modal('루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content" id="tripBookContent">${body}</div></div>`,undefined,{keepSeen:!!document.querySelector("#modal:not(.hidden) .trip-book")});
@@ -3393,7 +3392,7 @@ document.addEventListener('click',e=>{
     </div>`:''}
     <div class="trip-return-actions">
      ${credited?.opened?`<button class="button primary full" data-month-origin="${skyTarget?'window':'calendar'}" data-month-read="${story.id}-${progress.opened-1}">별자리 이야기 읽기</button>`:''}
-     <button class="button secondary full" data-trip-tab="discover">${uiIcon('journal','action-glyph')}${tripCopy('발견과 보상으로','Back to discoveries and rewards')}</button>
+     <button class="button secondary full" data-trip-tab="discover">${uiIcon('journal','action-glyph')}${tripCopy('기록으로','Back to records')}</button>
     </div>
    </section>`);
   };

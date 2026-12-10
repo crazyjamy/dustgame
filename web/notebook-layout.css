@@ -104,11 +104,11 @@
   list-style: none;
   text-align: center;
   cursor: pointer;
-  background: #fffaf6;
-  color: #302b2d;
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
 }
 #modal .design-tile::-webkit-details-marker { display: none; }
-#modal .design-tile > small { color: #665751; font-size: var(--type-metadata); }
+#modal .design-tile > small { color: var(--color-text-secondary); font-size: var(--type-metadata); }
 #modal .design-tile > .ui-icon { position: absolute; top: 12px; right: 10px; width: 14px; transform: rotate(90deg); }
 #modal details[open] > .design-tile > .ui-icon { transform: rotate(-90deg); }
 #modal .design-ring, #modal .design-ring > span { display: grid; place-items: center; border-radius: var(--radius-circle); }
@@ -116,12 +116,12 @@
   width: 58px;
   height: 58px;
   margin-bottom: 4px;
-  background: conic-gradient(#d95536 var(--fill), #e8dbd4 0);
+  background: conic-gradient(var(--color-progress-fill) var(--fill), var(--color-progress-track) 0);
 }
-#modal .design-ring > span { width: 48px; height: 48px; background: #fffaf6; }
+#modal .design-ring > span { width: 48px; height: 48px; background: var(--color-surface-raised); }
 #modal .design-ring .furniture-art { width: 34px; height: 34px; }
 #modal .lumi-design-list .record-list-content { padding: var(--space-panel); }
-#modal .design-tile:focus-visible { outline: 3px solid #834aca; outline-offset: -4px; }
+#modal .design-tile:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -4px; }
 @media (hover: hover) {
-  #modal .design-tile:hover { background: #fff1e6; }
+  #modal .design-tile:hover { background: var(--color-surface-hover); }
 }

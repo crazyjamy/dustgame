@@ -4287,6 +4287,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 .furniture-upgrade-row .button {margin:0}
 
 #modal .settings-dialog .settings-actions > .action-list-row,
+#modal .lumi-discovery-records .record-list-divided > button.chapter-list-row,
 #modal .related-themes .theme-clue-link,
 #modal .observation-note[data-note-author="lumi"] > a[href] {
   box-sizing: border-box;
@@ -5063,13 +5064,14 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 :is(#main,#modal) .record-list-divided summary { list-style: none; cursor: pointer; }
 :is(#main,#modal) .record-list-divided summary::-webkit-details-marker { display: none; }
 :is(#main,#modal) .record-list-divided details[open] > summary > .ui-icon { transform: rotate(90deg); }
+#modal .lumi-discovery-records .record-list-divided { padding-inline: 0; }
 @media (hover: hover) {
-  #modal :is(.lumi-discovery-records, .lumi-design-list) .chapter-list-row:hover {
+  #modal .lumi-discovery-records .chapter-list-row:enabled:hover {
     background: var(--color-surface-hover);
   }
 }
-#modal :is(.lumi-discovery-records, .lumi-design-list) .chapter-list-row:focus-visible {
-  outline: 2px solid var(--color-action-primary);
+#modal .lumi-discovery-records .chapter-list-row:focus-visible {
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 .record-list-content { padding-block-end: var(--space-panel); overflow-wrap: anywhere; }

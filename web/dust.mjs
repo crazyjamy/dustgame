@@ -471,7 +471,11 @@ const prologueText=[
 function openPrologue(step){
  if(![1,2].includes(step)||step>state.nariObservation+1)return;
  const [ko,en,body,english]=prologueText[step-1],title=tripCopy(ko,en);
- storyModal('nari-observation-'+step,()=>openPrologue(step),title,`<section class="final-letters"><article class="postcard-paper"><div class="final-letter-face"><small>${tripCopy('나리의 관측 엽서','Nari’s observing postcard')}</small><h3>${title}</h3><p>${tripCopy(body,english)}</p></div></article>
+ const card=postcardCard({
+  title,body:tripCopy(body,english),sender:tripCopy('나리','Nari'),portrait:missionFairyArt(),
+  context:tripCopy('나리의 관측 엽서','Nari’s observing postcard'),isNew:state.nariObservation<step
+ });
+ storyModal('nari-observation-'+step,()=>openPrologue(step),title,`<section class="final-letters">${card}
  ${step===2?'<a class="story-source" href="https://meteorites.fieldmuseum.org/research/presolar-ages" target="_blank" rel="noopener noreferrer">Field Museum ↗</a>':''}
  ${state.nariObservation<step?`<button class="button primary full" data-nari-observed="${step}">${step===1?tripCopy('관측 엽서 간직하기','Keep the postcard'):tripCopy('이야기 간직하기','Keep the story')}</button>`:step===1?`<button class="button secondary full" data-nari-observe="2">${tripCopy(prologueText[1][0],prologueText[1][1])}</button>`:''}</section>`);
 }

@@ -99,19 +99,20 @@
 #collectionPanel .design-list .theme-card { padding: var(--space-panel); }
 #collectionPanel .design-list .theme-card-title { gap: var(--space-action); }
 #collectionPanel .design-list .theme-card-title h2 { margin: 0 0 var(--space-caption); }
-#collectionPanel .design-list .theme-progress { margin: var(--space-action) 0 var(--space-related); }
+#collectionPanel .design-list .theme-progress { margin-block-start: var(--space-action); }
 .design-list .material-stamps { display: flex; gap: var(--space-action); }
 .design-list .material-stamps > span {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px dashed var(--color-text-secondary);
+  border: 1px dashed var(--color-border-control);
+  background: var(--color-surface-inset);
   border-radius: var(--radius-circle);
 }
 .design-list .material-stamps > .filled {
-  border-style: solid;
-  background: var(--color-surface-raised);
+  border: 2px solid var(--color-brand-primary);
+  background: var(--color-primary-container);
 }
 .design-list .material-stamps svg { width: 24px; height: 24px; }
 #collectionPanel .design-expedition {

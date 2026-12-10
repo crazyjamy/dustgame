@@ -107,3 +107,25 @@
   margin-top: var(--space-action);
 }
 #collectionPanel .design-expedition :is(h3,h4,p,ul,button) { margin-block: 0; }
+
+#modal .travel-guide {
+  display: grid;
+  gap: var(--space-section);
+  padding: var(--space-panel);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-panel);
+  text-align: start;
+}
+#modal .travel-guide section,
+#modal .travel-guide ul { display: grid; gap: var(--space-action); }
+#modal .travel-guide :is(h3, p, dl, dd, ul) { margin: 0; }
+#modal .travel-guide h3 { font-size: var(--text-body-large); }
+#modal .travel-guide dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-caption) var(--space-related);
+  font-size: var(--text-body);
+}
+#modal .travel-guide dt,
+#modal .travel-guide section p { color: var(--color-text-secondary); }
+#modal .travel-guide ul { padding-inline-start: 1.2em; }

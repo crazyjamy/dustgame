@@ -3153,12 +3153,15 @@ function travelDetail(i){
  const caption=tripCopy('열린 이야기 '+open+' / '+records.length,'Stories unlocked '+open+' / '+records.length);
  storyModal('travel-detail',()=>travelDetail(i),esc(name),`
   <div class="furniture-story-art">${tripFurnitureArt(i,level||1)}</div>
-  <div class="star-profile-summary"><div class="detail-tags"><span>${esc(displayCopy(d.name))}</span><span>${tripCopy('탐험 재료','Material')} · ${esc(displayCopy(d.material))}</span></div></div>
-  <section class="shared-story-entrance"><h3>${tripCopy('탐험 정보','Expedition details')}</h3>
+  <div class="travel-guide">
+   <section><h3>${tripCopy('탐험 정보','Expedition details')}</h3>
+    <dl><dt>${tripCopy('탐험 장소','Destination')}</dt><dd>${esc(displayCopy(d.name))}</dd>
+     <dt>${tripCopy('탐험 재료','Material')}</dt><dd>${esc(displayCopy(d.material))}</dd>
+     <dt>${tripCopy('탐험 조건','Requirements')}</dt><dd>${destinationCondition(d)}</dd></dl>
+    <p>${notes[i]}</p></section>
    ${!known?clueNote(tripCopy('‘'+d.quests[0]+'’에서 도안을 발견해요.','Find the design on “'+displayCopy(d.quests[0])+'”.'),tripCopy('도안 단서','Design clue')):''}
-   <p>${notes[i]}</p>
-   ${missing.length?`<div class="lumi-remaining"><h4>${tripCopy('남은 발견','Still to discover')}</h4><ul>${missing.map(q=>`<li>${esc(displayCopy(q))}</li>`).join('')}</ul></div>`:''}
-   <p>${destinationCondition(d)}</p></section>
+   ${missing.length?`<section><h3>${tripCopy('남은 발견','Still to discover')}</h3><ul>${missing.map(q=>`<li>${esc(displayCopy(q))}</li>`).join('')}</ul></section>`:''}
+  </div>
   <section class="shared-story-entrance"><header><h3>${displayCopy('함께 쓴 이야기')}</h3></header>
   <p>${tripCopy('탐험에서 발견한 것과 돌아와 함께 만든 가구의 기록이에요.','Discoveries from the expedition and stories of the furniture you made back home.')}</p>
   <small>${caption}</small><button type="button" class="button primary full" data-travel-book="${i}">${displayCopy('함께 쓴 이야기 읽기')}</button></section>

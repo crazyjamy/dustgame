@@ -1,3 +1,4 @@
+import {emotionalFace,emotionNames} from './gift-face-tween.mjs';
 // Isolated gift reaction prototype. No player-state or reward dependency.
 import {DUSTS} from './dust-data.mjs';
 import {personality} from './dust-life.mjs';
@@ -28,8 +29,16 @@ export function giftMotion(id,preferred=false,reduced=false){
  const boundaries=preferred?[180,550,1050]:[150,400,800];
  return {motion,face,normalFace,boundaries,duration,frames:[{transform:transform([0,0,0,1,1],1),offset:0},{transform:transform(a,intensity),offset:.28},{transform:transform(b,intensity),offset:.68},{transform:last,offset:1}]};
 }
-export function playGiftMotion(element,id,preferred=false,reduced=false){
- const plan=giftMotion(id,preferred,reduced);
+export function emotionMotion(id,emotion,reduced=false){
+ if(!Object.hasOwn(emotionNames,emotion))throw Error('unknown emotion');
+ const plan=giftMotion(id,true,reduced),mood=personality(id).mood.name;
+ const motion=emotion==='happy'?plan.motion:emotion==='surprise'?'hop':emotion==='sad'||emotion==='calm'?'rest':'peek';
+ const [a,b]=poses[motion];
+ const intensity=emotion==='sad'||emotion==='calm'?.5:emotion==='surprise'?.65:.72;
+ return {...plan,motion,targetFace:emotionalFace(mood,emotion),frames:[{transform:transform([0,0,0,1,1],1),offset:0},{transform:transform(a,intensity),offset:.28},{transform:transform(b,intensity),offset:.68},{transform:transform([0,0,motion==='roll'?360:0,1,1],1),offset:1}]};
+}
+export function playGiftMotion(element,id,preferred=false,reduced=false,emotion=null){
+ const plan=emotion?emotionMotion(id,emotion,reduced):giftMotion(id,preferred,reduced);
  const animation=plan.duration?element.animate(plan.frames.map(f=>({...f,easing:'cubic-bezier(.42,0,.58,1)'})),{duration:plan.duration,easing:'linear',fill:'none',iterations:1}):null;
  return {plan,animation};
 }

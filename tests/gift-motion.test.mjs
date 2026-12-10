@@ -52,3 +52,21 @@ test('all 50 stars smoothly interpolate fixed topology at every millisecond and 
   assert.equal(sampleGiftFace(giftMotion(d.id,preferred,true),base,0).opacity,1);
  }
 });
+import {emotionMotion} from '../web/gift-motion.mjs';
+import {emotionNames} from '../web/gift-face-tween.mjs';
+test('all five emotions have character-specific face geometry and preserve gift behavior',()=>{
+ for(const d of DUSTS){
+  const base=idleGiftFace(d,5),faces=new Set();
+  for(const mood of Object.keys(emotionNames)){
+   const p=emotionMotion(d.id,mood),target=sampleGiftFace(p,base,p.boundaries[1]).face;
+   faces.add(JSON.stringify(target));
+   assert.equal(p.duration,1450);
+   assert.ok(target.eyes.every(e=>e.every(Number.isFinite)));assert.ok(target.mouth.every(Number.isFinite));
+   assert.equal(sampleGiftFace(p,base,1450).opacity,0);
+   assert.equal(sampleGiftFace(emotionMotion(d.id,mood,true),base,0).opacity,1);
+   if(mood==='sad')assert.ok(target.mouth[4]<0);
+   if(mood==='surprise')assert.equal(target.mouth[4],0);
+  }
+  assert.equal(faces.size,5);assert.equal(giftMotion(d.id,false).targetFace,undefined);
+ }
+});

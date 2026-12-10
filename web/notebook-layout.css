@@ -118,7 +118,6 @@
 #collectionPanel .design-expedition {
   display: grid;
   gap: var(--space-related);
-  margin-top: var(--space-action);
 }
 #collectionPanel .design-expedition :is(h3,h4,p,ul,button) { margin-block: 0; }
 

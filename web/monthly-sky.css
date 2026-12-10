@@ -463,7 +463,12 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 /* Calendar flow: shared surfaces, scoped actions and collection rows. */
 #modal .sky-date-status {display:flex;justify-content:space-between;align-items:center;gap:var(--space-related);color:var(--color-text-secondary);font-size:var(--type-metadata)}
 #modal .sky-archive h3,#modal .sky-unread>h3 {margin:0 0 var(--space-related);font-size:var(--type-section-title)}
-#modal .sky-unread .story-lead {margin:0}
+#modal .sky-date-card {
+  margin: 0;
+  padding: var(--space-panel);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+}
 
 /* A single visible date control, with the five-day strip as a quick selector. */
 #modal .sky-date-picker {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related);margin-block:var(--space-related);min-width:0}

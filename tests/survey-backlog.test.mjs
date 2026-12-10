@@ -44,5 +44,5 @@ test('daily sample bonus is shared across distant and other timed returns and re
 test('new entries hidden, legacy resume and history remain',()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(src,/data-desk-start>/);assert.match(src,/data-desk-legacy-return/);
- assert.match(src,/state.deskRun\?`<button[^\n]+data-trip-tab="survey"/);assert.match(src,/state.deskArchive.records.length\?`<button/);
+ assert.match(src,/state.deskRun\?`<button[^\n]+data-trip-tab="survey"/);assert.match(src,/state.deskArchive.records.length\?storyRow\([^\n]+data-desk-history/);
 });

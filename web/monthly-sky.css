@@ -511,6 +511,4 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #modal .sky-date-actions .sky-today-button {flex:none;min-height:44px;margin:0;white-space:nowrap}
 #modal .sky-today-button[aria-pressed="true"] {background:var(--color-action-primary);color:var(--color-action-on-primary)}
 #modal .sky-date-picker label {flex:none}
-#modal .lumi-record-actions {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-related)}
-#modal .lumi-record-actions .button {margin:0;min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:360px){#modal .sky-date-picker {flex-wrap:wrap}#modal .sky-date-actions {flex:1 1 auto}}

@@ -3233,9 +3233,13 @@ function openTrips(tab='trip',target=null,focusPlace=null,focusSelector='',dista
   body=(state.deskRun&&!ready?survey:'')+body+lumiDistantCard(distantTarget)+(state.deskRun&&ready?survey:'')+legacy;
  }else if(tab==='discover'){
   const rewards=(tripReady?body:'')+legacyTravelers(state.adventures.filter(q=>q.end<=now));
-  const history=state.deskArchive.records.length?`<button class="button secondary full" data-desk-history>${tripCopy('이전 탐사 기록 보기','View past survey records')}</button>`:'';
+  const records=recordGroup([
+   state.life.postcards.length?storyRow({title:tripCopy('받은 모험 엽서','Expedition postcards'),label:tripCopy(state.life.postcards.length+'장',String(state.life.postcards.length)),action:'data-postcards',icon:'next'}):'',
+   storyRow({title:tripCopy('모은 별자리 이야기 보기','View collected constellation stories'),action:'data-sky-collection="stories"',icon:'next'}),
+   state.deskArchive.records.length?storyRow({title:tripCopy('이전 탐사 기록 보기','View past survey records'),action:'data-desk-history',icon:'next'}):''
+  ]);
   body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+
-   `<section class="trip-report lumi-discovery-records"><h3>${tripCopy('발견 기록','Discovery records')}</h3><div class="lumi-record-actions">${state.life.postcards.length?`<button class="button secondary full" data-postcards>${tripCopy('받은 모험 엽서','Expedition postcards')} · ${state.life.postcards.length}</button>`:''}<button class="button secondary full" data-sky-collection="stories">${tripCopy('모은 별자리 이야기 보기','View collected constellation stories')}</button>${history}</div></section><h3 class="lumi-section-title">${tripCopy('도안과 설치물','Designs and furniture')}</h3>`+destinationCards(j,pet);
+   `<section class="trip-report lumi-discovery-records"><h3>${tripCopy('발견 기록','Discovery records')}</h3>${records}</section><h3 class="lumi-section-title">${tripCopy('도안과 설치물','Designs and furniture')}</h3>`+destinationCards(j,pet);
  }
  modal('루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content" id="tripBookContent">${body}</div></div>`,undefined,{keepSeen:!!document.querySelector("#modal:not(.hidden) .trip-book")});
  if(focusPlace!==null)document.getElementById('lumi-place-'+focusPlace)?.focus();

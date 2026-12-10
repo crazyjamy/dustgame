@@ -3125,6 +3125,13 @@ function travelRecords(i){
 function travelDetail(i){
  const d=destinations[i];if(!d)return;
  const j=journal(state),level=j.levels[i],records=travelRecords(i);
+ const notes=[
+  tripCopy('분화구 가장자리에 납작한 돌들이 모여 있었어.','I found a whole row of flat stones on the rim of the crater.'),
+  tripCopy('바위 틈에 햇살이 들면 연둣빛 점이 보여.','See that little green glint between the rocks? It shows up when the sun hits it.'),
+  tripCopy('여기서 바다처럼 보이는 저 자리가 검은 돌로 덮인 평원이래.','From up here, I thought it was a sea. Down there, it’s dark rock as far as you can see.')
+ ];
+ const known=j.blueprints[i];
+ const missing=d.quests.filter((q,n)=>!j.counts[2*i+n]&&(known||n!==0));
  const open=records.filter(entry=>entry.available).length;
  const name=displayCopy(j.crafted[i]?d.furniture:d.name);
  const ornament=j.crafted[i]?ornamentControls(d.art,level,true):'';
@@ -3132,6 +3139,11 @@ function travelDetail(i){
  storyModal('travel-detail',()=>travelDetail(i),esc(name),`
   <div class="furniture-story-art">${tripFurnitureArt(i,level||1)}</div>
   <div class="star-profile-summary"><div class="detail-tags"><span>${esc(displayCopy(d.name))}</span><span>${tripCopy('탐험 재료','Material')} · ${esc(displayCopy(d.material))}</span></div></div>
+  <section class="shared-story-entrance"><h3>${tripCopy('탐험 정보','Expedition details')}</h3>
+   ${!known?clueNote(tripCopy('‘'+d.quests[0]+'’에서 도안을 발견해요.','Find the design on “'+displayCopy(d.quests[0])+'”.'),tripCopy('도안 단서','Design clue')):''}
+   <p>${notes[i]}</p>
+   ${missing.length?`<div class="lumi-remaining"><h4>${tripCopy('남은 발견','Still to discover')}</h4><ul>${missing.map(q=>`<li>${esc(displayCopy(q))}</li>`).join('')}</ul></div>`:''}
+   <p>${destinationCondition(d)}</p></section>
   <section class="shared-story-entrance"><header><h3>${displayCopy('함께 쓴 이야기')}</h3></header>
   <p>${tripCopy('탐험에서 발견한 것과 돌아와 함께 만든 가구의 기록이에요.','Discoveries from the expedition and stories of the furniture you made back home.')}</p>
   <small>${caption}</small><button type="button" class="button primary full" data-travel-book="${i}">${displayCopy('함께 쓴 이야기 읽기')}</button></section>
@@ -3176,11 +3188,6 @@ function canSendTo(pet,d){
 }
 function destinationCards(j){
  const pet=selected();
- const notes=[
-  tripCopy('분화구 가장자리에 납작한 돌들이 모여 있었어.','I found a whole row of flat stones on the rim of the crater.'),
-  tripCopy('바위 틈에 햇살이 들면 연둣빛 점이 보여.','See that little green glint between the rocks? It shows up when the sun hits it.'),
-  tripCopy('여기서 바다처럼 보이는 저 자리가 검은 돌로 덮인 평원이래.','From up here, I thought it was a sea. Down there, it’s dark rock as far as you can see.')
- ];
  const activeCards=[],completedCards=[];
  destinations.forEach((d,i)=>{
   const known=j.blueprints[i],crafted=j.crafted[i];
@@ -3192,12 +3199,9 @@ function destinationCards(j){
    <div class="theme-card-title">${furnitureArt(d.art,1)}<div><h2 id="design-name-${i}">${esc(displayCopy(d.furniture))}</h2><p>${status}</p></div></div>
    ${collectionProgress(displayCopy(d.material)+' · '+tripCopy('보유 '+j.stock[i]+' / 필요 '+recipeQuantity,'Owned '+j.stock[i]+' / Required '+recipeQuantity),j.stock[i],recipeQuantity,'var(--color-progress-fill)')}
    <div class="theme-prize design-expedition">
-   ${!known?clueNote(tripCopy('‘'+d.quests[0]+'’에서 도안을 발견해요.','Find the design on “'+displayCopy(d.quests[0])+'”.'),tripCopy('도안 단서','Design clue')):''}
-   <header><h3>${d.name}</h3><p>${notes[i]}</p></header>
-   ${missing.length?`<div class="lumi-remaining"><h4>${tripCopy('남은 발견','Still to discover')}</h4><ul>${missing.map(q=>`<li>${esc(displayCopy(q))}</li>`).join('')}</ul></div>`:''}
    ${ready?`<button type="button" class="button primary full" data-trip-craft="${i}">${tripCopy('제작하고 놓기','Craft and place')}</button>`:''}
-   ${!done&&!ready&&!j.trip?(canSendTo(pet,d)?`<button type="button" class="button primary full action-large" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))}</button>`:`<p class="help-text">${pet?destinationCondition(d):tripCopy('탐험할 별이 필요해요.','Bring a star to explore.')}</p>`):''}
-   ${crafted||j.counts[2*i]||j.counts[2*i+1]?storyRow({title:tripCopy('탐험 이야기 보기','View expedition stories'),action:`data-trip-story="${i}"`,icon:'next'}):''}
+   ${!done&&!ready&&!j.trip&&canSendTo(pet,d)?`<button type="button" class="button primary full action-large" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))}</button>`:''}
+   ${storyRow({title:tripCopy('탐험 이야기 보기','View expedition stories'),action:`data-trip-story="${i}"`,icon:'next'})}
    </div></article>`;
   (done?completedCards:activeCards).push(card);
  });

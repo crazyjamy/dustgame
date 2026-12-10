@@ -10,7 +10,7 @@ import {motionMs} from './motion-time.mjs';
 import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=popup-355';
 import {bindPostcardFoil} from './postcard-foil.mjs?v=note-cards';
 import {postcardPassages} from './postcard-voices.mjs?v=journal-components';
-import {postcardCard, clueNote, blueprintCard, choiceFilters} from './journal-components.mjs?v=nari-memory';
+import {postcardCard, clueNote, blueprintCard, collectionProgress, choiceFilters} from './journal-components.mjs?v=nari-memory';
 import { trackFirstPlay } from './first-play-analytics.mjs';
 import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=moa-flame-1';
 import {portraitReaction} from './portrait-reactions.mjs';
@@ -2587,8 +2587,7 @@ function renderThemes(){
   else action=`<button class="text-button" data-collect-target="${recommended}"><span>${esc(getDust(recommended).name)}</span> · <span>다음 별을 목표로 정하기</span></button>`;
   return `<article id="theme-card-${t.id}" tabindex="-1" class="theme-card${p.claimed?' progress-complete':''}${p.complete&&!p.claimed?' needs-review':''}" style="--theme-color:${t.color}">
     <div class="theme-card-title">${themeArt(t.id)}<div><h2>${t.name}</h2><p>${t.description}</p></div></div>
-    <div class="theme-progress"><b>${p.found.length} / ${t.members.length}종</b></div>
-    <div class="growth-track" aria-hidden="true"><i style="width:${p.found.length/t.members.length*100}%;background:${t.color}"></i></div>
+    ${collectionProgress(p.found.length+' / '+t.members.length+'종',p.found.length,t.members.length,t.color)}
     <div class="theme-members">${members}</div>
     <div class="theme-prize"><span>꾸미기 보상 · ${t.reward}</span>${action}</div></article>`;
  });

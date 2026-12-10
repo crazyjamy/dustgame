@@ -8,15 +8,8 @@
 
 #modal .quest-guide-dialog #goalPanel { gap: var(--space-action); }
 #collectionPanel .lumi-place { gap: var(--space-action); }
-#collectionPanel .lumi-place .lumi-recipe { gap: var(--space-related); }
-#collectionPanel .lumi-place .recipe-material {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-caption) var(--space-related);
-}
-#collectionPanel .lumi-place .recipe-material > span:first-child { flex: none; display: inline-flex; }
-#collectionPanel .lumi-place .recipe-material .material-icon { width: 20px; height: 20px; }
+#collectionPanel .lumi-place .lumi-recipe { display: block; }
+#collectionPanel .lumi-recipe .journey-cue-text { margin-top: var(--space-related); }
 #modal .trip-book-content > .button[data-postcards] { margin-block-start: var(--space-action); }
 
 @media (max-width: 767px) {

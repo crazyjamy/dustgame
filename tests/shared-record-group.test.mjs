@@ -58,8 +58,13 @@ test('Nari shelter next action precedes mission checklist and furniture rows sha
 test('Nari furniture requirements are accessible without a persistent tab',()=>{
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  assert.match(source,/const keys=\['today','growth','progress'\]/);
- assert.match(source,/return openFurnitureMissions\(focusSection,highlightQuest\)/);
- assert.match(source,/function openFurnitureMissions[\s\S]*?data-quest-guide="today"[\s\S]*?row.scrollIntoView/);
+ assert.match(source,/return openFurnitureQuest\(focusSection.split/);
+ assert.match(source,/function openFurnitureMissions[\s\S]*?data-quest-guide="today"/);
+ const detail=source.slice(source.indexOf("function openFurnitureQuest("),source.indexOf("function furnitureMissionRow("));
+ assert.match(detail,/furnitureQuest\(state,id\)/);
+ assert.match(detail,/storyModal\(/);
+ assert.match(detail,/ready\?[\s\S]*?data-claim-furniture/);
+ assert.doesNotMatch(detail,/scrollIntoView|furnitureMissions\(/);
  assert.match(source,/nari-furniture-link[\s\S]*?data-quest-guide="furniture"/);
  assert.match(source,/function todayRewards[\s\S]*?data-claim-furniture/);
 });

@@ -5203,3 +5203,15 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 #modal .first-day-list li > div { min-width: 0; }
 #modal .first-day-pager { margin-top: var(--space-panel); }
 #modal .first-day-list .ui-icon { width: 24px; height: 24px; }
+
+/* Single furniture quest: shared shelter checklist, no scroll-to-target. */
+#modal .furniture-quest-detail { margin-block-start:0; }
+#modal .furniture-quest-heading {
+ display:grid; grid-template-columns:var(--size-furniture-art) minmax(0,1fr) auto;
+ align-items:center; gap:var(--space-action); min-width:0;
+}
+#modal .furniture-quest-heading > svg { width:var(--size-furniture-art); height:var(--size-furniture-art); }
+#modal .furniture-quest-heading h3 { margin:0; overflow-wrap:anywhere; }
+#modal .furniture-quest-heading small { color:var(--color-text-secondary); font-size:var(--type-metadata); }
+#modal .furniture-quest-detail .memory-condition > span { min-width:0; overflow-wrap:anywhere; }
+#modal .furniture-quest-detail .button { margin:0; }

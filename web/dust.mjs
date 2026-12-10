@@ -3074,8 +3074,7 @@ function calendar(){
    <small>${weekday.format(date)}</small><strong>${date.getUTCDate()}</strong><i class="${recorded?'has-record':''}" aria-hidden="true"></i></button>`;
  }).join('');
  return `<section class="sky-calendar" data-today="${now}" aria-labelledby="skyDateHeading"><div class="trip-report sky-date-card"><h3 id="skyDateHeading">${tripCopy('이날의 별자리','Constellations for this date')}</h3>
- <div class="sky-date-picker"><label for="skyDate">${tripCopy('관측 날짜','Observation date')}</label><div class="sky-date-actions"><button type="button" class="button secondary sky-today-button" data-sky-day="${now}" aria-pressed="${day===now}">${tripCopy('오늘','Today')}</button><input type="date" aria-label="${tripCopy('관측 날짜 변경','Change observation date')}" min="0001-01-01" max="9999-12-31" value="${day}" id="skyDate"></div></div>
- <div class="sky-date-status"><span>${day===now?tripCopy('오늘의 하늘','Today’s sky'):day<now?tripCopy('지난 관측일','Past observation date'):tripCopy('관측 예정','Upcoming observation')}</span></div>
+ <div class="sky-date-picker"><label for="skyDate">${tripCopy('관측 날짜','Observation date')}</label><div class="sky-date-actions"><button type="button" class="button secondary sky-today-button" data-sky-day="${now}" ${day===now?'disabled':''}>${tripCopy('오늘','Today')}</button><input type="date" aria-label="${tripCopy('관측 날짜 변경','Change observation date')}" min="0001-01-01" max="9999-12-31" value="${day}" id="skyDate"></div></div>
  <div class="sky-five-days" role="group" aria-label="${tripCopy('관측 날짜','Observation date')}">${cells}</div></div>
  <section class="sky-day-comparison" aria-label="${tripCopy('이날의 하늘 비교','Sky comparison for this date')}">
  <div class="sky-day-summary">
@@ -3319,7 +3318,7 @@ document.addEventListener('click',e=>{
   openMonthlyEpisode(id,Number(index),a.monthOrigin||b.closest('.modal-card')?.dataset.monthOrigin||'calendar');
   return;
  }
- if(a.skyDay)return selectCalendarDay(a.skyDay,b.classList.contains('sky-today-button')?'.sky-today-button':undefined);
+ if(a.skyDay)return selectCalendarDay(a.skyDay);
  if(a.tripTab==='sky'&&!calendarDay)calendarDay=today();
  if('tripPlan' in a)return openTrips(pendingReturns(state)?'discover':'trip',a.tripPlan==='random'?null:Number(a.tripPlan));
  if('tripDesign' in a)return openTrips('discover',null,Number(a.tripDesign));

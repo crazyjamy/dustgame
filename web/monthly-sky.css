@@ -461,7 +461,6 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 .window-constellation svg { width:min(90%, 280px); }
 
 /* Calendar flow: shared surfaces, scoped actions and collection rows. */
-#modal .sky-date-status {display:flex;justify-content:space-between;align-items:center;gap:var(--space-related);color:var(--color-text-secondary);font-size:var(--type-metadata)}
 #modal .sky-archive h3,#modal .sky-unread>h3 {margin:0 0 var(--space-related);font-size:var(--type-section-title)}
 #modal .sky-date-card {
   margin: 0;
@@ -509,6 +508,5 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #modal .sky-date-actions {display:flex;align-items:center;justify-content:flex-end;gap:var(--space-related);min-width:0;flex:1}
 #modal .sky-date-actions input {flex:0 1 auto;width:auto;min-width:0}
 #modal .sky-date-actions .sky-today-button {flex:none;min-height:44px;margin:0;white-space:nowrap}
-#modal .sky-today-button[aria-pressed="true"] {background:var(--color-action-primary);color:var(--color-action-on-primary)}
 #modal .sky-date-picker label {flex:none}
 @media(max-width:360px){#modal .sky-date-picker {flex-wrap:wrap}#modal .sky-date-actions {flex:1 1 auto}}

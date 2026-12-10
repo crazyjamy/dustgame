@@ -15,5 +15,5 @@ test('return rewards are routed to discovery and legacy records remain accessibl
  assert.match(src,/openAdventures\(\)\{openTrips\(pendingReturns\(state\)\?'discover'/);
  assert.match(src,/legacyTravelers\(state.adventures.filter\(q=>q.end<=now\)\)/);
  assert.match(src,/if\(tripReady\)body=.*data-trip-tab="discover"/);
- assert.match(src,/calendarLead\(today\(\)\)\+surveyLog\(true\)/);
+ assert.match(src,/calendarLead\(today\(\)\)\+expeditionLog\(\)/);
 });

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {createState,restore} from '../web/dust-engine.mjs';
 import {depart,collectTrip,pendingReturns} from '../web/star-trips.mjs';
 import {startAdventure,claimAdventure} from '../web/adventures.mjs';
-import {expeditionHistory,unreadStories} from '../web/expedition-history.mjs';
+import {expeditionHistory,unreadStories,EXPEDITION_PAGE_SIZE,appendExpeditionReturn} from '../web/expedition-history.mjs';
 import {creditReturn,collectedChapters,activeStory,markChapterRead} from '../web/monthly-sky.mjs';
 import {storyRow} from '../web/story-timeline.mjs';
 import {today} from '../web/constellation.mjs';
@@ -66,7 +66,7 @@ test('record view hides legacy surveys without changing saved history or eligibi
  state.deskArchive={version:1,clears:1,records:[{uid:1,dustId:'crumb',name:'솔라',at:now,complete:true,items:['cotton']}]};
  state.adventureCount=1;
  const snapshot=JSON.stringify(state);
- const ctx={state,userPrefs:{language:'ko'},expeditionHistory,tripCopy:ko=>ko,uiIcon:()=>'',journalDateGroups:(rows,render)=>rows.map(render).join(''),Intl};
+ const ctx={state,EXPEDITION_PAGE_SIZE,userPrefs:{language:'ko'},expeditionHistory,tripCopy:ko=>ko,uiIcon:()=>'',journalDateGroups:(rows,render)=>rows.map(render).join(''),Intl};
  vm.createContext(ctx);
  vm.runInContext(source.slice(source.indexOf('function expeditionLog('),source.indexOf("\ndocument.addEventListener('change'",source.indexOf('function expeditionLog('))),ctx);
  const html=vm.runInContext('expeditionLog()',ctx);
@@ -78,4 +78,26 @@ test('record view hides legacy surveys without changing saved history or eligibi
  assert.equal(loaded.deskArchive.records.length,1);
  assert.equal(loaded.adventureCount,1);
  assert.ok(furnitureQuest(loaded,'terrarium').ready);
+});
+
+test('latest 30 receipts are kept on append and restore; pagination renders 5 at a time',()=>{
+ const state=createState(now);
+ for(let i=0;i<35;i++)appendExpeditionReturn(state,{at:now+i,dust:state.dusts[0],kind:'random',destination:'Test '+i,result:'return',loot:[]});
+ state.adventureCount=35;
+ assert.equal(state.expeditionHistory.length,30);
+ assert.equal(state.expeditionHistory[0].at,now+34);
+ assert.equal(state.expeditionHistory.at(-1).at,now+5);
+ const oversized={...state,expeditionHistory:[...state.expeditionHistory,{...state.expeditionHistory[0],at:now-1}]};
+ const restored=restore(JSON.stringify(oversized),now+35);
+ assert.equal(restored.expeditionHistory.length,30);assert.equal(restored.adventureCount,35);
+ const ctx={state,EXPEDITION_PAGE_SIZE,userPrefs:{language:'ko'},expeditionHistory,tripCopy:ko=>ko,uiIcon:()=>'',journalDateGroups:(rows,render)=>rows.map(render).join(''),Intl,practiceStories:[],displayCopy:x=>x,getDust:()=>null,esc:x=>x,notificationRow:r=>'<article>'+r.title+'</article>'};
+ vm.createContext(ctx);
+ vm.runInContext(source.slice(source.indexOf('function expeditionLog('),source.indexOf("\ndocument.addEventListener('change'",source.indexOf('function expeditionLog('))),ctx);
+ for(const n of [5,10,15,20,25,30]){
+  const html=vm.runInContext('expeditionLog('+n+')',ctx);
+  assert.equal((html.match(/<article>/g)||[]).length,n);
+  assert.match(html,/탐험 35회/);
+  assert.equal(html.includes('data-expedition-more'),n<30);
+  assert.match(html,/Test 34/);assert.doesNotMatch(html,/Test 4<\/article>/);
+ }
 });

@@ -1,4 +1,4 @@
-import {expeditionHistory,unreadStories} from './expedition-history.mjs';
+import {expeditionHistory,unreadStories,EXPEDITION_PAGE_SIZE} from './expedition-history.mjs?journal-limit-1';
 import {isPracticeHost} from './practice-host.mjs';
 import {observingStories} from './observing-stories.mjs';
 import {storyStep,storyRow,recordGroup,disclosureSummary,notificationRow} from './story-timeline.mjs?v=nari-journal-1';
@@ -2777,10 +2777,10 @@ function renderDesk(){const r=state.deskRun,d=state.dusts.find(d=>d.uid===r.uid)
 function attachDesk(){const r=state.deskRun,d=state.dusts.find(d=>d.uid===r.uid);deskScene=mountDeskScene({translate:displayCopy,canvas:$('#deskCanvas'),state,onSave:save,onUpdate:updateDesk,onExit:returnDesk,onPause:pauseDesk,reduced:()=>reduced.matches,visuals:()=>userPrefs.visualEffects,sound:kind=>sounds.play(kind),bodyPath:starAppearance(getDust(d.id).shape,stage(d.xp),level(d.xp)).path, growthStage:stage(d.xp),growthLevel:level(d.xp)});}
 function updateDesk(p){if(page!=='explore'||!state.deskRun)return;if(p.message)$('#deskMessage').textContent=p.message;const r=state.deskRun,progress=deskProgress(r);$('#deskGoalPush').classList.toggle('complete',progress.pushed);$('#deskGoalSecret').classList.toggle('complete',progress.secret);$('#deskGoalItems').classList.toggle('complete',progress.picked===progress.total);$('#deskGoalPush').textContent=(progress.pushed?'✓ ':'○ ')+'화물 상자 밀기';$('#deskGoalSecret').textContent=(progress.secret?'✓ ':'○ ')+'숨은 통로 발견';$('#deskGoalItems').textContent='재료 '+progress.picked+' / 3';$('#deskSeen').textContent='지도 탐사율 '+progress.seen+'%';$('#deskPush').disabled=progress.pushed;$('#deskPush').textContent=progress.pushed?'화물 상자 밀기 완료':p.canPush?'화물 상자 밀기 →':'화물 상자 밀러 가기';$('#deskPick').disabled=!p.nearItem;$('#deskExit').disabled=!progress.atExit;$('#deskExit').textContent=progress.complete?'재료 챙겨 은하계로 귀환':'은하계로 귀환';const html=r.picked.map(id=>{const i=DESK_ITEMS.find(i=>i.id===id);return `<span>${icon(i.material)}${i.label} ×${i.amount}</span>`;}).join('')||'<small>아직 비어 있어요. 주변의 반짝임을 찾아보세요.</small>';if($('#deskPouch').innerHTML!==html)$('#deskPouch').innerHTML=html;}
 function returnDesk(legacyReturn=false){const result=finishDesk(state,Date.now(),{legacyReturn:legacyReturn===true});if(!result.ok)return toast(result.message);if(result.complete||result.rewards.length)greetReturningStar(state.dusts.find(d=>d.uid===result.record.uid));save();go('room');sounds.play(result.complete?'birth':'gold');modal(result.complete?'외곽 관측소 탐사 완료':'다시 우리 은하계로.',`<div class="desk-return-seal">${result.complete?'✧':'⌂'}</div><p>${result.complete?'화물 상자를 밀고 숨은 길을 찾아,<br>세 가지 재료를 모두 모아 돌아왔어요.':'주머니에 챙긴 재료를 들고 돌아왔어요.<br>루미와 함께 다른 탐험을 이어가요.'}</p><div class="desk-return-loot">${result.rewards.map(i=>`<span>${icon(i.material)}<b>${i.label} ×${i.amount}</b></span>`).join('')||'<p>이번에는 빈손이지만, 다음 걸음은 조금 덜 낯설 거예요.</p>'}</div>${result.sparkles?`<p>혜성 얼음 시료 · ${rewardAmount(uiIcon('sparkle'),'반짝이',result.sparkles,'sparkle')}</p>`:''}<p class="desk-return-story">${result.complete?'“커다란 물건 사이에도 내 몸 하나 지나갈 길이 있었어. 화물 상자가 비켜준 자리에 작은 이슬이 기다리고 있었어.”':tripCopy('“나에게는 멀었던 길이, 은하계에서 보면 작은 궤도 한 바퀴였어.”','“It felt so far out there. From home, it was just one tiny orbit.”')}</p><button class="button primary full" id="deskReturnDone">우리 은하계에서 쉬기 →</button>`,()=>$('#deskReturnDone').onclick=close);}
-function expeditionLog(){
+function expeditionLog(limit=EXPEDITION_PAGE_SIZE){
  const time=new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
  const history=expeditionHistory(state);
- const rows=journalDateGroups([...history].sort((a,b)=>b.at-a.at),e=>{
+ const rows=journalDateGroups(history.slice(0,limit),e=>{
    const kind=({random:tripCopy('랜덤 탐험','Random expedition'),chosen:tripCopy('지정 탐험','Chosen expedition'),distant:tripCopy('먼 하늘 원정','Distant sky expedition'),legacy:tripCopy('모험','Adventure')})[e.kind];
    const skyName=e.skyTarget&&practiceStories.find(s=>s.id===e.skyTarget)?.name;
    const loot=e.loot.map(item=>{
@@ -2791,8 +2791,8 @@ function expeditionLog(){
  });
  const count=Math.max(0,state.adventureCount-(state.deskArchive?.clears||0));
  const previous=Math.max(0,count-history.length);
- const prior=previous?`<p class="journal-line">${tripCopy('이전 탐험 '+previous+'회 · 상세 기록은 이번 업데이트부터 남아요.','Earlier expeditions: '+previous+' · Detailed records begin with this update.')}</p>`:'';
- return `<section class="desk-entry expedition-entry survey-journal journal-section"><header class="expedition-heading"><span class="expedition-icon">${uiIcon('journal')}</span><div><h3 tabindex="-1">${tripCopy('탐험 일지','Expedition log')}</h3><small>${tripCopy('탐험 '+count+'회','Expeditions: '+count)}</small></div></header>${prior}${rows||(!previous?'<p>'+tripCopy('아직 탐험 기록이 없어요.','No expeditions recorded yet.')+'</p>':'')}</section>`;
+ const prior=previous?`<p class="journal-line">${tripCopy('이전 탐험 '+previous+'회 · 최근 30개 상세 기록만 보관해요.','Earlier expeditions: '+previous+' · Only the latest 30 detailed records are kept.')}</p>`:'';
+ return `<section class="desk-entry expedition-entry survey-journal journal-section"><header class="expedition-heading"><span class="expedition-icon">${uiIcon('journal')}</span><div><h3 tabindex="-1">${tripCopy('탐험 일지','Expedition log')}</h3><small>${tripCopy('탐험 '+count+'회','Expeditions: '+count)}</small></div></header>${prior}${rows||(!previous?'<p>'+tripCopy('아직 탐험 기록이 없어요.','No expeditions recorded yet.')+'</p>':'')}${history.length>limit?`<button class="button secondary full" data-expedition-more="${limit+EXPEDITION_PAGE_SIZE}">${tripCopy('더 보기','Show more')} · ${Math.min(limit,history.length)}/${history.length}</button>`:''}</section>`;
 }
 
 document.addEventListener('change',event=>{if(event.target.matches('[data-record-copy]')){const id=event.target.dataset.recordCopy,uid=Number(event.target.value);detail(id,uid);$('#recordCopy')?.focus();}});
@@ -3288,6 +3288,16 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const a=b.dataset,j=journal(state);
+ if(a.expeditionMore){
+  const section=b.closest('.survey-journal'),limit=Number(a.expeditionMore);
+  if(!section||!Number.isSafeInteger(limit)||limit<EXPEDITION_PAGE_SIZE)return;
+  const parent=section.parentElement,scroller=section.closest('.modal-body'),top=scroller?.scrollTop;
+  section.outerHTML=expeditionLog(limit);
+  const updated=parent.querySelector('.survey-journal');
+  (updated.querySelector('[data-expedition-more]')||updated.querySelector('h3'))?.focus({preventScroll:true});
+  if(scroller)scroller.scrollTop=top;
+  return;
+ }
  if('starlightWindow' in a)return windowStory();
  if(a.distantPlan)return openTrips('trip',null,'#lumi-distant-target',a.distantPlan);
  if(a.distantStart){

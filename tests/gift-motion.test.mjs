@@ -15,3 +15,22 @@ test('one shot animation, no reduced motion animation, unknown star rejected',()
  let calls=0;const element={animate(frames,options){calls++;assert.equal(options.iterations,1);assert.equal(options.duration,1450);return {finished:Promise.resolve()}}};
  assert.ok(playGiftMotion(element,'crumb',true).animation);assert.equal(playGiftMotion(element,'crumb',true,true).animation,null);assert.equal(calls,1);assert.throws(()=>giftMotion('invalid'));
 });
+import {giftExpressionAt,giftExpressionArt} from '../web/gift-expressions.mjs';
+test('all 50 species differentiate ordinary and favorite faces and follow exact four-stage boundaries',()=>{
+ const ordinary=new Set(),favorite=new Set();
+ for(const d of DUSTS){
+ const a=giftMotion(d.id),b=giftMotion(d.id,true);
+ assert.notEqual(a.face,b.face);ordinary.add(a.face);favorite.add(b.face);
+ for(const [p,limits] of [[a,[150,400,800]],[b,[180,550,1050]]]){
+  assert.deepEqual(p.boundaries,limits);
+  assert.equal(giftExpressionAt(p,0).phase,'notice');
+  assert.equal(giftExpressionAt(p,limits[0]).phase,'change');
+  assert.equal(giftExpressionAt(p,limits[1]).face,p.face);
+  assert.equal(giftExpressionAt(p,limits[2]).phase,'return');
+  assert.equal(giftExpressionAt(p,p.duration).face,null);
+  for(const rank of [3,4,5])assert.ok(giftExpressionArt(p.face,rank).includes('currentColor'));
+ }
+ assert.equal(giftExpressionAt(giftMotion(d.id,true,true),0).face,b.face);
+ }
+ assert.ok(ordinary.size>=5);assert.ok(favorite.size>=5);
+});

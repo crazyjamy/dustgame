@@ -1,6 +1,7 @@
 // Isolated gift reaction prototype. No player-state or reward dependency.
 import {DUSTS} from './dust-data.mjs';
 import {personality} from './dust-life.mjs';
+import {expressionPair} from './gift-expressions.mjs';
 import {characterProfile} from './dust-character.mjs';
 const moods={'조용한 관찰자':'lean','느긋한 꿈꾸미':'rest','수줍은 다정함':'peek','장난꾸러기':'hop','호기심 수집가':'look'};
 const unique={knead:'knead',roll:'roll',peek:'peek',dance:'sway',sleep:'rest'};
@@ -22,8 +23,10 @@ export function giftMotion(id,preferred=false,reduced=false){
  const intensity=preferred?1:.65;
  const [a,b]=poses[motion];
  const last=motion==='roll'?'rotate(360deg)':'none';
- const face=special?.face||({lean:'content',rest:'sleep',peek:'blush',hop:'joy',look:'smile'}[motion]);
- return {motion,face,duration,frames:[{transform:'none',offset:0},{transform:transform(a,intensity),offset:.28},{transform:transform(b,intensity),offset:.68},{transform:last,offset:1}]};
+ const [normalFace,preferredFace]=expressionPair(id,personality(id).mood.name);
+ const face=preferred?preferredFace:normalFace;
+ const boundaries=preferred?[180,550,1050]:[150,400,800];
+ return {motion,face,normalFace,boundaries,duration,frames:[{transform:'none',offset:0},{transform:transform(a,intensity),offset:.28},{transform:transform(b,intensity),offset:.68},{transform:last,offset:1}]};
 }
 export function playGiftMotion(element,id,preferred=false,reduced=false){
  const plan=giftMotion(id,preferred,reduced);

@@ -1,0 +1,5 @@
+#collectionPanel .catalog-recipe-link{display:flex;align-items:center;justify-content:flex-end;gap:var(--space-related);margin:0 0 var(--space-action);width:100%}
+#collectionPanel .sky-archive>section+section{margin-block-start:var(--space-section)}
+#collectionPanel .sky-archive h2 small{color:var(--color-text-secondary);font-size:var(--type-metadata)}
+#storagePanel .storage-actions [data-take-out]{white-space:nowrap}
+#storagePanel .inventory-shelf-card details .shelf-growth{margin-top:var(--space-related)}

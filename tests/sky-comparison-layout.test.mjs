@@ -57,7 +57,7 @@ test('explicit action size variants preserve shared colors and touch targets',()
  assert.match(source,/action-large" data-trip-collect/);
  assert.match(source,/action-compact" data-claim-wish/);
  assert.match(source,/action-compact" data-buy-material/);
- assert.match(source,/action-compact action-icon" data-take-out/);
+ assert.match(source,/action-compact" data-take-out/);
 });
 test('repeated task and storage rows share surfaces with token spacing',()=>{
  const source=read('dust.mjs'), css=read('galaxy-theme.css');

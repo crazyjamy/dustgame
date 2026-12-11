@@ -57,6 +57,7 @@ export function giftShapePath([x,y,w,h,b]){
 export function mountGiftFace(gaze,base,rank){
  const ns='http://www.w3.org/2000/svg',original=[...gaze.children].filter(el=>!el.classList.contains('reaction-mouth'));
  const make=(tag,attrs,parent)=>{const node=gaze.ownerDocument.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);parent.append(node);return node;};
+ const originalOpacity=original.map(el=>el.style.opacity);
  const layer=make('g',{class:'gift-expression',fill:'#352743',opacity:0},gaze);
  const rounded={stroke:'#352743','stroke-width':'.52','stroke-linejoin':'round','stroke-linecap':'round'};
  const left=make('path',rounded,layer),right=make('path',rounded,layer),mouthNode=make('path',rounded,layer);
@@ -72,9 +73,9 @@ export function mountGiftFace(gaze,base,rank){
   blush.setAttribute('opacity',s.blush);shine.setAttribute('opacity',s.shine);
  for(let i=0;i<2;i++){const [x,y]=s.eyes[i];glints[i].setAttribute('cx',x-1);glints[i].setAttribute('cy',y-1.5);}
   const b=s.brow||0;for(let i=0;i<2;i++){const [x,y]=s.eyes[i],sign=i===0?1:-1; brows[i].setAttribute('d',`M${x-3} ${y-6-sign*b*2} L${x+3} ${y-6+sign*b*2}`);brows[i].setAttribute('opacity',Math.min(1,Math.abs(b)));}tear.setAttribute('opacity',s.tear||0);
-  layer.setAttribute('opacity',sample.opacity);for(const el of original)el.style.opacity=1-sample.opacity;
+  layer.setAttribute('opacity',sample.opacity);for(let i=0;i<original.length;i++){const opacity=originalOpacity[i];original[i].style.opacity=(opacity===''?1:Number(opacity))*(1-sample.opacity);}
  }
- function reset(){layer.setAttribute('opacity',0);for(const el of original)el.style.opacity='';}
+ function reset(){layer.setAttribute('opacity',0);for(let i=0;i<original.length;i++)original[i].style.opacity=originalOpacity[i];}
  draw({face:base,opacity:0});reset();
  return {draw,reset};
 }

@@ -1,14 +1,14 @@
 import {emotionFor,eligibleEmotion} from './star-emotion-policy.mjs';
 import {playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs';
 import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs';
-import {giftVoices} from './star-gift-voices.mjs';
+import {giftVoices,giftVoicesEn} from './star-gift-voices.mjs';
 import {variants,variantLayer,selectedVariant,applyVariant} from './ornament-variants.mjs';
 import {starEyes} from './star-eyes.mjs?v=eye-curves-1';
 import {expeditionHistory,unreadStories,EXPEDITION_PAGE_SIZE} from './expedition-history.mjs?journal-limit-1';
 import {isPracticeHost} from './practice-host.mjs';
 import {observingStories} from './observing-stories.mjs';
 import {storyStep,storyRow,recordGroup,disclosureSummary,notificationRow} from './story-timeline.mjs?v=nari-journal-1';
-import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar} from './star-lifecycle.mjs';
+import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar} from './star-lifecycle.mjs?v=star-gifts-1';
 import finalLetters from './final-postcard-text.mjs';
 import {mountFinalPostcard} from './final-postcards.mjs?v=practice-preview';
 import {chapterLevels,travelChapters,discoveryScenes} from './travel-chapters.mjs';
@@ -32,7 +32,7 @@ import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mj
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
 import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=note-cards';
 import{connectStoryEffects}from'./story-effects.mjs?v=visible-cue-pass';
-import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=hide-survey-records-1';
+import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=star-gifts-1';
 import{roomPage,memoryPage}from'./field-book.mjs?v=moa-flame-1';
 import { starLight, starFace, starAppearance, starLevelScale, crescentFaceInset } from './star-art.mjs?v=db864d7d';
 import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./daily-sparkles.mjs?v=cf4d2669';
@@ -63,7 +63,7 @@ for (const placeholder of document.querySelectorAll('[data-ui-icon]')) {
 }
 import{ROOMS,FURNITURE,FAIRY_PRICE,GOLD_PRODUCTION_DIVISOR,buyFairy,materialPrice,installed,GOLD_CAP_MS,baseGoldInterval,goldInterval,goldAmount,goldProduction,collectGold,collectAllGold,buyMaterial,upgradeRoom,toggleFurniture,upgradeFurniture}from'./economy.mjs?v=homecoming-return';
 import{DUSTS,GROUPS,RARITIES,ESSENCES,STAGES,STORIES}from'./dust-data.mjs?v=1.13.81-3f2b718b';
-import{createState,restore,migrateCats,getDust,stage,recipe,checkMix,mix,finishMix,mergeDust,mergeCandidates,firstSola,firstSolaPair,mergeResultLevel,pet,petSparkles,level,unlockedStories,inRoom,storeDust,takeOutDust,swapStoredDust,readStory}from'./dust-engine.mjs?v=homecoming-return';
+import{createState,restore,migrateCats,getDust,stage,recipe,checkMix,mix,finishMix,mergeDust,mergeCandidates,firstSola,firstSolaPair,mergeResultLevel,pet,petSparkles,level,unlockedStories,inRoom,storeDust,takeOutDust,swapStoredDust,readStory}from'./dust-engine.mjs?v=star-gifts-1';
 const KEY='tiny-dust-club-v1',$=s=>document.querySelector(s);
 const practiceFlag='dustgame-practice-mode';
 const practiceAllowed=isPracticeHost(location.hostname) && !globalThis.Capacitor?.isNativePlatform?.();
@@ -161,6 +161,7 @@ function save(){if(saveBlocked){$('#saveStatus').textContent='기존 기록 보�
    && JSON.stringify(other[key])!==JSON.stringify(state[key]))){
    window.location.reload();return false;
   }
+  if(['starGifts','starTrips'].some(key=>JSON.stringify(other[key])!==JSON.stringify(previous?.[key])&&JSON.stringify(other[key])!==JSON.stringify(state[key]))){window.location.reload();return false;}
   if(differentGenerations(other,previous) && differentGenerations(other,state)){
    window.location.reload();return false;
   }
@@ -1020,7 +1021,7 @@ function openStarGift(uid){
   $('#giftBack').onclick=()=>detail(star.id,uid);
   form.onchange=()=>{const v=form.querySelector(':checked');if(!v)return;const i=Number(v.value);confirm.disabled=false;warning.textContent=reserveWarning(state,i,1)?tripCopy('선물 후 '+(j.stock[i]-1)+'개 남아요. 아직 제작하지 않은 설치물에는 3개가 필요해요.','After gifting: '+(j.stock[i]-1)+' left. The uncrafted furniture needs 3.'):tripCopy('선물 후 '+(j.stock[i]-1)+'개 남아요.',(j.stock[i]-1)+' left after gifting.');};
   form.onsubmit=e=>{e.preventDefault();const choice=form.querySelector(':checked');if(!choice||confirm.disabled)return;confirm.disabled=true;const snapshot=structuredClone(state),result=giveStarGift(state,uid,Number(choice.value));if(!result.ok){confirm.disabled=false;return;}if(!save()){state=snapshot;confirm.disabled=false;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}render();detail(star.id,uid);
-   const host=$('#modal .pet-portrait'),quote=$('#modal .star-quote');const pair=giftVoices[star.id];const en=result.preferred?'This is my favorite. Thank you!':'Thank you for thinking of me.';
+   const host=$('#modal .pet-portrait'),quote=$('#modal .star-quote');const pair=giftVoices[star.id];const en=giftVoicesEn[star.id][result.preferred?1:0];
    if(quote)quote.textContent='“'+tripCopy(pair[result.preferred?1:0],en)+'”';
    playLiveMotion(host,star,'gift',null,reduced.matches||!userPrefs.visualEffects,result.preferred);
    if(result.discovered)toast(tripCopy('좋아하는 재료를 발견했어요!','Discovered a favorite material!'));
@@ -1988,16 +1989,18 @@ function tickStarEmotion(){
  if(page!=='room')return;
  const residents=roomResidents(state).filter(eligibleEmotion);
  let d=residents.find(x=>pendingEmotionReturn?.uid===x.uid&&pendingEmotionReturn.until>=now),kind=d?'return':'idle';
+ const discovered=d&&pendingEmotionReturn?.discovery;
  if(d)pendingEmotionReturn=null;
  else d=residents[idleSerial%Math.max(1,residents.length)];
  if(!d)return;
  nextIdleEmotion=now+16000;
  const host=document.querySelector(`.room-dust[data-dust="${d.uid}"]`);
  if(!host||host.classList.contains('rubbing')||host.classList.contains('happy'))return;
- playLiveMotion(host,d,kind,emotionFor(d.id,kind,idleSerial++),reduced.matches);
+ playLiveMotion(host,d,kind,emotionFor(d.id,discovered?'discovery':kind,idleSerial++),reduced.matches);
 }
 document.addEventListener('pointerdown',()=>{if(liveMotionKind()!=='gift')stopLiveMotion();nextIdleEmotion=Date.now()+12000;},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLiveMotion();});
+document.addEventListener('click',e=>{if(e.target.closest('.pet-portrait')&&liveMotionKind()!=='gift'){stopLiveMotion();nextIdleEmotion=Date.now()+12000;}},true);
 systemReduced.addEventListener('change',()=>stopLiveMotion());
 function tickLife(){tickStarEmotion();const now=Date.now();if(now-lifeLastTick<2000)return;lifeLastTick=now;const events=observeLife(state,now);if(events.length)save();if(!roomDrag?.active&&!$('#modal:not(.hidden) .quest-guide-dialog')){updateLifeView();updateDailySparkleUI();}}
 function acknowledgeLifeBook(ids){
@@ -2907,7 +2910,7 @@ function showDesign(id){
  });
  const title=tripCopy('장식 변경','Change ornament');
  if(fromDetails&&storyPanel!=='travel-ornament')storyModal('travel-ornament',()=>showDesign(id),title,body,after);
- else if(storyPanel==='travel-ornament')modal(title,body,after,{story:true});
+ else if(storyPanel==='travel-ornament'){modal(title,body,after,{story:true});reopenPanel=()=>showDesign(id);}
  else modal(title,body,after);
 }
 function tripButton(label,attr,enabled=true,compact=false){
@@ -3452,6 +3455,7 @@ document.addEventListener('click',e=>{
   const finishedSky=!chosenTrip && light(state,sender,!!letter,day);
   const credited=skyTarget?creditReturn(state,sender,day,traveler?.id,skyTarget):chosenTrip?null:creditReturn(state,sender,day,traveler?.id);
   if(credited)monthViewId=credited.story.id;
+  if(traveler&&pendingEmotionReturn?.uid===traveler.uid&&(credited?.opened||letter))pendingEmotionReturn.discovery=true;
   const story=credited?.story;
   const progress=(!chosenTrip||skyTarget)&&story&&monthStatus(state,story,day);
   const completed=credited?.opened&&progress.opened===5;

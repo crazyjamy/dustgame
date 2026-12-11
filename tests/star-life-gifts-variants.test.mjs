@@ -4,7 +4,7 @@ import {DUSTS} from '../web/dust-data.mjs';
 import {emotionFor,motionGate,eligibleEmotion} from '../web/star-emotion-policy.mjs';
 import {emotionNames} from '../web/gift-face-tween.mjs';
 import {giveStarGift,giftStatus,preferredMaterial,mergeGiftHistory,inheritGiftDay,reserveWarning} from '../web/star-gifts.mjs';
-import {giftVoices} from '../web/star-gift-voices.mjs';
+import {giftVoices,giftVoicesEn} from '../web/star-gift-voices.mjs';
 import {variants,applyVariant,selectedVariant} from '../web/ornament-variants.mjs';
 import {journal} from '../web/star-trips.mjs';
 import {sharedRecords} from '../web/star-records.mjs';
@@ -20,7 +20,7 @@ test('emotion selection is personality-specific, safe and transient; gate priori
 });
 test('all 50 gifts use approved mapping and voices, once per Korean date; no currency or growth changes',()=>{
  const tally=[0,0,0];for(const d of DUSTS){const s=createState(now);s.dusts[0].id=d.id;s.dusts[0].xp=4;journal(s).stock=[3,3,3];
- const i=preferredMaterial(d.id);tally[i]++;assert.equal(giftVoices[d.id].length,2);const prev=[s.gold,s.sparkles,s.dusts[0].xp,s.gifts];
+ const i=preferredMaterial(d.id);tally[i]++;assert.equal(giftVoices[d.id].length,2);assert.equal(giftVoicesEn[d.id].length,2);const prev=[s.gold,s.sparkles,s.dusts[0].xp,s.gifts];
  const r=giveStarGift(s,1,i,now);assert.ok(r.preferred&&r.discovered);assert.equal(s.starTrips.stock[i],2);assert.deepEqual([s.gold,s.sparkles,s.dusts[0].xp,s.gifts],prev);
  assert.equal(giveStarGift(s,1,i,now).ok,false);assert.equal(giftStatus(s,1,now+60000).done,false);
  const restored=restore(JSON.stringify(s),now);assert.equal(giftStatus(restored,1,now).done,true);assert.equal(sharedRecords(restored,restored.dusts[0]).flatMap(x=>x.entries).filter(x=>x.key.startsWith('gift:')).length,2);

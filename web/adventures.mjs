@@ -1,11 +1,11 @@
 import {appendExpeditionReturn} from './expedition-history.mjs?journal-limit-1';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=gold-economy-1';
-import{level}from'./dust-engine.mjs?v=gold-economy-1';
-import{routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=gold-economy-1';
-import{initDesk}from'./desk-exploration.mjs?v=gold-economy-1';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=trip-clock-1';
+import{level}from'./dust-engine.mjs?v=trip-clock-1';
+import{routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=trip-clock-1';
+import{initDesk}from'./desk-exploration.mjs?v=trip-clock-1';
 import{pauseGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 import{keepPostcard,recordAfterwordReturn}from'./dust-life.mjs?v=postcard-titles';
-import{activeLevel,basketEssenceBonus,takeFirstExpeditionBonus}from'./furniture.mjs?gold-economy-1';
+import{activeLevel,basketEssenceBonus,takeFirstExpeditionBonus}from'./furniture.mjs?trip-clock-1';
 import{goldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
 export const MAX_ADVENTURERS=3;
 export const QUESTS=[

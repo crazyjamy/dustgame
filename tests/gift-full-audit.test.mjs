@@ -39,7 +39,7 @@ test('all 3 material pools conserve resources through actual purchase, expeditio
 test('real workshop handler rolls back failed save before rendering success',()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const start=src.indexOf("else {const action=['buy','craft','place','upgrade']");
- const body=src.slice(start+5,src.indexOf('\n if(ok){save();render();openTrips',start));
+ const body=src.slice(start+5,src.indexOf('\n if(ok){',start));
  const s=createState(now);journal(s).stock=[3,0,0];journal(s).blueprints[0]=true;
  const before=JSON.stringify(s),messages=[];let rendered=false;
  const ctx={state:s,b:{hasAttribute:x=>x==='data-trip-craft',getAttribute:()=>0},workshop,structuredClone,save:()=>false,toast:x=>messages.push(x),tripCopy:ko=>ko,render:()=>{rendered=true},ok:false};

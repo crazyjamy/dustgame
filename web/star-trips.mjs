@@ -1,10 +1,12 @@
+import {pauseGoldClock} from './gold-clock.mjs?v=1.13.81-3f2b718b';
+import {goldInterval} from './gold-rates.mjs?v=1.13.81-3f2b718b';
 import {appendExpeditionReturn} from './expedition-history.mjs?journal-limit-1';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=gold-economy-1';
-import {QUESTS} from './adventures.mjs?v=gold-economy-1';
-import {routeUnlocked} from './rooms.mjs?v=gold-economy-1';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=trip-clock-1';
+import {QUESTS} from './adventures.mjs?v=trip-clock-1';
+import {routeUnlocked} from './rooms.mjs?v=trip-clock-1';
 import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=postcard-titles';
-import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=gold-economy-1';
-import {furnitureLevel,activeLevel,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?gold-economy-1';
+import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=trip-clock-1';
+import {furnitureLevel,activeLevel,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?trip-clock-1';
 
 function postcardStop(s,pet,random){
  const stops=QUESTS.filter(q=>routeUnlocked(s,q.id)&&!s.life.postcards.some(p=>p.dustId===pet.id&&p.route===q.id));
@@ -45,7 +47,8 @@ export function depart(s,pet,lv,essence,random=Math.random,now=Date.now(),target
  if(chosen&&!pool.includes(target))return false;
  const i=chosen?target:weighted(pool),q=weighted([0,1].flatMap(n=>Array(weights(i*2+n)).fill(i*2+n)));
  const duration=tripSeconds[i]*(1-activeLevel(s,'windchime')*.05);
- j.trip={q,uid:pet.uid,end:now+Math.round(duration*1000),duration,postcardStop:chosen?null:postcardStop(s,pet,random)};
+ if(Number.isFinite(pet.goldAt)) pauseGoldClock(pet,goldInterval(s,pet),now);
+ j.trip={q,uid:pet.uid,goldPaused:true,end:now+Math.round(duration*1000),duration,postcardStop:chosen?null:postcardStop(s,pet,random)};
  if(chosen)j.trip.chosen=true;
  return true;
 }
@@ -64,6 +67,14 @@ export function collectTrip(s,now=Date.now(),random=Math.random){
  const pet=s.dusts.find(d=>d.uid===t.uid);
  const before={gold:s.gold,sparkles:s.sparkles};
  if(pet){
+  if(Number.isFinite(pet.goldAt)){
+   // Older trips did not snapshot production. Recover only the time before departure.
+   if(!t.goldPaused && Number.isFinite(t.end) && Number.isFinite(t.duration) && t.duration>0){
+    const departure=t.end-Math.round(t.duration*1000);
+    if(departure>=0) pauseGoldClock(pet,goldInterval(s,pet),departure);
+   }
+   pet.goldAt=now+pet.goldRemaining;
+  }
   const stop=t.postcardStop===undefined?postcardStop(s,pet,random):t.postcardStop;
   if(stop&&QUESTS.some(q=>q.id===stop)&&keepPostcard(s,pet,stop,now).isNew)s.sparkles+=activeLevel(s,'postbox');
   const unlocked=QUESTS.filter(q=>routeUnlocked(s,q.id));

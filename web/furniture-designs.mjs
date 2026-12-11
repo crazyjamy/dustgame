@@ -36,3 +36,6 @@ export function designLayer(id) {
   const [fill,stroke] = palettes[material];
   return `<g class="furniture-ornament" fill="${fill}" stroke="${stroke}" stroke-width="1.5"><path d="${path}"/></g>`;
 }
+
+// Only newly crafted ornaments cost gold; owned variants switch for free.
+export const ornamentGoldCost=choice=>choice==='old'?120:choice==='new'?240:0;

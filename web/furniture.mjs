@@ -1,4 +1,4 @@
-import{NEW_FURNITURE,furnitureChapters}from'./furniture-twenty.mjs?collection-ia-1';
+import{NEW_FURNITURE,furnitureChapters}from'./furniture-twenty.mjs?gold-economy-1';
 import{MORE_FURNITURE_STORIES}from'./furniture-extra.mjs?v=furniture-chapters-fix';
 export const FURNITURE_STORIES={
  rug:[

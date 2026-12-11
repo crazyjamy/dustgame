@@ -38,7 +38,7 @@ test('long idle session rotates every available star without identical consecuti
  }
 });
 test('legacy player upgrades ornament after restore without consuming old ownership',()=>{
- let s=createState(now);s.dusts[0].xp=8;s.ownedFurniture=['rug'];s.furnitureLevels.rug=2;const j=journal(s);j.stock=[6,0,0];j.ornaments={rug:'equipped'};
+ let s=createState(now);s.gold=240;s.dusts[0].xp=8;s.ownedFurniture=['rug'];s.furnitureLevels.rug=2;const j=journal(s);j.stock=[6,0,0];j.ornaments={rug:'equipped'};
  s=restore(JSON.stringify(s),now);assert.equal(selectedVariant(s,'rug'),'old');
  assert.ok(applyVariant(s,'rug','new'));assert.equal(journal(s).stock[0],3);
  assert.ok(applyVariant(s,'rug','old'));s=restore(JSON.stringify(s),now+1000);assert.equal(selectedVariant(s,'rug'),'old');

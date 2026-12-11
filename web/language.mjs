@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=collection-ia-1';
+import { english } from './english.mjs?v=gold-economy-1';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

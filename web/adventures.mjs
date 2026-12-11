@@ -1,8 +1,8 @@
 import {appendExpeditionReturn} from './expedition-history.mjs?journal-limit-1';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs';
-import{level}from'./dust-engine.mjs?v=cf4d2669';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=public-farewell-2';
+import{level}from'./dust-engine.mjs?v=public-farewell-2';
 import{routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=1.13.81-3f2b718b';
-import{initDesk}from'./desk-exploration.mjs?survey-backlog-1';
+import{initDesk}from'./desk-exploration.mjs?v=public-farewell-2';
 import{pauseGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 import{keepPostcard,recordAfterwordReturn}from'./dust-life.mjs?v=postcard-titles';
 import{activeLevel,basketEssenceBonus,takeFirstExpeditionBonus}from'./furniture.mjs?survey-backlog-1';

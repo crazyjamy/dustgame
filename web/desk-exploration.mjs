@@ -1,4 +1,4 @@
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=public-farewell-2';
 import{DUSTS}from'./dust-data.mjs?v=1.13.81-3f2b718b';
 import{goldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
 import{pauseGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';

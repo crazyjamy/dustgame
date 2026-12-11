@@ -1,7 +1,7 @@
 import{NEW_FURNITURE}from'./furniture-twenty.mjs?survey-backlog-1';
-import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=cf4d2669';
-import{initDesk}from'./desk-exploration.mjs?survey-backlog-1';
-import{initCollection}from'./collection-book.mjs?v=cf4d2669';
+import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=public-farewell-2';
+import{initDesk}from'./desk-exploration.mjs?v=public-farewell-2';
+import{initCollection}from'./collection-book.mjs?v=public-farewell-2';
 import{initNicknames}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{initRoomMemory}from'./room-memory.mjs?v=homecoming-return';
 import{goldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
@@ -12,8 +12,8 @@ import{MORE_FURNITURE}from'./furniture-extra.mjs?v=1.13.81-3f2b718b';
 import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=1.13.81-3f2b718b';
 export{ROOMS}from'./rooms.mjs?v=1.13.81-3f2b718b';
 import{initFurniture,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?survey-backlog-1';
-import{isAway}from'./adventures.mjs?survey-backlog-1';
-import{initRoomLayout}from'./room-layout.mjs?v=homecoming-return';
+import{isAway}from'./adventures.mjs?v=public-farewell-2';
+import{initRoomLayout}from'./room-layout.mjs?v=public-farewell-2';
 import {DUSTS,GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=1.13.81-3f2b718b';
 
 export const FURNITURE=[

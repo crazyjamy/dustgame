@@ -1,0 +1,26 @@
+.live-emotion .character-face,.live-emotion .character-prop,.live-emotion .reaction-mouth { display:none!important; }
+.live-emotion .pet-gaze { animation:none!important; transform:none!important; }
+.live-emotion .dust-eyes,.live-emotion .base-mouth { animation:none!important; }
+.live-emotion .character-performance { animation:none!important; transform:none!important; }
+.live-emotion .dust-lift { animation:none!important; }
+.gift-choice {display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 0;border-bottom:1px solid var(--color-border-subtle);}
+.gift-choice svg {width:32px;height:32px;flex:none;}
+.gift-choice span{flex:1;}
+.gift-choice input{accent-color:var(--color-primary);}
+.variant-preview{margin:16px 0;display:grid;justify-items:center;gap:8px;}
+.variant-preview svg.furniture-art{width:80px;height:80px;}
+
+/* Keep the original face visible through the crossfade, even near favorite furniture. */
+.live-emotion.character-active .pet-gaze :is(.dust-eyes,.dust-mouth){opacity:1;}
+.live-emotion .dust-eyes .star-eye :is(.eye-open,.eye-rest){animation:none!important;}
+
+/* Long translated names can wrap without pushing stock and choice controls off-screen. */
+.gift-choice {box-sizing:border-box;width:100%;cursor:pointer;}
+.gift-choice input {flex:0 0 auto;margin:0;}
+.gift-choice span {min-width:0;overflow-wrap:anywhere;}
+.gift-choice small {flex:0 0 auto;font-variant-numeric:tabular-nums;}
+.gift-choice:has(input:disabled) {cursor:default;opacity:.6;}
+.gift-choice:has(input:focus-visible) {outline:2px solid var(--color-focus);outline-offset:2px;}
+.variant-preview {width:100%;box-sizing:border-box;text-align:center;}
+.variant-preview figcaption,.variant-preview p {max-width:100%;overflow-wrap:anywhere;}
+.variant-preview button {min-height:44px;white-space:normal;}

@@ -1,4 +1,4 @@
-import {appendExpeditionReturn} from './expedition-history.mjs';
+import {appendExpeditionReturn} from './expedition-history.mjs?journal-limit-1';
 import {growCompanion, petsPerXp} from './star-lifecycle.mjs';
 import {QUESTS} from './adventures.mjs?survey-backlog-1';
 import {routeUnlocked} from './rooms.mjs?v=1.13.81-3f2b718b';

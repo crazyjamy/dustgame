@@ -1,0 +1,35 @@
+/* Open/rest/smile are independent SVG shapes. No stroke compression. */
+.star-eye { --eye-open:1; --eye-rest:0; --eye-smile:0; }
+.star-eye.is-closed { --eye-open:0; --eye-rest:1; }
+.star-eye .eye-open { opacity:var(--eye-open); }
+.star-eye .eye-rest { opacity:var(--eye-rest); }
+.star-eye .eye-smile { opacity:var(--eye-smile); }
+@media(prefers-reduced-motion:no-preference){
+ html:not(.reduce-motion,.simple-effects) .dust-eyes .star-eye.is-open .eye-open { animation:star-eye-blink-open var(--motion-blink) var(--motion-easing-step-end) infinite; }
+ html:not(.reduce-motion,.simple-effects) .dust-eyes .star-eye.is-open .eye-rest { animation:star-eye-blink-rest var(--motion-blink) var(--motion-easing-step-end) infinite; }
+}
+@keyframes star-eye-blink-open { 0%,49%,100%{opacity:1} 47%{opacity:0} }
+@keyframes star-eye-blink-rest { 0%,49%,100%{opacity:0} 47%{opacity:1} }
+/* Explicit states take precedence over idle blinking, including naturally sleepy eyes. */
+:is(.happy,.rubbing,.face[data-face="content"],.face[data-face="joy"],.pet-portrait[data-personality="lean"][data-response="reply"],.pet-portrait[data-personality="peek"][data-response="reply"]) .star-eye,
+:is(.face[data-face="wink"],.pet-portrait:is([data-personality="hop"],[data-personality="roll"])[data-response="reply"]) .eye-right {
+ --eye-open:0;--eye-rest:0;--eye-smile:1;
+}
+:is(.room-dust.social-nap,.face[data-face="sleep"],.pet-portrait[data-personality="rest"][data-response="reply"],.story-settled) .star-eye {
+ --eye-open:0;--eye-rest:1;--eye-smile:0;
+}
+:is(.face[data-face="wink"],.pet-portrait:is([data-personality="hop"],[data-personality="roll"])[data-response="reply"]) .eye-left,
+.face:is([data-face="blush"],[data-face="smile"]) .star-eye {--eye-open:1;--eye-rest:0;--eye-smile:0;}
+html:not(.reduce-motion,.simple-effects) :is(.happy,.rubbing,.room-dust.social-nap,.face[data-face]:not([data-face=""]),.pet-portrait[data-response="reply"],.story-settled) .dust-eyes .star-eye :is(.eye-open,.eye-rest),
+html:not(.reduce-motion,.simple-effects) .face .dust-eyes .star-eye :is(.eye-open,.eye-rest) { animation:none; }
+
+@media(prefers-reduced-motion:no-preference){
+ html:not(.reduce-motion,.simple-effects) .room-dust.cozy:not(.happy,.rubbing,.social-nap) .star-eye.is-open .eye-open {animation:star-eye-cozy-open var(--motion-cozy-eyes) var(--motion-easing-step-end) infinite;}
+ html:not(.reduce-motion,.simple-effects) .room-dust.cozy:not(.happy,.rubbing,.social-nap) .star-eye.is-open .eye-rest {animation:star-eye-cozy-rest var(--motion-cozy-eyes) var(--motion-easing-step-end) infinite;}
+}
+@keyframes star-eye-cozy-open {0%,93%,100%{opacity:1} 70%{opacity:0}}
+@keyframes star-eye-cozy-rest {0%,93%,100%{opacity:0} 70%{opacity:1}}
+
+/* A pleased expression must not pair smiling eyes with a character's idle frown. */
+:is(.happy,.rubbing,.face[data-face]:not([data-face=""]),.pet-portrait[data-response="reply"]) .pet-gaze .base-mouth {opacity:0;}
+:is(.happy,.rubbing,.face[data-face]:not([data-face=""]),.pet-portrait[data-response="reply"]) .pet-gaze .reaction-mouth {opacity:1;}

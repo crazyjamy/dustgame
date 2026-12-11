@@ -207,3 +207,5 @@ html:is(.reduce-motion, .simple-effects) { --motion-scroll-to-target: instant; }
 @media (prefers-reduced-motion: reduce) {
   :root { --motion-scroll-to-target: instant; }
 }
+
+:root { --motion-star-static-expression: 1100ms; }

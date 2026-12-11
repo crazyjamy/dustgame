@@ -23,11 +23,6 @@ export function sharedRecords(s,d){
   const scene=afterwordScene(d,e,favorite);
   entries.push({key:'afterword:'+e.kind,section:{favorite:'place',route:'postcards',friend:'friends',complete:'growth'}[e.kind],kind:'afterword',afterwordKind:e.kind,title:scene.title,body:scene.body,change:scene.change,at:e.at||null,read:e.read,available:true,label:e.read?'읽은 후일담':'새 후일담'});
  }
- for(const [i,r] of (s.deskArchive?.records || []).entries()){
-  if(r.dustId!==d.id || (r.uid !== undefined && r.uid!==d.uid))continue;
-  const title=r.complete?'외곽 관측소 탐사 완료':'외곽 관측소에서 돌아온 날';
-  entries.push({key:'desk:'+r.at+':'+i,section:'postcards',kind:'desk',title,body:r.name+' · '+title,at:r.at,available:true,read:true,shared:r.uid===undefined,label:r.uid===undefined?'같은 종류의 별이 함께 모은 기록':'직접 탐사 기록'});
- }
  // Older postcards are species-wide; never attribute one to a specific copy.
  for(const p of s.life.postcards.filter(p=>p.dustId===d.id))entries.push({key:'postcard:'+p.route,section:'postcards',kind:'postcard',postcard:p,title:p.title,body:p.text,at:p.at,available:true,read:true,label:STORY_ROUTES[p.route]+' · 같은 종류의 별이 함께 모은 엽서',shared:true});
  if(s.life.memories.includes(String(d.uid)))entries.push({key:'memory:favorite',section:'place',kind:'memory',title:particle(favorite.name,'과','와')+' 오래 함께한 자리',body:favorite.memory,available:true,read:true,label:'설치물 Lv.3에서 남긴 추억'});
@@ -42,6 +37,9 @@ export function sharedRecords(s,d){
   }
   entries.push({key:'friend:'+pair,section:'friends',kind:'friend',title:particle(name,'과','와')+' 함께한 첫 순간',body:particle(starName(d),'과','와')+' '+name+'의 이름이 같은 페이지에 남아 있어요. 처음 가까이 앉아 서로의 시간을 나누었어요. 지금 서로 다른 자리에 있어도 함께 지낸 첫 순간은 이곳에 남아요.',available:true,read:true,label:'처음 가까이 지낸 날의 기록',otherUid:other?.uid});
  }
+ const gift=s.starGifts?.individuals?.[d.uid];
+ if(gift?.firstAt!=null)entries.push({key:'gift:first',section:'place',kind:'memory',title:'처음 받은 선물',body:'처음 나눈 작은 선물을 별이 간직하고 있어요.',at:gift.firstAt,available:true,read:true,label:'선물의 추억'});
+ if(gift?.favoriteAt!=null)entries.push({key:'gift:favorite',section:'place',kind:'memory',title:'좋아하는 재료를 발견한 날',body:'별이 좋아하는 재료를 알게 된 작은 순간을 간직했어요.',at:gift.favoriteAt,available:true,read:true,label:'선물의 추억'});
  const sections=RECORD_SECTIONS.map(([id,title])=>({id,title,entries:entries.filter(e=>e.section===id)}));
  const reaction=petReaction(d.id);
  if(reaction && s.life.petReactions?.includes(d.id)){

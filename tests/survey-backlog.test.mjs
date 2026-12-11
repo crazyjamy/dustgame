@@ -41,8 +41,8 @@ test('daily sample bonus is shared across distant and other timed returns and re
  const midnight=Date.parse('2026-12-10T15:00:00Z');assert.equal(takeFirstExpeditionBonus(s,midnight),4);assert.equal(takeFirstExpeditionBonus(s,midnight+1),0);
  assert.equal(s.furnitureLevels.terrarium,4);
 });
-test('new entries hidden, legacy resume and history remain',()=>{
+test('new entries hidden, legacy resume remains while history is hidden',()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(src,/data-desk-start>/);assert.match(src,/data-desk-legacy-return/);
- assert.match(src,/state.deskRun\?`<button[^\n]+data-trip-tab="survey"/);assert.match(src,/function deskHistoryPanel\(\)\{return surveyLog\(\)/);
+ assert.match(src,/state.deskRun\?`<button[^\n]+data-trip-tab="survey"/);assert.doesNotMatch(src,/data-desk-history|function deskHistoryPanel/);
 });

@@ -35,3 +35,7 @@ test('saved journal scenes and short companion statuses use their own sentence p
 test('Moa solar flame origin and concise welcome guide are translated',()=>{
  for(const text of ['태양의 작은 불꽃에서 깨어난 요정이에요. 작은 상점에서 데려오면 골드를 한 번에 받아줘요.','는 바닥의 빛을 눌러 받아요. 별마다 하루에 기본 1개씩 생겨요.','태양의 작은 불꽃에서 깨어난 모아는 저마다 다른 때 도착한 빛을 따뜻하게 모아 한 장의 편지에 담았어요. “별들이 건넨 온기는 하나도 놓치지 않을게.”'])assert.doesNotMatch(english(text),/[가-힣]/);
 });
+
+test('gift memory titles, labels and bodies are translated in shared records',()=>{
+ for(const text of ['처음 받은 선물','처음 나눈 작은 선물을 별이 간직하고 있어요.','좋아하는 재료를 발견한 날','별이 좋아하는 재료를 알게 된 작은 순간을 간직했어요.','선물의 추억'])assert.doesNotMatch(english(text),/[가-힣]/);
+});

@@ -2837,8 +2837,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 .pet-portrait[data-response] .dust-lift { --toward-x: calc(var(--gaze-x) * 2); --toward-y: calc(var(--gaze-y) * 2); }
 .pet-portrait[data-personality="lean"][data-response="invite"] .dust-lift { animation: portrait-peek var(--motion-portrait-peek) var(--motion-easing-gesture) both; }
 .pet-portrait[data-personality="lean"][data-response="reply"] .dust-lift { animation:none; transform:translate(var(--toward-x),calc(var(--toward-y) + 3px)) scale(.96); }
-.pet-portrait[data-personality="lean"][data-response="reply"] .dust-eyes,
-.pet-portrait[data-personality="hop"][data-response="reply"] .dust-eyes > :last-child { transform-box:fill-box; transform-origin:center; scale:1 .18; }
+
 .pet-portrait[data-personality="hop"][data-response="invite"] .dust-lift { animation: portrait-look var(--motion-portrait-look) var(--motion-easing-gesture), portrait-hop var(--motion-portrait-hop) var(--motion-portrait-look) var(--motion-easing-settle) forwards; }
 .pet-portrait[data-personality="hop"][data-response="reply"] .dust-lift { animation: portrait-hop var(--motion-portrait-hop-reply) var(--motion-easing-settle) 2; }
 @keyframes portrait-peek { 0%,25% {transform:scale(.95)} 100% {transform:translate(var(--gaze-x),calc(var(--gaze-y) + 2px)) rotate(3deg)} }
@@ -2902,8 +2901,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 .pet-portrait[data-personality="peek"][data-response="reply"] .pet-pose {transform:translate(var(--gaze-x),-7px) rotate(8deg)}
 .pet-portrait[data-personality="rest"][data-response="invite"] .pet-pose {animation:pet-settle var(--motion-pet-settle) var(--motion-easing-settle) both}
 .pet-portrait[data-personality="rest"][data-response="reply"] .pet-pose {transform:translateY(6px) scale(1.08,.88)}
-.pet-portrait:is([data-personality="peek"],[data-personality="rest"])[data-response="reply"] .dust-eyes,
-.pet-portrait[data-personality="roll"][data-response="reply"] .dust-eyes > :last-child {transform-box:fill-box;transform-origin:center;scale:1 .18}
+
 @keyframes pet-turn {to {transform:translateX(var(--gaze-x)) rotate(24deg)}}
 @keyframes pet-roll {from {transform:rotate(24deg)} to {transform:rotate(360deg)}}
 @keyframes pet-rock {25% {transform:translateX(var(--gaze-x)) rotate(-12deg)} 75% {transform:rotate(12deg)}}

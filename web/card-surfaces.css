@@ -25,8 +25,16 @@
   --card-surface-background: var(--color-reward-surface);
 }
 @media (hover: hover) {
-  button.chapter-list-row[data-card-surface="card"]:hover {
+  /* Story entry cards and chapter cards share the same interactive surface.
+     Grouped rows use that token only on the active row, not the parent card. */
+  :is(button.chapter-list-row, button.star-link[data-shared-story])[data-card-surface="card"]:enabled:hover {
     --card-surface-background: var(--color-surface-hover);
+  }
+  :is(#main#main, #modal#modal) :is(
+    button.star-link[data-shared-entry][data-card-surface="row"],
+    .record-list-divided[data-card-surface="group"] > button.chapter-list-row
+  ):enabled:hover {
+    background-color: var(--color-surface-hover);
   }
 }
 

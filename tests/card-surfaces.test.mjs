@@ -66,3 +66,10 @@ test('card content roles share typography, responsive spacing and touch targets 
  assert.match(file('journal-components.mjs'),/data-card-part="action" data-trip-craft=/);
  assert.doesNotMatch(file('final-postcards.mjs'),/data-card-part|data-card-layout/);
 });
+
+test('profile story entries, chapter cards and grouped story rows use the shared hover token',()=>{
+ assert.match(css,/@media \(hover: hover\) \{[\s\S]*:is\(button\.chapter-list-row, button\.star-link\[data-shared-story\]\)\[data-card-surface="card"\]:enabled:hover\s*\{\s*--card-surface-background: var\(--color-surface-hover\)/);
+ assert.match(css,/button\.star-link\[data-shared-entry\]\[data-card-surface="row"\],\s*\.record-list-divided\[data-card-surface="group"\] > button\.chapter-list-row\s*\):enabled:hover\s*\{\s*background-color: var\(--color-surface-hover\)/);
+ assert.match(ui,/profileRow\('story',tripCopy\('함께 쓴 이야기','Our stories'\)/);
+ assert.match(file('index.html'),/card-surfaces\.css\?v=story-hover-1/);
+});

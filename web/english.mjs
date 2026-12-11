@@ -12,6 +12,11 @@ import controlsB from './en-ui-patterns-b.mjs?v=english-copy-380';
 import controlsC from './en-ui-patterns-c.mjs?v=english-copy-380';
 // Player-facing copy. Source text and save identifiers remain in their original language.
 const copy = new Map(`
+처음 받은 선물|First gift
+처음 나눈 작은 선물을 별이 간직하고 있어요.|Your star keeps the memory of the first little gift you shared.
+좋아하는 재료를 발견한 날|The day we discovered a favorite
+별이 좋아하는 재료를 알게 된 작은 순간을 간직했어요.|A small memory of discovering your star’s favorite material.
+선물의 추억|Gift memory
 개별 배웅 직전|Ready for a companion farewell
 첫 배웅 뒤에 남은 별|Companions after a first farewell
 함께한 별의 기록|Memories of your stars

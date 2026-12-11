@@ -1,4 +1,4 @@
-import { english } from './english.mjs?survey-backlog-1';
+import { english } from './english.mjs?gift-memory-1';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

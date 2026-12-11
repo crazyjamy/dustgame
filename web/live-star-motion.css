@@ -13,3 +13,14 @@
 /* Keep the original face visible through the crossfade, even near favorite furniture. */
 .live-emotion.character-active .pet-gaze :is(.dust-eyes,.dust-mouth){opacity:1;}
 .live-emotion .dust-eyes .star-eye :is(.eye-open,.eye-rest){animation:none!important;}
+
+/* Long translated names can wrap without pushing stock and choice controls off-screen. */
+.gift-choice {box-sizing:border-box;width:100%;cursor:pointer;}
+.gift-choice input {flex:0 0 auto;margin:0;}
+.gift-choice span {min-width:0;overflow-wrap:anywhere;}
+.gift-choice small {flex:0 0 auto;font-variant-numeric:tabular-nums;}
+.gift-choice:has(input:disabled) {cursor:default;opacity:.6;}
+.gift-choice:has(input:focus-visible) {outline:2px solid var(--color-focus);outline-offset:2px;}
+.variant-preview {width:100%;box-sizing:border-box;text-align:center;}
+.variant-preview figcaption,.variant-preview p {max-width:100%;overflow-wrap:anywhere;}
+.variant-preview button {min-height:44px;white-space:normal;}

@@ -1,16 +1,16 @@
-import {initStarGifts,mergeGiftHistory} from './star-gifts.mjs?v=copy-polish-1';
-import {validateVariants} from './ornament-variants.mjs?v=copy-polish-1';
+import {initStarGifts,mergeGiftHistory} from './star-gifts.mjs?v=furniture-rewards-1';
+import {validateVariants} from './ornament-variants.mjs?v=furniture-rewards-1';
 import {expeditionHistory} from './expedition-history.mjs?journal-limit-1';
 import {restoreOtherSkyNotes} from './constellation.mjs?v=observing-cities';
-import {growCompanion, initFinalObservations, remainingSpecies, completedSpecies, finalStar} from './star-lifecycle.mjs?v=copy-polish-1';
-import{syncCollection}from'./collection-book.mjs?v=copy-polish-1';
+import {growCompanion, initFinalObservations, remainingSpecies, completedSpecies, finalStar} from './star-lifecycle.mjs?v=furniture-rewards-1';
+import{syncCollection}from'./collection-book.mjs?v=furniture-rewards-1';
 import{initLife,updatePostcardTitles}from'./dust-life.mjs?v=postcard-titles';
 import{afterwordKey}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{mergeAfterwords}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
 import{hasHomeSpace,hasStorageSpace,roomCapacity,storageCapacity}from'./rooms.mjs?v=1.13.81-3f2b718b';
-import{activeLevel}from'./furniture.mjs?survey-backlog-1';
-import{isAway,initAdventures}from'./adventures.mjs?v=copy-polish-1';
-import{initEconomy,pauseGold,startClock,installed,collectGold}from'./economy.mjs?v=copy-polish-1';
+import{activeLevel}from'./furniture.mjs?furniture-rewards-1';
+import{isAway,initAdventures}from'./adventures.mjs?v=furniture-rewards-1';
+import{initEconomy,pauseGold,startClock,installed,collectGold}from'./economy.mjs?v=furniture-rewards-1';
 import{DUSTS,GROUPS,RARITIES,ESSENCES,STORIES}from'./dust-data.mjs?v=1.13.81-3f2b718b';
 export const getDust=id=>DUSTS.find(d=>d.id===id);
 export const stage=xp=>xp>=6?2:xp>=2?1:0;
@@ -51,7 +51,8 @@ export function mergeDust(s,uid,otherUid,now=Date.now()){
  const dust=s.dusts.find(d=>d.uid===uid),other=mergeCandidates(s,uid).find(d=>d.uid===otherUid);
  if(!other)return {ok:false,message:'은하계에 있는 같은 종류의 다른 별을 골라주세요.'};
  // Settle old-level production before the donor disappears or the recipient grows.
- const gold=[uid,otherUid].reduce((sum,id)=>sum+(collectGold(s,id,now).amount||0),0),prev=stage(dust.xp);
+ const settled=[uid,otherUid].map(id=>collectGold(s,id,now));
+ const gold=settled.reduce((sum,r)=>sum+(r.amount||0),0),goldSparkles=settled.reduce((sum,r)=>sum+(r.sparkles||0),0),prev=stage(dust.xp);
  dust.sparkleDropDay=Math.max(dust.sparkleDropDay,other.sparkleDropDay);dust.xp=(mergeResultLevel(dust,other)-1)*2;if(dust.carePoints!==undefined)dust.carePoints=0;dust.readStories=[...new Set([...dust.readStories,...other.readStories])].sort();
  if(s.life.memories.includes(String(otherUid))&&!s.life.memories.includes(String(uid)))s.life.memories.push(String(uid));
  if(s.life.storyMoments.includes(afterwordKey(otherUid))&&!s.life.storyMoments.includes(afterwordKey(uid)))s.life.storyMoments.push(afterwordKey(uid));
@@ -61,7 +62,7 @@ export function mergeDust(s,uid,otherUid,now=Date.now()){
  delete s.roomPositions.dust[otherUid];delete s.life.requests[otherUid];
  s.dusts=s.dusts.filter(d=>d.uid!==otherUid);s.selectedUid=uid;
  const bonus=activeLevel(s,'rug')+(level(dust.xp)>=3?Math.ceil(activeLevel(s,'starmobile')/2):0);s.sparkles+=bonus;syncCollection(s);
- return {ok:true,dust,consumed:other,gold,bonus,grew:stage(dust.xp)>prev,leveled:true,chapter:level(dust.xp)-2};
+ return {ok:true,dust,consumed:other,gold,bonus,goldSparkles,totalSparkles:bonus+goldSparkles,grew:stage(dust.xp)>prev,leveled:true,chapter:level(dust.xp)-2};
 }
 export function petSparkles(s,dust){
  return 1+activeLevel(s,'plant')+(getDust(dust.id).rarity==='legend'?Math.ceil(activeLevel(s,'prism')/2):0);

@@ -1,6 +1,6 @@
 import {POSTCARD_TITLES} from './postcard-titles.mjs';
 import {DUSTS} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import interfaceCopy from './en-interface.mjs?v=public-farewell-2';
+import interfaceCopy from './en-interface.mjs?v=copy-polish-1';
 import skyA from './en-sky-a.mjs?v=64ae6460';
 import skyB from './en-sky-b.mjs?v=64ae6460';
 import skyC from './en-sky-c.mjs?v=64ae6460';
@@ -12,6 +12,17 @@ import controlsB from './en-ui-patterns-b.mjs?v=english-copy-380';
 import controlsC from './en-ui-patterns-c.mjs?v=english-copy-380';
 // Player-facing copy. Source text and save identifiers remain in their original language.
 const copy = new Map(`
+게임 사용법 · 처음 안내|Welcome guide
+업데이트 전 기록은 별도로 한 번 보관했어요. 현재 기록은 기록 내보내기로 보관해주세요.|Your pre-update save is preserved separately. Use Export save to keep your current progress.
+업데이트 전 원본 기록 내보내기|Export pre-update save
+업데이트 전 백업을 저장하지 못해 자동 저장을 멈췄어요. 원본을 내보내고 저장 공간을 확인한 뒤 새로고침해주세요.|The pre-update backup could not be saved. Auto-save is paused. Export the original, free storage space and reload.
+기존 기록을 읽지 못해 덮어쓰기를 멈췄어요. 원본을 먼저 내보내주세요.|Your original save is protected. Export it before continuing.
+업데이트 전 백업을 저장하지 못했어요. 원본은 그대로 있어요. 원본을 내보내고 저장 공간을 확보한 뒤 새로고침해주세요.|The pre-update backup could not be saved. Your original is intact. Export it, free storage space and reload.
+성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요.|After a species completes its final observation, its remaining stars can grow through petting or expeditions.
+반짝이는 재료와 요정, 은하계 확장에 써요. Lv.2·3 확장과 설치물 강화에는 골드도 쓸 수 있어요.|Spend sparkles on materials, fairies and galaxy expansions. Gold can pay for the Lv.2 and Lv.3 expansions and furniture upgrades.
+Lv.2~6에서 이야기가 한 편씩 열려요.|One story chapter unlocks at each level from Lv.2 to Lv.6.
+같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요.|Merge two stars of the same kind to gain one level above the higher of the two. One story chapter unlocks at each level from Lv.2 to Lv.6.
+같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요. 성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요. 반짝이는 재료와 요정, 은하계 확장에 써요. Lv.2·3 확장과 설치물 강화에는 골드도 쓸 수 있어요.|Merge two stars of the same kind to gain one level above the higher of the two. One story chapter unlocks at each level from Lv.2 to Lv.6. After a species completes its final observation, its remaining stars can grow through petting or expeditions. Spend sparkles on materials, fairies and galaxy expansions. Gold can pay for the Lv.2 and Lv.3 expansions and furniture upgrades.
 처음 받은 선물|First gift
 처음 나눈 작은 선물을 별이 간직하고 있어요.|Your star keeps the memory of the first little gift you shared.
 좋아하는 재료를 발견한 날|The day we discovered a favorite

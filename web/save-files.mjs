@@ -1,4 +1,4 @@
-import{restore}from'./dust-engine.mjs?v=public-farewell-2';
+import{restore}from'./dust-engine.mjs?v=copy-polish-1';
 import{APP_VERSION,validatePreferences,PREFS_KEY,BACKUP_KEY}from'./player-settings.mjs?v=1.13.81-3f2b718b';
 export const MIGRATION_BACKUP_KEY="tiny-dust-before-farewell-v2";
 // Preserve the exact pre-migration record before any new-format write. Never replace the first snapshot.
@@ -26,4 +26,15 @@ export function commitImport(storage,key,next,preferences,currentBackup){
  const oldGame=storage.getItem(key),oldPrefs=storage.getItem(PREFS_KEY),oldBackup=storage.getItem(BACKUP_KEY);
  try{storage.setItem(BACKUP_KEY,currentBackup);storage.setItem(key,JSON.stringify(next));storage.setItem(PREFS_KEY,JSON.stringify(preferences));}
  catch(error){for(const [k,v]of[[key,oldGame],[PREFS_KEY,oldPrefs],[BACKUP_KEY,oldBackup]])try{if(v===null)storage.removeItem(k);else storage.setItem(k,v);}catch{}throw error;}
+}
+
+// Existing protected progress groups must not be overwritten by a stale tab.
+function generationIdentity(s){
+ return [Object.entries(s?.finalObservations||{}).map(([id,r])=>[id,r.newUid,r.at,(r.companions||[]).map(a=>[a.oldUid,a.at])]).sort(),Object.keys(s?.departedStars||{}).sort()];
+}
+export function hasConcurrentProgress(other,previous,local){
+ const json=JSON.stringify;
+ if(['otherSkyNotes','nightSky','starGifts','starTrips'].some(key=>json(other[key])!==json(previous?.[key])&&json(other[key])!==json(local[key])))return true;
+ const identity=json(generationIdentity(other));
+ return identity!==json(generationIdentity(previous))&&identity!==json(generationIdentity(local));
 }

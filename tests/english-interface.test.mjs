@@ -39,3 +39,37 @@ test('Moa solar flame origin and concise welcome guide are translated',()=>{
 test('gift memory titles, labels and bodies are translated in shared records',()=>{
  for(const text of ['처음 받은 선물','처음 나눈 작은 선물을 별이 간직하고 있어요.','좋아하는 재료를 발견한 날','별이 좋아하는 재료를 알게 된 작은 순간을 간직했어요.','선물의 추억'])assert.doesNotMatch(english(text),/[가-힣]/);
 });
+
+test('save protection and growth guide are complete sentences, not fragment translations',()=>{
+ const copy=[
+ ['업데이트 전 원본 기록 내보내기','Export pre-update save'],
+ ['업데이트 전 기록은 별도로 한 번 보관했어요. 현재 기록은 기록 내보내기로 보관해주세요.','Your pre-update save is preserved separately. Use Export save to keep your current progress.'],
+ ['업데이트 전 백업을 저장하지 못해 자동 저장을 멈췄어요. 원본을 내보내고 저장 공간을 확인한 뒤 새로고침해주세요.','The pre-update backup could not be saved. Auto-save is paused. Export the original, free storage space and reload.'],
+ ['업데이트 전 백업을 저장하지 못했어요. 원본은 그대로 있어요. 원본을 내보내고 저장 공간을 확보한 뒤 새로고침해주세요.','The pre-update backup could not be saved. Your original is intact. Export it, free storage space and reload.'],
+ ['게임 사용법 · 처음 안내','Welcome guide'],
+ ['Lv.2~6에서 이야기가 한 편씩 열려요.','One story chapter unlocks at each level from Lv.2 to Lv.6.'],
+ ['성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요.','After a species completes its final observation, its remaining stars can grow through petting or expeditions.']
+ ];
+ for(const [ko,en] of copy)assert.equal(english(ko),en);
+});
+
+test('live language toggle restores the same Korean source, including an English-first settings render',async()=>{
+ const {applyLanguage}=await import('../web/language.mjs');
+ const ko='업데이트 전 원본 기록 내보내기',paragraph='업데이트 전 기록은 별도로 한 번 보관했어요. 현재 기록은 기록 내보내기로 보관해주세요.';
+ const text=data=>({nodeType:3,data});
+ const a=text(ko),b=text(paragraph);
+ const root={nodeType:1,lang:'ko',matches:()=>false,closest:()=>null,hasAttribute:()=>false,childNodes:[a,b]};
+ const old={Node:globalThis.Node,document:globalThis.document,MutationObserver:globalThis.MutationObserver};
+ let observe;
+ globalThis.Node={TEXT_NODE:3,ELEMENT_NODE:1};
+ globalThis.document={documentElement:root};
+ globalThis.MutationObserver=class{constructor(fn){observe=fn;}observe(){}disconnect(){}};
+ try{
+  applyLanguage('en'); assert.equal(a.data,'Export pre-update save'); assert.match(b.data,/Your pre-update save/);
+  const c=text(ko);c.parentElement={closest:()=>null};root.childNodes.push(c);
+  observe([{target:root,type:'childList',addedNodes:[c]}]);
+  assert.equal(c.data,'Export pre-update save');
+  applyLanguage('ko');assert.equal(a.data,ko);assert.equal(b.data,paragraph);assert.equal(c.data,ko);
+  applyLanguage('en');assert.equal(c.data,'Export pre-update save');applyLanguage('ko');
+ }finally{Object.assign(globalThis,old);}
+});

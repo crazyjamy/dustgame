@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=public-farewell-2';
+import { english } from './english.mjs?v=copy-polish-1';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

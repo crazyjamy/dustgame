@@ -41,7 +41,7 @@ export function blueprintCard(destination, {index, discovered, stock, required, 
  if (essence) requirements.push(ESSENCES.find(item => item.id === essence).name + ' 정수 별');
  requirements.push(`‘${quests[0]}’ 완료`);
  const clue = discovered ? '' : clueNote(requirements.join(' · '), '도안 단서');
-  return `<article class="blueprint-card">
+  return `<article class="blueprint-card" data-card-surface="card">
     <header><span class="blueprint-art" aria-hidden="true">${furnitureArt(art, 1)}</span><div>
       <small>${uiIcon(ready ? 'check' : discovered ? 'bag' : 'lock')}${status}</small><h3>${escapeText(furniture)}</h3>
     </div></header>

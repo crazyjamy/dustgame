@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=trip-clock-1';
+import { english } from './english.mjs?v=furniture-slots-1';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

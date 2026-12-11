@@ -1,7 +1,8 @@
-import{NEW_FURNITURE}from'./furniture-twenty.mjs?trip-clock-1';
-import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=trip-clock-1';
-import{initDesk}from'./desk-exploration.mjs?v=trip-clock-1';
-import{initCollection}from'./collection-book.mjs?v=trip-clock-1';
+import {hasFurnitureSpace} from './furniture-space.mjs?v=space-1';
+import{NEW_FURNITURE}from'./furniture-twenty.mjs?furniture-slots-1';
+import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=furniture-slots-1';
+import{initDesk}from'./desk-exploration.mjs?v=furniture-slots-1';
+import{initCollection}from'./collection-book.mjs?v=furniture-slots-1';
 import{initNicknames}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{initRoomMemory}from'./room-memory.mjs?v=homecoming-return';
 import{goldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
@@ -9,11 +10,11 @@ export{goldInterval,baseGoldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
 import{GOLD_CAP_MS,goldClock,pauseGoldClock,rescaleGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 export{GOLD_CAP_MS}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 import{MORE_FURNITURE}from'./furniture-extra.mjs?v=1.13.81-3f2b718b';
-import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=trip-clock-1';
-export{ROOMS}from'./rooms.mjs?v=trip-clock-1';
-import{initFurniture,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?trip-clock-1';
-import{isAway}from'./adventures.mjs?v=trip-clock-1';
-import{initRoomLayout}from'./room-layout.mjs?v=trip-clock-1';
+import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=furniture-slots-1';
+export{ROOMS}from'./rooms.mjs?v=furniture-slots-1';
+import{initFurniture,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?furniture-slots-1';
+import{isAway}from'./adventures.mjs?v=furniture-slots-1';
+import{initRoomLayout}from'./room-layout.mjs?v=furniture-slots-1';
 import {DUSTS,GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=1.13.81-3f2b718b';
 
 export const FURNITURE=[
@@ -82,6 +83,7 @@ export function upgradeRoom(s, currency = 'sparkles', targetLevel = s.roomLevel 
 export function toggleFurniture(s,id,now=Date.now()){
  const f=FURNITURE.find(x=>x.id===id);if(!f)return {ok:false,message:'가구를 확인해주세요.'};
  if(!s.ownedFurniture.includes(id))return {ok:false,message:'별빛 임무에서 설치물을 먼저 받아요.'};
+ if(!installed(s,id)&&!hasFurnitureSpace(s))return {ok:false,reason:'full',message:'가구 자리가 가득 찼어요. 다른 가구를 회수해 주세요.'};
  const old=s.dusts.map(d=>goldInterval(s,d)),on=installed(s,id);if(on)s.decorations=s.decorations.filter(x=>x!==id);else s.decorations.push(id);
  if(id==='glassjar')s.furnitureDaily.jarAt=on?0:now+jarInterval(s);
  if(id==='lamp')s.dusts.forEach((d,i)=>{rescaleGoldClock(d,old[i],goldInterval(s,d),now,d.stored||isAway(s,d.uid));});

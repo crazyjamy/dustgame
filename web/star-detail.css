@@ -135,3 +135,8 @@
   column-gap: var(--space-related);
   row-gap: 6px;
 }
+
+/* Farewell memory layout; shared CSS owns the neutral surface. */
+#modal .farewell-memory-card { min-width: 0; padding: var(--space-card, 16px); display: grid; gap: var(--space-related, 8px); }
+#modal .farewell-memory-card > :is(h3,p,small) { margin: 0; overflow-wrap: anywhere; }
+#modal .farewell-memory-card > .dust-art { width: 4rem; height: 4rem; }

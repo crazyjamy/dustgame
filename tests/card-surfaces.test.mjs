@@ -32,3 +32,16 @@ test('missing mission and farewell surfaces opt in explicitly without styling po
  assert.match(file('story-text.mjs'),/class="observation-note star-record-card" data-card-surface="surface"/);
  assert.doesNotMatch(file('final-postcards.mjs'),/data-card-surface/);
 });
+
+test('phase 2 replaces legacy selector adapter with explicit roles',()=>{
+ for(const name of ['upgrade-card','shop-materials','storage-row-group','dust-card','mission-section','trip-report','farewell-memory-card','missionCollection','observation-birth'])assert.ok(!css.includes('.'+name)&&!css.includes('#'+name),name);
+ for(const [name,role] of [['material-set','group'],['shop-materials','group'],['travelers','surface'],['room-decades','group'],['growth-journey','group'],['desk-pouch','card'],['player-options','group']]) {
+   const tags=ui.match(new RegExp('class="'+name+'"[^>]*','g'))||[];
+   assert.ok(tags.length>0,name);
+   assert.ok(tags.every(tag=>tag.includes('data-card-surface="'+role+'"')),name);
+ }
+ assert.match(ui,/class="recipe-journal"[^\n]*<article data-card-surface="card">/);
+ assert.match(ui,/class="trip-report\$\{seconds[^\n]*?data-card-surface="surface"/);
+ assert.match(file('licenses.mjs'),/class="player-options license-item" data-card-surface="group"/);
+ assert.match(ui,/class="trip-report trip-return">\s*<div class="trip-return-card" data-card-surface="surface"/);
+});

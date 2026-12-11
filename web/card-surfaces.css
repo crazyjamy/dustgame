@@ -1,77 +1,21 @@
-/* Card surface contract. Add data-card-surface to the owning element:
-   card = independent; group = shared outer surface; muted = undiscovered;
-   surface = existing contextual fill (e.g. author note); row = transparent child.
-   Selected/reward/completed states and postcard art keep their own styling.
-   Legacy screen selectors remain a compatibility adapter for older templates. */
-
-/* Independent cards and grouped surfaces, not individual rows or art. */
-#main :is([data-card-surface="card"], [data-card-surface="group"], [data-card-surface="muted"], [data-card-surface="surface"], .upgrade-card, .fairy-shop-card, .shop-balance, .furniture-card,
-  .storage-row-group, .empty-storage, .dust-card, .collection-clue, .collection-target-summary,
-  .theme-card, .route-collection-card, .postcard-thumb, .blueprint-card, .growth-journey,
-  .desk-entry, .desk-pouch, .furniture-effects-guide, .recipe-journal > article,
-  #shopPanel .shop-materials):not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]),
-#modal :is([data-card-surface="card"], [data-card-surface="group"], [data-card-surface="muted"], [data-card-surface="surface"], .quest-guide-dialog #goalPanel > .mission-section, .nari-current-goal,
-  .life-dialog .journal-section, .trip-book-content > .expedition-entry,
-  .trip-book-content > .trip-report, .trip-book-content > .trip-discoveries,
-  .trip-book-content > .desk-history, .trip-book-content > .travelers,
-  .settings-dialog .settings-actions, .settings-dialog .player-options,
-  .related-themes, .room-decades, .material-set, .shelter-memory-card,
-  .sky-date-card, .sky-day-comparison, .sky-day-stories, .sky-missing, .blueprint-card,
-  .observation-note, .trip-return-card, .observation-birth > figure):not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
+/* Card surface contract: explicit roles only. Repeated root ID matches
+   specificity of existing two-ID screen layout selectors. */
+:is(#main#main, #modal#modal) :is([data-card-surface="card"], [data-card-surface="group"], [data-card-surface="muted"], [data-card-surface="surface"]):not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
   background-image: none;
   border-color: transparent;
   box-shadow: inset 0 0 0 1px var(--color-card-edge);
 }
-
-/* Raised neutral surfaces remain opaque so bright sky patches cannot erase edges. */
-#main :is([data-card-surface="card"], [data-card-surface="group"], .upgrade-card, .fairy-shop-card, .shop-balance, .furniture-card,
-  .storage-row-group, .empty-storage, .collection-clue, .collection-target-summary,
-  .theme-card, .route-collection-card, .blueprint-card, .growth-journey,
-  .desk-entry, .desk-pouch, .furniture-effects-guide, .recipe-journal > article,
-  #shopPanel .shop-materials, .dust-card:not(.undiscovered), .postcard-thumb:not(.missing-letter)):not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
-  background-color: var(--color-surface-raised);
-}
-#main :is([data-card-surface="card"], [data-card-surface="group"]):not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
-  border-radius: var(--radius-card);
-}
-#modal :is([data-card-surface="card"], [data-card-surface="group"], #missionCollection[data-card-surface="group"]):not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
+:is(#main#main, #modal#modal) :is([data-card-surface="card"], [data-card-surface="group"]):not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
   background-color: var(--color-surface-raised);
   border-radius: var(--radius-card);
 }
-:is(#main,#modal) [data-card-surface="muted"]:not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
+:is(#main#main, #modal#modal) [data-card-surface="muted"]:not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
   background-color: var(--color-surface-panel);
   border-radius: var(--radius-card);
 }
-:is(#main,#modal) [data-card-surface="row"] {
+:is(#main#main, #modal#modal) [data-card-surface="row"] {
   background: transparent;
   border: 0;
   border-radius: var(--radius-flat);
   box-shadow: none;
 }
-
-/* Keep separate lower-emphasis locked/missing surfaces, but give them the same edge. */
-#main #collectionPanel :is(.dust-card.undiscovered, .missing-letter) {
-  background-color: var(--color-surface-panel);
-  border-color: transparent;
-  box-shadow: inset 0 0 0 1px var(--color-card-edge);
-}
-
-/* Stored stars are rows of one shared card, never independent outlined cards. */
-#main #storagePanel .storage-row-group > .storage-card {
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-flat);
-  box-shadow: none;
-}
-
-/* Farewell uses neutral independent memory cards; the postcard art keeps its own treatment. */
-#modal :is(.farewell-memory-card, .observation-birth > figure) {
-  min-width: 0;
-  padding: var(--space-card, 16px);
-  border-radius: var(--radius-card);
-  background: var(--color-surface-raised);
-}
-#modal .farewell-memory-card { display: grid; gap: var(--space-related, 8px); }
-#modal .farewell-memory-card > :is(h3,p,small) { margin: 0; overflow-wrap: anywhere; }
-#modal .farewell-memory-card > .dust-art { width: 4rem; height: 4rem; }
-#modal .observation-birth > figure > figcaption { overflow-wrap: anywhere; }

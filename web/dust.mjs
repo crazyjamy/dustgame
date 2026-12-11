@@ -1698,7 +1698,7 @@ function shelfHeader(title,art,placed,attribute,level){
 function leveledShelfCard({title,art,id,level,placed,placement,effect,next,price,upgrade,story,detail}){
  const end=tripCopy('최고 레벨에 도달했어요.','Maximum level reached.');
  const effects=`<p>${esc(effect)}</p><p>${next?tripCopy('다음 레벨','Next level')+' · '+esc(next):end}</p>`;
- const upgradeButton=next?`<button class="button secondary action-accent action-compact" ${upgrade} ${state.gold<price?'disabled':''}>${price} 골드 · Lv.${level+1}로 업그레이드</button>`:'';
+ const upgradeButton=next?`<button class="button secondary action-accent action-compact" data-card-part="action" ${upgrade} ${state.gold<price?'disabled':''}>${price} 골드 · Lv.${level+1}로 업그레이드</button>`:'';
  return `<article class="furniture-card inventory-shelf-card ${placed?'placed':''}" data-card-surface="card">
   ${shelfHeader(title,art,placed,placement,level)}
   ${story?`<p data-card-part="description">${esc(story)}</p>`:''}
@@ -1782,7 +1782,7 @@ function roomPaymentControls(room) {
   return `<div class="room-payment">
    <div class="room-funding-label"><span>${uiIcon('sparkle')}${tripCopy('반짝이','Sparkles')}</span><span>${tripCopy(`보유 ${have} / 필요 ${cost}`,`${have} owned / ${cost} needed`)}</span></div>
    <progress value="${Math.min(state.sparkles,room.cost)}" max="${room.cost}" aria-label="${funds}"></progress>
-   <button class="button primary full" data-upgrade-room="sparkles" data-target-level="${room.level}" ${missing?'disabled':''}>${action}</button></div>`;
+   <button class="button primary full" data-card-part="action" data-upgrade-room="sparkles" data-target-level="${room.level}" ${missing?'disabled':''}>${action}</button></div>`;
  }
  const currencies=['sparkles','gold'];
  const label=tripCopy('확장에 사용할 재화를 선택해요.','Choose a currency to expand.');
@@ -1793,7 +1793,7 @@ function roomPaymentControls(room) {
   const missing=cost-balance;
   const count=balance.toLocaleString(userPrefs.language);
   const detail=missing>0 ? tripCopy('보유 '+count+' · '+missing.toLocaleString('ko')+' 부족','Have '+count+' · Need '+missing.toLocaleString('en')+' more') : tripCopy('보유 '+count,'Have '+count);
-  return `<button type="button" class="button secondary action-accent" data-upgrade-room="${currency}" data-target-level="${room.level}" aria-label="${tripCopy(price+'로 은하계 넓히기','Expand galaxy for '+price)}" ${missing>0?'disabled':''}>
+  return `<button type="button" class="button secondary action-accent" data-card-part="action" data-upgrade-room="${currency}" data-target-level="${room.level}" aria-label="${tripCopy(price+'로 은하계 넓히기','Expand galaxy for '+price)}" ${missing>0?'disabled':''}>
    <span>${uiIcon(currency==='gold'?'gold':'sparkle')}${price}</span><small>${detail}</small></button>`;
  }).join('');
  return `<div class="room-payment"><span>${label}</span><div class="room-payment-options">${buttons}</div></div>`;
@@ -2350,10 +2350,10 @@ function openFurnitureQuest(id){
  const status=owned?tripCopy('획득 완료','Collected'):ready?tripCopy('수령 가능','Ready to collect'):tripCopy('미완료','To do');
  const title=tripCopy('획득 퀘스트','Unlock quest');
  storyModal('furniture-quest:'+id,()=>openFurnitureQuest(id),title,`<section class="shelter-memory-card furniture-quest-detail" data-card-surface="card" aria-labelledby="furnitureQuestTitle">
- <div class="furniture-quest-heading">${furnitureArt(id)}<div><h3 id="furnitureQuestTitle">${esc(displayCopy(f.name))}</h3><small>${status}</small></div><small>${done?'1 / 1':'0 / 1'}</small></div>
- ${next?`<button type="button" class="memory-action" ${next[0]}><span class="memory-action-copy"><small>${tripCopy('다음 할 일','Next step')}</small><b>${esc(next[1])}</b></span>${uiIcon('next')}</button>`:''}
+ <div class="furniture-quest-heading">${furnitureArt(id)}<div><h3 data-card-part="title" id="furnitureQuestTitle">${esc(displayCopy(f.name))}</h3><small data-card-part="meta">${status}</small></div><small data-card-part="meta">${done?'1 / 1':'0 / 1'}</small></div>
+ ${next?`<button type="button" class="memory-action" data-card-part="action" ${next[0]}><span class="memory-action-copy"><small>${tripCopy('다음 할 일','Next step')}</small><b>${esc(next[1])}</b></span>${uiIcon('next')}</button>`:''}
  <div class="memory-conditions" role="list" aria-label="${tripCopy('획득 조건','Unlock conditions')}"><span role="listitem" class="memory-condition${done?' is-complete':''}"><span>${esc(displayCopy(condition))}</span><small>${done?tripCopy('✓ 완료','✓ Done'):tripCopy('미완료','To do')}</small></span></div>
- ${ready?`<button class="button reward full" data-claim-furniture="${id}">${tripCopy('받아서 놓기','Claim and place')}</button>`:''}
+ ${ready?`<button class="button reward full" data-card-part="action" data-claim-furniture="${id}">${tripCopy('받아서 놓기','Claim and place')}</button>`:''}
  </section>`);
  $('.modal-card').classList.add('quest-guide-dialog','furniture-quest-dialog');
 }
@@ -2556,14 +2556,14 @@ function missionProgress(){
   else if(memory.next===1)target='data-memory-grow';
   else if(memory.next===2)target=state.ownedFurniture.length?'data-storage-tab="furniture"':'data-quest-guide="furniture"';
   else target='data-open-adventure';
-  nextAction=`<button type="button" class="memory-action" ${target}><span class="memory-action-copy"><small>${tripCopy('다음 할 일','Next step')}</small><b>${esc(action)}</b></span>${uiIcon('next')}</button>`;
+  nextAction=`<button type="button" class="memory-action" data-card-part="action" ${target}><span class="memory-action-copy"><small>${tripCopy('다음 할 일','Next step')}</small><b>${esc(action)}</b></span>${uiIcon('next')}</button>`;
  }
  return `<section class="mission-progress" data-card-surface="group" id="missionProgress" tabindex="-1" aria-labelledby="mission-progress-title">
   <h3 id="mission-progress-title">${tripCopy('은하계 진행도','Galaxy progress')}</h3>
   <div id="roomList" data-compact>${roomListContent(true)}</div>
  </section>
- <section class="shelter-memory-card" data-card-surface="card"><button type="button" class="mission-entry memory-overview" data-room-memory>
-  ${uiIcon('story')}<b>${tripCopy('작은 쉼터의 기억','Memories of the little shelter')}</b><small>${memory.complete?tripCopy('복원 완료','Restored'):tripCopy(`기억 ${memory.pieces}/3`,`Memories ${memory.pieces}/3`)}</small>
+ <section class="shelter-memory-card" data-card-surface="card"><button type="button" class="mission-entry memory-overview" data-card-part="action" data-room-memory>
+  ${uiIcon('story')}<b data-card-part="title">${tripCopy('작은 쉼터의 기억','Memories of the little shelter')}</b><small data-card-part="meta">${memory.complete?tripCopy('복원 완료','Restored'):tripCopy(`기억 ${memory.pieces}/3`,`Memories ${memory.pieces}/3`)}</small>
   ${uiIcon('next')}</button>${nextAction}
   <div class="memory-conditions" role="list" aria-label="${tripCopy('기억 복원 미션','Memory restoration missions')}">${checklist}</div>
  </section>`;
@@ -2650,7 +2650,7 @@ function renderRecipeJournal(){return `<p class="collection-intro">${tripCopy('�
 function themeClues(){
  const target=targetDust(state);
  const related=target?THEMES.filter(theme=>theme.members.includes(target.id)):[];
- const allThemesButton=footer=>`<button class="text-button detail-link${footer?' card-footer-action':''}" data-open-theme="">모든 테마 보기</button>`;
+ const allThemesButton=footer=>`<button class="text-button detail-link${footer?' card-footer-action':''}"${footer?' data-card-part="footer"':''} data-open-theme="">모든 테마 보기</button>`;
  if(!related.length)return allThemesButton(false);
  return `<section class="related-themes action-list" data-card-surface="group"><div class="theme-clues-content"><h3>이 별과 이어진 테마</h3>${renderProgressCards(related,t=>state.collectionBook.claimed.includes(t.id),(theme,done)=>{
  const progress=themeProgress(state,theme.id);
@@ -2669,8 +2669,8 @@ function renderThemes(){
    return `<button data-detail="${id}" aria-label="${known||id===recommended?d.name:'미발견 도감 '+(DUSTS.indexOf(d)+1)} · 수집 단서">${speciesPortrait(id,known)}<small>${known||id===recommended?d.name:'?'}</small>${id===recommended?'<small class="theme-recommend-label">추천</small>':''}</button>`;
   }).join('');
   let action='';
-  if(p.claimed)action=`<button class="button secondary full" data-theme-decor="${t.id}">${placed?'은하계에서 잠시 넣어두기':'은하계에 다시 놓기'}</button>`;
-  else if(p.complete)action=`<button class="button reward full" data-claim-theme="${t.id}">완성 장식 받기</button>`;
+  if(p.claimed)action=`<button class="button secondary full" data-card-part="action" data-theme-decor="${t.id}">${placed?'은하계에서 잠시 넣어두기':'은하계에 다시 놓기'}</button>`;
+  else if(p.complete)action=`<button class="button reward full" data-card-part="action" data-claim-theme="${t.id}">완성 장식 받기</button>`;
   else action=`<button class="text-button" data-collect-target="${recommended}"><span>${esc(getDust(recommended).name)}</span> · <span>다음 별을 목표로 정하기</span></button>`;
   return `<article id="theme-card-${t.id}" tabindex="-1" class="theme-card${p.claimed?' progress-complete':''}${p.complete&&!p.claimed?' needs-review':''}" data-card-surface="card" style="--theme-color:${t.color}">
     <div class="theme-card-title">${themeArt(t.id)}<div><h2 data-card-part="title">${t.name}</h2><p data-card-part="description">${t.description}</p></div></div>
@@ -2912,7 +2912,7 @@ function ornamentControls(id,level,detail=false,upgrade='',shelf=false){
    :tripCopy(`${material} ${cost}개가 준비됐어요.`,`${material}: ready to craft (${cost} needed)`);
  }
  const label=owned?tripCopy('장식 변경','Change ornament'):stock<cost?tripCopy('장식 미리보기','Preview ornament'):tripCopy('장식 제작','Craft ornament');
- const button=level>=2&&(!owned||detail||shelf)?`<button type="button" class="button secondary ${!owned&&stock>=cost?'action-accent':''} ornament-action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:'';
+ const button=level>=2&&(!owned||detail||shelf)?`<button type="button" class="button secondary ${!owned&&stock>=cost?'action-accent':''} ornament-action" data-card-part="action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:'';
  if(shelf){
   const message=hint||tripCopy('제작한 장식이에요.','Already crafted.');
   return `<section class="shelf-ornament"><h3>${tripCopy('장식 재료','Ornament materials')}</h3><p>${esc(message)}</p>${button}</section>`;
@@ -3314,8 +3314,8 @@ function destinationCards(j){
    <div class="theme-progress"><b>${esc(displayCopy(d.material))} · ${tripCopy('보유 '+j.stock[i]+' / 필요 '+recipeQuantity,'Owned '+j.stock[i]+' / Required '+recipeQuantity)}</b></div>
    <div class="material-stamps" aria-hidden="true">${Array.from({length:recipeQuantity},(_,slot)=>slot<j.stock[i]?`<span class="filled">${icon(d.materialArt)}</span>`:'<span></span>').join('')}</div>
    ${ready||canPrepare?`<div class="theme-prize design-expedition">
-   ${ready?`<button type="button" class="button reward full" data-trip-craft="${i}">${tripCopy('제작하고 놓기','Craft and place')}</button>`:''}
-   ${canPrepare?`<button type="button" class="button primary full" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))}</button>`:''}
+   ${ready?`<button type="button" class="button reward full" data-card-part="action" data-trip-craft="${i}">${tripCopy('제작하고 놓기','Craft and place')}</button>`:''}
+   ${canPrepare?`<button type="button" class="button primary full" data-card-part="action" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))}</button>`:''}
    </div>`: ''}</article>`;
   (done?completedCards:activeCards).push(card);
  });
@@ -3497,10 +3497,10 @@ document.addEventListener('click',e=>{
   const result=()=>{
    if(completed&&openMonthlyEpisode(story.id,4,skyTarget?'window':'calendar'))return;
    modal('별이 돌아왔어요',`<section class="trip-report trip-return">
-    <div class="trip-return-card" data-card-surface="surface">
+    <div class="trip-return-card" data-card-surface="surface" data-card-layout="related">
      <header class="trip-heading">
       ${traveler?`<span class="trip-avatar trip-homecoming">${dustPortrait(traveler)}</span>`:''}
-      <div>${traveler?`<small>${esc(sender)}</small>`:''}<h3>${destination.name}</h3></div>
+      <div>${traveler?`<small data-card-part="meta">${esc(sender)}</small>`:''}<h3 data-card-part="title">${destination.name}</h3></div>
      </header>
      ${storyParagraph(tripDiscoveries[quest],true)}
      ${finishedSky?`<p>${esc(displayCopy(finishedSky))} · ${tripCopy('별빛을 완성해 관측 기록과 이야기를 보관함에 담았어요.','Starlight complete! Your observation and story are in storage.')}</p>`:''}
@@ -3508,13 +3508,13 @@ document.addEventListener('click',e=>{
      ${j.crafted[i]?'':`<p class="trip-return-blueprint">${first?uiIcon('check'):''}<span>${first?tripCopy(destination.furniture+' 도안을 발견했어요. ','Found the '+displayCopy(destination.furniture)+' design. '):''}${j.blueprints[i]?(j.stock[i]>=recipeQuantity?tripCopy('이제 제작할 수 있어요.','Ready to craft.'):tripCopy(destination.material+' '+(recipeQuantity-j.stock[i])+'개를 더 모으면 만들 수 있어요.','Collect '+(recipeQuantity-j.stock[i])+' more '+displayCopy(destination.material)+' to craft it.')):tripCopy(destination.name+'에서 '+destination.furniture+' 도안도 발견할 수 있어요.','You can find the '+displayCopy(destination.furniture)+' design on '+displayCopy(destination.name)+'.')}</span></p>
      <button class="text-button detail-link" data-trip-design="${i}">${j.blueprints[i]?tripCopy('도안 보기','View design'):tripCopy('도안 단서 보기','View design clue')}</button>`}
     </div>
-    ${progress?`<div class="trip-return-card trip-return-progress" data-card-surface="surface">
-     <div><h3>${esc(story.name)}</h3><span>별빛 ${progress.credits}/5</span></div>
+    ${progress?`<div class="trip-return-card trip-return-progress" data-card-surface="surface" data-card-layout="related">
+     <div><h3 data-card-part="title">${esc(story.name)}</h3><span data-card-part="meta">별빛 ${progress.credits}/5</span></div>
      <progress aria-label="별빛 진행률" max="5" value="${progress.credits}"></progress>
     </div>`:''}
-    <div class="trip-return-actions">
+    <div class="trip-return-actions" data-card-part="actions">
      ${credited?.opened?`<button class="button primary full" data-month-origin="${skyTarget?'window':'calendar'}" data-month-read="${story.id}-${progress.opened-1}">별자리 이야기 읽기</button>`:''}
-     <button class="button secondary full" data-trip-tab="discover">${uiIcon('journal','action-glyph')}${tripCopy('기록으로','Back to records')}</button>
+     <button class="button secondary full" data-card-part="action" data-trip-tab="discover">${uiIcon('journal','action-glyph')}${tripCopy('기록으로','Back to records')}</button>
     </div>
    </section>`);
   };

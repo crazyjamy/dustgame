@@ -1,5 +1,14 @@
 import{restore}from'./dust-engine.mjs?v=star-generations';
 import{APP_VERSION,validatePreferences,PREFS_KEY,BACKUP_KEY}from'./player-settings.mjs?v=1.13.81-3f2b718b';
+export const MIGRATION_BACKUP_KEY="tiny-dust-before-farewell-v2";
+// Preserve the exact pre-migration record before any new-format write. Never replace the first snapshot.
+export function preserveFarewellMigration(storage, raw){
+ if(!raw||JSON.parse(raw).farewellVersion!==undefined)return false;
+ if(storage.getItem(MIGRATION_BACKUP_KEY)!==null)return false;
+ storage.setItem(MIGRATION_BACKUP_KEY,raw);
+ if(storage.getItem(MIGRATION_BACKUP_KEY)!==raw)throw Error("migration backup not persisted");
+ return true;
+}
 export const MAX_SAVE_BYTES=5*1024*1024;
 export function encodeSave(state,preferences,now=Date.now()){return JSON.stringify({format:'tiny-dust-save',schemaVersion:3,appVersion:APP_VERSION,exportedAt:new Date(now).toISOString(),data:state,preferences:validatePreferences(preferences)},null,2);}
 export function decodeSave(raw,now=Date.now()){

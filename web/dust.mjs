@@ -505,13 +505,13 @@ function storyBookSection(section,uid,empty){
  const rowOptions=e=>({icon:e.kind==='postcard'?'mail':'story',title:e.title,label:e.label,available:e.available,unread:!e.read,action:`data-shared-entry="${uid}|${e.key}"`});
  let count=entries.filter(e=>e.available).length+'편';
  const row=e=>storyRow(rowOptions(e));
- let content=recordGroup(entries.map(row));
+ let content=recordGroup(entries.map(row),'','divided','group');
  if(id==='growth'){
   const chapters=entries.filter(e=>e.kind==='growth');
   const opened=chapters.filter(e=>e.available).length;
   count=tripCopy('열린 이야기 '+opened+' / '+chapters.length+'편',opened+' / '+chapters.length+' unlocked');
   const steps=chapters.map(e=>storyStep(e.available,rowOptions(e))).join('');
-  content=`<ol class="growth-timeline" role="list">${steps}</ol>`+recordGroup(entries.filter(e=>e.kind!=='growth').map(row));
+  content=`<ol class="growth-timeline" role="list">${steps}</ol>`+recordGroup(entries.filter(e=>e.kind!=='growth').map(row),'','divided','group');
  }
  return `<section class="shared-record-section" aria-labelledby="record-heading-${id}"><header><h3 id="record-heading-${id}">${title}</h3><small>${count}</small></header>${entries.length?content:`<p class="shared-record-empty">${empty[id]}</p>`}</section>`;
 }

@@ -117,9 +117,26 @@ test('all ordinary timeline callers use structured chapter options; compound roo
  assert.match(source,/storyStep\(e.available,rowOptions\(e\)\)/);
  assert.match(source,/storyStep\(!!e,row,extra\)/);
  assert.match(source,/storyStep\(open,`<details/);
- assert.match(source,/recordGroup\(entries.map\(row\)\)/);
+ assert.match(source,/recordGroup\(entries.map\(row\),\x27\x27,\x27divided\x27,\x27group\x27\)/);
  const css=readFileSync(new URL('../web/card-surfaces.css',import.meta.url),'utf8');
  assert.match(css,/box-shadow: inset 0 0 0 1px var\(--color-card-edge\)/);
  assert.match(css,/\[data-card-surface="muted"\][^{]*\{[^}]*background-color: var\(--color-surface-panel\);[^}]*border-radius: var\(--radius-card\)/);
  assert.match(css,/\.chapter-list-row\[data-card-surface="card"\]\.is-unread\s*\{\s*--card-surface-background: var\(--color-reward-surface\)/);
+});
+
+test('shared story sections use one group card with flat divided rows and omit empty groups',()=>{
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const section=source.slice(source.indexOf('function storyBookSection('),source.indexOf('function sharedStoryBook('));
+ assert.match(section,/recordGroup\(entries.map\(row\),'','divided','group'\)/);
+ assert.match(section,/recordGroup\(entries.filter\(e=>e.kind!==\x27growth\x27\).map\(row\),'','divided','group'\)/);
+ assert.match(section,/entries.length\?content:/);
+ const postcard=storyRow({title:'Postcard',icon:'mail',action:'data-shared-entry="1|postcard:1"'});
+ const memory=storyRow({title:'Memory',unread:true,action:'data-shared-entry="1|memory:favorite"'});
+ const html=recordGroup([postcard,memory],'','divided','group');
+ assert.equal((html.match(/data-card-surface=/g)||[]).length,1);
+ assert.match(html,/record-list-divided" data-card-surface="group"/);
+ assert.match(html,/data-shared-entry="1\|postcard:1"/);
+ assert.match(html,/data-shared-entry="1\|memory:favorite"/);
+ assert.match(html,/is-unread/);
+ assert.equal(recordGroup([],'','divided','group'),'');
 });

@@ -9,3 +9,7 @@
 .gift-choice input{accent-color:var(--color-primary);}
 .variant-preview{margin:16px 0;display:grid;justify-items:center;gap:8px;}
 .variant-preview svg.furniture-art{width:80px;height:80px;}
+
+/* Keep the original face visible through the crossfade, even near favorite furniture. */
+.live-emotion.character-active .pet-gaze :is(.dust-eyes,.dust-mouth){opacity:1;}
+.live-emotion .dust-eyes .star-eye :is(.eye-open,.eye-rest){animation:none!important;}

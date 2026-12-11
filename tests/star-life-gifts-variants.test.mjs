@@ -42,3 +42,12 @@ test('all 23 variants preserve existing ownership, effects, and storage; one-tim
  const restored=restore(JSON.stringify(s),now);assert.equal(selectedVariant(restored,id),'new');
  }assert.deepEqual(totals,[24,27,18]);
 });
+test('legacy save roundtrip and failed material actions do not spend or create ownership',()=>{
+ const s=createState(now);s.dusts[0].xp=4;const j=journal(s);j.stock=[0,0,0];delete s.starGifts;delete j.newOrnaments;
+ const restored=restore(JSON.stringify(s),now);assert.equal(restored.starGifts,undefined);
+ const before=JSON.stringify(restored);
+ for(const i of [0,1,2])assert.equal(giveStarGift(restored,1,i,now).ok,false);
+ assert.equal(JSON.stringify(restored),before);
+ for(const id of Object.keys(variants))assert.equal(applyVariant(restored,id,'new'),false);
+ assert.equal(JSON.stringify(restored),before);
+});

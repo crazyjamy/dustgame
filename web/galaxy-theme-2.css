@@ -1,0 +1,1451 @@
+
+
+.furniture-missions {
+  margin-block-start: 8px;
+}
+#modal .furniture-missions .daily-wish {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.furniture-missions .furniture-art {
+  width: 36px;
+  height: 36px;
+}
+#modal .furniture-missions .daily-wish p {
+  margin: 2px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+}
+/* Sola's story lives alongside the existing compact care controls. */
+.journey-question{font-weight:600;line-height:1.7}.journey-afterword{margin:20px 0 4px;padding-top:14px;border-top:1px solid var(--color-border-subtle,#766694)}
+.journey-afterword>small{display:block;margin-bottom:10px}.journey-afterword p,.journey-next{font-size:14px;line-height:1.8}.journey-ending{font-weight:600}
+
+/* One floating navigation position across the room and scrolling pages. */
+html {
+  --floating-nav-height: 64px;
+  --floating-nav-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  --floating-nav-clearance: calc(var(--floating-nav-height) + var(--floating-nav-bottom) + 20px);
+  scroll-padding-bottom: var(--floating-nav-clearance);
+}
+.app-shell > .navigation,
+.room-open .app-shell > .navigation {
+  position: fixed;
+  inset: auto auto var(--floating-nav-bottom) 50%;
+  translate: -50% 0;
+  transform: none;
+  width: min(650px, calc(100% - 24px));
+  max-width: 650px;
+  height: var(--floating-nav-height);
+  margin: 0;
+  --nav-padding: 6px;
+  --nav-gap: 4px;
+  padding: var(--nav-padding);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--nav-gap);
+  --radius-glass-panel: var(--radius-pill);
+  border-radius: var(--radius-glass-panel);
+  z-index: 80;
+}
+.app-shell > .navigation button {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-pill);
+}
+.app-shell > .navigation button.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.app-shell > .navigation {
+  --nav-index: 0;
+}
+.navigation:has(> [data-page="collection"].active) { --nav-index: 1; }
+.navigation:has(> [data-page="storage"].active) { --nav-index: 2; }
+.navigation:has(> [data-page="shop"].active) { --nav-index: 3; }
+.navigation > .nav-selection {
+  position: absolute;
+  inset: var(--nav-padding) auto var(--nav-padding) var(--nav-padding);
+  width: calc((100% - 2 * var(--nav-padding) - 3 * var(--nav-gap)) / 4);
+  transform: translateX(calc(var(--nav-index) * (100% + var(--nav-gap))));
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+  background: var(--glass-selection);
+  box-shadow: var(--glass-rim);
+}
+.navigation:not(:has(> button.active)) > .nav-selection { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .navigation > .nav-selection {
+    transition: transform var(--motion-nav-selection) var(--motion-easing-nav-selection);
+  }
+  html:not(.reduce-motion, .simple-effects) .navigation .nav-icon {
+    transition: scale var(--motion-nav-icon-press);
+  }
+  html:not(.reduce-motion, .simple-effects) .navigation .nav-drops {
+    display: block;
+  }
+  html:not(.reduce-motion, .simple-effects) .navigation button:not(:disabled):active .nav-icon { scale: .9; }
+}
+.nav-drops {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.nav-drops > i {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: var(--drop-size);
+  height: var(--drop-size);
+  border-radius: var(--radius-circle);
+  background: var(--color-brand-primary);
+  opacity: 0;
+  animation: nav-drop-in var(--motion-nav-drop-in) var(--motion-easing-nav-drop) backwards;
+}
+.nav-drops > i:nth-child(3n) { background: var(--color-glass-active); }
+@keyframes nav-drop-in {
+  0% { transform: translate(var(--drop-x), var(--drop-y)) scale(.5); opacity: 0; }
+  22% { opacity: .62; }
+  70% { opacity: .42; }
+  100% { transform: translate(0, 0) scale(.15); opacity: 0; }
+}
+html:not(.room-open, .desk-open) .app-shell { padding-bottom: var(--floating-nav-clearance); }
+.room-open .app-shell {
+  --room-nav-height: var(--floating-nav-height);
+  --room-nav-bottom: var(--floating-nav-bottom);
+}
+/* Keep the selected star's glass card out of the modal's backdrop. */
+body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
+@media (max-width: 700px) {
+  html {
+    --floating-nav-height: 56px;
+    --floating-nav-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .app-shell > .navigation,
+  .room-open .app-shell > .navigation { --nav-padding: 4px; }
+}
+
+/* Story text and its controls keep separate spacing at every dialog width. */
+#modal .modal-body > p.story-body {
+  margin: var(--space-section) 0;
+  padding: 0;
+  font-size: var(--type-reading);
+  font-weight: 400;
+  line-height: 1.9;
+  text-align: start;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.story-body > .story-sentence { font: inherit; letter-spacing: inherit; }
+#modal .story-reader-footer {
+  display: grid;
+  gap: var(--space-panel);
+  min-width: 0;
+}
+#modal .story-reader-footer > :is(.observation-note, .story-source, .story-page-nav, .next-story-hint) {
+  margin: 0;
+}
+#modal .story-reader-footer .story-page-nav {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-related);
+}
+#modal .story-reader-footer .story-page-nav > button {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+#modal .story-reader-footer > .next-story-hint {
+  font-size: 13px;
+  line-height: 1.7;
+}
+#modal .story-reader-footer .journey-afterword {
+  display: grid;
+  gap: var(--space-related);
+  margin: 4px 0 0;
+  padding-top: var(--space-panel);
+  text-align: start;
+}
+#modal .story-reader-footer .journey-afterword > :is(small, p) { margin: 0; }
+#modal .story-reader-footer .journey-afterword > .text-button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 0;
+  margin: 0;
+}
+
+/* Navigation hierarchy: floating main menu, line tabs, then quiet filters. */
+.collection-heading { margin: var(--space-related) 0 var(--space-panel); }
+.collection-heading h1 { margin: 0; font-size: 22px; line-height: 1.4; }
+.collection-heading p { margin: var(--space-caption) 0 0; color: var(--color-text-secondary); font-size: 14px; }
+:is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) {
+  display: flex;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: var(--space-section);
+  width: 100%;
+  margin: 0 0 var(--space-panel);
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-flat);
+  box-shadow: none;
+}
+:is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"] {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 48px;
+  margin: 0;
+  padding: 11px 2px;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-flat);
+  box-shadow: none;
+  transform: none;
+}
+:is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"][aria-selected="true"] {
+  color: var(--color-text-primary);
+  font-weight: 700;
+  border-bottom-color: var(--color-accent-highlight);
+}
+:is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"] small {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"]:hover {
+    color: var(--color-text-primary);
+  }
+  :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"][aria-selected="false"]:hover {
+    border-bottom-color: var(--color-border-control);
+  }
+}
+.app-shell .collection-switch button[role="tab"]:is(:hover, :focus-visible, [aria-selected="true"]) small {
+  color: var(--color-text-primary);
+}
+.collection-switch .ui-icon { width: 17px; height: 17px; }
+.app-shell .collection-switch button[role="tab"] .tab-label { font: inherit; }
+.app-shell :is(.furniture-filters, .collection-filters) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 var(--space-panel);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.app-shell :is(.collection-filters, .furniture-filters) button.filter-choice {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  min-width: 0;
+  padding: 7px 11px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.app-shell :is(.collection-filters, .furniture-filters) button.filter-choice[aria-pressed="true"] {
+  color: var(--color-text-primary);
+  border-color: #c1d8ff20;
+}
+@media (hover: hover) {
+  .app-shell :is(.collection-filters, .furniture-filters) button.filter-choice:not(:disabled, [aria-pressed="true"]):hover {
+    color: var(--color-text-primary);
+    border-color: var(--color-border-control);
+  }
+  .app-shell :is(.collection-filters, .furniture-filters) button.filter-choice:not(:disabled):hover small {
+    color: var(--color-text-primary);
+  }
+}
+/* Use transparent filter controls in the shop and catalogue. */
+.app-shell .selection-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 420px);
+  gap: var(--space-related);
+}
+.app-shell .selection-filters button.filter-choice {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-caption);
+  min-height: var(--size-reading-target);
+  padding: var(--space-caption);
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-button);
+  white-space: normal;
+  word-break: keep-all;
+}
+.app-shell .selection-filters button.filter-choice[aria-pressed="true"] {
+  color: var(--color-text-primary);
+  border-color: var(--color-brand-primary);
+  font-weight: 650;
+}
+.app-shell .selection-filters button[aria-pressed="true"] small {
+  color: var(--color-text-primary);
+}
+.app-shell .filter-choice small { color: var(--color-text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.app-shell .filter-choice.filter-toggle { margin-inline-start: 12px; border-color: var(--color-glass-edge); }
+.app-shell :is([role="tab"], .filter-choice):focus-visible {
+  outline: 2px solid var(--color-accent-highlight);
+  outline-offset: -3px;
+}
+.app-shell [role="tabpanel"]:focus-visible { outline: 2px solid var(--color-accent-highlight); outline-offset: 4px; }
+@media (max-width: 600px) {
+  .collection-heading { margin-top: 4px; }
+  .collection-heading h1 { font-size: 20px; }
+  :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) { gap: var(--space-panel); }
+  .app-shell .collection-switch button[role="tab"] { gap: 5px; font-size: 13px; }
+  .app-shell .collection-switch button[role="tab"] small { font-size: 11px; }
+  .collection-switch .ui-icon { display: none; }
+  .app-shell .filter-choice.filter-toggle { margin-inline-start: 0; }
+}
+
+/* Small story keepsakes stay in the room; the reading UI stays quiet. */
+.story-settled .dust-art { filter: drop-shadow(0 0 8px #f1dfae30); }
+.story-settled.character-active .character-face { display: none; }
+.story-settled.character-active .character-performance :is(.dust-eyes, .dust-mouth) { opacity: 1; }
+.story-settled .dust-eyes { animation: none; }
+/* Keep long dialogue inside the playfield at either edge. */
+.room-playfield { container-type: inline-size; }
+.app-shell .room-dust.story-speaking.selected .life-bubble:not(:empty) {
+  --speech-width: min(248px, 72cqw);
+  display: block !important;
+  box-sizing: border-box; width: var(--speech-width); min-width: 0; max-width: none;
+  left: calc(50% + clamp(12px - var(--room-x), 0px - var(--speech-width) / 2, 100cqw - var(--room-x) - var(--speech-width) - 12px));
+  translate: 0 0; top: auto; bottom: calc(100% + 5px);
+  color: var(--color-text-primary); background: var(--color-surface-raised);
+  border: 0; border-radius: var(--radius-field); box-shadow: 0 3px 12px #0006;
+  padding: 9px 13px; opacity: 1; font-size: 15px; line-height: 1.55;
+  text-align: start; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
+}
+.app-shell .room-dust.story-speaking.selected[data-speech-below="true"] .life-bubble:not(:empty) {
+  top: calc(100% + 5px); bottom: auto;
+}
+#modal .afterword-collection { gap: 12px; }
+.afterword-collection > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.afterword-collection h3 { margin: 0; color: var(--color-text-primary); font-size: 16px; }
+.afterword-collection > header small { font-size: 12px; white-space: nowrap; }
+.afterword-rows { display: grid; gap: 8px; width: 100%; }
+.afterword-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 66px;
+  padding: 12px 14px;
+  text-align: start;
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-card);
+  background: #c8d9f306;
+}
+.afterword-row > span { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.afterword-row b { font-size: 14px; line-height: 1.5; font-weight: 600; }
+.afterword-row small { font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+.afterword-row em { flex: 0 0 auto; font-size: 12px; font-style: normal; color: var(--color-accent-highlight); }
+.afterword-row.is-locked { color: var(--color-text-secondary); background: transparent; border-style: dashed; flex-wrap: wrap; }
+.afterword-row.is-locked > .text-button { min-height: 36px; padding: 4px 0 4px 8px; font-size: 13px; margin: 0; }
+.afterword-row.is-new { border-color: var(--color-reward-border); }
+.afterword-row.is-new em { color: var(--color-reward); }
+.afterword-row:is(:hover, :focus-visible):not(.is-locked) { background: #c8d9f313; }
+.afterword-footnote { color: var(--color-text-secondary); font-size: 12px; line-height: 1.7; }
+#modal .story-reader-footer > .afterword-disclosure {
+  display: block;
+  border-top: 0;
+}
+.afterword-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.afterword-disclosure > summary small { color: var(--color-text-secondary); font-size: 12px; font-weight: 400; }
+#modal .afterword-disclosure > .afterword-collection { border: 0; margin: 0; padding-top: 12px; }
+.afterword-disclosure .afterword-collection > header { display: none; }
+.afterword-change { margin: 20px 0; padding: 16px; border-radius: var(--radius-field); text-align: start; background: #b6d6ff0a; border: 1px solid var(--color-glass-edge); }
+.afterword-change b { font-size: 14px; }
+.afterword-change p { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; }
+.afterword-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.afterword-actions .button { min-height: 44px; font-size: 14px; }
+.return-afterword { padding: 18px; margin: 18px 0; border: 1px solid var(--color-reward-border); border-radius: var(--radius-card); }
+.return-afterword b { font-size: 14px; }
+.return-afterword p { font-size: 16px; line-height: 1.8; }
+@media (max-width: 600px) {
+  .afterword-row { padding: 11px; gap: 6px; }
+  .afterword-row.is-locked > .ui-icon { display: none; }
+  .app-shell .room-dust.story-speaking.selected .life-bubble { font-size: 12px; min-width: 116px; max-width: 150px; }
+}
+
+#dustPopup .compact-dock { padding: var(--space-action) var(--space-panel); }
+#dustPopup .compact-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-caption) var(--space-related);
+  padding: 0;
+}
+#dustPopup .compact-profile { flex: 1 1 122px; }
+#dustPopup .compact-name .text-button { min-width: 32px; min-height: 44px; }
+#dustPopup .compact-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-caption);
+  margin-inline-start: auto;
+}
+#dustPopup .compact-actions button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 5px;
+}
+#dustPopup .compact-actions .primary { min-width: 44px; }
+#dustPopup .compact-actions .compact-income { width: auto; }
+#selectedGoldTimer {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-currency-gold);
+  font-variant-numeric: tabular-nums;
+}
+.shared-story-entrance { display: grid; gap: 12px; margin: 22px 0; padding: 18px; text-align: start; border: 1px solid var(--color-glass-edge); border-radius: var(--radius-card); background: #bfd5ff08; }
+.shared-story-entrance > header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.shared-story-entrance h3 { margin: 0; font-size: 16px; }
+.shared-story-entrance p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; }
+.shared-story-entrance .full { margin: 0; min-height: 44px; font-size: 14px; }
+.shared-story-entrance small { color: var(--color-text-secondary); font-size: 12px; line-height: 1.6; }
+.record-copy-label { display: grid; gap: 6px; color: var(--color-text-secondary); font-size: 12px; width: min(100%, 240px); }
+.record-copy-label select { width: 100%; min-height: 40px; padding: 8px 32px 8px 10px; background-color: var(--color-surface-panel); border: 1px solid var(--color-glass-edge); border-radius: var(--radius-field); font-size: 14px; }
+.record-copy-label select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='%23aab5c3' stroke-width='1.5'%3E%3Cpath d='m5 7 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+.shared-book-profile { display: flex; align-items: center; gap: 16px; text-align: start; margin-bottom: 16px; }
+.shared-book-profile > .dust-art { flex: 0 0 64px; width: 64px; margin: 0; }
+.shared-book-profile h3 { margin: 0; font-size: 18px; }
+.shared-book-profile p { margin: 7px 0 0; font-size: 12px; line-height: 1.7; color: var(--color-text-secondary); }
+.shared-book-clue { padding: 16px 0; border-block: 1px solid var(--color-glass-edge); text-align: start; }
+.shared-book-clue p { margin: 0 0 6px; font-size: 16px; line-height: 1.8; }
+.shared-book-clue .text-button { margin: 0; padding: 6px 0; min-height: 40px; font-size: 14px; text-align: start; }
+.shared-record-sections { display: grid; gap: var(--space-section); margin-top: var(--space-section); text-align: start; }
+.shared-record-section > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.shared-record-section h3 { margin: 0; font-size: 16px; }
+.shared-record-section > header small { color: var(--color-text-secondary); font-size: 12px; }
+.shared-record-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 64px; padding: 13px 4px; border: 0; border-bottom: 1px solid var(--color-glass-edge); background: transparent; color: var(--color-text-primary); text-align: start; }
+.shared-record-row > span { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.shared-record-row b { font-size: 14px; line-height: 1.6; font-weight: 500; }
+.shared-record-row small { color: var(--color-text-secondary); font-size: 12px; line-height: 1.6; }
+.shared-record-row.is-unread small { color: var(--color-reward); }
+.shared-record-row em { color: var(--color-accent-highlight); font-size: 12px; font-style: normal; white-space: nowrap; }
+.shared-record-row > .ui-icon { flex: 0 0 16px; width: 16px; height: 16px; opacity: .65; }
+.shared-record-row.is-locked { color: var(--color-text-secondary); }
+.shared-record-row:not(.is-locked):hover { background: #bfd5ff09; }
+.shared-record-empty { color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; margin: 0; padding: 12px 0; }
+.shared-detail-return { margin-top: 24px; font-size: 14px; min-height: 44px; }
+.shared-reader-context { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin: 4px 0 24px; text-align: start; color: var(--color-text-secondary); font-size: 13px; }
+.shared-reader-context small { white-space: nowrap; font-size: 12px; }
+.shared-reader-label { display: block; color: var(--color-text-secondary); font-size: 12px; line-height: 1.7; }
+.shared-record-reader .story-reader-footer .afterword-change { margin: 0; }
+@media (max-width: 600px) {
+  .shared-story-entrance { padding: 14px; }
+  .shared-story-entrance > header { flex-direction: column; gap: 8px; }
+  .shared-book-profile { gap: 12px; }
+  .shared-book-profile > .dust-art { flex-basis: 52px; width: 52px; }
+  .shared-record-row { gap: 8px; }
+  .shared-record-reader .story-page-nav .button { font-size: 12px; padding-inline: 6px; }
+}
+
+/* Korean wordmark on desktop; a compact resource row on mobile. */
+.app-shell > .topbar .brand { display: flex; align-items: center; gap: 9px; width: auto; min-width: 0; }
+.app-shell .brand-wordmark { display: block; white-space: nowrap; font-size: 18px; font-weight: 700; letter-spacing: -.5px; line-height: 1.4; }
+.app-shell .brand .brand-dust { flex: 0 0 30px; width: 30px; height: 30px; }
+@media (max-width: 700px) {
+  html { --header-height: 56px; }
+  .app-shell > .topbar { display: flex; gap: 6px; padding-block: 0; }
+  .app-shell > .topbar .brand { display: none; }
+  .app-shell > .topbar .header-utilities { width: 100%; margin: 0; }
+  .app-shell .brand-wordmark { font-size: 16px; }
+  .app-shell .brand .brand-dust { flex-basis: 24px; width: 24px; height: 24px; }
+}
+
+/* Collection hint: one quiet surface, readable resource counts, one main action. */
+#modal #missionCollection { padding: 18px; background: #b6c8e608; box-shadow: none; border-radius: var(--radius-card); }
+#modal #missionCollection > h3 { margin: 0 0 16px; font-size: 16px; line-height: 1.5; }
+#modal #missionCollection .target-refined {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-flat);
+  background: transparent;
+  box-shadow: none;
+}
+.target-intro { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.target-portrait { flex: 0 0 52px; width: 52px; height: 52px; padding: 6px; border: 1px solid #b9cbe61a; border-radius: var(--radius-card); background: #080d1626; }
+.target-portrait .dust-art { width: 100%; height: 100%; margin: 0; }
+.target-catalog { display: block; color: var(--color-text-secondary); font-size: 12px; line-height: 1.5; }
+.target-intro h4 { margin: 5px 0 0; color: var(--color-text-primary); font-size: 16px; line-height: 1.5; font-weight: 600; }
+#modal #missionCollection .target-description { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.85; word-break: keep-all; overflow-wrap: anywhere; }
+.target-requirements { padding: 13px 14px; border-radius: var(--radius-field); background: #080d1626; }
+.target-resource { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.target-resource > b { color: var(--color-text-primary); font-size: 14px; font-weight: 500; }
+.target-readiness { display: inline-flex; padding: 3px 7px; border-radius: var(--radius-pill); font-size: 12px; line-height: 1.5; }
+.target-readiness.is-ready { color: #c6dbcf; background: #a6cdb314; }
+.target-readiness.is-missing { color: #e7d3a7; background: #d9b66c14; }
+.target-material-counts { display: flex; align-items: center; gap: 24px; margin: 10px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.target-material-counts > div { display: flex; align-items: baseline; gap: 8px; }
+.target-material-counts dt { color: var(--color-text-secondary); font-size: 12px; }
+.target-material-counts dd { margin: 0; color: var(--color-text-primary); font-size: 14px; font-weight: 500; }
+#modal #missionCollection .target-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; min-width: 0; }
+#modal #missionCollection .target-detail-button { width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 10px 14px; border-radius: var(--radius-button); font-size: 14px; font-weight: 500; background: #315785; border: 1px solid #8cb1df40; box-shadow: none; }
+#modal #missionCollection .target-detail-button:hover { background: #3d6595; }
+#modal #missionCollection .target-recommend { min-height: 40px; margin: 0; font-size: 12px; color: var(--color-text-secondary); }
+#modal #missionCollection .target-complete > p { margin: 0; font-size: 16px; line-height: 1.8; }
+@media (max-width: 600px) {
+  #modal #missionCollection { padding: 16px; }
+  .target-portrait { flex-basis: 48px; width: 48px; height: 48px; }
+}
+
+#modal .journey-reward { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--radius-field); background: #b7cfff08; }
+#modal .journey-reward > :is(span,b), #modal .journey-action .goal-cost { background: transparent; }
+
+/* Pet reactions move only the art, leaving the hit target in place. */
+.dust-lift[data-pet-motion]:has(.pet-expression) :is(.dust-eyes, .dust-mouth, .character-face) { visibility: hidden; }
+.dust-lift .pet-expression { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pet-drowsy { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) [data-pet-motion] > * { transform-origin: 50% 72%; }
+  html:not(.reduce-motion, .simple-effects) [data-pet-motion="peek"] > * { animation: pet-peek var(--motion-pet-peek) var(--motion-easing-gesture); }
+  html:not(.reduce-motion, .simple-effects) [data-pet-motion="curl"] > * { animation: pet-curl var(--motion-pet-curl) var(--motion-easing-gesture); }
+  html:not(.reduce-motion, .simple-effects) [data-pet-motion="curl"] .pet-drowsy { animation: pet-open-eyes var(--motion-pet-curl) var(--motion-easing-step-end); }
+  html:not(.reduce-motion, .simple-effects) [data-pet-motion="curl"] .pet-sleepy { animation: pet-close-eyes var(--motion-pet-curl) var(--motion-easing-step-end); }
+  html:not(.reduce-motion, .simple-effects) [data-pet-motion="hop"] > * { animation: pet-hop var(--motion-pet-hop) var(--motion-easing-settle); }
+}
+@keyframes pet-peek { 28% { transform: translateY(3px) scale(.96); } 60% { transform: translateY(-3px) rotate(-7deg); } }
+@keyframes pet-curl { 45%, 65% { transform: translateY(4px) scale(1.06,.8); } }
+@keyframes pet-open-eyes { 0% { opacity: 1; } 30%, 100% { opacity: 0; } }
+@keyframes pet-close-eyes { 0% { opacity: 0; } 30%, 100% { opacity: 1; } }
+@keyframes pet-hop { 14% { transform: scale(1.12,.88); } 43% { transform: translateY(-13px) scale(.96,1.08); } 78% { transform: scale(1.08,.93); } }
+
+#modal .star-greeting {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+#modal .star-greeting > .dust-art {
+  width: 144px;
+  width: min(144px, 24svh);
+  max-width: 100%;
+}
+#modal .star-greeting > p { margin: 0 0 10px; }
+#modal .star-greeting > p,
+#modal .first-day-welcome > p {
+  color: var(--color-text-primary);
+  text-wrap: pretty;
+}
+#modal .story-seat > small {
+  display: block;
+  margin-top: 14px;
+  color: var(--color-text-secondary);
+}
+
+
+#modal .merge-confirm .merge-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+#modal .merge-preview > div {
+  width: auto;
+  min-width: 0;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+#modal .merge-preview .dust-art { width: min(84px, 100%); }
+#modal .merge-preview > span { align-self: start; margin-top: 25px; }
+#modal .merge-result-preview { margin: 0 0 14px; padding: 12px 8px; }
+#modal .merge-result-preview p { margin: 6px 0 0; line-height: 1.65; }
+#modal .merge-complete {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+#modal .merge-complete .merge-success { display: block; }
+#modal .merge-complete .merge-success .dust-art { width: 112px; }
+#modal .merge-complete :is(h3, p) { margin: 0; }
+#modal .merge-actions { display: grid; width: 100%; gap: 8px; }
+#modal .merge-complete .merge-actions { margin-top: 6px; }
+#modal .merge-actions .full { margin: 0; }
+#modal .merge-actions .text-button { justify-self: center; min-height: 44px; margin: 0; }
+
+button.decor {padding:0;border:0;background:transparent;color:inherit}
+#dustPopup .furniture-portrait {display:grid;place-items:center;width:44px;height:44px}
+#dustPopup .furniture-portrait svg {width:100%;height:100%}
+
+.trip-book {text-align:start}
+.trip-book nav,.trip-book .trip-actions {display:flex;gap:6px;flex-wrap:wrap}
+.trip-book section {margin:12px 0;padding:14px;border-radius:var(--radius-card);background:var(--color-surface-raised)}
+.trip-book section h3,.trip-book section p {margin:0 0 10px}
+.trip-prop {position:absolute;transform:translate(-50%,-50%);font-size:32px;border:0;background:transparent;pointer-events:auto}
+.trip-reaction {color:var(--color-brand-primary);animation:trip-arrival var(--motion-trip-arrival) var(--motion-easing-settle)}
+@keyframes trip-arrival {from{opacity:.3;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.trip-reaction{animation:none}}
+.trip-reaction {display:flex;align-items:center;gap:8px}
+.trip-reaction svg {width:42px;height:42px}
+#modal .trip-report .trip-heading {display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#modal .trip-report .trip-heading h3 {margin:2px 0 0}
+#modal .trip-avatar {display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;width:44px;height:44px;flex:none}
+#modal .trip-avatar > * {position:relative;inset:auto;width:100%;height:100%;margin:0}
+#modal .trip-avatar svg {width:100%;height:100%}
+#modal .trip-report progress {width:100%;height:6px;display:block;margin:12px 0 6px;accent-color:var(--color-brand-primary)}
+
+#modal .trip-return { display: grid; gap: 12px; text-align: left; }
+#modal .trip-return-card {
+  display: grid; gap: 8px; padding: 12px 14px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--glass-panel-sheen), var(--color-glass-card);
+}
+#modal .trip-return .trip-heading { margin: 0; }
+#modal .trip-return h3 { font-size: var(--text-body-large); }
+#modal .trip-return-card p { margin: 0; color: var(--color-text-secondary); }
+#modal .trip-return-rewards { display: flex; flex-wrap: wrap; gap: 6px; }
+
+#modal .trip-return-blueprint { display: flex; align-items: center; gap: 6px; font-size: var(--text-label); }
+#modal .trip-return-blueprint svg { width: 16px; height: 16px; flex: none; }
+#modal .trip-return-progress > div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+#modal .trip-return-progress h3, #modal .trip-return-progress progress { margin: 0; }
+#modal .trip-return-progress span { color: var(--color-brand-primary); font-size: var(--text-label); }
+#modal .trip-return-actions { display: grid; gap: 8px; }
+#modal .trip-return-actions .full { min-height: var(--size-reading-target); margin: 0; }
+
+/* Shape roles shared by the room, collection, shop and reading surfaces. */
+:is(#main, #modal, #dustPopup, .topbar, .navigation) :is(.button, .text-button, .close, .filter-choice),
+#modal .modal-heading .close, #toastDismiss,
+.topbar .header-utilities button,
+#modal :is(.story-chapters,.furniture-chapters,.memory-chapters) button {
+  border-radius: var(--radius-button);
+}
+#modal .furniture-story-status {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+}
+#modal .life-return-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-card);
+  background: var(--color-glass-card);
+}
+#modal .life-return-note p { margin: 0; text-align: start; }
+
+#main :is(.collection-filters,.furniture-filters) button { border-radius: var(--radius-button); }
+#main :is(.collection-tabs,.collection-switch,.shop-tabs) button {
+  border-radius: var(--radius-tab);
+}
+#modal .trip-book nav {
+  flex-wrap: nowrap;
+  gap: clamp(12px, 3vw, 24px);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--color-glass-edge);
+}
+#modal .trip-book .trip-tab {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 11px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-tab);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  font-weight: 500;
+  cursor: pointer;
+}
+#modal .trip-book .trip-tab[aria-pressed="true"] {
+  border-bottom-color: var(--color-accent-highlight);
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+#modal .trip-book .trip-tab:focus-visible { outline-offset: -3px; }
+#modal .trip-book section,
+#modal .settings-dialog .player-options, #toast {
+  border-radius: var(--radius-card);
+}
+#modal .modal-card, #dustPopup .care-dock { border-radius: var(--radius-popup); }
+
+#modal .trip-book .trip-orbit {position:relative;display:block;width:min(240px,100%);height:88px;margin:0 auto;color:var(--color-accent-highlight);overflow:hidden}
+.trip-sky {display:block;width:240px;height:88px;position:absolute;left:50%;transform:translateX(-50%)}
+.trip-pilot {position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;display:grid;place-items:center;overflow:hidden;animation:trip-circuit var(--flight-time) var(--motion-easing-linear) var(--elapsed) 1 both}
+#modal .trip-pilot .dust-art,#modal .trip-pilot svg {position:relative;inset:auto;width:24px;height:24px;margin:0;filter:none}
+@keyframes trip-circuit {
+  from {transform:scaleY(.3291) rotate(0turn) translateX(-79px) rotate(0turn) scaleY(3.0385)}
+  to {transform:scaleY(.3291) rotate(1turn) translateX(-79px) rotate(-1turn) scaleY(3.0385)}
+}
+.reduce-motion .trip-pilot,.simple-effects .trip-pilot {animation:none;transform:translateX(-79px)}
+@media(prefers-reduced-motion:reduce){.trip-pilot {animation:none;transform:translateX(-79px)}}
+
+#modal .trip-book .desk-entry {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;text-align:start}
+#modal .desk-entry-head {display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:12px}
+#modal .desk-entry-head .desk-entry-art {width:48px;height:48px;border-radius:var(--radius-button);font-size:var(--text-title)}
+#modal .desk-entry-head h3 {margin:2px 0 0}
+#modal .desk-entry-body {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+#modal .desk-entry-body :is(p,button,select,label) {margin:0}
+#modal .desk-entry-body .desk-select {width:100%;min-width:0}
+#modal .desk-entry-body button {white-space:normal;overflow-wrap:anywhere}
+#modal .desk-entry-body .text-button {justify-self:start;text-align:start}
+.trip-prop .furniture-art { width: 48px; height: 48px; display: block; }
+.trip-design-art .furniture-art { width: 32px; height: 32px; vertical-align: middle; }
+.placement-mode .room-dust[data-room-item]:not(:focus-visible) { outline: none; }
+.placement-mode.stars-hidden .room-dust,
+.placement-mode.stars-hidden .gold-slot,
+.placement-mode.stars-hidden .daily-sparkle-drops { visibility: hidden; pointer-events: none; }
+.furniture-info .recipe-material { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.recipe-material .material-icon { width: 24px; height: 24px; flex: none; }
+.storage-card .storage-actions {
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 4px;
+}
+.storage-actions :is(.text-button, .button) {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius-button);
+}
+.trip-discoveries :is(h3, p) { display: flex; align-items: center; gap: 8px; }
+.trip-discoveries .material-icon { flex: none; width: 20px; height: 20px; }
+.trip-discoveries h3 .material-icon { width: 24px; height: 24px; }
+
+
+@media (max-width: 700px), (pointer: coarse) {
+  #dustPopup .care-dock {
+    inset-inline: 0;
+    margin-inline: auto;
+    translate: none;
+  }
+  #dustPopup #goldTimerValue { font-variant-numeric: tabular-nums; }
+}
+.night-figure {
+  position: absolute;
+  top: 12%;
+  left: 35%;
+  width: clamp(64px, 18%, 110px);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-highlight);
+  cursor: pointer;
+  z-index: 2;
+}
+.night-figure svg { display: block; width: 100%; }
+.night-figure svg { filter: drop-shadow(0 0 5px #bfdcff85); }
+.night-figure line { stroke-width: 1.25; }
+.night-figure circle { opacity: .8; }
+.night-figure span { display: none; }
+.night-figure.is-complete { color: var(--color-currency-gold); }
+.night-figure.is-complete svg { filter: drop-shadow(0 0 7px #f1d397ae); }
+.night-figure.is-complete line { stroke-width: 1.8; }
+.night-figure.is-complete circle { opacity: 1; }
+@media (min-width: 701px) {
+  .night-figure span {
+    display: block;
+    width: max-content;
+    max-width: 150%;
+    margin: 3px auto 0;
+    padding: 3px 6px;
+    border-radius: var(--radius-glass-pill);
+    background: var(--color-surface-tag);
+    color: var(--color-text-primary);
+    font-size: var(--text-meta);
+  }
+  .night-figure.is-complete span { color: var(--color-currency-gold); }
+}
+.quest-guide-dialog .mission-section > summary {cursor:pointer;min-height:44px;line-height:1.5;align-content:center;overflow-wrap:anywhere}
+.quest-guide-dialog .mission-section > summary small {font-weight:500;margin-inline-start:.4em}
+.quest-guide-dialog details.mission-section:not([open]) {display:block}
+.quest-guide-dialog .nari-clue-art {display:inline-flex;width:24px;height:24px;vertical-align:middle;margin-inline-end:6px}
+.quest-guide-dialog .nari-clue-art > * {width:100%;height:100%}
+#modal .quest-guide-dialog details.mission-section {margin-block-start:8px;padding:0 12px}
+#modal .quest-guide-dialog details.mission-section[open] {padding-bottom:12px}
+
+/* Reward availability sits beside the label inside the shared underline tab. */
+.quest-guide-dialog .nari-reward-dot {
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-circle);
+  background: var(--color-reward);
+}
+#modal .quest-guide-dialog summary .nari-quest-meta {font-size:var(--text-meta);font-weight:400}
+#modal .quest-guide-dialog .nari-rewards {margin-top:0}
+
+#modal .quest-guide-dialog .mission-section:not(#missionCollection) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+#modal .quest-guide-dialog .mission-section .daily-wish {
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+}
+#modal .quest-guide-dialog .mission-section h3 small {
+  margin-inline-start: .4em;
+  font-size: var(--text-meta);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+#modal .detail-rename { flex: none; width: 44px; height: 44px; }
+#modal .detail-pet { display: grid; justify-items: center; gap: 8px; }
+#modal .detail-pet .dust-lift { position: relative; width: min(110px, 100%); }
+#modal .detail-pet .dust-art { width: 100%; display: block; }
+
+#modal .pet-portrait {
+  display: grid;
+  place-items: center;
+  width: min(110px, 100%);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+#modal .pet-portrait:active { cursor: grabbing; }
+#modal .pet-portrait .dust-lift { display: block; width: 100%; pointer-events: none; }
+#modal .detail-pet small { color: var(--color-text-secondary); }
+#modal .pet-portrait :is(.pet-gaze, .pet-expression g) { transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px)); }
+
+/* Star detail uses the shared, scrollable reading dialog. */
+#modal .star-detail .pet-reward-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  font-size: var(--text-label);
+}
+#modal .star-detail :is(.preference-detail, .shared-story-entrance) {
+  text-align: start;
+  background: var(--color-glass-card);
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-card);
+  margin-block: 16px;
+  padding: 14px;
+}
+#modal .star-detail :is(.shared-story-entrance, .preference-detail) h3 { font-size: var(--text-body-large); }
+#modal .star-detail :is(.shared-story-entrance, .preference-detail) p { font-size: var(--text-body); line-height: 1.7; }
+#modal .star-detail :is(.shared-story-entrance, .preference-detail) small { font-size: var(--text-meta); }
+#modal .star-detail :is(.copy-row button, .text-button, .button, select) { min-height: var(--size-reading-target); }
+#modal .star-detail .copy-row .copy-store { min-width: var(--size-reading-target); }
+#modal .star-detail .copy-row .copy-story { width: var(--size-reading-target); }
+#modal .star-detail .detail-tags { flex-wrap: wrap; }
+#modal .star-detail .record-copy-label, #modal .star-detail #recordCopy { min-width: 0; max-width: 100%; }
+#modal .star-detail #modalTitle { min-width: 0; overflow-wrap: anywhere; }
+#modal .star-detail .modal-heading > .close { flex-shrink: 0; }
+#modal .star-detail .copy-row { display: flex; align-items: center; gap: 4px; }
+#modal .star-detail .copy-row > [data-copy] { min-width: 0; overflow-wrap: anywhere; }
+#modal .star-detail .copy-row > .copy-action { display: grid; place-items: center; flex: 0 0 var(--size-reading-target); width: var(--size-reading-target); padding: 0; margin: 0; border-radius: var(--radius-button); }
+#modal .star-detail .copy-row > .primary { background: var(--color-glass-action); color: var(--color-action-on-primary); }
+@media (prefers-reduced-transparency: reduce) {
+  #modal .star-detail :is(.preference-detail, .shared-story-entrance) { background: var(--color-surface-panel); }
+}
+
+/* Instructions accompany the action. Currency amounts remain one readable unit. */
+.app-shell .help-text, #modal .modal-card .help-text {
+  font-size: var(--text-label); font-weight: 400; line-height: 1.55;
+  color: var(--color-text-secondary); word-break: keep-all; overflow-wrap: anywhere;
+}
+.app-shell .reward-amount, #modal .modal-card .reward-amount {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border: 0; border-radius: var(--radius-pill); background: var(--color-reward-surface);
+  color: var(--color-reward); font-size: var(--text-label); font-weight: 600;
+  line-height: 1.55; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.reward-amount[data-kind=sparkle] i { color: var(--color-currency-sparkle); }
+.reward-amount i, .reward-amount i svg { display: block; width: 16px; height: 16px; }
+#modal .star-detail .star-profile-summary { margin: 16px 0; }
+#modal .star-detail .dust-art.silhouette + .star-profile-summary {
+  display: grid;
+  gap: var(--space-panel);
+  margin: var(--space-action) 0 0;
+}
+#modal .star-detail .star-profile-summary + .detail-collect-target {
+  margin-top: var(--space-action);
+}
+#modal .star-detail .detail-collect-target > .button {
+  margin-top: 0;
+}
+#modal .star-profile-summary .detail-tags { justify-content: center; margin: 0; }
+#modal .star-profile-summary .star-intro { margin: 8px 0 0; text-align: center; font-size: var(--text-body); line-height: 1.65; color: var(--color-text-primary); word-break: keep-all; overflow-wrap: anywhere; }
+
+#modal .star-detail .copy-identity { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+#modal .star-detail .copy-identity small { margin: 0; }
+#modal .star-detail .copy-row > .copy-action { background: var(--color-glass-surface, var(--color-surface-inset)); color: var(--color-text-primary); }
+#modal .star-detail .copy-row > .primary { background: var(--color-glass-action); color: #fff; }
+
+.portrait-status { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); }
+.pet-portrait { --gaze-x: 0px; --gaze-y: 0px; }
+.pet-portrait[data-response] .dust-lift { --toward-x: calc(var(--gaze-x) * 2); --toward-y: calc(var(--gaze-y) * 2); }
+.pet-portrait[data-personality="lean"][data-response="invite"] .dust-lift { animation: portrait-peek var(--motion-portrait-peek) var(--motion-easing-gesture) both; }
+.pet-portrait[data-personality="lean"][data-response="reply"] .dust-lift { animation:none; transform:translate(var(--toward-x),calc(var(--toward-y) + 3px)) scale(.96); }
+
+.pet-portrait[data-personality="hop"][data-response="invite"] .dust-lift { animation: portrait-look var(--motion-portrait-look) var(--motion-easing-gesture), portrait-hop var(--motion-portrait-hop) var(--motion-portrait-look) var(--motion-easing-settle) forwards; }
+.pet-portrait[data-personality="hop"][data-response="reply"] .dust-lift { animation: portrait-hop var(--motion-portrait-hop-reply) var(--motion-easing-settle) 2; }
+@keyframes portrait-peek { 0%,25% {transform:scale(.95)} 100% {transform:translate(var(--gaze-x),calc(var(--gaze-y) + 2px)) rotate(3deg)} }
+@keyframes portrait-look { 25% {transform:rotate(-6deg)} 75% {transform:rotate(6deg)} }
+@keyframes portrait-hop { 50% {transform:translate(var(--toward-x),calc(var(--toward-y) - 12px))} 100% {transform:translate(var(--gaze-x),var(--gaze-y))} }
+@media (prefers-reduced-motion:reduce) {
+ .pet-portrait[data-personality][data-response] .dust-lift {animation:none}
+ .pet-portrait[data-response="invite"] .dust-lift {transform:translate(var(--gaze-x),var(--gaze-y))}
+}
+
+.star-identity { min-width: 0; }
+:is(#modal .star-detail, #dustPopup) .star-identity h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-title-small);
+  font-weight: 500;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.star-identity .compact-name > b { flex-shrink: 0; }
+:is(#modal .star-detail, #dustPopup) .star-identity .star-meta {
+  display: block;
+  margin: 3px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+#modal .star-detail .modal-heading:has(.star-header-tools) { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+#modal .star-detail .star-header-tools { display: contents; }
+#modal .star-detail .record-copy-field { flex: 0 1 8rem; max-inline-size: 100%; }
+#modal .star-detail .star-header-tools .copy-row { flex: none; gap: 2px; margin-inline-start: auto; }
+#modal .star-detail .modal-heading .close { flex: none; margin: 0; }
+@media (max-width: 640px) {
+  :is(#modal .star-detail, #dustPopup) .star-identity h2 { font-size: var(--text-body-large); }
+  #modal .star-detail .modal-heading:has(.star-header-tools) > .star-identity { flex: 1 1 92px; }
+  #modal .star-detail .record-copy-field { order: 1; flex: 0 0 100%; margin-block-start: var(--space-xs, 4px); }
+}
+
+
+.pet-pose {display:block;width:100%;pointer-events:none}
+#modal .pet-portrait[data-personality="lean"]:is([data-response="invite"],[data-response="reply"]) .dust-lift {animation:none;transform:none}
+.pet-portrait[data-personality="lean"][data-response="invite"] .pet-pose {animation:europa-lean var(--motion-europa-lean) var(--motion-easing-settle) both}
+.pet-portrait[data-personality="lean"][data-response="reply"] .pet-pose {transform:translate(calc(var(--gaze-x) * 3),7px) rotate(10deg) scale(1.07,.93)}
+@keyframes europa-lean {from {transform:scale(.92)} to {transform:translate(calc(var(--gaze-x) * 2),4px) rotate(6deg) scale(1.07)}}
+#modal .pet-portrait:is([data-response="ready"],[data-response="invite"],[data-response="reply"]) + .portrait-status {position:static;width:auto;height:auto;clip-path:none;color:var(--color-text-primary);font-size:var(--text-label);text-align:center}
+.pet-portrait:is([data-response="ready"],[data-response="invite"],[data-response="reply"]) ~ .pet-reward-hint {display:none!important}
+@media (prefers-reduced-motion:reduce) {
+ .pet-portrait[data-personality="lean"][data-response="invite"] .pet-pose {animation:none;transform:scale(1.04)}
+}
+
+.pet-portrait[data-personality="roll"][data-response="invite"] .pet-pose {animation:pet-turn var(--motion-pet-turn) var(--motion-easing-settle) both}
+.pet-portrait[data-personality="roll"][data-response="reply"] .pet-pose {animation:pet-roll var(--motion-pet-roll) var(--motion-easing-gesture) both}
+.pet-portrait[data-personality="sway"][data-response="invite"] .pet-pose {animation:pet-rock var(--motion-pet-rock) var(--motion-easing-gesture)}
+.pet-portrait[data-personality="sway"][data-response="reply"] .pet-pose {animation:pet-rock var(--motion-pet-rock-reply) var(--motion-easing-gesture) 2}
+.pet-portrait[data-personality="peek"][data-response="invite"] .pet-pose {animation:pet-peek var(--motion-pet-peek-invite) var(--motion-easing-settle) both}
+.pet-portrait[data-personality="peek"][data-response="reply"] .pet-pose {transform:translate(var(--gaze-x),-7px) rotate(8deg)}
+.pet-portrait[data-personality="rest"][data-response="invite"] .pet-pose {animation:pet-settle var(--motion-pet-settle) var(--motion-easing-settle) both}
+.pet-portrait[data-personality="rest"][data-response="reply"] .pet-pose {transform:translateY(6px) scale(1.08,.88)}
+
+@keyframes pet-turn {to {transform:translateX(var(--gaze-x)) rotate(24deg)}}
+@keyframes pet-roll {from {transform:rotate(24deg)} to {transform:rotate(360deg)}}
+@keyframes pet-rock {25% {transform:translateX(var(--gaze-x)) rotate(-12deg)} 75% {transform:rotate(12deg)}}
+@keyframes pet-peek {35% {transform:translateY(5px) scale(.92)} to {transform:translate(var(--gaze-x),-4px) rotate(-6deg)}}
+@keyframes pet-settle {to {transform:translate(var(--gaze-x),4px) scale(1.04,.94)}}
+@media (prefers-reduced-motion:reduce) {
+ .pet-portrait[data-personality]:is([data-response="invite"],[data-response="reply"]) .pet-pose {animation:none;transform:scale(1.03)}
+}
+
+.life-dialog :is(.journal-section,.journal-reward) > h3 { font-size: 1rem; margin: 0 0 var(--space-related); }
+.life-dialog .journal-section + .journal-section { margin-top: var(--space-section); }
+.life-dialog .life-timeline { margin: 0; gap: var(--space-action); }
+.life-dialog .journal-section .life-entry { display: block; }
+.life-dialog .journal-line { display: flex; align-items: flex-start; gap: var(--space-related); margin: var(--space-related) 0 0; }
+.life-dialog .journal-stars { display: inline-flex; flex: none; align-items: center; }
+.life-dialog .journal-stars svg { display: block; width: 1.5rem; height: 1.5rem; }
+.life-dialog .journal-reward { padding: var(--space-panel); margin-bottom: var(--space-section); border-radius: var(--radius-card); background: var(--color-surface-raised); }
+.life-dialog .journal-line.has-receipt {
+  display: grid;
+  grid-template-columns: minmax(1.5rem, max-content) minmax(0, 1fr);
+  gap: var(--space-related);
+}
+#modal .life-dialog .journal-sparkles {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  color: var(--color-reward);
+}
+.life-dialog .journal-sparkles svg {
+  width: 1rem;
+  height: 1rem;
+  margin-inline-start: .25rem;
+  color: inherit;
+}
+
+
+#modal .settings-dialog .language-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding-block: 0;
+}
+#modal .language-setting label { min-width: 0; }
+#modal .language-setting .select-field { min-width: 0; inline-size: 7.5rem; max-inline-size: 100%; }
+#modal .life-dialog .journal-section > h3 { text-align: left; justify-content: flex-start; }
+
+/* Match the glass and silver ink of the starlight window, at every object size. */
+.furniture-art, .supply-art {
+  --furniture-outline: var(--color-text-secondary);
+  --furniture-detail: #939da5;
+  --furniture-shade: #aab5c00c;
+  --furniture-surface: #aab5c01b;
+  --furniture-highlight: #aab5c029;
+  opacity: .65;
+}
+:is(.furniture-art, .supply-art) :is(path, circle, ellipse, rect, line, polygon, polyline) {
+  vector-effect: non-scaling-stroke;
+}
+.room-decor .decor .furniture-art,
+.furniture-card.placed .furniture-art,
+:is(.furniture-picture, .furniture-story-art) .furniture-art { filter: none; }
+.room-decor .decor.favorite-decor { filter: none; }
+.room-decor .favorite-decor .furniture-art { --furniture-outline: #b4bbc1; }
+#modal .language-setting #gameLanguage {
+  min-block-size: 44px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-field);
+  font-weight: 600;
+}
+#modal .language-setting #gameLanguage:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+@media (hover:hover) {
+  #modal .language-setting #gameLanguage:hover { background: var(--color-surface-hover); }
+}
+
+.target-portrait .dust-art.silhouette { filter: none; opacity: 1; }
+#modal .nari-tabs[role="tablist"] {
+  margin-block-end: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  overflow: visible;
+}
+#modal .nari-tabs > button[role="tab"] {
+  min-width: 0;
+  padding-inline: 0;
+  gap: 3px;
+}
+
+@media (min-width: 701px) {
+  #modal { --reading-dialog-width: var(--dialog-desktop-width); }
+}
+#modal .modal-card:is(.quest-guide-dialog, .trip-book-dialog, .mix-dialog, .settings-detail-dialog, :has(.first-day)) {
+  width: 100%;
+  max-width: var(--reading-dialog-width, 500px);
+  height: min(700px, 100%);
+}
+#modal :is(.quest-guide-dialog, .trip-book-dialog) > .modal-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+.quest-guide-dialog .modal-body > :not([role="tabpanel"]) { flex: none; }
+.trip-book-dialog .trip-book { display: flex; flex-direction: column; row-gap: 0; flex: 1; min-height: 0; }
+.trip-book-dialog .trip-book > nav, .trip-book-dialog .modal-body > :not(.trip-book) { flex: none; }
+.trip-book-dialog .trip-book-content,
+.quest-guide-dialog [role="tabpanel"]:not([hidden]) {
+  padding-block-start: var(--space-panel);
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.nari-ready-clue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 12px;
+}
+
+.first-day-resources li > span svg { width: 24px; height: 24px; }
+
+/* Lumi's notebook uses the same departure card for both expedition modes. */
+#modal .trip-book .expedition-entry {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 16px;
+  padding: clamp(16px,4vw,22px);
+  margin: 0;
+  text-align: start;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+}
+#modal .expedition-heading { display: flex; gap: 12px; align-items: center; }
+#modal .expedition-heading h3 { margin: 0; text-align: start; }
+#modal .expedition-heading :is(small,.kicker) { color: var(--color-text-secondary); }
+#modal .expedition-icon {
+  width: 48px; height: 48px; flex: none; display: grid; place-items: center;
+  border: 1px solid var(--color-border-subtle); border-radius: var(--radius-circle);
+  color: var(--color-text-secondary); background: var(--color-surface-panel);
+}
+#modal .expedition-icon .dust-art { width: 36px; height: 36px; }
+#modal .expedition-entry p { margin: 0; text-align: start; line-height: 1.7; }
+#modal .expedition-entry .button { margin: 0; width: 100%; min-height: 44px; }
+#modal .desk-entry-body .text-button { justify-self: center; min-height: 44px; }
+#modal .story-chapters.month-chapters { border-inline-start: 0; padding-inline-start: 0; }
+#modal .month-chapters button.month-episode {
+  display: grid; grid-template-columns: auto 5px minmax(0,1fr) auto; gap: 8px;
+}
+#modal .month-chapters .month-episode::before {
+  content: ''; grid-area: 1 / 2; width: 3px; height: 3px;
+  border-radius: var(--radius-circle); background: var(--color-text-secondary);
+}
+#modal .month-episode > span { grid-area: 1 / 1; }
+#modal .month-episode > b { grid-area: 1 / 3; }
+#modal .month-episode > small { grid-area: 1 / 4; margin: 0; }
+@media (max-width: 700px) {
+  .app-shell > .topbar .header-utilities .wallet { column-gap: 8px; }
+  .app-shell > .topbar .wallet :is(.gold-wallet,.sparkle-wallet) { padding-inline: 0; justify-self: center; }
+}
+
+/* Interaction and discovery share the same roles across book, mission and trip screens. */
+:is(.app-shell, #modal) .button.reward:not(:disabled) {
+  background: var(--color-reward);
+  color: var(--color-on-reward);
+  border: 1px solid transparent;
+  box-shadow: var(--glass-rim);
+}
+@media (hover: hover) {
+  :is(.app-shell, #modal) .button.reward:not(:disabled):hover { background: var(--color-reward-hover); }
+}
+:is(.app-shell, #modal) .button.reward:not(:disabled):active { background: var(--color-reward-pressed); }
+.button.reward:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+#modal .trip-report [data-trip-collect] { width: 100%; min-height: var(--size-reading-target); }
+#modal .modal-card .new-badge.is-new, #modal .trip-return-blueprint, #lifeUnread:not(:empty) {
+  color: var(--color-reward); background: var(--color-reward-surface);
+}
+#modal .trip-return-blueprint { width: fit-content; padding: 4px 8px; border-radius: var(--radius-field); }
+#modal .modal-card .merge-result-preview {
+  text-align: start; padding: 16px; border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card); background: var(--color-surface-raised);
+}
+#modal .merge-result-preview > b { font-size: var(--text-body-large); color: var(--color-text-primary); }
+#modal .merge-result-preview > p { color: var(--color-text-secondary); margin-top: 8px; }
+#modal .furniture-record-list { text-align: start; margin-block: 16px 0; }
+#modal .furniture-record-list .shared-record-row:disabled {
+  opacity: 1; color: var(--color-text-secondary); background: transparent; cursor: default;
+}
+#modal .furniture-record-list [aria-current="true"] { background: var(--color-glass-control); }
+#goalPanel .goal-card {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 16px;
+  padding: clamp(14px, 3vw, 20px); margin-block: 12px;
+  text-align: start; background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card);
+}
+#modal #goalPanel .current-goal-heading,
+#modal #goalPanel #dailyWishes > h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--type-item-title);
+  font-weight: 650;
+  line-height: 1.45;
+}
+#modal #goalPanel .goal-title { margin: 0; font-size: var(--type-item-title); font-weight: 650; line-height: 1.45; }
+#goalPanel .journey-steps li, #goalPanel .journey-steps li > span,
+#modal :is(#goalPanel, .shelter-memory-card) .journey-cue > span { font-size: var(--type-metadata); }
+#modal #goalPanel :is(.goal-card header p, .journey-action .button, .journey-cue-text) { font-size: var(--text-body); }
+#goalPanel .goal-card header p { margin: var(--space-related) 0 0; color: var(--color-text-secondary); line-height: 1.65; }
+#goalPanel .goal-funds { display: grid; gap: 8px; }
+#goalPanel .goal-funds label { display: flex; align-items: center; gap: 6px; font-size: var(--text-label); }
+#goalPanel .goal-funds label svg { width: 16px; height: 16px; color: var(--color-currency-sparkle); }
+#goalPanel .goal-funds label b { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+#goalPanel .goal-outcome {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px;
+  border-radius: var(--radius-field); background: var(--color-surface-raised);
+}
+#goalPanel .goal-outcome svg { width: 18px; height: 18px; flex: none; color: var(--color-text-secondary); }
+#goalPanel .goal-outcome div { display: grid; gap: 4px; }
+#goalPanel .goal-outcome small { color: var(--color-text-secondary); font-size: var(--text-meta); }
+#goalPanel .goal-outcome b { color: var(--color-text-primary); font-size: var(--text-body); line-height: 1.6; }
+#goalPanel .goal-card .journey-action { display: block; padding: 0; border: 0; background: transparent; }
+#goalPanel .goal-card .button { width: 100%; min-height: var(--size-reading-target); margin: 0; }
+
+#modal .story-chapters .is-unread small, #modal .room-unclaimed > b, #modal .return-afterword > b { color: var(--color-reward); }
+
+/* Nari's milestone surface is shared by unread stories and pending rewards. */
+:is(#modal, #main) .needs-review,
+#modal .quest-guide-dialog .mission-section .daily-wish.needs-review,
+#modal .trip-book .trip-report.needs-review {
+  background: var(--color-reward-surface);
+  border-radius: var(--radius-field);
+  padding: 12px; text-align: start;
+}
+:is(#modal, #main) .shared-record-row.needs-review,
+#modal .shared-record-row.is-unread, #modal .afterword-row.is-new {
+  padding-inline: 12px; background: var(--color-surface-raised); border-radius: var(--radius-field);
+}
+:is(#modal, #main) .shared-record-row.needs-review small,
+#modal .needs-review .trip-heading small { color: var(--color-reward); }
+:is(#modal, #main) .shared-record-row.needs-review + .shared-record-row { margin-top: 4px; }
+.dust-room .adventure-keeper[data-badge]:not([data-badge=""])::after {
+  content: attr(data-badge); display: grid; place-items: center;
+  position: absolute; inset: -3px -3px auto auto; z-index: 2;
+  min-width: 19px; height: 19px; padding: 0 4px; box-sizing: border-box;
+  border-radius: var(--radius-pill); background: var(--color-reward); color: var(--color-on-reward);
+  font-size: 12px; font-weight: 700; line-height: 1; pointer-events: none;
+}
+#modal .quest-guide-dialog :is(#goalPanel, #missionCollection) {
+  border: 0; border-radius: var(--radius-flat); background: transparent; box-shadow: none; padding: 0;
+}
+#modal #goalPanel .goal-card { border: 0; padding: 0; background: transparent; }
+#modal #missionCollection .target-resource {
+  justify-content: start; gap: 7px; margin: 0; color: var(--color-text-primary);
+}
+.target-resource > i, .target-resource > i svg { display: block; width: 24px; height: 24px; flex: none; }
+.app-shell .collection-record-tabs {
+  display: flex; overflow-x: auto; scrollbar-width: thin; justify-content: start; flex-wrap: nowrap;
+}
+.app-shell .collection-record-tabs [role=tab] { flex: 1 0 auto; white-space: nowrap; }
+.sky-collection { display: grid; gap: 4px; text-align: start; }
+.sky-collection > .button { justify-self: start; margin-block-start: 12px; }
+
+/* The dialog is the enclosing surface. Keep controls and reading groups distinct. */
+#mixContent .popup-mix { padding: 0; border: 0; background: transparent; box-shadow: none; }
+#mixContent .mix-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, var(--size-reading-target));
+  align-items: stretch;
+  gap: var(--space-related);
+  margin-block: var(--space-action) 0;
+}
+#mixContent .mix-tools .summon {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-reading-target);
+  margin: 0;
+}
+#mixContent .mix-preview { margin-block-start: 0; }
+#mixContent .recipe-inputs { margin-block-start: var(--space-panel); }
+#mixContent #mixStatus { min-height: 0; margin: var(--space-related) 0 0; }
+#modal .mix-dialog .recipe-drawer { margin-block-start: var(--space-panel); }
+#modal .mix-dialog .recipe-drawer[open] .recipes { margin-block-start: var(--space-related); }
+#mixContent .mix-tools .text-button {
+  display: inline-grid; place-items: center; margin: 0; padding: 0;
+  width: var(--size-reading-target); height: var(--size-reading-target);
+  color: var(--color-text-secondary); background: var(--color-glass-control);
+}
+#mixContent .mix-tools .text-button:disabled { opacity: .45; }
+#modal .star-detail .pet-reward-hint .reward-amount {
+  color: var(--color-currency-sparkle); background: transparent; padding: 0;
+}
+#modal .star-detail .pet-reward-hint svg { color: var(--color-currency-sparkle); }
+#modal .star-detail .modal-heading:has(.star-header-tools) { gap: var(--space-related); }
+#modal .star-detail .star-header-tools .copy-row { gap: 4px; }
+#modal .merge-intro { margin-block-end: 16px; }
+
+/* Group passive content by surface. Interactive controls keep their own boundaries. */
+#modal .trip-book-content > :is(.expedition-entry,.trip-report,.trip-discoveries,.desk-history,.travelers),
+#main :is(.theme-card,.route-collection-card,.furniture-card,.material-card,.storage-card,.upgrade-card,.fairy-shop-card),
+#modal .modal-card :is(.merge-result-preview,.trip-return-card) {
+  border: 0; box-shadow: none; background: var(--color-surface-raised);
+}
+#modal .trip-book-content > .trip-report.needs-review, #main .theme-card.needs-review {
+  background: var(--color-reward-surface);
+}
+#main .theme-prize { border: 0; padding-top: 0; align-items: start; }
+#modal .related-themes { margin: 20px 0 0; text-align: start; }
+#modal .related-themes h3 { margin: 0 0 8px; }
+#modal .theme-clue-link {
+  width: 100%; min-height: 44px; padding: 8px 12px; margin: 0 0 6px;
+  display: flex; gap: 10px; align-items: center; border: 0;
+  border-radius: var(--radius-field); background: var(--color-surface-raised);
+  color: var(--color-text-primary); text-align: start;
+}
+#modal .theme-clue-link svg { width: 30px; height: 30px; }
+#modal .theme-clue-link small { margin-inline-start: auto; color: var(--color-text-secondary); }
+#modal .related-themes .text-button { min-height: 44px; }
+
+#modal .life-dialog .life-entry, #main .recipe-journal > article {
+  border: 0;
+  box-shadow: none;
+  background: var(--color-surface-raised);
+}
+#modal .life-dialog .needs-review .life-entry { background: transparent; }
+#dustFilterResults .dust-card { align-content: start; }
+.dust-card .catalog-meta {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  white-space: nowrap;
+}
+.catalog-meta .card-count { position: static; }
+#modal .theme-clue-link small { display: block; margin: 0; }
+#modal .theme-clue-progress { margin-inline-start: auto; text-align: end; font-variant-numeric: tabular-nums; }
+.theme-members .theme-recommend-label { display: block; color: var(--color-brand-primary); }
+
+/* Passive effects use a shared chip across the shop, storage and item details. */
+:is(#main, #modal, #dustPopup) .effect-badge {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: var(--radius-glass-pill);
+  background: var(--color-benefit-surface);
+  color: var(--color-benefit);
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#main .upgrade-card .room-capacity { color: var(--color-text-primary); }
+#main .upgrade-card .effect-badge { margin-bottom: 6px; }
+#main .upgrade-card small { display: block; }
+
+/* Use a role within the current view, independent of its HTML heading level. */
+#modal #modalTitle, #main .desk-heading h1 {
+  font-size: var(--type-view-title);
+  font-weight: 700;
+  line-height: 1.35;
+}
+#modal :is(.mission-section > h3, .related-themes > h3, .journal-section > h3, .journal-reward > h3,
+  .expedition-heading h3, .trip-heading h3, .goal-title), #main .route-postcards > h2 {
+  font-size: var(--type-section-title);
+  font-weight: 650;
+  line-height: 1.45;
+}
+#main :is(.dust-card, .storage-card, .material-card, .furniture-info, .fairy-shop-card,
+  .upgrade-card, .recipe-journal-title, .theme-card-title) h2,
+#modal :is(.life-entry h4, .target-intro h4), :is(#modal,#main) .shared-record-row b {
+  font-size: var(--type-item-title);
+  font-weight: 650;
+  line-height: 1.45;
+}
+#main :is(.furniture-info, .fairy-shop-card) h2 { margin: 0 0 var(--space-related); }
+#modal .life-entry h4 { margin: 0 0 var(--space-caption); }
+#modal .life-entry small, #main .catalog-meta :is(.card-num,.card-count),
+#modal .target-catalog, #modal .trip-heading small {
+  font-size: var(--type-metadata);
+  line-height: 1.5;
+}
+#modal .life-entry .journal-line, #modal .story-body {
+  font-size: var(--type-reading);
+  line-height: 1.75;
+}
+
+/* Use the same lightness for a narrative across the diary and story readers. */
+#modal .modal-card :is(.life-entry .journal-line, p.story-body) {
+  color: var(--color-text-reading);
+}
+#modal .life-dialog .journal-section > h3 { margin-bottom: var(--space-related); }
+#main .furniture-info .furniture-toolbar {
+  margin-top: var(--space-action);
+  gap: var(--space-related);
+}
+#main .furniture-info .furniture-toolbar > button {
+  min-height: var(--size-reading-target);
+}
+#modal .first-day-actions, #modal .trip-return-actions { gap: var(--space-related); }
+#modal .star-detail :is(.preference-detail, .shared-story-entrance) {
+  margin-block: var(--space-section);
+  padding: var(--space-panel);
+}
+
+/* The track, fill and numerical value are visible even at low progress. */
+:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-progress-track);
+  color: var(--color-progress-fill);
+}
+:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress::-webkit-progress-bar {
+  background: var(--color-progress-track);
+}
+:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress::-webkit-progress-value {
+  background: var(--color-progress-fill);
+}
+:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress::-moz-progress-bar {
+  background: var(--color-progress-fill);
+}
+
+.life-dialog .life-entry .journal-reward { display:grid; gap:var(--space-related); margin:var(--space-related) 0 0; padding:0; background:transparent; }

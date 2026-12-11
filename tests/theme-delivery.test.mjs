@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=n=>readFileSync(new URL('../web/'+n,import.meta.url),'utf8');
+test('theme delivery splits the canonical stylesheet without changing cascade or losing any rules',()=>{
+ const html=read('index.html');
+ const names=[...html.matchAll(/href="(galaxy-theme-\d+\.css)\?v=theme-split-1"/g)].map(x=>x[1]);
+ assert.ok(names.length>=3);
+ const parts=names.map(read);
+ assert.equal(parts.join(''),read('galaxy-theme.css'));
+ assert.ok(parts.every(p=>Buffer.byteLength(p)<100000));
+ assert.ok(names.every((n,i)=>n==='galaxy-theme-'+(i+1)+'.css'));
+ assert.ok(html.indexOf(names[0])>html.indexOf('dust-growth.css'));
+ assert.ok(html.indexOf(names.at(-1))<html.indexOf('monthly-sky.css'));
+ assert.doesNotMatch(html,/href="galaxy-theme\.css\?/);
+ assert.match(parts.join(''),/\.shared-record-row > \.ui-icon \{[^}]*width: 16px; height: 16px/);
+});

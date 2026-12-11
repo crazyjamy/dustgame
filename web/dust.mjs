@@ -1,5 +1,5 @@
 import {storyEmotion,socialEmotion} from './story-emotions.mjs';
-import {createIdleRotation} from './star-emotion-policy.mjs';
+import {createIdleRotation,quietInteraction} from './star-emotion-policy.mjs';
 import {emotionFor,eligibleEmotion} from './star-emotion-policy.mjs';
 import {playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs';
 import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs';
@@ -2014,7 +2014,14 @@ function tickStarEmotion(){
  const emotion=pick?.emotion||emotionFor(d.id,pendingEmotionReturn?.discovery?'discovery':'return',idleSerial++);
  if(playLiveMotion(host,d,kind,emotion,reduced.matches)){nextIdleEmotion=now+16000;if(returned)pendingEmotionReturn=null;else pick.commit();}
 }
-document.addEventListener('pointerdown',()=>{if(liveMotionKind()!=='gift')stopLiveMotion();nextIdleEmotion=Date.now()+12000;},true);
+function quietStarInput(event){
+ const quiet=quietInteraction(event.type,liveMotionKind(),Date.now());
+ if(quiet.stop)stopLiveMotion();
+ nextIdleEmotion=Math.max(nextIdleEmotion,quiet.until);
+}
+document.addEventListener('pointerdown',quietStarInput,true);
+document.addEventListener('keydown',quietStarInput,true);
+document.addEventListener('scroll',quietStarInput,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLiveMotion();});
 document.addEventListener('click',e=>{if(e.target.closest('.pet-portrait')&&liveMotionKind()!=='gift'){stopLiveMotion();nextIdleEmotion=Date.now()+12000;}},true);
 systemReduced.addEventListener('change',()=>stopLiveMotion());

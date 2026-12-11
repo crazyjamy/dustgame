@@ -36,3 +36,8 @@ export function createIdleRotation(){
   prune(uids){const active=new Set(uids);for(const uid of cursors.keys())if(!active.has(uid))cursors.delete(uid);}
  };
 }
+
+// Scrolling is passive reading; interrupt idle expressions, not explicit story/gift feedback.
+export function quietInteraction(type,kind,now){
+ return {until:now+12000,stop:type==='scroll'?kind==='idle':!!kind&&kind!=='gift'};
+}

@@ -1,0 +1,11 @@
+.live-emotion .character-face,.live-emotion .character-prop,.live-emotion .reaction-mouth { display:none!important; }
+.live-emotion .pet-gaze { animation:none!important; transform:none!important; }
+.live-emotion .dust-eyes,.live-emotion .base-mouth { animation:none!important; }
+.live-emotion .character-performance { animation:none!important; transform:none!important; }
+.live-emotion .dust-lift { animation:none!important; }
+.gift-choice {display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 0;border-bottom:1px solid var(--color-border-subtle);}
+.gift-choice svg {width:32px;height:32px;flex:none;}
+.gift-choice span{flex:1;}
+.gift-choice input{accent-color:var(--color-primary);}
+.variant-preview{margin:16px 0;display:grid;justify-items:center;gap:8px;}
+.variant-preview svg.furniture-art{width:80px;height:80px;}

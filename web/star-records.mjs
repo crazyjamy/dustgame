@@ -37,6 +37,9 @@ export function sharedRecords(s,d){
   }
   entries.push({key:'friend:'+pair,section:'friends',kind:'friend',title:particle(name,'과','와')+' 함께한 첫 순간',body:particle(starName(d),'과','와')+' '+name+'의 이름이 같은 페이지에 남아 있어요. 처음 가까이 앉아 서로의 시간을 나누었어요. 지금 서로 다른 자리에 있어도 함께 지낸 첫 순간은 이곳에 남아요.',available:true,read:true,label:'처음 가까이 지낸 날의 기록',otherUid:other?.uid});
  }
+ const gift=s.starGifts?.individuals?.[d.uid];
+ if(gift?.firstAt!=null)entries.push({key:'gift:first',section:'place',kind:'memory',title:'처음 받은 선물',body:'처음 나눈 작은 선물을 별이 간직하고 있어요.',at:gift.firstAt,available:true,read:true,label:'선물의 추억'});
+ if(gift?.favoriteAt!=null)entries.push({key:'gift:favorite',section:'place',kind:'memory',title:'좋아하는 재료를 발견한 날',body:'별이 좋아하는 재료를 알게 된 작은 순간을 간직했어요.',at:gift.favoriteAt,available:true,read:true,label:'선물의 추억'});
  const sections=RECORD_SECTIONS.map(([id,title])=>({id,title,entries:entries.filter(e=>e.section===id)}));
  const reaction=petReaction(d.id);
  if(reaction && s.life.petReactions?.includes(d.id)){

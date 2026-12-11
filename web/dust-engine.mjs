@@ -1,3 +1,5 @@
+import {initStarGifts,mergeGiftHistory} from './star-gifts.mjs';
+import {validateVariants} from './ornament-variants.mjs';
 import {expeditionHistory} from './expedition-history.mjs?journal-limit-1';
 import {restoreOtherSkyNotes} from './constellation.mjs?v=observing-cities';
 import {growCompanion, initFinalObservations, remainingSpecies, completedSpecies, finalStar} from './star-lifecycle.mjs';
@@ -20,6 +22,7 @@ export function migrateCats(raw){const c=JSON.parse(raw);if(c.version!==2||!c.ca
 export function restore(raw,now=Date.now(),{allowEmpty=false}={}){const s=JSON.parse(raw);if(s.materials?.essence)for(const e of ESSENCES)if(e.added&&s.materials.essence[e.id]===undefined)s.materials.essence[e.id]=3;if(s.version!==1||!Array.isArray(s.dusts)||(!allowEmpty&&!s.dusts.length)||s.dusts.length>10000||!s.dusts.every(d=>getDust(d.id)&&Number.isSafeInteger(d.uid)&&d.uid>0&&Number.isInteger(d.xp)&&d.xp>=0&&d.xp<=10)||new Set(s.dusts.map(d=>d.uid)).size!==s.dusts.length||!Number.isSafeInteger(s.nextUid)||s.nextUid<=Math.max(0,...s.dusts.map(d=>d.uid)))throw Error('invalid dusts');for(const k of ['sparkles','giftAt','gifts','petAt'])if(!Number.isFinite(s[k])||s[k]<0)throw Error('invalid value');for(const [key,items]of[['group',GROUPS],['rarity',RARITIES],['essence',ESSENCES]])for(const x of items)if(!Number.isInteger(s.materials?.[key]?.[x.id])||s.materials[key][x.id]<0)throw Error('invalid materials');if(s.pending&&(!getDust(s.pending.id)||!Number.isFinite(s.pending.end)))throw Error('invalid pending');if(s.pending?.mode!==undefined&&!['random','recipe'].includes(s.pending.mode))throw Error('invalid birth mode');for(const d of s.dusts){if(d.stored===undefined)d.stored=false;if(typeof d.stored!=='boolean')throw Error('invalid storage');if(d.readStories===undefined)d.readStories=[];if(!Array.isArray(d.readStories)||new Set(d.readStories).size!==d.readStories.length||!d.readStories.every(i=>Number.isInteger(i)&&i>=0&&i<unlockedStories(d)))throw Error('invalid stories');}initAdventures(s);if(!s.dusts.some(d=>d.uid===s.selectedUid&&!d.stored&&!isAway(s,d.uid)))s.selectedUid=inRoom(s)[0]?.uid??null;initLife(initEconomy(s,now),now);
  if(s.expeditionHistory!==undefined)s.expeditionHistory=expeditionHistory(s);
  restoreOtherSkyNotes(s);
+ if(s.starGifts!==undefined)initStarGifts(s);validateVariants(s);
  initFinalObservations(s);
  updatePostcardTitles(s.life);
  return s;
@@ -53,7 +56,7 @@ export function mergeDust(s,uid,otherUid,now=Date.now()){
  if(s.life.memories.includes(String(otherUid))&&!s.life.memories.includes(String(uid)))s.life.memories.push(String(uid));
  if(s.life.storyMoments.includes(afterwordKey(otherUid))&&!s.life.storyMoments.includes(afterwordKey(uid)))s.life.storyMoments.push(afterwordKey(uid));
  s.life.storyMoments=s.life.storyMoments.filter(key=>key!==afterwordKey(otherUid));
- mergeAfterwords(s,uid,otherUid);
+ mergeAfterwords(s,uid,otherUid);mergeGiftHistory(s,uid,otherUid);
  const claimed=s.life.requests[otherUid];if(claimed!==undefined)s.life.requests[uid]=Math.max(s.life.requests[uid]??0,claimed);
  delete s.roomPositions.dust[otherUid];delete s.life.requests[otherUid];
  s.dusts=s.dusts.filter(d=>d.uid!==otherUid);s.selectedUid=uid;

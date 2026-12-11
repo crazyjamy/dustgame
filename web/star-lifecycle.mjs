@@ -1,3 +1,4 @@
+import {inheritGiftDay} from './star-gifts.mjs';
 import {goldProduction} from './economy.mjs';
 import {DUSTS, STORIES} from './dust-data.mjs?v=1.13.81-3f2b718b';
 import {roomSpot} from './dust-life.mjs?v=postcard-titles';
@@ -68,6 +69,7 @@ function replaceFirstStar(s, index, old, records, memory, now) {
   if (s.selectedUid === uid) s.selectedUid = uidNext;
   if (s.collectionBook.target === old.id) s.collectionBook.target = null;
   s.dusts[index] = next;
+  inheritGiftDay(s,uid,uidNext);
   s.finalObservations ??= {};
   const archive = {oldUid:uid, newUid:uidNext, nickname:old.nickname || '', at:now,
     memoryKey:memory.key, records, greeted:false};

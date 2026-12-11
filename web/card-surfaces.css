@@ -24,6 +24,39 @@
 .chapter-list-row[data-card-surface="card"].is-unread {
   --card-surface-background: var(--color-reward-surface);
 }
+/* Group edges belong to the group; feedback fills the row, not an inset strip. */
+:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> button.chapter-list-row[data-shared-entry]) {
+  padding-inline: 0;
+}
+:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> button.chapter-list-row[data-shared-entry]) > .chapter-list-row {
+  padding-inline: var(--space-panel);
+  inline-size: 100%;
+}
+:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> button.chapter-list-row[data-shared-entry]) > .chapter-list-row:first-child {
+  border-start-start-radius: var(--radius-card);
+  border-start-end-radius: var(--radius-card);
+}
+:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> button.chapter-list-row[data-shared-entry]) > .chapter-list-row:last-child {
+  border-end-start-radius: var(--radius-card);
+  border-end-end-radius: var(--radius-card);
+}
+
+/* Touch Safari may retain legacy :hover after a tap; only the press is highlighted. */
+@media (hover: none) {
+  :is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"] > button.chapter-list-row[data-shared-entry]:enabled:hover:not(:active) {
+    background-color: transparent;
+  }
+}
+:is(#main#main, #modal#modal) :is(button.chapter-list-row, button.star-link[data-shared-story])[data-card-surface="card"]:enabled:active {
+  --card-surface-background: var(--color-surface-hover);
+}
+:is(#main#main, #modal#modal) :is(
+  button.star-link[data-shared-entry][data-card-surface="row"],
+  .record-list-divided[data-card-surface="group"] > button.chapter-list-row[data-shared-entry]
+):enabled:active {
+  background-color: var(--color-surface-hover);
+}
+
 @media (hover: hover) {
   /* Story entry cards and chapter cards share the same interactive surface.
      Grouped rows use that token only on the active row, not the parent card. */

@@ -71,5 +71,15 @@ test('profile story entries, chapter cards and grouped story rows use the shared
  assert.match(css,/@media \(hover: hover\) \{[\s\S]*:is\(button\.chapter-list-row, button\.star-link\[data-shared-story\]\)\[data-card-surface="card"\]:enabled:hover\s*\{\s*--card-surface-background: var\(--color-surface-hover\)/);
  assert.match(css,/button\.star-link\[data-shared-entry\]\[data-card-surface="row"\],\s*\.record-list-divided\[data-card-surface="group"\] > button\.chapter-list-row\s*\):enabled:hover\s*\{\s*background-color: var\(--color-surface-hover\)/);
  assert.match(ui,/profileRow\('story',tripCopy\('함께 쓴 이야기','Our stories'\)/);
- assert.match(file('index.html'),/card-surfaces\.css\?v=story-hover-1/);
+ assert.match(file('index.html'),/card-surfaces\.css\?v=story-hover-2/);
+});
+
+test('shared story groups paint full-width rows with rounded outside corners and transient touch feedback',()=>{
+ assert.match(css,/\.record-list-divided\[data-card-surface="group"\]:has\(> button\.chapter-list-row\[data-shared-entry\]\) \{\s*padding-inline: 0;/);
+ assert.match(css,/> \.chapter-list-row \{\s*padding-inline: var\(--space-panel\);\s*inline-size: 100%;/);
+ assert.match(css,/> \.chapter-list-row:first-child \{\s*border-start-start-radius: var\(--radius-card\);\s*border-start-end-radius: var\(--radius-card\);/);
+ assert.match(css,/> \.chapter-list-row:last-child \{\s*border-end-start-radius: var\(--radius-card\);\s*border-end-end-radius: var\(--radius-card\);/);
+ assert.match(css,/@media \(hover: none\) \{\s*[^{}]+:enabled:hover:not\(:active\) \{\s*background-color: transparent;/);
+ assert.match(css,/:enabled:active \{\s*background-color: var\(--color-surface-hover\);/);
+ assert.match(css,/:enabled:active \{\s*--card-surface-background: var\(--color-surface-hover\);/);
 });

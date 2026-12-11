@@ -104,3 +104,28 @@
 /* Preserve each component's grid/flex direction and original alignment. */
 :is(#main#main, #modal#modal) [data-card-layout="related"] { gap: var(--space-related); }
 :is(#main#main, #modal#modal) [data-card-layout="action"] { gap: var(--space-action); }
+
+/* The locked Starlight Window has only a heading, explanation and calendar
+   action. It is a flat notice, not the unlocked report or expedition card. */
+:is(#main#main, #modal#modal) [data-card-surface="surface"]:has(> h3:first-child + p + button[data-trip-tab="sky"]:last-child) {
+  display: grid;
+  gap: var(--space-related);
+  text-align: start;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+:is(#main#main, #modal#modal) [data-card-surface="surface"]:has(> h3:first-child + p + button[data-trip-tab="sky"]:last-child) > :is(h3, p) { margin: 0; }
+:is(#main#main, #modal#modal) [data-card-surface="surface"]:has(> h3:first-child + p + button[data-trip-tab="sky"]:last-child) > h3 {
+  font-size: var(--type-item-title);
+  line-height: 1.45;
+}
+:is(#main#main, #modal#modal) [data-card-surface="surface"]:has(> h3:first-child + p + button[data-trip-tab="sky"]:last-child) > p {
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+:is(#main#main, #modal#modal) [data-card-surface="surface"]:has(> h3:first-child + p + button[data-trip-tab="sky"]:last-child) > .button {
+  margin-block-start: var(--space-action);
+  min-block-size: var(--size-reading-target);
+}

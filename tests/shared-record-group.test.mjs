@@ -91,3 +91,35 @@ test('offline notification fallback has a dedicated quiet Z icon, preserving cha
  const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
  assert.match(html,/data-life-book[^>]*>[\s\S]*?data-ui-icon="journal"/);
 });
+
+test('independent story steps automatically own common card surfaces without changing actions', async()=>{
+ const {storyStep}=await import('../web/story-timeline.mjs');
+ const locked=storyStep(false,{title:'아직 잠든 이야기',label:'Lv.2에 열려요',unread:true,action:'data-chapter="1:0"'});
+ assert.match(locked,/<li class="growth-step is-locked"><div class="shared-record-row chapter-list-row is-locked" data-card-surface="muted"/);
+ assert.match(locked,/data-icon="lock"/);
+ assert.doesNotMatch(locked,/data-chapter=|is-unread|<button/);
+ const open=storyStep(true,{title:'Story',label:'New',unread:true,action:'data-chapter="1:0"'});
+ assert.match(open,/<li class="growth-step is-open"><button class="shared-record-row chapter-list-row is-unread" data-card-surface="card" type="button" data-chapter="1:0"/);
+ assert.match(open,/data-icon="story"/);
+ const read=storyStep(true,{title:'Read',label:'Read'});
+ assert.match(read,/chapter-list-row" data-card-surface="card"/);
+ assert.doesNotMatch(read,/is-unread/);
+ const plain=storyRow({title:'Group row',available:false});
+ assert.doesNotMatch(recordGroup([plain]),/data-card-surface=/);
+ const compound=storyStep(true,'<details>'+storyRow({title:'Room',disclosure:true})+'</details>');
+ assert.doesNotMatch(compound,/data-card-surface=/);
+ assert.match(storyStep(false,{title:'Afterword'},'<button>Next</button>'),/<\/div><button>Next<\/button><\/li>/);
+});
+test('all ordinary timeline callers use structured chapter options; compound room and flat records stay separate',()=>{
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const sky=readFileSync(new URL('../web/monthly-sky-view.mjs',import.meta.url),'utf8');
+ assert.doesNotMatch(source+sky,/storyStep\([^,\n]+,storyRow\(/);
+ assert.match(source,/storyStep\(e.available,rowOptions\(e\)\)/);
+ assert.match(source,/storyStep\(!!e,row,extra\)/);
+ assert.match(source,/storyStep\(open,`<details/);
+ assert.match(source,/recordGroup\(entries.map\(row\)\)/);
+ const css=readFileSync(new URL('../web/card-surfaces.css',import.meta.url),'utf8');
+ assert.match(css,/box-shadow: inset 0 0 0 1px var\(--color-card-edge\)/);
+ assert.match(css,/\[data-card-surface="muted"\][^{]*\{[^}]*background-color: var\(--color-surface-panel\);[^}]*border-radius: var\(--radius-card\)/);
+ assert.match(css,/\.chapter-list-row\[data-card-surface="card"\]\.is-unread\s*\{\s*--card-surface-background: var\(--color-reward-surface\)/);
+});

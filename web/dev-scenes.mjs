@@ -1,12 +1,12 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=furniture-rewards-1';
-import {syncCollection} from './collection-book.mjs?v=furniture-rewards-1';
-import {startClock} from './economy.mjs?v=furniture-rewards-1';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=story-card-roles-1';
+import {syncCollection} from './collection-book.mjs?v=story-card-roles-1';
+import {startClock} from './economy.mjs?v=story-card-roles-1';
 import {keepPostcard, personality} from './dust-life.mjs';
-import {FURNITURE} from './economy.mjs?v=furniture-rewards-1';
-import {depart,journal} from './star-trips.mjs?v=furniture-rewards-1';
+import {FURNITURE} from './economy.mjs?v=story-card-roles-1';
+import {depart,journal} from './star-trips.mjs?v=story-card-roles-1';
 import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs';
-import {completeObservation} from './star-lifecycle.mjs?v=furniture-rewards-1';
-import {readableRecords} from './star-records.mjs?v=furniture-rewards-1';
+import {completeObservation} from './star-lifecycle.mjs?v=story-card-roles-1';
+import {readableRecords} from './star-records.mjs?v=story-card-roles-1';
 import {STORIES} from './dust-data.mjs';
 import {firstGreeting} from './dust-character.mjs';
 

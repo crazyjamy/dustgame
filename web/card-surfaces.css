@@ -6,7 +6,7 @@
   box-shadow: inset 0 0 0 1px var(--color-card-edge);
 }
 :is(#main#main, #modal#modal) :is([data-card-surface="card"], [data-card-surface="group"]):not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
-  background-color: var(--color-surface-raised);
+  background-color: var(--card-surface-background, var(--color-surface-raised));
   border-radius: var(--radius-card);
 }
 :is(#main#main, #modal#modal) [data-card-surface="muted"]:not(.needs-review, .progress-complete, .is-new, [aria-selected="true"], [aria-pressed="true"]) {
@@ -18,6 +18,16 @@
   border: 0;
   border-radius: var(--radius-flat);
   box-shadow: none;
+}
+
+/* Preserve chapter status and hover when the independent card owns its surface. */
+.chapter-list-row[data-card-surface="card"].is-unread {
+  --card-surface-background: var(--color-reward-surface);
+}
+@media (hover: hover) {
+  button.chapter-list-row[data-card-surface="card"]:hover {
+    --card-surface-background: var(--color-surface-hover);
+  }
 }
 
 /* Content roles are independent from the outer surface. No implicit heading,

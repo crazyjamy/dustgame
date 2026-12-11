@@ -1,9 +1,9 @@
-import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=furniture-rewards-1';
+import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=story-card-roles-1';
 import {storyNavigation} from './story-navigation.mjs';
 import {uiIcon} from './ui-icons.mjs?v=touch';
 import {art, postcardFigure, constellationFigure} from './constellation.mjs?v=seoul-88';
-import {storyParagraph,observationNote} from './story-text.mjs?v=furniture-rewards-1';
-import {postcardCard} from './journal-components.mjs?v=furniture-rewards-1';
+import {storyParagraph,observationNote} from './story-text.mjs?v=story-card-roles-1';
+import {postcardCard} from './journal-components.mjs?v=story-card-roles-1';
 import { monthlyStories } from './monthly-story-data.mjs';
 import { observingNotebook } from './constellation.mjs?v=seoul-88';
 import { availableStories, activeStory, status } from './monthly-sky.mjs?v=observing-1';
@@ -42,7 +42,7 @@ function episodeCard(story,index,label,buttonLabel){
         ? '<button class="button primary full" data-month-trip="'+s.id+'">'+esc(copy('별빛을 모으러 탐험하기','Explore for starlight'))+'</button>' : '';
       const rows = s.episodes.map(([title],i)=>{
         const open=i<p.opened;
-        return storyStep(open,storyRow({title,label:copy((i+1)+'화 · '+(open?'읽기':'별빛 대기'),'Episode '+(i+1)+' · '+(open?'Read':'Awaiting starlight')),available:open,action:`data-month-read="${s.id}-${i}"`}));
+        return storyStep(open,{title,label:copy((i+1)+'화 · '+(open?'읽기':'별빛 대기'),'Episode '+(i+1)+' · '+(open?'Read':'Awaiting starlight')),available:open,action:`data-month-read="${s.id}-${i}"`});
       }).join('');
       page='<label for="monthlyArchive">'+copy('관측한 별자리 이야기','Observed constellation stories')+'</label><div class="select-field"><select id="monthlyArchive">'+options+'</select></div><h3>'+esc(s.title)+'</h3><p class="month-count">'+p.opened+'/5편 열림 · 귀환 별빛 '+p.credits+'/5개</p><p>'+progress+'</p>'+actions+'<ol class="growth-timeline" role="list">'+rows+'</ol>'+
         (p.cardReady?'<button class="month-card-link" data-month-card="'+s.id+'">'+cover(s,true)+'<b>완성 엽서 읽기</b></button>':'');
@@ -65,7 +65,7 @@ function episodeCard(story,index,label,buttonLabel){
     const p=status(state,s,day);
     const rows=s.episodes.map(([title],i)=>{
       const open=i<p.opened,read=state.monthlySky?.entries?.[id]?.read?.includes(i);
-      return storyStep(open,storyRow({title:open?title:copy('아직 잠든 이야기','Story not yet unlocked'),label:open?(read?copy('읽은 이야기','Read'):copy('새 이야기','New story')):copy('별빛 '+(i+1)+'개에서 열려요','Unlocks at '+(i+1)+' starlight'),available:open,unread:open&&!read,action:'data-month-origin="'+origin+'" data-month-read="'+id+'-'+i+'"'}));
+      return storyStep(open,{title:open?title:copy('아직 잠든 이야기','Story not yet unlocked'),label:open?(read?copy('읽은 이야기','Read'):copy('새 이야기','New story')):copy('별빛 '+(i+1)+'개에서 열려요','Unlocks at '+(i+1)+' starlight'),available:open,unread:open&&!read,action:'data-month-origin="'+origin+'" data-month-read="'+id+'-'+i+'"'});
     }).join('');
     return '<section class="monthly-book sky-story-detail"><div class="sky-story-figure">'+storyFigure(s)+'</div><h3>'+esc(s.title)+'</h3><p class="sky-story-progress">'+copy('열린 이야기','Unlocked stories')+' '+p.opened+' / 5</p><ol class="growth-timeline" role="list">'+rows+'</ol>'+(p.cardReady?'<button class="button secondary full" data-month-origin="'+origin+'" data-month-card="'+id+'">'+copy('완성 엽서 읽기','Read completed postcard')+'</button>':'')+'</section>';
   }

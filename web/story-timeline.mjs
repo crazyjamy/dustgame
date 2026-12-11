@@ -6,16 +6,19 @@ export function recordGroup(rows, className = '', mode = 'divided', surface = ''
   return content ? `<div class="${className ? className + ' ' : ''}record-list-group record-list-${mode}"${surface ? ` data-card-surface="${surface}"` : ''}>${content}</div>` : '';
 }
 
-export function storyStep(available, content) {
+// Independent chapter cards share the same surface roles as the rest of the game.
+// Structured options are for chapter cards; raw markup is reserved for compound timelines.
+export function storyStep(available, content, extra = '') {
   const state = available ? 'is-open' : 'is-locked';
-  return `<li class="growth-step ${state}">${content}</li>`;
+  const row = typeof content === 'string' ? content : storyRow({...content, available, surface: available ? 'card' : 'muted'});
+  return `<li class="growth-step ${state}">${row}${extra}</li>`;
 }
 
-export function storyRow({title, label, available = true, unread = false, action = '', icon = 'story', disclosure = false}) {
+export function storyRow({title, label, available = true, unread = false, action = '', icon = 'story', disclosure = false, surface = ''}) {
   const tag = disclosure ? 'summary' : available ? 'button' : 'div';
   const state = available ? (unread ? ' is-unread' : '') : ' is-locked';
   const attrs = disclosure ? '' : available ? 'type="button" ' + action : '';
-  return `<${tag} class="shared-record-row chapter-list-row${state}" ${attrs}>
+  return `<${tag} class="shared-record-row chapter-list-row${state}"${surface ? ` data-card-surface="${surface}"` : ''} ${attrs}>
     <span><b>${escapeText(title)}</b>${label != null ? `<small>${escapeText(label)}</small>` : ''}</span>
     ${uiIcon(available ? icon : 'lock')}</${tag}>`;
 }

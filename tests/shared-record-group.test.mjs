@@ -140,3 +140,53 @@ test('shared story sections use one group card with flat divided rows and omit e
  assert.match(html,/is-unread/);
  assert.equal(recordGroup([],'','divided','group'),'');
 });
+
+test('populated shared story book renders real restored friend, postcard and place records without changing the save',async()=>{
+ const {createState,restore}=await import('../web/dust-engine.mjs');
+ const {sharedRecords,readableRecords}=await import('../web/star-records.mjs');
+ const {keepPostcard}=await import('../web/dust-life.mjs');
+ const {addAfterword,readAfterword}=await import('../web/story-aftermath.mjs');
+ const {storyStep}=await import('../web/story-timeline.mjs');
+ const now=Date.UTC(2026,11,11,0);
+ const initial=createState(now);
+ const d=initial.dusts[0];
+ d.xp=4;d.readStories=[0];
+ const other={uid:2,id:'soot',xp:2,stored:false,readStories:[]};
+ initial.dusts.push(other);initial.nextUid=3;
+ initial.life.pairs.push('1:2');
+ initial.life.memories.push('1');
+ addAfterword(initial,d,'friend',now,other);
+ addAfterword(initial,d,'favorite',now);
+ keepPostcard(initial,d,'bookshelf',now);
+ const saved=restore(JSON.stringify(initial),now);
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const body=source.slice(source.indexOf('function storyBookSection('),source.indexOf('function sharedStoryBook('));
+ const render=new Function('storyRow','storyStep','recordGroup','tripCopy',body+';return storyBookSection')(storyRow,storyStep,recordGroup,k=>k);
+ const star=saved.dusts[0],before=JSON.stringify(saved);
+ const sections=sharedRecords(saved,star);
+ const markup=Object.fromEntries(sections.map(s=>[s.id,render(s,star.uid,'Empty')]));
+ assert.equal(JSON.stringify(saved),before);
+ assert.equal((markup.growth.match(/data-card-surface="(?:card|muted)"/g)||[]).length,5);
+ for(const id of ['postcards','place','friends']){
+  assert.equal((markup[id].match(/data-card-surface=/g)||[]).length,1);
+  assert.match(markup[id],/data-card-surface="group"/);
+  for(const entry of sections.find(s=>s.id===id).entries){
+   assert.ok(markup[id].includes('data-shared-entry="1|'+entry.key+'"'));
+   assert.ok(readableRecords(saved,star).some(e=>e.key===entry.key));
+  }
+ }
+ assert.match(markup.friends,/data-shared-entry="1\|afterword:friend"/);
+ assert.match(markup.friends,/data-shared-entry="1\|friend:1:2"/);
+ assert.match(markup.friends,/is-unread/);
+ assert.equal(readAfterword(saved,1,'friend').firstRead,true);
+ const reopened=restore(JSON.stringify(saved),now);
+ const friends=sharedRecords(reopened,reopened.dusts[0]).find(s=>s.id==='friends');
+ assert.equal(friends.entries.length,2);
+ assert.doesNotMatch(render(friends,1,'Empty'),/is-unread/);
+ assert.equal(reopened.gold,initial.gold);
+ assert.equal(reopened.sparkles,initial.sparkles);
+ const empty=createState(now);
+ const emptyFriends=sharedRecords(empty,empty.dusts[0]).find(s=>s.id==='friends');
+ assert.match(render(emptyFriends,1,'Empty'),/shared-record-empty/);
+ assert.doesNotMatch(render(emptyFriends,1,'Empty'),/data-card-surface=/);
+});

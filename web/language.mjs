@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=story-card-roles-1';
+import { english } from './english.mjs?v=final-observation-ui-1';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

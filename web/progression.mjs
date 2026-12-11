@@ -1,8 +1,8 @@
-import{mergeCandidates}from'./dust-engine.mjs?v=story-card-roles-1';
+import{mergeCandidates}from'./dust-engine.mjs?v=final-observation-ui-1';
 import{DUSTS}from'./dust-data.mjs?v=1.13.81-3f2b718b';
 import{ROOMS,ROOM_CHAPTERS}from'./rooms.mjs?v=1.13.81-3f2b718b';
-import{isAway}from'./adventures.mjs?v=story-card-roles-1';
-import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=story-card-roles-1';
+import{isAway}from'./adventures.mjs?v=final-observation-ui-1';
+import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=final-observation-ui-1';
 
 export function firstSteps(s){return [
  {id:'birth',label:'새 별 관측',done:s.nextUid>2||s.dusts.some(d=>d.xp>0)||s.ownedFurniture.length>0||s.roomLevel>1},

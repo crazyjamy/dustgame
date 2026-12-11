@@ -1,5 +1,6 @@
 import {motionMs} from './motion-time.mjs';
 import letters from './final-postcard-text.mjs';
+import {storyNote, storyParagraph} from './story-text.mjs?v=final-observation-ui-1';
 
 // Use the same distance and axis tolerance as the first-day guide.
 function bindPostcardSwipe(stage, flip) {
@@ -80,13 +81,13 @@ export function mountFinalPostcard(root, {star, art, esc, language, oldName, new
         </div>
       </article></div>`;
   }
-  const sources = letters[star.id].sources.map(({title,url}) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>`).join('');
+  const sources = letters[star.id].sources;
   root.lang = lang;
   root.innerHTML = `<div class="final-letter-stage" aria-live="polite" aria-atomic="true">
     <div id="finalLetterSheet" class="final-letter-sheet" data-show="front">${side(false)}${side(true)}</div></div>
     <button type="button" class="button secondary full" data-flip aria-controls="finalLetterSheet">${viewBack}</button>
-    <details><summary>${english ? 'Closing story' : '마지막 이야기'}</summary><p>${esc(choice?letter.note:letter.story)}</p></details>
-    <details><summary>${english ? 'Lumi’s observing note' : '루미의 관측 노트'}</summary><p>${esc(letter.note)}</p><div class="final-letter-sources">${sources}</div></details>`;
+    ${choice ? '' : `<section class="final-closing-story"><h3>${english ? 'Closing story' : '마지막 이야기'}</h3>${storyParagraph(letter.story, false, 'story-body')}</section>`}
+    ${storyNote(english ? 'Lumi’s observing note' : '루미의 관측 노트', letter.note, {sources})}`;
   const sheet = root.querySelector('.final-letter-sheet');
   const button = root.querySelector('[data-flip]');
   let angle = 0;

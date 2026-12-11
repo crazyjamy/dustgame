@@ -1321,15 +1321,16 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 #modal .final-letter-face :is(small,footer) { font-size: var(--text-label); color: var(--color-text-secondary); }
 .final-letter-stamp { position: absolute; inset: 12px 12px auto auto; padding: 4px; width: 43px; height: 48px; border: 1px dashed var(--record-color); border-radius: var(--radius-option); transform: rotate(5deg); display: grid; place-items: center; }
 #modal .final-letter-stamp .dust-art { width: 32px; height: 32px; }
-#modal .final-letters details { border-top: 1px solid var(--color-border-subtle); }
-#modal .final-letters summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
-#modal .final-letters details p { margin: 0 0 12px; line-height: 1.7; }
-.final-letter-sources { display: grid; gap: 8px; padding-bottom: 8px; overflow-wrap: anywhere; font-size: var(--text-label); }
-.final-letter-sources a { color: var(--color-link); }
+#modal .final-letters .ui-disclosure { border-top: 1px solid var(--color-border-subtle); text-align: start; }
+#modal .final-letters .ui-disclosure > p { margin: 0 0 var(--space-action); color: var(--color-text-reading); font-size: var(--type-reading); line-height: 1.7; }
+#modal .final-closing-story { display: grid; gap: var(--space-related); text-align: start; margin-block-start: var(--space-action); }
+#modal .final-closing-story > h3, #modal .final-letters > h3 { margin: 0; font-size: var(--type-section-title); text-align: start; }
+#modal .final-closing-story > .story-body { margin: 0; text-align: start; color: var(--color-text-reading); font-size: var(--type-reading); line-height: 1.7; }
+#modal .final-letters :is([data-final-sheet], [data-dev-final-sheet]) > .observation-note { margin-block-start: var(--space-action); }
 .observation-birth {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-related,12px);text-align:center}
 .observation-birth figure {margin:0}
 .observation-birth .dust-art,.final-letters>article .dust-art {width:4rem;height:4rem;margin:auto}
-.final-letters [data-final-sheet] {display:grid;gap:var(--space-related,12px)}
+.final-letters :is([data-final-sheet], [data-dev-final-sheet]) {display:grid;gap:var(--space-action);min-width:0}
 .final-letters [data-final-archive] {gap:.5em;flex-wrap:wrap}
 
 /* Shop and mission views share the same expansion controls. */
@@ -1619,18 +1620,5 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   min-block-size: var(--size-action-large);
   padding-block: var(--space-related);
   font-size: var(--text-body);
-  border-radius: var(--radius-button);
-}
-:is(#main,#modal) .button.action-compact {
-  inline-size: fit-content;
-  max-inline-size: 100%;
-  min-block-size: var(--size-reading-target);
-  min-inline-size: var(--size-reading-target);
-  padding: var(--space-related) var(--space-action);
-  font-size: var(--text-meta);
-  line-height: 1.4;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  white-space: normal;
   border-radius: var(--radius-button);
 }

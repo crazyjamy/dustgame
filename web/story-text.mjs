@@ -20,11 +20,11 @@ export function storyParagraph(body, firstRead=false, className='') {
   return `<p${classes ? ` class="${escapeText(classes)}"` : ''}>${content}</p>`;
 }
 
-export function storyNote(title, text, {author = "lumi", subtitle, source, sourceLabel = '관측 자료 읽기 ↗'} = {}) {
+export function storyNote(title, text, {author = "lumi", subtitle, source, sources = [], sourceLabel = '관측 자료 읽기 ↗'} = {}) {
   if (!text) return '';
   const caption = subtitle ? `<p class="note-subtitle">${escapeText(subtitle)}</p>` : '';
-  const link = source ? `<a href="${escapeText(source)}" target="_blank" rel="noopener noreferrer">${escapeText(sourceLabel)}</a>` : '';
-  return `<section class="observation-note star-record-card" data-card-surface="surface" data-note-author="${escapeText(author)}"><h3>${escapeText(title)}</h3>${caption}${storyParagraph(text, false, 'observation-copy')}${link}</section>`;
+  const links = [...(source ? [{url:source,title:sourceLabel}] : []), ...sources].map(({url,title}) => `<a href="${escapeText(url)}" target="_blank" rel="noopener noreferrer">${escapeText(title)}</a>`).join('');
+  return `<section class="observation-note star-record-card" data-card-surface="surface" data-note-author="${escapeText(author)}"><h3>${escapeText(title)}</h3>${caption}${storyParagraph(text, false, 'observation-copy')}${links}</section>`;
 }
 
 export function observationNote(text, source) {

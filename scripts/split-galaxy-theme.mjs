@@ -22,7 +22,7 @@ if(start<source.length)parts.push(source.slice(start));
 if(parts.join('')!==source)throw Error('CSS changed');
 const names=parts.map((part,i)=>{const name='galaxy-theme-'+(i+1)+'.css';writeFileSync(new URL(name,root),part);return name;});
 const index=new URL('index.html',root),html=readFileSync(index,'utf8');
-const links=names.map(n=>'<link rel="stylesheet" href="'+n+'?v=theme-split-1">').join('');
+const links=names.map(n=>'<link rel="stylesheet" href="'+n+'?v=final-observation-ui-1">').join('');
 const next=html.replace(/(?:<link rel="stylesheet" href="galaxy-theme(?:-\d+)?\.css\?v=[^"]+">)+/,links);
 if(next===html&&!html.includes(links))throw Error('Theme links missing');
 writeFileSync(index,next);

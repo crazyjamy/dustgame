@@ -1,3 +1,4 @@
+import {storyEmotion,socialEmotion} from './story-emotions.mjs';
 import {emotionFor,eligibleEmotion} from './star-emotion-policy.mjs';
 import {playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs';
 import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs';
@@ -381,11 +382,11 @@ function companionHint(d){
 function companionArchiveButton(id,item){
  return `<button class="button secondary full" data-companion-memory="${id}:${item.oldUid}">${esc(archiveName(id,item))} · ${esc(archiveDate(item))}</button>`;
 }
-function openCompanionArchive(id,uid,afterFarewell=false){
+function openCompanionArchive(id,uid,afterFarewell=false,departed=null){
  const item=state.finalObservations[id]?.companions?.find(a=>a.oldUid===uid);
  if(!item)return;
- const html=`<section class="final-letters"><div class="farewell-memory-card"><h3>${esc(archiveName(id,item))}</h3><small>${esc(archiveDate(item))}</small>${archiveRecordsMarkup(item)}</div></section>`;
- if(afterFarewell)modal(companionTitle(),html);
+ const html=`<section class="final-letters"><div class="farewell-memory-card">${departed?dustPortrait(departed,true):''}<h3>${esc(archiveName(id,item))}</h3><small>${esc(archiveDate(item))}</small>${archiveRecordsMarkup(item)}</div></section>`;
+ if(afterFarewell){modal(companionTitle(),html);if(departed)playStoryEmotion(departed,'farewell',null,true,'.farewell-memory-card');}
  else storyModal('companion-memory',()=>openCompanionArchive(id,uid),companionTitle(),html);
 }
 function observationEntry(d){
@@ -450,12 +451,13 @@ function confirmObservation(uid){
  state=next;
  if(!save()){state=before;return toast(tripCopy('배웅을 저장할 수 없어요. 다시 시도해 주세요.','Could not save the farewell. Please try again.'));}
  render();
- if(individual)return openCompanionArchive(old.id,uid,true);
+ if(individual)return openCompanionArchive(old.id,uid,true,old);
  const id=old.id,letter=letterFor(id);
  modal(tripCopy('다음 별이 눈을 떴어요','A new star opens its eyes'),`<div class="final-letters"><div class="observation-birth">
  <figure>${dustPortrait(old,true)}<figcaption>${esc(archiveName(id,archive))} · ${tripCopy('마지막 관측','Farewell')}</figcaption></figure>
  <figure>${dustPortrait(state.dusts.find(d=>d.uid===archive.newUid))}<figcaption>${esc(letter.name)} · ${completionLabel()}</figcaption></figure></div>
  <p>${esc(letter.story)}</p><p>${esc(letter.back)}</p>${archiveButton(id)}<button class="button primary full" data-detail="${id}" data-detail-uid="${archive.newUid}">${tripCopy('새 별 만나기','Meet your new star')}</button></div>`);
+ playStoryEmotion(old,'farewell',null,true,'.observation-birth figure:first-child');
 }
 function archiveRecordsMarkup(a){
  return a.records.map(e=>`<details class="ui-disclosure">${disclosureSummary(displayCopy(e.title))}${e.shared?`<small>${tripCopy('같은 종류가 함께 모은 기록','Shared species record')}</small>`:''}<p>${esc(displayCopy(e.body))}</p>${e.observation?`<p>${esc(displayCopy(e.observation))}</p>`:''}</details>`).join('');
@@ -529,6 +531,12 @@ function readGrowthStory(dust,index){
  if(!previewEnabled&&result.ok&&firstChapter)trackFirstPlay('complete');
  return result;
 }
+function playStoryEmotion(d,kind,index,firstRead,selector='.story-cover'){
+ const emotion=storyEmotion(d.id,kind,index,firstRead);
+ if(!emotion||d.xp<4||document.hidden)return;
+ const host=$('#modal '+selector);
+ if(host)playLiveMotion(host,d,'story',emotion,reduced.matches||!userPrefs.visualEffects);
+}
 function sharedStoryEntry(uid,key){
  const d=state.dusts.find(x=>x.uid===uid);if(!d)return;
  const entry=readableRecords(state,d).find(e=>e.key===key);if(!entry)return;
@@ -536,9 +544,11 @@ function sharedStoryEntry(uid,key){
  if(entry.kind==='growth'){firstRead=!entry.read;const result=readGrowthStory(d,entry.index);if(!result.ok)return toast(result.message);observeLife(state);save();render();}
  else if(entry.kind==='afterword'){const result=readAfterword(state,uid,entry.afterwordKind);if(!result.ok)return;firstRead=result.firstRead;save();render();}
  const sequence=readableRecords(state,d),index=sequence.findIndex(e=>e.key===key),prev=sequence[index-1],next=sequence[index+1];
- const body=entry.postcard?postcardPaper(entry.postcard):storyParagraph(entry.body,firstRead,'story-body');
+ const cover=['growth','afterword'].includes(entry.kind)?`<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}</div>`:'';
+ const body=entry.postcard?postcardPaper(entry.postcard):cover+storyParagraph(entry.body,firstRead,'story-body');
  storyModal('record',()=>sharedStoryEntry(uid,key),entry.postcard?'모험 엽서':esc(entry.title),`<div class="shared-reader-context"><span>${esc(dustName(d))} · 함께 쓴 이야기</span><small>${index+1} / ${sequence.length}</small></div>${body}${entry.kind==='growth'?finalGrowthLine(d.id,entry.index):''}<div class="story-reader-footer">${entry.observation?observationNote(entry.observation,entry.source[1],firstRead):''}${entry.change?`<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(entry.change)}</p></aside>`:''}${storyNavigation(tripCopy,prev && `data-shared-entry="${uid}|${prev.key}"`,next && `data-shared-entry="${uid}|${next.key}"`)}<small class="shared-reader-label">${entry.postcard?'같은 종류의 별이 함께 모은 엽서예요.':esc(entry.label)}</small></div>`);
  $('.modal-card').classList.add('shared-record-reader');
+ playStoryEmotion(d,entry.kind,entry.kind==='growth'?entry.index:entry.afterwordKind,firstRead);
 }
 function followRecordClue(uid){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const clue=nextStoryClue(state,d);if(clue.action==='read')sharedStoryEntry(uid,clue.key);else if(clue.action==='friend')placeStoryFriend(uid);else if(clue.action==='favorite'){close();placeFavorite(uid);}else if(clue.action==='route')openStoryRoute(uid);else sharedStoryBook(uid);}
 function journeyExtra(d,compact=false){
@@ -562,6 +572,7 @@ function afterwordBook(uid,kind='favorite'){
  const position=kinds.indexOf(kind);
  const move=k=>k && `data-afterword="${uid}:${k}"`;
  storyModal('afterword',()=>afterwordBook(uid,kind),scene.title,`<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}<span>${esc(getDust(d.id).name)}와 함께 남긴 후일담</span></div>${storyParagraph(scene.body,r.firstRead,'story-body')}<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(scene.change)}</p></aside><div class="afterword-actions"><button class="button secondary" data-shared-story="${uid}">함께 쓴 이야기</button><button class="button primary" data-afterword-room="${uid}">은하계에서 만나기</button></div>${storyNavigation(tripCopy,move(kinds[position-1]),move(kinds[position+1]))}`);
+ playStoryEmotion(d,'afterword',kind,r.firstRead);
 }
 function placeStoryFriend(uid){
  const d=roomResidents(state).find(x=>x.uid===uid),other=d&&roomResidents(state).find(x=>x.id!==d.id);
@@ -587,7 +598,7 @@ function growthReaderBody(d,story,index,firstRead){
 function growthReaderNote(story,firstRead){
  return story.observation?observationNote(story.observation,story.source[1],firstRead):`<a class="story-source" aria-label="관측 자료" href="${esc(story.source[1])}" target="_blank" rel="noopener noreferrer">${esc(story.source[0])} ↗</a>`;
 }
-function storyBook(uid,index=null){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),result=readGrowthStory(d,index);if(!result.ok)return toast(result.message);observeLife(state);save();render();storyModal('growth',()=>storyBook(uid,index),result.story.title,`${growthReaderBody(d,result.story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(result.story,firstRead)}${storyNavigation(tripCopy,index>0 && `data-chapter="${uid}:${index-1}"`,index+1<count && `data-chapter="${uid}:${index+1}"`)}${index+1>=count&&count<5?`<p class="next-story-hint help-text">다음 이야기는 Lv.${count+2}에 열려요.</p>`:''}${journeyExtra(d,true)}</div>`);}
+function storyBook(uid,index=null){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),result=readGrowthStory(d,index);if(!result.ok)return toast(result.message);observeLife(state);save();render();storyModal('growth',()=>storyBook(uid,index),result.story.title,`${growthReaderBody(d,result.story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(result.story,firstRead)}${storyNavigation(tripCopy,index>0 && `data-chapter="${uid}:${index-1}"`,index+1<count && `data-chapter="${uid}:${index+1}"`)}${index+1>=count&&count<5?`<p class="next-story-hint help-text">다음 이야기는 Lv.${count+2}에 열려요.</p>`:''}${journeyExtra(d,true)}</div>`);playStoryEmotion(d,'growth',index,firstRead);}
 let roomDrag=null,moveReady=null,suppressRoomClickUntil=0;
 let suppressDustClickUntil=0;
 function petDetail(dust){
@@ -1995,7 +2006,9 @@ function tickStarEmotion(){
  const returned=candidates.find(({d})=>pendingEmotionReturn?.uid===d.uid&&pendingEmotionReturn.until>=now);
  const choice=returned||candidates[idleSerial%Math.max(1,candidates.length)];if(!choice)return;
  const {d,host}=choice,kind=returned?'return':'idle';
- if(playLiveMotion(host,d,kind,emotionFor(d.id,returned&&pendingEmotionReturn.discovery?'discovery':kind,idleSerial++),reduced.matches)){nextIdleEmotion=now+16000;if(returned)pendingEmotionReturn=null;}
+ const seed=idleSerial++,context=!returned&&seed%2===0?(companionship(state,d)?.kind||(nearFavorite(state,d)?'favorite':null)):null;
+ const emotion=socialEmotion(context,Math.floor(seed/2))||emotionFor(d.id,returned&&pendingEmotionReturn.discovery?'discovery':kind,seed);
+ if(playLiveMotion(host,d,kind,emotion,reduced.matches)){nextIdleEmotion=now+16000;if(returned)pendingEmotionReturn=null;}
 }
 document.addEventListener('pointerdown',()=>{if(liveMotionKind()!=='gift')stopLiveMotion();nextIdleEmotion=Date.now()+12000;},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLiveMotion();});

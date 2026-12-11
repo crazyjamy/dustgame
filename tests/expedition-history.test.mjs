@@ -90,7 +90,7 @@ test('latest 30 receipts are kept on append and restore; pagination renders 5 at
  const oversized={...state,expeditionHistory:[...state.expeditionHistory,{...state.expeditionHistory[0],at:now-1}]};
  const restored=restore(JSON.stringify(oversized),now+35);
  assert.equal(restored.expeditionHistory.length,30);assert.equal(restored.adventureCount,35);
- const ctx={state,EXPEDITION_PAGE_SIZE,userPrefs:{language:'ko'},expeditionHistory,tripCopy:ko=>ko,uiIcon:()=>'',journalDateGroups:(rows,render)=>rows.map(render).join(''),Intl,practiceStories:[],displayCopy:x=>x,getDust:()=>null,esc:x=>x,notificationRow:r=>'<article>'+r.title+'</article>'};
+ const ctx={state,EXPEDITION_PAGE_SIZE,userPrefs:{language:'ko'},expeditionHistory,tripCopy:ko=>ko,uiIcon:()=>'',journalDateGroups:(rows,render)=>rows.map(render).join(''),Intl,practiceStories:[],displayCopy:x=>x,getDust:()=>null,esc:x=>x,rewardGroup:()=>'',expeditionLootChip:()=>'',notificationRow:r=>'<article>'+r.title+'</article>'};
  vm.createContext(ctx);
  vm.runInContext(source.slice(source.indexOf('function expeditionLog('),source.indexOf("\ndocument.addEventListener('change'",source.indexOf('function expeditionLog('))),ctx);
  for(const n of [5,10,15,20,25,30]){

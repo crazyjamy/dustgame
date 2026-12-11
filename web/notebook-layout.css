@@ -174,3 +174,41 @@
 #modal .survey-journal .notification-art * {
   animation: none;
 }
+
+/* Shared story books keep artwork and chapter headings in the scroll flow.
+   The modal heading alone remains outside it. Clip the scrolling paint
+   locally (including animated sections), not at the outer dialog only. */
+#modal :is(.shared-story-dialog, .shared-record-reader) > .modal-body {
+  position: relative;
+  isolation: isolate;
+  contain: paint;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-block-size: 0;
+}
+#modal .shared-story-dialog :is(.shared-book-profile, .shared-record-section > header) {
+  position: static;
+  inset: auto;
+  z-index: auto;
+}
+#modal .shared-story-dialog .shared-book-profile > :is(.dust-art, .furniture-art) {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  margin: 0;
+}
+#modal .shared-story-dialog .shared-book-profile > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  #modal .shared-story-dialog .shared-book-profile > :is(.dust-art, .furniture-art) {
+    flex-basis: 52px;
+    width: 52px;
+    height: 52px;
+  }
+}
+/* Do not animate a potentially very tall list as a single composited layer. */
+html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-record-sections.section-enter {
+  animation: none;
+}

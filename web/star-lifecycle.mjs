@@ -1,9 +1,9 @@
-import {sparkleDay} from './daily-sparkles.mjs?v=furniture-rewards-1';
+import {sparkleDay} from './daily-sparkles.mjs?v=final-observation-ui-1';
 import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs';
-import {goldProduction, startClock} from './economy.mjs?v=furniture-rewards-1';
+import {goldProduction, startClock} from './economy.mjs?v=final-observation-ui-1';
 import {DUSTS, STORIES} from './dust-data.mjs?v=1.13.81-3f2b718b';
 import {localDay} from './dust-life.mjs?v=postcard-titles';
-import {isAway} from './adventures.mjs?v=furniture-rewards-1';
+import {isAway} from './adventures.mjs?v=final-observation-ui-1';
 
 export const completedSpecies = (s, id) => Object.hasOwn(s.finalObservations || {}, id);
 export const remainingSpecies = s => DUSTS.filter(d => !completedSpecies(s, d.id));

@@ -89,3 +89,8 @@
 
 /* Shop artwork sits directly on the shared card surface, without a lighting oval. */
 #main #shopPanel .furniture-card .furniture-picture { background: transparent; }
+
+/* Final observation uses the same minimum reading target as compact actions. */
+#modal .final-letters :is(button[data-flip], button[data-detail]) {
+  min-block-size: var(--size-reading-target);
+}

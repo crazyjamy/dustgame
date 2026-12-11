@@ -1,4 +1,4 @@
-import {FURNITURE, installed, toggleFurniture} from './economy.mjs?v=furniture-rewards-1';
+import {FURNITURE, installed, toggleFurniture} from './economy.mjs?v=final-observation-ui-1';
 
 const missions = {
  rug: ['첫 별의 이야기 읽기', s => s.dusts.some(d => d.readStories.length > 0)||Object.keys(s.finalObservations||{}).length>0],

@@ -1,12 +1,12 @@
 import {POSTCARD_TITLES} from './postcard-titles.mjs';
 import {DUSTS} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import interfaceCopy from './en-interface.mjs?v=furniture-rewards-1';
+import interfaceCopy from './en-interface.mjs?v=final-observation-ui-1';
 import skyA from './en-sky-a.mjs?v=64ae6460';
 import skyB from './en-sky-b.mjs?v=64ae6460';
 import skyC from './en-sky-c.mjs?v=64ae6460';
 import stars from './en-stars.mjs?v=64ae6460';
 import * as memories from './en-memories.mjs?v=64ae6460';
-import * as world from './en-world.mjs?furniture-rewards-1';
+import * as world from './en-world.mjs?final-observation-ui-1';
 import controlsA from './en-ui-patterns-a.mjs?v=notes-dec01';
 import controlsB from './en-ui-patterns-b.mjs?v=english-copy-380';
 import controlsC from './en-ui-patterns-c.mjs?v=english-copy-380';

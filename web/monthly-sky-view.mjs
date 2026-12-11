@@ -1,9 +1,9 @@
-import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=copy-polish-1';
+import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=furniture-rewards-1';
 import {storyNavigation} from './story-navigation.mjs';
 import {uiIcon} from './ui-icons.mjs?v=touch';
 import {art, postcardFigure, constellationFigure} from './constellation.mjs?v=seoul-88';
-import {storyParagraph,observationNote} from './story-text.mjs?v=copy-polish-1';
-import {postcardCard} from './journal-components.mjs?v=copy-polish-1';
+import {storyParagraph,observationNote} from './story-text.mjs?v=furniture-rewards-1';
+import {postcardCard} from './journal-components.mjs?v=furniture-rewards-1';
 import { monthlyStories } from './monthly-story-data.mjs';
 import { observingNotebook } from './constellation.mjs?v=seoul-88';
 import { availableStories, activeStory, status } from './monthly-sky.mjs?v=observing-1';

@@ -714,7 +714,7 @@ const entries = [
   ["쓰다듬기 +1", "Petting +1"],
   ["은하계에 있는 모든 별의 골드 대기 시간이 20% 줄어요.", "All stars in your galaxy take 20% less time to produce gold."],
   ["골드 시간 −20%", "Gold production time −20%"],
-  ["모든 별의 골드 보상이 25% 늘어요.", "All stars earn 25% more gold."],
+  ["모든 별의 환산 전 골드 생산량이 25% 늘어요.", "All stars produce 25% more gold before conversion."],
   ["골드 보상 +25%", "Gold reward +25%"],
   ["골드가 모일 때까지 조금 기다려주세요.", "Give your stars time to gather gold."],
   ["골드 모으는 요정을 먼저 데려와 주세요.", "Invite the gold fairy first."],
@@ -809,7 +809,7 @@ const entries = [
   ["이제 손을 떼 보세요", "Lift your hand now"],
 ];
 
-import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?survey-backlog-1';
+import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?furniture-rewards-1';
 
 const original = new Map(entries);
 const english = text => original.get(text) ?? text;
@@ -865,6 +865,9 @@ export const patterns = [
   [/^쓰다듬기 반짝이 \+(\d+)$/, 'Petting sparkles +$1'],
   [/^골드 시간 −(\d+)%$/, 'Gold production time −$1%'],
   [/^골드 보상 \+(\d+)%$/, 'Gold reward +$1%'],
+  [/^골드 생산량 \+(\d+)% · 환산 전$/, 'Gold production +$1% before conversion'],
+  [/^골드 수령 보너스 · 반짝이 \+(\d+)$/, 'Gold claim bonus · Sparkles +$1'],
+  [/^총 반짝이 \+(\d+)$/, 'Total sparkles +$1'],
   [/^별 이야기 첫 읽기 반짝이 \+(\d+)$/, (_, n) => '+' + sparkleCount(n) + ' the first time you read a star story'],
   [/^쓰다듬기 간격 −(\d+)ms$/, 'Petting interval −$1 ms'],
   [/^모험 주 정수·직접 탐사 정수 \+(\d+)$/, 'Primary adventure essence and field survey essence +$1'],

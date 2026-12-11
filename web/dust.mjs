@@ -2,60 +2,60 @@ import {storyEmotion,socialEmotion} from './story-emotions.mjs';
 import {createIdleRotation,quietInteraction} from './star-emotion-policy.mjs';
 import {emotionFor,eligibleEmotion} from './star-emotion-policy.mjs';
 import {playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs';
-import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs?v=copy-polish-1';
+import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs?v=furniture-rewards-1';
 import {giftVoices,giftVoicesEn} from './star-gift-voices.mjs';
-import {variants,variantLayer,selectedVariant,applyVariant} from './ornament-variants.mjs?v=copy-polish-1';
+import {variants,variantLayer,selectedVariant,applyVariant} from './ornament-variants.mjs?v=furniture-rewards-1';
 import {starEyes} from './star-eyes.mjs?v=eye-curves-1';
 import {expeditionHistory,unreadStories,EXPEDITION_PAGE_SIZE} from './expedition-history.mjs?journal-limit-1';
 import {isPracticeHost} from './practice-host.mjs';
 import {observingStories} from './observing-stories.mjs';
-import {storyStep,storyRow,recordGroup,disclosureSummary,notificationRow} from './story-timeline.mjs?v=copy-polish-1';
-import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar, inviteStar, departedOf} from './star-lifecycle.mjs?v=copy-polish-1';
+import {storyStep,storyRow,recordGroup,disclosureSummary,notificationRow} from './story-timeline.mjs?v=furniture-rewards-1';
+import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar, inviteStar, departedOf} from './star-lifecycle.mjs?v=furniture-rewards-1';
 import finalLetters from './final-postcard-text.mjs';
-import {mountFinalPostcard} from './final-postcards.mjs?v=copy-polish-1';
+import {mountFinalPostcard} from './final-postcards.mjs?v=furniture-rewards-1';
 import {chapterLevels,travelChapters,discoveryScenes} from './travel-chapters.mjs';
 import {storyNavigation} from './story-navigation.mjs';
 import {motionMs} from './motion-time.mjs';
 import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=popup-355';
 import {bindPostcardFoil} from './postcard-foil.mjs?v=note-cards';
 import {postcardPassages} from './postcard-voices.mjs?v=journal-components';
-import {postcardCard, clueNote, blueprintCard, collectionProgress, choiceFilters} from './journal-components.mjs?v=copy-polish-1';
+import {postcardCard, clueNote, blueprintCard, collectionProgress, choiceFilters} from './journal-components.mjs?v=furniture-rewards-1';
 import { trackFirstPlay } from './first-play-analytics.mjs';
-import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=copy-polish-1';
+import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=furniture-rewards-1';
 import {portraitReaction} from './portrait-reactions.mjs';
 import {bindPortraitPet} from './petting.mjs?v=action-feedback';
 import {today,sky,skyReason,art,light,observingNotebook,constellationFigure,otherSkyCard,collectOtherSky,otherSkyReason,otherSkyView,distantSkyOptions} from './constellation.mjs?v=observing-cities';
 import {completedPostcards, creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=observing-1';
 import {monthlyStories as practiceStories} from './monthly-story-data.mjs';
-import {monthlyViews} from './monthly-sky-view.mjs?v=copy-polish-1';
+import {monthlyViews} from './monthly-sky-view.mjs?v=furniture-rewards-1';
 import {designs,designCost,designLayer} from './furniture-designs.mjs?v=soft-ornaments';
-import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=copy-polish-1';
+import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=furniture-rewards-1';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
-import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=copy-polish-1';
+import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=furniture-rewards-1';
 import{connectStoryEffects}from'./story-effects.mjs?v=visible-cue-pass';
-import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=copy-polish-1';
-import{roomPage,memoryPage}from'./field-book.mjs?v=copy-polish-1';
+import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=furniture-rewards-1';
+import{roomPage,memoryPage}from'./field-book.mjs?v=furniture-rewards-1';
 import { starLight, starFace, starAppearance, starLevelScale, crescentFaceInset } from './star-art.mjs?v=db864d7d';
-import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./daily-sparkles.mjs?v=copy-polish-1';
+import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./daily-sparkles.mjs?v=furniture-rewards-1';
 import{pickMergeDropTarget}from'./merge-drop.mjs';
-import{startDesk,finishDesk,DESK_ITEMS,deskProgress}from'./desk-exploration.mjs?v=copy-polish-1';
-import{mountDeskScene}from'./desk-scene.mjs?v=copy-polish-1';
+import{startDesk,finishDesk,DESK_ITEMS,deskProgress}from'./desk-exploration.mjs?v=furniture-rewards-1';
+import{mountDeskScene}from'./desk-scene.mjs?v=furniture-rewards-1';
 import{APP_VERSION,PREFS_KEY,BACKUP_KEY,loadPreferences}from'./player-settings.mjs?v=1.13.81-3f2b718b';
-import{encodeSave,decodeSave,saveSummary,commitImport,MAX_SAVE_BYTES,preserveFarewellMigration,MIGRATION_BACKUP_KEY,hasConcurrentProgress}from'./save-files.mjs?v=copy-polish-1';
+import{encodeSave,decodeSave,saveSummary,commitImport,MAX_SAVE_BYTES,preserveFarewellMigration,MIGRATION_BACKUP_KEY,hasConcurrentProgress}from'./save-files.mjs?v=furniture-rewards-1';
 import{createSound}from'./sound.mjs';
-import { showLicenses } from './licenses.mjs?v=copy-polish-1';
-import{THEMES,knownDust,syncCollection,themeProgress,setCollectionTarget,targetDust,materialNeeds,essenceRoute,claimTheme,toggleThemeDecor,routeCollection}from'./collection-book.mjs?v=copy-polish-1';
+import { showLicenses } from './licenses.mjs?v=furniture-rewards-1';
+import{THEMES,knownDust,syncCollection,themeProgress,setCollectionTarget,targetDust,materialNeeds,essenceRoute,claimTheme,toggleThemeDecor,routeCollection}from'./collection-book.mjs?v=furniture-rewards-1';
 import{CHARACTERS,characterProfile,dustName,firstGreeting,renameDust,rememberPetReaction}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{ROOM_MEMORY,syncRoomMemory,memoryProgress,readRoomMemory,toggleMemoryDecor,keepHomecomingLetter}from'./room-memory.mjs?v=homecoming-return';
-import{firstSteps,nextGoal,goldOverview}from'./progression.mjs?v=copy-polish-1';
-import{furnitureQuest,claimFurnitureQuest}from'./furniture-quests.mjs?v=copy-polish-1';
+import{firstSteps,nextGoal,goldOverview}from'./progression.mjs?v=furniture-rewards-1';
+import{furnitureQuest,claimFurnitureQuest}from'./furniture-quests.mjs?v=furniture-rewards-1';
 import{HOLD_MS,beginGesture,advanceGesture,armGesture,shouldPlace,insideAdventureGate}from'./room-gestures.mjs?v=action-feedback';
 import{keepPostcard,personality,roomSpot,nearFavorite,companionship,storyCompanion,recipeHint,observeLife,smallWish,claimWish,resumeLife,readLife,journalCards,groupJournalHistory}from'./dust-life.mjs?v=away-gifts';
 import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,storedCount,currentRoom,ROOM_CHAPTERS,readRoomChapter,claimRoomChapter,equipRoomDecor,roomGuest,claimRoomGuest,routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=1.13.81-3f2b718b';
-import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost}from'./furniture.mjs?survey-backlog-1';
-import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=copy-polish-1';
-import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=copy-polish-1';
+import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost,firstExpeditionBonus,basketEssenceBonus}from'./furniture.mjs?furniture-rewards-1';
+import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=furniture-rewards-1';
+import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=furniture-rewards-1';
 import{icon,collectibleGoldArt,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=moa-flame-1';
 import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=away-notice-1';
 
@@ -63,9 +63,9 @@ bindIconFeedback();
 for (const placeholder of document.querySelectorAll('[data-ui-icon]')) {
  placeholder.outerHTML = uiIcon(placeholder.dataset.uiIcon, placeholder.className);
 }
-import{ROOMS,FURNITURE,FAIRY_PRICE,GOLD_PRODUCTION_DIVISOR,buyFairy,materialPrice,installed,GOLD_CAP_MS,baseGoldInterval,goldInterval,goldAmount,goldProduction,collectGold,collectAllGold,buyMaterial,upgradeRoom,toggleFurniture,upgradeFurniture}from'./economy.mjs?v=copy-polish-1';
+import{ROOMS,FURNITURE,FAIRY_PRICE,GOLD_PRODUCTION_DIVISOR,buyFairy,materialPrice,installed,GOLD_CAP_MS,baseGoldInterval,goldInterval,goldAmount,goldProduction,collectGold,collectAllGold,buyMaterial,upgradeRoom,toggleFurniture,upgradeFurniture}from'./economy.mjs?v=furniture-rewards-1';
 import{DUSTS,GROUPS,RARITIES,ESSENCES,STAGES,STORIES}from'./dust-data.mjs?v=1.13.81-3f2b718b';
-import{createState,restore,migrateCats,getDust,stage,recipe,checkMix,mix,finishMix,mergeDust,mergeCandidates,firstSola,firstSolaPair,mergeResultLevel,pet,petSparkles,level,unlockedStories,inRoom,storeDust,takeOutDust,swapStoredDust,readStory}from'./dust-engine.mjs?v=copy-polish-1';
+import{createState,restore,migrateCats,getDust,stage,recipe,checkMix,mix,finishMix,mergeDust,mergeCandidates,firstSola,firstSolaPair,mergeResultLevel,pet,petSparkles,level,unlockedStories,inRoom,storeDust,takeOutDust,swapStoredDust,readStory}from'./dust-engine.mjs?v=furniture-rewards-1';
 const KEY='tiny-dust-club-v1',$=s=>document.querySelector(s);
 const practiceFlag='dustgame-practice-mode';
 const practiceAllowed=isPracticeHost(location.hostname) && !globalThis.Capacitor?.isNativePlatform?.();
@@ -75,7 +75,7 @@ function isPracticeMode(){if(!practiceAllowed)return false;try{
  return sessionStorage.getItem(practiceFlag)==='on';
 }catch{return false;}}
 const previewEnabled=isPracticeMode();
-const dev=previewEnabled?await import('./dev-scenes.mjs?v=copy-polish-1'):null;
+const dev=previewEnabled?await import('./dev-scenes.mjs?v=furniture-rewards-1'):null;
 function gameStorage(){return previewEnabled?sessionStorage:localStorage;}
 let state,activeScene=null,saveBlocked=false,damagedRaw=null,migrationBackupFailed=false;
 try {
@@ -944,7 +944,7 @@ function confirmMerge(uid,otherUid){
  modal('Lv.'+level(r.dust.xp)+' · 새 이야기가 열렸어요.',`<div class="merge-complete">
   <div class="merge-success">${dustPortrait(r.dust,journeyComplete(r.dust))}<span class="merge-spark" aria-hidden="true">✦</span></div>
   <h3>${esc(chapter.title)}</h3>
-  ${r.gold||r.bonus?`<p>${r.gold?'쌓여 있던 '+r.gold+' 골드를 받았어요.':''}${r.gold&&r.bonus?'<br>':''}${r.bonus?'러그의 선물 · 반짝이 +'+r.bonus:''}</p>`:''}
+  ${r.gold||r.totalSparkles?`<p>${[r.gold?'쌓여 있던 '+r.gold+' 골드를 받았어요.':'',r.bonus?`<span>합치기 반짝이 +${r.bonus}</span>`:'',r.goldSparkles?`<span>골드 수령 보너스 · 반짝이 +${r.goldSparkles}</span>`:'',r.totalSparkles?`<b>총 반짝이 +${r.totalSparkles}</b>`:''].filter(Boolean).join('<br>')}</p>`:''}
   <div class="merge-actions">
    <button class="button primary full" data-chapter="${uid}:${r.chapter}">${onboarding?'첫 이야기 읽기':'새 이야기 읽기 →'}</button>
    <button class="text-button" id="readLater">나중에 읽을게요</button>
@@ -1147,9 +1147,14 @@ function openFurnitureEffects(){
  const rows=FURNITURE.map(f=>[f.name,...[1,10].map(level=>
   furnitureEffect({...state,ownedFurniture:[f.id],furnitureLevels:{[f.id]:level}},f.id)
  )]);
+ rows.push(...destinations.map(d=>[d.furniture,tripCopy('해당 목적지 골드 +0','Matching destination gold +0'),tripCopy('해당 목적지 골드 +9','Matching destination gold +9')]));
  settingsPage(tripCopy('설치물 효과와 중첩 규칙','Furniture effects and how they combine'),`<div class="player-options furniture-effects-guide" data-card-surface="group">
   <p>은하계에 놓은 설치물의 효과는 함께 적용돼요. 보관한 설치물은 다시 놓으면 효과가 돌아와요.</p>
   ${economyTable(['설치물','Lv.1','Lv.10'],rows)}
+  <p>${tripCopy('귀가의 별모빌 · 배치 중 첫 귀환 엽서 1회 (강화 없음)','Homecoming Star Mobile · One first homecoming letter while displayed (no upgrades)')}</p>
+  <p>${tripCopy('골드 생산량은 은하계·달 착륙 포드의 비율을 합산하고, 펄서 시계의 생산 보너스를 더한 뒤 6으로 나누어 올림해요.','Gold production combines the galaxy and Lunar Landing Pod percentages, adds the Pulsar Clock bonus, then divides by 6 and rounds up.')}</p>
+  <p>${tripCopy('오늘 첫 골드 수령과 첫 시간제 탐험 귀환은 한국 시간 0시에 초기화돼요. 첫 수령 당시 설치 중이어야 보너스를 받아요.','The first gold claim and first timed expedition return reset at midnight in Korea. The respective furniture must be displayed when you claim the first reward.')}</p>
+  <p>${tripCopy('합치기·골드 수령·귀환의 반짝이 효과는 조건이 맞으면 함께 더해져요. 제작 가구는 해당 목적지에만 적용되고, 장식은 효과를 바꾸지 않아요.','Merge, gold claim and return sparkle bonuses add together when eligible. Crafted furniture only affects its matching destination; ornaments do not change rewards.')}</p>
  </div>`,()=>{
   $('.modal-card').classList.add('settings-dialog','settings-detail-dialog');
  });
@@ -1489,8 +1494,13 @@ function adventureDoor(){return `<button class="adventure-keeper" id="adventureD
 function rewardAmount(symbol, label, amount, kind='material'){
  return `<span class="reward-amount" data-kind="${kind}"><i aria-hidden="true">${symbol}</i>${esc(label)} +${amount}</span>`;
 }
-function rewardChips(route,rewards=adventureRewards(state,route),preview=true){return `<span class="quest-rewards">${rewards.materials.map(([key,id,amount])=>{const item=find({group:GROUPS,rarity:RARITIES,essence:ESSENCES}[key],id);return `${rewardAmount(icon(id),item.name,amount)}`;}).join('')}${rewardAmount(uiIcon('sparkle'),'반짝이',rewards.sparkles,'sparkle')}${preview&&activeLevel(state,'postbox')?`<span class="quest-sparkles">✉ 새 엽서일 때만 +${activeLevel(state,'postbox')}</span>`:''}</span>`;}
-function legacyTravelers(trips=state.adventures){return `${trips.length?`<section class="travelers" data-card-surface="surface"><h3>모험 소식 <small>${trips.length}마리</small></h3>${trips.map(q=>{const d=state.dusts.find(x=>x.uid===q.uid),route=find(QUESTS,q.route);return `<article class="traveler" data-traveler="${q.uid}" style="--route-color:${route.color}"><div class="traveler-heading"><b>${esc(dustName(d))}</b><span>${route.name}</span><small data-quest-time="${q.uid}"></small></div><div class="travel-scene"><span class="travel-home">⌂</span><i class="travel-path"></i><span class="travel-dust">${dustPortrait(d,journeyComplete(d))}</span><span class="travel-flag">${uiIcon('flag')}</span></div><button class="button reward full" data-claim-quest="${q.uid}" disabled>모험 중이에요</button></article>`;}).join('')}</section>`:''}`;}
+function expeditionBonusPreview({postcard=false,includeBase=false,now=Date.now()}={}){
+ const first=firstExpeditionBonus(state,now),blanket=Math.ceil(activeLevel(state,'blanket')/2),basket=basketEssenceBonus(activeLevel(state,'basket')),post=postcard?activeLevel(state,'postbox'):0;
+ const lines=[includeBase&&blanket?tripCopy('귀환 반짝이 +'+blanket,'Return sparkles +'+blanket):'',includeBase&&basket?tripCopy('주 정수 +'+basket,'Primary essence +'+basket):'',first?tripCopy('오늘 첫 귀환이면 반짝이 +'+first,'First return today: +'+first+' sparkles'):'',post?tripCopy('새 엽서일 때 반짝이 +'+post,'New postcard: +'+post+' sparkles'):''].filter(Boolean);
+ return lines.length?`<p class="quest-sparkles">${lines.map(esc).join(' · ')}</p>`:'';
+}
+function rewardChips(route,rewards=adventureRewards(state,route),preview=true){return `<span class="quest-rewards">${rewards.materials.map(([key,id,amount])=>{const item=find({group:GROUPS,rarity:RARITIES,essence:ESSENCES}[key],id);return `${rewardAmount(icon(id),item.name,amount)}`;}).join('')}${rewardAmount(uiIcon('sparkle'),'반짝이',rewards.sparkles,'sparkle')}${preview&&activeLevel(state,'postbox')?`<span class="quest-sparkles">✉ 새 엽서일 때만 +${activeLevel(state,'postbox')}</span>`:''}</span>${preview?expeditionBonusPreview():''}`;}
+function legacyTravelers(trips=state.adventures){return `${trips.length?`<section class="travelers" data-card-surface="surface"><h3>모험 소식 <small>${trips.length}마리</small></h3>${trips.map(q=>{const d=state.dusts.find(x=>x.uid===q.uid),route=find(QUESTS,q.route);return `<article class="traveler" data-traveler="${q.uid}" style="--route-color:${route.color}"><div class="traveler-heading"><b>${esc(dustName(d))}</b><span>${route.name}</span><small data-quest-time="${q.uid}"></small></div><div class="travel-scene"><span class="travel-home">⌂</span><i class="travel-path"></i><span class="travel-dust">${dustPortrait(d,journeyComplete(d))}</span><span class="travel-flag">${uiIcon('flag')}</span></div>${expeditionBonusPreview({postcard:true,includeBase:true})}<button class="button reward full" data-claim-quest="${q.uid}" disabled>모험 중이에요</button></article>`;}).join('')}</section>`:''}`;}
 function openAdventures(){openTrips(pendingReturns(state)?'discover':state.deskRun&&!state.starTrips?.trip?'survey':'trip');}
 function updateAdventureUI(){
  const now=Date.now(),ready=pendingReturns(state,now),keeper=$('#adventureDoor'),door=$('#adventureDoorStatus');
@@ -1663,6 +1673,13 @@ function furnitureUpgradeRow(id,level,price,action){
  const upgrade=price===null?'':`<button class="button primary action-compact" ${action} ${state.gold<price?'disabled':''}>${price} 골드 · Lv.${level+1}로 업그레이드</button>`;
  return ornamentControls(id,level,false,upgrade);
 }
+function cushionUpgradePreview(id,lv){
+ if(id!=='cushion'||lv>=10)return '';
+ const d=selected()||inRoom(state)[0];if(!d)return '';
+ const placed={...state,decorations:[...new Set([...state.decorations,id])],furnitureLevels:{...state.furnitureLevels,[id]:lv}};
+ const current=goldAmount(placed,d),next=goldAmount({...placed,furnitureLevels:{...placed.furnitureLevels,[id]:lv+1}},d);
+ return `<p class="next-furniture-effect">${esc(tripCopy(dustName(d)+' · 배치 시 1회 골드 '+current+' → '+next,dustName(d)+' · Gold per cycle when placed: '+current+' → '+next))}</p>`;
+}
 function furnitureCard(f){
  const owned=state.ownedFurniture.includes(f.id), on=installed(state,f.id);
  const lv=furnitureLevel(state,f.id), price=upgradeCost(state,f.id);
@@ -1671,7 +1688,7 @@ function furnitureCard(f){
   const next=lv<10?furnitureEffect({...state,furnitureLevels:{...state.furnitureLevels,[f.id]:lv+1}},f.id):null;
   growth=(next?clueNote(next,'다음 레벨'):'<p class="next-furniture-effect">모든 효과와 이야기가 열렸어요.</p>')+
    `<p>${esc(FURNITURE_STORIES[f.id][lv-1][0])}</p>
-    ${furnitureUpgradeRow(f.id,lv,price,`data-upgrade-furniture="${f.id}"`)}`;
+    ${cushionUpgradePreview(f.id,lv)}${furnitureUpgradeRow(f.id,lv,price,`data-upgrade-furniture="${f.id}"`)}`;
  }
  return `<article class="furniture-card ${on?'placed':''}" data-card-surface="card"><h2 class="furniture-heading" data-card-part="title">${f.name}</h2>
   <div class="furniture-picture" data-card-part="media" style="--furniture-color:${f.color}">${furnitureArt(f.id,lv||1)}${owned?`<span data-card-part="meta">${on?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span>`:''}</div>
@@ -1695,7 +1712,7 @@ function leveledShelfCard({title,art,id,level,placed,placement,effect,next,price
   ${shelfHeader(title,art,placed,placement,level)}
   ${story?`<p data-card-part="description">${esc(story)}</p>`:''}
   ${placed?'':`<small data-card-part="meta">${tripCopy('보관 중에는 효과가 쉬어요.','Effects pause while stored.')}</small>`}
-  <section class="shelf-growth"><h3>${tripCopy('강화 효과','Upgrade effects')}</h3>${effects}${upgradeButton}</section>
+  <section class="shelf-growth"><h3>${tripCopy('강화 효과','Upgrade effects')}</h3>${effects}${cushionUpgradePreview(id,level)}${upgradeButton}</section>
   ${ornamentControls(id,level,false,'',true)}
   <button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" ${detail}>${tripCopy('가구 상세','Furniture details')}</button></article>`;
 }
@@ -2502,7 +2519,7 @@ function economyBook(fromSettings=false){
  const baseRows=RARITIES.map(r=>{const samples=DUSTS.filter(d=>d.rarity===r.id).map(d=>baseGoldInterval(d)/1000);return [r.name,`${Math.min(...samples)}~${Math.max(...samples)}초`,`${goldAmount(baseState,{...DUSTS.find(d=>d.rarity===r.id),xp:0})} 골드`];});
  const currentRows=residents.map(p=>[getDust(p.dust.id).name+` <small>Lv.${level(p.dust.xp)}</small>`,`${goldInterval(state,p.dust)/1000}초`,`${goldAmount(state,p.dust)} 골드`,`${p.amount} 골드${p.capped?' · 가득 참':''}`]);
  const open=fromSettings?settingsPage:modal;
- open('성장과 골드 안내',`<div class="economy-book">${offlineReturn?`<p>돌아온 소식 · 받을 골드 ${goldOverview(state).ready}개</p>`:''}<p class="economy-lead">지금 할 일은 나리의 별빛 임무에서 이어가요.<br>아래 표는 실제 게임에 적용된 수치예요.</p><section><h3>처음 만나는 세 걸음</h3><p>새 게임은 60 골드와 반짝이 6개로 시작해요. 기존 기록의 재화는 그대로 유지해요.</p>${economyTable(['행동','필요한 재화','얻는 것'],[['별 탄생','무료 · 재료 없이 랜덤','별 1마리'],['첫 이야기','같은 종류 Lv.1 두 마리 합치기','첫 이야기 해금'],['첫 설치물','별의 첫 이야기 읽기','합치기 반짝이 +1 · 설치물 이야기']])}<p>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요. 성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요. 반짝이는 재료와 요정, 은하계 확장에 써요. Lv.2·3 확장과 설치물 강화에는 골드도 쓸 수 있어요.</p></section><section class="offline-policy"><h3>골드는 최대 30분까지 쌓여요</h3><p>은하계에 남은 별이 접속 중에도, 창을 닫은 동안에도 모아요. 별별 30분에 해당하는 <b>완성된 생산 횟수</b>까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.</p><p><b>받는 방법</b> 머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 돌아왔다고 자동 지급되지는 않아요.</p><small>예: Lv.1 솔라 · 기본 20초마다 1 골드 → 최대 90회, 90 골드. 레벨·방·설치물에 따라 실제 수치가 달라져요. 기기 시간을 기준으로 계산해요.</small></section><section><h3>골드 생산량</h3><p>기본값은 Lv.1 · 작은 쉼터 · 설치물 없음 기준이에요. 같은 희귀도 안에서도 별마다 간격이 달라요.</p>${economyTable(['희귀도','기본 생산 간격','1회 생산'],baseRows)}<p>레벨·은하계·설치물 효과를 적용한 1회 생산량을 ${GOLD_PRODUCTION_DIVISOR}으로 나누고 올림해요. 항법 비콘은 생산 시간을 줄여요. 오르골 반짝이는 모인 횟수와 관계없이 별별 <b>수령 한 번에</b> 지급돼요.</p>${currentRows.length?`<h4>지금 우리 은하계 · 적용된 효과 포함</h4>${economyTable(['별','생산 간격','1회 생산','지금 받을 양'],currentRows)}`:'<p>은하계에 쉬는 별이 오면 현재 생산량이 여기에 표시돼요.</p>'}<details class="ui-disclosure">${disclosureSummary(tripCopy('50종 기본 생산표 펼치기','View all 50 production rates'))}${economyTable(['별','희귀도','생산 간격','1회 생산'],DUSTS.map(d=>[d.name,find(RARITIES,d.rarity).name,`${baseGoldInterval(d)/1000}초`,`${goldAmount(baseState,{...d,xp:0})} 골드`]))}</details></section><section><h3>설치물 획득 · 업그레이드</h3><p>퀘스트 보상은 Lv.1로 받아요. 업그레이드는 모든 설치물에 같은 비용이 적용되며, Lv.10까지 순서대로 키워요. 넣어두기·다시 놓기는 무료예요.</p>${economyTable(['설치물','획득 퀘스트','처음 놓았을 때'],FURNITURE.map(f=>[f.name,furnitureQuest(state,f.id).condition,furnitureEffect({...state,ownedFurniture:[f.id],furnitureLevels:{[f.id]:1}},f.id)]))}${economyTable(['업그레이드','비용','열리는 것'],Array.from({length:9},(_,i)=>i+2).map(l=>[`Lv.${l-1} → ${l}`,`${upgradeCost({...state,ownedFurniture:['rug'],furnitureLevels:{rug:l-1}},'rug')} 골드`,`설치물 효과 강화 · ${l}번째 이야기`]))}<p>Lv.1에서 Lv.10까지 강화에 총 3,700 골드가 들어요.</p></section><section><h3>${tripCopy('은하계 확장 비용과 보상','Galaxy expansion costs and rewards')}</h3><p>한 단계씩 업그레이드해요. 아래는 이전 은하계에서 올라가는 비용이에요.</p>${economyTable(['방','업그레이드','골드 보너스','방 / 보관함'],ROOMS.filter(r=>r.level===1||r.goldCost||r.level%10===0).map((r)=>[`Lv.${r.level} ${r.name}`,r.level>1?roomCostText(r):'시작 방',`+${r.bonus}%`,`${r.capacity} / ${r.storage}자리`]))}</section><section><h3>반짝이로 만나는 요정과 조합 재료</h3>${economyTable(['구매 항목','비용'],[['골드 요정 모아',`반짝이 ${FAIRY_PRICE}개 · 한 번 구매`],['그룹 재료 1개','반짝이 8개'],['보통 / 특별 / 희귀 재료 1개',`반짝이 ${materialPrice('rarity','common',state)} / ${materialPrice('rarity','rare',state)} / ${materialPrice('rarity','legend',state)}개`],['정수 1개','반짝이 3개']])}<p>확정 조합은 그룹 1개 + 희귀도 1개 + 정수 3 / 5 / 8개를 사용해요. 전부 상점에서 산다면 반짝이 보통 ${8+materialPrice('rarity','common',state)+9} · 특별 ${8+materialPrice('rarity','rare',state)+15} · 희귀 ${8+materialPrice('rarity','legend',state)+24}개예요. 조합대를 놓으면 위 가격에 할인이 반영돼요. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요.</p></section><button class="button primary full" data-page="room">우리 은하계에서 목표 이어가기 →</button></div>`);
+ open('성장과 골드 안내',`<div class="economy-book">${offlineReturn?`<p>돌아온 소식 · 받을 골드 ${goldOverview(state).ready}개</p>`:''}<p class="economy-lead">지금 할 일은 나리의 별빛 임무에서 이어가요.<br>아래 표는 실제 게임에 적용된 수치예요.</p><section><h3>처음 만나는 세 걸음</h3><p>새 게임은 60 골드와 반짝이 6개로 시작해요. 기존 기록의 재화는 그대로 유지해요.</p>${economyTable(['행동','필요한 재화','얻는 것'],[['별 탄생','무료 · 재료 없이 랜덤','별 1마리'],['첫 이야기','같은 종류 Lv.1 두 마리 합치기','첫 이야기 해금'],['첫 설치물','별의 첫 이야기 읽기','합치기 반짝이 +1 · 설치물 이야기']])}<p>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요. 성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요. 반짝이는 재료와 요정, 은하계 확장에 써요. Lv.2·3 확장과 설치물 강화에는 골드도 쓸 수 있어요.</p></section><section class="offline-policy"><h3>골드는 최대 30분까지 쌓여요</h3><p>은하계에 남은 별이 접속 중에도, 창을 닫은 동안에도 모아요. 별별 30분에 해당하는 <b>완성된 생산 횟수</b>까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.</p><p><b>받는 방법</b> 머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 돌아왔다고 자동 지급되지는 않아요.</p><small>예: Lv.1 솔라 · 기본 20초마다 1 골드 → 최대 90회, 90 골드. 레벨·방·설치물에 따라 실제 수치가 달라져요. 기기 시간을 기준으로 계산해요.</small></section><section><h3>골드 생산량</h3><p>기본값은 Lv.1 · 작은 쉼터 · 설치물 없음 기준이에요. 같은 희귀도 안에서도 별마다 간격이 달라요.</p>${economyTable(['희귀도','기본 생산 간격','1회 생산'],baseRows)}<p>레벨·은하계·설치물 효과를 적용한 1회 생산량을 ${GOLD_PRODUCTION_DIVISOR}으로 나누고 올림해요. 항법 비콘은 생산 시간을 줄여요. 우주 전파 수신기 반짝이는 모인 횟수와 관계없이 별별 <b>수령 한 번에</b> 지급돼요.</p>${currentRows.length?`<h4>지금 우리 은하계 · 적용된 효과 포함</h4>${economyTable(['별','생산 간격','1회 생산','지금 받을 양'],currentRows)}`:'<p>은하계에 쉬는 별이 오면 현재 생산량이 여기에 표시돼요.</p>'}<details class="ui-disclosure">${disclosureSummary(tripCopy('50종 기본 생산표 펼치기','View all 50 production rates'))}${economyTable(['별','희귀도','생산 간격','1회 생산'],DUSTS.map(d=>[d.name,find(RARITIES,d.rarity).name,`${baseGoldInterval(d)/1000}초`,`${goldAmount(baseState,{...d,xp:0})} 골드`]))}</details></section><section><h3>설치물 획득 · 업그레이드</h3><p>퀘스트 설치물은 Lv.1로 받아 같은 비용표에 따라 Lv.10까지 강화해요. 제작 가구는 별도 비용을 사용하고, 귀가의 별모빌은 강화하지 않아요. 회수·재배치는 무료예요.</p>${economyTable(['설치물','획득 퀘스트','처음 놓았을 때'],FURNITURE.map(f=>[f.name,furnitureQuest(state,f.id).condition,furnitureEffect({...state,ownedFurniture:[f.id],furnitureLevels:{[f.id]:1}},f.id)]))}${economyTable(['업그레이드','비용','열리는 것'],Array.from({length:9},(_,i)=>i+2).map(l=>[`Lv.${l-1} → ${l}`,`${upgradeCost({...state,ownedFurniture:['rug'],furnitureLevels:{rug:l-1}},'rug')} 골드`,`설치물 효과 강화 · ${l}번째 이야기`]))}<p>일반 설치물은 Lv.1에서 Lv.10까지 총 3,700 골드, 제작 가구는 현재 레벨 × 40 골드로 총 1,800 골드가 들어요.</p></section><section><h3>${tripCopy('은하계 확장 비용과 보상','Galaxy expansion costs and rewards')}</h3><p>한 단계씩 업그레이드해요. 아래는 이전 은하계에서 올라가는 비용이에요.</p>${economyTable(['방','업그레이드','골드 보너스','방 / 보관함'],ROOMS.filter(r=>r.level===1||r.goldCost||r.level%10===0).map((r)=>[`Lv.${r.level} ${r.name}`,r.level>1?roomCostText(r):'시작 방',`+${r.bonus}%`,`${r.capacity} / ${r.storage}자리`]))}</section><section><h3>반짝이로 만나는 요정과 조합 재료</h3>${economyTable(['구매 항목','비용'],[['골드 요정 모아',`반짝이 ${FAIRY_PRICE}개 · 한 번 구매`],['그룹 재료 1개','반짝이 8개'],['보통 / 특별 / 희귀 재료 1개',`반짝이 ${materialPrice('rarity','common',state)} / ${materialPrice('rarity','rare',state)} / ${materialPrice('rarity','legend',state)}개`],['정수 1개','반짝이 3개']])}<p>확정 조합은 그룹 1개 + 희귀도 1개 + 정수 3 / 5 / 8개를 사용해요. 전부 상점에서 산다면 반짝이 보통 ${8+materialPrice('rarity','common',state)+9} · 특별 ${8+materialPrice('rarity','rare',state)+15} · 희귀 ${8+materialPrice('rarity','legend',state)+24}개예요. 조합대를 놓으면 위 가격에 할인이 반영돼요. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요.</p></section><button class="button primary full" data-page="room">우리 은하계에서 목표 이어가기 →</button></div>`);
  $('.modal-card').classList.add('economy-dialog');
 }
 
@@ -3317,7 +3334,7 @@ function departureOptions(pet,target){
  const d=destinations[target];
  const name=esc(displayCopy(dustName(pet)));
  const menu=destinations.map((place,i)=>tripButton(esc(displayCopy(place.name))+' · '+(canSendTo(pet,place)?esc(displayCopy(place.material)):destinationCondition(place)),`data-trip-plan="${i}"`,canSendTo(pet,place))).join('');
- return `<div class="trip-destination-summary"><small>${tripCopy('탐험 목적지','Destination')}</small><strong>${d?esc(displayCopy(d.name)):tripCopy('랜덤 탐험','Random trip')}</strong><p>${d?tripCopy('재료를 가져와요. 엽서와 별빛은 랜덤 탐험에서 얻어요.','Bring back materials. Random trips can also earn postcards and starlight.'):tripCopy('엽서와 관측 별빛을 발견할 수 있어요.','Discover postcards and observation starlight.')}</p></div>
+ return `<div class="trip-destination-summary"><small>${tripCopy('탐험 목적지','Destination')}</small><strong>${d?esc(displayCopy(d.name)):tripCopy('랜덤 탐험','Random trip')}</strong><p>${d?tripCopy('재료를 가져와요. 엽서와 별빛은 랜덤 탐험에서 얻어요.','Bring back materials. Random trips can also earn postcards and starlight.'):tripCopy('엽서와 관측 별빛을 발견할 수 있어요.','Discover postcards and observation starlight.')}</p>${expeditionBonusPreview({postcard:!d,includeBase:true})}</div>
   <details class="lumi-options ui-disclosure">${disclosureSummary(tripCopy('목적지 변경','Change destination'))}
   ${tripButton(tripCopy('랜덤 탐험 · 엽서와 별빛','Random trip · Postcards and starlight'),'data-trip-plan="random"')}${menu}</details>
   <button class="button primary full action-large" data-trip-start="${d?target:''}">${d?tripCopy(d.name+' 탐험 시작','Set out for '+displayCopy(d.name)):tripCopy(name+' 탐험 보내기','Send '+name+' exploring')}</button>`;
@@ -3342,7 +3359,7 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
  if(tab==='survey'){body=deskEntryCard();}else if(tab==='sky'){body=renderSky();}else if(t&&(tab==='trip'||tab==='discover'&&tripReady)){
   const d=destinations[Math.floor(t.q/2)],traveler=state.dusts.find(dust=>dust.uid===t.uid);
   const seconds=Math.max(0,Math.ceil(((t.end??0)-Date.now())/1000));
-  body=`<section class="trip-report${seconds?'':' needs-review'}" data-card-surface="surface"><div class="trip-heading">${traveler?`<span class="trip-avatar ${seconds?'':'trip-homecoming'}">${dustPortrait(traveler)}</span>`:''}<div><small>${traveler?esc(dustName(traveler)):'별'} · ${seconds?'탐험 중':'귀환 완료'}</small><h3>${t.skyTarget?esc(displayCopy(practiceStories.find(s=>s.id===t.skyTarget)?.name||d.name)):d.name}</h3></div></div>${seconds?`<p>${d.quests[t.q%2]}</p>`: ''}${seconds?`${tripOrbit(Math.floor(t.q/2),t.end,traveler)}<progress aria-label="탐험 진행률" max="${t.duration??tripSeconds[Math.floor(t.q/2)]}" value="${(t.duration??tripSeconds[Math.floor(t.q/2)])-seconds}"></progress><small id="tripClock">${seconds}초 뒤 돌아와요</small>`:`${storyParagraph(tripDiscoveries[t.q],true)}<button class="button reward full action-large" data-trip-collect>${tripGold(state,Math.floor(t.q/2))} 골드와 ${d.material} 1개 받기</button>`}</section>`;
+  body=`<section class="trip-report${seconds?'':' needs-review'}" data-card-surface="surface"><div class="trip-heading">${traveler?`<span class="trip-avatar ${seconds?'':'trip-homecoming'}">${dustPortrait(traveler)}</span>`:''}<div><small>${traveler?esc(dustName(traveler)):'별'} · ${seconds?'탐험 중':'귀환 완료'}</small><h3>${t.skyTarget?esc(displayCopy(practiceStories.find(s=>s.id===t.skyTarget)?.name||d.name)):d.name}</h3></div></div>${seconds?`<p>${d.quests[t.q%2]}</p>`: ''}${seconds?`${tripOrbit(Math.floor(t.q/2),t.end,traveler)}<progress aria-label="탐험 진행률" max="${t.duration??tripSeconds[Math.floor(t.q/2)]}" value="${(t.duration??tripSeconds[Math.floor(t.q/2)])-seconds}"></progress><small id="tripClock">${seconds}초 뒤 돌아와요</small>`:`${storyParagraph(tripDiscoveries[t.q],true)}${expeditionBonusPreview({postcard:!t.chosen&&t.postcardStop!==null,includeBase:true,now})}<button class="button reward full action-large" data-trip-collect>${tripGold(state,Math.floor(t.q/2))} 골드와 ${d.material} 1개 받기</button>`}</section>`;
  }else if(tab==='trip'){
   body=`<section class="expedition-entry" data-card-surface="surface">
    <header class="expedition-heading"><span class="expedition-icon">${pet?dustPortrait(pet):uiIcon('planet')}</span>

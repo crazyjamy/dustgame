@@ -1,7 +1,7 @@
-import{NEW_FURNITURE}from'./furniture-twenty.mjs?survey-backlog-1';
-import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=copy-polish-1';
-import{initDesk}from'./desk-exploration.mjs?v=copy-polish-1';
-import{initCollection}from'./collection-book.mjs?v=copy-polish-1';
+import{NEW_FURNITURE}from'./furniture-twenty.mjs?furniture-rewards-1';
+import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=furniture-rewards-1';
+import{initDesk}from'./desk-exploration.mjs?v=furniture-rewards-1';
+import{initCollection}from'./collection-book.mjs?v=furniture-rewards-1';
 import{initNicknames}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{initRoomMemory}from'./room-memory.mjs?v=homecoming-return';
 import{goldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
@@ -11,16 +11,16 @@ export{GOLD_CAP_MS}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 import{MORE_FURNITURE}from'./furniture-extra.mjs?v=1.13.81-3f2b718b';
 import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=1.13.81-3f2b718b';
 export{ROOMS}from'./rooms.mjs?v=1.13.81-3f2b718b';
-import{initFurniture,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?survey-backlog-1';
-import{isAway}from'./adventures.mjs?v=copy-polish-1';
-import{initRoomLayout}from'./room-layout.mjs?v=copy-polish-1';
+import{initFurniture,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?furniture-rewards-1';
+import{isAway}from'./adventures.mjs?v=furniture-rewards-1';
+import{initRoomLayout}from'./room-layout.mjs?v=furniture-rewards-1';
 import {DUSTS,GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=1.13.81-3f2b718b';
 
 export const FURNITURE=[
  {id:'rug',name:'행성 고리',price:60,description:'별을 합쳐 레벨업하면 반짝이를 1개 받아요.',effect:'합치기 반짝이 +1',color:'#dfb0aa'},
  {id:'plant',name:'미세중력 온실',price:80,description:'쓰다듬기로 얻는 반짝이가 1개에서 2개로 늘어요.',effect:'쓰다듬기 +1',color:'#aabd91'},
  {id:'lamp',name:'항법 비콘',price:100,description:'은하계에 있는 모든 별의 골드 대기 시간이 20% 줄어요.',effect:'골드 시간 −20%',color:'#ead591'},
- {id:'cushion',name:'달 착륙 포드',price:120,description:'모든 별의 골드 보상이 25% 늘어요.',effect:'골드 보상 +25%',color:'#bfcfe0'}
+ {id:'cushion',name:'달 착륙 포드',price:120,description:'모든 별의 환산 전 골드 생산량이 25% 늘어요.',effect:'골드 생산량 +25% · 환산 전',color:'#bfcfe0'}
 ];
 FURNITURE.push(...MORE_FURNITURE,...NEW_FURNITURE);
 const lists={group:GROUPS,rarity:RARITIES,essence:ESSENCES};
@@ -60,7 +60,7 @@ export function goldReady(s,d,now=Date.now()){const p=goldProduction(s,d,now);re
 export function pauseGold(s,d,now=Date.now()){pauseGoldClock(d,goldInterval(s,d),now);}
 export function collectGold(s,uid,now=Date.now()){
  const d=s.dusts.find(x=>x.uid===uid);if(!d||!goldReady(s,d,now))return {ok:false,message:'골드가 모일 때까지 조금 기다려주세요.'};
- const clock=goldProduction(s,d,now),amount=clock.amount;s.gold+=amount;d.goldBanked=0;d.goldRemaining=clock.remaining;d.goldAt=now+clock.remaining;const day=Math.floor((now+9*3600000)/86400000),candle=activeLevel(s,'candle'),first=candle&&s.furnitureDaily.candleDay<day?candle*2:0;if(first)s.furnitureDaily.candleDay=day;const sparkles=activeLevel(s,'musicbox')+first;s.sparkles+=sparkles;return {ok:true,amount,sparkles};
+ const clock=goldProduction(s,d,now),amount=clock.amount;s.gold+=amount;d.goldBanked=0;d.goldRemaining=clock.remaining;d.goldAt=now+clock.remaining;const day=Math.floor((now+9*3600000)/86400000),candle=activeLevel(s,'candle'),first=candle&&s.furnitureDaily.candleDay<day?candle*2:0;if(s.furnitureDaily.candleDay<day)s.furnitureDaily.candleDay=day;const sparkles=activeLevel(s,'musicbox')+first;s.sparkles+=sparkles;return {ok:true,amount,sparkles};
 }
 export function collectAllGold(s,now=Date.now()){if(!s.fairyOwned)return {ok:false,amount:0,message:'골드 모으는 요정을 먼저 데려와 주세요.'};let amount=0,sparkles=0;for(const d of s.dusts){const r=collectGold(s,d.uid,now);if(r.ok){amount+=r.amount;sparkles+=r.sparkles;}}return {ok:amount>0,amount,sparkles};}
 export function buyFairy(s){if(s.fairyOwned)return {ok:false,message:'이미 요정과 함께하고 있어요.'};if(s.sparkles<FAIRY_PRICE)return {ok:false,message:'반짝이가 조금 더 필요해요.'};s.sparkles-=FAIRY_PRICE;s.fairyOwned=true;return {ok:true};}

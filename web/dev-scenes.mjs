@@ -1,17 +1,17 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=collection-ia-1';
-import {syncCollection} from './collection-book.mjs?v=collection-ia-1';
-import {startClock} from './economy.mjs?v=collection-ia-1';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=gold-economy-1';
+import {syncCollection} from './collection-book.mjs?v=gold-economy-1';
+import {startClock} from './economy.mjs?v=gold-economy-1';
 import {keepPostcard, personality} from './dust-life.mjs';
-import {FURNITURE} from './economy.mjs?v=collection-ia-1';
-import {depart,journal} from './star-trips.mjs?v=collection-ia-1';
+import {FURNITURE} from './economy.mjs?v=gold-economy-1';
+import {depart,journal} from './star-trips.mjs?v=gold-economy-1';
 import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs';
-import {completeObservation} from './star-lifecycle.mjs?v=collection-ia-1';
-import {readableRecords} from './star-records.mjs?v=collection-ia-1';
+import {completeObservation} from './star-lifecycle.mjs?v=gold-economy-1';
+import {readableRecords} from './star-records.mjs?v=gold-economy-1';
 import {STORIES} from './dust-data.mjs';
 import {firstGreeting} from './dust-character.mjs';
 
 export const sceneNames = {
-  farewellReady: '개별 배웅 직전', companions: '성장 완료 관측 이후 남은 별', expansion: '첫 두 번의 은하계 확장', ornaments: '가구 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
+  farewellReady: '개별 배웅 직전', companions: '성장 완료 관측 이후 남은 별', expansion: '은하계 확장 결제', ornaments: '가구 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
   farewell: '마지막 관측 · 배웅 직전', story: '이야기 미리보기', merge: '합치기 직전',
   newCard: '첫 엽서 귀환', repeatCard: '이미 받은 엽서 귀환'
 };
@@ -85,7 +85,7 @@ export function sceneState(scene, now=Date.now()) {
     j.placed[0]=true;
     j.levels.fill(2);
     j.stock=[16,9,6];
-    s.gold=Math.max(40,s.gold);
+    s.gold=Math.max(1000,s.gold);
   }
   if (scene.mode === 'stored') storeDust(s,d.uid,now);
   if (scene.mode === 'merge') {

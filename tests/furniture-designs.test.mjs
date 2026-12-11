@@ -9,7 +9,7 @@ test('every furniture ornament unlocks at Lv.2, charges once and survives reload
  const ids=[...FURNITURE.map(f=>f.id),...destinations.map(d=>d.art)];
  assert.deepEqual(Object.keys(designs).sort(),ids.sort());
  for(const id of ids){
-  let s=createState(),j=journal(s);
+  let s=createState(),j=journal(s);s.gold=120;
   const i=destinations.findIndex(d=>d.art===id);
   j.stock.fill(5);
   if(i<0){s.ownedFurniture=[id];s.furnitureLevels={[id]:1};}
@@ -20,8 +20,9 @@ test('every furniture ornament unlocks at Lv.2, charges once and survives reload
   const {material}=designs[id],cost=designCost(designs[id]);
   j.stock[material]=cost-1;
   assert.equal(applyFurnitureDesign(s,id,true),false);
-  j.stock[material]=cost;
-  assert.equal(applyFurnitureDesign(s,id,true),true);
+  j.stock[material]=cost;s.gold=119;
+  const before=structuredClone(s);assert.equal(applyFurnitureDesign(s,id,true),false);assert.deepEqual(s,before);s.gold++;
+  assert.equal(applyFurnitureDesign(s,id,true),true);assert.equal(s.gold,0);
   assert.equal(j.stock[material],0);
   assert.ok(designLayer(id).includes(designs[id].path));
   s=restore(JSON.stringify(s));j=journal(s);

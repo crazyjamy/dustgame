@@ -20,8 +20,8 @@ test('both early expansions charge only the chosen wallet and persist through a 
   }
   s.gold=100000;
   const before=structuredClone(s);
-  assert.equal(upgradeRoom(s,'gold',4).ok,false);
-  assert.deepEqual(s,before);
+  assert.equal(upgradeRoom(s,'gold',4).ok,true);
+  assert.equal(s.gold,before.gold-2400);assert.equal(s.sparkles,before.sparkles);
  }
 });
 test('partial balances cannot be combined and the other wallet is never used automatically',()=>{
@@ -38,4 +38,23 @@ test('partial balances cannot be combined and the other wallet is never used aut
   assert.equal(upgradeRoom(s,'gold',level).ok,true);
   assert.equal(s.gold,0);
  }
+});
+
+test('all later expansions charge exactly one wallet, reject insufficient funds and preserve save',()=>{
+ for(let level=4;level<=100;level++){
+  const r=ROOMS[level-1];
+  assert.ok(r.goldCost>ROOMS[level-2].goldCost);
+  for(const currency of ['gold','sparkles']){
+   let s=createState(0);s.roomLevel=level-1;s.gold=r.goldCost-1;s.sparkles=r.cost-1;
+   const before=structuredClone(s);
+   assert.equal(upgradeRoom(s,currency,level).ok,false);assert.deepEqual(s,before);
+   s[currency]++;assert.ok(upgradeRoom(s,currency,level).ok);
+   assert.equal(s[currency],0);
+   const other=currency==='gold'?'sparkles':'gold';
+   assert.equal(s[other],before[other]);
+   s=restore(JSON.stringify(s),0);assert.equal(s.roomLevel,level);assert.equal(s[currency],0);
+   assert.equal(upgradeRoom(s,currency,level).ok,false);
+  }
+ }
+ assert.equal(ROOMS[3].goldCost,2400);assert.equal(ROOMS[24].goldCost,30980);
 });

@@ -34,7 +34,7 @@ test('gift eligibility, reserve, merge and farewell day transfer',()=>{
 });
 test('all 23 variants preserve existing ownership, effects, and storage; one-time cost and free switching',()=>{
  assert.equal(Object.keys(variants).length,23);const totals=[0,0,0];for(const [id,v] of Object.entries(variants)){
- const s=createState(now),j=journal(s);j.stock=[10,10,10];s.ownedFurniture=[id];s.furnitureLevels[id]=2;
+ const s=createState(now),j=journal(s);s.gold=240;j.stock=[10,10,10];s.ownedFurniture=[id];s.furnitureLevels[id]=2;
  const n=['woodStool','shellLamp','moonShelf'].indexOf(id);if(n>=0){s.ownedFurniture=[];delete s.furnitureLevels[id];j.crafted[n]=true;j.levels[n]=2;}
  j.ornaments={[id]:'equipped'};assert.equal(selectedVariant(s,id),'old');const levels=JSON.stringify(s.furnitureLevels);
  assert.equal(applyVariant(s,id,'new'),true,id);totals[v.material]+=3;assert.equal(j.stock[v.material],7);assert.equal(j.ornaments[id],'stored');assert.equal(selectedVariant(s,id),'new');

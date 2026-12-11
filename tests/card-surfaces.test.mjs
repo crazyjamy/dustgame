@@ -45,3 +45,24 @@ test('phase 2 replaces legacy selector adapter with explicit roles',()=>{
  assert.match(file('licenses.mjs'),/class="player-options license-item" data-card-surface="group"/);
  assert.match(ui,/class="trip-report trip-return">\s*<div class="trip-return-card" data-card-surface="surface"/);
 });
+
+test('card content roles share typography, responsive spacing and touch targets without altering art',()=>{
+ for(const role of ['title','description','meta','media','actions','action','footer']) {
+   assert.ok(css.includes('[data-card-part="'+role+'"]'),role);
+ }
+ assert.match(css,/\[data-card-part="title"\] \{[^}]*font-size: var\(--type-item-title\);[^}]*overflow-wrap: anywhere/s);
+ assert.match(css,/\[data-card-part="description"\] \{[^}]*font-size: var\(--text-body\);/s);
+ assert.match(css,/\[data-card-part="meta"\] \{[^}]*font-size: var\(--type-metadata\);/s);
+ assert.match(css,/\[data-card-part="actions"\] \{[^}]*gap: var\(--space-related\);[^}]*flex-wrap: wrap/s);
+ assert.match(css,/\[data-card-part="footer"\]\) \{[^}]*min-block-size: var\(--size-reading-target\)/s);
+ assert.match(css,/\[data-card-layout="action"\] \{ gap: var\(--space-action\); \}/);
+ assert.match(ui,/class="furniture-heading" data-card-part="title"/);
+ assert.match(ui,/class="furniture-picture" data-card-part="media"/);
+ assert.match(ui,/class="inventory-card-identity"[^\n]*data-card-part="meta"[^\n]*data-card-part="title"/);
+ assert.match(ui,/data-card-part="footer" data-furniture-story=/);
+ assert.match(ui,/class="farewell-memory-card" data-card-surface="card" data-card-layout="related"/);
+ assert.match(ui,/data-card-part="action" data-invite-star=/);
+ assert.match(file('journal-components.mjs'),/class="blueprint-card" data-card-surface="card" data-card-layout="action"/);
+ assert.match(file('journal-components.mjs'),/data-card-part="action" data-trip-craft=/);
+ assert.doesNotMatch(file('final-postcards.mjs'),/data-card-part|data-card-layout/);
+});

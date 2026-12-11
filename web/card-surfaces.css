@@ -19,3 +19,37 @@
   border-radius: var(--radius-flat);
   box-shadow: none;
 }
+
+/* Content roles are independent from the outer surface. No implicit heading,
+   paragraph or descendant-button selection: art and special states opt out. */
+:is(#main#main, #modal#modal) [data-card-part="title"] {
+  font-size: var(--type-item-title);
+  font-weight: 650;
+  line-height: 1.45;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+:is(#main#main, #modal#modal) [data-card-part="description"] {
+  font-size: var(--text-body);
+  line-height: 1.6;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+:is(#main#main, #modal#modal) [data-card-part="meta"] {
+  font-size: var(--type-metadata);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+:is(#main#main, #modal#modal) [data-card-part="media"] { min-inline-size: 0; }
+:is(#main#main, #modal#modal) [data-card-part="actions"] {
+  gap: var(--space-related);
+  flex-wrap: wrap;
+}
+:is(#main#main, #modal#modal) :is([data-card-part="action"], [data-card-part="footer"]) {
+  min-block-size: var(--size-reading-target);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Preserve each component's grid/flex direction and original alignment. */
+:is(#main#main, #modal#modal) [data-card-layout="related"] { gap: var(--space-related); }
+:is(#main#main, #modal#modal) [data-card-layout="action"] { gap: var(--space-action); }

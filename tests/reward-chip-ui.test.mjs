@@ -1,0 +1,35 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {GROUPS,RARITIES,ESSENCES} from '../web/dust-data.mjs';
+import {destinations} from '../web/star-trips.mjs';
+import {icon} from '../web/icons.mjs';
+import {uiIcon} from '../web/ui-icons.mjs';
+import {escapeText as esc} from '../web/story-text.mjs';
+const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+const ctx={GROUPS,RARITIES,ESSENCES,destinations,icon,uiIcon,esc,displayCopy:x=>x,tripCopy:ko=>ko,state:{},firstExpeditionBonus:()=>2,activeLevel:(_,id)=>({blanket:2,basket:1,postbox:3}[id]||0),basketEssenceBonus:x=>x};
+vm.createContext(ctx);
+vm.runInContext(source.slice(source.indexOf('function rewardAmount('),source.indexOf('function rewardChips(')),ctx);
+test('past receipts use existing reward component and material/currency art without modifying data',()=>{
+ const items=[{label:'골드',amount:5},{label:'소행성 암석 조각',amount:1},{key:'essence',id:'leaf',amount:1},{label:'반짝이',amount:2},{label:'<unknown>',amount:4}];
+ ctx.items=items;
+ const before=JSON.stringify(items),html=vm.runInContext("rewardGroup(items.map(expeditionLootChip),'획득한 보상')",ctx);
+ assert.match(html,/reward-chip-group/);
+ assert.match(html,/data-kind="gold".*골드 \+5/);
+ assert.match(html,/소행성 암석 조각 \+1/);
+ assert.match(html,/혜성 얼음 \+1/);
+ assert.match(html,/data-kind="sparkle".*반짝이 \+2/);
+ assert.match(html,/&lt;unknown&gt; \+4/);
+ assert.equal(JSON.stringify(items),before);
+ assert.equal(vm.runInContext("rewardGroup([],'none')",ctx),'');
+});
+test('preview preserves conditional labels and selected essence indication',()=>{
+ const html=vm.runInContext("expeditionBonusPreview({postcard:true,includeBase:true,essenceId:'leaf'})",ctx);
+ for(const label of ['귀환 반짝이 +1','주 정수 +1','오늘 첫 귀환 시 반짝이 +2','새 엽서일 때 반짝이 +3'])assert.ok(html.includes(label),label);
+ const random=vm.runInContext("expeditionBonusPreview({includeBase:true})",ctx);
+ assert.match(random,/data-icon="recipe"/);
+ assert.doesNotMatch(random,/새 엽서일 때/);
+ assert.match(source,/rewardGroup\(rewards,tripCopy\('획득한 보상'/);
+ assert.match(source,/rewardGroup\(e.loot.map\(expeditionLootChip\)/);
+});

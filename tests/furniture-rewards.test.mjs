@@ -44,7 +44,7 @@ test('first expedition preview is read only, false after first claim while store
 });
 test('reward UI uses actual totals, upgrade prediction, preview, crafted and homecoming guide; English strings',()=>{
  const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
- for(const snippet of ['r.goldSparkles','r.totalSparkles','cushionUpgradePreview(id,level)','expeditionBonusPreview({postcard:!d,includeBase:true})','rows.push(...destinations.map','귀가의 별모빌 · 배치 중 첫 귀환 엽서 1회','현재 레벨 × 40'])assert.ok(ui.includes(snippet),snippet);
+ for(const snippet of ['r.goldSparkles','r.totalSparkles','cushionUpgradePreview(id,level)','expeditionBonusPreview({postcard:!d,includeBase:true,essenceId:d?.rewardEssence})','rows.push(...destinations.map','귀가의 별모빌 · 배치 중 첫 귀환 엽서 1회','현재 레벨 × 40'])assert.ok(ui.includes(snippet),snippet);
  for(const str of ['합치기 반짝이 +4','골드 수령 보너스 · 반짝이 +16','총 반짝이 +20','골드 생산량 +115% · 환산 전'])assert.doesNotMatch(english(str),/[가-힣]/);
 });
 test('gold first claim fails without consuming day and midnight resets',()=>{

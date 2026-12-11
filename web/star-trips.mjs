@@ -1,6 +1,6 @@
 import {appendExpeditionReturn} from './expedition-history.mjs?journal-limit-1';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs';
-import {QUESTS} from './adventures.mjs?survey-backlog-1';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=public-farewell-2';
+import {QUESTS} from './adventures.mjs?v=public-farewell-2';
 import {routeUnlocked} from './rooms.mjs?v=1.13.81-3f2b718b';
 import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=postcard-titles';
 import {designs,designCost} from './furniture-designs.mjs?v=soft-ornaments';

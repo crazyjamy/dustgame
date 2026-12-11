@@ -1,6 +1,6 @@
 import {POSTCARD_TITLES} from './postcard-titles.mjs';
 import {DUSTS} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import interfaceCopy from './en-interface.mjs?v=english-copy-380';
+import interfaceCopy from './en-interface.mjs?v=public-farewell-2';
 import skyA from './en-sky-a.mjs?v=64ae6460';
 import skyB from './en-sky-b.mjs?v=64ae6460';
 import skyC from './en-sky-c.mjs?v=64ae6460';

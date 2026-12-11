@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {english} from '../web/english.mjs';
 import { icon } from '../web/icons.mjs';
 import { readFileSync } from 'node:fs';
 test('fairies share shaded portrait renderer with distinct shapes and unique gradient IDs',()=>{
@@ -42,9 +43,10 @@ test('welcome copy separates sparkle care from merging and names the English rep
  const secondPage=source.slice(source.indexOf('class="first-day-guide"'),source.indexOf('class="first-day-guide"',source.indexOf('class="first-day-guide"')+1));
  assert.match(secondPage,/같은 종류의 별 위에 놓으면 합쳐져 레벨이 올라요/);
  assert.match(secondPage,/same species to merge and level up/);
- assert.match(source,/const welcomeGuideLabel=\(\)=>tripCopy\('게임 사용법 · 처음 안내','Welcome guide'\)/);
+ assert.match(source,/const welcomeGuideLabel=\(\)=>'게임 사용법 · 처음 안내'/);
+ assert.equal(english('게임 사용법 · 처음 안내'),'Welcome guide');
  assert.match(source,/welcomeGuideLabel\(\),'data-quick-start'/);
- assert.match(source,/body.querySelector\('\[data-quick-start\] b'\).textContent=welcomeGuideLabel\(\)/);
+ assert.doesNotMatch(source,/body.querySelector\('\[data-quick-start\] b'\).textContent=welcomeGuideLabel\(\)/);
  assert.match(source,/tripCopy\('게임 사용법','Welcome guide'\)/);
  assert.match(source,/'자세한 게임 설명','id="guide"'/);
 });

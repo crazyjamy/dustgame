@@ -1,12 +1,12 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=public-farewell-2';
-import {syncCollection} from './collection-book.mjs?v=public-farewell-2';
-import {startClock} from './economy.mjs?v=public-farewell-2';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=copy-polish-1';
+import {syncCollection} from './collection-book.mjs?v=copy-polish-1';
+import {startClock} from './economy.mjs?v=copy-polish-1';
 import {keepPostcard, personality} from './dust-life.mjs';
-import {FURNITURE} from './economy.mjs?v=public-farewell-2';
-import {depart,journal} from './star-trips.mjs?v=public-farewell-2';
+import {FURNITURE} from './economy.mjs?v=copy-polish-1';
+import {depart,journal} from './star-trips.mjs?v=copy-polish-1';
 import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs';
-import {completeObservation} from './star-lifecycle.mjs?v=public-farewell-2';
-import {readableRecords} from './star-records.mjs?v=public-farewell-2';
+import {completeObservation} from './star-lifecycle.mjs?v=copy-polish-1';
+import {readableRecords} from './star-records.mjs?v=copy-polish-1';
 import {STORIES} from './dust-data.mjs';
 import {firstGreeting} from './dust-character.mjs';
 

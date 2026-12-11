@@ -24,7 +24,7 @@ test('shared groups use flat row tokens and retain notebook interaction selector
   assert.match(source,/data-note-name=/);
   assert.match(source,/data-missing="seoul"/);
   assert.match(source,/recordGroup\(rows,'sky-notes-group'\)/);
-  assert.match(sky,/recordGroup\(all.map\(row\),'sky-archive-list'\)/);
+  assert.match(sky,/recordGroup\(items.map\(row\),'sky-archive-list'\)/);
 });
 
 test('QA disclosure and priority flows retain actions and limit initial missing list',async()=>{
@@ -32,7 +32,7 @@ test('QA disclosure and priority flows retain actions and limit initial missing 
  assert.match(disclosureSummary('A < B','3/5'), /<summary class="ui-disclosure-summary">.*A &lt; B.*3\/5.*data-icon="next"/);
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const css=readFileSync(new URL('../web/mobile-dialog.css',import.meta.url),'utf8');
- assert.match(source,/renderObservingNotebook\(\)\}\$\{monthly.archive\(state,today\(\)\)\}\$\{renderMissingSky\(\)/);
+ assert.match(source,/calendarLead\(today\(\),'collection'\)\}\$\{monthly.archive\(state,today\(\)\)\}\$\{renderObservingNotebook\(\)\}\$\{renderMissingSky\(\)/);
  assert.match(source,/rows.slice\(0,5\)/);
  assert.match(source,/rows.slice\(5\)/);
  assert.match(source,/name="sky-missing-region"/);

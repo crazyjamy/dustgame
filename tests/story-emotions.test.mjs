@@ -35,6 +35,6 @@ test('reader routes and confirmed farewell hook to existing story motion only af
  assert.match(src,/playStoryEmotion\(d,'growth',index,firstRead\)/);
  assert.match(src,/playStoryEmotion\(d,'afterword',kind,r.firstRead\)/);
  assert.match(src,/playStoryEmotion\(d,entry.kind,entry.kind==='growth'\?entry.index:entry.afterwordKind,firstRead\)/);
- assert.match(src,/if\(individual\)return openCompanionArchive\(old.id,uid,true,old\)/);
- assert.match(src,/playStoryEmotion\(old,'farewell',null,true/);
+ assert.match(src,/if\(item\)openCompanionArchive\(old.id,uid,true,old\)/);
+ assert.match(src,/playStoryEmotion\(departed,'farewell',null,true/);
 });

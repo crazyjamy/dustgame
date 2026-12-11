@@ -6,7 +6,7 @@ import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=cf4d2669';
 
 export function firstSteps(s){return [
  {id:'birth',label:'새 별 관측',done:s.nextUid>2||s.dusts.some(d=>d.xp>0)||s.ownedFurniture.length>0||s.roomLevel>1},
- {id:'story',label:'첫 이야기',done:s.dusts.some(d=>d.readStories.length>0)},
+ {id:'story',label:'첫 이야기',done:s.dusts.some(d=>d.readStories.length>0)||Object.keys(s.finalObservations||{}).length>0},
  {id:'furniture',label:'첫 장비',done:s.ownedFurniture.length>0}
 ];}
 export function goldOverview(s,now=Date.now()){
@@ -15,6 +15,7 @@ export function goldOverview(s,now=Date.now()){
 }
 export function nextGoal(s,now=Date.now()){
  const steps=firstSteps(s),missing=steps.find(x=>!x.done),available=s.dusts.filter(d=>!d.stored&&!isAway(s,d.uid));
+ if(!s.dusts.length&&Object.keys(s.departedStars||{}).length)return {id:'collection',title:'다시 함께할 별 만나기',description:'도감에서 함께했던 별을 다시 초대할 수 있어요.',reward:'함께한 기억 그대로',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
  const sparkleGoal=(goal,cost)=>({...goal,currency:'sparkles',cost,have:s.sparkles,missing:Math.max(0,cost-s.sparkles)});
  if(missing?.id==='birth')return {id:'birth',title:'작은 성운에서 새 별 만나기',description:'솔라와 함께 작은 성운을 관측해요. 은하계의 빛나는 곳을 눌러 새 별을 만날 수 있어요.',reward:'새 별 1마리 · 같은 종류여도 따로 자라요',action:'birth',cta:s.pending?'탄생 기다리기':'무료로 별 만나기',currency:'free',cost:0,have:0,missing:0};
  if(missing?.id==='story'){
@@ -54,6 +55,6 @@ export function nextGoal(s,now=Date.now()){
   return sparkleGoal({...goal,cta:s.sparkles>=next.cost?'다음 방 살펴보기':'반짝이 모으러 가기'},next.cost);
  }
  if(!s.fairyOwned)return sparkleGoal({id:'fairy',title:'골드 모으는 요정 모아 만나기',description:'은하계에 찾아온 모아를 누르면 준비된 골드를 한 번에 받아요.',reward:'요정 모아 · 골드 모두 받기',action:'shop',cta:s.sparkles>=FAIRY_PRICE?'작은 상점으로':'반짝이 모으러 가기'},FAIRY_PRICE);
- if(Object.keys(s.finalObservations||{}).length===DUSTS.length)return {id:'collection',title:'함께한 별의 기록',description:'모든 종류의 마지막 별을 만났어요. 곁에 남은 별을 돌보고 도감에서 함께한 추억을 펼쳐보세요.',reward:'함께 쓴 이야기와 엽서',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
+ if(Object.keys(s.finalObservations||{}).length===DUSTS.length)return {id:'collection',title:'함께한 별의 기록',description:'모든 종류의 성장을 완료했어요. 곁에 남은 별을 돌보고 도감에서 함께한 추억을 펼쳐보세요.',reward:'함께 쓴 이야기와 엽서',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
  return {id:'collection',title:'아직 모르는 친구의 단서 찾기',description:'모은 별에서 실루엣과 조합 힌트를 살펴보세요. 무료 랜덤 탄생도 계속할 수 있어요.',reward:'별 50종 · 각자의 이야기와 모험 엽서',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
 }

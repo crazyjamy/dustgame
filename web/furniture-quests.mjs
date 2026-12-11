@@ -1,7 +1,7 @@
 import {FURNITURE, installed, toggleFurniture} from './economy.mjs?v=cf4d2669';
 
 const missions = {
- rug: ['첫 별의 이야기 읽기', s => s.dusts.some(d => d.readStories.length > 0)],
+ rug: ['첫 별의 이야기 읽기', s => s.dusts.some(d => d.readStories.length > 0)||Object.keys(s.finalObservations||{}).length>0],
  plant: ['별 2종 발견하기', s => s.collectionBook.discovered.length >= 2],
  lamp: ['은하계 Lv.2 달성하기', s => s.roomLevel >= 2],
  cushion: ['별 5종 발견하기', s => s.collectionBook.discovered.length >= 5],

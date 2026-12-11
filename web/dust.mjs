@@ -138,6 +138,7 @@ function dustArt(id, s=0, extra='', rank=[1,2,5][s]){
  <stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".38" stop-color="#f6fcff" stop-opacity=".27"/><stop offset="1" stop-color="#f6fcff" stop-opacity="0"/>
  </radialGradient>
  </defs>`:''}
+ ${extra.includes('inherited-light')?'<circle cx="50" cy="50" r="42" fill="none" stroke="#F5DFB1" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 6"/>':''}
  ${showPattern?`<defs><clipPath id="${clipId}"><path d="${path}"/></clipPath></defs>`: ''}
  <g transform="translate(50 50) scale(${starLevelScale(rank)}) translate(-50 -50)"><g class="dust-body"><path d="${path}" fill="${hidden?d.color:'url(#'+gradientId+')'}"/>
  ${hidden?'':`<path d="${path}" fill="url(#${reflectionId})" stroke="${glowing?'#fff8':'#fff4'}" stroke-width="${glowing?'1.3':'.75'}" stroke-linejoin="round"/>`}
@@ -145,7 +146,7 @@ function dustArt(id, s=0, extra='', rank=[1,2,5][s]){
  ${mature&&!calm&&d.expression==='shy'?`<g fill="${face}" opacity=".18"><ellipse cx="35" cy="55" rx="4" ry="2"/><ellipse cx="65" cy="55" rx="4" ry="2"/></g>`:''}
  <g transform="translate(${-faceInset} ${faceInset})"><g class="pet-gaze"><g class="dust-eyes" fill="${face}">${eyes}</g><g class="base-mouth">${expression}</g>${s===0?'':'<path class="reaction-mouth" d="M45 57Q50 63 55 57" fill="none" stroke="'+face+'" stroke-width="2.6" stroke-linecap="round" opacity="0"/>'}</g></g>`}</g></g></svg></span>`;
 }
-function dustPortrait(d,settled=false){return dustArt(d.id,stage(d.xp),settled?'story-finished':'',level(d.xp));}
+function dustPortrait(d,settled=false){return dustArt(d.id,stage(d.xp),[settled?'story-finished':'',Number.isSafeInteger(d.uid)&&finalStar(state,d)?'inherited-light':''].join(' '),level(d.xp));}
 function speciesPortrait(id, known=true){
  if(!known)return dustArt(id,2,'silhouette');
  const xp=Math.max(0,...copies(id).map(star=>star.xp));
@@ -340,7 +341,7 @@ function renderStorage(){
  }).join('');
  return `<div class="collection-tabs" role="tablist" aria-label="보관함 분류">${tabs}</div><section id="storagePanel" role="tabpanel" aria-labelledby="storage-tab-${storageTab}">${storageTab==='stars'?storedStars():ownedFurnitureShelf()}</section>`;
 }
-function storedStars(){const all=state.dusts.filter(d=>d.stored);return `<section class="inventory-shelf"><div class="storage-note"><span>보관한 별 <b>${all.length}</b> / ${storageCapacity(state)}마리</span><small>꺼내면 이어서 키울 수 있어요.</small></div>${all.length?recordGroup(all.map(d=>{const info=getDust(d.id),num=copies(d.id).findIndex(x=>x.uid===d.uid)+1;return `<article class="storage-card">${dustPortrait(d,journeyComplete(d))}<div><h2>${esc(dustName(d))}${copies(d.id).length>1?' #'+num:''}</h2><p>Lv.${level(d.xp)} · ${growthName(level(d.xp))}</p><span class="storage-story-count">이야기 ${unlockedStories(d)} / 5</span></div><div class="storage-actions">${level(d.xp)>=5?`<button class="text-button" data-rename="${d.uid}" aria-label="${esc(dustName(d))} · 별명 짓기" title="별명 짓기">${uiIcon('edit')}</button>`:''}<button class="text-button" data-shared-story="${d.uid}" aria-label="${esc(dustName(d))} · 함께 쓴 이야기" title="함께 쓴 이야기">${uiIcon('story')}</button><button class="button primary action-compact action-icon" data-take-out="${d.uid}" aria-label="${esc(dustName(d))} · 꺼내서 키우기" title="꺼내서 키우기">${uiIcon('home')}</button></div></article>`}),'storage-grid storage-row-group','spaced'):`<div class="empty-storage"><span>${uiIcon('storage')}</span><h2>아직 쉬고 있는 별이 없어요.</h2><p>별의 은하계에서 ‘보관하기’를 눌러보세요.<br>모든 성장 기록은 그대로 남아요.</p><button class="button secondary" data-page="room">별의 은하계로 →</button></div>`}</section>`;}
+function storedStars(){const all=state.dusts.filter(d=>d.stored);return `<section class="inventory-shelf"><div class="storage-note"><span>보관한 별 <b>${all.length}</b> / ${storageCapacity(state)}마리</span><small>꺼내면 이어서 키울 수 있어요.</small></div>${all.length?recordGroup(all.map(d=>{const info=getDust(d.id),num=copies(d.id).findIndex(x=>x.uid===d.uid)+1;return `<article class="storage-card">${dustPortrait(d,journeyComplete(d))}<div><h2>${esc(dustName(d))}${copies(d.id).length>1?' #'+num:''}</h2><p>${finalStar(state,d)?completionLabel()+' · '+inheritedLabel():'Lv.'+level(d.xp)+' · '+growthName(level(d.xp))}</p><span class="storage-story-count">이야기 ${unlockedStories(d)} / 5</span></div><div class="storage-actions">${level(d.xp)>=5?`<button class="text-button" data-rename="${d.uid}" aria-label="${esc(dustName(d))} · 별명 짓기" title="별명 짓기">${uiIcon('edit')}</button>`:''}<button class="text-button" data-shared-story="${d.uid}" aria-label="${esc(dustName(d))} · 함께 쓴 이야기" title="함께 쓴 이야기">${uiIcon('story')}</button><button class="button primary action-compact action-icon" data-take-out="${d.uid}" aria-label="${esc(dustName(d))} · 꺼내서 키우기" title="꺼내서 키우기">${uiIcon('home')}</button></div></article>`}),'storage-grid storage-row-group','spaced'):`<div class="empty-storage"><span>${uiIcon('storage')}</span><h2>아직 쉬고 있는 별이 없어요.</h2><p>별의 은하계에서 ‘보관하기’를 눌러보세요.<br>모든 성장 기록은 그대로 남아요.</p><button class="button secondary" data-page="room">별의 은하계로 →</button></div>`}</section>`;}
 function renderEmptyRoom(){
  const c=counts();
  const action=c.away || !c.stored ? '' : '<button class="button primary" data-open-storage>보관함에서 꺼내기 →</button>';
@@ -365,6 +366,7 @@ function sharedStoryEntrance(d){
  return `<section class="shared-story-entrance" aria-label="선택한 별의 기록"><header><h3>함께 쓴 이야기</h3></header><p>${esc(nextStoryClue(state,d).line)}</p><button class="button secondary full" data-shared-story="${d.uid}">함께 쓴 이야기 읽기</button><small>${sharedRecordSummary(d)}</small></section>`;
 }
 const completionLabel=()=>tripCopy('성장 완료','Growth complete');
+const inheritedLabel=()=>tripCopy('빛을 이어받은 별','Light keeper');
 const finalTitle=()=>tripCopy('마지막 관측','Final observation');
 const letterFor=id=>finalLetters[id][userPrefs.language==='en'?'en':'ko'];
 function archiveName(id,a){return a.nickname || letterFor(id).name;}
@@ -420,13 +422,13 @@ function openFinalObservation(uid){
    <button class="button secondary full" data-detail="${d.id}" data-detail-uid="${uid}">${tripCopy('지금처럼 함께 지내기','Stay together for now')}</button>
    <button class="button primary full" data-final-confirm="${uid}" ${reason?'disabled':''}>${tripCopy('추억을 간직하고 배웅하기','Keep these memories and say farewell')}</button></section>`);
  }
- const warning=tripCopy(`이제 ${name}에게 마지막 인사를 건네요. 추억은 엽서에 남아요. 이 별이 남긴 빛을 이어받은 ${letter.name}가 성장 완료 상태로 같은 자리에 머물러요. 같은 종류의 새 별은 더 태어나지 않아요. 이미 함께하는 별들은 그대로 남아요.`,`Your travels with ${name} will come to a close. Your memories will stay on this postcard. A new ${letter.name} will carry on this light in the same place, with growth complete. No more stars of this species will be born. Existing companions will stay.`);
+ const warning=tripCopy(`이제 ${name}에게 마지막 인사를 건네요. 추억은 엽서에 남아요. 이 별이 남긴 빛을 이어받은 ${letter.name}가 성장 완료 상태로 같은 자리에 머물러요. 빛을 이어받은 별은 다시 배웅할 수 없지만 보관함에서 쉬게 할 수 있어요. 같은 종류의 추가 탄생은 끝나고, 이미 함께하는 별들은 계속 자라요.`,`Your travels with ${name} will come to a close. Your memories will stay on this postcard. A new ${letter.name} will carry on this light in the same place, with growth complete. The light keeper cannot be sent away again, but can rest in storage. No more stars of this species will be born; existing companions can keep growing.`);
  storyModal('farewell',()=>openFinalObservation(uid),finalTitle(),`<div class="final-letters">
  <article class="postcard-paper"><div class="final-letter-face">${dustPortrait(d,true)}<small>${esc(name)}</small><h3>${esc(letter.title)}</h3><p>${esc(letter.front)}</p><small>${esc(memoryLine(memory))}</small></div></article>
  <details class="ui-disclosure">${disclosureSummary(tripCopy('루미의 관측 노트','Lumi’s observing note'))}<p>${esc(letter.note)}</p>${finalSources(d.id)}</details>
  <p>${esc(warning)}</p>${reason?`<p role="status">${reason}</p>`:''}
  <button class="button secondary full" data-detail="${d.id}" data-detail-uid="${uid}">${tripCopy('지금처럼 함께 지내기','Stay together for now')}</button>
- <button class="button primary full" data-final-confirm="${uid}" ${reason?'disabled':''}>${tripCopy('배웅하고 새 별 만나기','Say farewell and meet the new star')}</button></div>`);
+ <button class="button primary full" data-final-confirm="${uid}" ${reason?'disabled':''}>${tripCopy('배웅하고 별빛 이어주기','Say farewell and pass on the light')}</button></div>`);
 }
 function finalSources(id){return finalLetters[id].sources.map(s=>`<a class="story-source" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a>`).join(' ');}
 function confirmObservation(uid){
@@ -455,10 +457,10 @@ function confirmObservation(uid){
  render();
  if(individual)return openCompanionArchive(old.id,uid,true,old);
  const id=old.id,letter=letterFor(id);
- modal(tripCopy('다음 별이 눈을 떴어요','A new star opens its eyes'),`<div class="final-letters"><div class="observation-birth">
+ modal(tripCopy('별빛이 이어졌어요','The light lives on'),`<div class="final-letters"><div class="observation-birth">
  <figure>${dustPortrait(old,true)}<figcaption>${esc(archiveName(id,archive))} · ${tripCopy('마지막 관측','Farewell')}</figcaption></figure>
- <figure>${dustPortrait(state.dusts.find(d=>d.uid===archive.newUid))}<figcaption>${esc(letter.name)} · ${completionLabel()}</figcaption></figure></div>
- <p>${esc(letter.story)}</p><p>${esc(letter.back)}</p>${archiveButton(id)}<button class="button primary full" data-detail="${id}" data-detail-uid="${archive.newUid}">${tripCopy('새 별 만나기','Meet your new star')}</button></div>`);
+ <figure>${dustPortrait(state.dusts.find(d=>d.uid===archive.newUid))}<figcaption>${esc(letter.name)} · ${inheritedLabel()}</figcaption></figure></div>
+ <p>${esc(letter.story)}</p><p>${esc(letter.back)}</p>${archiveButton(id)}<button class="button primary full" data-detail="${id}" data-detail-uid="${archive.newUid}">${tripCopy('빛을 이어받은 별 만나기','Meet the light keeper')}</button></div>`);
  playStoryEmotion(old,'farewell',null,true,'.observation-birth figure:first-child');
 }
 function archiveRecordsMarkup(a){
@@ -968,11 +970,11 @@ function starIdentity(star, headingId, showPersonality=false) {
  const name=esc(dustName(star));
  const rarity=find(RARITIES,getDust(star.id).rarity).name;
  const status=star.stored?' · 보관 중':isAway(state,star.uid)?' · 모험 중':'';
- return `<div class="star-identity"><div class="compact-name"><h2 id="${headingId}" title="${name}">${name}</h2><b>${finalStar(state,star)?completionLabel():"Lv."+rank}</b></div><p class="star-meta">${growthName(rank)} · ${showPersonality?esc(displayCopy(personality(star.id).mood.name)):rarity}${status}</p></div>`;
+ return `<div class="star-identity"><div class="compact-name"><h2 id="${headingId}" title="${name}">${name}</h2><b>${finalStar(state,star)?completionLabel():"Lv."+rank}</b></div><p class="star-meta">${finalStar(state,star)?inheritedLabel():growthName(rank)} · ${showPersonality?esc(displayCopy(personality(star.id).mood.name)):rarity}${status}</p></div>`;
 }
 function starHeaderActions(star, all) {
  const away=isAway(state,star.uid);
- const picker=all.length>1?`<div class="select-field record-copy-field"><select id="recordCopy" data-record-copy="${star.id}" aria-label="보유 별 선택">${all.map((v,i)=>`<option value="${v.uid}" ${v.uid===star.uid?'selected':''}>#${i+1} ${esc(dustName(v))}</option>`).join('')}</select></div>`:'';
+ const picker=all.length>1?`<div class="select-field record-copy-field"><select id="recordCopy" data-record-copy="${star.id}" aria-label="보유 별 선택">${all.map((v,i)=>`<option value="${v.uid}" ${v.uid===star.uid?'selected':''}>#${i+1} ${esc(dustName(v))} · ${finalStar(state,v)?inheritedLabel():'Lv.'+level(v.xp)}</option>`).join('')}</select></div>`:'';
  const locationAction=star.stored?copyAction(star,'take-out','home','은하계로 꺼내기'):away?copyAction(star,'copy','survey','탐험 확인'):copyAction(star,'store','storage','보관하기');
  return `<div class="star-header-tools">${picker}<div class="copy-row">${locationAction}</div></div>`;
 }
@@ -1058,7 +1060,7 @@ function detail(id,uid=null){
  const companion=remainingCompanion(state,star);
  const companionInfo=companion?`<p class="help-text" data-care-progress>${esc(companionHint(star))}</p>`:'';
  const gift=star&&level(star.xp)>=3?giftProfile(star,resident):'';
- const profile=found?`${gift}${story}${star?observationEntry(star):archiveButton(id)}${companionInfo}${favoriteSection}${growthAction(d,star)}`:`<div class="detail-collect-target">${clueNote(recipeHint(id),'조합 단서')}<button class="button primary full" data-collect-target="${id}">이 친구를 다음 수집 목표로 →</button><p>정수 단서에 맞는 재료는 ${find(QUESTS,essenceRoute(d.essence)).name}에서 모을 수 있어요.</p><button class="button secondary full" id="detailMix">단서로 직접 조합해보기</button></div>`;
+ const profile=found?`${gift}${story}${star?observationEntry(star):archiveButton(id)}${finalStar(state,star)?`<p class="help-text">${tripCopy('빛을 이어받은 별은 다시 배웅할 수 없어요. 보관함에서 쉬게 할 수 있어요.','Light keepers cannot be sent away again, but can rest in storage.')}</p>`:''}${companionInfo}${favoriteSection}${growthAction(d,star)}`:`<div class="detail-collect-target">${clueNote(recipeHint(id),'조합 단서')}<button class="button primary full" data-collect-target="${id}">이 친구를 다음 수집 목표로 →</button><p>정수 단서에 맞는 재료는 ${find(QUESTS,essenceRoute(d.essence)).name}에서 모을 수 있어요.</p><button class="button secondary full" id="detailMix">단서로 직접 조합해보기</button></div>`;
  modal(star?esc(dustName(star)):found?d.name:'아직 만나지 못했어요.',`<div class="star-profile-body">${hero}${found&&!star?`<p class="profile-bio">${esc(displayCopy(d.story))}</p>`:''}${profile}</div>`,()=>{
   $('.modal-card').classList.add('star-detail','star-profile-dialog');
   if(star){
@@ -2642,7 +2644,7 @@ function collectionTargetContent(){
  return `<section class="collection-target target-refined" aria-label="다음에 만날 별의 단서"><header class="target-intro"><div class="target-portrait">${speciesPortrait(d.id,known)}</div><div><h4>${esc(d.name)}</h4><span class="target-catalog">도감 ${String(DUSTS.indexOf(d)+1).padStart(2,'0')} · ${known?'발견한 별':'미발견'}</span></div></header><p class="target-description">${known?'기록한 조합으로 같은 친구를 다시 만날 수 있어요.':recipeHint(d.id, {preview:true})}</p><p class="target-resource" aria-label="${find(ESSENCES,d.essence).name} 정수 보유 ${need.have}개, 필요 ${need.need}개"><i aria-hidden="true">${icon(d.essence)}</i><span>${find(ESSENCES,d.essence).name} 정수</span><small>${tripCopy(`보유 ${need.have}개 · 필요 ${need.need}개`,`Owned: ${need.have} · Needed: ${need.need}`)}</small></p><button class="button primary target-detail-button" ${known?'data-recipe="'+d.id+'"':'data-detail="'+d.id+'"'}>${known?'기록한 조합으로 만나기':'단서 살펴보기'}</button></section>${state.collectionBook.target?'<button class="text-button detail-link card-footer-action" data-clear-target>다른 친구 추천받기</button>':''}`;
 }
 function recipeRecord(d,showLabel=true){const needs=materialNeeds(state,d.id);return `<div class="recorded-recipe">${showLabel?'<span>발견한 조합법</span>':''}<div>${needs.map(n=>{const list={group:GROUPS,rarity:RARITIES,essence:ESSENCES}[n.key];return `<span>${icon(n.id)}<b>${find(list,n.id).name} ×${n.need}</b><small>보유 ${n.have}${n.missing?' · '+n.missing+'개 부족':''}</small></span>`;}).join('')}</div></div>`;}
-function renderRecipeJournal(){return `<p class="collection-intro">한 번 만난 별은 기록된 조합으로 다시 만날 수 있어요.</p><div class="recipe-journal">${DUSTS.filter(d=>knownDust(state,d.id)).map(d=>`<article><div class="recipe-journal-title">${speciesPortrait(d.id)}<h2>${d.name}</h2></div>${recipeRecord(d,false)}${completedSpecies(state,d.id)?`<p>${completionLabel()}</p>${archiveButton(d.id)}`:`<button class="button secondary full" data-recipe="${d.id}">이 조합으로 만나기 →</button>`}</article>`).join('')}</div>`;}
+function renderRecipeJournal(){return `<p class="collection-intro">${tripCopy('아직 성장 완료하지 않은 종류는 기록된 조합으로 다시 만날 수 있어요. 성장 완료한 종류는 추가 탄생하지 않아요.','Use recorded recipes for species that have not completed growth. Completed species cannot be born again.')}</p><div class="recipe-journal">${DUSTS.filter(d=>knownDust(state,d.id)).map(d=>`<article><div class="recipe-journal-title">${speciesPortrait(d.id)}<h2>${d.name}</h2></div>${recipeRecord(d,false)}${completedSpecies(state,d.id)?`<p>${completionLabel()}</p>${archiveButton(d.id)}`:`<button class="button secondary full" data-recipe="${d.id}">이 조합으로 만나기 →</button>`}</article>`).join('')}</div>`;}
 function themeClues(){
  const target=targetDust(state);
  const related=target?THEMES.filter(theme=>theme.members.includes(target.id)):[];

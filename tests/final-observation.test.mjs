@@ -138,3 +138,13 @@ test('farewell UI reveals successor story only after confirmation and depicts ac
  assert.match(result,/dustPortrait\(state\.dusts\.find\(d=>d\.uid===archive\.newUid\)\)/);
  assert.match(preview,/data-detail-uid="\$\{uid\}">\$\{tripCopy\('지금처럼 함께 지내기'/);
 });
+
+test('successor presentation distinguishes inherited light and explains the storage alternative', async()=>{
+ const {readFileSync}=await import('node:fs');
+ const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ assert.match(ui,/finalStar\(state,d\)\?'inherited-light'/);
+ assert.match(ui,/별빛이 이어졌어요/);
+ assert.match(ui,/Light keepers cannot be sent away again, but can rest in storage/);
+ assert.match(ui,/finalStar\(state,v\)\?inheritedLabel\(\)/);
+ assert.match(ui,/Completed species cannot be born again/);
+});

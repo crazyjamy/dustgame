@@ -1,4 +1,5 @@
 import {storyEmotion,socialEmotion} from './story-emotions.mjs';
+import {createIdleRotation} from './star-emotion-policy.mjs';
 import {emotionFor,eligibleEmotion} from './star-emotion-policy.mjs';
 import {playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs';
 import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs';
@@ -103,6 +104,7 @@ resumeLife(state);
 let dustFilter='all',postcardKind='adventure',postcardRoute='all',postcardShowMissing=false;
 let roomDialogOpen=false,lifeLastTick=0,hidePlacementStars=false,placementMode=false;
 let nextIdleEmotion=Date.now()+12000,pendingEmotionReturn=null,idleSerial=0;
+const idleRotation=createIdleRotation();
 let collectionTab='dust',shopTab='furniture',storageTab='stars',adventureDialogOpen=false;
 
 let deskScene=null;
@@ -1996,7 +1998,7 @@ function tickStarEmotion(){
   const rect=host.getBoundingClientRect();if(rect.width<=0||rect.height<=0||rect.bottom<=0||rect.top>=innerHeight)return;
   const d=state.dusts.find(x=>x.uid===Number(host.dataset.emotionUid));
   if(!eligibleEmotion(d)||isAway(state,d.uid))return;
-  nextIdleEmotion=now+16000;playLiveMotion(host,d,'idle',emotionFor(d.id,'idle',idleSerial++),reduced.matches);return;
+  const pick=idleRotation.next(d);if(playLiveMotion(host,d,'idle',pick.emotion,reduced.matches)){pick.commit();nextIdleEmotion=now+16000;}return;
  }
  if(page!=='room')return;
  const candidates=roomResidents(state).filter(eligibleEmotion).map(d=>({d,host:document.querySelector(`.room-dust[data-dust="${d.uid}"]`)})).filter(({host})=>{
@@ -2004,11 +2006,13 @@ function tickStarEmotion(){
   const rect=host.getBoundingClientRect();return rect.width>0&&rect.height>0&&rect.bottom>0&&rect.right>0&&rect.top<innerHeight&&rect.left<innerWidth;
  });
  const returned=candidates.find(({d})=>pendingEmotionReturn?.uid===d.uid&&pendingEmotionReturn.until>=now);
- const choice=returned||candidates[idleSerial%Math.max(1,candidates.length)];if(!choice)return;
+ idleRotation.prune(state.dusts.map(d=>d.uid));
+ const choice=returned||idleRotation.choose(candidates);if(!choice)return;
  const {d,host}=choice,kind=returned?'return':'idle';
- const seed=idleSerial++,context=!returned&&seed%2===0?(companionship(state,d)?.kind||(nearFavorite(state,d)?'favorite':null)):null;
- const emotion=socialEmotion(context,Math.floor(seed/2))||emotionFor(d.id,returned&&pendingEmotionReturn.discovery?'discovery':kind,seed);
- if(playLiveMotion(host,d,kind,emotion,reduced.matches)){nextIdleEmotion=now+16000;if(returned)pendingEmotionReturn=null;}
+ const context=!returned?(companionship(state,d)?.kind||(nearFavorite(state,d)?'favorite':null)):null;
+ const pick=returned?null:idleRotation.next(d,context?seed=>socialEmotion(context,seed):null);
+ const emotion=pick?.emotion||emotionFor(d.id,pendingEmotionReturn?.discovery?'discovery':'return',idleSerial++);
+ if(playLiveMotion(host,d,kind,emotion,reduced.matches)){nextIdleEmotion=now+16000;if(returned)pendingEmotionReturn=null;else pick.commit();}
 }
 document.addEventListener('pointerdown',()=>{if(liveMotionKind()!=='gift')stopLiveMotion();nextIdleEmotion=Date.now()+12000;},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLiveMotion();});

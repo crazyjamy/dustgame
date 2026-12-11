@@ -19,3 +19,20 @@ export function motionGate(){let current=null;return {
  end(token){if(current===token)current=null},
  stop(){const previous=current;current=null;previous?.cancel()}
 };}
+
+// Per-individual transient cursor: a global modulo can lock a star into one face.
+export function createIdleRotation(){
+ const cursors=new Map();let lastUid=null;
+ return {
+  choose(candidates){if(!candidates.length)return null;const i=candidates.findIndex(x=>x.d.uid===lastUid);return candidates[(i+1)%candidates.length];},
+  next(d,context=null){
+   const previous=cursors.get(d.uid)||{count:0,last:null,ambient:0,social:0};
+   const useContext=!!context&&previous.count%2===0;
+   let cursor=useContext?previous.social:previous.ambient;
+   let emotion=useContext?context(cursor):emotionFor(d.id,'idle',cursor);
+   if(emotion===previous.last){cursor++;emotion=useContext?context(cursor):emotionFor(d.id,'idle',cursor);}
+   return {emotion,commit(){cursors.set(d.uid,{count:previous.count+1,last:emotion,ambient:useContext?previous.ambient:cursor+1,social:useContext?cursor+1:previous.social});lastUid=d.uid;}};
+  },
+  prune(uids){const active=new Set(uids);for(const uid of cursors.keys())if(!active.has(uid))cursors.delete(uid);}
+ };
+}

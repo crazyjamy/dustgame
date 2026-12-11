@@ -1,0 +1,1636 @@
+
+
+/* Small internal navigation actions share one trailing chevron. */
+:is(#main,#modal) .text-button.detail-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-related);
+  min-height: var(--size-reading-target);
+  max-width: 100%;
+  padding: 0;
+  font-size: var(--text-body);
+  color: var(--color-link);
+  text-align: start;
+}
+.text-button.detail-link::after {
+  content: "";
+  width: .42em;
+  height: .42em;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  flex: none;
+}
+#modal .rooms-dialog .room-decades { gap: var(--space-related); margin-top: var(--space-section); }
+#modal .rooms-dialog .room-decades details {
+  border: 0; background: var(--color-surface-raised);
+  padding: 0 var(--space-panel);
+}
+#modal .rooms-dialog .room-decades details[open] { padding-bottom: var(--space-panel); }
+#modal .rooms-dialog .room-decades summary { min-height: var(--size-reading-target); padding-block: var(--space-related); }
+#modal .rooms-dialog .room-decades summary b { font-size: var(--type-item-title); color: var(--color-text-primary); }
+#modal .rooms-dialog .room-decades summary::after {
+  content: ""; width: .45rem; height: .45rem; flex: none;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+#modal .rooms-dialog .room-decades details[open] > summary::after { transform: rotate(225deg); }
+.room-decades summary svg { width: 1rem; height: 1rem; vertical-align: middle; }
+#modal .rooms-dialog .growth-levels {
+  width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: var(--space-action);
+  font-size: var(--text-body); font-variant-numeric: tabular-nums; text-align: start;
+}
+.growth-levels :is(th,td) { padding: var(--space-related) var(--space-caption); text-align: end; }
+.growth-levels th:first-child { width: 39%; text-align: start; }
+.growth-levels thead th { font-size: var(--type-metadata); font-weight: 500; color: var(--color-text-secondary); }
+.growth-levels tr[aria-current] { background: var(--color-surface-tag); color: var(--color-link); }
+.growth-levels tr[aria-current] small { font-size: var(--type-metadata); }
+
+/* 설치물 카드: 이름을 카드 맨 위에 표시 */
+#main .furniture-card > .furniture-heading {
+  margin: 0;
+  padding: 16px 20px 0;
+  font-size: var(--type-item-title);
+  font-weight: 650;
+  line-height: 1.45;
+  color: var(--color-text-primary);
+}
+
+/* 2026-11-30 화면 코멘트: 설치물 카드는 이름·그림·효과·이야기·버튼을 가운데 정렬 */
+#main .furniture-card > .furniture-heading { text-align: center; }
+#main .furniture-card .furniture-info { text-align: center; }
+#main .furniture-card .furniture-info .effect-badge { display: block; margin-inline: auto; }
+#main .furniture-card .furniture-info .recipe-material { justify-content: center; }
+#main .furniture-info .furniture-toolbar { justify-content: center; }
+
+/* 2026-11-30 화면 코멘트: 생활 기록의 본문 줄은 같은 왼쪽 선에서 시작 */
+.life-dialog .journal-line.has-art-column .journal-stars { min-width: 1.5rem; }
+.life-dialog .journal-line.has-receipt:not(.has-art-column) { display: block; }
+#modal .life-dialog .journal-line.has-receipt:not(.has-art-column) .journal-sparkles {
+  display: flex;
+  align-items: center;
+  gap: var(--space-caption);
+  margin-top: var(--space-caption);
+}
+
+/* 2026-11-30 화면 코멘트: 설치물 카드 간격을 디자인 기준(안쪽 16px, 관련 8px, 행동 12px)으로 정리 */
+#main .furniture-card > .furniture-heading { padding: var(--space-panel) var(--space-panel) 0; }
+#main .furniture-card .furniture-picture {
+  height: auto;
+  padding-block: var(--space-related);
+}
+#main .furniture-card .furniture-picture > span { margin-top: var(--space-caption); }
+#main .furniture-card .furniture-info { padding: 0 var(--space-panel) var(--space-panel); }
+#main .furniture-card .furniture-info .effect-badge { margin-top: 0; }
+
+/* 2026-11-30 화면 코멘트: 나리의 설치물 퀘스트는 모든 항목을 같은 면·여백·글자 위계로 표시 */
+#modal .quest-guide-dialog #furnitureMissions > h3 { margin: 0 0 var(--space-related); }
+#modal .quest-guide-dialog #furnitureMissions .daily-wish {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-related) 12px;
+  padding: 12px;
+  border-radius: var(--radius-field);
+  text-align: start;
+}
+#modal .quest-guide-dialog #furnitureMissions .daily-wish:not(.needs-review) { background: var(--color-surface-raised); }
+#modal .quest-guide-dialog #furnitureMissions .daily-wish + .daily-wish { margin-top: var(--space-action); }
+#modal .quest-guide-dialog #furnitureMissions .furniture-art { width: 36px; height: 36px; }
+#modal .quest-guide-dialog #furnitureMissions .daily-wish b {
+  display: block;
+  font-size: var(--type-item-title);
+  font-weight: 650;
+  line-height: 1.45;
+}
+#modal .quest-guide-dialog #furnitureMissions .daily-wish p {
+  margin: var(--space-caption) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+#modal .quest-guide-dialog #furnitureMissions .daily-wish > small {
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+}
+
+/* 2026-11-30 화면 코멘트: 나리의 오늘의 부탁은 생활 수첩처럼 카드로 표시하고 상태별 면을 나눈다 */
+#modal .quest-guide-dialog #dailyWishes > p { margin: 0 0 var(--space-related); color: var(--color-text-secondary); font-size: var(--type-metadata); }
+#modal .quest-guide-dialog #dailyWishes .wish-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: normal;
+  gap: var(--space-related);
+  padding: var(--space-panel);
+  border-radius: var(--radius-field);
+  text-align: start;
+}
+#modal .quest-guide-dialog #dailyWishes .wish-card + .wish-card { margin-top: var(--space-action); }
+#modal .quest-guide-dialog #dailyWishes .wish-card.is-open { background: var(--color-surface-raised); }
+#modal .quest-guide-dialog #dailyWishes .wish-card.is-done {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+}
+#modal #dailyWishes .wish-head { display: flex; align-items: center; gap: var(--space-related); min-width: 0; }
+#modal #dailyWishes .wish-star { display: inline-flex; flex: none; }
+#modal #dailyWishes .wish-star svg { display: block; width: 2rem; height: 2rem; }
+#modal #dailyWishes .wish-head b { display: block; font-size: var(--type-item-title); font-weight: 650; line-height: 1.45; }
+#modal #dailyWishes .wish-head small { display: block; margin-top: 2px; font-size: var(--type-metadata); line-height: 1.5; color: var(--color-text-secondary); }
+#modal #dailyWishes .wish-card.is-ready .wish-head small { color: var(--color-reward); }
+#modal #dailyWishes .wish-text { margin: 0; font-size: var(--type-reading); line-height: 1.6; color: var(--color-text-reading); }
+#modal #dailyWishes .wish-card.is-done :is(.wish-text, .wish-head b) { color: var(--color-text-secondary); }
+#modal .quest-guide-dialog #dailyWishes .wish-card .button { justify-self: stretch; width: 100%; max-width: none; min-height: var(--size-reading-target); }
+#modal #dailyWishes .wish-card .detail-link { justify-self: start; min-height: var(--size-reading-target); }
+
+/* 2026-11-30 화면 코멘트: 랜덤 탐험 카드 안의 목적지 선택 (Radio Group, 잠긴 곳은 조건 표시) */
+#modal .trip-targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-related);
+  margin: var(--space-related) 0 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+#modal .trip-targets legend {
+  grid-column: 1 / -1;
+  margin-bottom: var(--space-related);
+  padding: 0;
+  font-size: var(--type-metadata);
+  color: var(--color-text-secondary);
+}
+#modal .trip-target {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--size-reading-target);
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-field);
+  cursor: pointer;
+}
+#modal .trip-target input { position: absolute; opacity: 0; pointer-events: none; }
+#modal .trip-target span { display: grid; gap: 2px; min-width: 0; }
+#modal .trip-target b { font-size: var(--text-body); font-weight: 650; color: var(--color-text-primary); }
+#modal .trip-target small { display: inline-flex; align-items: center; gap: 4px; font-size: var(--type-metadata); color: var(--color-text-secondary); }
+#modal .trip-target small svg { width: 12px; height: 12px; }
+#modal .trip-target:has(input:checked) {
+  border-color: var(--color-action-primary);
+  box-shadow: inset 0 0 0 1px var(--color-action-primary);
+}
+#modal .trip-target:has(input:checked) b { color: var(--color-action-primary); }
+#modal .trip-target:has(input:focus-visible) { outline: 2px solid var(--color-action-primary); outline-offset: 2px; }
+#modal .trip-target.is-locked { cursor: not-allowed; opacity: .55; }
+#modal .trip-targets + p { margin-top: var(--space-caption); }
+#modal .trip-targets ~ [data-trip-start] { margin-top: var(--space-action); }
+
+/* Card lists share one gutter across the catalogue, storage and shop. */
+#main :is(.dust-grid, .storage-grid, .furniture-grid, .postcard-grid, .route-collection-grid, .theme-grid),
+#main .shop-materials > div { gap: var(--space-grid); }
+#main :is(.dust-card, .storage-card, .material-card) { min-width: 0; padding: var(--space-panel); }
+#main .storage-card { gap: var(--space-action); }
+#main :is(.dust-card, .storage-card) h2 { margin-block: var(--space-related) var(--space-caption); }
+#main .storage-note { padding: 0 0 var(--space-panel); gap: var(--space-related); flex-wrap: wrap; }
+#main .shop-materials { margin: 0 0 var(--space-section); }
+#main .shop-materials > h2 { margin: 0 0 var(--space-action); }
+#main .material-card h3 { margin: var(--space-related) 0 var(--space-caption); }
+#main .desk-heading { gap: var(--space-action); margin-bottom: var(--space-panel); }
+
+/* useAnimations state icons share the current control color and touch target. */
+@keyframes draw-check {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) #toast.show[data-kind="check"] .toast-mark path {
+    stroke-dasharray: 1;
+    animation: draw-check var(--motion-check-complete) both;
+  }
+  html:not(.reduce-motion, .simple-effects) #settings .slider-rail {
+    transition: stroke-dasharray var(--motion-settings-icon);
+  }
+  html:not(.reduce-motion, .simple-effects) #settings .slider-handle {
+    transition: transform var(--motion-settings-icon);
+  }
+  html:not(.reduce-motion, .simple-effects) #settings .icon-playing .slider-rail,
+  html:not(.reduce-motion, .simple-effects) #settings:is(:focus-visible, :active) .slider-rail { stroke-dasharray: var(--rail-active); }
+  html:not(.reduce-motion, .simple-effects) #settings .icon-playing .slider-handle,
+  html:not(.reduce-motion, .simple-effects) #settings:is(:focus-visible, :active) .slider-handle { transform: translateY(var(--slider-shift)); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) #settings:hover .slider-rail { stroke-dasharray: var(--rail-active); }
+  html:not(.reduce-motion, .simple-effects) #settings:hover .slider-handle { transform: translateY(var(--slider-shift)); }
+}
+
+/* Feedback moves the meaningful part of a glyph, inside its original hit target. */
+.ui-icon [data-motion] { transform-box: fill-box; transform-origin: center; }
+.ui-icon [data-motion="lift"], .ui-icon [data-motion="lid"] { --icon-pose: translateY(-2px); }
+.ui-icon [data-motion="down"] { --icon-pose: translateY(2px); }
+.ui-icon [data-motion="roll"], .ui-icon [data-motion="look"],
+.ui-icon [data-motion="in-left"] { --icon-pose: translateX(1.8px); }
+.ui-icon [data-motion="back"], .ui-icon [data-motion="in-right"] { --icon-pose: translateX(-1.8px); }
+.ui-icon [data-motion="forward"] { --icon-pose: translate(1.8px, -1.8px); }
+.ui-icon [data-motion="write"] { --icon-pose: translate(-1.1px, 1.1px) rotate(-6deg); }
+.ui-icon [data-motion="turn"] { --icon-pose: rotate(16deg); }
+.ui-icon [data-motion="rotate"] { --icon-pose: rotate(62deg); }
+.ui-icon [data-motion="hand"] { transform-box: view-box; transform-origin: 12px 12px; --icon-pose: rotate(35deg); }
+.ui-icon [data-motion="page"] { transform-origin: left center; --icon-pose: scaleX(.66) skewY(-5deg); }
+.ui-icon [data-motion="flap"] { transform-origin: center top; --icon-pose: scaleY(.35); }
+.ui-icon [data-motion="wave"] { transform-origin: left center; --icon-pose: skewY(-7deg) scaleX(.92); }
+.ui-icon [data-motion="tile"] { --icon-pose: scale(.72); }
+.ui-icon [data-motion="beat"] { --icon-pose: scale(1.12); }
+.ui-icon [data-motion="glint"] { --icon-pose: scale(.83) rotate(14deg); }
+/* Heart, Moon and Volume gestures adapted from useAnimations. */
+@keyframes heart-pulse { 50% { transform: scale(.9); } }
+@keyframes moon-rock {
+  20% { transform: rotate(-14deg) scale(1.04); }
+  40% { transform: rotate(7.7deg) scale(.98); }
+  60% { transform: rotate(-4.24deg); }
+  80% { transform: rotate(2.33deg); }
+}
+@keyframes sound-wave {
+  0%, 100% { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: .15 1; stroke-dashoffset: -.425; }
+}
+@keyframes icon-gesture {
+  0%, 100% { transform: none; }
+  45% { transform: var(--icon-pose); }
+}
+@keyframes icon-trace {
+  0% { stroke-dashoffset: .82; }
+  100% { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) :is(.ui-icon.icon-playing, #toast.show:not([data-kind="check"]) .toast-mark .ui-icon) [data-motion] {
+    animation: var(--icon-gesture-name, icon-gesture) var(--motion-icon-gesture) var(--motion-easing-gesture) var(--icon-delay, var(--motion-instant)) 1;
+  }
+  .ui-icon [data-motion="heart-pulse"] { --icon-gesture-name: heart-pulse; }
+  .ui-icon [data-motion="moon-rock"] { --icon-gesture-name: moon-rock; }
+  .ui-icon [data-motion="sound-wave"] { --icon-gesture-name: sound-wave; }
+  html:not(.reduce-motion, .simple-effects) .ui-icon.icon-playing [data-motion="trace"] {
+    stroke-dasharray: 1;
+    animation-name: icon-trace;
+  }
+}
+.ui-icon.action-glyph {
+  --icon-size: var(--size-icon-small);
+  margin-inline-end: var(--space-caption);
+  vertical-align: -.15em;
+}
+.collection-tabs .action-glyph { margin-inline-end: 0; }
+@media (max-width: 480px) {
+  .app-shell .shop-tabs[role="tablist"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-caption);
+  }
+  .app-shell .shop-tabs[role="tablist"] button[role="tab"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, max-content);
+    justify-content: center;
+    gap: var(--space-caption);
+    min-width: 0;
+    padding-inline: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+#modal .license-dialog .license-group {
+  display: grid;
+  gap: var(--space-related);
+  min-width: 0;
+}
+#modal .license-dialog .license-group h3 {
+  margin: var(--space-action) 0 0;
+}
+#modal .license-dialog .license-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#modal .license-dialog .license-item small {
+  font-weight: normal;
+  color: var(--color-text-secondary);
+}
+#modal .license-dialog .license-item p {
+  margin: 0 0 var(--space-related);
+  line-height: 1.6;
+}
+#modal .license-dialog .license-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-action);
+}
+#modal .license-dialog .license-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent-highlight);
+  text-decoration: underline;
+}
+#modal .license-dialog pre {
+  max-height: 36vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  margin: var(--space-related) 0 var(--space-panel);
+  padding: var(--space-action);
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-card);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+/* Block text and image copying in the game; the star nickname field stays editable. */
+html, body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+img, svg { -webkit-user-drag: none; }
+input, textarea, select {
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+#nicknameInput {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+#modal .story-reader-footer .story-page-nav {
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+}
+#modal .story-page-nav .record-menu { padding: 0; }
+.record-menu .ui-icon { width: 24px; height: 24px; }
+#summon .ui-icon[data-icon="infinity"] { width: 24px; height: 24px; flex: none; }
+@keyframes birth-infinity {
+  0%, 74%, 100% { stroke-dasharray: 100 0; }
+  17%, 44% { stroke-dasharray: 10 90; }
+  0% { stroke-dashoffset: 0; }
+  74%, 100% { stroke-dashoffset: -400; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .infinity-trace {
+    animation: birth-infinity var(--motion-birth-infinity) var(--motion-easing-gesture) infinite;
+  }
+}
+
+#modal .trip-book nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; }
+#modal .trip-book nav .trip-tab { padding-inline:4px; white-space:normal; }
+#modal .lumi-options summary { cursor:pointer; min-height:44px; align-content:center; }
+#modal .lumi-options .button { width:100%; margin-block:3px; }
+#collectionPanel .lumi-place { display:grid; gap:12px; text-align:start; }
+#collectionPanel .lumi-place > header,
+#collectionPanel .lumi-place .lumi-recipe,
+#collectionPanel .lumi-place .lumi-remaining { display:grid; gap:4px; min-width:0; margin:0; }
+#collectionPanel .lumi-place :is(h3,h4,p,ul) { margin:0; line-height:1.45; }
+#collectionPanel .lumi-place header h3 { font-size:var(--type-item-title); color:var(--color-text-primary); }
+#collectionPanel .lumi-place p { font-size:var(--text-body); color:var(--color-text-reading); }
+#collectionPanel .lumi-place .recipe-material,
+#collectionPanel .lumi-place .lumi-remaining h4,
+#collectionPanel .lumi-place .help-text { color:var(--color-text-secondary); font-size:var(--type-metadata); }
+#collectionPanel .lumi-place .lumi-remaining ul { padding-inline-start:1.2em; color:var(--color-text-reading); font-size:var(--text-body); }
+#collectionPanel .lumi-place > .button { margin-block:0; }
+#modal .trip-book-content > .lumi-place[aria-disabled="true"] { background:var(--color-surface-panel); }
+#collectionPanel .lumi-place[aria-disabled="true"] :is(h3,h4,p) { color:var(--color-text-disabled); }
+#collectionPanel .lumi-place[aria-disabled="true"] .furniture-art { filter:grayscale(1); opacity:.65; }
+
+#modal .trip-book-content > .button { margin-block:8px; }
+
+/* Keep survey preparation and its history inside the notebook's scrolling panel. */
+#modal .desk-entry .survey-field { display:grid; gap:var(--space-related,8px); min-width:0; }
+#modal .desk-entry .desk-entry-body { gap:12px; }
+#modal .desk-entry .desk-entry-body .detail-link { margin:0; }
+#modal .trip-book-content > .survey-back { margin:12px 0 0; }
+#modal .expedition-entry > .desk-history { margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
+#modal .desk-history article { overflow-wrap:anywhere; }
+.desk-heading > div { min-width:0; overflow-wrap:anywhere; }
+.desk-help { margin-block:8px; color:var(--color-text-secondary); }
+.desk-help summary { cursor:pointer; align-content:center; min-height:44px; }
+.desk-help .desk-input-note { margin-block:0 8px; text-align:start; }
+.desk-controls .button,.desk-heading .button { min-height:44px; }
+@media (max-width:600px) {
+ .desk-controls { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+ .desk-heading { align-items:center; }
+ .desk-heading .button { max-width:45%; white-space:normal; }
+ .desk-page .desk-objectives { gap:4px 8px; }
+}
+.trip-book-dialog .trip-book-content { scrollbar-gutter:stable; }
+
+#modal .nari-tabs > button[role="tab"] { white-space:normal; line-height:1.25; text-align:center; }
+#modal #goalPanel .mission-section { margin:0 0 16px; text-align:start; }
+#modal #goalPanel .nari-wishes { margin-top:24px; }
+#modal #goalPanel .nari-row { display:grid; grid-template-columns:36px minmax(0,1fr); gap:8px 12px; align-items:center; padding:12px; border-radius:var(--radius-card); }
+#modal #goalPanel .nari-row + .nari-row { margin-top:8px; }
+#modal #goalPanel .nari-row:not(.needs-review) { background:var(--color-surface-raised); }
+#modal #goalPanel .nari-row p { margin:4px 0 0; text-align:start; }
+#modal #goalPanel .nari-row > :is(button,small) { grid-column:2; justify-self:start; margin:0; }
+#modal .nari-art, #modal .nari-art > :is(span,svg), #modal .nari-art svg { width:36px; height:36px; display:block; }
+#modal .nari-wishes > small { display:block; margin-top:8px; color:var(--color-text-secondary); }
+
+/* Completed groups keep their reading and decoration controls available. */
+.completed-cards-heading,
+#modal .completed-cards-heading { grid-column:1 / -1; margin:var(--space-section) 0 0; color:var(--color-text-secondary); font-size:var(--text-label); text-align:start; }
+.completed-cards-heading small { font:inherit; font-variant-numeric:tabular-nums; }
+#modal .progress-complete :is(.nari-art,.furniture-art),
+.theme-card.progress-complete .theme-card-title > svg { filter:grayscale(1); }
+#modal .daily-wish.progress-complete :is(b,p),
+#modal .rooms-dialog .room-decades .progress-complete summary b,
+.theme-card.progress-complete h2,
+#modal .theme-clue-link.progress-complete b { color:var(--color-text-secondary); }
+
+#modal .star-record-card {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#modal .journal-postcard.star-record-card::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--record-color, var(--color-brand-primary)) 34%, var(--record-color, var(--color-brand-primary)) 57%, transparent);
+  opacity: .65;
+}
+/* Use a small new-entry marker; reserve the reward surface for a claim. */
+#modal .life-dialog .journal-section.needs-review {
+  background: var(--color-surface-raised);
+}
+#modal .life-dialog .journal-section.needs-review > h3::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 7px;
+  vertical-align: middle;
+  border-radius: var(--radius-circle);
+  background: var(--color-reward);
+}
+#main .theme-card.progress-complete,
+#modal .quest-guide-dialog .daily-wish.progress-complete {
+  background: transparent;
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: none;
+}
+#modal .mission-notes { display: grid; gap: var(--space-related); }
+#modal .mission-notes > .observation-note { margin: 0; }
+#modal .observation-note > h3::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 7px;
+  vertical-align: middle;
+  border-radius: var(--radius-circle);
+  background: var(--record-color);
+}
+html:not(.simple-effects) .star-record-card.has-foil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at var(--foil-x, 50%) var(--foil-y, 35%), #fcf4ff55, transparent 55%),
+    linear-gradient(115deg, transparent 25%, #8cf7dd44 41%, #a6bfff66 48%, #ffb4da55 54%, #ffe3ad33 60%, transparent 75%);
+  background-size: 100% 100%, 240% 100%;
+  background-position: center, var(--foil-x, 50%) center;
+  --foil-rest-opacity: .1;
+  opacity: var(--foil-rest-opacity);
+}
+html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-within)::before {
+  opacity: .27;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil {
+    transition: transform var(--motion-postcard-tilt);
+  }
+  html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil.foil-active {
+    transform: perspective(900px) rotateX(var(--foil-tilt-x)) rotateY(var(--foil-tilt-y));
+  }
+  html:not(.reduce-motion, .simple-effects) .star-record-card.has-foil::before {
+    animation: postcard-foil-reveal var(--motion-postcard-reveal) var(--motion-easing-gesture);
+    transition: opacity var(--motion-postcard-highlight);
+  }
+}
+@keyframes postcard-foil-reveal {
+  0% { background-position: center, 78% center; opacity: 0; }
+  50% { opacity: .3; }
+  100% { background-position: center, var(--foil-x, 50%) center; }
+}
+
+#collectionPanel .postcard-type-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radius-field);
+  background: var(--color-surface-panel);
+  border: 1px solid var(--color-border-subtle);
+  margin-bottom: var(--space-panel);
+}
+#collectionPanel .postcard-type-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .4rem;
+  border: 0;
+  border-radius: var(--radius-segment);
+  color: var(--color-text-secondary);
+  background: transparent;
+  font: inherit;
+}
+#collectionPanel .postcard-type-switch button[aria-selected="true"] {
+  background: var(--color-glass-active);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.postcard-type-switch .ui-icon { width: 1rem; height: 1rem; }
+.postcard-type-switch small { font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.postcard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.25rem;
+  padding-block: .25rem .75rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: var(--text-label);
+}
+.postcard-place, .postcard-controls .setting-switch {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: var(--size-reading-target);
+}
+.postcard-place label { flex: none; }
+.postcard-place .select-field { width: 10rem; }
+.postcard-controls .setting-switch { cursor: pointer; }
+@media (max-width: 32rem) {
+  .postcard-place, .postcard-controls .setting-switch { width: 100%; justify-content: space-between; }
+  .postcard-place .select-field { flex: 0 1 65%; }
+}
+
+/* All story-note hosts use the same dark panel beneath the raised author cards. */
+#modal .modal-card:has(.observation-note) {
+  background: var(--color-surface-panel);
+}
+
+/* Related records share a surface; controls and available rewards carry the emphasis. */
+#modal :is(.quest-guide-dialog, .life-dialog, .trip-book-dialog, .settings-dialog, .rooms-dialog) {
+  --glass-tint: var(--color-surface-panel);
+  background-color: var(--color-surface-panel);
+}
+#modal .quest-guide-dialog #goalPanel > section:is(.mission-section, .nari-current-goal),
+#modal .quest-guide-dialog .mission-section#furnitureMissions,
+#modal .life-dialog .journal-section,
+#modal :is(.related-themes, .room-decades, .material-set),
+#modal .settings-dialog :is(.settings-actions, .player-options) {
+  min-inline-size: 0;
+  padding: var(--space-panel);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+  box-shadow: none;
+  text-align: start;
+}
+#modal #goalPanel > :is(.mission-section, .nari-current-goal) { margin: 0; }
+#modal .quest-guide-dialog #goalPanel { display: grid; gap: var(--space-section); grid-template-columns: minmax(0, 1fr); }
+#modal #goalPanel .nari-postcard > p {
+  margin: 0 0 var(--space-action);
+  color: var(--color-text-reading);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+#modal #goalPanel > .mission-section { container-type: inline-size; }
+#modal .life-dialog .journal-section + .journal-section { margin-block-start: var(--space-section); }
+#modal #goalPanel .nari-row,
+#modal .quest-guide-dialog #furnitureMissions .daily-wish,
+#modal .life-dialog .journal-section .life-entry,
+#modal .related-themes .theme-clue-link,
+#modal :is(.rooms-dialog, .quest-guide-dialog) .room-decades details,
+#modal .desk-history article,
+#modal .settings-actions > .record-help,
+#modal .settings-dialog .player-options > .record-help,
+#modal .material-set > div > span {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-flat);
+  background: transparent;
+  box-shadow: none;
+}
+#modal #goalPanel .nari-row:not(.needs-review) { background: transparent; }
+#modal #goalPanel .nari-row + .nari-row,
+#modal #furnitureMissions .daily-wish + .daily-wish,
+#modal .desk-history article + article { margin-block-start: var(--space-action); }
+#modal #goalPanel .mission-section h3,
+#modal #furnitureMissions h3 { margin-block-end: var(--space-related); }
+#modal .life-dialog .journal-section .life-timeline { padding: 0; border: 0; background: transparent; }
+#modal .life-dialog .journal-claims .journal-reward {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-related);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+#modal .journal-claims .journal-reward + .journal-reward { margin-block-start: var(--space-action); }
+#modal .journal-claims .journal-reward small { color: var(--color-text-reading); }
+#modal #goalPanel .goal-outcome { padding-inline: 0; }
+#modal #dailyWishes > .detail-link {
+  display: block;
+  width: 100%;
+  min-height: var(--size-reading-target);
+  margin: var(--space-action) 0 0;
+  border-top: 1px solid var(--color-border-subtle);
+  text-align: center;
+}
+#modal #dailyWishes .progress-complete, #modal #furnitureMissions .progress-complete {
+  background: transparent; border: 0; box-shadow: none;
+}
+#modal #furnitureMissions .progress-complete :is(b, p, small) { color: var(--color-text-secondary); }
+#modal #furnitureMissions {
+  display: grid;
+  gap: var(--space-action);
+  text-align: start;
+}
+#modal #furnitureMissions .furniture-quest-card {
+  scroll-margin-block-start: var(--space-panel);
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-related) var(--space-action);
+  padding: var(--space-panel);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+}
+#modal .furniture-quest-card > svg { width: 40px; height: 40px; }
+#modal .furniture-quest-card > div { overflow-wrap: anywhere; }
+#modal .furniture-quest-card p { margin: var(--space-related) 0 0; }
+#modal .furniture-quest-card > :is(small, button) { grid-column: 2; justify-self: start; margin: 0; }
+#modal .furniture-quest-card > small {
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+  font-weight: 400;
+}
+#modal #furnitureMissions .furniture-quest-card.needs-review { background: var(--color-reward-surface); }
+#modal #furnitureMissions .furniture-quest-card.progress-complete { background: var(--color-surface-panel); }
+#modal .settings-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-action); }
+#modal .settings-dialog .record-help {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-action);
+  min-block-size: var(--size-reading-target);
+  color: var(--color-text-primary);
+  line-height: 1.5;
+}
+#modal .settings-dialog .record-help > span { flex: 0 0 24px; }
+#modal .settings-dialog .record-help > b { min-width: 0; overflow-wrap: anywhere; text-align: start; }
+#modal .settings-dialog .settings-field-label { cursor: pointer; }
+#modal .settings-dialog #reset > :is(b, span) { color: var(--color-error-text); }
+#modal .material-set > div { gap: var(--space-action); }
+#modal .settings-dialog .player-options > summary { min-block-size: var(--size-reading-target); }
+#modal :is(#goalPanel, #furnitureMissions, .journal-section) .button.secondary {
+  background: var(--color-surface-tag);
+  min-height: var(--size-reading-target);
+}
+@media (hover: hover) {
+  #modal :is(#goalPanel, #furnitureMissions, .journal-section) .button.secondary:enabled:hover,
+  #modal .settings-actions > .action-list-row:not(:disabled, [aria-disabled="true"]):hover,
+  #modal .related-themes .theme-clue-link:enabled:not(.progress-complete, [aria-disabled="true"]):hover { background: var(--color-surface-hover); }
+}
+@container (min-width: 350px) {
+  #modal #goalPanel .nari-row { grid-template-columns: 36px minmax(0,1fr) auto; }
+  #modal #goalPanel .nari-row > :is(button,small) { grid-column: 3; justify-self: end; }
+}
+
+/* Repeated rows share a surface. Grids of independent cards sit directly on the page. */
+#main .shop-balance, #main #shopPanel .shop-materials {
+  min-width: 0;
+  padding: var(--space-panel);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+  box-shadow: none;
+}
+#main .upgrade-card, #main .fairy-shop-card { background: var(--color-surface-raised); }
+#main .furniture-card .furniture-info .journey-cue,
+#main #shopPanel .blueprint-card .journey-cue,
+#collectionPanel .recipe-journal .recorded-recipe > div > span {
+  padding-inline: 0;
+  border: 0;
+  border-radius: var(--radius-flat);
+  background: transparent;
+  box-shadow: none;
+}
+#main :is(.shop-balance, .upgrade-card, .fairy-shop-card) { margin-block-end: var(--space-section); }
+#main .inventory-shelf + .inventory-shelf { margin-block-start: var(--space-section); }
+#main .shop-currency {
+  min-width: 0; padding: 0; border: 0; background: transparent;
+}
+#main .inventory-shelf > h2, #main #shopPanel .shop-materials > h2 {
+  margin: 0 0 var(--space-action);
+  color: var(--color-text-primary);
+  font-size: var(--type-section-title);
+}
+#main .inventory-shelf > h2 small { color: var(--color-text-secondary); font-size: var(--type-metadata); }
+#main #shopPanel .shop-materials { container-type: inline-size; }
+#shopPanel .shop-materials + .shop-materials { margin-block-start: var(--space-section); }
+#main #shopPanel .shop-materials > div {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: var(--space-action);
+}
+#main #shopPanel .shop-materials .material-card {
+  display: grid;
+  grid-template-columns: 36px minmax(0,1fr) auto;
+  grid-template-areas: "art name buy" "art stock buy";
+  gap: 2px var(--space-action);
+  align-items: center;
+  text-align: start; min-width: 0; padding: 0;
+  background: transparent; box-shadow: none; border: 0;
+}
+#main #shopPanel .material-card > :first-child { grid-area: art; width: 36px; height: 36px; margin: 0; }
+#main #shopPanel .material-card > h3 { grid-area: name; margin: 0; font-size: var(--type-item-title); }
+#main #shopPanel .material-card > p { grid-area: stock; margin: 0; color: var(--color-text-secondary); }
+#main #shopPanel .material-card > .button {
+  grid-area: buy; width: auto; min-height: var(--size-reading-target);
+  max-width: 100%; margin: 0; white-space: normal; overflow-wrap: anywhere;
+}
+@container (max-width: 19rem) {
+  #main #shopPanel .shop-materials .material-card {
+    grid-template-columns: 32px minmax(0,1fr);
+    grid-template-areas: "art name" "art stock" ". buy";
+  }
+  #main #shopPanel .material-card > .button { justify-self: start; margin-block-start: var(--space-caption); }
+}
+#main #shopPanel .furniture-card,
+#storagePanel :is(.storage-card, .furniture-card, .empty-storage),
+#collectionPanel :is(.dust-card:not(.undiscovered), .recipe-journal > article, .postcard-thumb:not(.missing-letter)) {
+  background: var(--color-surface-raised); border: 0; border-radius: var(--radius-card); box-shadow: none;
+}
+#main :is(#shopPanel, #storagePanel, #collectionPanel) .button.secondary:enabled {
+  background: var(--color-surface-tag);
+  min-height: var(--size-reading-target);
+}
+#storagePanel .storage-note { margin: 0 0 var(--space-action); padding: 0; border: 0; }
+#main #storagePanel .storage-card {
+  display: grid; grid-template-columns: auto minmax(0,1fr);
+  gap: var(--space-related) var(--space-action); align-content: start; padding: var(--space-panel);
+}
+#storagePanel .storage-actions { grid-column: 1/-1; justify-self: end; flex-wrap: wrap; }
+#main #collectionPanel .dust-card.undiscovered,
+#collectionPanel .missing-letter {
+  background: transparent; border: 1px solid var(--color-border-subtle); box-shadow: none;
+}
+#collectionPanel .route-postcards + .route-postcards { margin-block-start: var(--space-section); }
+@media (hover: hover) {
+  #main :is(#shopPanel, #storagePanel, #collectionPanel) .button.secondary:enabled:hover,
+  #main #collectionPanel .dust-card:enabled:not([aria-disabled="true"]):hover { background: var(--color-surface-hover); }
+}
+
+/* State changes stay immediate; only the visual feedback uses these recipes. */
+@keyframes popup-expand { from { opacity: .75; scale: .88; } to { opacity: 1; scale: 1; } }
+@keyframes surface-appear { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0; } }
+@keyframes section-appear { from { opacity: var(--motion-section-start-opacity); translate: 0 var(--motion-section-offset-y); } to { opacity: 1; translate: 0; } }
+@keyframes surface-dismiss { to { opacity: 0; translate: 0 3px; } }
+@keyframes blanket-appear { from { background-color: transparent; } }
+@keyframes blanket-dismiss { to { background-color: transparent; } }
+@keyframes tab-underline { from { scale: 0 1; } to { scale: 1; } }
+@keyframes selection-appear { from { opacity: .64; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    html:not(.reduce-motion,.simple-effects) :is(button,a[href],summary,[role="button"]):hover:not(:active,:disabled,[aria-disabled="true"],.room-dust,.pet-portrait,[data-room-item],.navigation button) {
+      transition: background-color var(--motion-button-hover), border-color var(--motion-button-hover),
+        box-shadow var(--motion-button-hover), scale var(--motion-button-release);
+    }
+    html:not(.reduce-motion,.simple-effects) :is(.room-dust,.pet-portrait):hover .dust-art { scale: 1.025; }
+  }
+  html:not(.reduce-motion,.simple-effects) :is(.room-dust,.pet-portrait) .dust-art { transition: scale var(--motion-star-hover); }
+  html:not(.reduce-motion,.simple-effects) :is(.room-dust,.pet-portrait):active .dust-art { scale: .97; transition: scale var(--motion-star-press); }
+
+  html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="enter"] { animation: blanket-appear var(--motion-blanket-enter); }
+  html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="enter"] > .modal-card { transform-origin: center; animation: popup-expand var(--motion-modal-enter); }
+  html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="exit"] { animation: blanket-dismiss var(--motion-blanket-exit) forwards; }
+  html:not(.reduce-motion,.simple-effects) #modal[data-motion-phase="exit"] > .modal-card { animation: surface-dismiss var(--motion-modal-exit) forwards; }
+  html:not(.reduce-motion,.simple-effects) #dustPopup > [data-motion-phase="enter"] { animation: popup-expand var(--motion-popup-enter); }
+  html:not(.reduce-motion,.simple-effects) #dustPopup > [data-motion-phase="exit"] { animation: surface-dismiss var(--motion-popup-exit) forwards; }
+
+  html:not(.reduce-motion,.simple-effects) :is(#main, #modal, #dustPopup) .section-enter {
+    animation: section-appear var(--motion-section-enter) backwards;
+    animation-delay: calc(var(--section-lead) + min(calc(var(--section-order) * var(--motion-section-stagger)), var(--motion-section-max-delay)));
+  }
+  :is(#modal,#dustPopup) .section-enter {
+    --motion-section-enter: var(--motion-duration-short4) var(--motion-easing-standard-decelerate);
+    --motion-section-stagger: 40ms;
+    --motion-section-offset-y: 2px;
+  }
+  :is(#modal,#dustPopup) .section-opening {
+    --section-lead: var(--motion-duration-short3);
+    --motion-section-stagger: 65ms;
+    --motion-section-max-delay: var(--motion-duration-short4);
+    --motion-section-offset-y: 0px;
+    --motion-section-start-opacity: 0;
+  }
+  html:not(.reduce-motion,.simple-effects) .content-enter { animation: selection-appear var(--motion-content-enter); }
+
+  html:not(.reduce-motion,.simple-effects) [data-tab-motion] {
+    position: relative;
+    border-bottom-color: transparent !important;
+  }
+  html:not(.reduce-motion,.simple-effects) [data-tab-motion]::after {
+    content: ''; position: absolute; inset: auto 0 -2px; height: 2px; pointer-events: none;
+    background: var(--color-accent-highlight); transform-origin: left;
+    animation: tab-underline var(--motion-tab-select);
+  }
+  html:not(.reduce-motion,.simple-effects) [data-tab-motion="back"]::after { transform-origin: right; }
+  html:not(.reduce-motion,.simple-effects) [data-selection-motion="tab"] { animation: selection-appear var(--motion-tab-select); }
+  html:not(.reduce-motion,.simple-effects) [data-selection-motion="filter"] { animation: selection-appear var(--motion-filter-select); }
+
+  html:not(.reduce-motion,.simple-effects) .switch-track { transition: background-color var(--motion-switch-toggle), border-color var(--motion-switch-toggle); }
+  html:not(.reduce-motion,.simple-effects) .switch-control > input:checked + .switch-track { justify-content: start; }
+  html:not(.reduce-motion,.simple-effects) .switch-track::before { transition: translate var(--motion-switch-toggle); }
+  html:not(.reduce-motion,.simple-effects) input:checked + .switch-track::before {
+    translate: calc(var(--size-switch-track) - var(--size-switch-thumb) - .25rem - 2px) 0;
+  }
+  html:not(.reduce-motion,.simple-effects) .recipe-drawer summary::before { transition: transform var(--motion-disclosure-toggle); }
+  html:not(.reduce-motion,.simple-effects) details[open] > :not(summary) { animation: selection-appear var(--motion-disclosure-toggle); }
+
+  @supports (transition-behavior: allow-discrete) {
+    html:not(.reduce-motion,.simple-effects) #uiTooltip {
+      transition: opacity var(--motion-tooltip-enter), display var(--motion-tooltip-enter) allow-discrete;
+    }
+    html:not(.reduce-motion,.simple-effects) #uiTooltip[hidden] {
+      opacity: 0; pointer-events: none;
+      transition: opacity var(--motion-tooltip-exit), display var(--motion-tooltip-exit) allow-discrete;
+    }
+    @starting-style { html:not(.reduce-motion,.simple-effects) #uiTooltip:not([hidden]) { opacity: 0; } }
+  }
+  @supports selector(select::picker(select)) {
+    html:not(.reduce-motion,.simple-effects) .select-field select::picker-icon { transition: rotate var(--motion-field-open); }
+    html:not(.reduce-motion,.simple-effects) .select-field select:open::picker(select) { animation: surface-appear var(--motion-field-open); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion,.simple-effects) .room-playfield .move-ready::before {
+    animation: selection-appear var(--motion-drag-pickup);
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room.dragging-dust .room-dust .dust-art { scale: 1; }
+  html:not(.reduce-motion,.simple-effects) .dust-room.dragging-dust :is(.selection-aura,.adventure-keeper) {
+    transition: opacity var(--motion-drop-target), box-shadow var(--motion-drop-target);
+  }
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+    html:not(.reduce-motion,.simple-effects) details::details-content {
+      opacity: 0;
+      transition: opacity var(--motion-disclosure-close), content-visibility var(--motion-disclosure-close) allow-discrete;
+    }
+    html:not(.reduce-motion,.simple-effects) details[open]::details-content {
+      opacity: 1;
+      transition: opacity var(--motion-disclosure-toggle), content-visibility var(--motion-disclosure-toggle) allow-discrete;
+    }
+    html:not(.reduce-motion,.simple-effects) details[open] > :not(summary) { animation: none; }
+  }
+  @supports selector(select::picker(select)) and (transition-behavior: allow-discrete) {
+    html:not(.reduce-motion,.simple-effects) .select-field select::picker(select) {
+      opacity: 0;
+      transition: opacity var(--motion-field-close), display var(--motion-field-close) allow-discrete, overlay var(--motion-field-close) allow-discrete;
+    }
+    html:not(.reduce-motion,.simple-effects) .select-field select:open::picker(select) {
+      animation: none;
+      opacity: 1;
+      transition: opacity var(--motion-field-open);
+    }
+    @starting-style { html:not(.reduce-motion,.simple-effects) .select-field select:open::picker(select) { opacity: 0; } }
+  }
+}
+
+/* Native edits, gestures and keyboard focus track the player immediately. */
+:is(input:not([type="checkbox"]), .room-playfield .moving-item, #deskCanvas) {
+  transition-duration: var(--motion-input-direct);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) [data-selection-motion="choice"] {
+    animation: selection-appear var(--motion-choice-change);
+  }
+  html:not(.reduce-motion, .simple-effects) .pull-refresh-feedback {
+    animation: selection-appear var(--motion-refresh-hint);
+  }
+  html:not(.reduce-motion, .simple-effects) .care-mode [data-room-item="furniture"] {
+    transition: scale var(--motion-button-release);
+  }
+  html:not(.reduce-motion, .simple-effects) .care-mode [data-room-item="furniture"]:active {
+    scale: .97;
+    transition: scale var(--motion-button-press);
+  }
+}
+
+.ornament-preview {display:grid;justify-items:center;gap:.65rem;margin:1rem auto}
+.ornament-preview .furniture-art {width:7rem;height:7rem}
+.ornament-preview figcaption {font-size:.875rem}
+
+.furniture-upgrade-row {display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:4px;margin-top:var(--space-action)}
+#dustPopup .compact-actions .furniture-design-button, .furniture-upgrade-row .furniture-design-button {display:inline-grid;place-items:center;width:44px;height:44px;margin:0;padding:0}
+.furniture-upgrade-row .button {margin:0}
+
+#modal .settings-dialog .settings-actions > .action-list-row,
+#main .collection-designs .design-expedition > button.chapter-list-row,
+#main .sky-notebook .sky-notes-group > details > summary.chapter-list-row,
+#main .sky-archive .sky-archive-list > button.chapter-list-row,
+#modal .related-themes .theme-clue-link,
+#modal .observation-note[data-note-author="lumi"] > a[href] {
+  box-sizing: border-box;
+  inline-size: calc(100% + 2 * var(--space-action-row-outset));
+  min-block-size: var(--size-reading-target);
+  margin-inline: calc(0px - var(--space-action-row-outset));
+  padding-inline: var(--space-action-row-outset);
+  border-radius: var(--radius-button);
+  text-align: start;
+}
+@media (hover: hover) {
+  #modal .observation-note[data-note-author="lumi"] > a[href]:hover { background: var(--color-surface-hover); }
+}
+
+
+
+/* Resting shape owns the hover surface, including the inset postcard segment. */
+@media (hover: hover) {
+  .app-shell > .topbar .wallet > button:enabled:not([aria-disabled="true"], :active):hover,
+  .app-shell > .navigation > button:enabled:not(.active, [aria-disabled="true"], :active):hover,
+  #collectionPanel .postcard-type-switch button[aria-selected="false"]:enabled:not([aria-disabled="true"], :active):hover {
+    background-color: var(--color-surface-hover);
+  }
+  #modal .trip-book .trip-tab[aria-pressed="false"]:enabled:not([aria-disabled="true"]):hover {
+    color: var(--color-text-primary);
+    border-bottom-color: var(--color-border-control);
+  }
+}
+
+/* The panel owns its trailing space. Nested postcard tabs share the outer inset. */
+:is(#main, #modal) [role="tabpanel"]:not(#postcardKindPanel),
+#modal .trip-book-content {
+  padding-block-end: var(--space-panel);
+}
+:is(#main, #modal) [role="tabpanel"] > :first-child,
+#modal .trip-book .trip-book-content > :first-child {
+  margin-block-start: 0;
+}
+:is(#main, #modal) [role="tabpanel"] > :last-child,
+#modal .trip-book .trip-book-content > :last-child {
+  margin-block-end: 0;
+}
+
+.furniture-upgrade-row > :only-child { grid-column: 1 / -1; }
+.ornament-controls {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-related);
+  margin-block-start: var(--space-action);
+  text-align: center;
+}
+.ornament-controls > small {
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ornament-controls .ornament-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-related);
+  min-height: var(--size-reading-target);
+  margin: 0;
+}
+
+#modal .modal-heading.story-heading { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; }
+#modal .story-heading .story-back { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:var(--radius-circle); color:inherit; background:transparent; }
+.story-back .ui-icon { width:20px; height:20px; }
+
+#modal .modal-card .reader-navigation.story-page-nav {
+  display: grid;
+  gap: var(--space-related);
+  margin-block-start: var(--space-action);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modal .reader-navigation.story-page-nav > .button { width: 100%; min-height: 44px; margin: 0; }
+
+.furniture-upgrade-row > :only-child { grid-column: 1 / -1; }
+
+.shared-book-profile > .furniture-art { height: auto; aspect-ratio: 1; }
+#modal .reader-navigation > button:only-child { grid-column: 1 / -1; }
+
+#modal .rooms-dialog .rooms-intro {
+  padding: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+  margin: 0 0 var(--space-action);
+}
+#modal .rooms-dialog .room-level-next {
+  background: var(--color-surface-raised);
+  border: 0;
+  padding: var(--space-panel);
+  gap: var(--space-related);
+}
+#modal .room-level-next > h3 {
+  margin: 0;
+  font-size: var(--type-item-title);
+  color: var(--color-text-primary);
+}
+#modal .room-level-next > :is(span,small) {
+  font-size: var(--type-metadata);
+  color: var(--color-text-secondary);
+}
+
+#modal .room-level-next > .button { margin: calc(var(--space-action) - var(--space-related)) 0 0; }
+
+
+/* Keep first-time ornament actions beside the upgrade, with one shared hint. */
+.furniture-upgrade-row {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--space-related);
+}
+.furniture-upgrade-row > .button {
+  min-width: 0;
+  min-height: var(--size-reading-target);
+  height: auto;
+  white-space: normal;
+}
+.furniture-upgrade-row > .button:only-child { grid-column: 1 / -1; }
+.ornament-controls > .ornament-action {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+}
+
+#mixContent .ingredient {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+#mixContent .ingredient-empty, #mixContent .recipe-plus { display: none; }
+#mixContent .recipe-inputs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-related); }
+#mixContent .ingredient { min-width: 0; }
+#mixContent #recipeToggle[aria-expanded="true"] { color: var(--color-link); }
+#mixRecipes[hidden] { display: none; }
+#mixRecipes h3 { margin: 0 0 var(--space-related); font-size: var(--type-item-title); }
+
+/* Selection, inventory hints and recipe disclosure share one stable dialog. */
+#modal .mix-dialog .ingredient > :first-child {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+#modal .mix-dialog .ingredient > small { min-height: 1.5em; }
+#mixContent #mixStatus { min-height: 3em; }
+@media (pointer: coarse) {
+  #modal .mix-dialog .select-field > select { font-size: max(16px, var(--text-label)); }
+}
+
+#mixContent .ingredient:not(.filled) > :first-child { color: var(--color-text-secondary); opacity: .75; }
+
+/* Apply the existing instruction and metadata roles to compact game screens. */
+#main :is(.dust-card > p, .empty-storage > p, .empty-storage > button, .storage-note > small,
+          .room-capacity, .room-upgrade-actions > button, #buyFairy, .selection-filters > .filter-choice) {
+  font-size: var(--text-body);
+}
+#main .dust-card > p { line-height: 1.6; }
+#main :is(.shop-currency dd small, .room-placement > small, .adventure-keeper > small, .birth-glow > small) { font-size: var(--type-metadata); }
+
+/* First paint: keep the shell hidden until the game has rendered once, then reveal it in one step. */
+html.booting :is(.app-shell, .galaxy-sky) { opacity: 0; }
+.app-shell, .galaxy-sky { transition: opacity var(--motion-duration-medium2) var(--motion-easing-standard-decelerate); }
+html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
+#modal .license-dialog .license-group {
+  display: grid;
+  gap: var(--space-related);
+  min-width: 0;
+}
+#modal .license-dialog .license-group h3 {
+  margin: var(--space-action) 0 0;
+}
+#modal .license-dialog .license-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#modal .license-dialog .license-item small {
+  font-weight: normal;
+  color: var(--color-text-secondary);
+}
+#modal .license-dialog .license-item p {
+  margin: 0 0 var(--space-related);
+  line-height: 1.6;
+}
+#modal .license-dialog .license-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-action);
+}
+#modal .license-dialog .license-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent-highlight);
+  text-decoration: underline;
+}
+#modal .license-dialog pre {
+  max-height: 36vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  margin: var(--space-related) 0 var(--space-panel);
+  padding: var(--space-action);
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-card);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+#modal .related-themes.action-list {padding:0;gap:0}
+#modal .theme-clues-content {padding:var(--space-panel)}
+
+#modal .quest-guide-dialog #missionProgress,
+#modal .quest-guide-dialog .shelter-memory-card {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+  text-align: start;
+}
+#modal #missionProgress > h3 {
+  margin: 0;
+  padding: var(--space-panel) var(--space-panel) 0;
+  color: var(--color-text-primary);
+  font-size: var(--type-item-title);
+}
+#modal #missionProgress .rooms-intro {
+  margin: var(--space-related) var(--space-panel) 0;
+}
+#modal #missionProgress .mission-expansion-card { background: transparent; }
+#modal #missionProgress :is(.room-unclaimed, .room-legacy-note) {
+  margin: var(--space-action) var(--space-panel) var(--space-panel);
+}
+#modal .quest-guide-dialog .shelter-memory-card {
+  width: 100%;
+  margin-block-start: var(--space-section);
+  padding: var(--space-panel);
+}
+#modal .shelter-memory-card b { font-size: var(--type-item-title); }
+#modal .memory-overview > .memory-conditions {
+  grid-column: 2 / -1;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+#modal .shelter-memory-card .memory-conditions { display: grid; gap: var(--space-related); }
+#modal .shelter-memory-card .memory-condition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-related);
+}
+#modal .shelter-memory-card .memory-overview,
+#modal .shelter-memory-card .memory-action {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+#modal .shelter-memory-card .memory-action .journey-cue {
+  min-height: var(--size-reading-target);
+  box-sizing: border-box;
+  align-items: center;
+  margin-top: var(--space-related);
+}
+#modal .shelter-memory-card .memory-action .journey-cue::after {
+  content: '›';
+  margin-inline-start: auto;
+  color: var(--color-link);
+}
+#modal .shelter-memory-card .memory-action:hover .journey-cue { background: var(--color-surface-hover); }
+
+.mission-expansion-card {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+#modal .mission-expansion-card > .room-level-next {
+  background: transparent;
+  border: 0;
+  padding: var(--space-panel);
+  gap: var(--space-related);
+}
+
+/* The recommendation heading, clue and optional action share one card. */
+#modal .quest-guide-dialog #missionCollection {
+  display: block;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+}
+#modal #missionCollection > h3 {
+  margin: 0;
+  padding: var(--space-panel) var(--space-panel) 0;
+}
+#modal #missionCollection .target-refined {
+  padding: var(--space-panel);
+  gap: var(--space-related);
+}
+#modal #missionCollection .target-intro h4 { margin: 0; }
+#modal #missionCollection .target-resource small {
+  margin-inline-start: auto;
+  font-size: var(--type-metadata);
+  color: var(--color-text-secondary);
+}
+
+/* Keep a wish's navigation link with its own description. */
+#modal #dailyWishes .nari-row:has(.wish-installation-link) {
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+}
+#modal #dailyWishes .wish-installation-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-caption);
+  min-height: var(--size-reading-target);
+  margin: 0;
+  padding: 0;
+  color: var(--color-action-primary);
+  font-size: var(--text-label);
+}
+
+/* Last observation postcard */
+#modal .final-letters { display: grid; gap: var(--space-related, 12px); }
+/* Both faces occupy the same grid cell so turning the sheet never moves the controls. */
+.final-letter-stage { position: relative; min-width: 0; perspective: 1100px; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
+.final-letter-sheet { display: grid; }
+.final-letter-side { display: grid; grid-area: 1 / 1; min-width: 0; }
+.final-letter-side[aria-hidden="true"] { visibility: hidden; }
+#modal .final-letters .postcard-paper {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .final-letter-sheet {
+    transform-style: preserve-3d;
+    transform: rotateY(var(--final-letter-angle, 0deg));
+    transition: transform var(--motion-postcard-flip);
+  }
+  html:not(.reduce-motion, .simple-effects) .final-letter-sheet[data-show="back"] { --final-letter-angle: 180deg; }
+  html:not(.reduce-motion, .simple-effects) .final-letter-side {
+    visibility: visible;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  html:not(.reduce-motion, .simple-effects) .final-letter-side[data-side="back"] { transform: rotateY(180deg); }
+}
+/* The moving tint stays faint across hover, contact and release. */
+#modal .final-letter-face { position: relative; border-radius: inherit; display: grid; align-content: center; min-height: 12rem; gap: var(--space-related, 12px); padding: 22px 20px; background: radial-gradient(ellipse at var(--letter-light-x, 100%) var(--letter-light-y, 0%), color-mix(in srgb, var(--record-color) 5%, transparent), transparent 70%); text-align: start; }
+#modal .final-letter-face.is-back {
+  --letter-glow: color-mix(in srgb, var(--record-color) 85%, var(--color-text-reading));
+  background-color: var(--color-surface-panel);
+  background-image: radial-gradient(ellipse at var(--letter-light-x, 0%) var(--letter-light-y, 100%),
+    color-mix(in srgb, var(--letter-glow) 5%, transparent), transparent 72%),
+    linear-gradient(to top right, var(--color-surface-raised), var(--color-surface-panel));
+}
+#modal .final-letter-face.is-back :is(h3,p) { color: var(--color-text-primary); }
+#modal .final-letter-face.is-back :is(small,footer) { color: var(--color-text-reading); }
+#modal .final-letter-face.is-back .final-letter-stamp {
+  border-color: var(--letter-glow);
+  background-color: var(--color-glass-control);
+}
+#modal .final-letter-face :is(h3,p,small,footer) { margin: 0; }
+#modal .final-letter-face h3 { padding-inline-end: 52px; font-size: var(--text-heading); }
+#modal .final-letter-face p { font-size: var(--text-body); line-height: 1.65; }
+#modal .final-letter-face :is(small,footer) { font-size: var(--text-label); color: var(--color-text-secondary); }
+.final-letter-stamp { position: absolute; inset: 12px 12px auto auto; padding: 4px; width: 43px; height: 48px; border: 1px dashed var(--record-color); border-radius: var(--radius-option); transform: rotate(5deg); display: grid; place-items: center; }
+#modal .final-letter-stamp .dust-art { width: 32px; height: 32px; }
+#modal .final-letters details { border-top: 1px solid var(--color-border-subtle); }
+#modal .final-letters summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
+#modal .final-letters details p { margin: 0 0 12px; line-height: 1.7; }
+.final-letter-sources { display: grid; gap: 8px; padding-bottom: 8px; overflow-wrap: anywhere; font-size: var(--text-label); }
+.final-letter-sources a { color: var(--color-link); }
+.observation-birth {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-related,12px);text-align:center}
+.observation-birth figure {margin:0}
+.observation-birth .dust-art,.final-letters>article .dust-art {width:4rem;height:4rem;margin:auto}
+.final-letters [data-final-sheet] {display:grid;gap:var(--space-related,12px)}
+.final-letters [data-final-archive] {gap:.5em;flex-wrap:wrap}
+
+/* Shop and mission views share the same expansion controls. */
+#main .upgrade-card {
+  display: grid;
+  gap: 0;
+  align-items: stretch;
+  overflow: hidden;
+  padding: 0;
+}
+.shop-galaxy-body {
+  display: grid;
+  gap: var(--space-panel);
+  padding: var(--space-panel);
+}
+.shop-galaxy-summary {
+  display: grid;
+  grid-template-columns: var(--size-icon-nav) minmax(0,1fr);
+  align-items: start;
+  gap: var(--space-action);
+}
+.shop-galaxy-summary > .ui-icon {
+  width: var(--size-icon-nav);
+  height: var(--size-icon-nav);
+  color: var(--color-text-secondary);
+}
+#main .shop-galaxy-summary h2, #main .shop-galaxy-next h3 {
+  margin: 0;
+  font-size: var(--type-item-title);
+  font-weight: 600;
+  line-height: 1.45;
+}
+#main .shop-galaxy-summary h2 small {
+  display: inline;
+  margin-inline-start: var(--space-caption);
+  white-space: nowrap;
+  font-size: var(--type-metadata);
+  font-weight: 400;
+}
+#main .shop-galaxy-summary p, #main .shop-galaxy-next p {
+  margin: var(--space-caption) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+#main .shop-galaxy-summary .effect-badge { margin: var(--space-related) 0 0; }
+#main .shop-galaxy-next p { font-size: var(--type-metadata); }
+.shop-galaxy-next .room-payment { margin-top: var(--space-related); }
+#main .shop-currency dt .ui-icon { width: var(--size-icon-small); height: var(--size-icon-small); }
+
+.room-payment {
+  display: grid;
+  gap: var(--space-related);
+  min-width: 0;
+}
+.room-funding-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-caption) var(--space-related);
+}
+.room-funding-label > span:first-child, .room-payment-options > .button span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-caption);
+}
+.room-funding-label .ui-icon, .room-payment-options .ui-icon {
+  flex: none;
+  width: var(--size-icon-small);
+  height: var(--size-icon-small);
+}
+.room-funding-label .ui-icon { color: var(--color-currency-sparkle); }
+.room-payment > span, .room-funding-label, .room-payment-options small {
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+}
+.room-funding-label, .room-payment-options { font-variant-numeric: tabular-nums; }
+:is(#main,#modal) .room-payment > .button {
+  width: 100%;
+  min-height: var(--size-reading-target);
+  margin: calc(var(--space-action) - var(--space-related)) 0 0;
+}
+.room-payment-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-related);
+  margin-top: calc(var(--space-action) - var(--space-related));
+}
+:is(#main,#modal) .room-payment-options > .button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-caption);
+  min-width: 0;
+  min-height: var(--size-reading-target);
+  height: auto;
+  margin: 0;
+  padding: var(--space-related);
+  font-size: var(--text-body);
+  line-height: 1.4;
+}
+.room-payment-options small { font-weight: normal; }
+@media (min-width: 720px) {
+  .shop-galaxy-body:has(.shop-galaxy-next) {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    align-items: start;
+    gap: var(--space-section);
+  }
+}
+
+#modal :is(#goalPanel, .shelter-memory-card) .journey-cue {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-related);
+}
+
+.memory-mobile svg g path {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.memory-mobile { translate: -50% -50%; }
+.memory-mobile svg { animation: none; }
+.placement-mode .memory-mobile { touch-action: none; cursor: grab; }
+.placement-mode .memory-mobile.moving-item { cursor: grabbing; }
+
+#storagePanel .inventory-shelf-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-caption);
+  padding: var(--space-panel);
+  text-align: start;
+}
+.inventory-card-header, .inventory-card-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-related);
+}
+.inventory-card-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-action);
+}
+.inventory-card-identity .furniture-art {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+}
+#storagePanel .inventory-card-identity h2 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--type-item-title);
+  line-height: 1.4;
+}
+#storagePanel .inventory-card-header .button {
+  width: auto;
+  min-height: var(--size-reading-target);
+  margin: 0 0 0 auto;
+  padding-inline: var(--space-action);
+}
+#storagePanel .inventory-shelf-card p {
+  margin: 0;
+  color: var(--color-text-reading);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+.inventory-shelf-card small {
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+}
+.inventory-shelf-card details {
+  margin-top: var(--space-action);
+  border-top: 1px solid var(--color-border-subtle);
+}
+.inventory-shelf-card summary {
+  padding-block: var(--space-action);
+  min-height: var(--size-reading-target);
+  box-sizing: border-box;
+  font-size: var(--text-label);
+  color: var(--color-link);
+  cursor: pointer;
+}
+
+#storagePanel .inventory-shelf-card details + details { margin-top: 0; }
+#storagePanel .inventory-shelf-card details[open] { padding-bottom: var(--space-action); }
+#storagePanel .inventory-shelf-card details .button { margin-top: var(--space-related); }
+#storagePanel .inventory-shelf-card:has(> .card-footer-action) { padding-bottom: 0; }
+#storagePanel .inventory-shelf-card > .text-button.card-footer-action {
+  max-width: none;
+  max-inline-size: none;
+  align-self: stretch;
+  width: auto;
+  margin-inline: calc(-1 * var(--space-panel));
+}
+
+
+:is(#main,#modal) .growth-timeline {
+  border-inline-start: 0;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-action);
+}
+.growth-timeline .growth-step {
+  position: relative;
+  padding-inline-start: 24px;
+  --step-color: var(--color-text-secondary);
+}
+.growth-timeline .growth-step.is-open { --step-color: var(--color-action-primary); }
+.growth-timeline .growth-step::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 2px solid var(--step-color);
+  border-radius: var(--radius-circle);
+  z-index: 1;
+  background: var(--color-surface-panel);
+  pointer-events: none;
+}
+.growth-timeline .is-open::before { background: var(--step-color); }
+.growth-timeline .growth-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 7px;
+  top: 50%;
+  height: auto;
+  bottom: calc(-1 * var(--space-action));
+  width: 2px;
+  background: var(--color-border-subtle);
+  pointer-events: none;
+}
+.growth-timeline .is-open:has(+ .is-open)::after { background: var(--color-action-primary); }
+.growth-timeline + .shared-record-row { margin-top: var(--space-action); }
+
+.growth-timeline > .growth-step { min-width: 0; }
+.growth-timeline > .growth-step:not(:first-child) { --incoming-line: var(--color-border-subtle); }
+.growth-timeline > .is-open + .is-open { --incoming-line: var(--color-action-primary); }
+.growth-timeline > .growth-step {
+  background-image: linear-gradient(var(--incoming-line, transparent), var(--incoming-line, transparent));
+  background-size: 2px 50%;
+  background-position: 7px top;
+  background-repeat: no-repeat;
+}
+.growth-timeline > .growth-step > button { width: 100%; }
+
+:is(#main,#modal) .growth-step .chapter-list-row { margin: 0; }
+#modal .rooms-dialog .room-decades details:has(> .chapter-list-row) { padding-inline: 0; }
+#modal .room-decades details > .chapter-list-row {
+  min-height: 64px;
+  padding: var(--space-action) var(--space-panel);
+}
+#modal .room-decades details > .chapter-list-row > span { display: grid; text-align: start; }
+#modal .room-decades details > .chapter-list-row::after { display: none; }
+#modal .room-decades details > .chapter-list-row ~ * { margin-inline: var(--space-panel); max-width: calc(100% - 2 * var(--space-panel)); }
+#modal .room-decades details > summary.chapter-list-row > span {
+  margin: 0;
+  background: transparent;
+  padding: 0;
+}
+
+:is(#main,#modal) .growth-step .shared-record-row.chapter-list-row,
+:is(#main,#modal) .shared-record-row.chapter-list-row {
+  padding: var(--space-action) var(--space-panel);
+}
+:is(#main,#modal) .chapter-list-row {
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--color-surface-raised);
+  overflow-wrap: anywhere;
+}
+.chapter-list-row + .chapter-list-row { margin-top: var(--space-action); }
+.chapter-list-row > span { gap: var(--space-caption); }
+:is(#main,#modal) .chapter-list-row.is-unread { background: var(--color-reward-surface); }
+:is(#main,#modal) .chapter-list-row.is-locked { background: var(--color-surface-disabled); }
+:is(#main,#modal) button.chapter-list-row:hover { background: var(--color-surface-hover); }
+
+/* Action size is independent of the existing primary, secondary and reward colors. */
+:is(#main,#modal) .button.action-large {
+  min-block-size: var(--size-action-large);
+  padding-block: var(--space-related);
+  font-size: var(--text-body);
+  border-radius: var(--radius-button);
+}
+:is(#main,#modal) .button.action-compact {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-block-size: var(--size-reading-target);
+  min-inline-size: var(--size-reading-target);
+  padding: var(--space-related) var(--space-action);
+  font-size: var(--text-meta);
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  border-radius: var(--radius-button);
+}

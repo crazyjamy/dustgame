@@ -1,5 +1,6 @@
 // Interface copy, including fragments used by older save records.
 export default [
+  ["DEV 모드", "DEV mode"],
   ["이야기 다시 보기", "Read story again"],
   ["별이 남긴 기록", "A star’s field notes"],
   ["관측을 이어서", "Back at the telescope"],

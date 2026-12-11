@@ -61,12 +61,12 @@ function bindPostcardSwipe(stage, flip) {
   };
 }
 
-export function mountFinalPostcard(root, {star, art, esc, language, oldName, newName, date, memory}) {
+export function mountFinalPostcard(root, {star, art, esc, language, oldName, newName, date, memory, choice=false}) {
   const lang = language === 'en' ? 'en' : 'ko';
   const letter = letters[star.id][lang];
   const english = lang === 'en';
-  const frontLabel = english ? 'Front · Farewell' : '앞면 · 마지막 인사';
-  const backLabel = english ? 'Back · First hello' : '뒷면 · 첫인사';
+  const frontLabel = choice?(english?'Front · Our memories':'앞면 · 함께한 기억'):english ? 'Front · Farewell' : '앞면 · 마지막 인사';
+  const backLabel = choice?(english?'Back · Our next journey':'뒷면 · 앞으로의 여정'):english ? 'Back · First hello' : '뒷면 · 첫인사';
   const viewFront = english ? 'View front' : '앞면 보기';
   const viewBack = english ? 'View back' : '뒷면 보기';
   function side(back) {
@@ -75,8 +75,8 @@ export function mountFinalPostcard(root, {star, art, esc, language, oldName, new
       <article class="postcard-paper star-record-card" style="--record-color:${esc(star.color)}">
         <div class="final-letter-face${back ? ' is-back' : ''}">
           <small>${back ? backLabel : frontLabel}</small>
-          <span class="final-letter-stamp" aria-hidden="true">${art(star.id, back ? 0 : 2, back ? '' : 'story-finished', back ? 1 : 6)}</span>
-          <h3>${esc(letter.title)}</h3><p>${esc(letter[name])}</p>${date?`<small>${esc(back ? oldName : memory)}</small><footer>${esc(back ? newName : oldName)} · ${esc(date)}</footer>`:`<footer>${esc(letter.name)}</footer>`}
+          <span class="final-letter-stamp" aria-hidden="true">${art(star.id, back&&!choice ? 0 : 2, back&&!choice ? '' : 'story-finished', back&&!choice ? 1 : 6)}</span>
+          <h3>${esc(letter.title)}</h3><p>${esc(choice?(back?(english?'Wherever I stay, our time together will shine on.':'어디에 머물든 함께한 시간은 빛으로 남을 거예요.'):(english?'Thank you for watching me grow. I will keep our memories close.':'성장을 지켜봐 줘서 고마워요. 함께한 추억을 간직할게요.')):letter[name])}</p>${date?`<small>${esc(back ? oldName : memory)}</small><footer>${esc(back&&!choice ? newName : oldName)} · ${esc(date)}</footer>`:`<footer>${esc(letter.name)}</footer>`}
         </div>
       </article></div>`;
   }
@@ -85,7 +85,7 @@ export function mountFinalPostcard(root, {star, art, esc, language, oldName, new
   root.innerHTML = `<div class="final-letter-stage" aria-live="polite" aria-atomic="true">
     <div id="finalLetterSheet" class="final-letter-sheet" data-show="front">${side(false)}${side(true)}</div></div>
     <button type="button" class="button secondary full" data-flip aria-controls="finalLetterSheet">${viewBack}</button>
-    <details><summary>${english ? 'Closing story' : '마지막 이야기'}</summary><p>${esc(letter.story)}</p></details>
+    <details><summary>${english ? 'Closing story' : '마지막 이야기'}</summary><p>${esc(choice?letter.note:letter.story)}</p></details>
     <details><summary>${english ? 'Lumi’s observing note' : '루미의 관측 노트'}</summary><p>${esc(letter.note)}</p><div class="final-letter-sources">${sources}</div></details>`;
   const sheet = root.querySelector('.final-letter-sheet');
   const button = root.querySelector('[data-flip]');

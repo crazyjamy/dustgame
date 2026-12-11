@@ -11,7 +11,7 @@ import {STORIES} from './dust-data.mjs';
 import {firstGreeting} from './dust-character.mjs';
 
 export const sceneNames = {
-  farewellReady: '개별 배웅 직전', companions: '첫 배웅 뒤에 남은 별', expansion: '첫 두 번의 은하계 확장', ornaments: '가구 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
+  farewellReady: '개별 배웅 직전', companions: '성장 완료 관측 이후 남은 별', expansion: '첫 두 번의 은하계 확장', ornaments: '가구 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
   farewell: '마지막 관측 · 배웅 직전', story: '이야기 미리보기', merge: '합치기 직전',
   newCard: '첫 엽서 귀환', repeatCard: '이미 받은 엽서 귀환'
 };

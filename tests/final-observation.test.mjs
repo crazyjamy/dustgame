@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createState,restore,mix,finishMix,mergeCandidates,mergeDust,pet,getDust} from '../web/dust-engine.mjs';
 import {DUSTS} from '../web/dust-data.mjs';
-import {completeObservation,farewellStatus,remainingSpecies,finalStar} from '../web/star-lifecycle.mjs';
+import {completeObservation,farewellStatus,remainingSpecies,finalStar,inviteStar,completeCompanionFarewell} from '../web/star-lifecycle.mjs';
 import {readableRecords} from '../web/star-records.mjs';
 import {defaultPreferences} from '../web/player-settings.mjs';
 import {encodeSave,decodeSave} from '../web/save-files.mjs';
@@ -26,24 +26,24 @@ test('old saves require explicit opt-in, all five readings, return and same-spec
  }
  assert.ok(farewell(s,d));assert.equal(s.pending.id,'soot');
 });
-test('one selected star hands over its seat, payable gold and claims while keeping its personal memories',()=>{
+test('first observation preserves the same UID, name, seat, resources, claims and personal records',()=>{
  const s=createState(now),old=ready(s.dusts[0]);old.nickname='밤콩';old.goldBanked=3;
  const younger={...old,uid:s.nextUid++,xp:0,nickname:'별콩',readStories:[]};s.dusts.push(younger);
  s.roomPositions.dust[old.uid]={x:30,y:55};s.life.requests[old.uid]=23;s.life.memories.push(String(old.uid));
  keepPostcard(s,old,'bookshelf',now);
  s.dailySparkles.drops.push({uid:old.uid,dustId:old.id,amount:2,x:35,y:65,day:old.sparkleDropDay});
- const gold=goldProduction(s,old,now).amount,resources=[s.gold,s.sparkles,JSON.stringify(s.materials)];
+ const gold=goldProduction(s,old,now).amount,resources=[s.gold,s.sparkles,JSON.stringify(s.materials)],nextUid=s.nextUid;
  const a=farewell(s,old),next=s.dusts[0];
- assert.equal(a.nickname,'밤콩');assert.equal(next.nickname,'');assert.ok(a.records.some(e=>e.shared && e.kind==='postcard'));
- assert.equal(a.memoryKey,'memory:favorite');assert.deepEqual(s.roomPositions.dust[next.uid],{x:30,y:55});
- assert.deepEqual(s.dusts[1],younger);assert.equal(s.dusts.length,2);assert.equal(s.selectedUid,next.uid);
+ assert.equal(a.nickname,'밤콩');assert.equal(next,old);assert.equal(next.nickname,'밤콩');assert.ok(a.records.some(e=>e.shared&&e.kind==='postcard'));
+ assert.deepEqual(s.roomPositions.dust[next.uid],{x:30,y:55});
+ assert.deepEqual(s.dusts[1],younger);assert.equal(s.dusts.length,2);assert.equal(s.selectedUid,next.uid);assert.equal(s.nextUid,nextUid);
  assert.equal(s.life.requests[next.uid],23);assert.equal(s.dailySparkles.drops[0].uid,next.uid);
- assert.ok(!s.life.memories.includes(String(next.uid)));assert.equal(s.life.postcards.length,1);
+ assert.ok(s.life.memories.includes(String(next.uid)));assert.equal(s.life.postcards.length,1);
  assert.deepEqual([s.gold,s.sparkles,JSON.stringify(s.materials)],resources);
  assert.equal(collectGold(s,next.uid,now).amount,gold);assert.equal(collectGold(s,next.uid,now).amount||0,0);
- assert.equal(pet(s,now,next.uid).firstHello,true);assert.equal(pet(s,now+5000,next.uid).firstHello,false);
- assert.ok(startAdventure(s,next.uid,'bookshelf',now).ok);assert.ok(claimAdventure(s,next.uid,now+120000).ok);
- assert.ok(finalStar(s,next));assert.equal(farewell(s,next),null);assert.equal(completeObservation(s,old.uid,[],now),null);
+ assert.equal(pet(s,now,next.uid).firstHello,false);
+ assert.ok(startAdventure(s,next.uid,'bookshelf',now).ok);assert.equal(completeCompanionFarewell(s,next.uid,readableRecords(s,next),now),null);assert.ok(claimAdventure(s,next.uid,now+120000).ok);
+ assert.ok(finalStar(s,next));assert.equal(farewell(s,next),null);
 });
 test('stored successor, other ordinary copies, archive and optional Nari reading round-trip in save/export',()=>{
  const s=createState(now),d=ready(s.dusts[0]);d.stored=true;s.selectedUid=null;
@@ -128,13 +128,67 @@ test('an optional individual farewell frees just its seat and preserves the firs
  }
 });
 
-test('farewell UI reveals successor story only after confirmation and depicts actual mature successor', async()=>{
+test('observation, farewell and recall have separate confirmation actions; no successor is created',async()=>{
  const {readFileSync}=await import('node:fs');
  const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
- const preview=ui.slice(ui.indexOf('function openFinalObservation('),ui.indexOf('function finalSources('));
- const result=ui.slice(ui.indexOf('function confirmObservation('),ui.indexOf('function archiveRecordsMarkup('));
- assert.doesNotMatch(preview,/esc\(letter\.story\)/);
- assert.match(result,/esc\(letter\.story\)/);
- assert.match(result,/dustPortrait\(state\.dusts\.find\(d=>d\.uid===archive\.newUid\)\)/);
- assert.match(preview,/data-detail-uid="\$\{uid\}">\$\{tripCopy\('지금처럼 함께 지내기'/);
+ assert.match(ui,/data-farewell-confirm/);assert.match(ui,/data-final-confirm/);assert.match(ui,/data-invite-star/);
+ assert.match(ui,/마지막 관측 완료하기/);assert.match(ui,/다시 은하계로 초대하기/);
+ assert.match(ui,/Number.isSafeInteger\(d.uid\)&&finalStar\(state,d\)\?'inherited-light'/);
+ assert.match(ui,/Completed species cannot be born again/);
+ assert.doesNotMatch(ui,/Light keepers cannot be sent away again/);
+});
+test('last star departs, normal save/export restores empty galaxy and invites exactly the same individual',()=>{
+ const s=createState(now),d=ready(s.dusts[0]);d.nickname='밤콩';d.goldBanked=3;
+ s.life.requests[d.uid]=Math.floor((now+9*3600000)/86400000);
+ const uid=d.uid,originalNext=s.nextUid;
+ assert.ok(farewell(s,d));
+ const a=structuredClone(s.finalObservations[d.id]),gold=s.gold,earned=goldProduction(s,d,now).amount;
+ const leave=completeCompanionFarewell(s,uid,readableRecords(s,d),now);
+ assert.ok(leave);assert.equal(s.gold,gold+earned);assert.equal(s.dusts.length,0);assert.equal(s.selectedUid,null);
+ assert.equal(s.nextUid,originalNext);assert.equal(completeCompanionFarewell(s,uid,[],now),null);
+ const saved=decodeSave(encodeSave(s,defaultPreferences(true),now),now).state;
+ assert.equal(saved.dusts.length,0);assert.equal(saved.finalObservations[d.id].memoryKey,a.memoryKey);
+ const before=saved.gold,r=inviteStar(saved,uid,now+3600000);
+ assert.ok(r.ok);assert.equal(r.star.uid,uid);assert.equal(r.star.nickname,'밤콩');assert.equal(r.star.xp,10);assert.equal(saved.nextUid,originalNext);
+ assert.equal(saved.gold,before);assert.equal(goldProduction(saved,r.star,now+3600000).amount,0);
+ assert.equal(saved.life.requests[uid],s.life.requests[uid]);assert.equal(inviteStar(saved,uid,now+3600000).ok,false);
+ assert.deepEqual(restore(JSON.stringify(saved),now+3600000).dusts.map(x=>x.uid),[uid]);
+ assert.ok(completeCompanionFarewell(saved,uid,readableRecords(saved,r.star),now+3600000));
+ assert.equal(Object.keys(saved.finalObservations).length,1);assert.equal(saved.finalObservations[d.id].companions.length,1);
+ assert.ok(inviteStar(restore(JSON.stringify(saved),now+3600000),uid,now+3600000).ok);
+});
+test('pre-change legacy successor and archived originals migrate without auto-resurrection',()=>{
+ const s=createState(now),original=ready(s.dusts[0]);original.nickname='첫 솔라';
+ const a=farewell(s,original);
+ const successor={...original,uid:s.nextUid++,nickname:'후계 솔라'};
+ s.dusts=[successor];s.selectedUid=successor.uid;delete s.farewellVersion;delete s.departedStars;
+ delete a.kind;a.newUid=successor.uid;a.greeted=true;
+ const migrated=restore(JSON.stringify(s),now);
+ assert.equal(migrated.dusts.length,1);assert.equal(migrated.dusts[0].nickname,'후계 솔라');
+ assert.equal(migrated.departedStars[original.uid].legacy,true);
+ assert.equal(migrated.finalObservations.crumb.newUid,successor.uid);
+ const r=inviteStar(migrated,original.uid,now);assert.ok(r.ok);assert.equal(r.star.nickname,'첫 솔라');
+ assert.equal(migrated.dusts.length,2);assert.equal(inviteStar(migrated,original.uid,now).ok,false);
+ assert.equal(restore(JSON.stringify(migrated),now).dusts.length,2);
+ assert.ok(completeCompanionFarewell(migrated,successor.uid,readableRecords(migrated,successor),now));
+ assert.ok(restore(JSON.stringify(migrated),now).departedStars[successor.uid]);
+});
+test('50 kinds can all depart, birth remains closed and an archived individual can return',()=>{
+ const s=createState(now);
+ for(const [i,info] of DUSTS.entries()){
+  const d=i?{uid:s.nextUid++,id:info.id,stored:true,nickname:'',xp:10,readStories:[0,1,2,3,4]}:ready(s.dusts[0]);
+  if(i)s.dusts.push(d);
+  assert.ok(farewell(s,d));assert.ok(completeCompanionFarewell(s,d.uid,readableRecords(s,d),now));
+  // Keep each departure in final observations; no new UID.
+ }
+ assert.equal(s.dusts.length,0);assert.equal(remainingSpecies(s).length,0);assert.equal(mix(s,{},now).reason,'allComplete');
+ const saved=restore(JSON.stringify(s),now);assert.equal(Object.keys(saved.departedStars).length,50);
+ assert.ok(inviteStar(saved,1,now).ok);assert.equal(remainingSpecies(saved).length,0);assert.equal(Object.keys(saved.finalObservations).length,50);
+});
+test('invitation checks capacity and blocks duplicate identity; damaged archives rejected',()=>{
+ const s=createState(now),d=ready(s.dusts[0]);assert.ok(farewell(s,d));assert.ok(completeCompanionFarewell(s,d.uid,readableRecords(s,d),now));
+ const absent=structuredClone(s.departedStars[d.uid]);
+ for(let i=0;i<2;i++)s.dusts.push({uid:s.nextUid++,id:'soot',xp:0,stored:false,readStories:[]});
+ assert.equal(inviteStar(s,d.uid,now).reason,'space');assert.deepEqual(s.departedStars[d.uid],absent);
+ const bad=structuredClone(s);bad.departedStars[d.uid].star.id='soot';assert.throws(()=>restore(JSON.stringify(bad),now),/invalid departed star/);
 });

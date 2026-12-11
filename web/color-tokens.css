@@ -80,6 +80,7 @@
   --color-surface-page: var(--color-surface);
   --color-surface-panel: var(--color-surface-container-low);
   --color-surface-raised: var(--color-surface-container);
+  --color-card-edge: rgba(163, 175, 188, .05);
   --color-surface-inset: var(--color-surface);
   --color-surface-tag: var(--color-surface-container-high);
   --color-surface-hover: var(--color-surface-container-highest);

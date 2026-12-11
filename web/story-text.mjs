@@ -24,7 +24,7 @@ export function storyNote(title, text, {author = "lumi", subtitle, source, sourc
   if (!text) return '';
   const caption = subtitle ? `<p class="note-subtitle">${escapeText(subtitle)}</p>` : '';
   const link = source ? `<a href="${escapeText(source)}" target="_blank" rel="noopener noreferrer">${escapeText(sourceLabel)}</a>` : '';
-  return `<section class="observation-note star-record-card" data-note-author="${escapeText(author)}"><h3>${escapeText(title)}</h3>${caption}${storyParagraph(text, false, 'observation-copy')}${link}</section>`;
+  return `<section class="observation-note star-record-card" data-card-surface="surface" data-note-author="${escapeText(author)}"><h3>${escapeText(title)}</h3>${caption}${storyParagraph(text, false, 'observation-copy')}${link}</section>`;
 }
 
 export function observationNote(text, source) {

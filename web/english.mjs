@@ -18,7 +18,7 @@ const copy = new Map(`
 별이 좋아하는 재료를 알게 된 작은 순간을 간직했어요.|A small memory of discovering your star’s favorite material.
 선물의 추억|Gift memory
 개별 배웅 직전|Ready for a companion farewell
-첫 배웅 뒤에 남은 별|Companions after a first farewell
+성장 완료 관측 이후 남은 별|Companions after final observation
 함께한 별의 기록|Memories of your stars
 모든 종류의 마지막 별을 만났어요. 곁에 남은 별을 돌보고 도감에서 함께한 추억을 펼쳐보세요.|You’ve met the final star of every species. Care for your companions and revisit their memories in the collection.
 함께 쓴 이야기와 엽서|Shared stories and postcards

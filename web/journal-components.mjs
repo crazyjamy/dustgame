@@ -31,7 +31,7 @@ export function blueprintCard(destination, {index, discovered, stock, required, 
   const {name, level, essence, quests, furniture, art, materialArt, material} = destination;
   const materialRow = `<p class="recipe-material"><span aria-hidden="true">${icon(materialArt)}</span><span>${escapeText(material)}</span>
       <span class="material-quantity">보유 ${stock} / 필요 ${required}</span></p>`;
-  const craftAction = `<button type="button" class="button primary full" data-trip-craft="${index}" ${ready ? '' : 'disabled'}>제작하고 놓기</button>`;
+  const craftAction = `<button type="button" class="button primary full" data-card-part="action" data-trip-craft="${index}" ${ready ? '' : 'disabled'}>제작하고 놓기</button>`;
   if (compact) {
     const hint = discovered ? '' : `<p class="journey-cue-text story-shimmer">${sentenceMarkup(clueText)}</p>`;
     return `<div class="lumi-recipe"><div class="theme-card-title">${icon(materialArt)}<h3>${escapeText(material)}</h3></div>
@@ -41,9 +41,9 @@ export function blueprintCard(destination, {index, discovered, stock, required, 
  if (essence) requirements.push(ESSENCES.find(item => item.id === essence).name + ' 정수 별');
  requirements.push(`‘${quests[0]}’ 완료`);
  const clue = discovered ? '' : clueNote(requirements.join(' · '), '도안 단서');
-  return `<article class="blueprint-card">
-    <header><span class="blueprint-art" aria-hidden="true">${furnitureArt(art, 1)}</span><div>
-      <small>${uiIcon(ready ? 'check' : discovered ? 'bag' : 'lock')}${status}</small><h3>${escapeText(furniture)}</h3>
+  return `<article class="blueprint-card" data-card-surface="card" data-card-layout="action">
+    <header><span class="blueprint-art" data-card-part="media" aria-hidden="true">${furnitureArt(art, 1)}</span><div>
+      <small data-card-part="meta">${uiIcon(ready ? 'check' : discovered ? 'bag' : 'lock')}${status}</small><h3 data-card-part="title">${escapeText(furniture)}</h3>
     </div></header>
     ${clue}
     ${materialRow}

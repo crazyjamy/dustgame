@@ -20,7 +20,7 @@ export function dropDailySparkles(s,now=Date.now(),positionForDust=()=>({x:50,y:
 }
 export function collectDailySparkle(s,uid,now=Date.now()){
  const i=s.dailySparkles.drops.findIndex(d=>d.uid===uid);if(i<0)return {ok:false};
- const [drop]=s.dailySparkles.drops.splice(i,1),d=s.dusts.find(d=>d.uid===uid);if(d)d.sparkleDropDay=Math.max(d.sparkleDropDay,sparkleDay(now));const amount=drop.amount||1;s.sparkles+=amount;return {ok:true,amount,drop};
+ const [drop]=s.dailySparkles.drops.splice(i,1),d=s.dusts.find(d=>d.uid===uid)||s.departedStars?.[uid]?.star;if(d)d.sparkleDropDay=Math.max(d.sparkleDropDay??-1,sparkleDay(now));const amount=drop.amount||1;s.sparkles+=amount;return {ok:true,amount,drop};
 }
 
 export function autoCollectDailySparkles(s,now=Date.now()){

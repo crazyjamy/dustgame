@@ -1,9 +1,9 @@
 import {uiIcon} from './ui-icons.mjs?v=settings-rows';
 
 // A related list owns its surface; its rows never own rounded card borders.
-export function recordGroup(rows, className = '', mode = 'divided') {
+export function recordGroup(rows, className = '', mode = 'divided', surface = '') {
   const content = Array.isArray(rows) ? rows.filter(Boolean).join('') : rows;
-  return content ? `<div class="${className ? className + ' ' : ''}record-list-group record-list-${mode}">${content}</div>` : '';
+  return content ? `<div class="${className ? className + ' ' : ''}record-list-group record-list-${mode}"${surface ? ` data-card-surface="${surface}"` : ''}>${content}</div>` : '';
 }
 
 export function storyStep(available, content) {

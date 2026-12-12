@@ -4,6 +4,15 @@ export const currentZone=s=>s.zones?.current??0;
 export const starZone=d=>d?.zone??0;
 export const propZone=(s,id)=>s.zones?.furniture?.[id]??0;
 export const zoneLabel=(z,t)=>t('공간 '+(z+1),'Zone '+(z+1));
+export const zoneTitle=(s,z,t)=>[zoneLabel(z,t),s.zones?.names?.[z]].filter(Boolean).join(' · ');
+const validName=name=>typeof name==='string'&&name.length<=16&&name===name.trim()&&!/[\p{Cc}\p{Cs}]/u.test(name);
+export function renameZone(s,value){
+ if(zoneCount(s.roomLevel)<2||typeof value!=='string'||!validName(value.trim()))return false;
+ const z=currentZone(s),name=value.trim();
+ if(name)(zones(s).names??={})[z]=name;
+ else if(s.zones?.names)delete s.zones.names[z];
+ return true;
+}
 export function placedProps(s){
  return [...s.decorations,...[0,1,2].filter(i=>s.starTrips?.placed?.[i]).map(i=>'trip-'+i)];
 }
@@ -14,6 +23,8 @@ export function validateZones(s){
  if(s.zones===undefined)return;
  const a=s.zones;
  if(!a||!valid(a.current)||!a.furniture||typeof a.furniture!=='object'||Array.isArray(a.furniture))throw Error('invalid zones');
+ if(a.names!==undefined&&(!a.names||typeof a.names!=='object'||Array.isArray(a.names)||
+   !Object.entries(a.names).every(([k,v])=>String(Number(k))===k&&valid(Number(k))&&v&&validName(v))))throw Error('invalid zone names');
  for(const [id,z] of Object.entries(a.furniture)){
   const owned=s.ownedFurniture.includes(id)||(/^trip-[0-2]$/.test(id)&&s.starTrips?.crafted?.[Number(id.slice(5))]);
   if(!owned||!valid(z))throw Error('invalid furniture zone');

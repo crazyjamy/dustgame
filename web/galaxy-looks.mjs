@@ -1,7 +1,8 @@
-import {zoneCount} from './galaxy-zones.mjs?v=zone46';
-import {guestLevel} from './guest-memories.mjs?v=zone46';
-import {collectionProgress} from './journal-components.mjs?v=zone46';
-import {recordGroup} from './story-timeline.mjs?v=zone46';
+import {escapeText} from './story-text.mjs?v=style47';
+import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=style47';
+import {guestLevel} from './guest-memories.mjs?v=style47';
+import {collectionProgress} from './journal-components.mjs?v=style47';
+import {recordGroup} from './story-timeline.mjs?v=style47';
 // Cosmetics are independent of furniture slots, gold rates and story rewards.
 export const styleLevel=10;
 export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['테두리','Border']};
@@ -18,13 +19,19 @@ export const looks=[
  ['ring','edge',8000,'금빛 궤도','Golden Orbit'],
  ['lace','edge',8000,'초승달 화관','Crescent Garland']
 ].map(([id,group,cost,ko,en])=>({id,group,cost,ko,en}));
-export const wardrobe=s=>s.galaxyLooks??{owned:[],wear:{}};
+export function wardrobe(s){
+ const v=s.galaxyLooks??{owned:[],wear:{}},z=currentZone(s);
+ return {owned:v.owned,wear:z===0?v.wear:v.byZone?v.byZone[z]??{}:v.wear};
+}
 export function validateLooks(s){
  if(s.galaxyLooks===undefined)return;
  const v=s.galaxyLooks;
+ const validWear=w=>w&&typeof w==='object'&&!Array.isArray(w)&&Object.entries(w).every(
+  ([g,id])=>v.owned.includes(id)&&looks.some(x=>x.id===id&&x.group===g));
  if(!v||!Array.isArray(v.owned)||new Set(v.owned).size!==v.owned.length||
-   !v.owned.every(id=>looks.some(x=>x.id===id))||!v.wear||typeof v.wear!=='object'||Array.isArray(v.wear)||
-   !Object.entries(v.wear).every(([g,id])=>v.owned.includes(id)&&looks.some(x=>x.id===id&&x.group===g)))throw Error('invalid galaxy looks');
+   !v.owned.every(id=>looks.some(x=>x.id===id))||!validWear(v.wear))throw Error('invalid galaxy looks');
+ if(v.byZone!==undefined&&(!v.byZone||typeof v.byZone!=='object'||Array.isArray(v.byZone)||
+   !Object.entries(v.byZone).every(([k,w])=>/^[1-9][0-9]*$/.test(k)&&Number(k)<zoneCount(s.roomLevel)&&validWear(w))))throw Error('invalid zone looks');
 }
 export function changeLook(s,group,id,buy=false){
  if(s.roomLevel<styleLevel||!Object.hasOwn(groups,group))return false;
@@ -35,7 +42,12 @@ export function changeLook(s,group,id,buy=false){
  const equipped={...wear};
  if(item)equipped[group]=id;else delete equipped[group];
  if(needsGold)s.gold-=item.cost;
- s.galaxyLooks={owned:needsGold?[...owned,id]:owned,wear:equipped};
+ // Freeze the shared look from older saves before editing any zone.
+ const first=s.galaxyLooks?.wear??{},z=currentZone(s);
+ const byZone=s.galaxyLooks?.byZone??Object.fromEntries(
+  Array.from({length:zoneCount(s.roomLevel)-1},(_,i)=>[i+1,{...first}]));
+ if(z)byZone[z]=equipped;
+ s.galaxyLooks={owned:needsGold?[...owned,id]:owned,wear:z?first:equipped,byZone};
  return true;
 }
 const lights={ice:'#96edff',honey:'#ffda87',rose:'#ffadc4'};
@@ -71,11 +83,11 @@ export function studioView(s,group,id,confirm,t){
  const action=id===active?t('사용 중','In use'):price?money(price)+t(' · 구매하기',' · Buy'):t('적용하기','Apply');
  return `<section class="gl-studio" data-card-surface="group">
   <div class="gl-tabs" role="group" aria-label="${t('꾸미기 분류','Categories')}">${tabs}</div>
-  <div class="gl-preview" aria-live="polite" aria-atomic="true">${skyArt(preview)}<small>${id===active?t('사용 중','In use'):t('미리보기','Preview')}</small><strong>${title(chosen)}</strong></div>
+  <div class="gl-preview" aria-live="polite" aria-atomic="true">${skyArt(preview)}<small translate="no">${escapeText(zoneTitle(s,currentZone(s),t))} · ${id===active?t('사용 중','In use'):t('미리보기','Preview')}</small><strong>${title(chosen)}</strong></div>
   ${confirm?'':`<div class="gl-options">${options}</div>`}
   <div class="gl-wallet"><span>${t('보유 ','Balance ')}${money(s.gold)}</span><span data-short="${!canAfford}">${summary}</span></div>
   ${confirm?`<p>${t('〈'+title(chosen)+'〉 · '+money(price)+'로 구매하고 바로 적용할까요?','Buy and apply '+title(chosen)+' for '+money(price)+'?')}</p><div class="gl-decide"><button class="button secondary" data-look-cancel>${t('취소','Cancel')}</button><button class="button primary" data-look-commit="${id}">${t('구매 확정','Confirm purchase')}</button></div>`:`<button type="button" class="button primary full" data-look-action="${id}" ${id===active||!canAfford?'disabled':''}>${action}</button>`}
-  <small class="gl-note">${t('한 번 구매하면 계속 소장해요. 생산량과 가구 자리에는 영향이 없어요.','Keep each purchase permanently. Gold output and furniture slots stay the same.')}</small>
+  <small class="gl-note">${t('현재 공간에만 적용해요. 구매한 장식은 모든 공간에서 무료로 다시 쓸 수 있어요.','Changes apply to this zone only. Reuse purchases in any zone for free.')}</small>
  </section>`;
 }
 

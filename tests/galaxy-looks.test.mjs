@@ -154,3 +154,53 @@ test('first meeting tracks the right individual without charging or writing on v
  s.dusts.pop();assert.equal(api.friendProfileLink(entry),'');
  assert.equal(api.friendProfileLink({kind:'growth'}),'');
 });
+
+import {viewZone,renameZone,zoneTitle} from '../web/galaxy-zones.mjs';
+test('legacy shared sky stays on all existing zones until individually changed',()=>{
+ const s=scene('zones');
+ s.galaxyLooks={owned:['tide','ice'],wear:{sky:'tide',light:'ice'}};
+ viewZone(s,1);
+ assert.equal(wardrobe(s).wear.sky,'tide');
+ assert.ok(changeLook(s,'sky','default'));
+ viewZone(s,0);assert.ok(changeLook(s,'light','default'));
+ viewZone(s,2);assert.deepEqual(wardrobe(s).wear,{sky:'tide',light:'ice'});
+ viewZone(s,1);assert.deepEqual(wardrobe(s).wear,{light:'ice'});
+});
+test('reuse all four layers for free, including after backup restore and level up',()=>{
+ const s=scene('zones'),gold=s.gold;
+ const ids={sky:'lilac',light:'rose',motion:'shower',edge:'ring'};
+ for(const [g,id] of Object.entries(ids))assert.ok(changeLook(s,g,id,true));
+ viewZone(s,2);assert.deepEqual(wardrobe(s).wear,{});
+ for(const [g,id] of Object.entries(ids)){
+  assert.equal(changeLook(s,g,id,true),false);
+  assert.ok(changeLook(s,g,id));
+ }
+ assert.ok(changeLook(s,'sky','default'));
+ const r=decodeSave(encodeSave(s,defaultPreferences(),0),0).state;
+ assert.equal(r.gold,gold-34000);
+ assert.equal(wardrobe(r).wear.sky,undefined);
+ viewZone(r,0);assert.deepEqual(wardrobe(r).wear,ids);
+ r.roomLevel=30;viewZone(r,3);assert.deepEqual(wardrobe(r).wear,{});
+});
+test('zone names persist, escape in preview, reset, and detect conflicting saves',()=>{
+ const s=scene('zones'),prev=structuredClone(s);
+ assert.ok(renameZone(s,'  <Moon>  '));
+ assert.ok(hasConcurrentProgress(s,prev,prev));
+ assert.match(studioView(s,'sky','default',false,en),/Zone 1 · &lt;Moon&gt;/);
+ const r=restore(JSON.stringify(s),0);
+ assert.equal(zoneTitle(r,0,ko),'공간 1 · <Moon>');
+ assert.equal(renameZone(r,'a'.repeat(17)),false);
+ assert.ok(renameZone(r,' '));assert.equal(zoneTitle(r,0,en),'Zone 1');
+ assert.equal(renameZone(createState(0),'Moon'),false);
+});
+test('reject invalid zone names and forged equipment on import',()=>{
+ const s=scene('zones');renameZone(s,'Sun');
+ for(const names of [{3:'bad'},{0:'a'.repeat(17)},[]]){
+  s.zones.names=names;assert.throws(()=>restore(JSON.stringify(s),0),/invalid zone names/);
+ }
+ delete s.zones.names;
+ for(const byZone of [{1:{sky:'tide'}},{3:{}},{0:{}},{1:{sky:'ice'}}]){
+  s.galaxyLooks={owned:['ice'],wear:{},byZone};
+  assert.throws(()=>restore(JSON.stringify(s),0),/invalid zone looks/);
+ }
+});

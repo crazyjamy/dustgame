@@ -1,12 +1,12 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=zone46';
-import {syncCollection} from './collection-book.mjs?v=zone46';
-import {startClock} from './economy.mjs?v=zone46';
-import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=zone46';
-import {FURNITURE} from './economy.mjs?v=zone46';
-import {depart,journal} from './star-trips.mjs?v=zone46';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=style47';
+import {syncCollection} from './collection-book.mjs?v=style47';
+import {startClock} from './economy.mjs?v=style47';
+import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=style47';
+import {FURNITURE} from './economy.mjs?v=style47';
+import {depart,journal} from './star-trips.mjs?v=style47';
 import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs';
-import {completeObservation} from './star-lifecycle.mjs?v=zone46';
-import {readableRecords} from './star-records.mjs?v=zone46';
+import {completeObservation} from './star-lifecycle.mjs?v=style47';
+import {readableRecords} from './star-records.mjs?v=style47';
 import {STORIES} from './dust-data.mjs';
 import {firstGreeting} from './dust-character.mjs';
 
@@ -84,6 +84,7 @@ export function sceneState(scene, now=Date.now()) {
     observeLife(s,now);
   }
   if(scene.mode==='zones'){
+    s.gold=200000;
     s.roomLevel=20;
     for(const id of ['crumb','pink','violet','puff','soot'])addStar(2,id);
     s.ownedFurniture=['rug','plant','lamp'];

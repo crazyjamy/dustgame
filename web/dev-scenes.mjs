@@ -1,12 +1,12 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=studio41';
-import {syncCollection} from './collection-book.mjs?v=studio41';
-import {startClock} from './economy.mjs?v=studio41';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=studio42ui';
+import {syncCollection} from './collection-book.mjs?v=studio42ui';
+import {startClock} from './economy.mjs?v=studio42ui';
 import {keepPostcard, personality} from './dust-life.mjs';
-import {FURNITURE} from './economy.mjs?v=studio41';
-import {depart,journal} from './star-trips.mjs?v=studio41';
+import {FURNITURE} from './economy.mjs?v=studio42ui';
+import {depart,journal} from './star-trips.mjs?v=studio42ui';
 import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs';
-import {completeObservation} from './star-lifecycle.mjs?v=studio41';
-import {readableRecords} from './star-records.mjs?v=studio41';
+import {completeObservation} from './star-lifecycle.mjs?v=studio42ui';
+import {readableRecords} from './star-records.mjs?v=studio42ui';
 import {STORIES} from './dust-data.mjs';
 import {firstGreeting} from './dust-character.mjs';
 

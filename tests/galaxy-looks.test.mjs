@@ -102,3 +102,15 @@ test('studio handler routes locked players to growth, never charges on preview/c
  click({lookPick:'default'});click({lookAction:'default'});assert.equal(ctx.state.galaxyLooks.wear.light,undefined);
  assert.equal(ctx.state.gold,197000);
 });
+test('selection, equipment and checkout remain distinct in both languages',()=>{
+ const s=scene('studio');
+ assert.ok(changeLook(s,'sky','tide',true));
+ for(const t of [ko,en]){
+  const html=studioView(s,'sky','dawn',false,t);
+  assert.match(html,/data-look-pick="tide" aria-pressed="false" data-equipped="true"/);
+  assert.match(html,/data-look-pick="dawn" aria-pressed="true" data-equipped="false"/);
+  assert.match(html,/gl-options.*gl-wallet.*data-look-action="dawn"/s);
+  assert.doesNotMatch(studioView(s,'sky','dawn',true,t),/data-look-pick/);
+  assert.match(roadView({roomLevel:9},steps(t),t,true),/gl-goals"><span>.+?<\/span><span>/);
+ }
+});

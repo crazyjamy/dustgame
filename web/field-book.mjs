@@ -1,4 +1,4 @@
-import {observationNote, storyNote} from './story-text.mjs?v=studio41';
+import {observationNote, storyNote} from './story-text.mjs?v=studio42ui';
 import {OBSERVATION_SUMMARIES} from './star-observations.mjs';
 import {ROOM_MEMORY} from './room-memory.mjs';
 

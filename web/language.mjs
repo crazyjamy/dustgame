@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=studio41';
+import { english } from './english.mjs?v=studio42ui';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

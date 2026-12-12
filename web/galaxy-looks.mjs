@@ -1,6 +1,6 @@
 // Cosmetics are independent of furniture slots, gold rates and story rewards.
 export const styleLevel=10;
-export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['외곽 장식','Border']};
+export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['테두리','Border']};
 export const looks=[
  ['lilac','sky',15000,'라일락 성운','Lilac Nebula'],
  ['tide','sky',15000,'청록빛 물결','Teal Tides'],
@@ -60,18 +60,18 @@ export function studioView(s,group,id,confirm,t){
  const options=[null,...items].map(x=>{
   const key=x?.id||'default',equipped=key===active;
   const label=equipped?t('사용 중','In use'):!x||owned.includes(key)?t('소장 중','Owned'):money(x.cost);
-  return `<button type="button" data-look-pick="${key}" aria-pressed="${id===key}"><span class="gl-sample">${skyArt(x?{[group]:key}:{})}</span><span>${title(x)}<small>${label}</small></span></button>`;
+  return `<button type="button" data-look-pick="${key}" aria-pressed="${id===key}" data-equipped="${equipped}"><span class="gl-sample">${skyArt(x?{[group]:key}:{})}</span><span class="gl-name">${title(x)}<small>${label}</small></span></button>`;
  }).join('');
  const canAfford=s.gold>=price;
  const summary=price?canAfford?t('구매 후 ','After purchase ')+money(s.gold-price):t('부족한 금액 ','Short by ')+money(price-s.gold):t('무료로 변경할 수 있어요.','Switch for free.');
  const action=id===active?t('사용 중','In use'):price?money(price)+t(' · 구매하기',' · Buy'):t('적용하기','Apply');
  return `<section class="gl-studio" data-card-surface="group">
   <div class="gl-tabs" role="group" aria-label="${t('꾸미기 분류','Categories')}">${tabs}</div>
-  <div class="gl-preview">${skyArt(preview)}<small>${t('미리보기','Preview')}</small><strong>${title(chosen)}</strong></div>
-  <div class="gl-wallet"><span>${t('보유 ','Balance ')}${money(s.gold)}</span><span>${summary}</span></div>
-  ${confirm?`<p>${t('〈'+title(chosen)+'〉 · '+money(price)+'로 구매하고 바로 적용할까요?','Buy and apply '+title(chosen)+' for '+money(price)+'?')}</p><div class="gl-decide"><button class="button secondary" data-look-cancel>${t('취소','Cancel')}</button><button class="button primary" data-look-commit="${id}">${t('구매 확정','Confirm purchase')}</button></div>`:`<button type="button" class="button primary full" data-look-action="${id}" ${id===active||!canAfford?'disabled':''}>${action}</button>
-  <div class="gl-options">${options}</div>`}
-  <small>${t('한 번 구매하면 계속 소장해요. 생산량과 가구 자리에는 영향이 없어요.','Keep each purchase permanently. Gold output and furniture slots stay the same.')}</small>
+  <div class="gl-preview" aria-live="polite" aria-atomic="true">${skyArt(preview)}<small>${id===active?t('사용 중','In use'):t('미리보기','Preview')}</small><strong>${title(chosen)}</strong></div>
+  ${confirm?'':`<div class="gl-options">${options}</div>`}
+  <div class="gl-wallet"><span>${t('보유 ','Balance ')}${money(s.gold)}</span><span data-short="${!canAfford}">${summary}</span></div>
+  ${confirm?`<p>${t('〈'+title(chosen)+'〉 · '+money(price)+'로 구매하고 바로 적용할까요?','Buy and apply '+title(chosen)+' for '+money(price)+'?')}</p><div class="gl-decide"><button class="button secondary" data-look-cancel>${t('취소','Cancel')}</button><button class="button primary" data-look-commit="${id}">${t('구매 확정','Confirm purchase')}</button></div>`:`<button type="button" class="button primary full" data-look-action="${id}" ${id===active||!canAfford?'disabled':''}>${action}</button>`}
+  <small class="gl-note">${t('한 번 구매하면 계속 소장해요. 생산량과 가구 자리에는 영향이 없어요.','Keep each purchase permanently. Gold output and furniture slots stay the same.')}</small>
  </section>`;
 }
 
@@ -99,5 +99,5 @@ export function roadView(s,steps,t,compact){
  return `<section class="gl-road"><header><b>${status}</b><span>${progress}</span></header><progress value="${s.roomLevel}" max="${limit}" aria-label="${status}"></progress>${rows}${link}</section>`;
 }
 export function stepView(level,items){
- return `<p class="gl-stop"><b>Lv.${level}</b><span>${items.join(' · ')}</span></p>`;
+ return `<p class="gl-stop"><b>Lv.${level}</b><span class="gl-goals">${items.map(item=>`<span>${item}</span>`).join('')}</span></p>`;
 }

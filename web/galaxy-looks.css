@@ -24,25 +24,41 @@
 @keyframes gl-shoot{0%,68%{opacity:0;transform:rotate(-34deg) translateX(65%)}75%{opacity:1}96%,100%{opacity:0;transform:rotate(-34deg) translateX(-160%)}}
 @keyframes gl-drift{from{opacity:.35;transform:translate(-2px,7px)}to{opacity:1;transform:translate(3px,-8px)}}
 .gl-studio,.gl-road{display:grid;gap:var(--space-related);min-width:0;color:var(--color-text-reading);font-size:var(--text-body);line-height:1.55}
+.gl-studio,.gl-road{grid-template-columns:minmax(0,1fr)}
 .gl-tabs,.gl-decide,.gl-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-related)}
-.gl-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.gl-studio :is([data-look-tab],[data-look-pick]){min-height:44px;border:1px solid transparent;border-radius:var(--radius-button);background:var(--color-surface-raised);color:var(--color-text-reading);font:inherit;padding:6px 3px;overflow-wrap:anywhere}
-.gl-studio [aria-pressed=true]{border-color:var(--color-link);color:var(--color-text-primary);background:var(--color-surface-hover)}
+.gl-tabs{grid-template-columns:1fr 1.35fr 1.15fr 1.1fr;gap:0;border-bottom:1px solid var(--color-border-subtle)}
+.gl-studio :is([data-look-tab],[data-look-pick]){min-width:0;min-height:44px;border:none;background:transparent;color:var(--color-text-secondary);font:inherit;font-size:var(--text-label);padding:0;cursor:pointer;overflow-wrap:anywhere}
+.gl-tabs [aria-pressed=true]{color:var(--color-text-primary);box-shadow:inset 0 -2px #c6b6ff;font-weight:700}
 .gl-preview,.gl-sample,.gl-cover{position:relative;border-radius:var(--radius-card);background:#101421 url('./assets/galaxy-stars.svg') center/auto 500px}
-.gl-preview{min-height:clamp(120px,21dvh,220px);display:flex;align-items:end;justify-content:space-between;padding:14px;gap:8px}
-.gl-preview :is(strong,small){position:relative;color:#fff;text-shadow:0 1px 4px #000}
+.gl-preview{height:clamp(118px,20dvh,204px);display:flex;flex-direction:column;align-items:start;justify-content:space-between;padding:12px 14px;box-sizing:border-box}
+.gl-preview::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 52%,#080c19b8)}
+.gl-preview :is(strong,small){position:relative;z-index:2;color:#fff;text-shadow:0 1px 4px #000}
+.gl-studio .gl-preview small{font-size:var(--text-meta);background:#090d1fb3;border-radius:var(--radius-pill);padding:3px 9px;color:#fff}
 .gl-preview strong{font-size:var(--text-body-large)}
-.gl-options [data-look-pick]{display:flex;gap:8px;text-align:start;align-items:center;padding:6px}
-.gl-options small{display:block;color:var(--color-text-secondary)}
-.gl-sample{flex:0 0 36px;height:44px;border-radius:var(--radius-option)}
+.gl-options [data-look-pick]{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);text-align:start;border-radius:var(--radius-button);background:var(--color-surface-raised);color:var(--color-text-primary);line-height:1.35}
+.gl-sample{height:clamp(44px,7dvh,72px);border-radius:var(--radius-flat);background-size:auto 200px}
+.gl-name{padding:6px 9px;word-break:keep-all;font-weight:600}
+.gl-studio .gl-name small{display:block;font-size:var(--text-meta);font-weight:400;color:var(--color-text-secondary)}
+.gl-options [data-equipped=true] small{color:#98e8d6}
+.gl-options [aria-pressed=true]::before{content:"";position:absolute;inset:0;border:2px solid #c6b6ff;border-radius:inherit;z-index:1}
+.gl-options [aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:6px;background:#d5caff;color:#241e39;font-weight:800;width:20px;line-height:20px;text-align:center;border-radius:var(--radius-circle)}
 .gl-wallet,.gl-road header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
-.gl-wallet,.gl-studio small{font-size:var(--text-caption, .8125rem)}
-.gl-cover{overflow:hidden;display:flex;align-items:center;justify-content:space-between;width:100%;border:none;color:#fff;gap:10px;min-height:72px;text-align:start;padding:12px 16px;margin-bottom:var(--space-related)}
-.gl-cover>span:not(.gl-art){position:relative;text-shadow:0 1px 5px #101421;font-size:var(--text-body-large)}
-.gl-cover small{display:block;font-size:var(--text-body)}
+.gl-wallet{margin-top:4px;font-size:var(--text-meta);font-variant-numeric:tabular-nums}
+.gl-wallet [data-short=true]{color:#ffbea9}
+.gl-studio .gl-note{font-size:var(--text-meta);color:var(--color-text-secondary);word-break:keep-all}
+.gl-studio .button{min-height:44px;min-width:0;white-space:normal}
+.gl-cover{overflow:hidden;display:flex;align-items:center;justify-content:space-between;width:100%;border:none;color:#fff;gap:8px;min-height:84px;text-align:start;padding:10px 14px;margin-bottom:var(--space-related)}
+.gl-cover::after{content:"";position:absolute;right:9%;top:0;height:100%;width:min(31%,124px);background:url('./assets/studio-orbit.svg') center/contain no-repeat}
+.gl-cover>span:not(.gl-art){position:relative;z-index:1;text-shadow:0 1px 5px #101421;font-size:var(--text-body-large)}
+.gl-cover>span:nth-child(2){max-width:58%;overflow-wrap:anywhere}
+.gl-cover small{display:block;font-size:var(--text-label)}
 .gl-road{margin-block:var(--space-related) 16px}
-.gl-road progress{accent-color:var(--color-link);width:100%;height:6px}
-.gl-road p{margin:0}
-.gl-stop{display:grid;grid-template-columns:4rem minmax(0,1fr);gap:8px;align-items:baseline}
-.gl-stop b{color:var(--color-link)}
-@media(max-width:365px){.gl-options{grid-template-columns:1fr}.gl-tabs{grid-template-columns:1fr 1fr}}
+.gl-road header{align-items:baseline}
+.gl-road header span{font-size:var(--text-meta);color:var(--color-text-secondary)}
+.gl-road progress{accent-color:#c6b6ff;width:100%;height:6px}
+.gl-road .gl-stop{display:grid;grid-template-columns:3.5rem minmax(0,1fr);gap:8px;align-items:baseline;margin:0;padding-block:4px;line-height:1.5}
+.gl-stop+.gl-stop{border-top:1px solid var(--color-border-subtle);padding-top:10px}
+.gl-stop b{color:#d5caff;font-size:var(--text-label);font-variant-numeric:tabular-nums}
+.gl-goals{display:grid;gap:4px;font-size:var(--text-body);word-break:keep-all;overflow-wrap:anywhere}
+.gl-road [data-studio]{min-height:44px}
+@media(min-width:390px){.gl-options{grid-template-columns:repeat(3,minmax(0,1fr))}}

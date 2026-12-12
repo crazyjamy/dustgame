@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 84">
+ <defs>
+  <linearGradient id="planet" x2=".35" y2="1">
+   <stop stop-color="#fff3cd"/><stop offset=".35" stop-color="#ffc6bd"/><stop offset=".7" stop-color="#bc9cf2"/><stop offset="1" stop-color="#7777cc"/>
+  </linearGradient>
+  <radialGradient id="aura"><stop stop-color="#f8beff" stop-opacity=".51"/><stop offset="1" stop-color="#dabfff" stop-opacity="0"/></radialGradient>
+  <path id="star" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8" fill="#fff6d6"/>
+ </defs>
+ <circle cx="60" cy="42" r="42" fill="url(#aura)"/>
+ <g transform="translate(60 42) rotate(-23)">
+  <ellipse rx="41" ry="9" fill="none" stroke="#e6ceff" stroke-width="2"/>
+  <circle r="21" fill="url(#planet)"/>
+  <path d="M-19-9Q-4-4 19-9M-20-5Q0 0 20-5" stroke="#fff" opacity=".42" fill="none"/>
+  <path d="M-41 0a41 9 0 0 0 82 0" fill="none" stroke="#fff3d9" stroke-width="3"/>
+  <ellipse rx="47" ry="12" fill="none" stroke="#fff" opacity=".35"/>
+  <circle cx="-36" cy="8" r="3" fill="#fff1bc"/>
+ </g>
+ <use href="#star" x="22" y="25"/><use href="#star" x="96" y="56"/>
+ <circle cx="34" cy="15" r="1.7" fill="#fff"/><circle cx="86" cy="69" r="2" fill="#ffd5bd"/>
+</svg>

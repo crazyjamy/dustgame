@@ -33,5 +33,5 @@ export function disclosureSummary(title, label='') {
 
 // Read-only notification row: trusted rendered art/body/actions, escaped identity and metadata.
 export function notificationRow({title,time,label,art,body,receipt='',actions=''}) {
- return `<article class="life-entry notification-row"><span class="notification-art" aria-hidden="true">${art}</span><div class="notification-copy"><header class="notification-heading"><h4>${escapeText(title)}</h4><small>${escapeText(time)}</small></header><small class="notification-meta">${escapeText(label)}</small><div class="notification-body">${body}</div>${receipt}${actions}</div></article>`;
+ return `<article class="life-entry notification-row"><span class="notification-art" data-card-part="media" aria-hidden="true">${art}</span><div class="notification-copy"><header class="notification-heading"><h4>${escapeText(title)}</h4><small data-card-part="meta">${escapeText(time)}</small></header><small class="notification-meta" data-card-part="meta">${escapeText(label)}</small><div class="notification-body">${body}</div>${receipt}${actions}</div></article>`;
 }

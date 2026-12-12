@@ -129,3 +129,18 @@
   margin-block-start: var(--space-action);
   min-block-size: var(--size-reading-target);
 }
+
+/* A section heading can introduce several items inside a group. */
+:is(#main#main, #modal#modal) [data-section-title] {
+  font-size: var(--type-section-title);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+/* Preserve the large action variant and the divider owned by a grouped list. */
+:is(#main#main, #modal#modal) [data-card-part="action"].action-large {
+  min-block-size: var(--size-action-large);
+}
+:is(#main#main, #modal#modal) .record-list-divided > * + [data-card-surface="row"] {
+  border-block-start: 1px solid var(--color-border-subtle);
+}

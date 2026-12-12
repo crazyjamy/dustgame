@@ -1,8 +1,8 @@
-import {escapeText} from './story-text.mjs?v=map56';
-import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=map56';
-import {guestLevel} from './guest-memories.mjs?v=map56';
-import {collectionProgress} from './journal-components.mjs?v=map56';
-import {recordGroup} from './story-timeline.mjs?v=map56';
+import {escapeText} from './story-text.mjs?v=shared56';
+import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=shared56';
+import {guestLevel} from './guest-memories.mjs?v=shared56';
+import {collectionProgress} from './journal-components.mjs?v=shared56';
+import {recordGroup} from './story-timeline.mjs?v=shared56';
 // Cosmetics are independent of furniture slots, gold rates and story rewards.
 export const styleLevel=10;
 export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['테두리','Border']};
@@ -81,13 +81,13 @@ export function studioView(s,group,id,confirm,t){
  const canAfford=s.gold>=price;
  const summary=price?canAfford?t('구매 후 ','After purchase ')+money(s.gold-price):t('부족한 금액 ','Short by ')+money(price-s.gold):t('무료로 변경할 수 있어요.','Switch for free.');
  const action=id===active?t('사용 중','In use'):price?money(price)+t(' · 구매하기',' · Buy'):t('적용하기','Apply');
- return `<section class="gl-studio" data-card-surface="group">
+ return `<section class="gl-studio" data-card-surface="group" data-card-layout="related">
   <div class="gl-tabs" role="group" aria-label="${t('꾸미기 분류','Categories')}">${tabs}</div>
-  <div class="gl-preview" aria-live="polite" aria-atomic="true">${skyArt(preview)}<small translate="no">${escapeText(zoneTitle(s,currentZone(s),t))} · ${id===active?t('사용 중','In use'):t('미리보기','Preview')}</small><strong>${title(chosen)}</strong></div>
+  <div class="gl-preview" aria-live="polite" aria-atomic="true">${skyArt(preview)}<small data-card-part="meta" translate="no">${escapeText(zoneTitle(s,currentZone(s),t))} · ${id===active?t('사용 중','In use'):t('미리보기','Preview')}</small><strong data-card-part="title">${title(chosen)}</strong></div>
   ${confirm?'':`<div class="gl-options">${options}</div>`}
-  <div class="gl-wallet"><span>${t('보유 ','Balance ')}${money(s.gold)}</span><span data-short="${!canAfford}">${summary}</span></div>
-  ${confirm?`<p>${t('〈'+title(chosen)+'〉 · '+money(price)+'로 구매하고 바로 적용할까요?','Buy and apply '+title(chosen)+' for '+money(price)+'?')}</p><div class="gl-decide"><button class="button secondary" data-look-cancel>${t('취소','Cancel')}</button><button class="button primary" data-look-commit="${id}">${t('구매 확정','Confirm purchase')}</button></div>`:`<button type="button" class="button primary full" data-look-action="${id}" ${id===active||!canAfford?'disabled':''}>${action}</button>`}
-  <small class="gl-note">${t('현재 공간에만 적용해요. 구매한 장식은 모든 공간에서 무료로 다시 쓸 수 있어요.','Changes apply to this zone only. Reuse purchases in any zone for free.')}</small>
+  <div class="gl-wallet" data-card-part="meta"><span>${t('보유 ','Balance ')}${money(s.gold)}</span><span data-short="${!canAfford}">${summary}</span></div>
+  ${confirm?`<p data-card-part="description">${t('〈'+title(chosen)+'〉 · '+money(price)+'로 구매하고 바로 적용할까요?','Buy and apply '+title(chosen)+' for '+money(price)+'?')}</p><div class="gl-decide" data-card-part="actions"><button data-card-part="action" class="button secondary" data-look-cancel>${t('취소','Cancel')}</button><button data-card-part="action" class="button primary" data-look-commit="${id}">${t('구매 확정','Confirm purchase')}</button></div>`:`<button data-card-part="action" type="button" class="button primary full" data-look-action="${id}" ${id===active||!canAfford?'disabled':''}>${action}</button>`}
+  <small class="gl-note" data-card-part="meta">${t('현재 공간에만 적용해요. 구매한 장식은 모든 공간에서 무료로 다시 쓸 수 있어요.','Changes apply to this zone only. Reuse purchases in any zone for free.')}</small>
  </section>`;
 }
 

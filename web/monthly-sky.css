@@ -436,7 +436,7 @@ body.modal-open #devHomeTools { visibility:hidden; }
 .dev-exit { justify-self:center; align-content:center; font-size:14px; }
 .dev-picker [data-dev-final-sheet]{display:grid;gap:var(--space-related,12px)}
 
-#modal .sky-date-picker summary, .stored-sky-note summary {cursor:pointer;min-height:44px;align-content:center}
+#modal .sky-date-picker summary, .stored-sky-note summary {cursor:pointer;min-height:var(--size-reading-target);align-content:center}
 #modal .sky-date-picker summary {display:inline-flex;align-items:center;margin-block:var(--space-related);list-style:none}
 #modal .sky-date-picker summary::-webkit-details-marker {display:none}
 #modal .sky-date-picker label {margin-block:var(--space-related)}
@@ -444,8 +444,8 @@ body.modal-open #devHomeTools { visibility:hidden; }
 #modal #skyDateHeading {margin:0}
 
 
-.sky-five-days {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-#modal .sky-five-days button {display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:64px;margin:0;padding:4px;border:1px solid transparent;border-radius:var(--radius-card);background:transparent;color:var(--color-text-primary)}
+.sky-five-days {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-caption)}
+#modal .sky-five-days button {display:grid;justify-items:center;align-content:center;gap:var(--space-caption);min-width:0;min-height:4rem;margin:0;padding:var(--space-caption);border:1px solid transparent;border-radius:var(--radius-card);background:transparent;color:var(--color-text-primary)}
 @media (hover: hover) {
   #modal .sky-five-days button[aria-pressed="false"]:hover {
     background: var(--color-button-neutral-hover);
@@ -460,7 +460,7 @@ body.modal-open #devHomeTools { visibility:hidden; }
 .sky-five-days .has-record {background:var(--color-action-primary)}
 
 .sky-missing {padding-inline:var(--space-panel);background:var(--color-surface-raised);border-radius:var(--radius-card);margin-block:var(--space-related)}
-.sky-missing summary {cursor:pointer;min-height:44px;align-content:center}
+.sky-missing summary {cursor:pointer;min-height:var(--size-reading-target);align-content:center}
 .sky-missing ul {list-style:none;margin:0;padding:0 0 var(--space-related)}
 .sky-missing li {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--space-related);padding-block:var(--space-related);border-top:1px solid var(--color-border-subtle)}
 .sky-missing small {color:var(--color-text-secondary)}
@@ -481,11 +481,11 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 /* A single visible date control, with the five-day strip as a quick selector. */
 #modal .sky-date-picker {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related);margin-block:var(--space-related);min-width:0}
 #modal .sky-date-picker label {margin:0;color:var(--color-text-secondary);font-size:var(--type-metadata)}
-#modal .sky-date-picker input {box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;padding:var(--space-related);border:1px solid var(--color-border-control);border-radius:var(--radius-field);background:var(--color-surface-panel);color:var(--color-text-primary);font:inherit;color-scheme:dark}
+#modal .sky-date-picker input {box-sizing:border-box;min-width:0;max-width:100%;min-height:var(--size-reading-target);padding:var(--space-related);border:1px solid var(--color-border-control);border-radius:var(--radius-field);background:var(--color-surface-panel);color:var(--color-text-primary);font:inherit;color-scheme:dark}
 #modal .sky-day-figure .detail-link {margin:0;min-height:var(--size-reading-target);width:auto;word-break:keep-all;overflow-wrap:normal;flex-wrap:nowrap}
 .sky-day-figure > div {min-width:0}
 #modal .sky-archive-link {word-break:keep-all;overflow-wrap:normal}
-#modal .sky-archive-link {justify-self:start;min-height:44px;margin:0}
+#modal .sky-archive-link {justify-self:start;min-height:var(--size-reading-target);margin:0}
 #main .sky-archive {display:grid;gap:var(--space-related);text-align:start;min-width:0}
 #modal .sky-story-detail {text-align:start}
 #modal .sky-story-figure {display:grid;place-items:center;min-height:144px;color:var(--color-brand-primary);padding:var(--space-panel)}
@@ -516,6 +516,6 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 
 #modal .sky-date-actions {display:flex;align-items:center;justify-content:flex-end;gap:var(--space-related);min-width:0;flex:1}
 #modal .sky-date-actions input {flex:0 1 auto;width:auto;min-width:0}
-#modal .sky-date-actions .sky-today-button {flex:none;min-height:44px;margin:0;white-space:nowrap}
+#modal .sky-date-actions .sky-today-button {flex:none;min-height:var(--size-reading-target);margin:0;white-space:nowrap}
 #modal .sky-date-picker label {flex:none}
 @media(max-width:360px){#modal .sky-date-picker {flex-wrap:wrap}#modal .sky-date-actions {flex:1 1 auto}}

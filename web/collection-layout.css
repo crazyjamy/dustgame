@@ -45,7 +45,7 @@
 #modal .my-sky>span{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:15%;aspect-ratio:1;filter:drop-shadow(0 0 6px #ffe6ae88)}
 #modal .my-sky .dust-art,#modal .sky-stars .dust-art{display:block;width:100%;height:auto;aspect-ratio:1}
 #modal .sky-stars{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:var(--space-related)}
-#modal .sky-stars button{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;padding:6px;background:transparent;color:inherit;border:1px solid transparent;border-radius:var(--radius-field);overflow-wrap:anywhere}
+#modal .sky-stars button{position:relative;display:grid;justify-items:center;align-content:start;gap:var(--space-caption);padding:var(--space-related);background:transparent;color:inherit;border:1px solid transparent;border-radius:var(--radius-field);overflow-wrap:anywhere}
 #modal .sky-stars .dust-art{width:38px}
 #modal .sky-stars button[aria-pressed=true]{border-color:var(--color-accent-highlight);background:var(--color-surface-raised)}
 #modal .sky-stars b{position:absolute;top:3px;right:5px}
@@ -57,4 +57,28 @@
 dialog.save-conflict{box-sizing:border-box;width:min(90vw,24rem);padding:var(--space-panel);color:var(--color-text-primary);background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-card)}
 dialog.save-conflict h2{margin:0;font-size:var(--type-item-title)}
 dialog.save-conflict p{font-size:var(--text-body);line-height:1.55;word-break:keep-all}
-dialog.save-conflict::backdrop{background:rgb(0 0 0 / .65)}
+dialog.save-conflict::backdrop{background:var(--color-scrim)}
+
+/* Let translated labels wrap inside the existing grid tracks. */
+#main .theme-members button > small {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+#main .theme-members button { align-content: start; }
+#main #shopPanel .material-card > h3 {
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 27rem) {
+  #main:lang(en) #shopPanel .shop-materials .material-card {
+    grid-template-columns: var(--size-furniture-art) minmax(0,1fr);
+    grid-template-areas: "art name" "art stock" ". buy";
+  }
+  #main:lang(en) #shopPanel .material-card > .button {
+    justify-self: start;
+    margin-block-start: var(--space-caption);
+  }
+}

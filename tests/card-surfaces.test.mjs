@@ -71,7 +71,7 @@ test('profile story entries, chapter cards and grouped story rows use the shared
  assert.match(css,/@media \(hover: hover\) \{[\s\S]*:is\(button\.chapter-list-row, button\.star-link\[data-shared-story\]\)\[data-card-surface="card"\]:enabled:hover\s*\{\s*--card-surface-background: var\(--color-surface-hover\)/);
  assert.match(css,/button\.star-link\[data-shared-entry\]\[data-card-surface="row"\],\s*\.record-list-divided\[data-card-surface="group"\] > button\.chapter-list-row\s*\):enabled:hover\s*\{\s*background-color: var\(--color-surface-hover\)/);
  assert.match(ui,/profileRow\('story',tripCopy\('함께 쓴 이야기','Our stories'\)/);
- assert.match(file('index.html'),/card-surfaces\.css\?v=story-hover-3/);
+ assert.match(file('index.html'),/card-surfaces\.css\?v=shared56/);
 });
 
 test('shared story groups paint full-width rows with rounded outside corners and transient touch feedback',()=>{
@@ -87,7 +87,7 @@ test('shared story groups paint full-width rows with rounded outside corners and
 
 test('locked starlight window is a flat notice while the calendar action remains intact',()=>{
  const locked=ui.slice(ui.indexOf("if(locked)return modal(tripCopy('별빛 창가'"),ui.indexOf("if(!story)return openTrips('sky')"));
- assert.match(locked,/<section class="trip-report" data-card-surface="surface"><h3>.*<\/h3><p>.*<\/p><button class="button secondary full" data-trip-tab="sky">.*<\/button><\/section>/);
+ assert.match(locked,/<section class="trip-report" data-card-surface="surface"><h3 data-card-part="title">.*<\/h3><p data-card-part="description">.*<\/p><button data-card-part="action" class="button secondary full" data-trip-tab="sky">.*<\/button><\/section>/);
  const target='[data-card-surface="surface"]:has(> h3:first-child + p + button[data-trip-tab="sky"]:last-child)';
  assert.ok(css.includes(target+' {'));
  const rule=css.slice(css.indexOf(target+' {'),css.indexOf(target+' {')+400);

@@ -1,11 +1,11 @@
-import {currentZone,setStarZone,rememberDropZone} from './galaxy-zones.mjs?v=map56';
-import {syncReceiver} from './receiver.mjs?v=map56';
-import {sparkleDay} from './daily-sparkles.mjs?v=map56';
-import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=map56';
-import {goldProduction, startClock} from './economy.mjs?v=map56';
+import {currentZone,setStarZone,rememberDropZone} from './galaxy-zones.mjs?v=shared56';
+import {syncReceiver} from './receiver.mjs?v=shared56';
+import {sparkleDay} from './daily-sparkles.mjs?v=shared56';
+import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=shared56';
+import {goldProduction, startClock} from './economy.mjs?v=shared56';
 import {DUSTS, STORIES} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import {localDay} from './dust-life.mjs?v=map56';
-import {isAway} from './adventures.mjs?v=map56';
+import {localDay} from './dust-life.mjs?v=shared56';
+import {isAway} from './adventures.mjs?v=shared56';
 
 export const completedSpecies = (s, id) => Object.hasOwn(s.finalObservations || {}, id);
 export const remainingSpecies = s => DUSTS.filter(d => !completedSpecies(s, d.id));

@@ -1,11 +1,11 @@
-import {petReaction} from './dust-character.mjs?v=perf58';
-import {DUSTS,STORIES} from './dust-data.mjs?v=perf58';
-import {unlockedStories} from './dust-engine.mjs?v=perf58';
-import {personality} from './dust-life.mjs?v=perf58';
-import {isAway,roomResidents} from './adventures.mjs?v=perf58';
-import {routeUnlocked} from './rooms.mjs?v=perf58';
-import {journeyComplete,journeyFor} from './story-journey.mjs?v=perf58';
-import {aftermathFor,afterwordRecord,afterwordScene,STORY_ROUTES} from './story-aftermath.mjs?v=perf58';
+import {petReaction} from './dust-character.mjs?v=perf59';
+import {DUSTS,STORIES} from './dust-data.mjs?v=perf59';
+import {unlockedStories} from './dust-engine.mjs?v=perf59';
+import {personality} from './dust-life.mjs?v=perf59';
+import {isAway,roomResidents} from './adventures.mjs?v=perf59';
+import {routeUnlocked} from './rooms.mjs?v=perf59';
+import {journeyComplete,journeyFor} from './story-journey.mjs?v=perf59';
+import {aftermathFor,afterwordRecord,afterwordScene,STORY_ROUTES} from './story-aftermath.mjs?v=perf59';
 
 // A read-only view of existing records. Opening the book does not advance play.
 const moments={

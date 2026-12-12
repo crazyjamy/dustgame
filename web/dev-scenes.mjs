@@ -1,14 +1,14 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=perf58';
-import {syncCollection} from './collection-book.mjs?v=perf58';
-import {startClock} from './economy.mjs?v=perf58';
-import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=perf58';
-import {FURNITURE} from './economy.mjs?v=perf58';
-import {depart,journal} from './star-trips.mjs?v=perf58';
-import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs?v=perf58';
-import {completeObservation} from './star-lifecycle.mjs?v=perf58';
-import {readableRecords} from './star-records.mjs?v=perf58';
-import {STORIES} from './dust-data.mjs?v=perf58';
-import {firstGreeting} from './dust-character.mjs?v=perf58';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=perf59';
+import {syncCollection} from './collection-book.mjs?v=perf59';
+import {startClock} from './economy.mjs?v=perf59';
+import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=perf59';
+import {FURNITURE} from './economy.mjs?v=perf59';
+import {depart,journal} from './star-trips.mjs?v=perf59';
+import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs?v=perf59';
+import {completeObservation} from './star-lifecycle.mjs?v=perf59';
+import {readableRecords} from './star-records.mjs?v=perf59';
+import {STORIES} from './dust-data.mjs?v=perf59';
+import {firstGreeting} from './dust-character.mjs?v=perf59';
 
 export const sceneNames = {
   zones:'은하계 공간 · Lv.20', guest:'오늘의 손님 · Lv.30', album:'추억 앨범', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',

@@ -1,4 +1,4 @@
-import {DUSTS} from './dust-data.mjs?v=perf58';
+import {DUSTS} from './dust-data.mjs?v=perf59';
 export const ROOM_MEMORY=[
  {title:'아무도 읽지 못한 별무늬',body:'솔라는 작은 쉼터에서 희미한 점 셋을 찾아냈어요. 루미는 별무늬를 찾는 일이 하늘의 길을 익히는 첫걸음이라며 지도를 펼쳤어요.',condition:'처음부터 읽을 수 있어요'},
  {title:'같은 구름에서 태어난 별',body:'친구가 한 단계 자란 날 첫 점이 켜졌어요. 같은 가스 구름에서 비슷한 시기에 태어난 별들이 산개성단을 이룰 수 있대요. 솔라는 함께 자란 이름을 점 옆에 적었어요.',condition:'별 한 마리를 Lv.2까지 키우기'},

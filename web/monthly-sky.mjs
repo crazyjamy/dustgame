@@ -1,5 +1,5 @@
-import { sky, observingNotebook } from './constellation.mjs?v=perf58';
-import { monthlyStories } from './monthly-story-data.mjs?v=perf58';
+import { sky, observingNotebook } from './constellation.mjs?v=perf59';
+import { monthlyStories } from './monthly-story-data.mjs?v=perf59';
 
 export const releaseDays = [1, 7, 14, 21, 28];
 const firstYear = ['Cas','Ori','Tau','Gem','Leo','UMa','Vir','Boo','Sco','Lyr','Cyg','Peg'];

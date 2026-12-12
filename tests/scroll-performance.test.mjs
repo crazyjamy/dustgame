@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {connectStoryEffects} from '../web/story-effects.mjs';
+
+test('ordinary page scrolling skips story work, but an open dialog or care dock still requests it',t=>{
+ const listeners={},dialog={classList:{contains:()=>hidden},addEventListener(){}};
+ let hidden=true,dock=null,frames=0;
+ const env={
+  document:{documentElement:{},addEventListener:(key,fn)=>listeners[key]=fn,getElementById:()=>dock},
+  window:{addEventListener(){}},matchMedia:()=>({addEventListener(){}}),
+  MutationObserver:class{observe(){}},cancelAnimationFrame(){},requestAnimationFrame:()=>++frames,
+ };
+ for(const [key,value] of Object.entries(env))install(key,value);
+ function install(key,value){
+  const previous=Object.getOwnPropertyDescriptor(globalThis,key);
+  globalThis[key]=value;
+  t.after(()=>previous?Object.defineProperty(globalThis,key,previous):delete globalThis[key]);
+ }
+ connectStoryEffects(dialog);
+ listeners.scroll();
+ dock={firstElementChild:null};
+ listeners.scroll();
+ assert.equal(frames,0);
+ hidden=false;
+ listeners.scroll();
+ assert.equal(frames,1);
+ hidden=true;
+ dock.firstElementChild={};
+ listeners.scroll();
+ assert.equal(frames,2);
+});
+
+const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+const block=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
+test('catalog counts siblings once per copy and displays peak growth and distinct departures',()=>{
+ const ctx={
+  state:{dusts:[{id:'a',xp:6},{id:'a',xp:1}],departedStars:{2:{star:{id:'b'}},3:{star:{id:'b'}}}},
+  DUSTS:[{id:'a'},{id:'b'}],knownDust:()=>true,completedSpecies:(_,id)=>id==='b',
+  stage:x=>x,level:x=>x,dustArt:(id,s)=>id+'-xp'+s,completionLabel:()=>'완료',
+  GROUPS:[],RARITIES:[],find:()=>({name:''}),displayCopy:x=>x,tripCopy:x=>x,dustFilter:'all'
+ };
+ vm.runInNewContext(block('function departedSpecies()', 'function renderStorage()'),ctx);
+ const html=ctx.renderDustFilterResults();
+ assert.match(html,/2마리/);
+ assert.match(html,/a-xp6/);
+ assert.equal(ctx.departedSpecies().size,1);
+ ctx.dustFilter='departed';
+ const departed=ctx.renderDustFilterResults();
+ assert.doesNotMatch(departed,/data-detail="a"/);
+ assert.match(departed,/완료 · 0마리/);
+ assert.match(departed,/b-xp10/);
+});
+test('gold UI skips absent controls but still sums all stars for Moa',()=>{
+ let calls=0,fairy=null;
+ const ctx={document:{querySelectorAll:()=>[]},$:id=>id==='#fairyCollect'?fairy:id==='#fairyStatus'?{}:null,
+  state:{dusts:[{uid:1},{uid:2}]},goldProduction:()=>{calls++;return {cycles:1,amount:4}}};
+ vm.runInNewContext(block('function updateGoldUI()', 'function showCurrencyGain('),ctx);
+ ctx.updateGoldUI();
+ assert.equal(calls,0);
+ fairy={dataset:{},setAttribute(){}};
+ ctx.updateGoldUI();
+ assert.equal(calls,2);
+ assert.equal(fairy.title,'8 골드 모두 받기');
+});

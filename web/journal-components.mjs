@@ -1,7 +1,7 @@
-import {escapeText, sentenceMarkup} from './story-text.mjs?v=perf58';
-import {ESSENCES} from './dust-data.mjs?v=perf58';
-import {uiIcon} from './ui-icons.mjs?v=perf58';
-import {furnitureArt, icon} from './icons.mjs?v=perf58';
+import {escapeText, sentenceMarkup} from './story-text.mjs?v=perf59';
+import {ESSENCES} from './dust-data.mjs?v=perf59';
+import {uiIcon} from './ui-icons.mjs?v=perf59';
+import {furnitureArt, icon} from './icons.mjs?v=perf59';
 
 // Only artwork produced by the game's renderers is passed as markup.
 export function postcardCard({title, body, sender, about, color, portrait = '', stamp = uiIcon('mail'), context = '', date = '', isNew = false}) {

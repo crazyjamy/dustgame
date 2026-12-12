@@ -1,8 +1,8 @@
-import {escapeText} from './story-text.mjs?v=perf58';
-import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=perf58';
-import {guestLevel} from './guest-memories.mjs?v=perf58';
-import {collectionProgress} from './journal-components.mjs?v=perf58';
-import {recordGroup} from './story-timeline.mjs?v=perf58';
+import {escapeText} from './story-text.mjs?v=perf59';
+import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=perf59';
+import {guestLevel} from './guest-memories.mjs?v=perf59';
+import {collectionProgress} from './journal-components.mjs?v=perf59';
+import {recordGroup} from './story-timeline.mjs?v=perf59';
 // Cosmetics are independent of furniture slots, gold rates and story rewards.
 export const styleLevel=10;
 export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['테두리','Border']};

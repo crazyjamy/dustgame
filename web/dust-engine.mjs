@@ -1,20 +1,20 @@
-import {setStarZone,currentZone,starZone,viewZone,rememberDropZone} from './galaxy-zones.mjs?v=perf58';
-import {validateLooks} from './galaxy-looks.mjs?v=perf58';
-import {syncReceiver} from './receiver.mjs?v=perf58';
-import {initStarGifts,mergeGiftHistory} from './star-gifts.mjs?v=perf58';
-import {validateVariants} from './ornament-variants.mjs?v=perf58';
-import {expeditionHistory} from './expedition-history.mjs?v=perf58';
-import {restoreOtherSkyNotes} from './constellation.mjs?v=perf58';
-import {growCompanion, initFinalObservations, remainingSpecies, completedSpecies, finalStar} from './star-lifecycle.mjs?v=perf58';
-import{syncCollection}from'./collection-book.mjs?v=perf58';
-import{initLife,updatePostcardTitles}from'./dust-life.mjs?v=perf58';
-import{afterwordKey}from'./story-journey.mjs?v=perf58';
-import{mergeAfterwords}from'./story-aftermath.mjs?v=perf58';
-import{hasHomeSpace,hasStorageSpace,roomCapacity,storageCapacity}from'./rooms.mjs?v=perf58';
-import{activeLevel,half,third}from'./furniture.mjs?v=perf58';
-import{isAway,initAdventures}from'./adventures.mjs?v=perf58';
-import{initEconomy,lockProduction,pauseGold,startClock,installed,collectGold}from'./economy.mjs?v=perf58';
-import{DUSTS,GROUPS,RARITIES,ESSENCES,STORIES}from'./dust-data.mjs?v=perf58';
+import {setStarZone,currentZone,starZone,viewZone,rememberDropZone} from './galaxy-zones.mjs?v=perf59';
+import {validateLooks} from './galaxy-looks.mjs?v=perf59';
+import {syncReceiver} from './receiver.mjs?v=perf59';
+import {initStarGifts,mergeGiftHistory} from './star-gifts.mjs?v=perf59';
+import {validateVariants} from './ornament-variants.mjs?v=perf59';
+import {expeditionHistory} from './expedition-history.mjs?v=perf59';
+import {restoreOtherSkyNotes} from './constellation.mjs?v=perf59';
+import {growCompanion, initFinalObservations, remainingSpecies, completedSpecies, finalStar} from './star-lifecycle.mjs?v=perf59';
+import{syncCollection}from'./collection-book.mjs?v=perf59';
+import{initLife,updatePostcardTitles}from'./dust-life.mjs?v=perf59';
+import{afterwordKey}from'./story-journey.mjs?v=perf59';
+import{mergeAfterwords}from'./story-aftermath.mjs?v=perf59';
+import{hasHomeSpace,hasStorageSpace,roomCapacity,storageCapacity}from'./rooms.mjs?v=perf59';
+import{activeLevel,half,third}from'./furniture.mjs?v=perf59';
+import{isAway,initAdventures}from'./adventures.mjs?v=perf59';
+import{initEconomy,lockProduction,pauseGold,startClock,installed,collectGold}from'./economy.mjs?v=perf59';
+import{DUSTS,GROUPS,RARITIES,ESSENCES,STORIES}from'./dust-data.mjs?v=perf59';
 export const getDust=id=>DUSTS.find(d=>d.id===id);
 export const stage=xp=>xp>=6?2:xp>=2?1:0;
 export const level=xp=>1+Math.floor(xp/2);
@@ -22,7 +22,7 @@ export const unlockedStories=dust=>Math.min(level(dust.xp)-1,STORIES[dust.id].le
 export const inRoom=s=>s.dusts.filter(d=>!d.stored&&!isAway(s,d.uid));
 export function createState(now=Date.now()){return initLife(initEconomy({version:1,farewellVersion:2,departedStars:{},finalObservations:{},nariObservation:0,gold:60,dusts:[{uid:1,id:'crumb',xp:0,stored:false,readStories:[]}],nextUid:2,selectedUid:1,sparkles:6,materials:{group:{daily:3,pop:3,dream:3},rarity:{common:4,rare:2,legend:1},essence:Object.fromEntries(ESSENCES.map(e=>[e.id,e.id==='moon'?8:e.added?3:5]))},pending:null,adventures:[],adventureCount:0,keeperRoute:'bookshelf',giftAt:0,gifts:0,petAt:0},now),now);}
 export function migrateCats(raw){const c=JSON.parse(raw);if(c.version!==2||!c.cats?.length)throw Error();const s=createState();s.importedCats=true;const ids={butter:'crumb',denim:'pink',momo:'puff'};s.dusts=c.cats.map((d,i)=>({uid:i+1,id:ids[d.id]||'crumb',xp:Math.max(0,Math.min(10,Math.floor(d.xp/10)||0)),stored:false,readStories:[]}));s.nextUid=s.dusts.length+1;s.selectedUid=1;s.sparkles=Math.max(0,c.food||24);return initEconomy(s);}
-import {validSky} from './personal-sky.mjs?v=perf58';
+import {validSky} from './personal-sky.mjs?v=perf59';
 export function restore(raw,now=Date.now(),{allowEmpty=false}={}){const s=JSON.parse(raw);validateLooks(s);if(s.materials?.essence)for(const e of ESSENCES)if(e.added&&s.materials.essence[e.id]===undefined)s.materials.essence[e.id]=3;if(s.version!==1||!Array.isArray(s.dusts)||(!allowEmpty&&!s.dusts.length&&!(s.farewellVersion===2&&Object.keys(s.departedStars||{}).length))||s.dusts.length>10000||!s.dusts.every(d=>getDust(d.id)&&Number.isSafeInteger(d.uid)&&d.uid>0&&Number.isInteger(d.xp)&&d.xp>=0&&d.xp<=10)||new Set(s.dusts.map(d=>d.uid)).size!==s.dusts.length||!Number.isSafeInteger(s.nextUid)||s.nextUid<=Math.max(0,...s.dusts.map(d=>d.uid)))throw Error('invalid dusts');for(const k of ['sparkles','giftAt','gifts','petAt'])if(!Number.isFinite(s[k])||s[k]<0)throw Error('invalid value');for(const [key,items]of[['group',GROUPS],['rarity',RARITIES],['essence',ESSENCES]])for(const x of items)if(!Number.isInteger(s.materials?.[key]?.[x.id])||s.materials[key][x.id]<0)throw Error('invalid materials');if(s.pending&&(!getDust(s.pending.id)||!Number.isFinite(s.pending.end)))throw Error('invalid pending');if(s.pending?.mode!==undefined&&!['random','recipe'].includes(s.pending.mode))throw Error('invalid birth mode');for(const d of s.dusts){if(d.stored===undefined)d.stored=false;if(typeof d.stored!=='boolean')throw Error('invalid storage');if(d.readStories===undefined)d.readStories=[];if(!Array.isArray(d.readStories)||new Set(d.readStories).size!==d.readStories.length||!d.readStories.every(i=>Number.isInteger(i)&&i>=0&&i<unlockedStories(d)))throw Error('invalid stories');}initAdventures(s);if(!s.dusts.some(d=>d.uid===s.selectedUid&&!d.stored&&!isAway(s,d.uid)))s.selectedUid=inRoom(s)[0]?.uid??null;initLife(initEconomy(s,now),now);
  if(s.personalSky!==undefined&&!validSky(s,s.personalSky))throw Error('invalid personal sky');
  if(s.expeditionHistory!==undefined)s.expeditionHistory=expeditionHistory(s);

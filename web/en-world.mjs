@@ -810,7 +810,7 @@ const entries = [
   ["이제 손을 떼 보세요", "Lift your hand now"],
 ];
 
-import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?v=perf58';
+import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?v=perf59';
 
 const original = new Map(entries);
 const english = text => original.get(text) ?? text;

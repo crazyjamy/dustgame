@@ -232,5 +232,23 @@ test('growth map chapter and cost rows use flat shared tokens and keep the curre
  assert.match(layout,/font-size: var\(--text-body\)/);
  assert.doesNotMatch(layout,/#(?:[0-9a-f]{3}|[0-9a-f]{6})(?=[;\s}])/i);
  const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
- assert.match(html,/galaxy-looks\.css\?v=map-layout-20261212/);
+ assert.match(html,/galaxy-looks\.css\?v=map-reading-20261212/);
+});
+
+
+test('full growth map prioritizes the current summary and expansion, keeping the mission return and compact layout',()=>{
+ const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const map=src.slice(src.indexOf('function roomListContent'),src.indexOf('function refreshRooms'));
+ assert.match(map,/room-map-summary" data-card-surface="row" data-card-layout="action"/);
+ assert.match(map,/room-map-heading.*data-section-title.*room-map-level/);
+ assert.match(map,/room-map-stats[\s\S]*?\$\{used\} \/ \$\{r.capacity\}[\s\S]*?\$\{placedCount\(state\)\} \/ \$\{furnitureLimit\(r.level\)\}[\s\S]*?\$\{r.storage\}/);
+ assert.match(map,/\$\{away\?' · '\+tripCopy\('귀환 자리 /);
+ assert.match(map,/summary\+\(compact\?goals\+expansion:expansion\+goals\+mySkyEntry\(\)\)/);
+ assert.match(map,/다음 확장 · Lv\./);
+ assert.match(map,/room-map-expansion-spaces.*data-card-part="description"/);
+ assert.match(map,/fromSettings\?'':'?`<button type="button" class="text-button mission-return" data-card-part="action" data-quest-guide="progress">\$\{uiIcon\('previous'\)\}/);
+ const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
+ assert.match(css,/\.mission-return \{[^}]*justify-content: flex-start;[^}]*min-height: var\(--size-reading-target\);[^}]*font-size: var\(--text-body\)/s);
+ assert.match(css,/\.room-map-level \{[^}]*font-size: var\(--text-title\)/);
+ assert.match(css,/\.room-map-stats dt \{[^}]*font-size: var\(--text-body\)/);
 });

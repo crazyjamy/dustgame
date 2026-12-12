@@ -1635,12 +1635,16 @@ function fullFurnitureNotice(){
  toast(tripCopy('가구 자리가 가득 찼어요. 다른 가구를 회수해 주세요.','No free furniture slots. Store some furniture first.'));
 }
 function starSpaceText(room){
- const used=homeCount(state),free=Math.max(0,room.capacity-used);
- const away=state.dusts.filter(d=>!d.stored&&isAway(state,d.uid)).length;
+ const {used,free,away}=starSpaceCounts(room);
  const count=tripCopy('별 자리 ','Star spaces ')+used+' / '+room.capacity;
  const vacant=tripCopy('빈자리 '+free,free+' free');
  const reserved=away?tripCopy('귀환 자리 '+away+'개 포함',away+' reserved for return'):'';
  return [count,vacant,reserved].filter(Boolean).join(' · ');
+}
+function starSpaceCounts(room){
+ const used=homeCount(state),free=Math.max(0,room.capacity-used);
+ const away=state.dusts.filter(d=>!d.stored&&isAway(state,d.uid)).length;
+ return {used,free,away};
 }
 function shopGalaxyCard(room,next) {
  const capacity=starSpaceText(room)+'<br>'+tripCopy('보관함 '+room.storage+'자리',room.storage+' storage spaces');
@@ -2273,11 +2277,22 @@ function roomListContent(compact=false){
  const capacity=next&&compact?tripCopy(`은하계 ${r.capacity}자리 → ${next.capacity}자리`,`Galaxy spaces: ${r.capacity} → ${next.capacity}`):'';
  const storyFooter=compact&&r.level<10?'<button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" data-room-story="1">첫 은하계의 이야기 읽기</button>':'';
  const hint=milestone&&(!compact||milestone.level===next?.level)?`<small data-card-part="meta">Lv.${milestone.level} · ${esc(displayCopy(milestone.name))} · ${esc(displayCopy(milestone.reward))}</small>`:'';
- const overview=`<p class="rooms-intro" data-card-surface="row" data-card-part="meta">${tripCopy('현재','Current')} Lv.${r.level} / 100 · ${starSpaceText(r)}<br>${tripCopy('보관함 '+r.storage+'자리',r.storage+' storage spaces')} · ${tripCopy('가구 자리 ','Furniture slots ')}${placedCount(state)} / ${furnitureLimit(r.level)}<br>${esc(displayCopy(r.name))} · ${tripCopy('골드','Gold')} +${r.bonus}%</p>
- ${compact?'':mySkyEntry()}
- ${roadView(state,steps,tripCopy,compact)}
- ${next||storyFooter?`${compact?'<div class="mission-expansion-card" data-card-surface="row">':''}<section class="room-level-next" data-card-layout="related" data-card-surface="${compact?'row':'card'}"><h3 data-card-part="title">${capacity?`Lv.${next.level} · ${capacity}`:title}</h3>
- ${next?roomPaymentControls(next,false)+hint:''}</section>${compact?storyFooter+'</div>':''}`:''}${state.roomGrowth.legacyRoutes?'<p class="room-legacy-note" data-card-part="meta">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':''}${available.length?recordGroup([
+ const {used,free,away}=starSpaceCounts(r);
+ const summary=compact?`<p class="rooms-intro" data-card-surface="row" data-card-part="meta">${tripCopy('현재','Current')} Lv.${r.level} / 100 · ${starSpaceText(r)}<br>${tripCopy('보관함 '+r.storage+'자리',r.storage+' storage spaces')} · ${tripCopy('가구 자리 ','Furniture slots ')}${placedCount(state)} / ${furnitureLimit(r.level)}<br>${esc(displayCopy(r.name))} · ${tripCopy('골드','Gold')} +${r.bonus}%</p>`:
+ `<section class="rooms-intro room-map-summary" data-card-surface="row" data-card-layout="action" aria-label="${tripCopy('현재 은하계','Current galaxy')}">
+  <div class="room-map-heading"><div><span data-card-part="meta">${tripCopy('현재 은하계','Current galaxy')}</span><h3 data-section-title>${esc(displayCopy(r.name))}</h3></div><strong class="room-map-level">Lv.${r.level} <small>/ 100</small></strong></div>
+  <dl class="room-map-stats">
+   <div><dt>${tripCopy('별 자리','Star spaces')}</dt><dd data-card-part="title">${used} / ${r.capacity}</dd></div>
+   <div><dt>${tripCopy('가구 자리','Furniture slots')}</dt><dd data-card-part="title">${placedCount(state)} / ${furnitureLimit(r.level)}</dd></div>
+   <div><dt>${tripCopy('보관함','Storage')}</dt><dd data-card-part="title">${r.storage}</dd></div>
+  </dl>
+  <div class="room-map-notes" data-card-part="description"><span>${tripCopy('빈자리 '+free,free+' free spaces')}${away?' · '+tripCopy('귀환 자리 '+away+'개 포함',away+' reserved for return'):''}</span><span>${tripCopy('골드 보상','Gold bonus')} +${r.bonus}%</span></div>
+ </section>`;
+ const expansion=next||storyFooter?`${compact?'<div class="mission-expansion-card" data-card-surface="row">':''}<section class="room-level-next" data-card-layout="related" data-card-surface="${compact?'row':'card'}"><h3 data-card-part="title">${compact?(capacity?`Lv.${next.level} · ${capacity}`:title):tripCopy(`다음 확장 · Lv.${next.level}`,`Next expansion · Lv.${next.level}`)}</h3>
+ ${!compact&&next?`<p class="room-map-expansion-spaces" data-card-part="description">${tripCopy(`별 자리 ${r.capacity} → ${next.capacity}`,`Star spaces ${r.capacity} → ${next.capacity}`)}</p>`:''}
+ ${next?roomPaymentControls(next,false)+hint:''}</section>${compact?storyFooter+'</div>':''}`:'';
+ const goals=roadView(state,steps,tripCopy,compact);
+ const overview=summary+(compact?goals+expansion:expansion+goals+mySkyEntry())+`${state.roomGrowth.legacyRoutes?'<p class="room-legacy-note" data-card-part="meta">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':''}${available.length?recordGroup([
   `<b data-card-part="title">${tripCopy('새 이야기와 보상 '+available.length+'개','New stories and rewards · '+available.length)}</b>`,
   ...available.map(c=>storyRow({surface:'row',title:'Lv.'+c.level+' · '+displayCopy(c.title),action:`data-room-chapter="${c.level}"`,icon:'next'}))
  ],'room-unclaimed','divided',compact?'':'group'):''}`;
@@ -2295,7 +2310,7 @@ function roomListContent(compact=false){
  },rows=>`<ol class="growth-timeline" role="list">${rows.join('')}</ol>`)}</div>`;}
 function openRooms(fromSettings=false){
  const open=fromSettings?settingsPage:modal;
- const missionReturn=fromSettings?'':'<button class="text-button mission-return" data-quest-guide="progress">← 별빛 임무</button>';
+ const missionReturn=fromSettings?'':`<button type="button" class="text-button mission-return" data-card-part="action" data-quest-guide="progress">${uiIcon('previous')}<span>${tripCopy('별빛 임무로 돌아가기','Back to Starlight Missions')}</span></button>`;
  open('은하계 성장 지도',`${missionReturn}<div id="roomList">${roomListContent()}</div>`);roomDialogOpen=true;reopenPanel=()=>openRooms(fromSettings);$('.modal-card').classList.add('rooms-dialog');}
 function refreshRooms(){const list=$('#roomList');if(roomDialogOpen&&list)list.innerHTML=roomListContent(list.hasAttribute('data-compact'));}
 function roomStory(index){if(index<0||index>=state.roomLevel||!ROOMS[index])return;if(index>=9)return roomChapter(Math.floor((index+1)/10)*10);storyModal('room-chapter',()=>roomStory(index),ROOMS[0].storyTitle,`<p class="story-body">${ROOMS[0].story}</p><button class="button primary full" data-room-memory>작은 쉼터의 기억 복원하기 →</button>${storyNavigation(tripCopy,null,state.roomLevel>=10 && 'data-room-chapter="10"')}`);}

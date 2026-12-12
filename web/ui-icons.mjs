@@ -1,4 +1,4 @@
-import {motionMs} from './motion-time.mjs?v=perf59';
+import {motionMs} from './motion-time.mjs?v=perf510';
 // Shared 24px line icons for game controls. Illustrated game objects use icons.mjs.
 // Standard controls adapt useAnimations 3.1.1 artwork to the game’s 24px grid.
 // Game-specific symbols retain their original silhouettes. See ICON-GUIDE.md.

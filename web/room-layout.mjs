@@ -1,6 +1,6 @@
-import {validateZones,starZone,setStarZone,viewZone} from './galaxy-zones.mjs?v=perf59';
-import{roomSpot,FURNITURE_SPOTS}from'./dust-life.mjs?v=perf59';
-import {isAway} from './adventures.mjs?v=perf59';
+import {validateZones,starZone,setStarZone,viewZone} from './galaxy-zones.mjs?v=perf510';
+import{roomSpot,FURNITURE_SPOTS}from'./dust-life.mjs?v=perf510';
+import {isAway} from './adventures.mjs?v=perf510';
 export const DEFAULT_DECOR=FURNITURE_SPOTS;
 export const insideKeeper=(box,x,y)=>x>=box.left-12&&x<=box.right+12&&y>=box.top-12&&y<=box.bottom+12;
 // Keep the saved surface scale. Negative values extend it into the sky.

@@ -1,9 +1,9 @@
-import {emotionalFace,emotionNames} from './gift-face-tween.mjs?v=perf59';
+import {emotionalFace,emotionNames} from './gift-face-tween.mjs?v=perf510';
 // Isolated gift reaction prototype. No player-state or reward dependency.
-import {DUSTS} from './dust-data.mjs?v=perf59';
-import {personality} from './dust-life.mjs?v=perf59';
-import {expressionPair} from './gift-expressions.mjs?v=perf59';
-import {characterProfile} from './dust-character.mjs?v=perf59';
+import {DUSTS} from './dust-data.mjs?v=perf510';
+import {personality} from './dust-life.mjs?v=perf510';
+import {expressionPair} from './gift-expressions.mjs?v=perf510';
+import {characterProfile} from './dust-character.mjs?v=perf510';
 const moods={'조용한 관찰자':'lean','느긋한 꿈꾸미':'rest','수줍은 다정함':'peek','장난꾸러기':'hop','호기심 수집가':'look'};
 const unique={knead:'knead',roll:'roll',peek:'peek',dance:'sway',sleep:'rest'};
 const poses={

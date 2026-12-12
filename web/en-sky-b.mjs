@@ -1,4 +1,4 @@
-import {monthlyStories} from './monthly-story-data.mjs?v=perf59';
+import {monthlyStories} from './monthly-story-data.mjs?v=perf510';
 
 // Each first line gives the name, motif, title and postcard; each following line is one episode.
 const stories = {

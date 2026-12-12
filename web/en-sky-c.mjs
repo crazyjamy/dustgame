@@ -1,5 +1,5 @@
 // English text follows the same five-episode sequence as the Korean manuscripts.
-import { monthlyStories } from './monthly-story-data.mjs?v=perf59';
+import { monthlyStories } from './monthly-story-data.mjs?v=perf510';
 
 const manuscripts = {
 LMi: `Leo Minor|A little paw resting on a great mane|A Little Paw on a Big Paw|Unfold the letter for the big lion. See the tiny paw print at the top? That's my spot.

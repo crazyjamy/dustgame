@@ -1,5 +1,5 @@
-import{restore}from'./dust-engine.mjs?v=perf59';
-import{APP_VERSION,validatePreferences,PREFS_KEY,BACKUP_KEY}from'./player-settings.mjs?v=perf59';
+import{restore}from'./dust-engine.mjs?v=perf510';
+import{APP_VERSION,validatePreferences,PREFS_KEY,BACKUP_KEY}from'./player-settings.mjs?v=perf510';
 export const MIGRATION_BACKUP_KEY="tiny-dust-before-farewell-v2";
 // Preserve the exact pre-migration record before any new-format write. Never replace the first snapshot.
 export function preserveFarewellMigration(storage, raw){

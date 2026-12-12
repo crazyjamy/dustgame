@@ -757,6 +757,7 @@ const entries = [
   ["은하계 Lv.10 달성하기", "Reach galaxy Lv.10"],
   ["루미의 모험 귀환 보상 6번 받기", "Collect 6 return rewards from Lumi"],
   ["외곽 관측소 완주하기", "Finish the Outlying Observatory expedition"],
+  ["루미의 모험 귀환 보상 10번 받기 또는 외곽 관측소 1회 완주", "Collect 10 return rewards from Lumi or complete the Outlying Observatory once"],
   ["루미의 모험 귀환 보상 10번 받기", "Collect 10 return rewards from Lumi"],
   ["루미와 탐험을 다녀온 별이 혜성 얼음 시료를 가져왔어요. 투명한 결정 속에 먼 하늘의 빛이 조용히 머물렀어요.", "A star returned from an expedition with Lumi carrying a comet ice sample. Light from a distant sky rested quietly inside the clear crystal."],
   ["함께 발견한 길의 기록을 그대로 간직해요.", "We keep the records of the paths we discovered together."],
@@ -809,7 +810,7 @@ const entries = [
   ["이제 손을 떼 보세요", "Lift your hand now"],
 ];
 
-import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?economy35';
+import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?v=public-511-1';
 
 const original = new Map(entries);
 const english = text => original.get(text) ?? text;
@@ -860,11 +861,11 @@ const sparkleCount = n => n + (n === '1' ? ' sparkle' : ' sparkles');
 export const patterns = [
   [/^은하계 Lv\.(\d+) · (.+)$/, (_,n,task)=>'Galaxy Lv.'+n+' · '+english(task)],
   [/^은하계 Lv\.(\d+)$/, 'Galaxy Lv.$1'],
-  [/^별마다 하루 첫 교감 반짝이 \+(\d+)$/, 'First pet per star each day: +$1 sparkles'],
-  [/^희귀 별마다 하루 첫 교감 반짝이 \+(\d+)$/, 'First pet per rare star each day: +$1 sparkles'],
+  [/^별마다 하루 첫 교감 반짝이 \+(\d+)$/, (_, n) => 'First pet per star each day: +' + sparkleCount(n)],
+  [/^희귀 별마다 하루 첫 교감 반짝이 \+(\d+)$/, (_, n) => 'First pet per rare star each day: +' + sparkleCount(n)],
   [/^남은 별 교감 성장 \+(\d+)%$/, 'Companion growth from petting +$1%'],
   [/^골드 생산량 \+(\d+)%$/, 'Gold production +$1%'],
-  [/^은하계 생산 5분마다 반짝이 \+(\d+)$/, 'Galaxy production: +$1 sparkles every 5 minutes'],
+  [/^은하계 생산 5분마다 반짝이 \+(\d+)$/, (_, n) => 'Galaxy production: +' + sparkleCount(n) + ' every 5 minutes'],
   [/^희귀도 재료 가격 −(\d+)% \(가격 올림\)$/, 'Rarity materials −$1% (price rounded up)'],
   [/^보관함 (\d+)자리가 가득 찼어요\. 은하계를 업그레이드해 주세요\.$/, 'All $1 storage spaces are full. Upgrade your galaxy to make room.'],
   [/^방 (\d+)자리가 가득 찼어요\. 모험 중인 친구 자리도 포함돼요\.$/, 'All $1 galaxy spaces are taken, including places reserved for traveling stars.'],

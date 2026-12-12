@@ -23,6 +23,14 @@ export function enterSections(container) {
     if (sections.length !== 1 || sections[0].matches('.dust-room') || !sections[0].matches('div, section, article, form, fieldset, main')) break;
     parent = sections[0];
   } while (parent.childElementCount);
+  // Keep every card in the DOM, but animate only rows visible at filter time.
+  if (parent.classList.contains('dust-grid')) {
+    const height = window.innerHeight;
+    sections = sections.filter(card => {
+      const rect = card.getBoundingClientRect();
+      return rect.bottom > 0 && rect.top < height;
+    });
+  }
   // A running illustration or story reveal already owns its animation.
   sections = sections.filter(section => !section.getAnimations?.().some(effect => effect.animationName));
   const popup=container.closest('#modal .modal-card, #dustPopup > *');

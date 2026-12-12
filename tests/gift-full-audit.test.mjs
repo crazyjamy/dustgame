@@ -36,14 +36,14 @@ test('all 3 material pools conserve resources through actual purchase, expeditio
   const loaded=restore(JSON.stringify(s),now);assert.equal(journal(loaded).stock[i],0);assert.equal(journal(loaded).crafted[i],true);
  }
 });
-test('real workshop handler rolls back failed save before rendering success',()=>{
+test('real workshop handler rolls back failed save before rendering success',async()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const start=src.indexOf("else {const action=['buy','craft','place','upgrade']");
  const body=src.slice(start+5,src.indexOf('\n if(ok){',start));
  const s=createState(now);journal(s).stock=[3,0,0];journal(s).blueprints[0]=true;
  const before=JSON.stringify(s),messages=[];let rendered=false;
  const ctx={state:s,b:{hasAttribute:x=>x==='data-trip-craft',getAttribute:()=>0},workshop,structuredClone,save:()=>false,toast:x=>messages.push(x),tripCopy:ko=>ko,render:()=>{rendered=true},ok:false};
- vm.createContext(ctx);vm.runInContext('(function()'+body+')()',ctx);
+ vm.createContext(ctx);await vm.runInContext('(async function()'+body+')()',ctx);
  assert.equal(JSON.stringify(ctx.state),before);assert.equal(rendered,false);assert.match(messages[0],/저장하지 못했어요/);
  assert.match(src,/j.stock.every\(n=>n<1\)/);
  assert.match(src,/stock>=cost&&reserveWarning/);

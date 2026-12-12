@@ -1,16 +1,17 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=economy35';
-import {syncCollection} from './collection-book.mjs?v=economy35';
-import {startClock} from './economy.mjs?v=economy35';
-import {keepPostcard, personality} from './dust-life.mjs';
-import {FURNITURE} from './economy.mjs?v=economy35';
-import {depart,journal} from './star-trips.mjs?v=economy35';
-import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs';
-import {completeObservation} from './star-lifecycle.mjs?v=economy35';
-import {readableRecords} from './star-records.mjs?v=economy35';
-import {STORIES} from './dust-data.mjs';
-import {firstGreeting} from './dust-character.mjs';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=public-511-1';
+import {syncCollection} from './collection-book.mjs?v=public-511-1';
+import {startClock} from './economy.mjs?v=public-511-1';
+import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=public-511-1';
+import {FURNITURE} from './economy.mjs?v=public-511-1';
+import {depart,journal} from './star-trips.mjs?v=public-511-1';
+import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs?v=public-511-1';
+import {completeObservation} from './star-lifecycle.mjs?v=public-511-1';
+import {readableRecords} from './star-records.mjs?v=public-511-1';
+import {STORIES} from './dust-data.mjs?v=public-511-1';
+import {firstGreeting} from './dust-character.mjs?v=public-511-1';
 
 export const sceneNames = {
+  zones:'은하계 공간 · Lv.20', guest:'오늘의 손님 · Lv.30', album:'추억 앨범', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',
   farewellReady: '개별 배웅 직전', companions: '성장 완료 관측 이후 남은 별', expansion: '은하계 확장 결제', ornaments: '가구 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
   farewell: '마지막 관측 · 배웅 직전', story: '이야기 미리보기', merge: '합치기 직전',
   newCard: '첫 엽서 귀환', repeatCard: '이미 받은 엽서 귀환'
@@ -47,8 +48,8 @@ export function sceneState(scene, now=Date.now()) {
   s.selectedUid = null;
   s.collectionBook.discovered = [];
   if (scene.mode === 'empty') return s;
-  function addStar(rank) {
-    const d = {id:scene.star,uid:s.nextUid++,xp:(rank-1)*2,stored:false,nickname:'',readStories:[]};
+  function addStar(rank,id=scene.star) {
+    const d = {id,uid:s.nextUid++,xp:(rank-1)*2,stored:false,nickname:'',readStories:[]};
     startClock(s,d,now);
     s.dusts.push(d);
     syncCollection(s);
@@ -71,6 +72,35 @@ export function sceneState(scene, now=Date.now()) {
     }
     completeObservation(s, d.uid, readableRecords(s,d), now);
     s.selectedUid = friend.uid;
+  }
+  if(scene.mode==='friends'||scene.mode==='album'){
+    const other=addStar(2,d.id==='crumb'?'soot':'crumb');
+    s.roomPositions.dust[d.uid]={x:45,y:50};
+    s.roomPositions.dust[other.uid]={x:55,y:50};
+    if(scene.mode==='album'){
+      d.xp=4;d.readStories=[0,1];
+      keepPostcard(s,d,'bookshelf',now);
+    }
+    observeLife(s,now);
+  }
+  if(scene.mode==='zones'){
+    s.gold=200000;
+    s.roomLevel=20;
+    for(const id of ['crumb','pink','violet','puff','soot'])addStar(2,id);
+    s.ownedFurniture=['rug','plant','lamp'];
+    s.decorations=[...s.ownedFurniture];
+    s.furnitureLevels={rug:1,plant:1,lamp:1};
+  }
+  if(scene.mode==='guest'){
+    s.roomLevel=30;
+    s.ownedFurniture=['rug','bookshelf','lamp','cushion','windchime'];
+    s.furnitureLevels=Object.fromEntries(s.ownedFurniture.map(id=>[id,1]));
+    s.decorations=[...s.ownedFurniture];
+  }
+  if(scene.mode==='skyEnd')for(const id of ['crumb','pink','violet','puff','soot'])addStar(2,id);
+  if(['studio','skyEnd'].includes(scene.mode)){
+    s.roomLevel=scene.mode==='studio'?10:100;
+    s.gold=200000;
   }
   if (scene.mode === 'expansion') {
     s.gold = 900;

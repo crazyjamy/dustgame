@@ -12,3 +12,23 @@ test('public farewell modules reference one release cache key throughout depende
  let n;do{n=critical.size;for(const [name,s] of modules)if(refs(s).some(m=>critical.has(m[1])))critical.add(name);}while(n!==critical.size);
  for(const [name,s] of modules)for(const m of refs(s))if(critical.has(m[1]))assert.equal(m[2],version,name+' → '+m[1]);
 });
+
+test('each browser entry and transitive module uses the same versioned URL',()=>{
+ const entries=[...get('index.html').matchAll(/<script\b[^>]*\bsrc=["'](?:\.\/)?([\w.-]+\.mjs)([^'"]*)['"]/g)];
+ const key=entries.find(([,file])=>file==='dust.mjs')?.[2];
+ assert.match(key,/^\?v=[\w.-]+$/);
+ const pending=new Set();
+ function check(source,[,file,query]){
+  assert.equal(query,key,source+' → '+file);
+  pending.add(file);
+ }
+ for(const entry of entries)check('index.html',entry);
+ // Set iteration also visits newly discovered imports, even across cycles.
+ for(const file of pending){
+  for(const edge of get(file).matchAll(/(?:from\s*|import\s*\(\s*|import\s*)['"]\.\/([\w.-]+\.mjs)([^'"]*)['"]/g)){
+   if(['native-share-save.mjs','native-merge-haptics.mjs'].includes(edge[1]))continue;
+   check(file,edge);
+  }
+ }
+ for(const file of ['room-growth.mjs','dust-life.mjs','dev-scenes.mjs'])assert.ok(pending.has(file),file);
+});

@@ -1,4 +1,4 @@
-import {personality,localDay} from './dust-life.mjs';
+import {personality,localDay} from './dust-life.mjs?v=public-511-1';
 export const PRIORITY=Object.freeze({idle:1,return:2,story:3,pet:4,gift:5});
 const idlePools={
  '조용한 관찰자':['calm','curious','focused','anticipation'],

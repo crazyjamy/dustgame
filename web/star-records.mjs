@@ -1,11 +1,11 @@
-import {petReaction} from './dust-character.mjs?v=1.13.81-3f2b718b';
-import {DUSTS,STORIES} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import {unlockedStories} from './dust-engine.mjs?v=economy35';
-import {personality} from './dust-life.mjs?v=economy35';
-import {isAway,roomResidents} from './adventures.mjs?v=economy35';
-import {routeUnlocked} from './rooms.mjs?v=economy35';
-import {journeyComplete,journeyFor} from './story-journey.mjs?v=1.13.81-3f2b718b';
-import {aftermathFor,afterwordRecord,afterwordScene,STORY_ROUTES} from './story-aftermath.mjs?v=1.13.81-3f2b718b';
+import {petReaction} from './dust-character.mjs?v=public-511-1';
+import {DUSTS,STORIES} from './dust-data.mjs?v=public-511-1';
+import {unlockedStories} from './dust-engine.mjs?v=public-511-1';
+import {personality} from './dust-life.mjs?v=public-511-1';
+import {isAway,roomResidents} from './adventures.mjs?v=public-511-1';
+import {routeUnlocked} from './rooms.mjs?v=public-511-1';
+import {journeyComplete,journeyFor} from './story-journey.mjs?v=public-511-1';
+import {aftermathFor,afterwordRecord,afterwordScene,STORY_ROUTES} from './story-aftermath.mjs?v=public-511-1';
 
 // A read-only view of existing records. Opening the book does not advance play.
 const moments={

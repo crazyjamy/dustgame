@@ -209,3 +209,10 @@ html:is(.reduce-motion, .simple-effects) { --motion-scroll-to-target: instant; }
 }
 
 :root { --motion-star-static-expression: 1100ms; }
+
+/* The stagger index belongs to the section, never to its descendants. */
+@property --section-order {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}

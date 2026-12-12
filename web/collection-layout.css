@@ -3,3 +3,82 @@
 #collectionPanel .sky-archive h2 small{color:var(--color-text-secondary);font-size:var(--type-metadata)}
 #storagePanel .storage-actions [data-take-out]{white-space:nowrap}
 #storagePanel .inventory-shelf-card details .shelf-growth{margin-top:var(--space-related)}
+
+#collectionPanel .catalog-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-related);margin-block-end:var(--space-action)}
+#collectionPanel .catalog-links .text-button{display:flex;align-items:center;gap:var(--space-caption);width:auto;margin:0;min-height:var(--size-reading-target)}
+#modal .memory-album #album-list{margin-block-start:0;text-align:start}
+#modal .memory-album .chapter-list-row b{overflow-wrap:anywhere}
+#modal .album-portrait{display:flex;justify-content:center;gap:var(--space-related);margin-block:var(--space-section)}
+#modal .album-portrait>*{width:clamp(4rem,22vw,6rem);height:auto}
+#modal .memory-album .record-art{display:flex;flex:none;align-items:center;gap:0}
+#modal .memory-album .record-art>*{width:var(--size-reading-target);height:auto}
+#modal .memory-album .record-art>*+*{margin-inline-start:calc(-1 * var(--space-action))}
+
+#main .dust-room .room-guest{min-width:var(--size-reading-target);min-height:var(--size-reading-target);background:var(--color-surface-panel);border-color:var(--color-reward)}
+#main .room-guest>span:last-child{top:auto;bottom:calc(-1 * var(--space-action));left:50%;right:auto;transform:translateX(-50%);color:var(--color-reward);background:var(--color-surface-raised);border-radius:var(--radius-pill);padding:var(--space-caption) var(--space-related);font-size:var(--type-metadata);white-space:nowrap}
+#modal .guest-story{display:grid;gap:var(--space-action);text-align:start;justify-items:stretch}
+#modal .guest-story :is(h3,p){margin:0}
+#modal .guest-story h3{font-size:var(--type-item-title)}
+#modal .guest-story .detail-link{min-height:var(--size-reading-target)}
+
+#main .room-placement .zone-switch{width:auto;display:flex;align-items:center;gap:var(--space-caption);padding-inline:var(--space-action);min-height:var(--size-reading-target);font-size:var(--text-label);color:var(--color-text-primary)}
+#main .zone-switch .ui-icon{width:var(--text-body);height:var(--text-body)}
+#main .room-placement:has(.zone-switch)>small{display:none}
+#modal .zone-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-panel);text-align:start}
+#modal .zone-panel :is(h3,p){margin:0}
+#modal .zone-panel h3{font-size:var(--type-item-title)}
+#modal .zone-panel .detail-link{min-height:var(--size-reading-target)}
+#modal .zone-choice{display:grid;grid-template-columns:var(--size-reading-target) minmax(0,1fr) auto;align-items:center;gap:var(--space-action);padding-block:var(--space-related);cursor:pointer;overflow-wrap:anywhere}
+#modal .zone-choice [aria-hidden]>*{width:100%;height:auto;display:block}
+#modal .zone-choice input{width:var(--text-title);height:var(--text-title);accent-color:var(--color-action-primary)}
+#modal .zone-select{display:grid;gap:var(--space-related)}
+#modal .zone-select :is(select,input){width:100%;min-height:var(--size-reading-target);background:var(--color-surface-raised);color:var(--color-text-primary);border:1px solid var(--color-border-subtle);border-radius:var(--radius-field);padding-inline:var(--space-action);font:inherit}
+#modal .zone-panel [data-move-items]{position:sticky;bottom:0}
+
+#main .zone-switch span{max-width:7em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal .zone-actions{display:grid;grid-template-columns:auto 1fr;gap:var(--space-action)}
+#modal .zone-panel :is(input,select){box-sizing:border-box;min-width:0}
+#modal .zone-panel b,#modal .gl-preview small{overflow-wrap:anywhere}
+
+#modal .my-sky{position:relative;width:100%;aspect-ratio:2;overflow:hidden;border-radius:var(--radius-field);background:radial-gradient(ellipse at 38% 80%,#503c77,transparent 68%),linear-gradient(140deg,#11152e,#223b5a);color:#ffedbe}
+#modal .my-sky>svg{width:100%;height:100%}
+#modal .my-sky>span{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:15%;aspect-ratio:1;filter:drop-shadow(0 0 6px #ffe6ae88)}
+#modal .my-sky .dust-art,#modal .sky-stars .dust-art{display:block;width:100%;height:auto;aspect-ratio:1}
+#modal .sky-stars{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:var(--space-related)}
+#modal .sky-stars button{position:relative;display:grid;justify-items:center;align-content:start;gap:var(--space-caption);padding:var(--space-related);background:transparent;color:inherit;border:1px solid transparent;border-radius:var(--radius-field);overflow-wrap:anywhere}
+#modal .sky-stars .dust-art{width:38px}
+#modal .sky-stars button[aria-pressed=true]{border-color:var(--color-accent-highlight);background:var(--color-surface-raised)}
+#modal .sky-stars b{position:absolute;top:3px;right:5px}
+#modal .sky-stars button:disabled{opacity:.5}
+#modal .sky-label{overflow-wrap:anywhere;text-align:center}
+
+#modal .merge-zone{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:var(--text-meta);color:var(--color-text-secondary)}
+#modal [data-join-friend]{white-space:normal;overflow-wrap:anywhere;min-height:var(--size-reading-target)}
+dialog.save-conflict{box-sizing:border-box;width:min(90vw,24rem);padding:var(--space-panel);color:var(--color-text-primary);background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-card)}
+dialog.save-conflict h2{margin:0;font-size:var(--type-item-title)}
+dialog.save-conflict p{font-size:var(--text-body);line-height:1.55;word-break:keep-all}
+dialog.save-conflict::backdrop{background:var(--color-scrim)}
+
+/* Let translated labels wrap inside the existing grid tracks. */
+#main .theme-members button > small {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+#main .theme-members button { align-content: start; }
+#main #shopPanel .material-card > h3 {
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 27rem) {
+  #main:lang(en) #shopPanel .shop-materials .material-card {
+    grid-template-columns: var(--size-furniture-art) minmax(0,1fr);
+    grid-template-areas: "art name" "art stock" ". buy";
+  }
+  #main:lang(en) #shopPanel .material-card > .button {
+    justify-self: start;
+    margin-block-start: var(--space-caption);
+  }
+}

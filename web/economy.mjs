@@ -1,22 +1,23 @@
-import {syncReceiver,checkReceiver} from './receiver.mjs?v=economy35';
-import {hasFurnitureSpace} from './furniture-space.mjs?v=space-1';
-import{NEW_FURNITURE}from'./furniture-twenty.mjs?economy35';
-import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=economy35';
-import{initDesk}from'./desk-exploration.mjs?v=economy35';
-import{initCollection}from'./collection-book.mjs?v=economy35';
-import{initNicknames}from'./dust-character.mjs?v=1.13.81-3f2b718b';
-import{initRoomMemory}from'./room-memory.mjs?v=homecoming-return';
-import{goldInterval}from'./gold-rates.mjs?v=economy35';
-export{goldInterval,baseGoldInterval}from'./gold-rates.mjs?v=economy35';
-import{GOLD_CAP_MS,goldClock,pauseGoldClock,rescaleGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
-export{GOLD_CAP_MS}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
-import{MORE_FURNITURE}from'./furniture-extra.mjs?v=1.13.81-3f2b718b';
-import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=economy35';
-export{ROOMS}from'./rooms.mjs?v=economy35';
-import{initFurniture,canUpgrade,clockBonus,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?economy35';
-import{isAway}from'./adventures.mjs?v=economy35';
-import{initRoomLayout}from'./room-layout.mjs?v=economy35';
-import {DUSTS,GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=1.13.81-3f2b718b';
+import {setPropZone} from './galaxy-zones.mjs?v=public-511-1';
+import {syncReceiver,checkReceiver} from './receiver.mjs?v=public-511-1';
+import {hasFurnitureSpace} from './furniture-space.mjs?v=public-511-1';
+import{NEW_FURNITURE}from'./furniture-twenty.mjs?v=public-511-1';
+import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=public-511-1';
+import{initDesk}from'./desk-exploration.mjs?v=public-511-1';
+import{initCollection}from'./collection-book.mjs?v=public-511-1';
+import{initNicknames}from'./dust-character.mjs?v=public-511-1';
+import{initRoomMemory}from'./room-memory.mjs?v=public-511-1';
+import{goldInterval}from'./gold-rates.mjs?v=public-511-1';
+export{goldInterval,baseGoldInterval}from'./gold-rates.mjs?v=public-511-1';
+import{GOLD_CAP_MS,goldClock,pauseGoldClock,rescaleGoldClock}from'./gold-clock.mjs?v=public-511-1';
+export{GOLD_CAP_MS}from'./gold-clock.mjs?v=public-511-1';
+import{MORE_FURNITURE}from'./furniture-extra.mjs?v=public-511-1';
+import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=public-511-1';
+export{ROOMS}from'./rooms.mjs?v=public-511-1';
+import{initFurniture,canUpgrade,clockBonus,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?v=public-511-1';
+import{isAway}from'./adventures.mjs?v=public-511-1';
+import{initRoomLayout}from'./room-layout.mjs?v=public-511-1';
+import {DUSTS,GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=public-511-1';
 
 export const FURNITURE=[
  {id:'rug',name:'행성 고리',price:60,description:'별을 합쳐 레벨업하면 반짝이를 1개 받아요.',effect:'합치기 반짝이 +1',color:'#dfb0aa'},
@@ -28,7 +29,7 @@ FURNITURE.push(...MORE_FURNITURE,...NEW_FURNITURE);
 const lists={group:GROUPS,rarity:RARITIES,essence:ESSENCES};
 export const materialPrice=(key,id,s=null)=>{const base=key==='group'?8:key==='essence'?3:({common:10,rare:18,legend:30}[id]||0);return base&&key==='rarity'?Math.ceil(base*(100-(s?2*activeLevel(s,'workbench'):0))/100):base;};
 export const installed=(s,id)=>s.decorations.includes(id);
-export const FAIRY_PRICE=120;
+export const FAIRY_PRICE=80;
 export const GOLD_PRODUCTION_DIVISOR=6;
 // Base production remains integer gold. Bonus hundredths carry across claims.
 function goldUnits(s,d){
@@ -109,7 +110,7 @@ export function toggleFurniture(s,id,now=Date.now()){
  if(!s.ownedFurniture.includes(id))return {ok:false,message:'별빛 임무에서 설치물을 먼저 받아요.'};
  if(!installed(s,id)&&!hasFurnitureSpace(s))return {ok:false,reason:'full',message:'가구 자리가 가득 찼어요. 다른 가구를 회수해 주세요.'};
  beforeChange(s,id,now);
- const old=s.dusts.map(d=>goldInterval(s,d)),on=installed(s,id);if(on)s.decorations=s.decorations.filter(x=>x!==id);else s.decorations.push(id);
+ const old=s.dusts.map(d=>goldInterval(s,d)),on=installed(s,id);if(on)s.decorations=s.decorations.filter(x=>x!==id);else {s.decorations.push(id);setPropZone(s,id);}
  if(id==='musicbox')syncReceiver(s,now);
  if(id==='glassjar')s.furnitureDaily.jarAt=on?0:now+jarInterval(s);
  if(id==='lamp')s.dusts.forEach((d,i)=>{rescaleGoldClock(d,old[i],goldInterval(s,d),now,d.stored||isAway(s,d.uid));});

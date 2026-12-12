@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 const read = name => readFileSync(new URL('../web/'+name,import.meta.url),'utf8');
 test('daily Seoul and other sky share one surface and preserve observation actions',()=>{
  const source=read('dust.mjs'),style=read('monthly-sky.css');
- assert.match(source,/<section class="sky-day-comparison"[^\n]*\n <div class="sky-day-summary">/);
- assert.match(source,/<div class="sky-day-summary" id="otherSkyCard">/);
+ assert.match(source,/<section class="sky-day-comparison"[^\n]*\n <div class="sky-day-summary" data-card-layout="action">/);
+ assert.match(source,/<div class="sky-day-summary" id="otherSkyCard" data-card-layout="action">/);
  assert.match(source,/\$\{renderOtherSky\(day,now\)\}\n <\/section>\n<\/section>/);
  assert.match(source,/data-other-sky="\$\{day\}"/);
  assert.match(style,/\.sky-day-summary \+ \.sky-day-summary\s*\{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
@@ -56,13 +56,13 @@ test('explicit action size variants preserve shared colors and touch targets',()
  assert.match(source,/action-large" data-trip-start/);
  assert.match(source,/action-large" data-trip-collect/);
  assert.match(source,/action-compact" data-claim-wish/);
- assert.match(source,/action-compact" data-buy-material/);
+ assert.match(source,/action-compact" data-card-part="action" data-buy-material/);
  assert.match(source,/action-compact" data-take-out/);
 });
 test('repeated task and storage rows share surfaces with token spacing',()=>{
  const source=read('dust.mjs'), css=read('galaxy-theme.css');
  assert.match(source,/wishRow,taskRowGroup/);
- assert.match(source,/furnitureMissionRow,taskRowGroup/);
+ assert.match(source,/furnitureMissionRow,rows=>taskRowGroup\(rows,'group'\)/);
  assert.match(source,/taskRowGroup\(items\)/);
  assert.match(source,/storage-grid storage-row-group/);
  assert.match(css,/\.task-row-group\s*\{[^}]*gap: var\(--space-panel\)/);

@@ -28,7 +28,7 @@ export default [
   [/^반짝이 ([\d,]+)개 · 한 번 구매$/, '$1 sparkles · One-time purchase'],
   [/^반짝이 (\d+) \/ (\d+) \/ (\d+)개$/, '$1 / $2 / $3 sparkles'],
   [/^반짝이 ([\d,]+)개$/, (_, n) => `${n} ${plural(n, 'sparkle')}`],
-  [/^확정 조합은 그룹 1개 \+ 희귀도 1개 \+ 정수 3 \/ 5 \/ 8개를 사용해요\. 전부 상점에서 산다면 반짝이 보통 (\d+) · 특별 (\d+) · 희귀 (\d+)개예요\. 조합대를 놓으면 위 가격에 할인이 반영돼요\. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요\.$/, 'A recipe takes one group material, one rarity material and 3, 5 or 8 essences. Buying everything costs $1 sparkles for common, $2 for special or $3 for rare. Prices include the mixing table discount when placed. You can also collect materials on adventures, and random births are always free.'],
+  [/^확정 조합은 그룹 1개 \+ 희귀도 1개 \+ 정수 3 \/ 5 \/ 8개를 사용해요\. 전부 상점에서 산다면 반짝이 보통 (\d+) · 특별 (\d+) · 희귀 (\d+)개예요\. 궤도 실험실을 놓으면 희귀도 재료 할인이 위 가격에 반영돼요\. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요\.$/, 'A recipe takes one group material, one rarity material and 3, 5 or 8 essences. Buying everything costs $1 sparkles for common, $2 for special or $3 for rare. With the Orbital Lab in place, these totals include a discount on rarity materials. You can also collect materials on adventures, and random births are always free.'],
   [/^기억 (\d+)\/(\d+)$/, 'Memories $1/$2'],
   [/^기억 조각 (\d+) \/ (\d+)$/, 'Memory fragments $1 / $2'],
   [/^읽은 이야기 (\d+) \/ (\d+) · 복원 완료$/, 'Stories read $1 / $2 · Restored'],

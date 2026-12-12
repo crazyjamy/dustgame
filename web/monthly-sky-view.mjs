@@ -1,12 +1,12 @@
-import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=economy35';
-import {storyNavigation} from './story-navigation.mjs';
-import {uiIcon} from './ui-icons.mjs?v=touch';
-import {art, postcardFigure, constellationFigure} from './constellation.mjs?v=seoul-88';
-import {storyParagraph,observationNote} from './story-text.mjs?v=economy35';
-import {postcardCard} from './journal-components.mjs?v=economy35';
-import { monthlyStories } from './monthly-story-data.mjs';
-import { observingNotebook } from './constellation.mjs?v=seoul-88';
-import { availableStories, activeStory, status } from './monthly-sky.mjs?v=observing-1';
+import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=public-511-1';
+import {storyNavigation} from './story-navigation.mjs?v=public-511-1';
+import {uiIcon} from './ui-icons.mjs?v=public-511-1';
+import {art, postcardFigure, constellationFigure} from './constellation.mjs?v=public-511-1';
+import {storyParagraph,observationNote} from './story-text.mjs?v=public-511-1';
+import {postcardCard} from './journal-components.mjs?v=public-511-1';
+import { monthlyStories } from './monthly-story-data.mjs?v=public-511-1';
+import { observingNotebook } from './constellation.mjs?v=public-511-1';
+import { availableStories, activeStory, status } from './monthly-sky.mjs?v=public-511-1';
 
 const stamps = Object.fromEntries(`And ✧ Ant ⚙ Aps 🪶 Aqr 🏺 Aql 🦅 Ara 🔥 Ari 🐏 Aur 🐐 Boo ✴ Cae ✒ Cam 🦒 Cnc 🐝 CVn 🌀 CMa ✦ CMi △ Cap 🐐 Car ⚓ Cas ✧ Cen ✉ Cep ♖ Cet 🐋 Cha 🍃 Cir ◯ Col 🕊 Com 🎀 CrA ♕ CrB ♛ Crv 🪶 Crt 🏺 Cru ✛ Cyg 🦢 Del 🐬 Dor 🐟 Dra 🐉 Equ ♘ Eri ≋ For 🪟 Gem ♊ Gru 🪶 Her ✧ Hor ◷ Hya 🐍 Hyi ✉ Ind 🗺 Lac 🦎 Leo ♌ LMi 🐾 Lep 🐇 Lib ⚖ Lup 🐾 Lyn 🐾 Lyr ♫ Men ⛰ Mic 🔬 Mon 🌹 Mus 🪽 Nor 📐 Oct ◎ Oph 🐍 Ori ✦ Pav 🦚 Peg 🪽 Per ✧ Phe 🪶 Pic 🎨 Psc 🐟 PsA ◯ Pup ⚓ Pyx 🧭 Ret ▦ Sge ➶ Sgr 🫖 Sco ♏ Scl ◒ Sct 🛡 Ser 🐍 Sex ◴ Tau ♉ Tel 🔭 Tri △ TrA △ Tuc ☁ UMa 🐻 UMi ✧ Vel ⛵ Vir 🌾 Vol 🐟 Vul 🦊`.split(' ').reduce((pairs, value, i, all) => i%2 ? pairs : [...pairs,[value,all[i+1]]],[]));
 
@@ -24,7 +24,7 @@ export function monthlyViews({esc,copy=(ko)=>ko}) {
 function episodeCard(story,index,label,buttonLabel){
  const [title,body]=story.episodes[index];
  const opening=body.split(/(?<=요\.|다\.|[!?])\s+/)[0];
- return `<article class="month-latest story-lead"><small>${esc(label)}</small><h3>${esc(title)}</h3><p>${esc(opening)}</p><button class="text-button detail-link" data-month-read="${story.id}-${index}">${esc(buttonLabel)}</button></article>`;
+ return `<article class="month-latest story-lead" data-card-surface="surface"><small data-card-part="meta">${esc(label)}</small><h3 data-card-part="title">${esc(title)}</h3><p data-card-part="description">${esc(opening)}</p><button class="text-button detail-link" data-card-part="footer" data-month-read="${story.id}-${index}">${esc(buttonLabel)}</button></article>`;
 }
   function panel(state,day,id) {
     const released = availableStories(state,day);
@@ -54,7 +54,7 @@ function episodeCard(story,index,label,buttonLabel){
     const all=availableStories(state,day).filter(s=>status(state,s,day).credits>0||notes.has(s.name)).sort((a,b)=>status(state,b,day).opened-status(state,a,day).opened);
     const row=s=>storyRow({title:s.name,label:copy('열린 이야기','Unlocked stories')+' '+status(state,s,day).opened+'/5',action:'data-sky-detail="'+s.id+'"',icon:'next'});
     const collecting=all.filter(s=>!status(state,s,day).cardReady), completed=all.filter(s=>status(state,s,day).cardReady);
-    const section=(title,items)=>items.length?'<section><h2>'+title+' <small>'+items.length+'</small></h2>'+recordGroup(items.map(row),'sky-archive-list')+'</section>':'';
+    const section=(title,items)=>items.length?'<section><h2>'+title+' <small>'+items.length+'</small></h2>'+recordGroup(items.map(row),'sky-archive-list','divided','group')+'</section>':'';
     return '<section id="skyMonthly" class="sky-archive">'+(all.length?section(copy('수집 중','Collecting'),collecting)+section(copy('수집 완료','Completed'),completed):'<p class="collection-intro">'+copy('탐험하거나 관측 기록을 담으면 별자리 이야기가 모여요.','Explore or save observations to collect constellation stories.')+'</p>')+'</section>';
   }
   function storyFigure(s) {
@@ -67,7 +67,7 @@ function episodeCard(story,index,label,buttonLabel){
     const p=status(state,s,day);
     const rows=s.episodes.map(([title],i)=>{
       const open=i<p.opened,read=state.monthlySky?.entries?.[id]?.read?.includes(i);
-      return storyStep(open,{title:open?title:copy('아직 잠든 이야기','Story not yet unlocked'),label:open?(read?copy('읽은 이야기','Read'):copy('새 이야기','New story')):copy('별빛 '+(i+1)+'개에서 열려요','Unlocks at '+(i+1)+' starlight'),available:open,unread:open&&!read,action:'data-month-origin="'+origin+'" data-month-read="'+id+'-'+i+'"'});
+      return storyStep(open,{title:open?title:copy('아직 잠든 이야기','Story not yet unlocked'),label:open?(read?copy('읽은 이야기','Read'):copy('새 이야기','New story')):copy('별빛 '+(i+1)+'개에서 열려요','Unlocks at '+(i+1)+' starlight'),available:open,unread:open&&!read,action:'data-month-origin="'+origin+'" data-card-part="footer" data-month-read="'+id+'-'+i+'"'});
     }).join('');
     return '<section class="monthly-book sky-story-detail"><div class="sky-story-figure">'+storyFigure(s)+'</div><h3>'+esc(s.title)+'</h3><p class="sky-story-progress">'+copy('열린 이야기','Unlocked stories')+' '+p.opened+' / 5</p><ol class="growth-timeline" role="list">'+rows+'</ol>'+(p.cardReady?'<button class="button secondary full" data-month-origin="'+origin+'" data-month-card="'+id+'">'+copy('완성 엽서 읽기','Read completed postcard')+'</button>':'')+'</section>';
   }

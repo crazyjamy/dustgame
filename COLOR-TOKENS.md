@@ -104,7 +104,7 @@
 
 도감 상세는 다섯 단계를 같은 그림 칸에 나란히 놓아요. 미발견 별의 큰 초상에는 회색 윤곽색인 `--color-outline`을 사용해요. 은하계와 직접 탐사는 개체의 현재 레벨로 같은 몸 윤곽을 골라요. 5단계 이후에도 완성형을 사용해요. [Material Shapes 참고](https://developer.android.com/reference/kotlin/androidx/compose/material3/MaterialShapes)
 
-## 행동 중요도별 면 버튼 (2026-12-10 공개판)
+## 행동 중요도별 면 버튼 (2026-12-10 테스트판)
 
 | 역할 | 배경 / 글자 | 예 |
 | --- | --- | --- |

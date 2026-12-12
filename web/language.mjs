@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=economy35';
+import { english } from './english.mjs?v=public-511-1';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

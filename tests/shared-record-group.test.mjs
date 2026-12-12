@@ -24,7 +24,7 @@ test('shared groups use flat row tokens and retain notebook interaction selector
   assert.match(source,/data-note-name=/);
   assert.match(source,/data-missing="seoul"/);
   assert.match(source,/recordGroup\(rows,'sky-notes-group'\)/);
-  assert.match(sky,/recordGroup\(items.map\(row\),'sky-archive-list'\)/);
+  assert.match(sky,/recordGroup\(items.map\(row\),'sky-archive-list','divided','group'\)/);
 });
 
 test('QA disclosure and priority flows retain actions and limit initial missing list',async()=>{

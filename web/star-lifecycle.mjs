@@ -1,10 +1,11 @@
-import {syncReceiver} from './receiver.mjs?v=economy35';
-import {sparkleDay} from './daily-sparkles.mjs?v=economy35';
-import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=economy35';
-import {goldProduction, startClock} from './economy.mjs?v=economy35';
-import {DUSTS, STORIES} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import {localDay} from './dust-life.mjs?v=economy35';
-import {isAway} from './adventures.mjs?v=economy35';
+import {currentZone,setStarZone,rememberDropZone} from './galaxy-zones.mjs?v=public-511-1';
+import {syncReceiver} from './receiver.mjs?v=public-511-1';
+import {sparkleDay} from './daily-sparkles.mjs?v=public-511-1';
+import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=public-511-1';
+import {goldProduction, startClock} from './economy.mjs?v=public-511-1';
+import {DUSTS, STORIES} from './dust-data.mjs?v=public-511-1';
+import {localDay} from './dust-life.mjs?v=public-511-1';
+import {isAway} from './adventures.mjs?v=public-511-1';
 
 export const completedSpecies = (s, id) => Object.hasOwn(s.finalObservations || {}, id);
 export const remainingSpecies = s => DUSTS.filter(d => !completedSpecies(s, d.id));
@@ -76,6 +77,7 @@ export function completeCompanionFarewell(s, uid, entries, now = Date.now()) {
   s.gold+=goldProduction(s,d,now).amount;
   const star=structuredClone(d);
   startClock(s,star,now);star.stored=false;
+  rememberDropZone(s,d);
   departures[uid]={star,at:now};
   s.dusts.splice(index,1);
   delete s.roomPositions.dust[uid];
@@ -96,10 +98,11 @@ export function inviteStar(s,uid,now=Date.now()){
     s.life.requests[uid]=Math.max(s.life.requests[uid]??0,localDay(now));
   }
   const pendingDrop=s.dailySparkles.drops.find(d=>d.uid===uid);
+  if(pendingDrop)rememberDropZone(s,star);
   if(pendingDrop)star.sparkleDropDay=Math.max(star.sparkleDropDay??-1,pendingDrop.day);
   startClock(s,star,now);
   syncReceiver(s,now);
-  s.dusts.push(star);s.selectedUid=uid;
+  if(!star.stored)setStarZone(star,currentZone(s));s.dusts.push(star);s.selectedUid=uid;
   delete s.departedStars[uid];
   return {ok:true,star};
 }

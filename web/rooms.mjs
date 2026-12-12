@@ -1,3 +1,4 @@
+import {guestLevel,visitors,makeVisit,validateVisits} from './guest-memories.mjs?v=public-511-1';
 export const LEGACY_ROOMS=[
  {name:'첫빛 성단',cost:0,bonus:0,color:'#f2f2e9',capacity:6,storage:20,storyTitle:'처음 펼친 성단 지도',story:'루미가 펼친 사진에는 별이 여럿 함께 빛났어요. 이런 별들이 중력으로 묶인 집단을 성단이라고 해요. 솔라는 사진 옆에 앞으로 만날 친구들의 자리를 남겨 두었어요.'},
  {name:'햇무리 성운',cost:80,bonus:10,color:'#f7f0dc',capacity:9,storage:40,storyTitle:'문틈으로 온 아침',story:'닫힌 줄 알았던 문틈으로 아침 햇살이 들어왔어요. 별들은 빛이 닿는 곳을 조금씩 넓혀가며 앉았어요. 혼자만 따뜻한 자리에 있지 않아도 된다는 걸 알게 된 날, 이 은하계에는 창문이 생겼어요.'},
@@ -59,6 +60,7 @@ export function initRoomGrowth(s){
  }
  const p=s.roomGrowth;
  if(!p||p.version!==1||!Number.isInteger(s.roomLevel)||s.roomLevel<1||s.roomLevel>100||!Number.isInteger(p.legacyTheme)||p.legacyTheme< -1||p.legacyTheme>5||!Number.isInteger(p.legacyBonus)||p.legacyBonus<0||p.legacyBonus>70||!Number.isInteger(p.legacyStorage)||p.legacyStorage<0||p.legacyStorage>250||typeof p.legacyRoutes!=='boolean'||!Number.isSafeInteger(p.guestDay)||p.guestDay< -1)throw Error('invalid room growth');
+ validateVisits(p,s.roomLevel);
  for(const k of ['read','claimed'])if(!Array.isArray(p[k])||new Set(p[k]).size!==p[k].length||!p[k].every(n=>ROOM_CHAPTERS.some(c=>c.level===n)&&n<=s.roomLevel))throw Error('invalid room rewards');
  if(!Number.isInteger(p.decor)||p.decor!==0&&!p.claimed.includes(p.decor)||p.claimed.some(n=>!p.read.includes(n)))throw Error('invalid room decor');
  return s;
@@ -75,5 +77,20 @@ export const routeUnlocked=(s,id)=>!!s.roomGrowth?.legacyRoutes||s.roomLevel>=ro
 export function readRoomChapter(s,n){if(!ROOM_CHAPTERS.some(c=>c.level===n)||s.roomLevel<n)return false;if(!s.roomGrowth.read.includes(n))s.roomGrowth.read.push(n);return true;}
 export function claimRoomChapter(s,n){const c=ROOM_CHAPTERS.find(c=>c.level===n);if(!c||s.roomLevel<n||!s.roomGrowth.read.includes(n)||s.roomGrowth.claimed.includes(n))return {ok:false};if(c.essence)s.materials.essence[c.essence]+=3;s.roomGrowth.claimed.push(n);s.roomGrowth.decor=n;return {ok:true,chapter:c};}
 export function equipRoomDecor(s,n){if(n!==0&&!s.roomGrowth.claimed.includes(n))return false;s.roomGrowth.decor=n;return true;}
-export function roomGuest(s,now=Date.now()){if(s.roomLevel<30)return null;const day=Math.floor((now+9*3600000)/86400000);return {day,index:day%5,ready:s.roomGrowth.guestDay!==day};}
-export function claimRoomGuest(s,now=Date.now()){const v=roomGuest(s,now);if(!v?.ready)return {ok:false};const essence=['leaf','spark','moon','dew','ember'][v.index];s.materials.essence[essence]++;s.roomGrowth.guestDay=v.day;return {ok:true,essence};}
+export function roomGuest(s,now=Date.now()){
+ if(s.roomLevel<guestLevel)return null;
+ const day=Math.floor((now+9*3600000)/86400000);
+ return {day,index:day%visitors.length,ready:s.roomGrowth.guestDay<day};
+}
+export function claimRoomGuest(s,now=Date.now()){
+ const v=roomGuest(s,now);
+ if(!v?.ready)return {ok:false};
+ const essence=visitors[v.index].essence;
+ const visit=makeVisit(s,v.day);
+ const visits=s.roomGrowth.visits??=[];
+ const isNew=!visits.some(e=>e.day%visitors.length===v.index&&e.stop===visit.stop);
+ if(isNew)visits.unshift(visit);
+ s.materials.essence[essence]++;
+ s.roomGrowth.guestDay=v.day;
+ return {ok:true,essence,visit,isNew};
+}

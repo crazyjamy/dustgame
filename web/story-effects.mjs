@@ -6,6 +6,10 @@ export function connectStoryEffects(dialog) {
   let current = null;
   let frame = 0;
 
+  function hasSurface() {
+    return !dialog.classList.contains('hidden') || !!document.getElementById('dustPopup')?.firstElementChild;
+  }
+
   function scope() {
     if (document.hidden || !motion.matches ||
         document.documentElement.matches('.reduce-motion, .simple-effects')) return null;
@@ -77,6 +81,7 @@ export function connectStoryEffects(dialog) {
 
   // The room renderer can replace a whole dock, or only its hints after an upgrade.
   new MutationObserver(records => {
+    if (!current && !hasSurface()) return;
     if ((current && !current.sentence.isConnected) || records.some(record =>
       [...record.addedNodes].some(node => node.nodeType === 1 &&
         (node.matches(selector) || node.querySelector(selector))))) refresh();
@@ -95,7 +100,9 @@ export function connectStoryEffects(dialog) {
     const text = event.target.closest('[data-shimmer-region], details[open]')?.querySelector(selector);
     if (text) refresh(text);
   });
-  document.addEventListener('scroll', () => refresh(), {capture: true, passive: true});
+  document.addEventListener('scroll', () => {
+    if (current || hasSurface()) refresh();
+  }, {capture: true, passive: true});
   document.addEventListener('visibilitychange', () => refresh());
 
   return {

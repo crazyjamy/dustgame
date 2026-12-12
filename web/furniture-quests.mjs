@@ -1,4 +1,4 @@
-import {FURNITURE, installed, toggleFurniture} from './economy.mjs?v=economy35';
+import {FURNITURE, installed, toggleFurniture} from './economy.mjs?v=public-511-1';
 
 export const unlockGalaxy={
  rug:1,plant:1,lamp:2,basket:3,teacup:4,cushion:5,bookshelf:6,windchime:8,postbox:10,
@@ -25,7 +25,7 @@ const missions = {
  workbench: ['별 20종 발견하기', s => s.collectionBook.discovered.length >= 20],
  candle: ['',()=>true],
  blanket: ['루미의 모험 귀환 보상 6번 받기', s => s.adventureCount >= 6],
- terrarium: ['루미의 모험 귀환 보상 10번 받기', s => (s.deskArchive?.clears ?? 0) >= 1 || s.adventureCount >= 10],
+ terrarium: ['루미의 모험 귀환 보상 10번 받기 또는 외곽 관측소 1회 완주', s => (s.deskArchive?.clears ?? 0) >= 1 || s.adventureCount >= 10],
 };
 
 export function furnitureQuest(s, id) {

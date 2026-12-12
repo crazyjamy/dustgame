@@ -1,4 +1,4 @@
-import {uiIcon} from './ui-icons.mjs?v=settings-rows';
+import {uiIcon} from './ui-icons.mjs?v=public-511-1';
 
 // A related list owns its surface; its rows never own rounded card borders.
 export function recordGroup(rows, className = '', mode = 'divided', surface = '') {
@@ -14,12 +14,12 @@ export function storyStep(available, content, extra = '') {
   return `<li class="growth-step ${state}">${row}${extra}</li>`;
 }
 
-export function storyRow({title, label, available = true, unread = false, action = '', icon = 'story', disclosure = false, surface = ''}) {
+export function storyRow({title, label, available = true, unread = false, action = '', icon = 'story', disclosure = false, surface = '', artwork = ''}) {
   const tag = disclosure ? 'summary' : available ? 'button' : 'div';
   const state = available ? (unread ? ' is-unread' : '') : ' is-locked';
   const attrs = disclosure ? '' : available ? 'type="button" ' + action : '';
   return `<${tag} class="shared-record-row chapter-list-row${state}"${surface ? ` data-card-surface="${surface}"` : ''} ${attrs}>
-    <span><b>${escapeText(title)}</b>${label != null ? `<small>${escapeText(label)}</small>` : ''}</span>
+    ${artwork ? `<span class="record-art" aria-hidden="true">${artwork}</span>` : ''}<span><b>${escapeText(title)}</b>${label != null ? `<small>${escapeText(label)}</small>` : ''}</span>
     ${uiIcon(available ? icon : 'lock')}</${tag}>`;
 }
 function escapeText(value) {
@@ -33,5 +33,5 @@ export function disclosureSummary(title, label='') {
 
 // Read-only notification row: trusted rendered art/body/actions, escaped identity and metadata.
 export function notificationRow({title,time,label,art,body,receipt='',actions=''}) {
- return `<article class="life-entry notification-row"><span class="notification-art" aria-hidden="true">${art}</span><div class="notification-copy"><header class="notification-heading"><h4>${escapeText(title)}</h4><small>${escapeText(time)}</small></header><small class="notification-meta">${escapeText(label)}</small><div class="notification-body">${body}</div>${receipt}${actions}</div></article>`;
+ return `<article class="life-entry notification-row"><span class="notification-art" data-card-part="media" aria-hidden="true">${art}</span><div class="notification-copy"><header class="notification-heading"><h4>${escapeText(title)}</h4><small data-card-part="meta">${escapeText(time)}</small></header><small class="notification-meta" data-card-part="meta">${escapeText(label)}</small><div class="notification-body">${body}</div>${receipt}${actions}</div></article>`;
 }

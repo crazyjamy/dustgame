@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {withSaveLock} from '../web/save-lock.mjs';
+import {snapshotChanged} from '../web/save-files.mjs';
+import {createState} from '../web/dust-engine.mjs';
+import {collectGold} from '../web/economy.mjs';
+import {collectDailySparkle,dropDailySparkles} from '../web/daily-sparkles.mjs';
+
+const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+const block=(from,to)=>src.slice(src.indexOf(from),src.indexOf(to,src.indexOf(from)));
+const handlers=[
+ block('async function writeProgress(', 'const toastCard='),
+ block('async function earnGold(', 'function renderFurnitureFilterResults'),
+ block('async function earnDailySparkle(', 'async function updateDailySparkleUI'),
+ block('async function claimJournalGifts(', 'function journalDateGroups')
+].join('\n');
+
+function fixture(){
+ const state=createState(Date.now()-120000);
+ state.dusts[0].sparkleDropDay--;
+ dropDailySparkles(state);
+ let raw=JSON.stringify(state),queue=Promise.resolve();
+ const env={navigator:{locks:{request(key,options,callback){
+  assert.equal(key,'game');assert.equal(options.mode,'exclusive');
+  const next=queue.then(callback);
+  queue=next.catch(()=>{});
+  return next;
+ }}}};
+ function tab(){
+  const ui={};
+  const ctx={
+   KEY:'game',state:JSON.parse(raw),lastGameSnapshot:raw,saveConflict:false,committing:false,
+   saveBlocked:false,previewEnabled:false,placementMode:false,saveLocation:'local',page:'room',
+   structuredClone,collectGold,collectDailySparkle,tripCopy:k=>k,toast:()=>{},
+   syncCollection(){},syncRoomMemory(){},syncDailySparkleButtons(){},updateGoldUI(){},updateGoalUI(){},
+   sounds:{play(){ctx.sound=true;}},showCurrencyGain(){ctx.animation=true;return true;},
+   $:k=>ui[k]??={setAttribute(){}},ui,
+   withSaveLock:(k,fn)=>withSaveLock(k,fn,env),
+   checkSnapshot(){ctx.saveConflict=snapshotChanged(raw,ctx.lastGameSnapshot);return !ctx.saveConflict;},
+   gameStorage:()=>({setItem(k,v){if(ctx.fail)throw Error('quota');raw=v;}}),
+   damagedRaw:null,userPrefs:{},encodeSave:s=>JSON.stringify(s),commitImport(store,k,next){store.setItem(k,JSON.stringify(next));}
+  };
+  vm.runInNewContext(handlers,ctx);
+  return ctx;
+ }
+ return {tab,read:()=>JSON.parse(raw)};
+}
+const button={dataset:{dailySparkle:'1'}};
+test('competing rewards recheck the latest snapshot inside the lock before showing success',async()=>{
+ const {tab,read}=fixture(),a=tab(),b=tab(),start=read();
+ await Promise.all([a.earnGold(1),b.earnDailySparkle(button)]);
+ assert.ok(read().gold>start.gold);
+ assert.equal(b.saveConflict,true);assert.equal(b.animation,undefined);
+ assert.deepEqual(b.state,start);
+ await tab().earnDailySparkle(button);
+ assert.equal(read().sparkles,start.sparkles+1);
+ assert.equal(read().gold,a.state.gold);
+});
+test('a queued timer or import cannot overwrite a reward from another tab',async()=>{
+ for(const operation of [t=>t.save(),t=>t.replaceProgress(createState(),{})]){
+  const {tab,read}=fixture(),a=tab(),b=tab();
+  const [,ok]=await Promise.all([a.earnDailySparkle(button),operation(b)]);
+  assert.equal(ok,false);assert.equal(read().dailySparkles.drops.length,0);
+  assert.equal(b.saveConflict,true);
+ }
+});
+for(const name of ['gold','drop','journal'])test(name+' rolls back on quota failure and only succeeds after retry',async()=>{
+ const {tab,read}=fixture(),t=tab(),start=read();
+ let removed=false;
+ const gift={dataset:{journalSparkle:JSON.stringify(start.dailySparkles.drops.map(d=>[d.uid,d.day]))},closest:()=>({remove(){removed=true;}})};
+ const run=()=>name==='gold'?t.earnGold(1):name==='drop'?t.earnDailySparkle(button):t.claimJournalGifts(gift);
+ t.fail=true;
+ const first=run();
+ assert.equal(t.committing,true);assert.equal(await t.save(),false);
+ await first;
+ assert.deepEqual(t.state,start);assert.deepEqual(read(),start);
+ assert.equal(removed,false);assert.equal(t.sound,undefined);assert.equal(t.animation,undefined);
+ assert.equal(t.ui['#sparkles'],undefined);assert.equal(t.ui['#gold'],undefined);
+ t.fail=false;await run();
+ if(name==='gold')assert.ok(read().gold>start.gold);
+ else assert.equal(read().sparkles,start.sparkles+1);
+ assert.equal(t.sound,true);assert.equal(removed,name==='journal');
+});

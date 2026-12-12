@@ -1,0 +1,103 @@
+// Cosmetics are independent of furniture slots, gold rates and story rewards.
+export const styleLevel=10;
+export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['외곽 장식','Border']};
+export const looks=[
+ ['lilac','sky',15000,'라일락 성운','Lilac Nebula'],
+ ['tide','sky',15000,'청록빛 물결','Teal Tides'],
+ ['eclipse','sky',50000,'푸른 일식','Blue Eclipse'],
+ ['dawn','sky',100000,'여명의 은하수','River of Dawn'],
+ ['honey','light',3000,'꿀빛 별가루','Honey Dust'],
+ ['ice','light',3000,'얼음 결정','Ice Crystals'],
+ ['rose','light',3000,'장밋빛 별','Rose Stars'],
+ ['shower','motion',8000,'한밤의 유성우','Midnight Meteors'],
+ ['fireflies','motion',8000,'반딧불의 춤','Firefly Waltz'],
+ ['ring','edge',8000,'금빛 궤도','Golden Orbit'],
+ ['lace','edge',8000,'초승달 화관','Crescent Garland']
+].map(([id,group,cost,ko,en])=>({id,group,cost,ko,en}));
+export const wardrobe=s=>s.galaxyLooks??{owned:[],wear:{}};
+export function validateLooks(s){
+ if(s.galaxyLooks===undefined)return;
+ const v=s.galaxyLooks;
+ if(!v||!Array.isArray(v.owned)||new Set(v.owned).size!==v.owned.length||
+   !v.owned.every(id=>looks.some(x=>x.id===id))||!v.wear||typeof v.wear!=='object'||Array.isArray(v.wear)||
+   !Object.entries(v.wear).every(([g,id])=>v.owned.includes(id)&&looks.some(x=>x.id===id&&x.group===g)))throw Error('invalid galaxy looks');
+}
+export function changeLook(s,group,id,buy=false){
+ if(s.roomLevel<styleLevel||!Object.hasOwn(groups,group))return false;
+ const {owned,wear}=wardrobe(s),item=looks.find(x=>x.id===id&&x.group===group);
+ if(id!=='default'&&!item)return false;
+ const needsGold=!!item&&!owned.includes(id);
+ if(buy!==needsGold||needsGold&&s.gold<item.cost)return false;
+ const equipped={...wear};
+ if(item)equipped[group]=id;else delete equipped[group];
+ if(needsGold)s.gold-=item.cost;
+ s.galaxyLooks={owned:needsGold?[...owned,id]:owned,wear:equipped};
+ return true;
+}
+const lights={ice:'#96edff',honey:'#ffda87',rose:'#ffadc4'};
+const dust=Array.from({length:43},(_,i)=>{
+ const x=(i*71+13)%101,y=(i*i*17+i*7+13)%103;
+ return '<i style="left:'+x+'%;top:'+y+'%;--size:'+(i%7===0?4:1+i%2)+'px;--delay:-'+(i%11)/2+'s"></i>';
+}).join('');
+export function skyArt(wear){
+ const {sky,light,motion,edge}=wear;
+ const haze=sky?'<span class="gl-haze gl-'+sky+'"></span>':'';
+ const stars=light||motion==='fireflies'?'<span class="gl-sparks" style="--light:'+(lights[light]||'#ffe7a3')+'">'+dust+'</span>':'';
+ const trails=motion==='shower'?'<span class="gl-trails"><i></i><i></i><i></i></span>':'';
+ const frame=edge?'<span class="gl-edge gl-'+edge+'"><i></i><i></i></span>':'';
+ return '<span aria-hidden="true" class="gl-art'+(motion==='fireflies'?' gl-pulse':'')+'">'+haze+stars+trails+frame+'</span>';
+}
+export function studioView(s,group,id,confirm,t){
+ const {owned,wear}=wardrobe(s);
+ const items=looks.filter(x=>x.group===group);
+ const chosen=items.find(x=>x.id===id);
+ const active=wear[group]||'default';
+ const preview={...wear};if(chosen)preview[group]=id;else delete preview[group];
+ const price=chosen&&!owned.includes(id)?chosen.cost:0;
+ const money=n=>n.toLocaleString('en-US')+t('골드',' gold');
+ const tabs=Object.entries(groups).map(([key,name])=>`<button type="button" data-look-tab="${key}" aria-pressed="${key===group}">${t(...name)}</button>`).join('');
+ const title=x=>x?t(x.ko,x.en):t('기본','Default');
+ const options=[null,...items].map(x=>{
+  const key=x?.id||'default',equipped=key===active;
+  const label=equipped?t('사용 중','In use'):!x||owned.includes(key)?t('소장 중','Owned'):money(x.cost);
+  return `<button type="button" data-look-pick="${key}" aria-pressed="${id===key}"><span class="gl-sample">${skyArt(x?{[group]:key}:{})}</span><span>${title(x)}<small>${label}</small></span></button>`;
+ }).join('');
+ const canAfford=s.gold>=price;
+ const summary=price?canAfford?t('구매 후 ','After purchase ')+money(s.gold-price):t('부족한 금액 ','Short by ')+money(price-s.gold):t('무료로 변경할 수 있어요.','Switch for free.');
+ const action=id===active?t('사용 중','In use'):price?money(price)+t(' · 구매하기',' · Buy'):t('적용하기','Apply');
+ return `<section class="gl-studio" data-card-surface="group">
+  <div class="gl-tabs" role="group" aria-label="${t('꾸미기 분류','Categories')}">${tabs}</div>
+  <div class="gl-preview">${skyArt(preview)}<small>${t('미리보기','Preview')}</small><strong>${title(chosen)}</strong></div>
+  <div class="gl-wallet"><span>${t('보유 ','Balance ')}${money(s.gold)}</span><span>${summary}</span></div>
+  ${confirm?`<p>${t('〈'+title(chosen)+'〉 · '+money(price)+'로 구매하고 바로 적용할까요?','Buy and apply '+title(chosen)+' for '+money(price)+'?')}</p><div class="gl-decide"><button class="button secondary" data-look-cancel>${t('취소','Cancel')}</button><button class="button primary" data-look-commit="${id}">${t('구매 확정','Confirm purchase')}</button></div>`:`<button type="button" class="button primary full" data-look-action="${id}" ${id===active||!canAfford?'disabled':''}>${action}</button>
+  <div class="gl-options">${options}</div>`}
+  <small>${t('한 번 구매하면 계속 소장해요. 생산량과 가구 자리에는 영향이 없어요.','Keep each purchase permanently. Gold output and furniture slots stay the same.')}</small>
+ </section>`;
+}
+
+// All entries reference real unlocks. A quest can still require another action.
+export function roadmap({chapters,furniture,gates,upgrades,limit,t,translate}){
+ const levels=new Map();
+ const add=(level,label)=>{
+  if(!levels.has(level))levels.set(level,[]);
+  levels.get(level).push(label);
+ };
+ add(styleLevel,t('별빛 공방 열림','Starlight Studio opens'));
+ for(const c of chapters)add(c.level,translate(c.title));
+ for(const f of furniture)add(gates[f.id],translate(f.name)+t(' 획득 임무',' quest'));
+ upgrades.forEach((level,i)=>{if(i>=2)add(level,t('가구 강화 Lv.','Furniture upgrades Lv.')+i);});
+ for(let level=2;level<=100;level++)if(limit(level)>limit(level-1))add(level,t('가구 자리 +1','+1 furniture slot'));
+ return [...levels].sort(([a],[b])=>a-b);
+}
+export function roadView(s,steps,t,compact){
+ const next=steps.filter(([l])=>l>s.roomLevel);
+ const status=next.length?t('다음 목표','Up next'):t('마지막 은하계에 도착했어요','You reached the final galaxy');
+ const limit=next[0]?.[0]||100;
+ const progress=next.length?t('앞으로 '+(limit-s.roomLevel)+'레벨',(limit-s.roomLevel)+(limit-s.roomLevel===1?' level to go':' levels to go')):'Lv.100';
+ const rows=next.slice(0,compact?1:2).map(([l,items])=>stepView(l,items)).join('');
+ const link=s.roomLevel>=styleLevel?`<button type="button" class="text-button detail-link" data-studio>${t('별빛 공방 열기','Open Starlight Studio')}</button>`:'';
+ return `<section class="gl-road"><header><b>${status}</b><span>${progress}</span></header><progress value="${s.roomLevel}" max="${limit}" aria-label="${status}"></progress>${rows}${link}</section>`;
+}
+export function stepView(level,items){
+ return `<p class="gl-stop"><b>Lv.${level}</b><span>${items.join(' · ')}</span></p>`;
+}

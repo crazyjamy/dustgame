@@ -1,0 +1,48 @@
+.gl-art,.gl-art>span,.gl-sample,.gl-preview{overflow:hidden;isolation:isolate}
+.gl-art,.gl-art>span{position:absolute;inset:0;pointer-events:none}
+.gl-art{z-index:0}
+.gl-haze{opacity:.9;background-size:cover}
+.gl-lilac{background:radial-gradient(ellipse at 15% 68%,#cc84f05e,transparent 48%),radial-gradient(ellipse at 73% 24%,#7e80ff68,transparent 46%),linear-gradient(135deg,transparent 22%,#c18ce329,transparent 70%)}
+.gl-tide{background:radial-gradient(ellipse 85% 40% at 87% 75%,#073343 42%,#52d9c34f 65%,transparent 79%),radial-gradient(ellipse at 10% 24%,#258f995e,transparent 62%),linear-gradient(40deg,#0a405a80,transparent)}
+.gl-eclipse{background:radial-gradient(circle at 74% 38%,#0b1425 0 12%,#e6f9ff 12.4%,#81cff8b5 13%,#497de259 16%,transparent 29%),radial-gradient(ellipse at 74% 38%,#48a0fa52,transparent 67%)}
+.gl-dawn{background:linear-gradient(147deg,transparent 21%,#934e8755 34%,#f5948875 44%,#ffe7a691 47%,#e4c0ff5e 49%,#5e90efa1 53%,#40478066 61%,transparent 82%),radial-gradient(ellipse at 18% 77%,#c3794f55,transparent 52%)}
+.gl-dawn::after,.gl-lilac::after{content:"";position:absolute;inset:0;background:url('./assets/galaxy-stars.svg') 40% 65%/auto 380px;mask-image:linear-gradient(147deg,transparent 30%,black 48%,transparent 68%)}
+.gl-sparks i{position:absolute;background:var(--light);border-radius:var(--radius-circle);width:var(--size);height:var(--size);box-shadow:0 0 6px var(--light)}
+.gl-sparks i:nth-child(7n+1)::after{content:"";position:absolute;inset:-100% 25%;background:var(--light);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.gl-trails i{position:absolute;top:11%;right:12%;height:1px;width:24%;transform:rotate(-34deg);background:linear-gradient(90deg,#fff,#9bd3ffa1,transparent);box-shadow:0 1px 8px #92b5fc55}
+.gl-trails i:nth-child(2){top:58%;right:44%;width:17%;animation-delay:calc(-1 * var(--motion-dust-float))}
+.gl-trails i:nth-child(3){top:36%;right:23%;width:19%;animation-delay:calc(-.5 * var(--motion-dust-float))}
+.gl-edge i{position:absolute;inset:7% -18% 68%;border:1px solid #e7c28880;border-radius:var(--radius-circle);transform:rotate(-11deg)}
+.gl-edge i+i{inset:70% -20% 5%;transform:rotate(12deg)}
+.gl-edge i::after{content:"✦";position:absolute;top:100%;left:50%;transform:translate(-50%,-50%);color:#ffe5ac;text-shadow:0 0 8px #f6cd80}
+.gl-edge.gl-lace i{border-style:dashed;border-color:#dad8ffc4}
+.gl-edge.gl-lace i::after{content:"☾";color:#dfd6ff;font-size:1.35rem}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.reduce-motion,.simple-effects) :is(.gl-preview,.galaxy-sky) .gl-trails i{animation-name:gl-shoot;animation-duration:calc(2 * var(--motion-dust-float));animation-iteration-count:infinite}
+ html:not(.reduce-motion,.simple-effects) :is(.gl-preview,.galaxy-sky) .gl-pulse .gl-sparks i{animation:gl-drift var(--motion-fairy-float-slow) var(--motion-easing-gesture) var(--delay) infinite alternate}
+}
+@keyframes gl-shoot{0%,68%{opacity:0;transform:rotate(-34deg) translateX(65%)}75%{opacity:1}96%,100%{opacity:0;transform:rotate(-34deg) translateX(-160%)}}
+@keyframes gl-drift{from{opacity:.35;transform:translate(-2px,7px)}to{opacity:1;transform:translate(3px,-8px)}}
+.gl-studio,.gl-road{display:grid;gap:var(--space-related);min-width:0;color:var(--color-text-reading);font-size:var(--text-body);line-height:1.55}
+.gl-tabs,.gl-decide,.gl-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-related)}
+.gl-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.gl-studio :is([data-look-tab],[data-look-pick]){min-height:44px;border:1px solid transparent;border-radius:var(--radius-button);background:var(--color-surface-raised);color:var(--color-text-reading);font:inherit;padding:6px 3px;overflow-wrap:anywhere}
+.gl-studio [aria-pressed=true]{border-color:var(--color-link);color:var(--color-text-primary);background:var(--color-surface-hover)}
+.gl-preview,.gl-sample,.gl-cover{position:relative;border-radius:var(--radius-card);background:#101421 url('./assets/galaxy-stars.svg') center/auto 500px}
+.gl-preview{min-height:clamp(120px,21dvh,220px);display:flex;align-items:end;justify-content:space-between;padding:14px;gap:8px}
+.gl-preview :is(strong,small){position:relative;color:#fff;text-shadow:0 1px 4px #000}
+.gl-preview strong{font-size:var(--text-body-large)}
+.gl-options [data-look-pick]{display:flex;gap:8px;text-align:start;align-items:center;padding:6px}
+.gl-options small{display:block;color:var(--color-text-secondary)}
+.gl-sample{flex:0 0 36px;height:44px;border-radius:var(--radius-option)}
+.gl-wallet,.gl-road header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.gl-wallet,.gl-studio small{font-size:var(--text-caption, .8125rem)}
+.gl-cover{overflow:hidden;display:flex;align-items:center;justify-content:space-between;width:100%;border:none;color:#fff;gap:10px;min-height:72px;text-align:start;padding:12px 16px;margin-bottom:var(--space-related)}
+.gl-cover>span:not(.gl-art){position:relative;text-shadow:0 1px 5px #101421;font-size:var(--text-body-large)}
+.gl-cover small{display:block;font-size:var(--text-body)}
+.gl-road{margin-block:var(--space-related) 16px}
+.gl-road progress{accent-color:var(--color-link);width:100%;height:6px}
+.gl-road p{margin:0}
+.gl-stop{display:grid;grid-template-columns:4rem minmax(0,1fr);gap:8px;align-items:baseline}
+.gl-stop b{color:var(--color-link)}
+@media(max-width:365px){.gl-options{grid-template-columns:1fr}.gl-tabs{grid-template-columns:1fr 1fr}}

@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createState,restore} from '../web/dust-engine.mjs';
+import {FURNITURE,goldProduction,upgradeRoom} from '../web/economy.mjs';
+import {ROOM_CHAPTERS,claimRoomChapter,readRoomChapter} from '../web/rooms.mjs';
+import {unlockGalaxy} from '../web/furniture-quests.mjs';
+import {upgradeGalaxy} from '../web/furniture.mjs';
+import {placedCount,furnitureLimit} from '../web/furniture-space.mjs';
+import {defaultPreferences} from '../web/player-settings.mjs';
+import {encodeSave,decodeSave,hasConcurrentProgress} from '../web/save-files.mjs';
+import {looks,wardrobe,changeLook,studioView,roadView,roadmap,skyArt} from '../web/galaxy-looks.mjs';
+import {sceneState,normalizeScene} from '../web/dev-scenes.mjs';
+import {english} from '../web/english.mjs';
+const ko=(k,e)=>k,en=(k,e)=>e;
+const scene=mode=>sceneState(normalizeScene({mode,star:'crumb'}),0);
+const steps=t=>roadmap({chapters:ROOM_CHAPTERS,furniture:FURNITURE,gates:unlockGalaxy,upgrades:upgradeGalaxy,limit:furnitureLimit,t,translate:t===ko?x=>x:english});
+test('Lv.9 to 10 unlocks the studio and preserves independent story reward',()=>{
+ const s=createState(0);s.roomLevel=9;s.gold=30000;
+ assert.deepEqual(wardrobe(restore(JSON.stringify(s),0)),{owned:[],wear:{}});
+ assert.equal(changeLook(s,'sky','tide',true),false);
+ const old=roadView(s,steps(ko),ko,true);
+ assert.match(old,/별빛 공방 열림/);assert.doesNotMatch(old,/data-studio/);
+ assert.ok(upgradeRoom(s,'gold',10,0).ok);
+ assert.match(roadView(s,steps(ko),ko,true),/data-studio/);
+ assert.ok(changeLook(s,'sky','tide',true));
+ assert.ok(readRoomChapter(s,10));assert.ok(claimRoomChapter(s,10).ok);
+ const loaded=restore(JSON.stringify(s),0);
+ assert.equal(claimRoomChapter(loaded,10).ok,false);
+ assert.equal(loaded.galaxyLooks.wear.sky,'tide');
+});
+test('growth roadmap uses actual levels and does not advertise Lv.101',()=>{
+ for(const t of [ko,en]){
+  const list=steps(t);
+  for(let level=1;level<=100;level++){
+   const body=roadView({roomLevel:level},list,t,false);
+   if(t===en)assert.doesNotMatch(body,/[가-힣]/);
+   if(level<100)assert.ok(body.includes('Lv.'+list.find(([l])=>l>level)[0]));
+   else assert.doesNotMatch(body,/Lv.101|gl-stop|NaN/);
+  }
+ }
+ assert.equal(scene('skyEnd').roomLevel,100);
+});
+for(const item of looks)test(item.id+' preview, insufficient funds, exact balance, duplicate prevention and free reapply',()=>{
+ let s=scene('studio');s.gold=item.cost-1;
+ const {id,group}=item;
+ const before=structuredClone(s);
+ assert.match(studioView(s,group,id,false,ko),/부족한 금액 1골드/);
+ assert.doesNotMatch(studioView(s,group,id,false,en),/[가-힣]/);
+ assert.equal(changeLook(s,group,id,true),false);
+ assert.equal(changeLook(s,group,id),false);
+ assert.deepEqual(s,before);s.gold++;
+ assert.match(studioView(s,group,id,true,en),/Confirm purchase/);
+ assert.ok(changeLook(s,group,id,true));
+ assert.equal(s.gold,0);assert.equal(s.sparkles,before.sparkles);
+ assert.ok(hasConcurrentProgress(s,before,before));
+ s=decodeSave(encodeSave(s,defaultPreferences(),0),0).state;
+ assert.equal(changeLook(s,group,id,true),false);
+ assert.ok(changeLook(s,group,'default'));
+ assert.ok(changeLook(s,group,id));
+ assert.equal(s.galaxyLooks.wear[group],id);
+ assert.equal(s.gold,0);assert.equal(s.galaxyLooks.owned.length,1);
+});
+test('layered looks survive reload without changing production, stars or furniture',()=>{
+ const s=scene('studio'),before=goldProduction(s,s.dusts[0],1800000),slots=placedCount(s);
+ const wear={sky:'dawn',light:'ice',motion:'shower',edge:'ring'};
+ for(const [key,id] of Object.entries(wear))assert.ok(changeLook(s,key,id,true));
+ const loaded=restore(JSON.stringify(s),0);
+ assert.deepEqual(loaded.galaxyLooks.wear,wear);
+ assert.equal(loaded.gold,81000);
+ assert.equal(placedCount(loaded),slots);
+ assert.deepEqual(goldProduction(loaded,loaded.dusts[0],1800000),before);
+ assert.match(skyArt(wear),/gl-dawn.*gl-sparks.*gl-trails.*gl-ring/);
+});
+test('reject malformed or unowned styles and unknown purchase ids',()=>{
+ const s=scene('studio');
+ assert.equal(changeLook(s,'sky','ice',true),false);
+ assert.equal(changeLook(s,'sky','invalid',true),false);
+ for(const v of [{owned:['tide','tide'],wear:{}},{owned:[],wear:{sky:'dawn'}},{owned:['ice'],wear:{sky:'ice'}},{owned:['bad'],wear:{}}]){
+  assert.throws(()=>restore(JSON.stringify({...s,galaxyLooks:v}),0),/invalid galaxy looks/);
+ }
+});
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {styleLevel} from '../web/galaxy-looks.mjs';
+test('studio handler routes locked players to growth, never charges on preview/cancel and rolls back failed saves',()=>{
+ const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const panel={isConnected:true,querySelector:()=>null,closest:()=>null};
+ let view='',saved=false,redirect=false;
+ const ctx={state:scene('studio'),structuredClone,wardrobe,looks,styleLevel,changeLook,skyArt,studioView,tripCopy:ko,render:()=>{},toast:()=>{},
+  openRooms:()=>{redirect=true;},save:()=>saved,modal:(_,html,bind)=>{view=html;bind();},
+  $:selector=>selector==='.gl-studio'?panel:null,document:{addEventListener(){}}};
+ vm.runInNewContext(src.slice(src.indexOf('function openStudio('),src.indexOf('function renderShop(')),ctx);
+ const click=(dataset,cancel=false)=>panel.onclick({target:{closest:()=>({dataset,hasAttribute:name=>cancel&&name==='data-look-cancel'})}});
+ ctx.state.roomLevel=9;ctx.openStudio();assert.ok(redirect);assert.equal(view,'');
+ ctx.state.roomLevel=10;ctx.openStudio();click({lookTab:'light'});click({lookPick:'rose'});
+ assert.match(view,/구매 후 197,000골드/);
+ click({lookAction:'rose'});assert.match(view,/구매 확정/);click({},true);
+ assert.equal(ctx.state.gold,200000);
+ click({lookAction:'rose'});click({lookCommit:'rose'});assert.equal(ctx.state.gold,200000);assert.deepEqual(wardrobe(ctx.state).owned,[]);
+ saved=true;click({lookCommit:'rose'});assert.equal(ctx.state.gold,197000);
+ assert.equal(ctx.state.galaxyLooks.wear.light,'rose');
+ click({lookPick:'default'});click({lookAction:'default'});assert.equal(ctx.state.galaxyLooks.wear.light,undefined);
+ assert.equal(ctx.state.gold,197000);
+});

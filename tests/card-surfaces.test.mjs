@@ -67,23 +67,35 @@ test('card content roles share typography, responsive spacing and touch targets 
  assert.doesNotMatch(file('final-postcards.mjs'),/data-card-part|data-card-layout/);
 });
 
-test('profile story entries, chapter cards and grouped story rows use the shared hover token',()=>{
- assert.match(css,/@media \(hover: hover\) \{[\s\S]*:is\(button\.chapter-list-row, button\.star-link\[data-shared-story\]\)\[data-card-surface="card"\]:enabled:hover\s*\{\s*--card-surface-background: var\(--color-surface-hover\)/);
- assert.match(css,/button\.star-link\[data-shared-entry\]\[data-card-surface="row"\],\s*\.record-list-divided\[data-card-surface="group"\] > button\.chapter-list-row\s*\):enabled:hover\s*\{\s*background-color: var\(--color-surface-hover\)/);
+test('profile story entries, chapter cards and disclosures use one shared hover and press contract',()=>{
+ const targets=':is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry]))';
+ const gate=':not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, [aria-selected="true"], [aria-pressed="true"], [aria-current="true"])';
+ const rule=state=>targets+gate+':'+state+' {\n';
+ const hover=css.indexOf(rule('hover')), active=css.indexOf(rule('active'));
+ assert.ok(hover>css.indexOf('@media (hover: hover)'));
+ assert.ok(active>=0 && active<css.indexOf('@media (hover: hover)'));
+ for(const state of ['hover','active'])assert.ok(css.includes(rule(state)+(state==='hover'?'    ':'  ')+'background-color: var(--color-surface-hover);'));
+ assert.ok(css.includes(targets+':focus-visible'));
+ assert.match(css,/outline: 2px solid var\(--color-focus\)/);
+ assert.match(css,/\.chapter-list-row\[data-card-surface="card"\]\.is-unread \{\s*--card-surface-background: var\(--color-reward-surface\)/);
+ for(const source of [file('galaxy-theme.css'),file('galaxy-looks.css')]) {
+   assert.doesNotMatch(source,/\.chapter-list-row[^{}]*:hover/);
+   assert.doesNotMatch(source,/\.shared-record-row[^{}]*:hover/);
+ }
+ assert.equal((css.match(/:hover\s*\{/g)||[]).length,1);
  assert.match(ui,/profileRow\('story',tripCopy\('함께 쓴 이야기','Our stories'\)/);
- assert.match(file('index.html'),/card-surfaces\.css\?v=shared56/);
+ assert.match(file('index.html'),/card-surfaces\.css\?v=shared56-story-hover-20261212/);
 });
 
-test('shared story groups paint full-width rows with rounded outside corners and transient touch feedback',()=>{
- assert.match(css,/\.record-list-divided\[data-card-surface="group"\]:has\(> button\.chapter-list-row\[data-shared-entry\]\) \{\s*padding-inline: 0;/);
- assert.match(css,/> \.chapter-list-row \{\s*padding-inline: var\(--space-panel\);\s*inline-size: 100%;/);
- assert.match(css,/> \.chapter-list-row:first-child \{\s*border-start-start-radius: var\(--radius-card\);\s*border-start-end-radius: var\(--radius-card\);/);
- assert.match(css,/> \.chapter-list-row:last-child \{\s*border-end-start-radius: var\(--radius-card\);\s*border-end-end-radius: var\(--radius-card\);/);
- assert.match(css,/@media \(hover: none\) \{\s*[^{}]+:enabled:hover:not\(:active\) \{\s*background-color: transparent;/);
- assert.match(css,/:enabled:active \{\s*background-color: var\(--color-surface-hover\);/);
- assert.match(css,/:enabled:active \{\s*--card-surface-background: var\(--color-surface-hover\);/);
+test('story groups paint full-width rows with outer corners and no parent hover',()=>{
+ const group='.record-list-divided[data-card-surface="group"]:has(> .chapter-list-row):not(:has(> :not(.chapter-list-row)))';
+ assert.ok(css.includes(group+' {\n  padding-inline: 0;'));
+ assert.ok(css.includes(group+' > .chapter-list-row {\n  padding-inline: var(--space-panel);\n  inline-size: 100%;\n  margin-inline: 0;'));
+ assert.ok(css.includes(group+' > .chapter-list-row:first-child {\n  border-start-start-radius: var(--radius-card);\n  border-start-end-radius: var(--radius-card);'));
+ assert.ok(css.includes(group+' > .chapter-list-row:last-child {\n  border-end-start-radius: var(--radius-card);\n  border-end-end-radius: var(--radius-card);'));
+ assert.doesNotMatch(css,/\.record-list-divided[^{}]*:hover/);
+ assert.match(css,/\.star-news-group > button\.star-link\[data-shared-entry\] \{[^}]*border-start-start-radius: var\(--radius-card\);[^}]*border-end-start-radius: var\(--radius-card\)/);
 });
-
 
 test('locked starlight window is a flat notice while the calendar action remains intact',()=>{
  const locked=ui.slice(ui.indexOf("if(locked)return modal(tripCopy('별빛 창가'"),ui.indexOf("if(!story)return openTrips('sky')"));

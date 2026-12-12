@@ -1613,7 +1613,6 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 .chapter-list-row > span { gap: var(--space-caption); }
 :is(#main,#modal) .chapter-list-row.is-unread { background: var(--color-reward-surface); }
 :is(#main,#modal) .chapter-list-row.is-locked { background: var(--color-surface-disabled); }
-:is(#main,#modal) button.chapter-list-row:hover { background: var(--color-surface-hover); }
 
 /* Action size is independent of the existing primary, secondary and reward colors. */
 :is(#main,#modal) .button.action-large {

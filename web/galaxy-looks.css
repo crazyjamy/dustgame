@@ -134,11 +134,6 @@
   min-block-size: var(--size-reading-target);
   border-radius: var(--radius-flat);
 }
-@media (hover: hover) {
-  #modal #roomList .room-decades summary.chapter-list-row:not(.is-locked):hover {
-    background-color: var(--color-surface-hover);
-  }
-}
 #modal #roomList .room-decades summary.chapter-list-row:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;

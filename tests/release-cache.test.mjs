@@ -15,11 +15,14 @@ test('public farewell modules reference one release cache key throughout depende
 
 test('each browser entry and transitive module uses the same versioned URL',()=>{
  const entries=[...get('index.html').matchAll(/<script\b[^>]*\bsrc=["'](?:\.\/)?([\w.-]+\.mjs)([^'"]*)['"]/g)];
- const key=entries.find(([,file])=>file==='dust.mjs')?.[2];
+ // The root UI entry is not imported by other modules; only it may add a UI-only cache suffix.
+ const root=entries.find(([,file])=>file==='dust.mjs')?.[2];
+ assert.match(root,/^\?v=[\w.-]+(?:&amp;ui=[\w.-]+)?$/);
+ const key=root.split('&amp;ui=')[0];
  assert.match(key,/^\?v=[\w.-]+$/);
  const pending=new Set();
  function check(source,[,file,query]){
-  assert.equal(query,key,source+' → '+file);
+  assert.equal(source==='index.html'&&file==='dust.mjs'?query.split('&amp;ui=')[0]:query,key,source+' → '+file);
   pending.add(file);
  }
  for(const entry of entries)check('index.html',entry);
@@ -30,5 +33,6 @@ test('each browser entry and transitive module uses the same versioned URL',()=>
    check(file,edge);
   }
  }
+ assert.ok(![...pending].some(file=>get(file).match(/['"]\.\/dust\.mjs(?:\?|['"])/)), 'UI root must not be imported with a different cache URL');
  for(const file of ['room-growth.mjs','dust-life.mjs','dev-scenes.mjs'])assert.ok(pending.has(file),file);
 });

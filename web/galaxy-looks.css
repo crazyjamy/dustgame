@@ -198,3 +198,126 @@
   #modal #roomList .growth-levels tbody :is(th, td) { padding-block: var(--space-related); }
   #modal #roomList .growth-levels tr[aria-current="step"] small { display: block; margin-inline-start: 0; }
 }
+
+/* Full growth map: retain the shared page dialog, expose the current values
+   and next actionable expansion before the longer unlock roadmap. */
+#modal .rooms-dialog > .modal-body > .mission-return {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-related);
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--size-reading-target);
+  margin: 0 0 var(--space-related);
+  padding: 0;
+  color: var(--color-link);
+  font-size: var(--text-body);
+  font-weight: 600;
+  text-align: start;
+  line-height: 1.5;
+}
+#modal .rooms-dialog > .modal-body > .mission-return .ui-icon {
+  width: var(--size-icon-default);
+  height: var(--size-icon-default);
+}
+#modal .rooms-dialog > .modal-body > .mission-return:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: var(--space-caption);
+}
+@media (hover: hover) {
+  #modal .rooms-dialog > .modal-body > .mission-return:hover { color: var(--color-text-primary); }
+}
+#modal #roomList:not([data-compact]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: var(--space-panel);
+}
+#modal #roomList:not([data-compact]) > * { margin: 0; min-width: 0; }
+#modal #roomList:not([data-compact]) .room-map-summary {
+  display: grid;
+  gap: var(--space-action);
+  padding: 0 0 var(--space-panel);
+  border-block-end: 1px solid var(--color-border-subtle);
+  color: var(--color-text-reading);
+  font-size: var(--text-body);
+}
+#modal .room-map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-related);
+}
+#modal .room-map-heading > div { min-width: 0; }
+#modal .room-map-heading [data-card-part="meta"] { color: var(--color-text-secondary); }
+#modal .room-map-heading h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+#modal .room-map-level {
+  color: var(--color-action-primary);
+  font-size: var(--text-title);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#modal .room-map-level small {
+  font-size: var(--text-body);
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+#modal .room-map-stats {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: var(--space-related);
+  margin: 0;
+}
+#modal .room-map-stats > div { min-width: 0; }
+#modal .room-map-stats > div + div {
+  border-inline-start: 1px solid var(--color-border-subtle);
+  padding-inline-start: var(--space-related);
+}
+#modal .room-map-stats dt {
+  font-size: var(--text-body);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+#modal .room-map-stats dd {
+  margin: var(--space-caption) 0 0;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+#modal .room-map-notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-related);
+}
+#modal #roomList:not([data-compact]) .room-level-next h3 { margin: 0; }
+#modal #roomList:not([data-compact]) .room-map-expansion-spaces {
+  margin: 0;
+  color: var(--color-text-reading);
+}
+#modal #roomList:not([data-compact]) .room-payment > span {
+  font-size: var(--text-body);
+  color: var(--color-text-reading);
+}
+#modal #roomList:not([data-compact]) .room-payment-options > .button {
+  min-height: var(--size-reading-target);
+  padding: var(--space-action) var(--space-related);
+}
+#modal #roomList:not([data-compact]) .room-payment-options > .button span {
+  font-size: var(--type-item-title);
+  font-weight: 650;
+}
+#modal #roomList:not([data-compact]) .gl-road .gl-stop b {
+  font-size: var(--text-body);
+  color: var(--color-text-primary);
+}
+#modal #roomList:not([data-compact]) .gl-road .gl-goals {
+  gap: var(--space-related);
+  line-height: 1.6;
+}
+#modal #roomList:not([data-compact]) .gl-road .gl-stop {
+  grid-template-columns: 5ch minmax(0,1fr);
+  gap: var(--space-related);
+}

@@ -113,13 +113,6 @@
 #main .sky-archive .sky-archive-list > .chapter-list-row + .chapter-list-row {
   border-block-start: 0;
 }
-@media (hover: hover) {
-  #main .collection-designs .design-expedition .chapter-list-row:enabled:hover,
-  #main .sky-notebook .sky-notes-group summary.chapter-list-row:hover,
-  #main .sky-archive .sky-archive-list .chapter-list-row:enabled:hover {
-    background: var(--color-surface-hover);
-  }
-}
 #main .collection-designs .design-expedition .chapter-list-row:focus-visible,
 #main .sky-notebook .sky-notes-group summary.chapter-list-row:focus-visible,
 #main .sky-archive .sky-archive-list .chapter-list-row:focus-visible,

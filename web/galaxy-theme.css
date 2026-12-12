@@ -2363,7 +2363,6 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .shared-record-row em { color: var(--color-accent-highlight); font-size: 12px; font-style: normal; white-space: nowrap; }
 .shared-record-row > .ui-icon { flex: 0 0 16px; width: 16px; height: 16px; opacity: .65; }
 .shared-record-row.is-locked { color: var(--color-text-secondary); }
-.shared-record-row:not(.is-locked):hover { background: #bfd5ff09; }
 .shared-record-empty { color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; margin: 0; padding: 12px 0; }
 .shared-detail-return { margin-top: 24px; font-size: 14px; min-height: 44px; }
 .shared-reader-context { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin: 4px 0 24px; text-align: start; color: var(--color-text-secondary); font-size: 13px; }
@@ -4953,7 +4952,6 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 .chapter-list-row > span { gap: var(--space-caption); }
 :is(#main,#modal) .chapter-list-row.is-unread { background: var(--color-reward-surface); }
 :is(#main,#modal) .chapter-list-row.is-locked { background: var(--color-surface-disabled); }
-:is(#main,#modal) button.chapter-list-row:hover { background: var(--color-surface-hover); }
 
 /* Action size is independent of the existing primary, secondary and reward colors. */
 :is(#main,#modal) .button.action-large {
@@ -5075,13 +5073,6 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 #main .sky-notebook .sky-notes-group > details + details,
 #main .sky-archive .sky-archive-list > .chapter-list-row + .chapter-list-row {
   border-block-start: 0;
-}
-@media (hover: hover) {
-  #main .collection-designs .design-expedition .chapter-list-row:enabled:hover,
-  #main .sky-notebook .sky-notes-group summary.chapter-list-row:hover,
-  #main .sky-archive .sky-archive-list .chapter-list-row:enabled:hover {
-    background: var(--color-surface-hover);
-  }
 }
 #main .collection-designs .design-expedition .chapter-list-row:focus-visible,
 #main .sky-notebook .sky-notes-group summary.chapter-list-row:focus-visible,

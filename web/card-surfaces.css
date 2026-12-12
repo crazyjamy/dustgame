@@ -24,51 +24,43 @@
 .chapter-list-row[data-card-surface="card"].is-unread {
   --card-surface-background: var(--color-reward-surface);
 }
-/* Group edges belong to the group; feedback fills the row, not an inset strip. */
-:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> button.chapter-list-row[data-shared-entry]) {
+/* Story lists: the card owns the edge, and only the row under the pointer
+   owns feedback. A direct list of chapter rows fills its parent card. */
+:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> .chapter-list-row):not(:has(> :not(.chapter-list-row))) {
   padding-inline: 0;
 }
-:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> button.chapter-list-row[data-shared-entry]) > .chapter-list-row {
+:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> .chapter-list-row):not(:has(> :not(.chapter-list-row))) > .chapter-list-row {
   padding-inline: var(--space-panel);
   inline-size: 100%;
+  margin-inline: 0;
 }
-:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> button.chapter-list-row[data-shared-entry]) > .chapter-list-row:first-child {
+:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> .chapter-list-row):not(:has(> :not(.chapter-list-row))) > .chapter-list-row:first-child {
   border-start-start-radius: var(--radius-card);
   border-start-end-radius: var(--radius-card);
 }
-:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> button.chapter-list-row[data-shared-entry]) > .chapter-list-row:last-child {
+:is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"]:has(> .chapter-list-row):not(:has(> :not(.chapter-list-row))) > .chapter-list-row:last-child {
   border-end-start-radius: var(--radius-card);
   border-end-end-radius: var(--radius-card);
 }
+:is(#main#main, #modal#modal) .star-news-group > button.star-link[data-shared-entry] {
+  border-start-start-radius: var(--radius-card);
+  border-end-start-radius: var(--radius-card);
+}
 
-/* Touch Safari may retain legacy :hover after a tap; only the press is highlighted. */
-@media (hover: none) {
-  :is(#main#main, #modal#modal) .record-list-divided[data-card-surface="group"] > button.chapter-list-row[data-shared-entry]:enabled:hover:not(:active) {
-    background-color: transparent;
-  }
-}
-:is(#main#main, #modal#modal) :is(button.chapter-list-row, button.star-link[data-shared-story])[data-card-surface="card"]:enabled:active {
-  --card-surface-background: var(--color-surface-hover);
-}
-:is(#main#main, #modal#modal) :is(
-  button.star-link[data-shared-entry][data-card-surface="row"],
-  .record-list-divided[data-card-surface="group"] > button.chapter-list-row[data-shared-entry]
-):enabled:active {
+/* Shared chapter, disclosure and profile entry feedback. The normal surface
+   (including unread reward and locked colors) remains untouched at rest.
+   Only an eligible interactive element receives feedback, never its parent. */
+:is(#main#main, #modal#modal) :is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry])):not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, [aria-selected="true"], [aria-pressed="true"], [aria-current="true"]):active {
   background-color: var(--color-surface-hover);
 }
-
 @media (hover: hover) {
-  /* Story entry cards and chapter cards share the same interactive surface.
-     Grouped rows use that token only on the active row, not the parent card. */
-  :is(button.chapter-list-row, button.star-link[data-shared-story])[data-card-surface="card"]:enabled:hover {
-    --card-surface-background: var(--color-surface-hover);
-  }
-  :is(#main#main, #modal#modal) :is(
-    button.star-link[data-shared-entry][data-card-surface="row"],
-    .record-list-divided[data-card-surface="group"] > button.chapter-list-row
-  ):enabled:hover {
+  :is(#main#main, #modal#modal) :is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry])):not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, [aria-selected="true"], [aria-pressed="true"], [aria-current="true"]):hover {
     background-color: var(--color-surface-hover);
   }
+}
+:is(#main#main, #modal#modal) :is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry])):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }
 
 /* Content roles are independent from the outer surface. No implicit heading,

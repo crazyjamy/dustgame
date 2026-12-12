@@ -473,7 +473,6 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .shared-record-row em { color: var(--color-accent-highlight); font-size: 12px; font-style: normal; white-space: nowrap; }
 .shared-record-row > .ui-icon { flex: 0 0 16px; width: 16px; height: 16px; opacity: .65; }
 .shared-record-row.is-locked { color: var(--color-text-secondary); }
-.shared-record-row:not(.is-locked):hover { background: #bfd5ff09; }
 .shared-record-empty { color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; margin: 0; padding: 12px 0; }
 .shared-detail-return { margin-top: 24px; font-size: 14px; min-height: 44px; }
 .shared-reader-context { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin: 4px 0 24px; text-align: start; color: var(--color-text-secondary); font-size: 13px; }

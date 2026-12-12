@@ -72,3 +72,44 @@
 #modal #roomList .room-unclaimed{display:block;text-align:start;margin-block:var(--space-panel);padding-block:0}
 #modal #roomList .room-unclaimed>b{display:block;padding-block:var(--space-action);font-size:var(--type-item-title)}
 #modal #missionProgress .room-unclaimed{background:transparent;border-radius:var(--radius-flat);padding-inline:0}
+
+/* The map owns one group surface. Its chapter headers and bodies share the same inset. */
+#modal #roomList .rooms-intro {
+  padding: 0;
+  color: var(--color-text-secondary);
+  text-align: start;
+}
+#modal #roomList .room-decades { padding: var(--space-panel); }
+#modal #roomList .room-decades details[data-card-surface="row"] { padding: 0; }
+#modal #roomList .room-decades summary.chapter-list-row {
+  padding-inline: 0;
+  gap: var(--space-related);
+  color: var(--color-text-primary);
+}
+#modal #roomList .room-decades summary.chapter-list-row::after { content: none; }
+#modal #roomList .room-decades summary.chapter-list-row > span {
+  color: inherit;
+  min-inline-size: 0;
+}
+#modal #roomList .room-decades summary.chapter-list-row small {
+  font-size: var(--type-metadata);
+  color: var(--color-text-secondary);
+}
+#modal #roomList .room-decades details[open] > summary:not(.is-locked) > .ui-icon { transform: rotate(90deg); }
+#modal #roomList .room-decades details > .room-chapter-body {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  margin: 0;
+  max-width: 100%;
+  padding-block-end: var(--space-action);
+}
+#modal #roomList .room-chapter-body > :is(p,.gl-chapter,.growth-levels),
+#modal #roomList .room-chapter-actions > button { margin: 0; }
+#modal #roomList .room-chapter-body > p { color: var(--color-text-reading); }
+#modal #roomList .room-chapter-actions { display: flex; }
+#modal #roomList .room-chapter-actions > button { flex: 1 1 auto; min-inline-size: 0; }
+#modal #roomList .growth-levels { overflow-wrap: anywhere; color: var(--color-text-reading); }
+@media (max-width: 767px) {
+  #modal #roomList .growth-levels th:first-child { width: 25%; }
+  #modal #roomList .growth-levels thead th:nth-child(2) { width: 26%; }
+}

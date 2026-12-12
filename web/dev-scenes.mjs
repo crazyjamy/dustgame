@@ -1,12 +1,12 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=copy55';
-import {syncCollection} from './collection-book.mjs?v=copy55';
-import {startClock} from './economy.mjs?v=copy55';
-import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=copy55';
-import {FURNITURE} from './economy.mjs?v=copy55';
-import {depart,journal} from './star-trips.mjs?v=copy55';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=map56';
+import {syncCollection} from './collection-book.mjs?v=map56';
+import {startClock} from './economy.mjs?v=map56';
+import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=map56';
+import {FURNITURE} from './economy.mjs?v=map56';
+import {depart,journal} from './star-trips.mjs?v=map56';
 import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs';
-import {completeObservation} from './star-lifecycle.mjs?v=copy55';
-import {readableRecords} from './star-records.mjs?v=copy55';
+import {completeObservation} from './star-lifecycle.mjs?v=map56';
+import {readableRecords} from './star-records.mjs?v=map56';
 import {STORIES} from './dust-data.mjs';
 import {firstGreeting} from './dust-character.mjs';
 

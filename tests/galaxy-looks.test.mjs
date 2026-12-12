@@ -111,7 +111,7 @@ test('selection, equipment and checkout remain distinct in both languages',()=>{
   assert.match(html,/data-look-pick="dawn" aria-pressed="true" data-equipped="false"/);
   assert.match(html,/gl-options.*gl-wallet.*data-look-action="dawn"/s);
   assert.doesNotMatch(studioView(s,'sky','dawn',true,t),/data-look-pick/);
-  assert.match(roadView({roomLevel:9},steps(t),t,true),/gl-goals"><span>.+?<\/span><span>/);
+  assert.match(roadView({roomLevel:9},steps(t),t,true),/gl-goals" data-card-part="description"><span>.+?<\/span><span>/);
  }
 });
 
@@ -205,4 +205,17 @@ test('reject invalid zone names and forged equipment on import',()=>{
   s.galaxyLooks={owned:['ice'],wear:{},byZone};
   assert.throws(()=>restore(JSON.stringify(s),0),/invalid zone looks/);
  }
+});
+
+test('growth map uses one group around chapter rows and common card parts for actions',()=>{
+ const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const map=src.slice(src.indexOf('function roomListContent'),src.indexOf('function openRooms'));
+ assert.match(map,/rooms-intro" data-card-surface="row" data-card-part="meta"/);
+ assert.match(map,/room-level-next" data-card-layout="related".*data-card-part="title"/);
+ assert.match(map,/room-decades" data-card-surface="group"/);
+ assert.match(map,/details data-card-surface="row".*data-story-section/);
+ assert.match(map,/storyRow\(\{surface:'row'.*icon:'next',disclosure:true/);
+ assert.match(map,/room-chapter-body" data-card-layout="action"/);
+ assert.match(map,/room-chapter-actions" data-card-part="actions"/);
+ assert.match(map,/data-card-part="action" data-room-decor/);
 });

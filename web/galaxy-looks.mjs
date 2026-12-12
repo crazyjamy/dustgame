@@ -1,8 +1,8 @@
-import {escapeText} from './story-text.mjs?v=copy55';
-import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=copy55';
-import {guestLevel} from './guest-memories.mjs?v=copy55';
-import {collectionProgress} from './journal-components.mjs?v=copy55';
-import {recordGroup} from './story-timeline.mjs?v=copy55';
+import {escapeText} from './story-text.mjs?v=map56';
+import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=map56';
+import {guestLevel} from './guest-memories.mjs?v=map56';
+import {collectionProgress} from './journal-components.mjs?v=map56';
+import {recordGroup} from './story-timeline.mjs?v=map56';
 // Cosmetics are independent of furniture slots, gold rates and story rewards.
 export const styleLevel=10;
 export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['테두리','Border']};
@@ -119,11 +119,11 @@ export function roadView(s,steps,t,compact){
  const rows=next.slice(0,compact?1:2).map(([l,items])=>stepView(l,items));
  const link=s.roomLevel>=styleLevel?`<button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" data-studio>${t('별빛 공방 열기','Open Starlight Studio')}</button>`:'';
  // Nari already supplies the group surface. Only the full map needs its own.
- return recordGroup([`<div class="gl-meter">${meter}</div>`,...rows,link],'gl-road','divided',compact?'':'group');
+ return recordGroup([`<div class="gl-meter" data-card-layout="related">${meter}</div>`,...rows,link],'gl-road','divided',compact?'':'group');
 }
 export function chapterGoals(steps,lo,hi){
  return recordGroup(steps.filter(([l])=>l>=lo&&l<=hi).map(([l,items])=>stepView(l,items)),'gl-chapter','spaced');
 }
 export function stepView(level,items){
- return `<p class="gl-stop"><b>Lv.${level}</b><span class="gl-goals">${items.map(item=>`<span>${item}</span>`).join('')}</span></p>`;
+ return `<p class="gl-stop" data-card-layout="action"><b data-card-part="meta">Lv.${level}</b><span class="gl-goals" data-card-part="description">${items.map(item=>`<span>${item}</span>`).join('')}</span></p>`;
 }

@@ -1,4 +1,4 @@
-import {FURNITURE, installed, toggleFurniture} from './economy.mjs?v=copy55';
+import {FURNITURE, installed, toggleFurniture} from './economy.mjs?v=map56';
 
 export const unlockGalaxy={
  rug:1,plant:1,lamp:2,basket:3,teacup:4,cushion:5,bookshelf:6,windchime:8,postbox:10,

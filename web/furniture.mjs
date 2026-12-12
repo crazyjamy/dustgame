@@ -1,4 +1,4 @@
-import{NEW_FURNITURE,furnitureChapters}from'./furniture-twenty.mjs?galaxy-prices-1';
+import{NEW_FURNITURE,furnitureChapters}from'./furniture-twenty.mjs?economy35';
 import{MORE_FURNITURE_STORIES}from'./furniture-extra.mjs?v=furniture-chapters-fix';
 export const FURNITURE_STORIES={
  rug:[
@@ -36,20 +36,26 @@ for(const [id,chapters] of Object.entries(FURNITURE_STORIES)){
 }
 for(const f of NEW_FURNITURE)FURNITURE_STORIES[f.id]=furnitureChapters(f.id);
 export const MAX_FURNITURE_LEVEL=10;
-export const FURNITURE_UPGRADE_COSTS=[0,40,80,140,220,320,450,600,800,1050];
+export const FURNITURE_UPGRADE_COSTS=[0,100,250,500,1000,2000,3500,6000,10000,16000];
+export const upgradeGalaxy=[0,1,3,5,10,15,25,35,50,70,80];
+export const canUpgrade=(s,level)=>level>0&&level<10&&s.roomLevel>=upgradeGalaxy[level+1];
+export const half=n=>Math.ceil(n/2);
+export const third=n=>Math.ceil(n*3/10);
+export const windReduction=n=>Math.ceil(n*2.5);
+export const clockBonus=n=>Math.ceil(1.5*n);
 export const furnitureCategory=id=>['lamp','cushion','hourglass'].includes(id)?'gold':['basket','windchime','blanket','terrarium','postbox'].includes(id)?'adventure':'sparkles';
 export const furnitureLevel=(s,id)=>s.ownedFurniture.includes(id)?s.furnitureLevels?.[id]||1:0;
 export const activeLevel=(s,id)=>s.decorations.includes(id)?furnitureLevel(s,id):0;
 export const upgradeCost=(s,id)=>{const l=furnitureLevel(s,id);return l>0&&l<MAX_FURNITURE_LEVEL?FURNITURE_UPGRADE_COSTS[l]:null;};
-export const lampFactor=s=>activeLevel(s,'lamp')?1-(.2+.05*(activeLevel(s,'lamp')-1)):1;
-export const cushionBonus=s=>activeLevel(s,'cushion')?.25+.1*(activeLevel(s,'cushion')-1):0;
+export const lampFactor=s=>1-.02*activeLevel(s,'lamp');
+export const cushionBonus=s=>activeLevel(s,'cushion')*.03;
 
-export const dailySparkleBonus=s=>activeLevel(s,'starlamp');
+export const dailySparkleBonus=s=>Math.ceil(activeLevel(s,'starlamp')/5);
 export const jarInterval=s=>activeLevel(s,'glassjar')?(60-5*(activeLevel(s,'glassjar')-1))*1000:0;
-export const wishReward=s=>3+activeLevel(s,'wishboard');
-// The basket improves essence yield in four steps, rather than per level.
-export const basketEssenceBonus=level=>Math.ceil(level/3);
-export function furnitureEffect(s,id){const l=furnitureLevel(s,id)||1;return {rug:`합치기 반짝이 +${l}`,plant:`쓰다듬기 반짝이 +${l}`,lamp:`골드 시간 −${20+(l-1)*5}%`,cushion:`골드 생산량 +${25+(l-1)*10}% · 환산 전`,bookshelf:`별 이야기 첫 읽기 반짝이 +${l}`,teacup:`쓰다듬기 간격 −${l*50}ms`,basket:`모험 주 정수 +${basketEssenceBonus(l)}`,windchime:`모험 시간 −${l*5}%`,hourglass:`골드 생산 보너스 +${l*2} · 환산 전`,musicbox:`골드 받을 때 반짝이 +${l}`,starlamp:`하루 반짝이 생성량 +${l}`,glassjar:`은하계를 보는 동안 ${60-5*(l-1)}초마다 하루 반짝이 모두 줍기`,wishboard:`부탁 보상 반짝이 +${l}`,postbox:`새 엽서 첫 수령 반짝이 +${l}`,prism:`희귀 별 쓰다듬기 반짝이 +${Math.ceil(l/2)}`,starmobile:`Lv.3 이상 합치기 추가 반짝이 +${Math.ceil(l/2)}`,workbench:`희귀도 재료 가격 반짝이 −${l} (최소 1)`,candle:`오늘 첫 골드 수령 반짝이 +${l*2}`,blanket:`모험 귀환 반짝이 +${Math.ceil(l/2)}`,terrarium:`오늘 첫 탐험 귀환 반짝이 +${l}`}[id];}
+export const wishReward=s=>3+half(activeLevel(s,'wishboard'));
+// The basket improves essence yield in two steps, rather than per level.
+export const basketEssenceBonus=level=>Math.ceil(level/5);
+export function furnitureEffect(s,id){const l=furnitureLevel(s,id)||1;return {rug:`합치기 반짝이 +${half(l)}`,plant:`별마다 하루 첫 교감 반짝이 +${half(l)}`,lamp:`골드 시간 −${2*l}%`,cushion:`골드 생산량 +${3*l}%`,bookshelf:`별 이야기 첫 읽기 반짝이 +${half(l)}`,teacup:`남은 별 교감 성장 +${5*l}%`,basket:`모험 주 정수 +${basketEssenceBonus(l)}`,windchime:`모험 시간 −${windReduction(l)}%`,hourglass:`골드 생산량 +${clockBonus(l)}%`,musicbox:`은하계 생산 5분마다 반짝이 +${l}`,starlamp:`하루 반짝이 생성량 +${Math.ceil(l/5)}`,glassjar:`은하계를 보는 동안 ${60-5*(l-1)}초마다 하루 반짝이 모두 줍기`,wishboard:`부탁 보상 반짝이 +${half(l)}`,postbox:`새 엽서 첫 수령 반짝이 +${l}`,prism:`희귀 별마다 하루 첫 교감 반짝이 +${third(l)}`,starmobile:`Lv.3 이상 합치기 추가 반짝이 +${third(l)}`,workbench:`희귀도 재료 가격 −${l*2}% (가격 올림)`,candle:`오늘 첫 골드 수령 반짝이 +${l*2}`,blanket:`모험 귀환 반짝이 +${third(l)}`,terrarium:`오늘 첫 탐험 귀환 반짝이 +${l}`}[id];}
 export function initFurniture(s){
  if(s.furnitureDaily===undefined)s.furnitureDaily={candleDay:-1,jarAt:0};
  if(!s.furnitureDaily||!Number.isSafeInteger(s.furnitureDaily.candleDay)||s.furnitureDaily.candleDay< -1||!Number.isFinite(s.furnitureDaily.jarAt)||s.furnitureDaily.jarAt<0)throw Error('invalid furniture daily');

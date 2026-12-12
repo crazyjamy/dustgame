@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=galaxy-prices-1';
+import { english } from './english.mjs?v=economy35';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

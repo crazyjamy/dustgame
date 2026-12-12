@@ -15,7 +15,7 @@ test('action importance uses shared flat surfaces without affecting text links',
 });
 test('furniture shelf distinguishes upgrade, available ornament and placement',()=>{
  const src=read('dust.mjs');
- assert.match(src,/const upgradeButton=next\?\x60<button class="button secondary action-accent action-compact"/);
+ assert.match(src,/const upgradeButton=next.*upgradeLock\(level\):next\?\x60<button class="button secondary action-accent action-compact"/);
  assert.match(src,/!owned&&affordable\?'action-accent':''/);
  assert.match(src,/placed\?'secondary':'primary'/);
  assert.match(src,/text-button detail-link card-footer-action/);

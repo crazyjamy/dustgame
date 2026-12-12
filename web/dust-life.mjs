@@ -1,4 +1,4 @@
-import{wishReward}from'./furniture.mjs?galaxy-prices-1';
+import{wishReward}from'./furniture.mjs?economy35';
 import{personalPostcard}from'./postcard-voices.mjs?v=journal-components';
 import {POSTCARD_TITLES} from './postcard-titles.mjs';
 import{characterProfile,petReaction}from'./dust-character.mjs?v=1.13.81-3f2b718b';

@@ -1,9 +1,10 @@
-import {sparkleDay} from './daily-sparkles.mjs?v=galaxy-prices-1';
-import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=galaxy-prices-1';
-import {goldProduction, startClock} from './economy.mjs?v=galaxy-prices-1';
+import {syncReceiver} from './receiver.mjs?v=economy35';
+import {sparkleDay} from './daily-sparkles.mjs?v=economy35';
+import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=economy35';
+import {goldProduction, startClock} from './economy.mjs?v=economy35';
 import {DUSTS, STORIES} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import {localDay} from './dust-life.mjs?v=postcard-titles';
-import {isAway} from './adventures.mjs?v=galaxy-prices-1';
+import {localDay} from './dust-life.mjs?v=economy35';
+import {isAway} from './adventures.mjs?v=economy35';
 
 export const completedSpecies = (s, id) => Object.hasOwn(s.finalObservations || {}, id);
 export const remainingSpecies = s => DUSTS.filter(d => !completedSpecies(s, d.id));
@@ -71,6 +72,7 @@ export function completeCompanionFarewell(s, uid, entries, now = Date.now()) {
   const combined=[...new Map([...(prev?.records||[]),...records].map(e=>[e.key,e])).values()];
   const item={oldUid:uid,nickname:d.nickname||'',at:now,memoryKey:memory.key,records:combined};
   if(prev)companions[companions.indexOf(prev)]=item;else companions.push(item);
+  syncReceiver(s,now);
   s.gold+=goldProduction(s,d,now).amount;
   const star=structuredClone(d);
   startClock(s,star,now);star.stored=false;
@@ -96,6 +98,7 @@ export function inviteStar(s,uid,now=Date.now()){
   const pendingDrop=s.dailySparkles.drops.find(d=>d.uid===uid);
   if(pendingDrop)star.sparkleDropDay=Math.max(star.sparkleDropDay??-1,pendingDrop.day);
   startClock(s,star,now);
+  syncReceiver(s,now);
   s.dusts.push(star);s.selectedUid=uid;
   delete s.departedStars[uid];
   return {ok:true,star};

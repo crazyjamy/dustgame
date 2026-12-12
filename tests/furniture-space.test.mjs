@@ -18,14 +18,14 @@ test('slot progression is monotone and separate from stars',()=>{
  for(let i=2;i<=100;i++)assert.ok([0,1].includes(furnitureLimit(i)-furnitureLimit(i-1)));
 });
 test('full galaxy still grants a quest item once and stores it',()=>{
- const s=full();
+ const s=full();s.roomLevel=3;s.ownedFurniture.push('lamp');s.decorations.push('lamp');s.furnitureLevels.lamp=1;
  assert.ok(claimFurnitureQuest(s,'basket').ok);
  assert.equal(claimFurnitureQuest(s,'basket').ok,false);
  assert.equal(installed(s,'basket'),false);
  assert.equal(toggleFurniture(s,'basket').reason,'full');
  assert.ok(toggleFurniture(s,'plant').ok);
  assert.ok(toggleFurniture(s,'basket').placed);
- assert.equal(placedCount(s),2);
+ assert.equal(placedCount(s),3);
 });
 test('crafted furniture shares slots and remains free to replace',()=>{
  const s=full(),j=journal(s);

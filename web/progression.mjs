@@ -1,8 +1,8 @@
-import{mergeCandidates}from'./dust-engine.mjs?v=galaxy-prices-1';
+import{mergeCandidates}from'./dust-engine.mjs?v=economy35';
 import{DUSTS}from'./dust-data.mjs?v=1.13.81-3f2b718b';
-import{ROOMS,ROOM_CHAPTERS}from'./rooms.mjs?v=galaxy-prices-1';
-import{isAway}from'./adventures.mjs?v=galaxy-prices-1';
-import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=galaxy-prices-1';
+import{ROOMS,ROOM_CHAPTERS}from'./rooms.mjs?v=economy35';
+import{isAway}from'./adventures.mjs?v=economy35';
+import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=economy35';
 
 export function firstSteps(s){return [
  {id:'birth',label:'새 별 관측',done:s.nextUid>2||s.dusts.some(d=>d.xp>0)||s.ownedFurniture.length>0||s.roomLevel>1},

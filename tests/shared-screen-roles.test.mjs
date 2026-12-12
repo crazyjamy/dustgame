@@ -41,3 +41,8 @@ test('the action role keeps large actions at their own size and flat grouped row
  assert.match(css,/\[data-card-part="action"\]\.action-large\s*\{\s*min-block-size: var\(--size-action-large\)/);
  assert.match(css,/\.record-list-divided > \* \+ \[data-card-surface="row"\]\s*\{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
 });
+test('furniture quest text inherits shared typography without a higher specificity size override',()=>{
+ const css=read('galaxy-theme.css');
+ assert.doesNotMatch(css,/#modal #furnitureMissions \.furniture-quest-card [bp]\s*\{[^}]*(?:font-size|line-height):/);
+ assert.match(ui,/class="furniture-quest-card[^\n]+<b data-card-part="title">[^\n]+<p data-card-part="description">/);
+});

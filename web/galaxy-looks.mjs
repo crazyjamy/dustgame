@@ -1,5 +1,5 @@
-import {collectionProgress} from './journal-components.mjs?v=map43';
-import {recordGroup} from './story-timeline.mjs?v=map43';
+import {collectionProgress} from './journal-components.mjs?v=album44';
+import {recordGroup} from './story-timeline.mjs?v=album44';
 // Cosmetics are independent of furniture slots, gold rates and story rewards.
 export const styleLevel=10;
 export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['테두리','Border']};

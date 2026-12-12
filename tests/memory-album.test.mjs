@@ -1,0 +1,38 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {memoryAlbum} from '../web/memory-album.mjs';
+import {createState,restore} from '../web/dust-engine.mjs';
+import {sceneState,normalizeScene} from '../web/dev-scenes.mjs';
+import {completeObservation,completeCompanionFarewell,inviteStar} from '../web/star-lifecycle.mjs';
+import {readableRecords} from '../web/star-records.mjs';
+import {english} from '../web/english.mjs';
+const album=s=>memoryAlbum(s,(k,e)=>e,english);
+const scene=()=>sceneState(normalizeScene({mode:'album',star:'crumb'}),0);
+test('empty album has no sample entries or unseen chapter titles',()=>{
+ assert.deepEqual(album(createState(0)),{cards:[],friends:[],growth:[]});
+ const s=scene();s.dusts[0].readStories=[0];
+ assert.deepEqual(album(s).growth.map(e=>e.index),[0]);
+});
+test('stored stars, shared postcards, and pair order survive restore without writes',()=>{
+ const s=restore(JSON.stringify(scene()),0);
+ s.dusts[0].stored=true;
+ const before=JSON.stringify(s),a=album(s);
+ assert.equal(JSON.stringify(s),before);
+ assert.equal(a.cards.length,1);
+ assert.equal(a.friends.length,1);
+ assert.equal(a.growth.length,2);
+ assert.doesNotMatch(a.friends[0].title+a.friends[0].body+a.growth[0].title+a.cards[0].title,/[가-힣]/);
+ s.life.pairs.push('2:1');
+ s.dusts.push({...s.dusts[0],uid:3});
+ assert.deepEqual(album(s),a);
+});
+test('archived memories stay available once after observation, departure, reload and reinvitation',()=>{
+ const s=scene(),d=s.dusts[0];d.xp=10;d.readStories=[0,1,2,3,4];
+ assert.ok(completeObservation(s,d.uid,readableRecords(s,d),0));
+ assert.ok(completeCompanionFarewell(s,d.uid,readableRecords(s,d),0));
+ const saved=restore(JSON.stringify(s),0),before=JSON.stringify(saved),a=album(saved);
+ assert.equal(JSON.stringify(saved),before);
+ assert.equal(a.growth.length,5);assert.equal(a.friends.length,1);assert.equal(a.cards.length,1);
+ assert.ok(inviteStar(saved,d.uid,0).ok);
+ assert.deepEqual(album(saved),a);
+});

@@ -1,17 +1,17 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=map43';
-import {syncCollection} from './collection-book.mjs?v=map43';
-import {startClock} from './economy.mjs?v=map43';
-import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=map43';
-import {FURNITURE} from './economy.mjs?v=map43';
-import {depart,journal} from './star-trips.mjs?v=map43';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=album44';
+import {syncCollection} from './collection-book.mjs?v=album44';
+import {startClock} from './economy.mjs?v=album44';
+import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=album44';
+import {FURNITURE} from './economy.mjs?v=album44';
+import {depart,journal} from './star-trips.mjs?v=album44';
 import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs';
-import {completeObservation} from './star-lifecycle.mjs?v=map43';
-import {readableRecords} from './star-records.mjs?v=map43';
+import {completeObservation} from './star-lifecycle.mjs?v=album44';
+import {readableRecords} from './star-records.mjs?v=album44';
 import {STORIES} from './dust-data.mjs';
 import {firstGreeting} from './dust-character.mjs';
 
 export const sceneNames = {
-  friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',
+  album:'추억 앨범', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',
   farewellReady: '개별 배웅 직전', companions: '성장 완료 관측 이후 남은 별', expansion: '은하계 확장 결제', ornaments: '가구 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
   farewell: '마지막 관측 · 배웅 직전', story: '이야기 미리보기', merge: '합치기 직전',
   newCard: '첫 엽서 귀환', repeatCard: '이미 받은 엽서 귀환'
@@ -73,10 +73,14 @@ export function sceneState(scene, now=Date.now()) {
     completeObservation(s, d.uid, readableRecords(s,d), now);
     s.selectedUid = friend.uid;
   }
-  if(scene.mode==='friends'){
+  if(scene.mode==='friends'||scene.mode==='album'){
     const other=addStar(2,d.id==='crumb'?'soot':'crumb');
     s.roomPositions.dust[d.uid]={x:45,y:50};
     s.roomPositions.dust[other.uid]={x:55,y:50};
+    if(scene.mode==='album'){
+      d.xp=4;d.readStories=[0,1];
+      keepPostcard(s,d,'bookshelf',now);
+    }
     observeLife(s,now);
   }
   if(['studio','skyEnd'].includes(scene.mode)){

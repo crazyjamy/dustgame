@@ -1,5 +1,5 @@
 import {personality,localDay} from './dust-life.mjs';
-import {isAway} from './adventures.mjs?v=map43';
+import {isAway} from './adventures.mjs?v=album44';
 import {DUSTS} from './dust-data.mjs';
 const mapping={rug:0,cushion:0,plant:0,basket:0,bookshelf:1,lamp:1,musicbox:1,windchime:2,hourglass:2,teacup:2};
 export const preferredMaterial=id=>mapping[personality(id).favorite.id];

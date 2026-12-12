@@ -3,3 +3,13 @@
 #collectionPanel .sky-archive h2 small{color:var(--color-text-secondary);font-size:var(--type-metadata)}
 #storagePanel .storage-actions [data-take-out]{white-space:nowrap}
 #storagePanel .inventory-shelf-card details .shelf-growth{margin-top:var(--space-related)}
+
+#collectionPanel .catalog-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-related);margin-block-end:var(--space-action)}
+#collectionPanel .catalog-links .text-button{display:flex;align-items:center;gap:var(--space-caption);width:auto;margin:0;min-height:var(--size-reading-target)}
+#modal .memory-album #album-list{margin-block-start:0;text-align:start}
+#modal .memory-album .chapter-list-row b{overflow-wrap:anywhere}
+#modal .album-portrait{display:flex;justify-content:center;gap:var(--space-related);margin-block:var(--space-section)}
+#modal .album-portrait>*{width:clamp(4rem,22vw,6rem);height:auto}
+#modal .memory-album .record-art{display:flex;flex:none;align-items:center;gap:0}
+#modal .memory-album .record-art>*{width:var(--size-reading-target);height:auto}
+#modal .memory-album .record-art>*+*{margin-inline-start:calc(-1 * var(--space-action))}

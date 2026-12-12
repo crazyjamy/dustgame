@@ -1,4 +1,4 @@
-import {activeLevel} from './furniture.mjs?v=map43';
+import {activeLevel} from './furniture.mjs?v=album44';
 // One galaxy clock. Settle before changing residents or the receiver.
 // Carry partial 5-minute windows and their level-weighted credit across saves.
 const unit=300000,cap=6*unit;

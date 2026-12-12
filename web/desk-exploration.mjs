@@ -1,10 +1,10 @@
-import {lockProduction} from './economy.mjs?v=sync52';
-import {syncReceiver} from './receiver.mjs?v=sync52';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=sync52';
+import {lockProduction} from './economy.mjs?v=moa54';
+import {syncReceiver} from './receiver.mjs?v=moa54';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=moa54';
 import{DUSTS}from'./dust-data.mjs?v=1.13.81-3f2b718b';
-import{goldInterval}from'./gold-rates.mjs?v=sync52';
+import{goldInterval}from'./gold-rates.mjs?v=moa54';
 import{pauseGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
-import{activeLevel,basketEssenceBonus}from'./furniture.mjs?sync52';
+import{activeLevel,basketEssenceBonus}from'./furniture.mjs?moa54';
 export const DESK={width:20,height:14,tile:48,start:{x:3.5,y:11.5}};
 export const DESK_ITEMS=[
  {id:'cotton',x:5.5,y:11.5,key:'group',material:'daily',amount:1,name:'성운 섬유',label:'포근 재료',color:'#e6d1ff'},

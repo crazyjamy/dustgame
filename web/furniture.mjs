@@ -1,4 +1,4 @@
-import{NEW_FURNITURE,furnitureChapters}from'./furniture-twenty.mjs?sync52';
+import{NEW_FURNITURE,furnitureChapters}from'./furniture-twenty.mjs?moa54';
 import{MORE_FURNITURE_STORIES}from'./furniture-extra.mjs?v=furniture-chapters-fix';
 export const FURNITURE_STORIES={
  rug:[

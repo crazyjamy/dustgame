@@ -1,22 +1,22 @@
-import {setPropZone} from './galaxy-zones.mjs?v=sync52';
-import {syncReceiver,checkReceiver} from './receiver.mjs?v=sync52';
+import {setPropZone} from './galaxy-zones.mjs?v=moa54';
+import {syncReceiver,checkReceiver} from './receiver.mjs?v=moa54';
 import {hasFurnitureSpace} from './furniture-space.mjs?v=space-1';
-import{NEW_FURNITURE}from'./furniture-twenty.mjs?sync52';
-import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=sync52';
-import{initDesk}from'./desk-exploration.mjs?v=sync52';
-import{initCollection}from'./collection-book.mjs?v=sync52';
+import{NEW_FURNITURE}from'./furniture-twenty.mjs?moa54';
+import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=moa54';
+import{initDesk}from'./desk-exploration.mjs?v=moa54';
+import{initCollection}from'./collection-book.mjs?v=moa54';
 import{initNicknames}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{initRoomMemory}from'./room-memory.mjs?v=homecoming-return';
-import{goldInterval}from'./gold-rates.mjs?v=sync52';
-export{goldInterval,baseGoldInterval}from'./gold-rates.mjs?v=sync52';
+import{goldInterval}from'./gold-rates.mjs?v=moa54';
+export{goldInterval,baseGoldInterval}from'./gold-rates.mjs?v=moa54';
 import{GOLD_CAP_MS,goldClock,pauseGoldClock,rescaleGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 export{GOLD_CAP_MS}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 import{MORE_FURNITURE}from'./furniture-extra.mjs?v=1.13.81-3f2b718b';
-import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=sync52';
-export{ROOMS}from'./rooms.mjs?v=sync52';
-import{initFurniture,canUpgrade,clockBonus,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?sync52';
-import{isAway}from'./adventures.mjs?v=sync52';
-import{initRoomLayout}from'./room-layout.mjs?v=sync52';
+import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=moa54';
+export{ROOMS}from'./rooms.mjs?v=moa54';
+import{initFurniture,canUpgrade,clockBonus,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?moa54';
+import{isAway}from'./adventures.mjs?v=moa54';
+import{initRoomLayout}from'./room-layout.mjs?v=moa54';
 import {DUSTS,GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=1.13.81-3f2b718b';
 
 export const FURNITURE=[
@@ -29,7 +29,7 @@ FURNITURE.push(...MORE_FURNITURE,...NEW_FURNITURE);
 const lists={group:GROUPS,rarity:RARITIES,essence:ESSENCES};
 export const materialPrice=(key,id,s=null)=>{const base=key==='group'?8:key==='essence'?3:({common:10,rare:18,legend:30}[id]||0);return base&&key==='rarity'?Math.ceil(base*(100-(s?2*activeLevel(s,'workbench'):0))/100):base;};
 export const installed=(s,id)=>s.decorations.includes(id);
-export const FAIRY_PRICE=120;
+export const FAIRY_PRICE=80;
 export const GOLD_PRODUCTION_DIVISOR=6;
 // Base production remains integer gold. Bonus hundredths carry across claims.
 function goldUnits(s,d){

@@ -13,3 +13,10 @@
 #modal .memory-album .record-art{display:flex;flex:none;align-items:center;gap:0}
 #modal .memory-album .record-art>*{width:var(--size-reading-target);height:auto}
 #modal .memory-album .record-art>*+*{margin-inline-start:calc(-1 * var(--space-action))}
+
+#main .dust-room .room-guest{min-width:var(--size-reading-target);min-height:var(--size-reading-target);background:var(--color-surface-panel);border-color:var(--color-reward)}
+#main .room-guest>span:last-child{top:auto;bottom:calc(-1 * var(--space-action));left:50%;right:auto;transform:translateX(-50%);color:var(--color-reward);background:var(--color-surface-raised);border-radius:var(--radius-pill);padding:var(--space-caption) var(--space-related);font-size:var(--type-metadata);white-space:nowrap}
+#modal .guest-story{display:grid;gap:var(--space-action);text-align:start;justify-items:stretch}
+#modal .guest-story :is(h3,p){margin:0}
+#modal .guest-story h3{font-size:var(--type-item-title)}
+#modal .guest-story .detail-link{min-height:var(--size-reading-target)}

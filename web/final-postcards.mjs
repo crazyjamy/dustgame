@@ -1,6 +1,6 @@
 import {motionMs} from './motion-time.mjs';
 import letters from './final-postcard-text.mjs';
-import {storyNote, storyParagraph} from './story-text.mjs?v=album44';
+import {storyNote, storyParagraph} from './story-text.mjs?v=guest45';
 
 // Use the same distance and axis tolerance as the first-day guide.
 function bindPostcardSwipe(stage, flip) {

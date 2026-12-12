@@ -1,5 +1,5 @@
 import {DUSTS,STORIES} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import {unlockedStories} from './dust-engine.mjs?v=album44';
+import {unlockedStories} from './dust-engine.mjs?v=guest45';
 
 // Read only. Chapters belong to a species, meetings to a pair of individuals.
 export function memoryAlbum(s,t,translate){

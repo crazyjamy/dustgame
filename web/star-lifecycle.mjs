@@ -1,10 +1,10 @@
-import {syncReceiver} from './receiver.mjs?v=album44';
-import {sparkleDay} from './daily-sparkles.mjs?v=album44';
-import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=album44';
-import {goldProduction, startClock} from './economy.mjs?v=album44';
+import {syncReceiver} from './receiver.mjs?v=guest45';
+import {sparkleDay} from './daily-sparkles.mjs?v=guest45';
+import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=guest45';
+import {goldProduction, startClock} from './economy.mjs?v=guest45';
 import {DUSTS, STORIES} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import {localDay} from './dust-life.mjs?v=album44';
-import {isAway} from './adventures.mjs?v=album44';
+import {localDay} from './dust-life.mjs?v=guest45';
+import {isAway} from './adventures.mjs?v=guest45';
 
 export const completedSpecies = (s, id) => Object.hasOwn(s.finalObservations || {}, id);
 export const remainingSpecies = s => DUSTS.filter(d => !completedSpecies(s, d.id));

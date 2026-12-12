@@ -1,4 +1,4 @@
-import{restore}from'./dust-engine.mjs?v=album44';
+import{restore}from'./dust-engine.mjs?v=guest45';
 import{APP_VERSION,validatePreferences,PREFS_KEY,BACKUP_KEY}from'./player-settings.mjs?v=1.13.81-3f2b718b';
 export const MIGRATION_BACKUP_KEY="tiny-dust-before-farewell-v2";
 // Preserve the exact pre-migration record before any new-format write. Never replace the first snapshot.
@@ -34,6 +34,8 @@ function generationIdentity(s){
 }
 export function hasConcurrentProgress(other,previous,local){
  const json=JSON.stringify;
+ if(other.roomGrowth?.guestDay!==previous?.roomGrowth?.guestDay&&other.roomGrowth?.guestDay!==local.roomGrowth?.guestDay)return true;
+ if(json(other.roomGrowth?.visits)!==json(previous?.roomGrowth?.visits)&&json(other.roomGrowth?.visits)!==json(local.roomGrowth?.visits))return true;
  if(['otherSkyNotes','nightSky','starGifts','starTrips','galaxyLooks'].some(key=>json(other[key])!==json(previous?.[key])&&json(other[key])!==json(local[key])))return true;
  const identity=json(generationIdentity(other));
  return identity!==json(generationIdentity(previous))&&identity!==json(generationIdentity(local));

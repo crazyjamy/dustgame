@@ -1,12 +1,14 @@
+import {lockProduction} from './economy.mjs?v=economy35';
+import {syncReceiver} from './receiver.mjs?v=economy35';
 import {appendExpeditionReturn} from './expedition-history.mjs?journal-limit-1';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=gold-economy-1';
-import{level}from'./dust-engine.mjs?v=gold-economy-1';
-import{routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=gold-economy-1';
-import{initDesk}from'./desk-exploration.mjs?v=gold-economy-1';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=economy35';
+import{level}from'./dust-engine.mjs?v=economy35';
+import{routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=economy35';
+import{initDesk}from'./desk-exploration.mjs?v=economy35';
 import{pauseGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
-import{keepPostcard,recordAfterwordReturn}from'./dust-life.mjs?v=postcard-titles';
-import{activeLevel,basketEssenceBonus,takeFirstExpeditionBonus}from'./furniture.mjs?gold-economy-1';
-import{goldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
+import{keepPostcard,recordAfterwordReturn}from'./dust-life.mjs?v=economy35';
+import{activeLevel,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus}from'./furniture.mjs?economy35';
+import{goldInterval}from'./gold-rates.mjs?v=economy35';
 export const MAX_ADVENTURERS=3;
 export const QUESTS=[
  {id:'bookshelf',name:'위성 온실',duration:20000,description:'위성 온실에서 보관 중인 혜성 얼음과 응결된 이슬을 모아요.',color:'#c3b4ec',rewards:[['group','daily',1],['rarity','common',1],['essence','leaf',2],['essence','dew',1]],sparkles:2},
@@ -33,8 +35,9 @@ export function startAdventureParty(s,uids,routeId,now=Date.now()){
  if(!route||!party.length||new Set(uids).size!==party.length||party.some(d=>!d||d.stored||isAway(s,d.uid)))return {ok:false,message:'은하계에서 쉬고 있는 별을 골라주세요.'};
  if(party.length+s.adventures.length>MAX_ADVENTURERS)return {ok:false,message:'탐험에는 한 번에 최대 3마리까지 갈 수 있어요.'};
  if(!routeUnlocked(s,routeId))return {ok:false,message:'은하계 Lv.'+routeUnlockLevel(routeId)+'에서 열리는 길이에요.'};
- const duration=Math.round(route.duration*(1-activeLevel(s,'windchime')*.05));
+ const duration=Math.round(route.duration*(1-windReduction(activeLevel(s,'windchime'))/100));
  const quests=party.map(d=>({uid:d.uid,route:route.id,start:now,end:now+duration,duration,partySize:party.length,starLevel:level(d.xp)}));
+ syncReceiver(s,now);
  for(const d of party)pauseGoldClock(d,goldInterval(s,d),now);
  s.adventures.push(...quests);
  if(uids.includes(s.selectedUid))s.selectedUid=roomResidents(s)[0]?.uid??null;
@@ -47,7 +50,7 @@ export function adventureRewards(s,route,partySize=1,starLevel=1){
  const basket=basketEssenceBonus(activeLevel(s,'basket'));
  return {
   materials:route.rewards.map(([key,id,amount],index)=>[key,id,amount+(index===firstEssence?basket:0)]),
-  sparkles:route.sparkles+Math.ceil(activeLevel(s,'blanket')/2)+bonus
+  sparkles:route.sparkles+third(activeLevel(s,'blanket'))+bonus
  };
 }
 export function claimAdventure(s,uid,now=Date.now()){
@@ -56,6 +59,7 @@ export function claimAdventure(s,uid,now=Date.now()){
  const rewards=adventureRewards(s,route,q.partySize,q.starLevel);
  rewards.sparkles+=takeFirstExpeditionBonus(s,now);
  for(const [key,id,amount]of rewards.materials)s.materials[key][id]+=amount;
+ syncReceiver(s,now);lockProduction(s,d,now);
  s.sparkles+=rewards.sparkles;s.adventureCount++;s.adventures=s.adventures.filter(x=>x.uid!==uid);d.goldAt=now+d.goldRemaining;s.selectedUid=uid;
  const letter=keepPostcard(s,d,route.id,now);
  const afterword=recordAfterwordReturn(s,d,route.id,now);

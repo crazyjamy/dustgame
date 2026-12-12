@@ -1,16 +1,17 @@
-import {initStarGifts,mergeGiftHistory} from './star-gifts.mjs?v=gold-economy-1';
-import {validateVariants} from './ornament-variants.mjs?v=gold-economy-1';
+import {syncReceiver} from './receiver.mjs?v=economy35';
+import {initStarGifts,mergeGiftHistory} from './star-gifts.mjs?v=economy35';
+import {validateVariants} from './ornament-variants.mjs?v=economy35';
 import {expeditionHistory} from './expedition-history.mjs?journal-limit-1';
 import {restoreOtherSkyNotes} from './constellation.mjs?v=observing-cities';
-import {growCompanion, initFinalObservations, remainingSpecies, completedSpecies, finalStar} from './star-lifecycle.mjs?v=gold-economy-1';
-import{syncCollection}from'./collection-book.mjs?v=gold-economy-1';
-import{initLife,updatePostcardTitles}from'./dust-life.mjs?v=postcard-titles';
+import {growCompanion, initFinalObservations, remainingSpecies, completedSpecies, finalStar} from './star-lifecycle.mjs?v=economy35';
+import{syncCollection}from'./collection-book.mjs?v=economy35';
+import{initLife,updatePostcardTitles}from'./dust-life.mjs?v=economy35';
 import{afterwordKey}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{mergeAfterwords}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
-import{hasHomeSpace,hasStorageSpace,roomCapacity,storageCapacity}from'./rooms.mjs?v=gold-economy-1';
-import{activeLevel}from'./furniture.mjs?gold-economy-1';
-import{isAway,initAdventures}from'./adventures.mjs?v=gold-economy-1';
-import{initEconomy,pauseGold,startClock,installed,collectGold}from'./economy.mjs?v=gold-economy-1';
+import{hasHomeSpace,hasStorageSpace,roomCapacity,storageCapacity}from'./rooms.mjs?v=economy35';
+import{activeLevel,half,third}from'./furniture.mjs?economy35';
+import{isAway,initAdventures}from'./adventures.mjs?v=economy35';
+import{initEconomy,lockProduction,pauseGold,startClock,installed,collectGold}from'./economy.mjs?v=economy35';
 import{DUSTS,GROUPS,RARITIES,ESSENCES,STORIES}from'./dust-data.mjs?v=1.13.81-3f2b718b';
 export const getDust=id=>DUSTS.find(d=>d.id===id);
 export const stage=xp=>xp>=6?2:xp>=2?1:0;
@@ -30,7 +31,7 @@ export function restore(raw,now=Date.now(),{allowEmpty=false}={}){const s=JSON.p
 export const recipe=selection=>DUSTS.find(d=>d.group===selection.group&&d.rarity===selection.rarity&&d.essence===selection.essence);
 export function checkMix(s,v={}){if(!remainingSpecies(s).length)return {ok:false,reason:'allComplete',message:'모든 종류의 성장이 완료됐어요. 도감에서 추억을 펼쳐보세요.'};if(!hasHomeSpace(s)&&!hasStorageSpace(s))return {ok:false,message:'방과 보관함이 가득 찼어요. 은하계를 업그레이드해 주세요.'};if(s.pending)return{ok:false,message:'별이 모이고 있어요.'};const selected=['group','rarity','essence'].filter(k=>v?.[k]);if(!selected.length)return{ok:true,mode:'random',cost:0};if(selected.length<3)return{ok:false,message:'재료 세 가지를 모두 골라주세요. 모두 비우면 랜덤으로 만나요.'};const dust=recipe(v);if(!dust)return{ok:false,message:'아직 발견되지 않은 조합이에요.'};if(completedSpecies(s,dust.id))return {ok:false,reason:'complete',message:'성장 완료 · 이 종류의 성장을 완료했어요.'};const cost=RARITIES.find(r=>r.id===v.rarity).cost;if(s.materials.group[v.group]<1||s.materials.rarity[v.rarity]<1||s.materials.essence[v.essence]<cost)return{ok:false,message:'재료가 모자라요. 모험을 떠나거나 상점에서 재료를 사보세요.'};return{ok:true,mode:'recipe',dust,cost};}
 export function mix(s,v={},now=Date.now(),random=Math.random){const r=checkMix(s,v);if(!r.ok)return r;const pool=remainingSpecies(s);const dust=r.mode==='random'?pool[Math.min(pool.length-1,Math.max(0,Math.floor(random()*pool.length)))]:r.dust;if(r.mode==='recipe'){s.materials.group[v.group]--;s.materials.rarity[v.rarity]--;s.materials.essence[v.essence]-=r.cost;}s.pending={id:dust.id,end:now+1400,mode:r.mode};return{ok:true,mode:r.mode};}
-export function finishMix(s,now=Date.now()){if(!s.pending||now<s.pending.end)return null;const mode=s.pending.mode||'recipe',id=s.pending.id,isNew=!s.dusts.some(d=>d.id===id),dust={uid:s.nextUid++,id,nickname:'',xp:0,stored:!hasHomeSpace(s),readStories:[]};startClock(s,dust,now);s.dusts.push(dust);if(!dust.stored)s.selectedUid=dust.uid;s.pending=null;syncCollection(s);return{dust,isNew,mode};}
+export function finishMix(s,now=Date.now()){if(!s.pending||now<s.pending.end)return null;const mode=s.pending.mode||'recipe',id=s.pending.id,isNew=!s.dusts.some(d=>d.id===id),dust={uid:s.nextUid++,id,nickname:'',xp:0,stored:!hasHomeSpace(s),readStories:[]};syncReceiver(s,now);startClock(s,dust,now);s.dusts.push(dust);if(!dust.stored)s.selectedUid=dust.uid;s.pending=null;syncCollection(s);return{dust,isNew,mode};}
 // Retain the old API for callers of earlier builds; sparkles no longer grant XP.
 export function feed(){return {ok:false,message:'같은 종류의 별 두 마리를 합쳐 키워주세요.'};}
 export function mergeCandidates(s,uid){const d=s.dusts.find(d=>d.uid===uid);if(!d||finalStar(s,d)||d.xp>=10||d.stored||isAway(s,uid))return [];return s.dusts.filter(x=>x.uid!==uid&&x.id===d.id&&!finalStar(s,x)&&x.xp<10&&!x.stored&&!isAway(s,x.uid));}
@@ -61,16 +62,27 @@ export function mergeDust(s,uid,otherUid,now=Date.now()){
  const claimed=s.life.requests[otherUid];if(claimed!==undefined)s.life.requests[uid]=Math.max(s.life.requests[uid]??0,claimed);
  delete s.roomPositions.dust[otherUid];delete s.life.requests[otherUid];
  s.dusts=s.dusts.filter(d=>d.uid!==otherUid);s.selectedUid=uid;
- const bonus=activeLevel(s,'rug')+(level(dust.xp)>=3?Math.ceil(activeLevel(s,'starmobile')/2):0);s.sparkles+=bonus;syncCollection(s);
+ dust.petDay=Math.max(dust.petDay??-1,other.petDay??-1);
+ const bonus=half(activeLevel(s,'rug'))+(level(dust.xp)>=3?third(activeLevel(s,'starmobile')):0);s.sparkles+=bonus;syncCollection(s);
  return {ok:true,dust,consumed:other,gold,bonus,goldSparkles,totalSparkles:bonus+goldSparkles,grew:stage(dust.xp)>prev,leveled:true,chapter:level(dust.xp)-2};
 }
-export function petSparkles(s,dust){
- return 1+activeLevel(s,'plant')+(getDust(dust.id).rarity==='legend'?Math.ceil(activeLevel(s,'prism')/2):0);
+const petDay=now=>Math.floor((now+9*3600000)/86400000);
+export function petSparkles(s,dust,now=Date.now()){
+ if((dust.petDay??-1)>=petDay(now))return 1;
+ return 1+half(activeLevel(s,'plant'))+(getDust(dust.id).rarity==='legend'?third(activeLevel(s,'prism')):0);
 }
-export function pet(s,now=Date.now(),uid=s.selectedUid){const dust=s.dusts.find(d=>d.uid===uid);if(!dust||dust.stored||isAway(s,uid))return{ok:false,message:'은하계에 있는 별을 쓰다듬어주세요.'};if(now<s.petAt)return{ok:false,message:'좋아서 몽글거리는 중이에요.'};const amount=petSparkles(s,dust);s.sparkles+=amount;s.petAt=now+1100-activeLevel(s,'teacup')*50;const firstHello=finalStar(s,dust)&&s.finalObservations[dust.id].kind!=='observation'&&s.finalObservations[dust.id].newUid===dust.uid&&!s.finalObservations[dust.id].greeted;if(firstHello)s.finalObservations[dust.id].greeted=true;const grew=growCompanion(s,dust,1);return{ok:true,amount,firstHello,grew};}
+export function pet(s,now=Date.now(),uid=s.selectedUid){const dust=s.dusts.find(d=>d.uid===uid);if(!dust||dust.stored||isAway(s,uid))return{ok:false,message:'은하계에 있는 별을 쓰다듬어주세요.'};if(now<s.petAt)return{ok:false,message:'좋아서 몽글거리는 중이에요.'};const amount=petSparkles(s,dust,now);
+ dust.petDay=Math.max(dust.petDay??-1,petDay(now));
+ s.sparkles+=amount;s.petAt=now+1100;const firstHello=finalStar(s,dust)&&s.finalObservations[dust.id].kind!=='observation'&&s.finalObservations[dust.id].newUid===dust.uid&&!s.finalObservations[dust.id].greeted;if(firstHello)s.finalObservations[dust.id].greeted=true;let points=1;
+ if(s.finalObservations?.[dust.id]&&dust.xp<10){
+  lockProduction(s,dust,now);
+  const credit=(dust.careBonus||0)+activeLevel(s,'teacup')*5;
+  points+=Math.floor(credit/100);dust.careBonus=credit%100;
+ }
+ const grew=growCompanion(s,dust,points);return{ok:true,amount,firstHello,grew};}
 
-export function storeDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||d.stored||isAway(s,uid))return{ok:false,message:'보관할 별을 골라주세요.'};if(!hasStorageSpace(s))return {ok:false,message:'보관함 '+storageCapacity(s)+'자리가 가득 찼어요. 은하계를 업그레이드해 주세요.'};pauseGold(s,d,now);d.stored=true;if(s.selectedUid===uid)s.selectedUid=inRoom(s)[0]?.uid??null;return{ok:true,dust:d};}
-export function takeOutDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||!d.stored)return{ok:false,message:'이미 은하계에 있는 별예요.'};if(!hasHomeSpace(s))return {ok:false,message:'방 '+roomCapacity(s)+'자리가 가득 찼어요. 모험 중인 친구 자리도 포함돼요.'};d.stored=false;d.goldAt=now+d.goldRemaining;s.selectedUid=uid;return{ok:true,dust:d};}
+export function storeDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||d.stored||isAway(s,uid))return{ok:false,message:'보관할 별을 골라주세요.'};if(!hasStorageSpace(s))return {ok:false,message:'보관함 '+storageCapacity(s)+'자리가 가득 찼어요. 은하계를 업그레이드해 주세요.'};syncReceiver(s,now);pauseGold(s,d,now);d.stored=true;if(s.selectedUid===uid)s.selectedUid=inRoom(s)[0]?.uid??null;return{ok:true,dust:d};}
+export function takeOutDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||!d.stored)return{ok:false,message:'이미 은하계에 있는 별예요.'};if(!hasHomeSpace(s))return {ok:false,message:'방 '+roomCapacity(s)+'자리가 가득 찼어요. 모험 중인 친구 자리도 포함돼요.'};syncReceiver(s,now);d.stored=false;d.goldAt=now+d.goldRemaining;s.selectedUid=uid;return{ok:true,dust:d};}
 export function swapStoredDust(s,incomingUid,outgoingUid,now=Date.now()){
  const incoming=s.dusts.find(d=>d.uid===incomingUid&&d.stored);
  const outgoing=inRoom(s).find(d=>d.uid===outgoingUid);
@@ -82,4 +94,4 @@ export function swapStoredDust(s,incomingUid,outgoingUid,now=Date.now()){
  s.selectedUid=incoming.uid;
  return {ok:true,dust:incoming};
 }
-export function readStory(s,uid,index){const d=s.dusts.find(d=>d.uid===uid);if(!d||!Number.isInteger(index)||index<0||index>=unlockedStories(d))return{ok:false,message:'레벨이 오르면 이 이야기를 읽을 수 있어요.'};const bonus=d.readStories.includes(index)?0:activeLevel(s,'bookshelf');if(!d.readStories.includes(index))d.readStories.push(index);s.sparkles+=bonus;return{ok:true,story:STORIES[d.id][index],bonus};}
+export function readStory(s,uid,index){const d=s.dusts.find(d=>d.uid===uid);if(!d||!Number.isInteger(index)||index<0||index>=unlockedStories(d))return{ok:false,message:'레벨이 오르면 이 이야기를 읽을 수 있어요.'};const bonus=d.readStories.includes(index)?0:half(activeLevel(s,'bookshelf'));if(!d.readStories.includes(index))d.readStories.push(index);s.sparkles+=bonus;return{ok:true,story:STORIES[d.id][index],bonus};}

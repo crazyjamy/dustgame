@@ -1,3 +1,4 @@
+import {third} from '../web/furniture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ import {icon} from '../web/icons.mjs';
 import {uiIcon} from '../web/ui-icons.mjs';
 import {escapeText as esc} from '../web/story-text.mjs';
 const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
-const ctx={GROUPS,RARITIES,ESSENCES,destinations,icon,uiIcon,esc,displayCopy:x=>x,tripCopy:ko=>ko,state:{},firstExpeditionBonus:()=>2,activeLevel:(_,id)=>({blanket:2,basket:1,postbox:3}[id]||0),basketEssenceBonus:x=>x};
+const ctx={third,GROUPS,RARITIES,ESSENCES,destinations,icon,uiIcon,esc,displayCopy:x=>x,tripCopy:ko=>ko,state:{},firstExpeditionBonus:()=>2,activeLevel:(_,id)=>({blanket:2,basket:1,postbox:3}[id]||0),basketEssenceBonus:x=>x};
 vm.createContext(ctx);
 vm.runInContext(source.slice(source.indexOf('function rewardAmount('),source.indexOf('function rewardChips(')),ctx);
 test('past receipts use existing reward component and material/currency art without modifying data',()=>{

@@ -11,7 +11,7 @@ const now=Date.parse('2026-12-10T00:00:00Z');
 function owned(s,level=4){s.ownedFurniture.push('terrarium');s.furnitureLevels.terrarium=level;s.decorations.push('terrarium');return s;}
 test('new condition credits past returns and grandfathered survey completion; claimed furniture is not duplicated',()=>{
  const s=createState(now);s.adventureCount=9;assert.equal(furnitureQuest(s,'terrarium').ready,false);
- s.adventureCount=10;assert.ok(furnitureQuest(s,'terrarium').ready);
+ s.adventureCount=10;assert.equal(furnitureQuest(s,"terrarium").ready,false);s.roomLevel=80;assert.ok(furnitureQuest(s,'terrarium').ready);
  s.adventureCount=0;s.deskArchive.clears=1;assert.ok(furnitureQuest(s,'terrarium').ready);
  assert.ok(claimFurnitureQuest(s,'terrarium',now).ok);assert.equal(claimFurnitureQuest(s,'terrarium',now).ok,false);
  const restored=restore(JSON.stringify(s),now);assert.equal(restored.furnitureLevels.terrarium,1);assert.equal(restored.deskArchive.clears,1);

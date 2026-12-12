@@ -1,10 +1,15 @@
+import {lockProduction} from './economy.mjs?v=economy35';
+import {syncReceiver} from './receiver.mjs?v=economy35';
+import {hasFurnitureSpace} from './furniture-space.mjs?v=space-1';
+import {pauseGoldClock} from './gold-clock.mjs?v=1.13.81-3f2b718b';
+import {goldInterval} from './gold-rates.mjs?v=economy35';
 import {appendExpeditionReturn} from './expedition-history.mjs?journal-limit-1';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=gold-economy-1';
-import {QUESTS} from './adventures.mjs?v=gold-economy-1';
-import {routeUnlocked} from './rooms.mjs?v=gold-economy-1';
-import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=postcard-titles';
-import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=gold-economy-1';
-import {furnitureLevel,activeLevel,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?gold-economy-1';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=economy35';
+import {QUESTS} from './adventures.mjs?v=economy35';
+import {routeUnlocked} from './rooms.mjs?v=economy35';
+import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=economy35';
+import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=economy35';
+import {furnitureLevel,activeLevel,canUpgrade,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?economy35';
 
 function postcardStop(s,pet,random){
  const stops=QUESTS.filter(q=>routeUnlocked(s,q.id)&&!s.life.postcards.some(p=>p.dustId===pet.id&&p.route===q.id));
@@ -44,8 +49,10 @@ export function depart(s,pet,lv,essence,random=Math.random,now=Date.now(),target
  const chosen=Number.isInteger(target);
  if(chosen&&!pool.includes(target))return false;
  const i=chosen?target:weighted(pool),q=weighted([0,1].flatMap(n=>Array(weights(i*2+n)).fill(i*2+n)));
- const duration=tripSeconds[i]*(1-activeLevel(s,'windchime')*.05);
- j.trip={q,uid:pet.uid,end:now+Math.round(duration*1000),duration,postcardStop:chosen?null:postcardStop(s,pet,random)};
+ const duration=tripSeconds[i]*(1-windReduction(activeLevel(s,'windchime'))/100);
+ syncReceiver(s,now);
+ if(Number.isFinite(pet.goldAt)) pauseGoldClock(pet,goldInterval(s,pet),now);
+ j.trip={q,uid:pet.uid,goldPaused:true,end:now+Math.round(duration*1000),duration,postcardStop:chosen?null:postcardStop(s,pet,random)};
  if(chosen)j.trip.chosen=true;
  return true;
 }
@@ -57,17 +64,27 @@ export function tripGold(s,i){
  const j=journal(s);
  return destinations[i].gold+(j.placed[i]?Math.max(0,j.levels[i]-1):0);
 }
-export function tripUpgradePrice(level){return level*40;}
+export function tripUpgradePrice(level){return level*20;}
 export function collectTrip(s,now=Date.now(),random=Math.random){
  const j=journal(s),t=j.trip;
  if(!t||now<(t.end??0))return false;
+ syncReceiver(s,now);
  const pet=s.dusts.find(d=>d.uid===t.uid);
  const before={gold:s.gold,sparkles:s.sparkles};
  if(pet){
+  if(Number.isFinite(pet.goldAt)){
+   // Older trips did not snapshot production. Recover only the time before departure.
+   if(!t.goldPaused && Number.isFinite(t.end) && Number.isFinite(t.duration) && t.duration>0){
+    const departure=t.end-Math.round(t.duration*1000);
+    if(departure>=0) pauseGoldClock(pet,goldInterval(s,pet),departure);
+   }
+   pet.goldAt=now+pet.goldRemaining;
+  }
   const stop=t.postcardStop===undefined?postcardStop(s,pet,random):t.postcardStop;
   if(stop&&QUESTS.some(q=>q.id===stop)&&keepPostcard(s,pet,stop,now).isNew)s.sparkles+=activeLevel(s,'postbox');
   const unlocked=QUESTS.filter(q=>routeUnlocked(s,q.id));
   const visited=unlocked.find(q=>q.id===stop)||unlocked[Math.floor(random()*unlocked.length)];
+  if(Number.isFinite(pet.goldAt))lockProduction(s,pet,now);
   growCompanion(s,pet,petsPerXp);
   if(visited)recordAfterwordReturn(s,pet,visited.id,now);
  }
@@ -75,7 +92,7 @@ export function collectTrip(s,now=Date.now(),random=Math.random){
  const essence=destinations[i].rewardEssence;
  const beforeEssence=s.materials.essence[essence];
  s.materials.essence[essence]+=basketEssenceBonus(activeLevel(s,'basket'));
- s.sparkles+=Math.ceil(activeLevel(s,'blanket')/2)+takeFirstExpeditionBonus(s,now);
+ s.sparkles+=third(activeLevel(s,'blanket'))+takeFirstExpeditionBonus(s,now);
  j.counts[t.q]++;j.stock[i]++;s.gold+=tripGold(s,i);j.trip=null;
  appendExpeditionReturn(s,{at:now,dust:pet,kind:t.skyTarget?'distant':t.chosen?'chosen':'random',destination:destinations[i].name,skyTarget:t.skyTarget,result:destinations[i].quests[t.q%2],loot:[{label:'골드',amount:s.gold-before.gold},{label:destinations[i].material,amount:1},{label:'반짝이',amount:s.sparkles-before.sparkles},{key:'essence',id:essence,amount:s.materials.essence[essence]-beforeEssence}]});
  return true;
@@ -84,13 +101,13 @@ export function workshop(s,action,i){
  const d=destinations[i],j=journal(s);
  if(!d)return false;
  if(action==='buy'){const wallet=i?'sparkles':'gold';if(s[wallet]<d.price)return false;s[wallet]-=d.price;j.stock[i]++;}
- else if(action==='craft'){if(!j.blueprints[i]||j.stock[i]<recipeQuantity||j.crafted[i])return false;j.stock[i]-=recipeQuantity;j.crafted[i]=true;j.levels[i]=1;j.placed[i]=true;}
+ else if(action==='craft'){if(!j.blueprints[i]||j.stock[i]<recipeQuantity||j.crafted[i])return false;j.stock[i]-=recipeQuantity;j.crafted[i]=true;j.levels[i]=1;j.placed[i]=hasFurnitureSpace(s);}
  else if(action==='upgrade'&&j.crafted[i]){
   const lv=j.levels[i],price=tripUpgradePrice(lv);
-  if(lv>=10||s.gold<price)return false;
+  if(!canUpgrade(s,lv)||s.gold<price)return false;
   s.gold-=price;j.levels[i]++;
  }
- else if(action==='place'&&j.crafted[i])j.placed[i]=!j.placed[i];
+ else if(action==='place'&&j.crafted[i]){if(!j.placed[i]&&!hasFurnitureSpace(s))return false;j.placed[i]=!j.placed[i];}
  else return false;
  return true;
 }

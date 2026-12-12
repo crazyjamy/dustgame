@@ -1,35 +1,57 @@
-import{NEW_FURNITURE}from'./furniture-twenty.mjs?gold-economy-1';
-import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=gold-economy-1';
-import{initDesk}from'./desk-exploration.mjs?v=gold-economy-1';
-import{initCollection}from'./collection-book.mjs?v=gold-economy-1';
+import {syncReceiver,checkReceiver} from './receiver.mjs?v=economy35';
+import {hasFurnitureSpace} from './furniture-space.mjs?v=space-1';
+import{NEW_FURNITURE}from'./furniture-twenty.mjs?economy35';
+import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=economy35';
+import{initDesk}from'./desk-exploration.mjs?v=economy35';
+import{initCollection}from'./collection-book.mjs?v=economy35';
 import{initNicknames}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{initRoomMemory}from'./room-memory.mjs?v=homecoming-return';
-import{goldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
-export{goldInterval,baseGoldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
+import{goldInterval}from'./gold-rates.mjs?v=economy35';
+export{goldInterval,baseGoldInterval}from'./gold-rates.mjs?v=economy35';
 import{GOLD_CAP_MS,goldClock,pauseGoldClock,rescaleGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 export{GOLD_CAP_MS}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 import{MORE_FURNITURE}from'./furniture-extra.mjs?v=1.13.81-3f2b718b';
-import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=gold-economy-1';
-export{ROOMS}from'./rooms.mjs?v=gold-economy-1';
-import{initFurniture,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?gold-economy-1';
-import{isAway}from'./adventures.mjs?v=gold-economy-1';
-import{initRoomLayout}from'./room-layout.mjs?v=gold-economy-1';
+import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=economy35';
+export{ROOMS}from'./rooms.mjs?v=economy35';
+import{initFurniture,canUpgrade,clockBonus,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?economy35';
+import{isAway}from'./adventures.mjs?v=economy35';
+import{initRoomLayout}from'./room-layout.mjs?v=economy35';
 import {DUSTS,GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=1.13.81-3f2b718b';
 
 export const FURNITURE=[
  {id:'rug',name:'행성 고리',price:60,description:'별을 합쳐 레벨업하면 반짝이를 1개 받아요.',effect:'합치기 반짝이 +1',color:'#dfb0aa'},
- {id:'plant',name:'미세중력 온실',price:80,description:'쓰다듬기로 얻는 반짝이가 1개에서 2개로 늘어요.',effect:'쓰다듬기 +1',color:'#aabd91'},
- {id:'lamp',name:'항법 비콘',price:100,description:'은하계에 있는 모든 별의 골드 대기 시간이 20% 줄어요.',effect:'골드 시간 −20%',color:'#ead591'},
- {id:'cushion',name:'달 착륙 포드',price:120,description:'모든 별의 환산 전 골드 생산량이 25% 늘어요.',effect:'골드 생산량 +25% · 환산 전',color:'#bfcfe0'}
+ {id:'plant',name:'미세중력 온실',price:80,description:'별마다 하루 첫 교감 반짝이 +1',effect:'별마다 하루 첫 교감 반짝이 +1',color:'#aabd91'},
+ {id:'lamp',name:'항법 비콘',price:100,description:'골드 시간 −2%',effect:'골드 시간 −2%',color:'#ead591'},
+ {id:'cushion',name:'달 착륙 포드',price:120,description:'골드 생산량 +3%',effect:'골드 생산량 +3%',color:'#bfcfe0'}
 ];
 FURNITURE.push(...MORE_FURNITURE,...NEW_FURNITURE);
 const lists={group:GROUPS,rarity:RARITIES,essence:ESSENCES};
-export const materialPrice=(key,id,s=null)=>{const base=key==='group'?8:key==='essence'?3:({common:10,rare:18,legend:30}[id]||0);return base&&key==='rarity'?Math.max(1,base-(s?activeLevel(s,'workbench'):0)):base;};
+export const materialPrice=(key,id,s=null)=>{const base=key==='group'?8:key==='essence'?3:({common:10,rare:18,legend:30}[id]||0);return base&&key==='rarity'?Math.ceil(base*(100-(s?2*activeLevel(s,'workbench'):0))/100):base;};
 export const installed=(s,id)=>s.decorations.includes(id);
 export const FAIRY_PRICE=120;
 export const GOLD_PRODUCTION_DIVISOR=6;
-export function goldAmount(s,d){const data=DUSTS.find(x=>x.id===d.id),base={common:6,rare:10,legend:16}[data.rarity]+Math.floor(d.xp/2);const production=Math.floor(base*(1+currentRoom(s).bonus/100+cushionBonus(s)))+activeLevel(s,'hourglass')*2;return Math.ceil(production/GOLD_PRODUCTION_DIVISOR);}
-export function startClock(s,d,now=Date.now()){if(d.sparkleDropDay===undefined)startDailySparkle(d,now);d.goldAt=now+goldInterval(s,d);d.goldRemaining=goldInterval(s,d);d.goldBanked=0;}
+// Base production remains integer gold. Bonus hundredths carry across claims.
+function goldUnits(s,d){
+ const rarity=DUSTS.find(x=>x.id===d.id).rarity;
+ const base={common:6,rare:10,legend:16}[rarity]+Math.floor(d.xp/2);
+ const normal=Math.ceil(Math.floor(base*(1+currentRoom(s).bonus/100))/GOLD_PRODUCTION_DIVISOR);
+ return normal*(100+Math.round(100*cushionBonus(s))+clockBonus(activeLevel(s,'hourglass')));
+}
+export const goldAmount=(s,d)=>goldUnits(s,d)/100;
+function pendingUnits(s,d,cycles){
+ return (d.pricedUnits||0)+(cycles-(d.pricedCycles||0))*goldUnits(s,d);
+}
+export function lockProduction(s,d,now){
+ const paused=d.stored||isAway(s,d.uid);
+ if(!paused)pauseGoldClock(d,goldInterval(s,d),now);
+ d.pricedUnits=pendingUnits(s,d,d.goldBanked);
+ d.pricedCycles=d.goldBanked;
+}
+function beforeChange(s,id,now){
+ if(id==='musicbox')syncReceiver(s,now);
+ if(id==='hourglass'||id==='cushion')for(const d of s.dusts)lockProduction(s,d,now);
+}
+export function startClock(s,d,now=Date.now()){if(d.sparkleDropDay===undefined)startDailySparkle(d,now);d.goldAt=now+goldInterval(s,d);d.goldRemaining=goldInterval(s,d);d.goldBanked=0;d.pricedCycles=0;d.pricedUnits=0;}
 export function initEconomy(s,now=Date.now()){
  if(s.gold===undefined)s.gold=180;
  initRoomGrowth(s);
@@ -41,7 +63,7 @@ export function initEconomy(s,now=Date.now()){
  if(!Number.isSafeInteger(s.gold)||s.gold<0||!Number.isInteger(s.roomLevel)||s.roomLevel<1||s.roomLevel>ROOMS.length||!Number.isSafeInteger(s.feedCount)||s.feedCount<0)throw Error('invalid economy');
  for(const key of ['ownedFurniture','decorations'])if(!Array.isArray(s[key])||new Set(s[key]).size!==s[key].length||!s[key].every(id=>FURNITURE.some(f=>f.id===id)))throw Error('invalid furniture');
  if(!s.decorations.every(id=>s.ownedFurniture.includes(id)))throw Error('unowned decoration');
- initFurniture(s);
+ initFurniture(s);checkReceiver(s);if(!s.receiver&&activeLevel(s,"musicbox"))syncReceiver(s,now);
  if(s.goldClockVersion!==undefined&&s.goldClockVersion!==2)throw Error('invalid clock version');
  const migrating=s.goldClockVersion===undefined;
  for(const d of s.dusts){
@@ -49,18 +71,20 @@ export function initEconomy(s,now=Date.now()){
   if(!Number.isFinite(d.goldAt)||d.goldAt<0||!Number.isFinite(d.goldRemaining)||d.goldRemaining<0)throw Error('invalid clock');
   if(d.goldBanked===undefined){d.goldBanked=(d.stored||isAway(s,d.uid))&&d.goldRemaining===0?1:0;if(d.goldRemaining===0)d.goldRemaining=migrating&&!fresh?oldInterval:goldInterval(s,d);}
   if(!Number.isSafeInteger(d.goldBanked)||d.goldBanked<0||d.goldBanked>10000)throw Error('invalid gold bank');
+  const {pricedCycles=0,pricedUnits=0,petDay=-1,careBonus=0}=d;
+  if(!Number.isSafeInteger(pricedCycles)||pricedCycles<0||pricedCycles>d.goldBanked||!Number.isSafeInteger(pricedUnits)||pricedUnits<100*pricedCycles||pricedUnits>1200*pricedCycles+99||!Number.isSafeInteger(petDay)||petDay< -1||!Number.isInteger(careBonus)||careBonus<0||careBonus>=100)throw Error('invalid earned production');
   if(d.goldRemaining<=0)throw Error('invalid remaining clock');
   if(migrating&&!fresh)rescaleGoldClock(d,oldInterval,goldInterval(s,d),now,d.stored||isAway(s,d.uid));
  }
  s.goldClockVersion=2;
  initDesk(s);initNicknames(s);initRoomMemory(s);initCollection(s);initDailySparkles(s,now);return initRoomLayout(s);
 }
-export function goldProduction(s,d,now=Date.now()){const paused=d.stored||isAway(s,d.uid),clock=goldClock(d,goldInterval(s,d),now,paused);return {...clock,paused,amount:clock.cycles*goldAmount(s,d)};}
+export function goldProduction(s,d,now=Date.now()){const paused=d.stored||isAway(s,d.uid),clock=goldClock(d,goldInterval(s,d),now,paused);return {...clock,paused,amount:Math.floor(pendingUnits(s,d,clock.cycles)/100)};}
 export function goldReady(s,d,now=Date.now()){const p=goldProduction(s,d,now);return !p.paused&&p.cycles>0;}
 export function pauseGold(s,d,now=Date.now()){pauseGoldClock(d,goldInterval(s,d),now);}
 export function collectGold(s,uid,now=Date.now()){
  const d=s.dusts.find(x=>x.uid===uid);if(!d||!goldReady(s,d,now))return {ok:false,message:'골드가 모일 때까지 조금 기다려주세요.'};
- const clock=goldProduction(s,d,now),amount=clock.amount;s.gold+=amount;d.goldBanked=0;d.goldRemaining=clock.remaining;d.goldAt=now+clock.remaining;const day=Math.floor((now+9*3600000)/86400000),candle=activeLevel(s,'candle'),first=candle&&s.furnitureDaily.candleDay<day?candle*2:0;if(s.furnitureDaily.candleDay<day)s.furnitureDaily.candleDay=day;const sparkles=activeLevel(s,'musicbox')+first;s.sparkles+=sparkles;return {ok:true,amount,sparkles};
+ const clock=goldProduction(s,d,now),amount=clock.amount;s.gold+=amount;d.pricedUnits=pendingUnits(s,d,clock.cycles)%100;d.pricedCycles=0;d.goldBanked=0;d.goldRemaining=clock.remaining;d.goldAt=now+clock.remaining;const day=Math.floor((now+9*3600000)/86400000),candle=activeLevel(s,'candle'),first=candle&&s.furnitureDaily.candleDay<day?candle*2:0;if(s.furnitureDaily.candleDay<day)s.furnitureDaily.candleDay=day;const sparkles=syncReceiver(s,now,true)+first;s.sparkles+=sparkles;return {ok:true,amount,sparkles};
 }
 export function collectAllGold(s,now=Date.now()){if(!s.fairyOwned)return {ok:false,amount:0,message:'골드 모으는 요정을 먼저 데려와 주세요.'};let amount=0,sparkles=0;for(const d of s.dusts){const r=collectGold(s,d.uid,now);if(r.ok){amount+=r.amount;sparkles+=r.sparkles;}}return {ok:amount>0,amount,sparkles};}
 export function buyFairy(s){if(s.fairyOwned)return {ok:false,message:'이미 요정과 함께하고 있어요.'};if(s.sparkles<FAIRY_PRICE)return {ok:false,message:'반짝이가 조금 더 필요해요.'};s.sparkles-=FAIRY_PRICE;s.fairyOwned=true;return {ok:true};}
@@ -69,12 +93,13 @@ export function buyMaterial(s,key,id,quantity=1){
  const price=materialPrice(key,id,s)*quantity;if(s.sparkles<price)return {ok:false,message:'반짝이가 조금 더 필요해요. 별을 쓰다듬어 모아주세요.'};
  s.sparkles-=price;s.materials[key][id]+=quantity;return {ok:true,price};
 }
-export function upgradeRoom(s, currency = 'sparkles', targetLevel = s.roomLevel + 1) {
+export function upgradeRoom(s, currency = 'sparkles', targetLevel = s.roomLevel + 1, now=Date.now()) {
  const next = ROOMS[s.roomLevel];
  if (!next) return {ok:false, message:'가장 포근한 방이에요.'};
  const cost = currency === 'sparkles' ? next.cost : currency === 'gold' ? next.goldCost : undefined;
  if (targetLevel !== next.level || cost === undefined) return {ok:false, message:'확장 비용을 다시 확인해 주세요.'};
  if (s[currency] < cost) return {ok:false, message:currency === 'gold' ? '골드가 조금 더 필요해요.' : '반짝이가 조금 더 필요해요.'};
+ for(const d of s.dusts)lockProduction(s,d,now);
  s[currency] -= cost;
  s.roomLevel = next.level;
  return {ok:true};
@@ -82,14 +107,18 @@ export function upgradeRoom(s, currency = 'sparkles', targetLevel = s.roomLevel 
 export function toggleFurniture(s,id,now=Date.now()){
  const f=FURNITURE.find(x=>x.id===id);if(!f)return {ok:false,message:'가구를 확인해주세요.'};
  if(!s.ownedFurniture.includes(id))return {ok:false,message:'별빛 임무에서 설치물을 먼저 받아요.'};
+ if(!installed(s,id)&&!hasFurnitureSpace(s))return {ok:false,reason:'full',message:'가구 자리가 가득 찼어요. 다른 가구를 회수해 주세요.'};
+ beforeChange(s,id,now);
  const old=s.dusts.map(d=>goldInterval(s,d)),on=installed(s,id);if(on)s.decorations=s.decorations.filter(x=>x!==id);else s.decorations.push(id);
+ if(id==='musicbox')syncReceiver(s,now);
  if(id==='glassjar')s.furnitureDaily.jarAt=on?0:now+jarInterval(s);
  if(id==='lamp')s.dusts.forEach((d,i)=>{rescaleGoldClock(d,old[i],goldInterval(s,d),now,d.stored||isAway(s,d.uid));});
  return {ok:true,placed:!on};
 }
 
 export function upgradeFurniture(s,id,now=Date.now()){
- const price=upgradeCost(s,id);if(price===null)return {ok:false,message:furnitureLevel(s,id)===10?'가장 포근한 가구예요.':'가구를 먼저 데려와 주세요.'};if(s.gold<price)return {ok:false,message:'골드가 조금 더 필요해요.'};
+ const price=upgradeCost(s,id);if(price===null)return {ok:false,message:furnitureLevel(s,id)===10?'가장 포근한 가구예요.':'가구를 먼저 데려와 주세요.'};if(!canUpgrade(s,furnitureLevel(s,id)))return {ok:false,message:'은하계를 먼저 넓혀 주세요.'};if(s.gold<price)return {ok:false,message:'골드가 조금 더 필요해요.'};
+ beforeChange(s,id,now);
  const old=s.dusts.map(d=>goldInterval(s,d));s.gold-=price;s.furnitureLevels[id]=furnitureLevel(s,id)+1;
  if(id==='glassjar'&&installed(s,id))s.furnitureDaily.jarAt=Math.min(s.furnitureDaily.jarAt||Infinity,now+jarInterval(s));
  if(id==='lamp'&&installed(s,id))s.dusts.forEach((d,i)=>{rescaleGoldClock(d,old[i],goldInterval(s,d),now,d.stored||isAway(s,d.uid));});

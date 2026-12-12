@@ -1,8 +1,10 @@
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=gold-economy-1';
+import {lockProduction} from './economy.mjs?v=economy35';
+import {syncReceiver} from './receiver.mjs?v=economy35';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=economy35';
 import{DUSTS}from'./dust-data.mjs?v=1.13.81-3f2b718b';
-import{goldInterval}from'./gold-rates.mjs?v=1.13.81-3f2b718b';
+import{goldInterval}from'./gold-rates.mjs?v=economy35';
 import{pauseGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
-import{activeLevel,basketEssenceBonus}from'./furniture.mjs?gold-economy-1';
+import{activeLevel,basketEssenceBonus}from'./furniture.mjs?economy35';
 export const DESK={width:20,height:14,tile:48,start:{x:3.5,y:11.5}};
 export const DESK_ITEMS=[
  {id:'cotton',x:5.5,y:11.5,key:'group',material:'daily',amount:1,name:'성운 섬유',label:'포근 재료',color:'#e6d1ff'},
@@ -29,7 +31,7 @@ export function initDesk(s){
 }
 export function startDesk(s,uid,now=Date.now()){
  initDesk(s);if(s.deskRun)return {ok:false,message:'진행 중인 외곽 관측소 탐사을 먼저 이어가 주세요.'};const d=s.dusts.find(d=>d.uid===uid&&!d.stored&&!s.adventures.some(q=>q.uid===uid));if(!d)return {ok:false,message:'은하계에서 함께하는 별을 골라주세요.'};
- pauseGoldClock(d,goldInterval(s,d),now);s.deskRun={version:1,uid,x:3.5,y:11.5,seen:[],picked:[],pushed:false,secret:false,startedAt:now};revealDesk(s.deskRun);s.selectedUid=s.dusts.find(x=>x.uid!==uid&&!x.stored&&!s.adventures.some(q=>q.uid===x.uid))?.uid??null;return {ok:true};
+ syncReceiver(s,now);pauseGoldClock(d,goldInterval(s,d),now);s.deskRun={version:1,uid,x:3.5,y:11.5,seen:[],picked:[],pushed:false,secret:false,startedAt:now};revealDesk(s.deskRun);s.selectedUid=s.dusts.find(x=>x.uid!==uid&&!x.stored&&!s.adventures.some(q=>q.uid===x.uid))?.uid??null;return {ok:true};
 }
 export function deskPath(r,tx,ty){
  tx=Math.floor(tx);ty=Math.floor(ty);if(tx<1||ty<1||tx>=19||ty>=13||deskBlocked(r,tx,ty))return [];
@@ -47,5 +49,5 @@ export function finishDesk(s,now=Date.now(),{legacyReturn=false}={}){
  const r=s.deskRun;if(!r||(!legacyReturn&&!deskProgress(r).atExit))return {ok:false,message:'집으로 이어지는 종이 표지판까지 돌아와 주세요.'};const d=s.dusts.find(d=>d.uid===r.uid),complete=deskProgress(r).complete,rewards=[];
  for(const id of r.picked){const item=DESK_ITEMS.find(i=>i.id===id),amount=item.amount+(item.key==='essence'?basketEssenceBonus(activeLevel(s,'basket')):0);s.materials[item.key][item.material]+=amount;rewards.push({...item,amount});}
  const sparkles=complete?activeLevel(s,'terrarium'):0;
- const record={uid:d.uid,dustId:d.id,name:d.nickname||DUSTS.find(x=>x.id===d.id).name,at:now,complete,items:[...r.picked],amounts:rewards.map(item=>item.amount),sparkles};s.deskArchive.records.unshift(record);s.deskArchive.records=s.deskArchive.records.slice(0,12);s.sparkles+=sparkles;if(complete){growCompanion(s,d,petsPerXp);s.deskArchive.clears++;s.adventureCount++;}d.goldAt=now+d.goldRemaining;s.selectedUid=d.uid;s.deskRun=null;return {ok:true,complete,rewards,record,sparkles};
+ syncReceiver(s,now);const record={uid:d.uid,dustId:d.id,name:d.nickname||DUSTS.find(x=>x.id===d.id).name,at:now,complete,items:[...r.picked],amounts:rewards.map(item=>item.amount),sparkles};s.deskArchive.records.unshift(record);s.deskArchive.records=s.deskArchive.records.slice(0,12);s.sparkles+=sparkles;if(complete){lockProduction(s,d,now);growCompanion(s,d,petsPerXp);s.deskArchive.clears++;s.adventureCount++;}d.goldAt=now+d.goldRemaining;s.selectedUid=d.uid;s.deskRun=null;return {ok:true,complete,rewards,record,sparkles};
 }

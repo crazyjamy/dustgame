@@ -77,6 +77,7 @@ test('record view hides legacy surveys without changing saved history or eligibi
  const loaded=restore(snapshot,now);
  assert.equal(loaded.deskArchive.records.length,1);
  assert.equal(loaded.adventureCount,1);
+ assert.equal(furnitureQuest(loaded,'terrarium').locked,true);loaded.roomLevel=80;
  assert.ok(furnitureQuest(loaded,'terrarium').ready);
 });
 

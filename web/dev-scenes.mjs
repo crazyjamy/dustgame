@@ -1,12 +1,12 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=gold-economy-1';
-import {syncCollection} from './collection-book.mjs?v=gold-economy-1';
-import {startClock} from './economy.mjs?v=gold-economy-1';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=economy35';
+import {syncCollection} from './collection-book.mjs?v=economy35';
+import {startClock} from './economy.mjs?v=economy35';
 import {keepPostcard, personality} from './dust-life.mjs';
-import {FURNITURE} from './economy.mjs?v=gold-economy-1';
-import {depart,journal} from './star-trips.mjs?v=gold-economy-1';
+import {FURNITURE} from './economy.mjs?v=economy35';
+import {depart,journal} from './star-trips.mjs?v=economy35';
 import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs';
-import {completeObservation} from './star-lifecycle.mjs?v=gold-economy-1';
-import {readableRecords} from './star-records.mjs?v=gold-economy-1';
+import {completeObservation} from './star-lifecycle.mjs?v=economy35';
+import {readableRecords} from './star-records.mjs?v=economy35';
 import {STORIES} from './dust-data.mjs';
 import {firstGreeting} from './dust-character.mjs';
 

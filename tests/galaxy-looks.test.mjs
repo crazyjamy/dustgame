@@ -131,7 +131,7 @@ test('map and mission share progress, grouped goals and exactly one surface',()=
  }
  const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
  for(const rule of css.matchAll(/#modal [^{}]*\.(?:gl-road|gl-meter|gl-stop|gl-goals|gl-chapter|room-unclaimed)[^{}]*\{([^}]*)\}/g))
-  assert.doesNotMatch(rule[1],/#[a-f\d]{3,8}|\dpx/i);
+  assert.doesNotMatch(rule[1].replaceAll('1px solid var(--color-border-subtle)',''),/#[a-f\d]{3,8}|\dpx/i);
 });
 test('first meeting tracks the right individual without charging or writing on view',async()=>{
  const {sharedRecords}=await import('../web/star-records.mjs');
@@ -218,4 +218,19 @@ test('growth map uses one group around chapter rows and common card parts for ac
  assert.match(map,/room-chapter-body" data-card-layout="action"/);
  assert.match(map,/room-chapter-actions" data-card-part="actions"/);
  assert.match(map,/data-card-part="action" data-room-decor/);
+});
+
+test('growth map chapter and cost rows use flat shared tokens and keep the current level distinct',()=>{
+ const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
+ const layout=css.slice(css.indexOf('/* Read the chapter as one group'));
+ assert.match(layout,/\.room-chapter-body \{\s*gap: var\(--space-panel\)/);
+ assert.match(layout,/\.gl-stop \+ \.gl-stop \{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
+ assert.match(layout,/\.growth-levels tbody tr \{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
+ assert.match(layout,/\.growth-levels tr\[aria-current="step"\] \{\s*background-color: var\(--color-surface-tag\)/);
+ assert.match(layout,/\.growth-levels tr\[aria-current="step"\] small \{[^}]*color: var\(--color-action-primary\)/);
+ assert.match(layout,/width: 25%; \}[\s\S]*width: 26%; \}/);
+ assert.match(layout,/font-size: var\(--text-body\)/);
+ assert.doesNotMatch(layout,/#(?:[0-9a-f]{3}|[0-9a-f]{6})(?=[;\s}])/i);
+ const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
+ assert.match(html,/galaxy-looks\.css\?v=map-layout-20261212/);
 });

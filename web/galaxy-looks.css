@@ -108,8 +108,93 @@
 #modal #roomList .room-chapter-body > p { color: var(--color-text-reading); }
 #modal #roomList .room-chapter-actions { display: flex; }
 #modal #roomList .room-chapter-actions > button { flex: 1 1 auto; min-inline-size: 0; }
-#modal #roomList .growth-levels { word-break: keep-all; overflow-wrap: anywhere; color: var(--color-text-reading); }
+/* Read the chapter as one group: disclosure, unlocks, then the cost table.
+   The timeline still owns the progress marker; the rows do not become cards. */
+#modal #roomList .room-chapter-body {
+  gap: var(--space-panel);
+  padding-block-end: var(--space-panel);
+}
+#modal #roomList .room-decades .growth-step + .growth-step > details[data-card-surface="row"] {
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+#modal #roomList .room-decades .gl-chapter {
+  display: grid;
+  gap: 0;
+  padding-block-start: var(--space-related);
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+#modal #roomList .room-decades .gl-chapter .gl-stop {
+  padding-block: var(--space-related);
+  gap: var(--space-related);
+}
+#modal #roomList .room-decades .gl-chapter .gl-stop + .gl-stop {
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+#modal #roomList .room-decades summary.chapter-list-row {
+  min-block-size: var(--size-reading-target);
+  border-radius: var(--radius-flat);
+}
+@media (hover: hover) {
+  #modal #roomList .room-decades summary.chapter-list-row:not(.is-locked):hover {
+    background-color: var(--color-surface-hover);
+  }
+}
+#modal #roomList .room-decades summary.chapter-list-row:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+#modal #roomList .growth-levels {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-block-start: 1px solid var(--color-border-subtle);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  color: var(--color-text-reading);
+}
+#modal #roomList .growth-levels :is(th, td) {
+  padding: var(--space-action) var(--space-caption);
+  vertical-align: middle;
+}
+#modal #roomList .growth-levels th:first-child {
+  width: 23%;
+  padding-inline-start: var(--space-related);
+  text-align: start;
+}
+#modal #roomList .growth-levels thead th:nth-child(2) { width: 25%; }
+#modal #roomList .growth-levels :is(th, td):nth-child(2) { text-align: center; }
+#modal #roomList .growth-levels :is(th, td):last-child {
+  padding-inline-end: var(--space-related);
+  text-align: end;
+}
+#modal #roomList .growth-levels thead th {
+  padding-block: var(--space-related);
+  font-size: var(--type-metadata);
+  color: var(--color-text-secondary);
+}
+#modal #roomList .growth-levels tbody tr {
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+#modal #roomList .growth-levels tbody th {
+  font-weight: 650;
+  color: var(--color-text-primary);
+}
+#modal #roomList .growth-levels tr[aria-current="step"] {
+  background-color: var(--color-surface-tag);
+  color: var(--color-text-primary);
+}
+#modal #roomList .growth-levels tr[aria-current="step"] small {
+  margin-inline-start: var(--space-caption);
+  color: var(--color-action-primary);
+  font-size: var(--type-metadata);
+  font-weight: 600;
+}
 @media (max-width: 767px) {
   #modal #roomList .growth-levels th:first-child { width: 25%; }
   #modal #roomList .growth-levels thead th:nth-child(2) { width: 26%; }
+  #modal #roomList .growth-levels tbody :is(th, td) { padding-block: var(--space-related); }
+  #modal #roomList .growth-levels tr[aria-current="step"] small { display: block; margin-inline-start: 0; }
 }

@@ -1,3 +1,4 @@
+import {propZone,currentZone,zoneCount,validName} from './galaxy-zones.mjs?v=sync52';
 // Guest identities do not add a star to the catalog or take up a space.
 export const guestLevel=30;
 export const visitors=[
@@ -34,13 +35,21 @@ const encounters={
  shellLamp:['등불의 초록빛이 손님의 볼에 한참 남았어요.','The lamp’s green glow lingered on the visitor’s cheeks.'],
  moonShelf:['손님이 선반에 내려놓은 달빛이 책갈피처럼 가늘게 접혔어요.','The visitor folded a ribbon of moonlight into a bookmark on the shelf.']
 };
-export function validateVisits(p){
+export function makeVisit(s,day){
+ const stop=visitStop(s,day),i=craftedStops.indexOf(stop);
+ const zone=stop==='sky'?currentZone(s):propZone(s,i<0?stop:'trip-'+i);
+ const name=s.zones?.names?.[zone];
+ return {day,stop,zone,...(name?{zoneName:name}:{})};
+}
+export function validateVisits(p,level){
  if(p.visits===undefined)return;
  const seen=new Set();
  if(!Array.isArray(p.visits)||p.visits.length>visitors.length*Object.keys(encounters).length)throw Error('invalid visits');
  let last=Infinity;
  for(const v of p.visits){
   if(!v||!Number.isSafeInteger(v.day)||v.day<0||v.day>p.guestDay||v.day>=last||typeof v.stop!=='string'||!Object.hasOwn(encounters,v.stop))throw Error('invalid visit');
+  if(v.zone!==undefined&&(!Number.isInteger(v.zone)||v.zone<0||v.zone>=zoneCount(level)))throw Error('invalid visit zone');
+  if(v.zoneName!==undefined&&(v.zone===undefined||!validName(v.zoneName)))throw Error('invalid visit name');
   const key=v.day%visitors.length+':'+v.stop;
   if(seen.has(key))throw Error('duplicate visit');
   seen.add(key);last=v.day;

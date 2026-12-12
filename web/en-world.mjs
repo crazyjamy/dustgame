@@ -757,6 +757,7 @@ const entries = [
   ["은하계 Lv.10 달성하기", "Reach galaxy Lv.10"],
   ["루미의 모험 귀환 보상 6번 받기", "Collect 6 return rewards from Lumi"],
   ["외곽 관측소 완주하기", "Finish the Outlying Observatory expedition"],
+  ["루미의 모험 귀환 보상 10번 받기 또는 외곽 관측소 1회 완주", "Collect 10 return rewards from Lumi or complete the Outlying Observatory once"],
   ["루미의 모험 귀환 보상 10번 받기", "Collect 10 return rewards from Lumi"],
   ["루미와 탐험을 다녀온 별이 혜성 얼음 시료를 가져왔어요. 투명한 결정 속에 먼 하늘의 빛이 조용히 머물렀어요.", "A star returned from an expedition with Lumi carrying a comet ice sample. Light from a distant sky rested quietly inside the clear crystal."],
   ["함께 발견한 길의 기록을 그대로 간직해요.", "We keep the records of the paths we discovered together."],
@@ -809,7 +810,7 @@ const entries = [
   ["이제 손을 떼 보세요", "Lift your hand now"],
 ];
 
-import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?sky48';
+import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?sync52';
 
 const original = new Map(entries);
 const english = text => original.get(text) ?? text;

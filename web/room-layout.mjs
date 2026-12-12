@@ -1,6 +1,6 @@
-import {validateZones} from './galaxy-zones.mjs?v=sky48';
-import{FURNITURE_SPOTS}from'./dust-life.mjs?v=sky48';
-import {isAway} from './adventures.mjs?v=sky48';
+import {validateZones,starZone,setStarZone,viewZone} from './galaxy-zones.mjs?v=sync52';
+import{roomSpot,FURNITURE_SPOTS}from'./dust-life.mjs?v=sync52';
+import {isAway} from './adventures.mjs?v=sync52';
 export const DEFAULT_DECOR=FURNITURE_SPOTS;
 export const insideKeeper=(box,x,y)=>x>=box.left-12&&x<=box.right+12&&y>=box.top-12&&y<=box.bottom+12;
 // Keep the saved surface scale. Negative values extend it into the sky.
@@ -32,6 +32,13 @@ export function initRoomLayout(s){
   }
  }
  return s;
+}
+// Auto-layout depends on the residents of the destination, including the arrival.
+export function placeBeside(s,d,other){
+ if(!d||!other||other.uid===d.uid||![d,other].every(x=>s.dusts.includes(x)&&!x.stored&&!isAway(s,x.uid)))return false;
+ setStarZone(d,starZone(other));
+ const at=roomSpot(s,other);
+ return moveRoomItem(s,'dust',d.uid,at.x>82?at.x-9:at.x+9,at.y).ok&&viewZone(s,starZone(other));
 }
 export function moveRoomItem(s,type,id,x,y){
  if(!['dust','furniture'].includes(type)||!Number.isFinite(x)||!Number.isFinite(y))return {ok:false};

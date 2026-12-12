@@ -142,7 +142,7 @@ test('first meeting tracks the right individual without charging or writing on v
  const [d,other]=s.dusts;
  const entry=sharedRecords(s,d).find(section=>section.id==='friends').entries.find(e=>e.kind==='friend');
  assert.equal(entry.otherUid,other.uid);
- const api=Function('state','companionship','tripCopy','esc','isAway','roomResidents',code+';return {friendshipHint,friendProfileLink}')(s,companionship,en,x=>x.replaceAll('<','&lt;'),()=>false,s=>s.dusts);
+ const api=Function('state','companionship','tripCopy','esc','isAway','roomResidents','starZone','zoneTitle','dustName','displayCopy',code+';return {friendshipHint,friendProfileLink}')(s,companionship,en,x=>x.replaceAll('<','&lt;'),()=>false,s=>s.dusts,starZone,zoneTitle,d=>d.nickname||d.id,x=>x);
  other.nickname='<Nova>';
  const before=JSON.stringify(s);
  assert.match(api.friendshipHint(d,[entry]),/&lt;Nova> · (Playing|Napping)/);
@@ -151,11 +151,13 @@ test('first meeting tracks the right individual without charging or writing on v
  observeLife(s,0);assert.equal(s.life.pairs.length,1);
  s.roomPositions.dust[other.uid].x=85;
  assert.match(api.friendshipHint(d,[entry]),/apart/);
+ other.zone=1;s.roomLevel=10;
+ assert.match(api.friendshipHint(d,[entry]),/data-join-friend="1".*Zone 2/);
  s.dusts.pop();assert.equal(api.friendProfileLink(entry),'');
  assert.equal(api.friendProfileLink({kind:'growth'}),'');
 });
 
-import {viewZone,renameZone,zoneTitle} from '../web/galaxy-zones.mjs';
+import {viewZone,renameZone,zoneTitle,starZone} from '../web/galaxy-zones.mjs';
 test('legacy shared sky stays on all existing zones until individually changed',()=>{
  const s=scene('zones');
  s.galaxyLooks={owned:['tide','ice'],wear:{sky:'tide',light:'ice'}};

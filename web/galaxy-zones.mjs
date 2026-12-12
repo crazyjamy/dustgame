@@ -5,7 +5,7 @@ export const starZone=d=>d?.zone??0;
 export const propZone=(s,id)=>s.zones?.furniture?.[id]??0;
 export const zoneLabel=(z,t)=>t('공간 '+(z+1),'Zone '+(z+1));
 export const zoneTitle=(s,z,t)=>[zoneLabel(z,t),s.zones?.names?.[z]].filter(Boolean).join(' · ');
-const validName=name=>typeof name==='string'&&name.length<=16&&name===name.trim()&&!/[\p{Cc}\p{Cs}]/u.test(name);
+export const validName=name=>typeof name==='string'&&name.length<=16&&name===name.trim()&&!/[\p{Cc}\p{Cs}]/u.test(name);
 export function renameZone(s,value){
  if(zoneCount(s.roomLevel)<2||typeof value!=='string'||!validName(value.trim()))return false;
  const z=currentZone(s),name=value.trim();
@@ -63,7 +63,12 @@ export function distributeZones(s,residents){
  placedProps(s).forEach((id,i)=>setPropZone(s,id,i%count));
  return viewZone(s,0);
 }
+// An unclaimed drop keeps its coordinates and last zone when its source leaves.
+export function rememberDropZone(s,star){
+ const drop=s.dailySparkles?.drops.find(d=>d.uid===star.uid);
+ if(drop)drop.zone??=starZone(star);
+}
 export function visibleDrops(s){
  const homes=new Map(s.dusts.map(d=>[d.uid,starZone(d)]));
- return s.dailySparkles.drops.filter(d=>(homes.get(d.uid)??0)===currentZone(s));
+ return s.dailySparkles.drops.filter(d=>(d.zone??homes.get(d.uid)??starZone(s.departedStars?.[d.uid]?.star))===currentZone(s));
 }

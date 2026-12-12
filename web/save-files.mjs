@@ -1,4 +1,4 @@
-import{restore}from'./dust-engine.mjs?v=sky48';
+import{restore}from'./dust-engine.mjs?v=sync52';
 import{APP_VERSION,validatePreferences,PREFS_KEY,BACKUP_KEY}from'./player-settings.mjs?v=1.13.81-3f2b718b';
 export const MIGRATION_BACKUP_KEY="tiny-dust-before-farewell-v2";
 // Preserve the exact pre-migration record before any new-format write. Never replace the first snapshot.
@@ -28,17 +28,20 @@ export function commitImport(storage,key,next,preferences,currentBackup){
  catch(error){for(const [k,v]of[[key,oldGame],[PREFS_KEY,oldPrefs],[BACKUP_KEY,oldBackup]])try{if(v===null)storage.removeItem(k);else storage.setItem(k,v);}catch{}throw error;}
 }
 
-// Existing protected progress groups must not be overwritten by a stale tab.
-function generationIdentity(s){
- return [Object.entries(s?.finalObservations||{}).map(([id,r])=>[id,r.newUid,r.at,(r.companions||[]).map(a=>[a.oldUid,a.at])]).sort(),Object.keys(s?.departedStars||{}).sort()];
+// The heartbeat alone does not represent an action. Compare every other field,
+// including additions made by later versions, not a list of selected features.
+function progressKey(state){
+ if(!state?.life)return JSON.stringify(state);
+ const {lastSeen,...life}=state.life;
+ return JSON.stringify({...state,life});
 }
 export function hasConcurrentProgress(other,previous,local){
- const json=JSON.stringify;
- const layout=s=>json([s?.zones?.names,s?.zones?.furniture,(s?.dusts||[]).filter(d=>d.zone).map(d=>[d.uid,d.zone])]);
- if(layout(other)!==layout(previous)&&layout(other)!==layout(local))return true;
- if(other.roomGrowth?.guestDay!==previous?.roomGrowth?.guestDay&&other.roomGrowth?.guestDay!==local.roomGrowth?.guestDay)return true;
- if(json(other.roomGrowth?.visits)!==json(previous?.roomGrowth?.visits)&&json(other.roomGrowth?.visits)!==json(local.roomGrowth?.visits))return true;
- if(['otherSkyNotes','nightSky','starGifts','starTrips','galaxyLooks'].some(key=>json(other[key])!==json(previous?.[key])&&json(other[key])!==json(local[key])))return true;
- const identity=json(generationIdentity(other));
- return identity!==json(generationIdentity(previous))&&identity!==json(generationIdentity(local));
+ const current=progressKey(other);
+ return current!==progressKey(previous)&&current!==progressKey(local);
+}
+export function snapshotChanged(raw,baseline){
+ if(raw===baseline)return false;
+ if(raw===null||baseline===null)return true;
+ try{return hasConcurrentProgress(JSON.parse(raw),JSON.parse(baseline));}
+ catch{return true;}
 }

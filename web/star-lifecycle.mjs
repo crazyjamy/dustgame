@@ -1,11 +1,11 @@
-import {currentZone,setStarZone} from './galaxy-zones.mjs?v=sky48';
-import {syncReceiver} from './receiver.mjs?v=sky48';
-import {sparkleDay} from './daily-sparkles.mjs?v=sky48';
-import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=sky48';
-import {goldProduction, startClock} from './economy.mjs?v=sky48';
+import {currentZone,setStarZone,rememberDropZone} from './galaxy-zones.mjs?v=sync52';
+import {syncReceiver} from './receiver.mjs?v=sync52';
+import {sparkleDay} from './daily-sparkles.mjs?v=sync52';
+import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=sync52';
+import {goldProduction, startClock} from './economy.mjs?v=sync52';
 import {DUSTS, STORIES} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import {localDay} from './dust-life.mjs?v=sky48';
-import {isAway} from './adventures.mjs?v=sky48';
+import {localDay} from './dust-life.mjs?v=sync52';
+import {isAway} from './adventures.mjs?v=sync52';
 
 export const completedSpecies = (s, id) => Object.hasOwn(s.finalObservations || {}, id);
 export const remainingSpecies = s => DUSTS.filter(d => !completedSpecies(s, d.id));
@@ -77,6 +77,7 @@ export function completeCompanionFarewell(s, uid, entries, now = Date.now()) {
   s.gold+=goldProduction(s,d,now).amount;
   const star=structuredClone(d);
   startClock(s,star,now);star.stored=false;
+  rememberDropZone(s,d);
   departures[uid]={star,at:now};
   s.dusts.splice(index,1);
   delete s.roomPositions.dust[uid];
@@ -97,6 +98,7 @@ export function inviteStar(s,uid,now=Date.now()){
     s.life.requests[uid]=Math.max(s.life.requests[uid]??0,localDay(now));
   }
   const pendingDrop=s.dailySparkles.drops.find(d=>d.uid===uid);
+  if(pendingDrop)rememberDropZone(s,star);
   if(pendingDrop)star.sparkleDropDay=Math.max(star.sparkleDropDay??-1,pendingDrop.day);
   startClock(s,star,now);
   syncReceiver(s,now);

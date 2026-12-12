@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=sky48';
+import { english } from './english.mjs?v=sync52';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

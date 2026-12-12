@@ -1,4 +1,4 @@
-import {uiIcon} from './ui-icons.mjs?v=settings-rows';
+import {uiIcon} from './ui-icons.mjs?v=perf58';
 
 // A related list owns its surface; its rows never own rounded card borders.
 export function recordGroup(rows, className = '', mode = 'divided', surface = '') {

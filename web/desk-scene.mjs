@@ -1,8 +1,8 @@
-import {motionMs} from './motion-time.mjs';
-import{createDeskMovement}from'./desk-movement.mjs?v=shared56';
-import{DESK,DESK_ITEMS,deskBlocked,crateTile,canPushDesk,pickDesk,deskProgress}from'./desk-exploration.mjs?v=shared56';
-import{DUSTS}from'./dust-data.mjs?v=1.13.81-3f2b718b';
-import{starLight,starFace,starLevelScale,crescentFaceInset}from'./star-art.mjs?v=db864d7d';
+import {motionMs} from './motion-time.mjs?v=perf58';
+import{createDeskMovement}from'./desk-movement.mjs?v=perf58';
+import{DESK,DESK_ITEMS,deskBlocked,crateTile,canPushDesk,pickDesk,deskProgress}from'./desk-exploration.mjs?v=perf58';
+import{DUSTS}from'./dust-data.mjs?v=perf58';
+import{starLight,starFace,starLevelScale,crescentFaceInset}from'./star-art.mjs?v=perf58';
 const T=48,W=960,H=672;
 export function mountDeskScene({translate = text => text,canvas,state,onUpdate,onSave,onExit,onPause,reduced,visuals,sound,bodyPath,growthStage=2,growthLevel=5}){
  const calm = () => reduced() || !visuals();

@@ -1,6 +1,6 @@
-import {observationNote, storyNote} from './story-text.mjs?v=shared56';
-import {OBSERVATION_SUMMARIES} from './star-observations.mjs';
-import {ROOM_MEMORY} from './room-memory.mjs';
+import {observationNote, storyNote} from './story-text.mjs?v=perf58';
+import {OBSERVATION_SUMMARIES} from './star-observations.mjs?v=perf58';
+import {ROOM_MEMORY} from './room-memory.mjs?v=perf58';
 
 const sky = {
   birth: ['별이 깨어나는 구름', '루미가 첫 장을 펼쳤어요. 검은 종이 한가운데, 네뷸라가 새 별을 기다리고 있었어요.', '차갑고 밀도 높은 가스와 먼지 구름의 일부가 중력으로 뭉치면서 새 별이 자라기 시작해요.', 'https://science.nasa.gov/mission/webb/star-lifecycle/'],

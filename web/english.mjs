@@ -1,15 +1,15 @@
-import {POSTCARD_TITLES} from './postcard-titles.mjs';
-import {DUSTS} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import interfaceCopy from './en-interface.mjs?v=shared56';
-import skyA from './en-sky-a.mjs?v=64ae6460';
-import skyB from './en-sky-b.mjs?v=64ae6460';
-import skyC from './en-sky-c.mjs?v=64ae6460';
-import stars from './en-stars.mjs?v=64ae6460';
-import * as memories from './en-memories.mjs?v=64ae6460';
-import * as world from './en-world.mjs?shared56';
-import controlsA from './en-ui-patterns-a.mjs?v=notes-dec01';
-import controlsB from './en-ui-patterns-b.mjs?v=shared56';
-import controlsC from './en-ui-patterns-c.mjs?v=shared56';
+import {POSTCARD_TITLES} from './postcard-titles.mjs?v=perf58';
+import {DUSTS} from './dust-data.mjs?v=perf58';
+import interfaceCopy from './en-interface.mjs?v=perf58';
+import skyA from './en-sky-a.mjs?v=perf58';
+import skyB from './en-sky-b.mjs?v=perf58';
+import skyC from './en-sky-c.mjs?v=perf58';
+import stars from './en-stars.mjs?v=perf58';
+import * as memories from './en-memories.mjs?v=perf58';
+import * as world from './en-world.mjs?v=perf58';
+import controlsA from './en-ui-patterns-a.mjs?v=perf58';
+import controlsB from './en-ui-patterns-b.mjs?v=perf58';
+import controlsC from './en-ui-patterns-c.mjs?v=perf58';
 // Player-facing copy. Source text and save identifiers remain in their original language.
 const copy = new Map(`
 게임 사용법 · 처음 안내|Welcome guide

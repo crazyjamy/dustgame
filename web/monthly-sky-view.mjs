@@ -1,12 +1,12 @@
-import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=shared56';
-import {storyNavigation} from './story-navigation.mjs';
-import {uiIcon} from './ui-icons.mjs?v=touch';
-import {art, postcardFigure, constellationFigure} from './constellation.mjs?v=seoul-88';
-import {storyParagraph,observationNote} from './story-text.mjs?v=shared56';
-import {postcardCard} from './journal-components.mjs?v=shared56';
-import { monthlyStories } from './monthly-story-data.mjs';
-import { observingNotebook } from './constellation.mjs?v=seoul-88';
-import { availableStories, activeStory, status } from './monthly-sky.mjs?v=observing-1';
+import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=perf58';
+import {storyNavigation} from './story-navigation.mjs?v=perf58';
+import {uiIcon} from './ui-icons.mjs?v=perf58';
+import {art, postcardFigure, constellationFigure} from './constellation.mjs?v=perf58';
+import {storyParagraph,observationNote} from './story-text.mjs?v=perf58';
+import {postcardCard} from './journal-components.mjs?v=perf58';
+import { monthlyStories } from './monthly-story-data.mjs?v=perf58';
+import { observingNotebook } from './constellation.mjs?v=perf58';
+import { availableStories, activeStory, status } from './monthly-sky.mjs?v=perf58';
 
 const stamps = Object.fromEntries(`And ✧ Ant ⚙ Aps 🪶 Aqr 🏺 Aql 🦅 Ara 🔥 Ari 🐏 Aur 🐐 Boo ✴ Cae ✒ Cam 🦒 Cnc 🐝 CVn 🌀 CMa ✦ CMi △ Cap 🐐 Car ⚓ Cas ✧ Cen ✉ Cep ♖ Cet 🐋 Cha 🍃 Cir ◯ Col 🕊 Com 🎀 CrA ♕ CrB ♛ Crv 🪶 Crt 🏺 Cru ✛ Cyg 🦢 Del 🐬 Dor 🐟 Dra 🐉 Equ ♘ Eri ≋ For 🪟 Gem ♊ Gru 🪶 Her ✧ Hor ◷ Hya 🐍 Hyi ✉ Ind 🗺 Lac 🦎 Leo ♌ LMi 🐾 Lep 🐇 Lib ⚖ Lup 🐾 Lyn 🐾 Lyr ♫ Men ⛰ Mic 🔬 Mon 🌹 Mus 🪽 Nor 📐 Oct ◎ Oph 🐍 Ori ✦ Pav 🦚 Peg 🪽 Per ✧ Phe 🪶 Pic 🎨 Psc 🐟 PsA ◯ Pup ⚓ Pyx 🧭 Ret ▦ Sge ➶ Sgr 🫖 Sco ♏ Scl ◒ Sct 🛡 Ser 🐍 Sex ◴ Tau ♉ Tel 🔭 Tri △ TrA △ Tuc ☁ UMa 🐻 UMi ✧ Vel ⛵ Vir 🌾 Vol 🐟 Vul 🦊`.split(' ').reduce((pairs, value, i, all) => i%2 ? pairs : [...pairs,[value,all[i+1]]],[]));
 

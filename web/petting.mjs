@@ -1,4 +1,4 @@
-import {motionMs} from './motion-time.mjs';
+import {motionMs} from './motion-time.mjs?v=perf58';
 // Gesture state is temporary. Currency is credited only after real movement inside a dust.
 export function withinPetArea(rect,x,y){const rx=Math.max(22,rect.width/2+9),ry=Math.max(22,rect.height/2+9),dx=(x-rect.x-rect.width/2)/rx,dy=(y-rect.y-rect.height/2)/ry;return dx*dx+dy*dy<=1;}
 export function trackRub(previous,sample,threshold=48){

@@ -1,66 +1,66 @@
-import {zoneCount,currentZone,starZone,propZone,zoneLabel,zoneTitle,renameZone,placedProps,viewZone,transferZone,distributeZones,visibleDrops,setStarZone} from './galaxy-zones.mjs?v=moa54';
-import {visitors,guestLevel,craftedStops,visitStory} from './guest-memories.mjs?v=moa54';
-import {memoryAlbum} from './memory-album.mjs?v=moa54';
-import {wardrobe,looks,styleLevel,changeLook,skyArt,studioView,roadmap,roadView,chapterGoals} from './galaxy-looks.mjs?v=moa54';
+import {zoneCount,currentZone,starZone,propZone,zoneLabel,zoneTitle,renameZone,placedProps,viewZone,transferZone,distributeZones,visibleDrops,setStarZone} from './galaxy-zones.mjs?v=copy55';
+import {visitors,guestLevel,craftedStops,visitStory} from './guest-memories.mjs?v=copy55';
+import {memoryAlbum} from './memory-album.mjs?v=copy55';
+import {wardrobe,looks,styleLevel,changeLook,skyArt,studioView,roadmap,roadView,chapterGoals} from './galaxy-looks.mjs?v=copy55';
 import {hasFurnitureSpace,placedCount,furnitureLimit,nextFurnitureLevel} from './furniture-space.mjs?v=space-1';
 import {storyEmotion,socialEmotion} from './story-emotions.mjs';
 import {createIdleRotation,quietInteraction} from './star-emotion-policy.mjs';
 import {emotionFor,eligibleEmotion} from './star-emotion-policy.mjs';
 import {playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs';
-import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs?v=moa54';
+import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs?v=copy55';
 import {giftVoices,giftVoicesEn} from './star-gift-voices.mjs';
-import {variants,variantLayer,selectedVariant,applyVariant} from './ornament-variants.mjs?v=moa54';
+import {variants,variantLayer,selectedVariant,applyVariant} from './ornament-variants.mjs?v=copy55';
 import {starEyes} from './star-eyes.mjs?v=eye-curves-1';
 import {expeditionHistory,unreadStories,EXPEDITION_PAGE_SIZE} from './expedition-history.mjs?journal-limit-1';
 import {isPracticeHost} from './practice-host.mjs';
 import {observingStories} from './observing-stories.mjs';
-import {storyStep,storyRow,recordGroup,disclosureSummary,notificationRow} from './story-timeline.mjs?v=moa54';
-import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar, inviteStar, departedOf} from './star-lifecycle.mjs?v=moa54';
+import {storyStep,storyRow,recordGroup,disclosureSummary,notificationRow} from './story-timeline.mjs?v=copy55';
+import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar, inviteStar, departedOf} from './star-lifecycle.mjs?v=copy55';
 import finalLetters from './final-postcard-text.mjs';
-import {mountFinalPostcard} from './final-postcards.mjs?v=moa54';
+import {mountFinalPostcard} from './final-postcards.mjs?v=copy55';
 import {chapterLevels,travelChapters,discoveryScenes} from './travel-chapters.mjs';
 import {storyNavigation} from './story-navigation.mjs';
 import {motionMs} from './motion-time.mjs';
 import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=popup-355';
 import {bindPostcardFoil} from './postcard-foil.mjs?v=note-cards';
 import {postcardPassages} from './postcard-voices.mjs?v=journal-components';
-import {postcardCard, clueNote, blueprintCard, collectionProgress, choiceFilters} from './journal-components.mjs?v=moa54';
+import {postcardCard, clueNote, blueprintCard, collectionProgress, choiceFilters} from './journal-components.mjs?v=copy55';
 import { trackFirstPlay } from './first-play-analytics.mjs';
-import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=moa54';
+import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=copy55';
 import {portraitReaction} from './portrait-reactions.mjs';
 import {bindPortraitPet} from './petting.mjs?v=action-feedback';
 import {today,sky,skyReason,art,light,observingNotebook,constellationFigure,otherSkyCard,collectOtherSky,otherSkyReason,otherSkyView,distantSkyOptions} from './constellation.mjs?v=observing-cities';
 import {completedPostcards, creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=observing-1';
 import {monthlyStories as practiceStories} from './monthly-story-data.mjs';
-import {monthlyViews} from './monthly-sky-view.mjs?v=moa54';
-import {designs,designCost,designLayer,ornamentGoldCost} from './furniture-designs.mjs?v=moa54';
-import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=moa54';
+import {monthlyViews} from './monthly-sky-view.mjs?v=copy55';
+import {designs,designCost,designLayer,ornamentGoldCost} from './furniture-designs.mjs?v=copy55';
+import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=copy55';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
-import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=moa54';
+import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=copy55';
 import{connectStoryEffects}from'./story-effects.mjs?v=visible-cue-pass';
-import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=moa54';
-import{roomPage,memoryPage}from'./field-book.mjs?v=moa54';
+import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=copy55';
+import{roomPage,memoryPage}from'./field-book.mjs?v=copy55';
 import { starLight, starFace, starAppearance, starLevelScale, crescentFaceInset } from './star-art.mjs?v=db864d7d';
-import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./daily-sparkles.mjs?v=moa54';
+import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./daily-sparkles.mjs?v=copy55';
 import{pickMergeDropTarget}from'./merge-drop.mjs';
-import{startDesk,finishDesk,DESK_ITEMS,deskProgress}from'./desk-exploration.mjs?v=moa54';
-import{mountDeskScene}from'./desk-scene.mjs?v=moa54';
+import{startDesk,finishDesk,DESK_ITEMS,deskProgress}from'./desk-exploration.mjs?v=copy55';
+import{mountDeskScene}from'./desk-scene.mjs?v=copy55';
 import{APP_VERSION,PREFS_KEY,BACKUP_KEY,loadPreferences}from'./player-settings.mjs?v=1.13.81-3f2b718b';
-import{encodeSave,decodeSave,saveSummary,commitImport,MAX_SAVE_BYTES,preserveFarewellMigration,MIGRATION_BACKUP_KEY,snapshotChanged}from'./save-files.mjs?v=moa54';
+import{encodeSave,decodeSave,saveSummary,commitImport,MAX_SAVE_BYTES,preserveFarewellMigration,MIGRATION_BACKUP_KEY,snapshotChanged}from'./save-files.mjs?v=copy55';
 import{createSound}from'./sound.mjs';
-import { showLicenses } from './licenses.mjs?v=moa54';
-import{THEMES,knownDust,syncCollection,themeProgress,setCollectionTarget,targetDust,materialNeeds,essenceRoute,claimTheme,toggleThemeDecor,routeCollection}from'./collection-book.mjs?v=moa54';
+import { showLicenses } from './licenses.mjs?v=copy55';
+import{THEMES,knownDust,syncCollection,themeProgress,setCollectionTarget,targetDust,materialNeeds,essenceRoute,claimTheme,toggleThemeDecor,routeCollection}from'./collection-book.mjs?v=copy55';
 import{CHARACTERS,characterProfile,dustName,firstGreeting,renameDust,rememberPetReaction}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{ROOM_MEMORY,syncRoomMemory,memoryProgress,readRoomMemory,toggleMemoryDecor,keepHomecomingLetter}from'./room-memory.mjs?v=homecoming-return';
-import{firstSteps,nextGoal,goldOverview}from'./progression.mjs?v=moa54';
-import{unlockGalaxy,furnitureQuest,claimFurnitureQuest}from'./furniture-quests.mjs?v=moa54';
+import{firstSteps,nextGoal,goldOverview}from'./progression.mjs?v=copy55';
+import{unlockGalaxy,furnitureQuest,claimFurnitureQuest}from'./furniture-quests.mjs?v=copy55';
 import{HOLD_MS,beginGesture,advanceGesture,armGesture,shouldPlace,insideAdventureGate}from'./room-gestures.mjs?v=action-feedback';
-import{keepPostcard,personality,roomSpot,nearFavorite,companionship,storyCompanion,recipeHint,observeLife,smallWish,claimWish,resumeLife,readLife,journalCards,groupJournalHistory}from'./dust-life.mjs?v=moa54';
-import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,storedCount,currentRoom,ROOM_CHAPTERS,readRoomChapter,claimRoomChapter,equipRoomDecor,roomGuest,claimRoomGuest,routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=moa54';
-import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,upgradeGalaxy,canUpgrade,third,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost,firstExpeditionBonus,basketEssenceBonus}from'./furniture.mjs?moa54';
-import{DEFAULT_DECOR,placeBeside,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=moa54';
-import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=moa54';
+import{keepPostcard,personality,roomSpot,nearFavorite,companionship,storyCompanion,recipeHint,observeLife,smallWish,claimWish,resumeLife,readLife,journalCards,groupJournalHistory}from'./dust-life.mjs?v=copy55';
+import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,storedCount,currentRoom,ROOM_CHAPTERS,readRoomChapter,claimRoomChapter,equipRoomDecor,roomGuest,claimRoomGuest,routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=copy55';
+import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,upgradeGalaxy,canUpgrade,third,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost,firstExpeditionBonus,basketEssenceBonus}from'./furniture.mjs?copy55';
+import{DEFAULT_DECOR,placeBeside,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=copy55';
+import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=copy55';
 import{icon,collectibleGoldArt,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=moa-flame-1';
 import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=away-notice-1';
 
@@ -68,9 +68,9 @@ bindIconFeedback();
 for (const placeholder of document.querySelectorAll('[data-ui-icon]')) {
  placeholder.outerHTML = uiIcon(placeholder.dataset.uiIcon, placeholder.className);
 }
-import{ROOMS,FURNITURE,FAIRY_PRICE,GOLD_PRODUCTION_DIVISOR,buyFairy,materialPrice,installed,GOLD_CAP_MS,baseGoldInterval,goldInterval,goldAmount,goldProduction,collectGold,collectAllGold,buyMaterial,upgradeRoom,toggleFurniture,upgradeFurniture}from'./economy.mjs?v=moa54';
+import{ROOMS,FURNITURE,FAIRY_PRICE,GOLD_PRODUCTION_DIVISOR,buyFairy,materialPrice,installed,GOLD_CAP_MS,baseGoldInterval,goldInterval,goldAmount,goldProduction,collectGold,collectAllGold,buyMaterial,upgradeRoom,toggleFurniture,upgradeFurniture}from'./economy.mjs?v=copy55';
 import{DUSTS,GROUPS,RARITIES,ESSENCES,STAGES,STORIES}from'./dust-data.mjs?v=1.13.81-3f2b718b';
-import{createState,restore,migrateCats,getDust,stage,recipe,checkMix,mix,finishMix,mergeDust,mergeCandidates,firstSola,firstSolaPair,mergeResultLevel,pet,petSparkles,level,unlockedStories,inRoom,storeDust,takeOutDust,swapStoredDust,readStory}from'./dust-engine.mjs?v=moa54';
+import{createState,restore,migrateCats,getDust,stage,recipe,checkMix,mix,finishMix,mergeDust,mergeCandidates,firstSola,firstSolaPair,mergeResultLevel,pet,petSparkles,level,unlockedStories,inRoom,storeDust,takeOutDust,swapStoredDust,readStory}from'./dust-engine.mjs?v=copy55';
 const KEY='tiny-dust-club-v1',$=s=>document.querySelector(s);
 const practiceFlag='dustgame-practice-mode';
 const practiceAllowed=isPracticeHost(location.hostname) && !globalThis.Capacitor?.isNativePlatform?.();
@@ -80,7 +80,7 @@ function isPracticeMode(){if(!practiceAllowed)return false;try{
  return sessionStorage.getItem(practiceFlag)==='on';
 }catch{return false;}}
 const previewEnabled=isPracticeMode();
-const dev=previewEnabled?await import('./dev-scenes.mjs?v=moa54'):null;
+const dev=previewEnabled?await import('./dev-scenes.mjs?v=copy55'):null;
 function gameStorage(){return previewEnabled?sessionStorage:localStorage;}
 import {withSaveLock} from './save-lock.mjs';
 let lastGameSnapshot=null,saveConflict=false,committing=false;
@@ -1315,7 +1315,7 @@ function welcomeNewStar({dust,isNew,mode}){
   });
 }
 
-function guide(){settingsPage(tripCopy('자세한 게임 설명','Detailed game guide'),`<div class="guide-list"><p><b>◌ + ◌ 별 합치기</b>같은 종류의 별을 길게 눌러 다른 친구 위에 놓으면 합쳐져요.<br>빛나는 테두리와 ‘놓으면 레벨업’ 표시를 확인하세요. 겹쳐 놓은 대상의 별명·자리를 유지해요.<br>별을 선택한 뒤 ‘별 합치기’에서 함께할 친구와 결과를 확인해요.<br>${tripCopy('쓰다듬으면 반짝이를 받아요. 한 종류의 마지막 관측을 완료하면, 곁에 남은 같은 종류의 일반 별은 쓰다듬기와 탐험으로도 자라요.','Pet stars to gather sparkles. After completing a species’ final observation, its other ordinary stars also grow through petting and expeditions.')}</p><p><b>♡ 별의 취향과 작은 부탁</b>좋아하는 설치물 가까이에 놓으면 특별한 반응을 보여요.<br>설치물을 Lv.3까지 키우고 곁에 두면 작은 추억이 열려요.<br>${tripCopy('부탁은 한국 시간으로 매일 바뀌어요. 들어준 뒤 나리의 ‘오늘’에서 반짝이를 받으세요.','Wishes change daily at midnight in Korea. Claim your sparkles in Nari’s Today tab after helping a star.')}</p><p><b>▤ 생활 수첩</b>랜덤 탐험을 다녀온 별이 가끔 엽서를 보내요.<br>${tripCopy('받은 엽서는 도감의 ‘엽서’에서 다시 볼 수 있어요.','Find your postcards in Collection → Postcards.')}<br>친구들을 가까이 두면 첫 만남도 기록돼요.<br>접속하지 않은 동안의 기록은 배치와 취향으로 엮은 작은 이야기예요.</p><p><b>↔ 별과 설치물 옮기기</b>몸이나 설치물을 잠깐(약 0.7초) 가만히 누른 뒤 테두리가 나타나면 끌어주세요.<br>원하는 곳에 놓으면 위치가 저장돼요.<br>가만히 누르다 손을 떼면 이동은 취소돼요.<br>‘배치하기’에서는 기다리지 않고 끌 수 있어요.<br>키보드는 선택 후 Alt + 방향키로 옮길 수 있어요.</p><p><b>◉ 별이 모아주는 골드</b>별마다 기본 20~46초에 한 번 골드가 준비돼요.<br>머리 위 골드를 눌러 받아요.<br>상점에서 요정 모아를 데려오면 은하계에 찾아와요.<br>은하계의 모아를 누르거나 상점에서 한 번에 받을 수 있어요.<br>접속 중이든 쉬는 중이든, 별마다 최대 30분의 완성된 생산분을 보관해요.<br>가득 차면 생산이 멈추고, 받아야 다시 모여요.<br>보관함·모험 중에는 생산이 멈추며 이미 모인 골드는 유지돼요.<br>자세한 수치는 ‘성장과 골드 안내’에서 확인할 수 있어요.</p><p><b>⌂ 은하계와 설치물</b>${tripCopy('은하계를 넓히면 별이 머물 자리가 두 곳 늘어요. 모든 확장은 골드 또는 반짝이 중 하나를 골라 써요.','Each expansion adds two spaces for stars. Choose either gold or sparkles at every level.')}<br>${tripCopy('나리의 ‘은하계 성장’ 탭에서 다음 레벨과 이야기 보상을 확인해요.','See the next level and story rewards in Nari’s Galaxy growth tab.')}<br>${tripCopy('임무와 제작 가구는 빈 가구 자리에 놓여요. 자리가 가득 차면 보관함으로 가요. 별 자리는 따로 세요.','Quest and crafted furniture fills free furniture slots, then goes to storage. Star spaces are separate.')}<br>설치물은 Lv.10까지 자라고 단계마다 이야기가 열려요.<br>넣어둔 설치물은 효과가 멈추고 다시 무료로 놓을 수 있어요.<br>작은 상점에서 소행성 암석 조각은 골드로, 감람석 결정과 달 현무암은 반짝이로 사요.</p><p><b>✧ 반짝이 쓰기</b>쓰다듬어서 모은 반짝이는 재료 구매, 은하계 확장, 요정 구매에 써요.</p><p><b>▤ 레벨마다 열리는 이야기</b>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요.<br>Lv.2부터 Lv.6까지 한 편씩, 총 5편을 읽을 수 있어요.</p><p><b>◌ 잠시 보관하기</b>은하계에서 별을 선택한 뒤 ‘보관하기’를 누르세요.<br>하단 ‘보관함’에서 꺼내면 레벨과 이야기가 이어져요.</p><p><b>♡ 살짝 쓰다듬기</b>별 상세에서 별을 문지르면 반짝이를 받아요. 별을 끌면 위치를 옮겨요.</p><p><b>+ 새로운 별 만나기</b>은하계의 빛나는 곳을 눌러 팝업을 열어요.<br>세 재료를 조합하면 정해진 별, 모두 비우면 랜덤한 별이 태어나요.<br>같은 별이 와도 각각 따로 자라요.</p><p><b>⚑ 작은 모험</b>모험 관리인 루미를 누르면 별에게 맞는 목적지와 임무를 무작위로 만나요.<br>별을 루미에게 끌어놓아도 같은 수첩이 열려요. 랜덤 탐험을 누르면 출발해요.<br>루미를 다시 누르면 모험 소식과 돌아온 선물을 확인해요.<br>모험 중에는 돌보기·보관·골드 생산을 잠시 쉬어요.<br>창을 닫아도 모험은 계속되고 보상은 한 번만 받을 수 있어요.</p></div><button class="button primary full" id="guideDone">별 보러 가기</button>`,()=>{$('.modal-card').classList.add('settings-dialog','settings-detail-dialog');$('#guideDone').onclick=close;})}
+function guide(){settingsPage(tripCopy('자세한 게임 설명','Detailed game guide'),`<div class="guide-list"><p><b>◌ + ◌ 별 합치기</b>같은 종류의 별을 길게 눌러 다른 친구 위에 놓으면 합쳐져요.<br>빛나는 테두리와 ‘놓으면 레벨업’ 표시를 확인하세요. 겹쳐 놓은 대상의 별명·자리를 유지해요.<br>별을 선택한 뒤 ‘별 합치기’에서 함께할 친구와 결과를 확인해요.<br>${tripCopy('쓰다듬으면 반짝이를 받아요. 한 종류의 마지막 관측을 완료하면, 곁에 남은 같은 종류의 일반 별은 쓰다듬기와 탐험으로도 자라요.','Pet stars to gather sparkles. After completing a species’ final observation, its other ordinary stars also grow through petting and expeditions.')}</p><p><b>♡ 별의 취향과 작은 부탁</b>좋아하는 설치물 가까이에 놓으면 특별한 반응을 보여요.<br>설치물을 Lv.3까지 키우고 곁에 두면 작은 추억이 열려요.<br>${tripCopy('부탁은 한국 시간으로 매일 바뀌어요. 들어준 뒤 나리의 ‘오늘’에서 반짝이를 받으세요.','Wishes change daily at midnight in Korea. Claim your sparkles in Nari’s Today tab after helping a star.')}</p><p><b>▤ 생활 수첩</b>랜덤 탐험을 다녀온 별이 가끔 엽서를 보내요.<br>${tripCopy('받은 엽서는 도감의 ‘엽서’에서 다시 볼 수 있어요.','Find your postcards in Collection → Postcards.')}<br>친구들을 가까이 두면 첫 만남도 기록돼요.<br>접속하지 않은 동안의 기록은 배치와 취향으로 엮은 작은 이야기예요.</p><p><b>↔ 별과 설치물 옮기기</b>몸이나 설치물을 잠깐(약 0.7초) 가만히 누른 뒤 테두리가 나타나면 끌어주세요.<br>원하는 곳에 놓으면 위치가 저장돼요.<br>가만히 누르다 손을 떼면 이동은 취소돼요.<br>‘배치하기’에서는 기다리지 않고 끌 수 있어요.<br>키보드는 선택 후 Alt + 방향키로 옮길 수 있어요.</p><p><b>◉ 별이 모아주는 골드</b>별마다 기본 20~46초에 한 번 골드가 준비돼요.<br>머리 위 골드를 눌러 받아요.<br>상점에서 요정 모아를 데려오면 은하계에 찾아와요.<br>은하계의 모아를 누르거나 상점에서 한 번에 받을 수 있어요.<br>접속 중이든 쉬는 중이든, 별마다 최대 30분의 완성된 생산분을 보관해요.<br>가득 차면 생산이 멈추고, 받아야 다시 모여요.<br>보관함·모험 중에는 생산이 멈추며 이미 모인 골드는 유지돼요.<br>자세한 수치는 ‘성장과 골드 안내’에서 확인할 수 있어요.</p><p><b>⌂ 은하계와 설치물</b>${tripCopy('은하계를 넓히면 별이 머물 자리가 두 곳 늘어요. 모든 확장은 골드 또는 반짝이 중 하나를 골라 써요.','Each expansion adds two spaces for stars. Choose either gold or sparkles at every level.')}<br>${tripCopy('나리의 ‘은하계 성장’ 탭에서 다음 레벨과 이야기 보상을 확인해요.','See the next level and story rewards in Nari’s Galaxy growth tab.')}<br>${tripCopy('임무와 제작 가구는 빈 가구 자리에 놓여요. 자리가 가득 차면 보관함으로 가요. 별 자리는 따로 세요.','Quest and crafted furniture fills free furniture slots, then goes to storage. Star spaces are separate.')}<br>설치물은 Lv.10까지 자라고 단계마다 이야기가 열려요.<br>넣어둔 설치물은 효과가 멈추고 다시 무료로 놓을 수 있어요.<br>작은 상점에서 소행성 암석 조각은 골드로, 감람석 결정과 달 현무암은 반짝이로 사요.</p><p><b>✧ 반짝이 쓰기</b>쓰다듬어서 모은 반짝이는 재료 구매, 은하계 확장, 요정 구매에 써요.</p><p><b>▤ 레벨마다 열리는 이야기</b>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요.<br>Lv.2부터 Lv.6까지 한 편씩, 총 5편을 읽을 수 있어요.</p><p><b>◌ 잠시 보관하기</b>은하계에서 별을 선택한 뒤 ‘보관하기’를 누르세요.<br>하단 ‘보관함’에서 꺼내면 레벨과 이야기가 이어져요.</p><p><b>♡ 살짝 쓰다듬기</b>별 상세에서 별을 문지르면 반짝이를 받아요. 별을 끌면 위치를 옮겨요.</p><p><b>+ 새로운 별 만나기</b>은하계의 빛나는 곳을 눌러 팝업을 열어요.<br>세 재료를 조합하면 정해진 별, 모두 비우면 랜덤한 별이 태어나요.<br>같은 별이 와도 각각 따로 자라요.</p><p><b>⚑ 작은 모험</b>루미를 누르거나 별을 루미에게 끌어놓으면 탐험 수첩이 열려요.<br>‘랜덤 탐험’을 고른 뒤 ‘탐험 보내기’를 눌러요. 목적지를 직접 골랐다면 ‘탐험 시작’을 눌러요.<br>루미를 다시 누르면 모험 소식과 돌아온 선물을 확인해요.<br>귀환 보상을 받을 때까지 떠난 별은 돌보기·보관·골드 생산을 쉬어요.<br>창을 닫아도 모험은 계속되고 보상은 한 번만 받을 수 있어요.</p></div><button class="button primary full" id="guideDone">별 보러 가기</button>`,()=>{$('.modal-card').classList.add('settings-dialog','settings-detail-dialog');$('#guideDone').onclick=close;})}
 function settingsSwitch(id,label,description,checked){
  return `<label class="setting-switch"><span><span id="${id}Label">${label}</span>${description?`<small id="${id}Description">${description}</small>`:''}</span><span class="switch-control"><input id="${id}" type="checkbox" role="switch" aria-labelledby="${id}Label" ${description?`aria-describedby="${id}Description"`:''} ${checked?'checked':''}><span class="switch-track" aria-hidden="true"></span></span></label>`;
 }
@@ -1943,7 +1943,7 @@ function zoneButton(){
  if(total<2)return '';
  return `<button type="button" class="button secondary zone-switch" translate="no" data-zones aria-label="${tripCopy('공간 전환 및 배치','Switch and arrange zones')} · ${esc(zoneTitle(state,currentZone(state),tripCopy))}"><span>${esc(state.zones?.names?.[currentZone(state)]||tripCopy('공간','Zone'))}</span> ${currentZone(state)+1}/${total} ${uiIcon('next')}</button>`;
 }
-import {drawSky,validSky,skyLevel} from './personal-sky.mjs?v=moa54';
+import {drawSky,validSky,skyLevel} from './personal-sky.mjs?v=copy55';
 function mySkyEntry(){
  return state.roomLevel>=skyLevel?`<button class="button secondary full" data-my-sky>${tripCopy('나만의 별자리','My constellation')}</button>`:'';
 }
@@ -2214,7 +2214,7 @@ function roomPaymentControls(room,showSlot=true) {
   const missing=Math.max(0,room.cost-state.sparkles);
   const have=state.sparkles.toLocaleString(userPrefs.language),cost=room.cost.toLocaleString(userPrefs.language);
   const funds=tripCopy(`반짝이 보유 ${have}개 · 필요 ${cost}개`,`Sparkles: ${have} owned, ${cost} needed`);
-  const action=missing ? tripCopy(`반짝이 ${missing.toLocaleString('ko')}개 부족`,`Need ${missing.toLocaleString('en')} more sparkles`) : tripCopy('은하계 넓히기','Expand galaxy');
+  const action=missing ? tripCopy(`반짝이 ${missing.toLocaleString('ko')}개 부족`,`Need ${missing.toLocaleString('en')} more ${missing===1?'sparkle':'sparkles'}`) : tripCopy('은하계 넓히기','Expand galaxy');
   return `<div class="room-payment">
    <div class="room-funding-label"><span>${uiIcon('sparkle')}${tripCopy('반짝이','Sparkles')}</span><span>${tripCopy(`보유 ${have} / 필요 ${cost}`,`${have} owned / ${cost} needed`)}</span></div>
    <progress value="${Math.min(state.sparkles,room.cost)}" max="${room.cost}" aria-label="${funds}"></progress>
@@ -3012,7 +3012,7 @@ function economyBook(fromSettings=false){
  const baseRows=RARITIES.map(r=>{const samples=DUSTS.filter(d=>d.rarity===r.id).map(d=>baseGoldInterval(d)/1000);return [r.name,`${Math.min(...samples)}~${Math.max(...samples)}초`,`${goldAmount(baseState,{...DUSTS.find(d=>d.rarity===r.id),xp:0})} 골드`];});
  const currentRows=residents.map(p=>[getDust(p.dust.id).name+` <small>Lv.${level(p.dust.xp)}</small>`,`${goldInterval(state,p.dust)/1000}초`,`${goldAmount(state,p.dust)} 골드`,`${p.amount} 골드${p.capped?' · 가득 참':''}`]);
  const open=fromSettings?settingsPage:modal;
- open('성장과 골드 안내',`<div class="economy-book">${offlineReturn?`<p>돌아온 소식 · 받을 골드 ${goldOverview(state).ready}개</p>`:''}<p class="economy-lead">지금 할 일은 나리의 별빛 임무에서 이어가요.<br>아래 표는 실제 게임에 적용된 수치예요.</p><section><h3>처음 만나는 세 걸음</h3><p>새 게임은 60 골드와 반짝이 6개로 시작해요. 기존 기록의 재화는 그대로 유지해요.</p>${economyTable(['행동','필요한 재화','얻는 것'],[['별 탄생','무료 · 재료 없이 랜덤','별 1마리'],['첫 이야기','같은 종류 Lv.1 두 마리 합치기','첫 이야기 해금'],['첫 설치물','별의 첫 이야기 읽기','합치기 반짝이 +1 · 설치물 이야기']])}<p>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요. 성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요. 반짝이는 재료와 요정, 은하계 확장에 써요. 모든 은하계 확장에는 골드 또는 반짝이를 선택할 수 있어요. 설치물 강화와 새 장식 제작에도 골드를 써요.</p></section><section class="offline-policy"><h3>골드는 최대 30분까지 쌓여요</h3><p>은하계에 남은 별이 접속 중에도, 창을 닫은 동안에도 모아요. 별별 30분에 해당하는 <b>완성된 생산 횟수</b>까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.</p><p><b>받는 방법</b> 머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 돌아왔다고 자동 지급되지는 않아요.</p><small>예: Lv.1 솔라 · 기본 20초마다 1 골드 → 최대 90회, 90 골드. 레벨·방·설치물에 따라 실제 수치가 달라져요. 기기 시간을 기준으로 계산해요.</small></section><section><h3>골드 생산량</h3><p>기본값은 Lv.1 · 작은 쉼터 · 설치물 없음 기준이에요. 같은 희귀도 안에서도 별마다 간격이 달라요.</p>${economyTable(['희귀도','기본 생산 간격','1회 생산'],baseRows)}<p>${goldRules()}</p>${currentRows.length?`<h4>지금 우리 은하계 · 적용된 효과 포함</h4>${economyTable(['별','생산 간격','1회 생산','지금 받을 양'],currentRows)}`:'<p>은하계에 쉬는 별이 오면 현재 생산량이 여기에 표시돼요.</p>'}<details class="ui-disclosure">${disclosureSummary(tripCopy('50종 기본 생산표 펼치기','View all 50 production rates'))}${economyTable(['별','희귀도','생산 간격','1회 생산'],DUSTS.map(d=>[d.name,find(RARITIES,d.rarity).name,`${baseGoldInterval(d)/1000}초`,`${goldAmount(baseState,{...d,xp:0})} 골드`]))}</details></section><section><h3>설치물 획득 · 업그레이드</h3><p>퀘스트 설치물은 Lv.1로 받아 같은 비용표에 따라 Lv.10까지 강화해요. 제작 가구는 별도 비용을 사용하고, 귀가의 별모빌은 강화하지 않아요. 회수·재배치는 무료예요.</p>${economyTable(['설치물','획득 퀘스트','처음 놓았을 때'],FURNITURE.map(f=>[f.name,furnitureQuest(state,f.id).condition,furnitureEffect({...state,ownedFurniture:[f.id],furnitureLevels:{[f.id]:1}},f.id)]))}${economyTable(['업그레이드','비용','열리는 것'],Array.from({length:9},(_,i)=>i+2).map(l=>[`Lv.${l-1} → ${l}`,`${upgradeCost({...state,ownedFurniture:['rug'],furnitureLevels:{rug:l-1}},'rug')} 골드`,`${tripCopy('은하계','Galaxy')} Lv.${upgradeGalaxy[l]} · ${tripCopy('이야기','Story')} ${l}`]))}<p>${tripCopy('Lv.10까지 일반 가구는 총 39,350골드, 제작 가구는 현재 레벨 × 20골드로 총 900골드가 들어요. 강화 조건은 은하계 레벨을 따라요.','Upgrading to Lv.10 costs 39,350 gold for regular furniture or 900 for crafted furniture (current level × 20 gold). Both follow the galaxy level requirements.')}</p></section><section><h3>${tripCopy('은하계 확장 비용과 보상','Galaxy expansion costs and rewards')}</h3><p>한 단계씩 확장해요. 골드 또는 반짝이 중 하나만 사용해요. 주요 단계의 비용은 아래 표, 전체 비용은 성장 지도에서 확인해요.</p>${economyTable(['방','업그레이드','골드 보너스','방 / 보관함'],ROOMS.filter(r=>r.level<=6||r.level===25||r.level%10===0).map((r)=>[`Lv.${r.level} ${r.name}`,r.level>1?roomCostText(r):'시작 방',`+${r.bonus}%`,`${r.capacity} / ${r.storage}자리`]))}</section><section><h3>반짝이로 만나는 요정과 조합 재료</h3>${economyTable(['구매 항목','비용'],[['골드 요정 모아',`반짝이 ${FAIRY_PRICE}개 · 한 번 구매`],['그룹 재료 1개','반짝이 8개'],['보통 / 특별 / 희귀 재료 1개',`반짝이 ${materialPrice('rarity','common',state)} / ${materialPrice('rarity','rare',state)} / ${materialPrice('rarity','legend',state)}개`],['정수 1개','반짝이 3개']])}<p>확정 조합은 그룹 1개 + 희귀도 1개 + 정수 3 / 5 / 8개를 사용해요. 전부 상점에서 산다면 반짝이 보통 ${8+materialPrice('rarity','common',state)+9} · 특별 ${8+materialPrice('rarity','rare',state)+15} · 희귀 ${8+materialPrice('rarity','legend',state)+24}개예요. 조합대를 놓으면 위 가격에 할인이 반영돼요. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요.</p></section><button class="button primary full" data-page="room">우리 은하계에서 목표 이어가기 →</button></div>`);
+ open('성장과 골드 안내',`<div class="economy-book">${offlineReturn?`<p>돌아온 소식 · 받을 골드 ${goldOverview(state).ready}개</p>`:''}<p class="economy-lead">지금 할 일은 나리의 별빛 임무에서 이어가요.<br>아래 표는 실제 게임에 적용된 수치예요.</p><section><h3>처음 만나는 세 걸음</h3><p>새 게임은 60 골드와 반짝이 6개로 시작해요. 기존 기록의 재화는 그대로 유지해요.</p>${economyTable(['행동','필요한 재화','얻는 것'],[['별 탄생','무료 · 재료 없이 랜덤','별 1마리'],['첫 이야기','같은 종류 Lv.1 두 마리 합치기','첫 이야기 해금'],['첫 설치물','별의 첫 이야기 읽기','합치기 반짝이 +1 · 설치물 이야기']])}<p>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요. 성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요. 반짝이는 재료와 요정, 은하계 확장에 써요. 모든 은하계 확장에는 골드 또는 반짝이를 선택할 수 있어요. 설치물 강화와 새 장식 제작에도 골드를 써요.</p></section><section class="offline-policy"><h3>골드는 최대 30분까지 쌓여요</h3><p>은하계에 남은 별이 접속 중에도, 창을 닫은 동안에도 모아요. 별별 30분에 해당하는 <b>완성된 생산 횟수</b>까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.</p><p><b>받는 방법</b> 머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 돌아왔다고 자동 지급되지는 않아요.</p><small>예: Lv.1 솔라 · 기본 20초마다 1 골드 → 최대 90회, 90 골드. 레벨·방·설치물에 따라 실제 수치가 달라져요. 기기 시간을 기준으로 계산해요.</small></section><section><h3>골드 생산량</h3><p>기본값은 Lv.1 · 작은 쉼터 · 설치물 없음 기준이에요. 같은 희귀도 안에서도 별마다 간격이 달라요.</p>${economyTable(['희귀도','기본 생산 간격','1회 생산'],baseRows)}<p>${goldRules()}</p>${currentRows.length?`<h4>지금 우리 은하계 · 적용된 효과 포함</h4>${economyTable(['별','생산 간격','1회 생산','지금 받을 양'],currentRows)}`:'<p>은하계에 쉬는 별이 오면 현재 생산량이 여기에 표시돼요.</p>'}<details class="ui-disclosure">${disclosureSummary(tripCopy('50종 기본 생산표 펼치기','View all 50 production rates'))}${economyTable(['별','희귀도','생산 간격','1회 생산'],DUSTS.map(d=>[d.name,find(RARITIES,d.rarity).name,`${baseGoldInterval(d)/1000}초`,`${goldAmount(baseState,{...d,xp:0})} 골드`]))}</details></section><section><h3>설치물 획득 · 업그레이드</h3><p>퀘스트 설치물은 Lv.1로 받아 같은 비용표에 따라 Lv.10까지 강화해요. 제작 가구는 별도 비용을 사용하고, 귀가의 별모빌은 강화하지 않아요. 회수·재배치는 무료예요.</p>${economyTable(['설치물','획득 퀘스트','처음 놓았을 때'],FURNITURE.map(f=>[f.name,furnitureQuest(state,f.id).condition,furnitureEffect({...state,ownedFurniture:[f.id],furnitureLevels:{[f.id]:1}},f.id)]))}${economyTable(['업그레이드','비용','열리는 것'],Array.from({length:9},(_,i)=>i+2).map(l=>[`Lv.${l-1} → ${l}`,`${upgradeCost({...state,ownedFurniture:['rug'],furnitureLevels:{rug:l-1}},'rug')} 골드`,`${tripCopy('은하계','Galaxy')} Lv.${upgradeGalaxy[l]} · ${tripCopy('이야기','Story')} ${l}`]))}<p>${tripCopy('Lv.10까지 일반 가구는 총 39,350골드, 제작 가구는 현재 레벨 × 20골드로 총 900골드가 들어요. 강화 조건은 은하계 레벨을 따라요.','Upgrading to Lv.10 costs 39,350 gold for regular furniture or 900 for crafted furniture (current level × 20 gold). Both follow the galaxy level requirements.')}</p></section><section><h3>${tripCopy('은하계 확장 비용과 보상','Galaxy expansion costs and rewards')}</h3><p>한 단계씩 확장해요. 골드 또는 반짝이 중 하나만 사용해요. 주요 단계의 비용은 아래 표, 전체 비용은 성장 지도에서 확인해요.</p>${economyTable(['방','업그레이드','골드 보너스','방 / 보관함'],ROOMS.filter(r=>r.level<=6||r.level===25||r.level%10===0).map((r)=>[`Lv.${r.level} ${r.name}`,r.level>1?roomCostText(r):'시작 방',`+${r.bonus}%`,`${r.capacity} / ${r.storage}자리`]))}</section><section><h3>반짝이로 만나는 요정과 조합 재료</h3>${economyTable(['구매 항목','비용'],[['골드 요정 모아',`반짝이 ${FAIRY_PRICE}개 · 한 번 구매`],['그룹 재료 1개','반짝이 8개'],['보통 / 특별 / 희귀 재료 1개',`반짝이 ${materialPrice('rarity','common',state)} / ${materialPrice('rarity','rare',state)} / ${materialPrice('rarity','legend',state)}개`],['정수 1개','반짝이 3개']])}<p>확정 조합은 그룹 1개 + 희귀도 1개 + 정수 3 / 5 / 8개를 사용해요. 전부 상점에서 산다면 반짝이 보통 ${8+materialPrice('rarity','common',state)+9} · 특별 ${8+materialPrice('rarity','rare',state)+15} · 희귀 ${8+materialPrice('rarity','legend',state)+24}개예요. 궤도 실험실을 놓으면 희귀도 재료 할인이 위 가격에 반영돼요. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요.</p></section><button class="button primary full" data-page="room">우리 은하계에서 목표 이어가기 →</button></div>`);
  $('.modal-card').classList.add('economy-dialog');
 }
 
@@ -3830,6 +3830,7 @@ function departureOptions(pet,target){
  return `<div class="trip-destination-summary"><small>${tripCopy('탐험 목적지','Destination')}</small><strong>${d?esc(displayCopy(d.name)):tripCopy('랜덤 탐험','Random trip')}</strong><p>${d?tripCopy('재료를 가져와요. 엽서와 별빛은 랜덤 탐험에서 얻어요.','Bring back materials. Random trips can also earn postcards and starlight.'):tripCopy('엽서와 관측 별빛을 발견할 수 있어요.','Discover postcards and observation starlight.')}</p>${expeditionBonusPreview({postcard:!d,includeBase:true,essenceId:d?.rewardEssence})}</div>
   <details class="lumi-options ui-disclosure">${disclosureSummary(tripCopy('목적지 변경','Change destination'))}
   ${tripButton(tripCopy('랜덤 탐험 · 엽서와 별빛','Random trip · Postcards and starlight'),'data-trip-plan="random"')}${menu}</details>
+  ${state.dusts.length===1?'<p>'+tripCopy('귀환 보상을 받을 때까지 이 별은 골드 생산을 쉬어요.','This star stops producing gold until you claim the return rewards.')+'</p>':''}
   <button class="button primary full action-large" data-trip-start="${d?target:''}">${d?tripCopy(d.name+' 탐험 시작','Set out for '+displayCopy(d.name)):tripCopy(name+' 탐험 보내기','Send '+name+' exploring')}</button>`;
 }
 function lumiDistantCard(target=''){

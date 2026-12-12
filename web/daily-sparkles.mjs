@@ -1,8 +1,8 @@
-import{activeLevel,dailySparkleBonus,jarInterval}from'./furniture.mjs?moa54';
+import{activeLevel,dailySparkleBonus,jarInterval}from'./furniture.mjs?copy55';
 import{DUSTS}from'./dust-data.mjs?v=1.13.81-3f2b718b';
-import{isAway}from'./adventures.mjs?v=moa54';
-import{MIN_ROOM_Y}from'./room-layout.mjs?v=moa54';
-import {zoneCount} from './galaxy-zones.mjs?v=moa54';
+import{isAway}from'./adventures.mjs?v=copy55';
+import{MIN_ROOM_Y}from'./room-layout.mjs?v=copy55';
+import {zoneCount} from './galaxy-zones.mjs?v=copy55';
 export const sparkleDay=now=>Math.floor((now+9*60*60*1000)/86400000);
 export function startDailySparkle(d,now=Date.now()){d.sparkleDropDay=sparkleDay(now);}
 export function initDailySparkles(s,now=Date.now()){

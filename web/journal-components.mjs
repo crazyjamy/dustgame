@@ -1,4 +1,4 @@
-import {escapeText, sentenceMarkup} from './story-text.mjs?v=moa54';
+import {escapeText, sentenceMarkup} from './story-text.mjs?v=copy55';
 import {ESSENCES} from './dust-data.mjs?v=1.13.81-3f2b718b';
 import {uiIcon} from './ui-icons.mjs?v=db864d7d';
 import {furnitureArt, icon} from './icons.mjs?v=window-art-1';

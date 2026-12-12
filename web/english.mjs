@@ -1,15 +1,15 @@
 import {POSTCARD_TITLES} from './postcard-titles.mjs';
 import {DUSTS} from './dust-data.mjs?v=1.13.81-3f2b718b';
-import interfaceCopy from './en-interface.mjs?v=moa54';
+import interfaceCopy from './en-interface.mjs?v=copy55';
 import skyA from './en-sky-a.mjs?v=64ae6460';
 import skyB from './en-sky-b.mjs?v=64ae6460';
 import skyC from './en-sky-c.mjs?v=64ae6460';
 import stars from './en-stars.mjs?v=64ae6460';
 import * as memories from './en-memories.mjs?v=64ae6460';
-import * as world from './en-world.mjs?moa54';
+import * as world from './en-world.mjs?copy55';
 import controlsA from './en-ui-patterns-a.mjs?v=notes-dec01';
-import controlsB from './en-ui-patterns-b.mjs?v=english-copy-380';
-import controlsC from './en-ui-patterns-c.mjs?v=english-copy-380';
+import controlsB from './en-ui-patterns-b.mjs?v=copy55';
+import controlsC from './en-ui-patterns-c.mjs?v=copy55';
 // Player-facing copy. Source text and save identifiers remain in their original language.
 const copy = new Map(`
 게임 사용법 · 처음 안내|Welcome guide
@@ -207,7 +207,7 @@ const patterns = [
   [/^첫날 안내 (.+)$/, 'Welcome guide $1'],
   [/^(\d+)마리 · 조합 기록됨$/, '$1 owned · Recipe saved'],
   [/^(\/?\s*\d+)마리$/, '$1 stars'],
-  [/^반짝이 ([\d,]+)개 부족$/, 'Need $1 more sparkles'],
+  [/^반짝이 ([\d,]+)개 부족$/, (_, n) => 'Need ' + n + (n === '1' ? ' more sparkle' : ' more sparkles')],
   [/^반짝이 ([\d,]+)개로 업그레이드$/, 'Upgrade for $1 sparkles'],
 ];
 

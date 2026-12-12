@@ -1,5 +1,5 @@
-import {starZone,propZone} from './galaxy-zones.mjs?v=moa54';
-import{wishReward}from'./furniture.mjs?moa54';
+import {starZone,propZone} from './galaxy-zones.mjs?v=copy55';
+import{wishReward}from'./furniture.mjs?copy55';
 import{personalPostcard}from'./postcard-voices.mjs?v=journal-components';
 import {POSTCARD_TITLES} from './postcard-titles.mjs';
 import{characterProfile,petReaction}from'./dust-character.mjs?v=1.13.81-3f2b718b';

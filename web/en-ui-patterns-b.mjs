@@ -2,7 +2,7 @@
 const stars = n => n === '1' ? '1 star' : n + ' stars';
 export default [
   [/^루미 · 확인할 귀환 (\d+)건$/, (_,n)=>'Lumi · '+n+' expedition return'+(n==='1'?'':'s')+' to collect'],
-  [/^반짝이 (\d+)개를 더 모으면 돼요\.$/, 'Collect $1 more sparkles.'],
+  [/^반짝이 (\d+)개를 더 모으면 돼요\.$/, (_, n) => 'Collect ' + n + (n === '1' ? ' more sparkle.' : ' more sparkles.')],
   [/^(\d+)화$/, 'Chapter $1'],
   [/^(\d{4}-\d{2}-\d{2}) · 별자리 이야기$/, '$1 · Constellation stories'],
   [/^보유 (\d+) \/ 필요 (\d+)$/, '$1 owned / $2 needed'],

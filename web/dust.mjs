@@ -1,63 +1,63 @@
-import {wardrobe,looks,styleLevel,changeLook,skyArt,studioView,roadmap,roadView,stepView} from './galaxy-looks.mjs?v=studio42ui';
+import {wardrobe,looks,styleLevel,changeLook,skyArt,studioView,roadmap,roadView,chapterGoals} from './galaxy-looks.mjs?v=map43';
 import {hasFurnitureSpace,placedCount,furnitureLimit,nextFurnitureLevel} from './furniture-space.mjs?v=space-1';
 import {storyEmotion,socialEmotion} from './story-emotions.mjs';
 import {createIdleRotation,quietInteraction} from './star-emotion-policy.mjs';
 import {emotionFor,eligibleEmotion} from './star-emotion-policy.mjs';
 import {playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs';
-import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs?v=studio42ui';
+import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs?v=map43';
 import {giftVoices,giftVoicesEn} from './star-gift-voices.mjs';
-import {variants,variantLayer,selectedVariant,applyVariant} from './ornament-variants.mjs?v=studio42ui';
+import {variants,variantLayer,selectedVariant,applyVariant} from './ornament-variants.mjs?v=map43';
 import {starEyes} from './star-eyes.mjs?v=eye-curves-1';
 import {expeditionHistory,unreadStories,EXPEDITION_PAGE_SIZE} from './expedition-history.mjs?journal-limit-1';
 import {isPracticeHost} from './practice-host.mjs';
 import {observingStories} from './observing-stories.mjs';
-import {storyStep,storyRow,recordGroup,disclosureSummary,notificationRow} from './story-timeline.mjs?v=studio42ui';
-import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar, inviteStar, departedOf} from './star-lifecycle.mjs?v=studio42ui';
+import {storyStep,storyRow,recordGroup,disclosureSummary,notificationRow} from './story-timeline.mjs?v=map43';
+import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar, inviteStar, departedOf} from './star-lifecycle.mjs?v=map43';
 import finalLetters from './final-postcard-text.mjs';
-import {mountFinalPostcard} from './final-postcards.mjs?v=studio42ui';
+import {mountFinalPostcard} from './final-postcards.mjs?v=map43';
 import {chapterLevels,travelChapters,discoveryScenes} from './travel-chapters.mjs';
 import {storyNavigation} from './story-navigation.mjs';
 import {motionMs} from './motion-time.mjs';
 import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=popup-355';
 import {bindPostcardFoil} from './postcard-foil.mjs?v=note-cards';
 import {postcardPassages} from './postcard-voices.mjs?v=journal-components';
-import {postcardCard, clueNote, blueprintCard, collectionProgress, choiceFilters} from './journal-components.mjs?v=studio42ui';
+import {postcardCard, clueNote, blueprintCard, collectionProgress, choiceFilters} from './journal-components.mjs?v=map43';
 import { trackFirstPlay } from './first-play-analytics.mjs';
-import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=studio42ui';
+import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=map43';
 import {portraitReaction} from './portrait-reactions.mjs';
 import {bindPortraitPet} from './petting.mjs?v=action-feedback';
 import {today,sky,skyReason,art,light,observingNotebook,constellationFigure,otherSkyCard,collectOtherSky,otherSkyReason,otherSkyView,distantSkyOptions} from './constellation.mjs?v=observing-cities';
 import {completedPostcards, creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=observing-1';
 import {monthlyStories as practiceStories} from './monthly-story-data.mjs';
-import {monthlyViews} from './monthly-sky-view.mjs?v=studio42ui';
-import {designs,designCost,designLayer,ornamentGoldCost} from './furniture-designs.mjs?v=studio42ui';
-import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=studio42ui';
+import {monthlyViews} from './monthly-sky-view.mjs?v=map43';
+import {designs,designCost,designLayer,ornamentGoldCost} from './furniture-designs.mjs?v=map43';
+import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=map43';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=1.13.81-3f2b718b';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=1.13.81-3f2b718b';
-import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=studio42ui';
+import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=map43';
 import{connectStoryEffects}from'./story-effects.mjs?v=visible-cue-pass';
-import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=studio42ui';
-import{roomPage,memoryPage}from'./field-book.mjs?v=studio42ui';
+import{sharedRecords,readableRecords,nextStoryClue}from'./star-records.mjs?v=map43';
+import{roomPage,memoryPage}from'./field-book.mjs?v=map43';
 import { starLight, starFace, starAppearance, starLevelScale, crescentFaceInset } from './star-art.mjs?v=db864d7d';
-import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./daily-sparkles.mjs?v=studio42ui';
+import{dropDailySparkles,collectDailySparkle,autoCollectDailySparkles}from'./daily-sparkles.mjs?v=map43';
 import{pickMergeDropTarget}from'./merge-drop.mjs';
-import{startDesk,finishDesk,DESK_ITEMS,deskProgress}from'./desk-exploration.mjs?v=studio42ui';
-import{mountDeskScene}from'./desk-scene.mjs?v=studio42ui';
+import{startDesk,finishDesk,DESK_ITEMS,deskProgress}from'./desk-exploration.mjs?v=map43';
+import{mountDeskScene}from'./desk-scene.mjs?v=map43';
 import{APP_VERSION,PREFS_KEY,BACKUP_KEY,loadPreferences}from'./player-settings.mjs?v=1.13.81-3f2b718b';
-import{encodeSave,decodeSave,saveSummary,commitImport,MAX_SAVE_BYTES,preserveFarewellMigration,MIGRATION_BACKUP_KEY,hasConcurrentProgress}from'./save-files.mjs?v=studio42ui';
+import{encodeSave,decodeSave,saveSummary,commitImport,MAX_SAVE_BYTES,preserveFarewellMigration,MIGRATION_BACKUP_KEY,hasConcurrentProgress}from'./save-files.mjs?v=map43';
 import{createSound}from'./sound.mjs';
-import { showLicenses } from './licenses.mjs?v=studio42ui';
-import{THEMES,knownDust,syncCollection,themeProgress,setCollectionTarget,targetDust,materialNeeds,essenceRoute,claimTheme,toggleThemeDecor,routeCollection}from'./collection-book.mjs?v=studio42ui';
+import { showLicenses } from './licenses.mjs?v=map43';
+import{THEMES,knownDust,syncCollection,themeProgress,setCollectionTarget,targetDust,materialNeeds,essenceRoute,claimTheme,toggleThemeDecor,routeCollection}from'./collection-book.mjs?v=map43';
 import{CHARACTERS,characterProfile,dustName,firstGreeting,renameDust,rememberPetReaction}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{ROOM_MEMORY,syncRoomMemory,memoryProgress,readRoomMemory,toggleMemoryDecor,keepHomecomingLetter}from'./room-memory.mjs?v=homecoming-return';
-import{firstSteps,nextGoal,goldOverview}from'./progression.mjs?v=studio42ui';
-import{unlockGalaxy,furnitureQuest,claimFurnitureQuest}from'./furniture-quests.mjs?v=studio42ui';
+import{firstSteps,nextGoal,goldOverview}from'./progression.mjs?v=map43';
+import{unlockGalaxy,furnitureQuest,claimFurnitureQuest}from'./furniture-quests.mjs?v=map43';
 import{HOLD_MS,beginGesture,advanceGesture,armGesture,shouldPlace,insideAdventureGate}from'./room-gestures.mjs?v=action-feedback';
-import{keepPostcard,personality,roomSpot,nearFavorite,companionship,storyCompanion,recipeHint,observeLife,smallWish,claimWish,resumeLife,readLife,journalCards,groupJournalHistory}from'./dust-life.mjs?v=studio42ui';
-import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,storedCount,currentRoom,ROOM_CHAPTERS,readRoomChapter,claimRoomChapter,equipRoomDecor,roomGuest,claimRoomGuest,routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=studio42ui';
-import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,upgradeGalaxy,canUpgrade,third,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost,firstExpeditionBonus,basketEssenceBonus}from'./furniture.mjs?studio42ui';
-import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=studio42ui';
-import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=studio42ui';
+import{keepPostcard,personality,roomSpot,nearFavorite,companionship,storyCompanion,recipeHint,observeLife,smallWish,claimWish,resumeLife,readLife,journalCards,groupJournalHistory}from'./dust-life.mjs?v=map43';
+import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,storedCount,currentRoom,ROOM_CHAPTERS,readRoomChapter,claimRoomChapter,equipRoomDecor,roomGuest,claimRoomGuest,routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=map43';
+import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,upgradeGalaxy,canUpgrade,third,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost,firstExpeditionBonus,basketEssenceBonus}from'./furniture.mjs?map43';
+import{DEFAULT_DECOR,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=map43';
+import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=map43';
 import{icon,collectibleGoldArt,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=moa-flame-1';
 import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=away-notice-1';
 
@@ -65,9 +65,9 @@ bindIconFeedback();
 for (const placeholder of document.querySelectorAll('[data-ui-icon]')) {
  placeholder.outerHTML = uiIcon(placeholder.dataset.uiIcon, placeholder.className);
 }
-import{ROOMS,FURNITURE,FAIRY_PRICE,GOLD_PRODUCTION_DIVISOR,buyFairy,materialPrice,installed,GOLD_CAP_MS,baseGoldInterval,goldInterval,goldAmount,goldProduction,collectGold,collectAllGold,buyMaterial,upgradeRoom,toggleFurniture,upgradeFurniture}from'./economy.mjs?v=studio42ui';
+import{ROOMS,FURNITURE,FAIRY_PRICE,GOLD_PRODUCTION_DIVISOR,buyFairy,materialPrice,installed,GOLD_CAP_MS,baseGoldInterval,goldInterval,goldAmount,goldProduction,collectGold,collectAllGold,buyMaterial,upgradeRoom,toggleFurniture,upgradeFurniture}from'./economy.mjs?v=map43';
 import{DUSTS,GROUPS,RARITIES,ESSENCES,STAGES,STORIES}from'./dust-data.mjs?v=1.13.81-3f2b718b';
-import{createState,restore,migrateCats,getDust,stage,recipe,checkMix,mix,finishMix,mergeDust,mergeCandidates,firstSola,firstSolaPair,mergeResultLevel,pet,petSparkles,level,unlockedStories,inRoom,storeDust,takeOutDust,swapStoredDust,readStory}from'./dust-engine.mjs?v=studio42ui';
+import{createState,restore,migrateCats,getDust,stage,recipe,checkMix,mix,finishMix,mergeDust,mergeCandidates,firstSola,firstSolaPair,mergeResultLevel,pet,petSparkles,level,unlockedStories,inRoom,storeDust,takeOutDust,swapStoredDust,readStory}from'./dust-engine.mjs?v=map43';
 const KEY='tiny-dust-club-v1',$=s=>document.querySelector(s);
 const practiceFlag='dustgame-practice-mode';
 const practiceAllowed=isPracticeHost(location.hostname) && !globalThis.Capacitor?.isNativePlatform?.();
@@ -77,7 +77,7 @@ function isPracticeMode(){if(!practiceAllowed)return false;try{
  return sessionStorage.getItem(practiceFlag)==='on';
 }catch{return false;}}
 const previewEnabled=isPracticeMode();
-const dev=previewEnabled?await import('./dev-scenes.mjs?v=studio42ui'):null;
+const dev=previewEnabled?await import('./dev-scenes.mjs?v=map43'):null;
 function gameStorage(){return previewEnabled?sessionStorage:localStorage;}
 let state,activeScene=null,saveBlocked=false,damagedRaw=null,migrationBackupFailed=false;
 try {
@@ -504,7 +504,19 @@ function archivedPostcards(completed){
  return `<div class="final-letters">${completed.map(([id])=>archiveButton(id)).join('')}${memories}</div>`;
 }
 
-function storyBookSection(section,uid,empty){
+function friendshipHint(d,entries){
+ const pair=companionship(state,d);
+ if(pair){
+  const name=esc(pair.other.nickname||displayCopy(getDust(pair.other.id).name));
+  return name+' · '+(pair.kind==='nap'?tripCopy('나란히 낮잠 중','Napping together'):tripCopy('그림자 놀이 중','Playing with shadows'));
+ }
+ if(d.stored)return tripCopy('보관함에서 쉬고 있어요.','Resting in storage.');
+ if(isAway(state,d.uid))return tripCopy('탐험에서 돌아오면 친구를 만날 수 있어요.','Friends can meet after the trip.');
+ if(!roomResidents(state).some(other=>other.uid!==d.uid))
+  return tripCopy('은하계에 다른 별이 오면 가까이 놓아 보세요.','When another star arrives, place them close together.');
+ return entries.some(e=>e.kind==='friend')?tripCopy('떨어져 있어도 첫 만남은 기억해요.','They remember their first meeting even when apart.'):tripCopy('별 두 마리를 가까이 놓으면 첫 만남이 기록돼요.','Place two stars close together to record their first meeting.');
+}
+function storyBookSection(section,uid,empty,friendHint=''){
  const {id,title,entries}=section;
  const rowOptions=e=>({icon:e.kind==='postcard'?'mail':'story',title:e.title,label:e.label,available:e.available,unread:!e.read,action:`data-shared-entry="${uid}|${e.key}"`});
  let count=entries.filter(e=>e.available).length+'편';
@@ -517,13 +529,13 @@ function storyBookSection(section,uid,empty){
   const steps=chapters.map(e=>storyStep(e.available,rowOptions(e))).join('');
   content=`<ol class="growth-timeline" role="list">${steps}</ol>`+recordGroup(entries.filter(e=>e.kind!=='growth').map(row),'','divided','group');
  }
- return `<section class="shared-record-section" aria-labelledby="record-heading-${id}"><header><h3 id="record-heading-${id}">${title}</h3><small>${count}</small></header>${entries.length?content:`<p class="shared-record-empty">${empty[id]}</p>`}</section>`;
+ return `<section class="shared-record-section" aria-labelledby="record-heading-${id}"><header><h3 id="record-heading-${id}">${title}</h3><small>${count}</small></header>${friendHint?`<p class="help-text">${friendHint}</p>`:''}${entries.length?content:friendHint?'':`<p class="shared-record-empty">${empty[id]}</p>`}</section>`;
 }
 
 function sharedStoryBook(uid){
  const d=state.dusts.find(x=>x.uid===uid);if(!d)return;
  const sections=sharedRecords(state,d),clue=nextStoryClue(state,d),empty={growth:'아직 열린 성장 이야기가 없어요.',postcards:'아직 도착한 엽서와 여행 이야기가 없어요.',place:'함께 쌓은 자리의 추억이 여기에 남아요.',friends:'친구와 나눈 순간이 여기에 남아요.'};
- storyModal('records',()=>sharedStoryBook(uid),'함께 쓴 이야기',`<header class="shared-book-profile">${dustPortrait(d,journeyComplete(d))}<div><h3>${esc(dustName(d))}</h3><p>${sharedRecordSummary(d)}</p></div></header><section class="first-meeting"><h3>${tripCopy('첫 만남','First meeting')}</h3><p>${esc(displayCopy(getDust(d.id).story))}</p></section>${clue.action==='book'?'':`<div class="shared-book-clue"><button class="text-button detail-link" data-record-clue="${uid}">다음 단서 · ${esc(clue.label)}</button></div>`}<div class="shared-record-sections">${sections.map(section=>storyBookSection(section,uid,empty)).join('')}</div>${observationEntry(d)}<button class="text-button detail-link shared-detail-return" data-detail="${d.id}" data-detail-uid="${uid}">별 상세보기</button>`);
+ storyModal('records',()=>sharedStoryBook(uid),'함께 쓴 이야기',`<header class="shared-book-profile">${dustPortrait(d,journeyComplete(d))}<div><h3>${esc(dustName(d))}</h3><p>${sharedRecordSummary(d)}</p></div></header><section class="first-meeting"><h3>${tripCopy('첫 만남','First meeting')}</h3><p>${esc(displayCopy(getDust(d.id).story))}</p></section>${clue.action==='book'?'':`<div class="shared-book-clue"><button class="text-button detail-link" data-record-clue="${uid}">다음 단서 · ${esc(clue.label)}</button></div>`}<div class="shared-record-sections">${sections.map(section=>storyBookSection(section,uid,empty,section.id==='friends'?friendshipHint(d,section.entries):'')).join('')}</div>${observationEntry(d)}<button class="text-button detail-link shared-detail-return" data-detail="${d.id}" data-detail-uid="${uid}">별 상세보기</button>`);
  $('.modal-card').classList.add('shared-story-dialog');
 }
 function readGrowthStory(dust,index){
@@ -538,6 +550,12 @@ function playStoryEmotion(d,kind,index,firstRead,selector='.story-cover'){
  const host=$('#modal '+selector);
  if(host)playLiveMotion(host,d,'story',emotion,reduced.matches||!userPrefs.visualEffects);
 }
+function friendProfileLink(entry){
+ const other=entry.kind==='friend'&&state.dusts.find(star=>star.uid===entry.otherUid);
+ if(!other)return '';
+ const name=esc(other.nickname||displayCopy(getDust(other.id).name));
+ return `<button type="button" class="text-button detail-link shared-detail-return" data-detail="${other.id}" data-detail-uid="${other.uid}">${tripCopy(name+' · 별 상세보기','View star · '+name)}</button>`;
+}
 function sharedStoryEntry(uid,key){
  const d=state.dusts.find(x=>x.uid===uid);if(!d)return;
  const entry=readableRecords(state,d).find(e=>e.key===key);if(!entry)return;
@@ -547,7 +565,7 @@ function sharedStoryEntry(uid,key){
  const sequence=readableRecords(state,d),index=sequence.findIndex(e=>e.key===key),prev=sequence[index-1],next=sequence[index+1];
  const cover=['growth','afterword'].includes(entry.kind)?`<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}</div>`:'';
  const body=entry.postcard?postcardPaper(entry.postcard):cover+storyParagraph(entry.body,firstRead,'story-body');
- storyModal('record',()=>sharedStoryEntry(uid,key),entry.postcard?'모험 엽서':esc(entry.title),`<div class="shared-reader-context"><span>${esc(dustName(d))} · 함께 쓴 이야기</span><small>${index+1} / ${sequence.length}</small></div>${body}${entry.kind==='growth'?finalGrowthLine(d.id,entry.index):''}<div class="story-reader-footer">${entry.observation?observationNote(entry.observation,entry.source[1],firstRead):''}${entry.change?`<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(entry.change)}</p></aside>`:''}${storyNavigation(tripCopy,prev && `data-shared-entry="${uid}|${prev.key}"`,next && `data-shared-entry="${uid}|${next.key}"`)}<small class="shared-reader-label">${entry.postcard?'같은 종류의 별이 함께 모은 엽서예요.':esc(entry.label)}</small></div>`);
+ storyModal('record',()=>sharedStoryEntry(uid,key),entry.postcard?'모험 엽서':esc(entry.title),`<div class="shared-reader-context"><span>${esc(dustName(d))} · 함께 쓴 이야기</span><small>${index+1} / ${sequence.length}</small></div>${body}${friendProfileLink(entry)}${entry.kind==='growth'?finalGrowthLine(d.id,entry.index):''}<div class="story-reader-footer">${entry.observation?observationNote(entry.observation,entry.source[1],firstRead):''}${entry.change?`<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(entry.change)}</p></aside>`:''}${storyNavigation(tripCopy,prev && `data-shared-entry="${uid}|${prev.key}"`,next && `data-shared-entry="${uid}|${next.key}"`)}<small class="shared-reader-label">${entry.postcard?'같은 종류의 별이 함께 모은 엽서예요.':esc(entry.label)}</small></div>`);
  $('.modal-card').classList.add('shared-record-reader');
  playStoryEmotion(d,entry.kind,entry.kind==='growth'?entry.index:entry.afterwordKind,firstRead);
 }
@@ -1880,7 +1898,7 @@ function roomCostText(room) {
  const sparkles=roomPriceText('sparkles',room.cost);
  return room.goldCost ? roomPriceText('gold',room.goldCost)+tripCopy(' 또는 ',' or ')+sparkles : sparkles;
 }
-function roomPaymentControls(room) {
+function roomPaymentControls(room,showSlot=true) {
  if (!room.goldCost) {
   const missing=Math.max(0,room.cost-state.sparkles);
   const have=state.sparkles.toLocaleString(userPrefs.language),cost=room.cost.toLocaleString(userPrefs.language);
@@ -1893,7 +1911,7 @@ function roomPaymentControls(room) {
  }
  const currencies=['gold','sparkles'];
  const addsFurniture=furnitureLimit(room.level)>furnitureLimit(room.level-1);
- const label=(addsFurniture?tripCopy('가구 자리 +1 · ','+1 furniture slot · '):'')+tripCopy('골드 또는 반짝이 중 하나만 사용해요.','Pay with gold or sparkles, never both.');
+ const label=(showSlot&&addsFurniture?tripCopy('가구 자리 +1 · ','+1 furniture slot · '):'')+tripCopy('골드 또는 반짝이 중 하나만 사용해요.','Pay with gold or sparkles, never both.');
  const buttons=currencies.map(currency=>{
   const cost=currency==='gold'?room.goldCost:room.cost;
   const price=roomPriceText(currency,cost);
@@ -1922,12 +1940,15 @@ function roomListContent(compact=false){
  const capacity=next&&compact?tripCopy(`은하계 ${r.capacity}자리 → ${next.capacity}자리`,`Galaxy spaces: ${r.capacity} → ${next.capacity}`):'';
  const storyFooter=compact&&r.level<10?'<button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" data-room-story="1">첫 은하계의 이야기 읽기</button>':'';
  const hint=milestone&&(!compact||milestone.level===next?.level)?`<small>Lv.${milestone.level} · ${esc(displayCopy(milestone.name))} · ${esc(displayCopy(milestone.reward))}</small>`:'';
- const overview=`<p class="rooms-intro">${tripCopy('현재','Current')} Lv.${r.level} / 100 · ${starSpaceText(r)}<br>${tripCopy('보관함 '+r.storage+'자리',r.storage+' storage spaces')}<br>${r.name} · 골드 +${r.bonus}%${compact?'':'<br>레벨마다 +2마리 · 10레벨마다 새로운 은하계와 이야기'}</p>
+ const overview=`<p class="rooms-intro">${tripCopy('현재','Current')} Lv.${r.level} / 100 · ${starSpaceText(r)}<br>${tripCopy('보관함 '+r.storage+'자리',r.storage+' storage spaces')} · ${tripCopy('가구 자리 ','Furniture slots ')}${placedCount(state)} / ${furnitureLimit(r.level)}<br>${esc(displayCopy(r.name))} · ${tripCopy('골드','Gold')} +${r.bonus}%</p>
  ${roadView(state,steps,tripCopy,compact)}
- ${compact?'<div class="mission-expansion-card">':''}<section class="room-level-next"><h3>${capacity?`Lv.${next.level} · ${capacity}`:title}</h3>
- ${next?roomPaymentControls(next)+hint:''}</section>${compact?storyFooter+'</div>':''}${state.roomGrowth.legacyRoutes?'<p class="room-legacy-note">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':''}${available.length?`<div class="room-unclaimed"><b>새 이야기와 보상 ${available.length}개</b>${available.map(c=>`<button class="button secondary" data-room-chapter="${c.level}">Lv.${c.level} · ${c.title} ↗</button>`).join('')}</div>`:''}`;
+ ${next||storyFooter?`${compact?'<div class="mission-expansion-card">':''}<section class="room-level-next" data-card-surface="${compact?'row':'card'}"><h3>${capacity?`Lv.${next.level} · ${capacity}`:title}</h3>
+ ${next?roomPaymentControls(next,false)+hint:''}</section>${compact?storyFooter+'</div>':''}`:''}${state.roomGrowth.legacyRoutes?'<p class="room-legacy-note">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':''}${available.length?recordGroup([
+  `<b>${tripCopy('새 이야기와 보상 '+available.length+'개','New stories and rewards · '+available.length)}</b>`,
+  ...available.map(c=>storyRow({title:'Lv.'+c.level+' · '+displayCopy(c.title),action:`data-room-chapter="${c.level}"`,icon:'next'}))
+ ],'room-unclaimed','divided',compact?'':'group'):''}`;
  if(compact)return overview;
- return overview+`<div class="room-decades" data-card-surface="group">${renderProgressCards([{level:0,name:'작은 쉼터',title:'처음 펼친 성단 지도',reward:'첫 두 자리에서 시작해요'},...ROOM_CHAPTERS],c=>c.level===0?state.roomLevel>=10:state.roomLevel>=Math.min(100,c.level+9)&&state.roomGrowth.claimed.includes(c.level),(c,done)=>{const lo=c.level||1,hi=c.level===100?100:c.level===0?9:c.level+9,open=state.roomLevel>=lo,claimed=c.level&&state.roomGrowth.claimed.includes(c.level);return storyStep(open,`<details data-story-section="room-${lo}" class="${done?'progress-complete':''}"${state.roomLevel>=lo&&state.roomLevel<=hi?' open':''}>${storyRow({title:`Lv.${lo}${hi>lo?'–'+hi:''} · ${c.name}`,label:open?(claimed?'수령 완료':c.level?'이야기 열림':state.roomLevel<=hi?'성장 중':'완료'):'잠김',available:open,disclosure:true})}<p>${c.reward}</p>${c.level?`<button class="button secondary" data-room-chapter="${c.level}" ${open?'':'disabled'}>${claimed?'이야기 다시 읽기':'이야기와 보상 보기'}</button>`:'<button class="text-button detail-link" data-room-story="1">첫 은하계의 이야기 읽기</button>'}${claimed?`<button class="button secondary" data-room-decor="${state.roomGrowth.decor===c.level?0:c.level}">${state.roomGrowth.decor===c.level?'장식 넣어두기':'보상 장식 놓기'}</button>`:''}<div class="gl-road">${steps.filter(([l])=>l>=lo&&l<=hi).map(([l,items])=>stepView(l,items)).join('')}</div>${growthLevelTable(lo,hi,state.roomLevel)}</details>`);},rows=>`<ol class="growth-timeline" role="list">${rows.join('')}</ol>`)}</div>`;}
+ return overview+`<div class="room-decades" data-card-surface="group">${renderProgressCards([{level:0,name:'작은 쉼터',title:'처음 펼친 성단 지도',reward:'첫 두 자리에서 시작해요'},...ROOM_CHAPTERS],c=>c.level===0?state.roomLevel>=10:state.roomLevel>=Math.min(100,c.level+9)&&state.roomGrowth.claimed.includes(c.level),(c,done)=>{const lo=c.level||1,hi=c.level===100?100:c.level===0?9:c.level+9,open=state.roomLevel>=lo,claimed=c.level&&state.roomGrowth.claimed.includes(c.level);return storyStep(open,`<details data-story-section="room-${lo}" class="${done?'progress-complete':''}"${state.roomLevel>=lo&&state.roomLevel<=hi?' open':''}>${storyRow({title:`Lv.${lo}${hi>lo?'–'+hi:''} · ${c.name}`,label:open?(claimed?'수령 완료':c.level?'이야기 열림':state.roomLevel<=hi?'성장 중':'완료'):'잠김',available:open,disclosure:true})}<p>${c.reward}</p>${c.level?`<button class="button secondary" data-room-chapter="${c.level}" ${open?'':'disabled'}>${claimed?'이야기 다시 읽기':'이야기와 보상 보기'}</button>`:'<button class="text-button detail-link" data-room-story="1">첫 은하계의 이야기 읽기</button>'}${claimed?`<button class="button secondary" data-room-decor="${state.roomGrowth.decor===c.level?0:c.level}">${state.roomGrowth.decor===c.level?'장식 넣어두기':'보상 장식 놓기'}</button>`:''}${chapterGoals(steps,lo,hi)}${growthLevelTable(lo,hi,state.roomLevel)}</details>`);},rows=>`<ol class="growth-timeline" role="list">${rows.join('')}</ol>`)}</div>`;}
 function openRooms(fromSettings=false){
  const open=fromSettings?settingsPage:modal;
  const missionReturn=fromSettings?'':'<button class="text-button mission-return" data-quest-guide="progress">← 별빛 임무</button>';
@@ -3686,7 +3707,7 @@ function openSceneMenu(){
  });
  if(!previewEnabled)return openPicker();
  const pick=activeScene||dev.normalizeScene({mode:'detail',star:'lemon'});
- const english={studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return'};
+ const english={friends:'Two stars together',studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return'};
  const modes=Object.entries(dev.sceneNames).map(([id,name])=>({id,name:tripCopy(name,english[id])}));
  openPicker(`<div class="dev-picker">
   <p>${tripCopy('확인할 장면에서 바로 시작해요. 연습 기록은 이 탭에 따로 저장돼요.','Jump to a scene. Practice progress is saved separately in this tab.')}</p>
@@ -3739,6 +3760,7 @@ function showActiveScene(){
  if(!scene)return openSceneMenu();
  const d=state.dusts.find(d=>d.id===scene.star);
  switch(scene.mode){
+  case 'friends':if(d)sharedStoryBook(d.uid);break;
   case 'studio':openStudio();break;
   case 'skyEnd':openRooms();break;
   case 'expansion':openQuestGuide('progress');break;

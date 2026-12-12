@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=studio42ui';
+import { english } from './english.mjs?v=map43';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

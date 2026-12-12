@@ -23,8 +23,8 @@
 }
 @keyframes gl-shoot{0%,68%{opacity:0;transform:rotate(-34deg) translateX(65%)}75%{opacity:1}96%,100%{opacity:0;transform:rotate(-34deg) translateX(-160%)}}
 @keyframes gl-drift{from{opacity:.35;transform:translate(-2px,7px)}to{opacity:1;transform:translate(3px,-8px)}}
-.gl-studio,.gl-road{display:grid;gap:var(--space-related);min-width:0;color:var(--color-text-reading);font-size:var(--text-body);line-height:1.55}
-.gl-studio,.gl-road{grid-template-columns:minmax(0,1fr)}
+.gl-studio{display:grid;gap:var(--space-related);min-width:0;color:var(--color-text-reading);font-size:var(--text-body);line-height:1.55}
+.gl-studio{grid-template-columns:minmax(0,1fr)}
 .gl-tabs,.gl-decide,.gl-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-related)}
 .gl-tabs{grid-template-columns:1fr 1.35fr 1.15fr 1.1fr;gap:0;border-bottom:1px solid var(--color-border-subtle)}
 .gl-studio :is([data-look-tab],[data-look-pick]){min-width:0;min-height:44px;border:none;background:transparent;color:var(--color-text-secondary);font:inherit;font-size:var(--text-label);padding:0;cursor:pointer;overflow-wrap:anywhere}
@@ -42,7 +42,7 @@
 .gl-options [data-equipped=true] small{color:#98e8d6}
 .gl-options [aria-pressed=true]::before{content:"";position:absolute;inset:0;border:2px solid #c6b6ff;border-radius:inherit;z-index:1}
 .gl-options [aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:6px;background:#d5caff;color:#241e39;font-weight:800;width:20px;line-height:20px;text-align:center;border-radius:var(--radius-circle)}
-.gl-wallet,.gl-road header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.gl-wallet{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
 .gl-wallet{margin-top:4px;font-size:var(--text-meta);font-variant-numeric:tabular-nums}
 .gl-wallet [data-short=true]{color:#ffbea9}
 .gl-studio .gl-note{font-size:var(--text-meta);color:var(--color-text-secondary);word-break:keep-all}
@@ -52,13 +52,23 @@
 .gl-cover>span:not(.gl-art){position:relative;z-index:1;text-shadow:0 1px 5px #101421;font-size:var(--text-body-large)}
 .gl-cover>span:nth-child(2){max-width:58%;overflow-wrap:anywhere}
 .gl-cover small{display:block;font-size:var(--text-label)}
-.gl-road{margin-block:var(--space-related) 16px}
-.gl-road header{align-items:baseline}
-.gl-road header span{font-size:var(--text-meta);color:var(--color-text-secondary)}
-.gl-road progress{accent-color:#c6b6ff;width:100%;height:6px}
-.gl-road .gl-stop{display:grid;grid-template-columns:3.5rem minmax(0,1fr);gap:8px;align-items:baseline;margin:0;padding-block:4px;line-height:1.5}
-.gl-stop+.gl-stop{border-top:1px solid var(--color-border-subtle);padding-top:10px}
-.gl-stop b{color:#d5caff;font-size:var(--text-label);font-variant-numeric:tabular-nums}
-.gl-goals{display:grid;gap:4px;font-size:var(--text-body);word-break:keep-all;overflow-wrap:anywhere}
-.gl-road [data-studio]{min-height:44px}
+/* The map uses shared group dividers, progress and footer controls. */
+#modal .gl-road{margin-block:var(--space-action) var(--space-panel);color:var(--color-text-reading)}
+#modal #missionProgress .gl-road{background:transparent;border-radius:var(--radius-flat);margin-block-end:0}
+#modal .gl-meter{padding-block:var(--space-panel);display:grid;gap:var(--space-related)}
+#modal .gl-meter .theme-progress{margin:0;color:var(--color-text-primary);font-size:var(--type-item-title)}
+#modal .gl-meter .growth-track{background:var(--color-progress-track)}
+#modal .gl-chapter{margin-block:var(--space-action)}
+#modal :is(.gl-road,.gl-chapter) .gl-stop{
+ display:grid;grid-template-columns:5ch minmax(0,1fr);align-items:baseline;text-align:start;
+ gap:var(--space-action);margin:0;padding-block:var(--space-action);font-size:var(--text-body);
+}
+#modal .gl-chapter .gl-stop{padding-block:var(--space-caption)}
+#modal .gl-stop b{color:var(--color-text-secondary);font-size:var(--type-metadata);font-variant-numeric:tabular-nums;white-space:nowrap}
+#modal .gl-goals{display:grid;gap:var(--space-caption);color:var(--color-text-reading);word-break:keep-all;overflow-wrap:anywhere}
+#modal .gl-road [data-studio]{border-radius:var(--radius-flat);width:100%;min-height:var(--size-reading-target);margin:0}
 @media(min-width:390px){.gl-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#modal #roomList .room-unclaimed{display:block;text-align:start;margin-block:var(--space-panel);padding-block:0}
+#modal #roomList .room-unclaimed>b{display:block;padding-block:var(--space-action);font-size:var(--type-item-title)}
+#modal #missionProgress .room-unclaimed{background:transparent;border-radius:var(--radius-flat);padding-inline:0}

@@ -1,15 +1,15 @@
-import {lockProduction} from './economy.mjs?v=studio42ui';
-import {syncReceiver} from './receiver.mjs?v=studio42ui';
+import {lockProduction} from './economy.mjs?v=map43';
+import {syncReceiver} from './receiver.mjs?v=map43';
 import {hasFurnitureSpace} from './furniture-space.mjs?v=space-1';
 import {pauseGoldClock} from './gold-clock.mjs?v=1.13.81-3f2b718b';
-import {goldInterval} from './gold-rates.mjs?v=studio42ui';
+import {goldInterval} from './gold-rates.mjs?v=map43';
 import {appendExpeditionReturn} from './expedition-history.mjs?journal-limit-1';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=studio42ui';
-import {QUESTS} from './adventures.mjs?v=studio42ui';
-import {routeUnlocked} from './rooms.mjs?v=studio42ui';
-import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=studio42ui';
-import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=studio42ui';
-import {furnitureLevel,activeLevel,canUpgrade,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?studio42ui';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=map43';
+import {QUESTS} from './adventures.mjs?v=map43';
+import {routeUnlocked} from './rooms.mjs?v=map43';
+import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=map43';
+import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=map43';
+import {furnitureLevel,activeLevel,canUpgrade,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?map43';
 
 function postcardStop(s,pet,random){
  const stops=QUESTS.filter(q=>routeUnlocked(s,q.id)&&!s.life.postcards.some(p=>p.dustId===pet.id&&p.route===q.id));

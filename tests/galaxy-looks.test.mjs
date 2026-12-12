@@ -114,3 +114,43 @@ test('selection, equipment and checkout remain distinct in both languages',()=>{
   assert.match(roadView({roomLevel:9},steps(t),t,true),/gl-goals"><span>.+?<\/span><span>/);
  }
 });
+
+test('map and mission share progress, grouped goals and exactly one surface',()=>{
+ for(const t of [ko,en]){
+  const list=steps(t);
+  const full=roadView({roomLevel:9},list,t,false);
+  const compact=roadView({roomLevel:9},list,t,true);
+  assert.match(full,/record-list-divided" data-card-surface="group"/);
+  assert.doesNotMatch(compact,/data-card-surface="group"/);
+  for(const view of [full,compact]){
+   assert.match(view,/Lv.9 \/ 10.*growth-track.*width:90%;background:var\(--color-progress-fill\)/s);
+   assert.doesNotMatch(view,/<progress/);
+  }
+  assert.equal(full.match(/gl-stop/g).length,2);
+  assert.equal(compact.match(/gl-stop/g).length,1);
+ }
+ const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
+ for(const rule of css.matchAll(/#modal [^{}]*\.(?:gl-road|gl-meter|gl-stop|gl-goals|gl-chapter|room-unclaimed)[^{}]*\{([^}]*)\}/g))
+  assert.doesNotMatch(rule[1],/#[a-f\d]{3,8}|\dpx/i);
+});
+test('first meeting tracks the right individual without charging or writing on view',async()=>{
+ const {sharedRecords}=await import('../web/star-records.mjs');
+ const {companionship,observeLife}=await import('../web/dust-life.mjs');
+ const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const code=src.slice(src.indexOf('function friendshipHint('),src.indexOf('function storyBookSection('))+src.slice(src.indexOf('function friendProfileLink('),src.indexOf('function sharedStoryEntry('));
+ const s=restore(JSON.stringify(scene('friends')),0);
+ const [d,other]=s.dusts;
+ const entry=sharedRecords(s,d).find(section=>section.id==='friends').entries.find(e=>e.kind==='friend');
+ assert.equal(entry.otherUid,other.uid);
+ const api=Function('state','companionship','tripCopy','esc','isAway','roomResidents',code+';return {friendshipHint,friendProfileLink}')(s,companionship,en,x=>x.replaceAll('<','&lt;'),()=>false,s=>s.dusts);
+ other.nickname='<Nova>';
+ const before=JSON.stringify(s);
+ assert.match(api.friendshipHint(d,[entry]),/&lt;Nova> · (Playing|Napping)/);
+ assert.match(api.friendProfileLink(entry),/data-detail-uid="2"/);
+ assert.equal(JSON.stringify(s),before);
+ observeLife(s,0);assert.equal(s.life.pairs.length,1);
+ s.roomPositions.dust[other.uid].x=85;
+ assert.match(api.friendshipHint(d,[entry]),/apart/);
+ s.dusts.pop();assert.equal(api.friendProfileLink(entry),'');
+ assert.equal(api.friendProfileLink({kind:'growth'}),'');
+});

@@ -1,3 +1,5 @@
+import {collectionProgress} from './journal-components.mjs?v=map43';
+import {recordGroup} from './story-timeline.mjs?v=map43';
 // Cosmetics are independent of furniture slots, gold rates and story rewards.
 export const styleLevel=10;
 export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['테두리','Border']};
@@ -93,10 +95,15 @@ export function roadView(s,steps,t,compact){
  const next=steps.filter(([l])=>l>s.roomLevel);
  const status=next.length?t('다음 목표','Up next'):t('마지막 은하계에 도착했어요','You reached the final galaxy');
  const limit=next[0]?.[0]||100;
- const progress=next.length?t('앞으로 '+(limit-s.roomLevel)+'레벨',(limit-s.roomLevel)+(limit-s.roomLevel===1?' level to go':' levels to go')):'Lv.100';
- const rows=next.slice(0,compact?1:2).map(([l,items])=>stepView(l,items)).join('');
- const link=s.roomLevel>=styleLevel?`<button type="button" class="text-button detail-link" data-studio>${t('별빛 공방 열기','Open Starlight Studio')}</button>`:'';
- return `<section class="gl-road"><header><b>${status}</b><span>${progress}</span></header><progress value="${s.roomLevel}" max="${limit}" aria-label="${status}"></progress>${rows}${link}</section>`;
+ const label=next.length?status+' · Lv.'+s.roomLevel+' / '+limit:status+' · Lv.100';
+ const meter=collectionProgress(label,s.roomLevel,limit,'var(--color-progress-fill)');
+ const rows=next.slice(0,compact?1:2).map(([l,items])=>stepView(l,items));
+ const link=s.roomLevel>=styleLevel?`<button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" data-studio>${t('별빛 공방 열기','Open Starlight Studio')}</button>`:'';
+ // Nari already supplies the group surface. Only the full map needs its own.
+ return recordGroup([`<div class="gl-meter">${meter}</div>`,...rows,link],'gl-road','divided',compact?'':'group');
+}
+export function chapterGoals(steps,lo,hi){
+ return recordGroup(steps.filter(([l])=>l>=lo&&l<=hi).map(([l,items])=>stepView(l,items)),'gl-chapter','spaced');
 }
 export function stepView(level,items){
  return `<p class="gl-stop"><b>Lv.${level}</b><span class="gl-goals">${items.map(item=>`<span>${item}</span>`).join('')}</span></p>`;

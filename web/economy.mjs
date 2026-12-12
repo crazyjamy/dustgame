@@ -1,21 +1,22 @@
-import {syncReceiver,checkReceiver} from './receiver.mjs?v=guest45';
+import {setPropZone} from './galaxy-zones.mjs?v=zone46';
+import {syncReceiver,checkReceiver} from './receiver.mjs?v=zone46';
 import {hasFurnitureSpace} from './furniture-space.mjs?v=space-1';
-import{NEW_FURNITURE}from'./furniture-twenty.mjs?guest45';
-import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=guest45';
-import{initDesk}from'./desk-exploration.mjs?v=guest45';
-import{initCollection}from'./collection-book.mjs?v=guest45';
+import{NEW_FURNITURE}from'./furniture-twenty.mjs?zone46';
+import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=zone46';
+import{initDesk}from'./desk-exploration.mjs?v=zone46';
+import{initCollection}from'./collection-book.mjs?v=zone46';
 import{initNicknames}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{initRoomMemory}from'./room-memory.mjs?v=homecoming-return';
-import{goldInterval}from'./gold-rates.mjs?v=guest45';
-export{goldInterval,baseGoldInterval}from'./gold-rates.mjs?v=guest45';
+import{goldInterval}from'./gold-rates.mjs?v=zone46';
+export{goldInterval,baseGoldInterval}from'./gold-rates.mjs?v=zone46';
 import{GOLD_CAP_MS,goldClock,pauseGoldClock,rescaleGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 export{GOLD_CAP_MS}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 import{MORE_FURNITURE}from'./furniture-extra.mjs?v=1.13.81-3f2b718b';
-import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=guest45';
-export{ROOMS}from'./rooms.mjs?v=guest45';
-import{initFurniture,canUpgrade,clockBonus,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?guest45';
-import{isAway}from'./adventures.mjs?v=guest45';
-import{initRoomLayout}from'./room-layout.mjs?v=guest45';
+import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=zone46';
+export{ROOMS}from'./rooms.mjs?v=zone46';
+import{initFurniture,canUpgrade,clockBonus,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?zone46';
+import{isAway}from'./adventures.mjs?v=zone46';
+import{initRoomLayout}from'./room-layout.mjs?v=zone46';
 import {DUSTS,GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=1.13.81-3f2b718b';
 
 export const FURNITURE=[
@@ -109,7 +110,7 @@ export function toggleFurniture(s,id,now=Date.now()){
  if(!s.ownedFurniture.includes(id))return {ok:false,message:'별빛 임무에서 설치물을 먼저 받아요.'};
  if(!installed(s,id)&&!hasFurnitureSpace(s))return {ok:false,reason:'full',message:'가구 자리가 가득 찼어요. 다른 가구를 회수해 주세요.'};
  beforeChange(s,id,now);
- const old=s.dusts.map(d=>goldInterval(s,d)),on=installed(s,id);if(on)s.decorations=s.decorations.filter(x=>x!==id);else s.decorations.push(id);
+ const old=s.dusts.map(d=>goldInterval(s,d)),on=installed(s,id);if(on)s.decorations=s.decorations.filter(x=>x!==id);else {s.decorations.push(id);setPropZone(s,id);}
  if(id==='musicbox')syncReceiver(s,now);
  if(id==='glassjar')s.furnitureDaily.jarAt=on?0:now+jarInterval(s);
  if(id==='lamp')s.dusts.forEach((d,i)=>{rescaleGoldClock(d,old[i],goldInterval(s,d),now,d.stored||isAway(s,d.uid));});

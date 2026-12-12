@@ -20,3 +20,17 @@
 #modal .guest-story :is(h3,p){margin:0}
 #modal .guest-story h3{font-size:var(--type-item-title)}
 #modal .guest-story .detail-link{min-height:var(--size-reading-target)}
+
+#main .room-placement .zone-switch{width:auto;display:flex;align-items:center;gap:var(--space-caption);padding-inline:var(--space-action);min-height:var(--size-reading-target);font-size:var(--text-label);color:var(--color-text-primary)}
+#main .zone-switch .ui-icon{width:var(--text-body);height:var(--text-body)}
+#main .room-placement:has(.zone-switch)>small{display:none}
+#modal .zone-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-panel);text-align:start}
+#modal .zone-panel :is(h3,p){margin:0}
+#modal .zone-panel h3{font-size:var(--type-item-title)}
+#modal .zone-panel .detail-link{min-height:var(--size-reading-target)}
+#modal .zone-choice{display:grid;grid-template-columns:var(--size-reading-target) minmax(0,1fr) auto;align-items:center;gap:var(--space-action);padding-block:var(--space-related);cursor:pointer;overflow-wrap:anywhere}
+#modal .zone-choice [aria-hidden]>*{width:100%;height:auto;display:block}
+#modal .zone-choice input{width:var(--text-title);height:var(--text-title);accent-color:var(--color-action-primary)}
+#modal .zone-select{display:grid;gap:var(--space-related)}
+#modal .zone-select select{width:100%;min-height:var(--size-reading-target);background:var(--color-surface-raised);color:var(--color-text-primary);border:1px solid var(--color-border-subtle);border-radius:var(--radius-field);padding-inline:var(--space-action);font:inherit}
+#modal .zone-panel [data-move-items]{position:sticky;bottom:0}

@@ -1,15 +1,16 @@
-import {lockProduction} from './economy.mjs?v=guest45';
-import {syncReceiver} from './receiver.mjs?v=guest45';
+import {setPropZone} from './galaxy-zones.mjs?v=zone46';
+import {lockProduction} from './economy.mjs?v=zone46';
+import {syncReceiver} from './receiver.mjs?v=zone46';
 import {hasFurnitureSpace} from './furniture-space.mjs?v=space-1';
 import {pauseGoldClock} from './gold-clock.mjs?v=1.13.81-3f2b718b';
-import {goldInterval} from './gold-rates.mjs?v=guest45';
+import {goldInterval} from './gold-rates.mjs?v=zone46';
 import {appendExpeditionReturn} from './expedition-history.mjs?journal-limit-1';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=guest45';
-import {QUESTS} from './adventures.mjs?v=guest45';
-import {routeUnlocked} from './rooms.mjs?v=guest45';
-import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=guest45';
-import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=guest45';
-import {furnitureLevel,activeLevel,canUpgrade,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?guest45';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=zone46';
+import {QUESTS} from './adventures.mjs?v=zone46';
+import {routeUnlocked} from './rooms.mjs?v=zone46';
+import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=zone46';
+import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=zone46';
+import {furnitureLevel,activeLevel,canUpgrade,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?zone46';
 
 function postcardStop(s,pet,random){
  const stops=QUESTS.filter(q=>routeUnlocked(s,q.id)&&!s.life.postcards.some(p=>p.dustId===pet.id&&p.route===q.id));
@@ -101,13 +102,13 @@ export function workshop(s,action,i){
  const d=destinations[i],j=journal(s);
  if(!d)return false;
  if(action==='buy'){const wallet=i?'sparkles':'gold';if(s[wallet]<d.price)return false;s[wallet]-=d.price;j.stock[i]++;}
- else if(action==='craft'){if(!j.blueprints[i]||j.stock[i]<recipeQuantity||j.crafted[i])return false;j.stock[i]-=recipeQuantity;j.crafted[i]=true;j.levels[i]=1;j.placed[i]=hasFurnitureSpace(s);}
+ else if(action==='craft'){if(!j.blueprints[i]||j.stock[i]<recipeQuantity||j.crafted[i])return false;j.stock[i]-=recipeQuantity;j.crafted[i]=true;j.levels[i]=1;j.placed[i]=hasFurnitureSpace(s);if(j.placed[i])setPropZone(s,'trip-'+i);}
  else if(action==='upgrade'&&j.crafted[i]){
   const lv=j.levels[i],price=tripUpgradePrice(lv);
   if(!canUpgrade(s,lv)||s.gold<price)return false;
   s.gold-=price;j.levels[i]++;
  }
- else if(action==='place'&&j.crafted[i]){if(!j.placed[i]&&!hasFurnitureSpace(s))return false;j.placed[i]=!j.placed[i];}
+ else if(action==='place'&&j.crafted[i]){if(!j.placed[i]&&!hasFurnitureSpace(s))return false;j.placed[i]=!j.placed[i];if(j.placed[i])setPropZone(s,'trip-'+i);}
  else return false;
  return true;
 }

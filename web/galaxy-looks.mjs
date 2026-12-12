@@ -1,6 +1,7 @@
-import {guestLevel} from './guest-memories.mjs?v=guest45';
-import {collectionProgress} from './journal-components.mjs?v=guest45';
-import {recordGroup} from './story-timeline.mjs?v=guest45';
+import {zoneCount} from './galaxy-zones.mjs?v=zone46';
+import {guestLevel} from './guest-memories.mjs?v=zone46';
+import {collectionProgress} from './journal-components.mjs?v=zone46';
+import {recordGroup} from './story-timeline.mjs?v=zone46';
 // Cosmetics are independent of furniture slots, gold rates and story rewards.
 export const styleLevel=10;
 export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['테두리','Border']};
@@ -87,7 +88,10 @@ export function roadmap({chapters,furniture,gates,upgrades,limit,t,translate}){
  };
  add(guestLevel,t('오늘의 손님 · 방문 기록','Daily guest · Visitor memories'));
  add(styleLevel,t('별빛 공방 열림','Starlight Studio opens'));
- for(const c of chapters)add(c.level,translate(c.title));
+ for(const c of chapters){
+  add(c.level,translate(c.title));
+  if(zoneCount(c.level)>zoneCount(c.level-1))add(c.level,t('공간 '+zoneCount(c.level)+' 열림','Zone '+zoneCount(c.level)+' opens'));
+ }
  for(const f of furniture)add(gates[f.id],translate(f.name)+t(' 획득 임무',' quest'));
  upgrades.forEach((level,i)=>{if(i>=2)add(level,t('가구 강화 Lv.','Furniture upgrades Lv.')+i);});
  for(let level=2;level<=100;level++)if(limit(level)>limit(level-1))add(level,t('가구 자리 +1','+1 furniture slot'));

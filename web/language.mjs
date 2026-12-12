@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=guest45';
+import { english } from './english.mjs?v=zone46';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

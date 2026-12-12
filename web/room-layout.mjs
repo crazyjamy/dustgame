@@ -1,5 +1,6 @@
-import{FURNITURE_SPOTS}from'./dust-life.mjs?v=guest45';
-import {isAway} from './adventures.mjs?v=guest45';
+import {validateZones} from './galaxy-zones.mjs?v=zone46';
+import{FURNITURE_SPOTS}from'./dust-life.mjs?v=zone46';
+import {isAway} from './adventures.mjs?v=zone46';
 export const DEFAULT_DECOR=FURNITURE_SPOTS;
 export const insideKeeper=(box,x,y)=>x>=box.left-12&&x<=box.right+12&&y>=box.top-12&&y<=box.bottom+12;
 // Keep the saved surface scale. Negative values extend it into the sky.
@@ -21,6 +22,7 @@ function hasTripFurniture(s,id,field){
  return Boolean(match && s.starTrips?.[field]?.[Number(match[1])]);
 }
 export function initRoomLayout(s){
+ validateZones(s);
  if(s.roomPositions===undefined)s.roomPositions={dust:{},furniture:{}};
  for(const type of ['dust','furniture']){
   const map=s.roomPositions?.[type];if(!map||typeof map!=='object'||Array.isArray(map))throw Error('invalid room positions');

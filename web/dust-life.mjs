@@ -1,4 +1,5 @@
-import{wishReward}from'./furniture.mjs?guest45';
+import {starZone,propZone} from './galaxy-zones.mjs?v=zone46';
+import{wishReward}from'./furniture.mjs?zone46';
 import{personalPostcard}from'./postcard-voices.mjs?v=journal-components';
 import {POSTCARD_TITLES} from './postcard-titles.mjs';
 import{characterProfile,petReaction}from'./dust-character.mjs?v=1.13.81-3f2b718b';
@@ -33,14 +34,16 @@ const residents=s=>s.dusts.filter(d=>!d.stored&&!s.adventures.some(q=>q.uid===d.
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const lookup=id=>DUSTS.find(d=>d.id===id);
 const topic=id=>{const name=lookup(id).name;return name+((name.charCodeAt(name.length-1)-44032)%28?'은':'는');};
-export function roomSpot(s,d,index=residents(s).findIndex(x=>x.uid===d.uid)){
+const neighbors=(s,d)=>residents(s).filter(x=>starZone(x)===starZone(d));
+export function roomSpot(s,d,index){
  const saved=s.roomPositions.dust[d.uid];if(saved)return saved;
- const like=personality(d.id).favorite.id;if(residents(s).length<=9&&s.decorations.includes(like)){const p=s.roomPositions.furniture[like]||FURNITURE_SPOTS[like];return {x:Math.max(8,Math.min(92,p.x+(d.uid%2?8:-8))),y:Math.min(90,p.y+7)};}
- const count=residents(s).length,cols=Math.ceil(Math.sqrt(count*1.25)),rows=Math.ceil(count/cols),p=count>9?[9+(index%cols)*80/Math.max(1,cols-1),24+Math.floor(index/cols)*65/Math.max(1,rows-1)]:DEFAULT_SPOTS[index]||[50,50];return {x:p[0],y:p[1]};
+ const home=neighbors(s,d);index??=home.findIndex(x=>x.uid===d.uid);
+ const like=personality(d.id).favorite.id;if(home.length<=9&&propZone(s,like)===starZone(d)&&s.decorations.includes(like)){const p=s.roomPositions.furniture[like]||FURNITURE_SPOTS[like];return {x:Math.max(8,Math.min(92,p.x+(d.uid%2?8:-8))),y:Math.min(90,p.y+7)};}
+ const count=home.length,cols=Math.ceil(Math.sqrt(count*1.25)),rows=Math.ceil(count/cols),p=count>9?[9+(index%cols)*80/Math.max(1,cols-1),24+Math.floor(index/cols)*65/Math.max(1,rows-1)]:DEFAULT_SPOTS[index]||[50,50];return {x:p[0],y:p[1]};
 }
-export function nearFavorite(s,d){if(!residents(s).some(x=>x.uid===d.uid))return false;const id=personality(d.id).favorite.id;return s.decorations.includes(id)&&dist(roomSpot(s,d),s.roomPositions.furniture[id]||FURNITURE_SPOTS[id])<=18;}
-export function companionship(s,d){if(!residents(s).some(x=>x.uid===d.uid))return null;const other=residents(s).find(x=>x.uid!==d.uid&&dist(roomSpot(s,d),roomSpot(s,x))<=14);if(!other)return null;const nap=personality(d.id).favorite.id===personality(other.id).favorite.id||[d,other].some(x=>personality(x.id).mood.name==='느긋한 꿈꾸미');return {other,kind:nap?'nap':'play',label:nap?'나란히 낮잠 중':'그림자 놀이 중'};}
-export function storyCompanion(s,d){const home=residents(s);if(!home.some(x=>x.uid===d.uid))return null;return home.find(x=>x.uid!==d.uid&&x.id!==d.id&&dist(roomSpot(s,d),roomSpot(s,x))<=14)||null;}
+export function nearFavorite(s,d){if(!residents(s).some(x=>x.uid===d.uid))return false;const id=personality(d.id).favorite.id;return propZone(s,id)===starZone(d)&&s.decorations.includes(id)&&dist(roomSpot(s,d),s.roomPositions.furniture[id]||FURNITURE_SPOTS[id])<=18;}
+export function companionship(s,d){if(!residents(s).some(x=>x.uid===d.uid))return null;const other=neighbors(s,d).find(x=>x.uid!==d.uid&&dist(roomSpot(s,d),roomSpot(s,x))<=14);if(!other)return null;const nap=personality(d.id).favorite.id===personality(other.id).favorite.id||[d,other].some(x=>personality(x.id).mood.name==='느긋한 꿈꾸미');return {other,kind:nap?'nap':'play',label:nap?'나란히 낮잠 중':'그림자 놀이 중'};}
+export function storyCompanion(s,d){const home=neighbors(s,d);if(!home.some(x=>x.uid===d.uid))return null;return home.find(x=>x.uid!==d.uid&&x.id!==d.id&&dist(roomSpot(s,d),roomSpot(s,x))<=14)||null;}
 export function recipeHint(id, {preview = false} = {}) {
  const d = lookup(id);
  const essence = {leaf:'혜성 얼음이 남은 자리', spark:'따뜻한 햇살 한 조각', moon:'조용한 달빛 아래', dew:'새벽 이슬이 맺힌 자리', ember:'꺼지지 않은 작은 온기', stardust:'밤하늘에서 떨어진 별가루'}[d.essence];

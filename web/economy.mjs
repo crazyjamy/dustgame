@@ -1,22 +1,22 @@
-import {setPropZone} from './galaxy-zones.mjs?v=style47';
-import {syncReceiver,checkReceiver} from './receiver.mjs?v=style47';
+import {setPropZone} from './galaxy-zones.mjs?v=sky48';
+import {syncReceiver,checkReceiver} from './receiver.mjs?v=sky48';
 import {hasFurnitureSpace} from './furniture-space.mjs?v=space-1';
-import{NEW_FURNITURE}from'./furniture-twenty.mjs?style47';
-import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=style47';
-import{initDesk}from'./desk-exploration.mjs?v=style47';
-import{initCollection}from'./collection-book.mjs?v=style47';
+import{NEW_FURNITURE}from'./furniture-twenty.mjs?sky48';
+import{initDailySparkles,startDailySparkle}from'./daily-sparkles.mjs?v=sky48';
+import{initDesk}from'./desk-exploration.mjs?v=sky48';
+import{initCollection}from'./collection-book.mjs?v=sky48';
 import{initNicknames}from'./dust-character.mjs?v=1.13.81-3f2b718b';
 import{initRoomMemory}from'./room-memory.mjs?v=homecoming-return';
-import{goldInterval}from'./gold-rates.mjs?v=style47';
-export{goldInterval,baseGoldInterval}from'./gold-rates.mjs?v=style47';
+import{goldInterval}from'./gold-rates.mjs?v=sky48';
+export{goldInterval,baseGoldInterval}from'./gold-rates.mjs?v=sky48';
 import{GOLD_CAP_MS,goldClock,pauseGoldClock,rescaleGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 export{GOLD_CAP_MS}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
 import{MORE_FURNITURE}from'./furniture-extra.mjs?v=1.13.81-3f2b718b';
-import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=style47';
-export{ROOMS}from'./rooms.mjs?v=style47';
-import{initFurniture,canUpgrade,clockBonus,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?style47';
-import{isAway}from'./adventures.mjs?v=style47';
-import{initRoomLayout}from'./room-layout.mjs?v=style47';
+import{ROOMS,currentRoom,initRoomGrowth}from'./rooms.mjs?v=sky48';
+export{ROOMS}from'./rooms.mjs?v=sky48';
+import{initFurniture,canUpgrade,clockBonus,activeLevel,furnitureLevel,upgradeCost,lampFactor,cushionBonus,jarInterval}from'./furniture.mjs?sky48';
+import{isAway}from'./adventures.mjs?v=sky48';
+import{initRoomLayout}from'./room-layout.mjs?v=sky48';
 import {DUSTS,GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=1.13.81-3f2b718b';
 
 export const FURNITURE=[

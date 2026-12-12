@@ -39,3 +39,15 @@
 #modal .zone-actions{display:grid;grid-template-columns:auto 1fr;gap:var(--space-action)}
 #modal .zone-panel :is(input,select){box-sizing:border-box;min-width:0}
 #modal .zone-panel b,#modal .gl-preview small{overflow-wrap:anywhere}
+
+#modal .my-sky{position:relative;width:100%;aspect-ratio:2;overflow:hidden;border-radius:var(--radius-field);background:radial-gradient(ellipse at 38% 80%,#503c77,transparent 68%),linear-gradient(140deg,#11152e,#223b5a);color:#ffedbe}
+#modal .my-sky>svg{width:100%;height:100%}
+#modal .my-sky>span{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:15%;aspect-ratio:1;filter:drop-shadow(0 0 6px #ffe6ae88)}
+#modal .my-sky .dust-art,#modal .sky-stars .dust-art{display:block;width:100%;height:auto;aspect-ratio:1}
+#modal .sky-stars{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:var(--space-related)}
+#modal .sky-stars button{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;padding:6px;background:transparent;color:inherit;border:1px solid transparent;border-radius:var(--radius-field);overflow-wrap:anywhere}
+#modal .sky-stars .dust-art{width:38px}
+#modal .sky-stars button[aria-pressed=true]{border-color:var(--color-accent-highlight);background:var(--color-surface-raised)}
+#modal .sky-stars b{position:absolute;top:3px;right:5px}
+#modal .sky-stars button:disabled{opacity:.5}
+#modal .sky-label{overflow-wrap:anywhere;text-align:center}

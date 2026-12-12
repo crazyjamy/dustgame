@@ -1,14 +1,14 @@
-import {lockProduction} from './economy.mjs?v=style47';
-import {syncReceiver} from './receiver.mjs?v=style47';
+import {lockProduction} from './economy.mjs?v=sky48';
+import {syncReceiver} from './receiver.mjs?v=sky48';
 import {appendExpeditionReturn} from './expedition-history.mjs?journal-limit-1';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=style47';
-import{level}from'./dust-engine.mjs?v=style47';
-import{routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=style47';
-import{initDesk}from'./desk-exploration.mjs?v=style47';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=sky48';
+import{level}from'./dust-engine.mjs?v=sky48';
+import{routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=sky48';
+import{initDesk}from'./desk-exploration.mjs?v=sky48';
 import{pauseGoldClock}from'./gold-clock.mjs?v=1.13.81-3f2b718b';
-import{keepPostcard,recordAfterwordReturn}from'./dust-life.mjs?v=style47';
-import{activeLevel,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus}from'./furniture.mjs?style47';
-import{goldInterval}from'./gold-rates.mjs?v=style47';
+import{keepPostcard,recordAfterwordReturn}from'./dust-life.mjs?v=sky48';
+import{activeLevel,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus}from'./furniture.mjs?sky48';
+import{goldInterval}from'./gold-rates.mjs?v=sky48';
 export const MAX_ADVENTURERS=3;
 export const QUESTS=[
  {id:'bookshelf',name:'위성 온실',duration:20000,description:'위성 온실에서 보관 중인 혜성 얼음과 응결된 이슬을 모아요.',color:'#c3b4ec',rewards:[['group','daily',1],['rarity','common',1],['essence','leaf',2],['essence','dew',1]],sparkles:2},

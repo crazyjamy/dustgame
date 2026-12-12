@@ -1,9 +1,9 @@
-import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=style47';
+import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=sky48';
 import {storyNavigation} from './story-navigation.mjs';
 import {uiIcon} from './ui-icons.mjs?v=touch';
 import {art, postcardFigure, constellationFigure} from './constellation.mjs?v=seoul-88';
-import {storyParagraph,observationNote} from './story-text.mjs?v=style47';
-import {postcardCard} from './journal-components.mjs?v=style47';
+import {storyParagraph,observationNote} from './story-text.mjs?v=sky48';
+import {postcardCard} from './journal-components.mjs?v=sky48';
 import { monthlyStories } from './monthly-story-data.mjs';
 import { observingNotebook } from './constellation.mjs?v=seoul-88';
 import { availableStories, activeStory, status } from './monthly-sky.mjs?v=observing-1';

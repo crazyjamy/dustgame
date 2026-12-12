@@ -1,8 +1,8 @@
-import {escapeText} from './story-text.mjs?v=style47';
-import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=style47';
-import {guestLevel} from './guest-memories.mjs?v=style47';
-import {collectionProgress} from './journal-components.mjs?v=style47';
-import {recordGroup} from './story-timeline.mjs?v=style47';
+import {escapeText} from './story-text.mjs?v=sky48';
+import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=sky48';
+import {guestLevel} from './guest-memories.mjs?v=sky48';
+import {collectionProgress} from './journal-components.mjs?v=sky48';
+import {recordGroup} from './story-timeline.mjs?v=sky48';
 // Cosmetics are independent of furniture slots, gold rates and story rewards.
 export const styleLevel=10;
 export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['테두리','Border']};
@@ -98,6 +98,7 @@ export function roadmap({chapters,furniture,gates,upgrades,limit,t,translate}){
   if(!levels.has(level))levels.set(level,[]);
   levels.get(level).push(label);
  };
+ add(90,t('나만의 별자리 만들기','Create your own constellation'));
  add(guestLevel,t('오늘의 손님 · 방문 기록','Daily guest · Visitor memories'));
  add(styleLevel,t('별빛 공방 열림','Starlight Studio opens'));
  for(const c of chapters){

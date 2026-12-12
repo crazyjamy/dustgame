@@ -65,10 +65,10 @@ test('malformed, future and repeated visits cannot be imported',()=>{
   assert.throws(()=>restore(JSON.stringify(s),0),/visit/);
  }
 });
-test('a failed save restores the gift, guest and memories together',()=>{
+test('a failed save restores the gift, guest and memories together',async()=>{
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
- const body=source.slice(source.indexOf('function openRoomGuest('),source.indexOf('function roomFairy('));
+ const body=source.slice(source.indexOf('async function openRoomGuest('),source.indexOf('function roomFairy('));
  const s=scene(),before=structuredClone(s);
- const run=Function('state','claimRoomGuest','save','toast','tripCopy',body+';openRoomGuest();return state;');
- assert.deepEqual(run(s,claimRoomGuest,()=>false,()=>{},k=>k),before);
+ const run=Function('state','claimRoomGuest','save','toast','tripCopy',body+';return openRoomGuest().then(()=>state);');
+ assert.deepEqual(await run(s,claimRoomGuest,()=>false,()=>{},k=>k),before);
 });

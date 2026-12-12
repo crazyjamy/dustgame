@@ -82,7 +82,7 @@ test('reject malformed or unowned styles and unknown purchase ids',()=>{
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {styleLevel} from '../web/galaxy-looks.mjs';
-test('studio handler routes locked players to growth, never charges on preview/cancel and rolls back failed saves',()=>{
+test('studio handler routes locked players to growth, never charges on preview/cancel and rolls back failed saves',async()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const panel={isConnected:true,querySelector:()=>null,closest:()=>null};
  let view='',saved=false,redirect=false;
@@ -92,14 +92,14 @@ test('studio handler routes locked players to growth, never charges on preview/c
  vm.runInNewContext(src.slice(src.indexOf('function openStudio('),src.indexOf('function renderShop(')),ctx);
  const click=(dataset,cancel=false)=>panel.onclick({target:{closest:()=>({dataset,hasAttribute:name=>cancel&&name==='data-look-cancel'})}});
  ctx.state.roomLevel=9;ctx.openStudio();assert.ok(redirect);assert.equal(view,'');
- ctx.state.roomLevel=10;ctx.openStudio();click({lookTab:'light'});click({lookPick:'rose'});
+ ctx.state.roomLevel=10;ctx.openStudio();await click({lookTab:'light'});await click({lookPick:'rose'});
  assert.match(view,/구매 후 197,000골드/);
- click({lookAction:'rose'});assert.match(view,/구매 확정/);click({},true);
+ await click({lookAction:'rose'});assert.match(view,/구매 확정/);await click({},true);
  assert.equal(ctx.state.gold,200000);
- click({lookAction:'rose'});click({lookCommit:'rose'});assert.equal(ctx.state.gold,200000);assert.deepEqual(wardrobe(ctx.state).owned,[]);
- saved=true;click({lookCommit:'rose'});assert.equal(ctx.state.gold,197000);
+ await click({lookAction:'rose'});await click({lookCommit:'rose'});assert.equal(ctx.state.gold,200000);assert.deepEqual(wardrobe(ctx.state).owned,[]);
+ saved=true;await click({lookCommit:'rose'});assert.equal(ctx.state.gold,197000);
  assert.equal(ctx.state.galaxyLooks.wear.light,'rose');
- click({lookPick:'default'});click({lookAction:'default'});assert.equal(ctx.state.galaxyLooks.wear.light,undefined);
+ await click({lookPick:'default'});await click({lookAction:'default'});assert.equal(ctx.state.galaxyLooks.wear.light,undefined);
  assert.equal(ctx.state.gold,197000);
 });
 test('selection, equipment and checkout remain distinct in both languages',()=>{

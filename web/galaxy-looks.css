@@ -108,7 +108,7 @@
 #modal #roomList .room-chapter-body > p { color: var(--color-text-reading); }
 #modal #roomList .room-chapter-actions { display: flex; }
 #modal #roomList .room-chapter-actions > button { flex: 1 1 auto; min-inline-size: 0; }
-#modal #roomList .growth-levels { overflow-wrap: anywhere; color: var(--color-text-reading); }
+#modal #roomList .growth-levels { word-break: keep-all; overflow-wrap: anywhere; color: var(--color-text-reading); }
 @media (max-width: 767px) {
   #modal #roomList .growth-levels th:first-child { width: 25%; }
   #modal #roomList .growth-levels thead th:nth-child(2) { width: 26%; }

@@ -58,3 +58,50 @@ test('all later expansions charge exactly one wallet, reject insufficient funds 
  }
  assert.equal(ROOMS[3].goldCost,2400);assert.equal(ROOMS[24].goldCost,30980);
 });
+
+import {goldAmount,goldInterval} from '../web/economy.mjs';
+import {goldExpansionCost,homeCount,hasHomeSpace} from '../web/rooms.mjs';
+import {isAway} from '../web/adventures.mjs';
+import {furnitureLimit} from '../web/furniture-space.mjs';
+import {readFileSync} from 'node:fs';
+
+test('gold ramp smooths full Sola production times up to 50 stars without changing other prices',()=>{
+ const s=createState(0),d=s.dusts[0];
+ let previous=0,total=0;
+ for(const r of ROOMS.slice(1)){
+  const l=r.level;
+  assert.equal(r.capacity,l*2);
+  assert.equal(r.cost,l<=6?[0,0,80,220,480,900,1500][l]:1500+225*(l-6));
+  const prior=l<=3?[0,0,240,660][l]:Math.round((r.cost*5+100*(l-4))/10)*10;
+  if(l>=5&&l<=24)assert.ok(r.goldCost<prior);
+  else assert.equal(r.goldCost,prior);
+  if(l>25)continue;
+  total+=r.goldCost;
+  s.roomLevel=l-1;
+  const minutes=r.goldCost*goldInterval(s,d)/(60000*roomCapacity(s)*goldAmount(s,d));
+  assert.ok(minutes>previous&&(!previous||minutes-previous<=15));
+  previous=minutes;
+ }
+ assert.equal(total,350910);
+ assert.deepEqual([1,4,5,6,10,25,100,101].map(goldExpansionCost),[undefined,2400,3600,4800,9720,30980,122850,undefined]);
+});
+
+test('expansion text counts returning stars, shows both payment outcomes and slot unlocks in both languages',()=>{
+ const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const code=src.slice(src.indexOf('function starSpaceText'),src.indexOf('function shopGalaxyCard'))+src.slice(src.indexOf('function roomPriceText'),src.indexOf('function growthLevelTable'));
+ for(const language of ['ko','en']){
+  const s=createState(0);
+  s.roomLevel=5;s.gold=4900;s.sparkles=1499;
+  s.dusts.push({...s.dusts[0],uid:2,stored:true});s.starTrips={trip:{uid:1}};
+  const ui=Function('state','userPrefs','tripCopy','uiIcon','homeCount','isAway','furnitureLimit',code+';return {starSpaceText,roomPaymentControls,roomCostText}')(s,{language},(ko,en)=>language==='ko'?ko:en,()=>'',homeCount,isAway,furnitureLimit);
+  const text=ui.starSpaceText(ROOMS[4]);
+  assert.match(text,/1 \/ 10.*9.*1/);
+  const html=ui.roomPaymentControls(ROOMS[5]);
+  assert.match(html,/\+1.*data-upgrade-room="gold"[\s\S]+100[\s\S]+data-upgrade-room="sparkles"[^>]*disabled/);
+  assert.match(ui.roomCostText(ROOMS[5]),/4,800.*1,500/);
+  assert.ok(hasHomeSpace(s));
+  assert.ok(upgradeRoom(s,'gold',6).ok);
+  assert.equal(s.gold,100);assert.equal(s.sparkles,1499);
+  assert.match(ui.starSpaceText(ROOMS[5]),/1 \/ 12.*11.*1/);
+ }
+});

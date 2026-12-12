@@ -1,4 +1,4 @@
-import{restore}from'./dust-engine.mjs?v=furniture-slots-1';
+import{restore}from'./dust-engine.mjs?v=galaxy-prices-1';
 import{APP_VERSION,validatePreferences,PREFS_KEY,BACKUP_KEY}from'./player-settings.mjs?v=1.13.81-3f2b718b';
 export const MIGRATION_BACKUP_KEY="tiny-dust-before-farewell-v2";
 // Preserve the exact pre-migration record before any new-format write. Never replace the first snapshot.

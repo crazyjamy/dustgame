@@ -35,8 +35,19 @@ export const ROOM_CHAPTERS=[
 ];
 const earlyGoldCosts = {2: 240, 3: 660};
 const sparkleExpansionCost=level=>level<=6?LEGACY_ROOMS[level-1].cost:Math.round(1500*(1+(level-6)*.15));
-// Gold remains an optional single-wallet payment at every expansion.
-export const goldExpansionCost=level=>level<2||level>100?undefined:earlyGoldCosts[level]??Math.round((5*sparkleExpansionCost(level)+100*(level-4))/10)*10;
+// Target minutes for a full galaxy of Lv.1 Sola without furniture.
+// Interpolate the cost per occupied star, keeping the published Lv.25 price.
+const goldTargets=[[4,2400],[5,3600],[6,4800],[10,9720],[25,30980]];
+export function goldExpansionCost(level){
+ if(!Number.isInteger(level)||level<2||level>MAX_ROOM_LEVEL)return undefined;
+ if(level<=3)return earlyGoldCosts[level];
+ if(level>=25)return Math.round((5*sparkleExpansionCost(level)+100*(level-4))/10)*10;
+ const i=goldTargets.findIndex(([end])=>end>level);
+ const [lo,low]=goldTargets[i-1], [hi,high]=goldTargets[i];
+ const t=(level-lo)/(hi-lo);
+ const perStar=(1-t)*low/((lo-1)*2)+t*high/((hi-1)*2);
+ return Math.round(perStar*(level-1)*2/10)*10;
+}
 export const ROOMS=Array.from({length:100},(_,i)=>{const level=i+1,t=Math.min(9,Math.floor(level/10)),tier=ROOM_TIERS[t],step=level%10;return {level,name:tier.name,goldCost:goldExpansionCost(level),cost:sparkleExpansionCost(level),bonus:level<=6?LEGACY_ROOMS[level-1].bonus:Math.round(70+(level-6)*.5),color:tier.color,accent:tier.accent,capacity:level*2,storage:level<=6?LEGACY_ROOMS[level-1].storage:250+(level-6)*10,theme:t,tier:t+1,step,detail:step,storyTitle:tier.storyTitle,story:tier.story};});
 for(const c of ROOM_CHAPTERS){const r=ROOMS[c.level-1];c.name=r.name;c.color=r.color;}
 export function initRoomGrowth(s){

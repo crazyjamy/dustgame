@@ -67,7 +67,7 @@ test('card content roles share typography, responsive spacing and touch targets 
  assert.doesNotMatch(file('final-postcards.mjs'),/data-card-part|data-card-layout/);
 });
 
-test('interactive cards and rows share state colors, input lifecycle and geometry by surface role',()=>{
+test('interactive cards and rows share state colors, input lifecycle and press scale',()=>{
  const targets=":is(button, summary):is([data-card-surface=\"card\"], [data-card-surface=\"row\"], .chapter-list-row)";
  const gate=":not(:disabled, [aria-disabled=\"true\"], .is-locked, .is-selected, .selected, .active, .progress-complete, [aria-selected=\"true\"], [aria-pressed=\"true\"], [aria-current]:not([aria-current=\"false\"]))";
  const scope=":is(#main#main, #modal#modal)";
@@ -78,8 +78,18 @@ test('interactive cards and rows share state colors, input lifecycle and geometr
  assert.doesNotMatch(css, /:active\s*\{/);
  assert.match(css,/transition: scale var\(--motion-button-release\), background-color var\(--motion-button-state\)/);
  assert.match(css,/transition: scale var\(--motion-button-press\), background-color var\(--motion-button-press\)/);
- assert.ok(css.includes(':is(button, summary)[data-card-surface="card"]'+gate+'[data-card-press] {\n    scale: .95;'));
- assert.equal((css.match(/scale: \.95/g)||[]).length,1,'only independent actionable cards shrink');
+ assert.ok(css.includes(targets+gate+'[data-card-press] {\n    scale: var(--motion-button-scale);'));
+ assert.match(file('motion-tokens.css'),/--motion-button-scale: \.95;/);
+ for (const source of [file('galaxy-theme.css'),file('galaxy-theme-1.css')]) {
+   assert.match(source,/scale: var\(--motion-button-scale\);/);
+ }
+ const single='[data-card-surface="group"]:has(> '+targets+':only-child)';
+ const pressed='[data-card-surface="group"]:has(> '+targets+gate+':only-child[data-card-press])';
+ assert.ok(css.includes(single+' {\n    transition: scale var(--motion-button-release);'));
+ assert.ok(css.includes(pressed+' {\n    scale: var(--motion-button-scale);'));
+ assert.ok(css.includes(single+' > '+targets+gate+':only-child[data-card-press] {\n    scale: 1;'),'single group and row must not double-scale');
+ assert.equal((css.match(/scale: var\(--motion-button-scale\)/g)||[]).length,2,'only pressed targets or their sole-row group shrink');
+ assert.match(css,/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*html:not\(\.reduce-motion, \.simple-effects\)/);
  assert.ok(css.includes(targets+':focus-visible'));
  assert.match(css,/outline: 2px solid var\(--color-focus\)/);
  assert.match(css,/\.chapter-list-row\[data-card-surface="card"\]\.is-unread \{\s*--card-surface-background: var\(--color-reward-surface\)/);
@@ -90,7 +100,7 @@ test('interactive cards and rows share state colors, input lifecycle and geometr
  assert.match(ui,/profileRow\('story',tripCopy\('함께 쓴 이야기','Our stories'\)/);
  assert.match(ui,/profileRow\('recipe',label,browse,'data-star-growth','star-growth-link'\)/);
  assert.match(ui,/class="star-link" data-card-surface="row" data-star-favorite/);
- assert.match(file('index.html'),/card-surfaces\.css\?v=shared56-card-feedback-20261213/);
+ assert.match(file('index.html'),/card-surfaces\.css\?v=shared56-card-feedback-20261213-scale/);
  assert.match(file('index.html'),/card-feedback\.mjs\?v=/);
 });
 

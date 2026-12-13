@@ -1,5 +1,5 @@
 // A return receipt is informational only: rewards are granted by the existing claim functions.
-import {dustName} from './dust-character.mjs?v=public-511-1';
+import {dustName} from './dust-character.mjs?v=public-511-1-nari-empty-20261213';
 export const EXPEDITION_HISTORY_LIMIT=30, EXPEDITION_PAGE_SIZE=5;
 export function expeditionHistory(state) {
   return Array.isArray(state.expeditionHistory) ? state.expeditionHistory.filter(validReceipt).sort((a,b)=>b.at-a.at).slice(0,EXPEDITION_HISTORY_LIMIT) : [];

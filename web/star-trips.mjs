@@ -1,16 +1,16 @@
-import {setPropZone} from './galaxy-zones.mjs?v=public-511-1';
-import {lockProduction} from './economy.mjs?v=public-511-1';
-import {syncReceiver} from './receiver.mjs?v=public-511-1';
-import {hasFurnitureSpace} from './furniture-space.mjs?v=public-511-1';
-import {pauseGoldClock} from './gold-clock.mjs?v=public-511-1';
-import {goldInterval} from './gold-rates.mjs?v=public-511-1';
-import {appendExpeditionReturn} from './expedition-history.mjs?v=public-511-1';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=public-511-1';
-import {QUESTS} from './adventures.mjs?v=public-511-1';
-import {routeUnlocked} from './rooms.mjs?v=public-511-1';
-import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=public-511-1';
-import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=public-511-1';
-import {furnitureLevel,activeLevel,canUpgrade,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?v=public-511-1';
+import {setPropZone} from './galaxy-zones.mjs?v=public-511-1-nari-empty-20261213';
+import {lockProduction} from './economy.mjs?v=public-511-1-nari-empty-20261213';
+import {syncReceiver} from './receiver.mjs?v=public-511-1-nari-empty-20261213';
+import {hasFurnitureSpace} from './furniture-space.mjs?v=public-511-1-nari-empty-20261213';
+import {pauseGoldClock} from './gold-clock.mjs?v=public-511-1-nari-empty-20261213';
+import {goldInterval} from './gold-rates.mjs?v=public-511-1-nari-empty-20261213';
+import {appendExpeditionReturn} from './expedition-history.mjs?v=public-511-1-nari-empty-20261213';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=public-511-1-nari-empty-20261213';
+import {QUESTS} from './adventures.mjs?v=public-511-1-nari-empty-20261213';
+import {routeUnlocked} from './rooms.mjs?v=public-511-1-nari-empty-20261213';
+import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=public-511-1-nari-empty-20261213';
+import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=public-511-1-nari-empty-20261213';
+import {furnitureLevel,activeLevel,canUpgrade,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?v=public-511-1-nari-empty-20261213';
 
 function postcardStop(s,pet,random){
  const stops=QUESTS.filter(q=>routeUnlocked(s,q.id)&&!s.life.postcards.some(p=>p.dustId===pet.id&&p.route===q.id));

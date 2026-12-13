@@ -579,6 +579,18 @@ const entries = [
   ["새 별 1마리 · 같은 종류여도 따로 자라요", "One new star; even stars of the same species grow individually"],
   ["탄생 기다리기", "Wait for your star"],
   ["무료로 별 만나기", "Meet a star for free"],
+  ["작은 성운에서 다음 별 만나기", "Meet the next star in the little nebula"],
+  ["아직 성장을 완료하지 않은 종류의 별을 무료 관측으로 만날 수 있어요.", "Observe for free to meet a star from a species you haven’t completed."],
+  ["작은 성운에서 별이 모이고 있어요. 잠시 기다려 주세요.", "A star is forming in the little nebula. Please wait a moment."],
+  ["미완성 종류의 별 1마리", "One star from an incomplete species"],
+  ["다시 함께할 별 만나기", "Reunite with a star"],
+  ["모든 종류의 성장을 완료했어요. 도감에서 함께했던 별을 다시 초대할 수 있어요.", "All species are complete. Invite a familiar star back from the catalog."],
+  ["함께한 기억 그대로", "Your shared memories are preserved"],
+  ["도감에서 별 다시 초대하기", "Invite a star from the catalog"],
+  ["탐험을 떠난 별 맞이하기", "Welcome back a traveling star"],
+  ["루미의 탐험 수첩에서 돌아올 별을 확인해요.", "Check returning stars in Lumi’s expedition journal."],
+  ["보관함에서 쉬는 별 만나기", "Meet a star resting in storage"],
+  ["보관함에서 별을 꺼내 함께 지내요.", "Bring a star out of storage to spend time together."],
   ["첫 이야기가 열렸어요", "The first story is ready"],
   ["레벨이 오를 때마다 별의 이야기가 한 편씩 열려요. 첫 장을 펼쳐볼까요?", "A chapter opens each time your star levels up. Shall we turn the first page?"],
   ["별의 첫 이야기 · 언제든 다시 읽기", "A star’s first story, yours to reread"],
@@ -810,7 +822,7 @@ const entries = [
   ["이제 손을 떼 보세요", "Lift your hand now"],
 ];
 
-import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?v=public-511-1';
+import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?v=public-511-1-nari-empty-20261213';
 
 const original = new Map(entries);
 const english = text => original.get(text) ?? text;

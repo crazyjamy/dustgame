@@ -1,15 +1,15 @@
-import {POSTCARD_TITLES} from './postcard-titles.mjs?v=public-511-1';
-import {DUSTS} from './dust-data.mjs?v=public-511-1';
-import interfaceCopy from './en-interface.mjs?v=public-511-1';
-import skyA from './en-sky-a.mjs?v=public-511-1';
-import skyB from './en-sky-b.mjs?v=public-511-1';
-import skyC from './en-sky-c.mjs?v=public-511-1';
-import stars from './en-stars.mjs?v=public-511-1';
-import * as memories from './en-memories.mjs?v=public-511-1';
-import * as world from './en-world.mjs?v=public-511-1';
-import controlsA from './en-ui-patterns-a.mjs?v=public-511-1';
-import controlsB from './en-ui-patterns-b.mjs?v=public-511-1';
-import controlsC from './en-ui-patterns-c.mjs?v=public-511-1';
+import {POSTCARD_TITLES} from './postcard-titles.mjs?v=public-511-1-nari-empty-20261213';
+import {DUSTS} from './dust-data.mjs?v=public-511-1-nari-empty-20261213';
+import interfaceCopy from './en-interface.mjs?v=public-511-1-nari-empty-20261213';
+import skyA from './en-sky-a.mjs?v=public-511-1-nari-empty-20261213';
+import skyB from './en-sky-b.mjs?v=public-511-1-nari-empty-20261213';
+import skyC from './en-sky-c.mjs?v=public-511-1-nari-empty-20261213';
+import stars from './en-stars.mjs?v=public-511-1-nari-empty-20261213';
+import * as memories from './en-memories.mjs?v=public-511-1-nari-empty-20261213';
+import * as world from './en-world.mjs?v=public-511-1-nari-empty-20261213';
+import controlsA from './en-ui-patterns-a.mjs?v=public-511-1-nari-empty-20261213';
+import controlsB from './en-ui-patterns-b.mjs?v=public-511-1-nari-empty-20261213';
+import controlsC from './en-ui-patterns-c.mjs?v=public-511-1-nari-empty-20261213';
 // Player-facing copy. Source text and save identifiers remain in their original language.
 const copy = new Map(`
 게임 사용법 · 처음 안내|Welcome guide

@@ -1,11 +1,11 @@
-import {currentZone,setStarZone,rememberDropZone} from './galaxy-zones.mjs?v=public-511-1';
-import {syncReceiver} from './receiver.mjs?v=public-511-1';
-import {sparkleDay} from './daily-sparkles.mjs?v=public-511-1';
-import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=public-511-1';
-import {goldProduction, startClock} from './economy.mjs?v=public-511-1';
-import {DUSTS, STORIES} from './dust-data.mjs?v=public-511-1';
-import {localDay} from './dust-life.mjs?v=public-511-1';
-import {isAway} from './adventures.mjs?v=public-511-1';
+import {currentZone,setStarZone,rememberDropZone} from './galaxy-zones.mjs?v=public-511-1-nari-empty-20261213';
+import {syncReceiver} from './receiver.mjs?v=public-511-1-nari-empty-20261213';
+import {sparkleDay} from './daily-sparkles.mjs?v=public-511-1-nari-empty-20261213';
+import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=public-511-1-nari-empty-20261213';
+import {goldProduction, startClock} from './economy.mjs?v=public-511-1-nari-empty-20261213';
+import {DUSTS, STORIES} from './dust-data.mjs?v=public-511-1-nari-empty-20261213';
+import {localDay} from './dust-life.mjs?v=public-511-1-nari-empty-20261213';
+import {isAway} from './adventures.mjs?v=public-511-1-nari-empty-20261213';
 
 export const completedSpecies = (s, id) => Object.hasOwn(s.finalObservations || {}, id);
 export const remainingSpecies = s => DUSTS.filter(d => !completedSpecies(s, d.id));

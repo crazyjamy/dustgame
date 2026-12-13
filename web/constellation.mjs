@@ -1,4 +1,4 @@
-import catalog from './constellation-catalog.mjs?v=public-511-1';
+import catalog from './constellation-catalog.mjs?v=public-511-1-nari-empty-20261213';
 
 // J2000 right ascension (hours), declination (degrees), apparent magnitude.
 const figures = catalog.map(({name, stars, edges}) => [name, stars, edges]);

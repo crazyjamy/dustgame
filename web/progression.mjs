@@ -1,8 +1,9 @@
-import{mergeCandidates}from'./dust-engine.mjs?v=public-511-1';
-import{DUSTS}from'./dust-data.mjs?v=public-511-1';
-import{ROOMS,ROOM_CHAPTERS}from'./rooms.mjs?v=public-511-1';
-import{isAway}from'./adventures.mjs?v=public-511-1';
-import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=public-511-1';
+import{mergeCandidates}from'./dust-engine.mjs?v=public-511-1-nari-empty-20261213';
+import{DUSTS}from'./dust-data.mjs?v=public-511-1-nari-empty-20261213';
+import{ROOMS,ROOM_CHAPTERS}from'./rooms.mjs?v=public-511-1-nari-empty-20261213';
+import{isAway}from'./adventures.mjs?v=public-511-1-nari-empty-20261213';
+import{remainingSpecies}from'./star-lifecycle.mjs?v=public-511-1-nari-empty-20261213';
+import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=public-511-1-nari-empty-20261213';
 
 export function firstSteps(s){return [
  {id:'birth',label:'새 별 관측',done:s.nextUid>2||s.dusts.some(d=>d.xp>0)||s.ownedFurniture.length>0||s.roomLevel>1},
@@ -15,7 +16,15 @@ export function goldOverview(s,now=Date.now()){
 }
 export function nextGoal(s,now=Date.now()){
  const steps=firstSteps(s),missing=steps.find(x=>!x.done),available=s.dusts.filter(d=>!d.stored&&!isAway(s,d.uid));
- if(!s.dusts.length&&Object.keys(s.departedStars||{}).length)return {id:'collection',title:'다시 함께할 별 만나기',description:'도감에서 함께했던 별을 다시 초대할 수 있어요.',reward:'함께한 기억 그대로',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
+ // No owned stars is different from a room whose stars are resting or away.
+ if(!s.dusts.length){
+  if(!remainingSpecies(s).length)return {id:'collection',title:'다시 함께할 별 만나기',description:'모든 종류의 성장을 완료했어요. 도감에서 함께했던 별을 다시 초대할 수 있어요.',reward:'함께한 기억 그대로',action:'recall',cta:'도감에서 별 다시 초대하기',currency:'free',cost:0,have:0,missing:0};
+  if(Object.keys(s.departedStars||{}).length||s.pending)return {id:'birth',title:'작은 성운에서 다음 별 만나기',description:s.pending?'작은 성운에서 별이 모이고 있어요. 잠시 기다려 주세요.':'아직 성장을 완료하지 않은 종류의 별을 무료 관측으로 만날 수 있어요.',reward:'미완성 종류의 별 1마리',action:'birth',cta:s.pending?'탄생 기다리기':'무료로 별 만나기',currency:'free',cost:0,have:0,missing:0};
+ }
+ if(s.dusts.length&&!available.length){
+  const away=s.dusts.some(d=>isAway(s,d.uid));
+  return {id:away?'adventure':'storage',title:away?'탐험을 떠난 별 맞이하기':'보관함에서 쉬는 별 만나기',description:away?'루미의 탐험 수첩에서 돌아올 별을 확인해요.':'보관함에서 별을 꺼내 함께 지내요.',reward:'함께한 기억 그대로',action:away?'adventure':'storage',cta:away?'루미의 탐험 수첩 열기':'보관함 열기',currency:'free',cost:0,have:0,missing:0};
+ }
  const sparkleGoal=(goal,cost)=>({...goal,currency:'sparkles',cost,have:s.sparkles,missing:Math.max(0,cost-s.sparkles)});
  if(missing?.id==='birth')return {id:'birth',title:'작은 성운에서 새 별 만나기',description:'솔라와 함께 작은 성운을 관측해요. 은하계의 빛나는 곳을 눌러 새 별을 만날 수 있어요.',reward:'새 별 1마리 · 같은 종류여도 따로 자라요',action:'birth',cta:s.pending?'탄생 기다리기':'무료로 별 만나기',currency:'free',cost:0,have:0,missing:0};
  if(missing?.id==='story'){
@@ -55,6 +64,6 @@ export function nextGoal(s,now=Date.now()){
   return sparkleGoal({...goal,cta:s.sparkles>=next.cost?'다음 방 살펴보기':'반짝이 모으러 가기'},next.cost);
  }
  if(!s.fairyOwned)return sparkleGoal({id:'fairy',title:'골드 모으는 요정 모아 만나기',description:'은하계에 찾아온 모아를 누르면 준비된 골드를 한 번에 받아요.',reward:'요정 모아 · 골드 모두 받기',action:'shop',cta:s.sparkles>=FAIRY_PRICE?'작은 상점으로':'반짝이 모으러 가기'},FAIRY_PRICE);
- if(Object.keys(s.finalObservations||{}).length===DUSTS.length)return {id:'collection',title:'함께한 별의 기록',description:'모든 종류의 성장을 완료했어요. 곁에 남은 별을 돌보고 도감에서 함께한 추억을 펼쳐보세요.',reward:'함께 쓴 이야기와 엽서',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
+ if(!remainingSpecies(s).length)return {id:'collection',title:'함께한 별의 기록',description:'모든 종류의 성장을 완료했어요. 곁에 남은 별을 돌보고 도감에서 함께한 추억을 펼쳐보세요.',reward:'함께 쓴 이야기와 엽서',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
  return {id:'collection',title:'아직 모르는 친구의 단서 찾기',description:'모은 별에서 실루엣과 조합 힌트를 살펴보세요. 무료 랜덤 탄생도 계속할 수 있어요.',reward:'별 50종 · 각자의 이야기와 모험 엽서',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
 }

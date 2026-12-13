@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DEV · 나리 빈 은하계 검증</title><style>
+body{margin:0;background:#141221;color:#eee;font:14px system-ui,sans-serif}header{padding:12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#262139;position:sticky;top:0;z-index:1}h1{font-size:16px;margin:0 12px 0 0}label{display:flex;gap:4px;align-items:center}select,button{font:inherit;background:#353047;color:#fff;padding:8px;border:1px solid #766b91;border-radius:6px}main{padding:10px;overflow:auto}iframe{border:1px solid #776e8e;display:block;background:#140e21}output{display:block;margin:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body>
+<header><h1>DEV · 나리 승인 검증</h1><label>완료 종수 <select id="count"><option>1</option><option selected>49</option><option>50</option></select></label><label>장면 <select id="scenario"><option value="empty">빈 은하계</option><option value="pending">관측 예약 중</option><option value="stored">보관 중</option><option value="away">탐험 중</option></select></label><label>화면 폭 <select id="width"><option>360</option><option selected>390</option><option>1280</option></select></label><label>언어 <select id="language"><option value="ko">한국어</option><option value="en">English</option></select></label><button id="start">격리 테스트 시작</button><button id="audit">검증 상태 확인</button></header>
+<output id="status">실제 플레이 저장을 사용하지 않습니다. DEV 전용 탭의 기록만 바꿉니다.</output><main id="stage"></main>
+<script type="module">
+import {isPracticeHost} from './practice-host.mjs';
+import {makeFixture,summarizeFixture} from './qa-nari-fixture.mjs';
+import {defaultPreferences,PREFS_KEY} from './player-settings.mjs?v=perf511-dev-galaxy';
+const key='tiny-dust-club-v1',flag='dustgame-practice-mode';
+const $=id=>document.getElementById(id);
+if(!isPracticeHost(location.hostname)||globalThis.Capacitor?.isNativePlatform?.()){
+ $('status').textContent='보호된 테스트 환경 전용입니다.';$('start').disabled=true;$('audit').disabled=true;
+}else{
+ let frame=null,active=false;
+ $('count').onchange=()=>{$('scenario').querySelector('[value=pending]').disabled=$('count').value==='50';if($('scenario').value==='pending'&&$('count').value==='50')$('scenario').value='empty'};
+ $('start').onclick=()=>{
+  try{
+   const count=Number($('count').value),width=Number($('width').value),lang=$('language').value;
+   const fixture=makeFixture(count,$('scenario').value);
+   frame?.remove();active=false;
+   sessionStorage.setItem(flag,'on');
+   sessionStorage.setItem(key,JSON.stringify({...fixture,practiceScene:{mode:'empty',star:'crumb',rank:1,entry:'greeting'}}));
+   sessionStorage.setItem(PREFS_KEY,JSON.stringify({...defaultPreferences(true),language:lang,motionReduced:true}));
+   frame=document.createElement('iframe');frame.title='실제 게임 DEV '+width+'px';frame.width=String(width);frame.height=width===1280?'780':'844';
+   frame.src='./index.html?dev=1#scene';$('stage').append(frame);active=true;
+   $('status').textContent='초기 테스트 기록: '+JSON.stringify(summarizeFixture(fixture));
+  }catch(e){$('status').textContent='오류: '+e.message}
+ };
+ $('audit').onclick=()=>{
+  if(!active)return;
+  try{
+   const rect=frame.getBoundingClientRect(),doc=frame.contentDocument;
+   const viewport=doc.documentElement.clientWidth;
+   const modal=doc.querySelector('.modal-card');
+   const m=modal?.getBoundingClientRect();
+   const record=JSON.parse(sessionStorage.getItem(key));
+   $('status').textContent=JSON.stringify({viewport,frameWidth:rect.width,documentWidth:doc.documentElement.scrollWidth,modal:modal?{x:Math.round(m.x),width:Math.round(m.width),right:Math.round(m.right),height:Math.round(m.height)}:null,...summarizeFixture(record)});
+  }catch(e){$('status').textContent='오류: '+e.message}
+ };
+}
+</script></body></html>

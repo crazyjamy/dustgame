@@ -399,3 +399,13 @@
 #modal .galaxy-stories details { min-inline-size: 0; }
 #modal .galaxy-stories .shared-record-row { inline-size: 100%; }
 #modal .galaxy-stories .shared-record-row > span { min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* Nari Today owns the unfinished tutorial; retain existing shared card and row roles. */
+#modal .quest-guide-dialog #goalPanel > .shelter-memory-card {
+  margin: 0;
+  padding: var(--space-panel);
+  min-inline-size: 0;
+  text-align: start;
+}
+#modal #goalPanel .memory-overview .memory-action-copy { min-inline-size: 0; text-align: start; }
+#modal #goalPanel .memory-overview > small { white-space: nowrap; }

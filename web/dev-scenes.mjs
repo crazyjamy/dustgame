@@ -9,9 +9,10 @@ import {completeObservation} from './star-lifecycle.mjs?v=public-growth35-202612
 import {readableRecords} from './star-records.mjs?v=public-growth35-20261215';
 import {STORIES} from './dust-data.mjs?v=public-growth35-20261215';
 import {firstGreeting} from './dust-character.mjs?v=public-growth35-20261215';
+import {readRoomMemory} from './room-memory.mjs?v=public-growth35-20261215';
 
 export const sceneNames = {
-  zones:'은하계 공간 · Lv.20', guest:'오늘의 손님 · Lv.30', album:'추억 앨범', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',
+  shelterStart:'튜토리얼 · 처음', shelterReady:'튜토리얼 · 마지막 기억 직전', zones:'은하계 공간 · Lv.20', guest:'오늘의 손님 · Lv.30', album:'추억 앨범', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',
   farewellReady: '개별 배웅 직전', companions: '성장 완료 관측 이후 남은 별', expansion: '은하계 확장 결제', ornaments: '가구 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
   farewell: '마지막 관측 · 배웅 직전', story: '이야기 미리보기', merge: '합치기 직전',
   newCard: '첫 엽서 귀환', repeatCard: '이미 받은 엽서 귀환'
@@ -43,6 +44,19 @@ export function sceneLabel(scene) {
 }
 export function sceneState(scene, now=Date.now()) {
   const s = createState(now);
+  // Rehearsal-only synthetic saves. Use the real reader for every pre-read
+  // chapter, leaving the final reward unclaimed for UI QA.
+  if(scene.mode==='shelterStart')return s;
+  if(scene.mode==='shelterReady'){
+    s.roomLevel=3;
+    s.dusts[0].xp=2;
+    s.ownedFurniture=['rug'];
+    s.furnitureLevels.rug=2;
+    s.decorations=['rug'];
+    s.adventureCount=1;
+    for(let i=0;i<4;i++)if(!readRoomMemory(s,i).ok)throw Error('invalid shelter rehearsal');
+    return s;
+  }
   s.dusts = [];
   s.nextUid = 1;
   s.selectedUid = null;

@@ -331,3 +331,45 @@
 #modal #devGalaxySummary .dev-galaxy-comparison .growth-levels :is(th,td):last-child { text-align: center; }
 #modal #devGalaxySummary .dev-galaxy-comparison .growth-levels tr[data-changed="true"] td:last-child { color: var(--color-action-primary); font-weight: 650; }
 #modal #devGalaxySummary .dev-galaxy-comparison > p { padding: var(--space-panel); }
+
+/* Current expansion is actionable; later milestones and optional planning costs
+   share the chapter surface without repeating completed/current rows. */
+#modal #roomList:not([data-compact]) .room-map-expansion-spaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-caption) var(--space-action);
+}
+#modal #roomList .room-next-unlocks {
+  display: grid;
+  gap: var(--space-caption);
+  margin: 0;
+  padding-inline-start: var(--space-panel);
+  color: var(--color-text-reading);
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+#modal #roomList .room-map-final {
+  color: var(--color-text-primary);
+  font-size: var(--type-item-title);
+}
+#modal #roomList .room-map-section-title {
+  margin: 0 0 var(--space-related);
+  font-size: var(--type-item-title);
+}
+#modal #roomList .room-decades .gl-chapter {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+#modal #roomList .room-cost-details,
+#modal #roomList .room-past-chapters {
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+#modal #roomList .room-cost-details > summary,
+#modal #roomList .room-past-chapters > summary {
+  padding-inline: 0;
+  font-size: var(--text-body);
+}
+#modal #roomList .room-cost-details .growth-levels {
+  margin: 0;
+}

@@ -94,3 +94,24 @@
 #modal .final-letters :is(button[data-flip], button[data-detail]) {
   min-block-size: var(--size-reading-target);
 }
+
+/* Secondary actions keep their hit area, surface and artwork stationary. */
+:is(#main, #modal) button:is(.secondary, .text-button, .card-footer-action, .star-link),
+:is(#main, #modal) [data-card-surface="group"]:has(> button:is(.secondary, .text-button, .card-footer-action, .star-link):only-child) {
+  --motion-button-scale: 1;
+}
+:is(#main, #modal) button:is(.secondary, .text-button, .card-footer-action, .star-link):active {
+  transform: none;
+}
+.action-motion-label {
+  display: inline-block;
+  max-inline-size: 100%;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .action-motion-label {
+    transition: scale var(--motion-button-release);
+  }
+  html:not(.reduce-motion, .simple-effects, [data-card-pointer="direct"]) button:enabled:not([aria-disabled="true"], [aria-selected="true"], [aria-pressed="true"], .is-locked, .is-selected, .selected, .active):hover .action-motion-label {
+    scale: var(--motion-secondary-label-scale);
+  }
+}

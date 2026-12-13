@@ -123,6 +123,7 @@
 
   /* Component + action. Each value pairs a duration with its easing curve. */
   --motion-button-hover: var(--motion-duration-short2) var(--motion-easing-settle);
+  --motion-button-scale: .95;
   --motion-button-press: var(--motion-press) var(--motion-easing-settle);
   --motion-button-release: var(--motion-settle) var(--motion-easing-settle);
   --motion-button-state: var(--motion-state) var(--motion-easing-state);

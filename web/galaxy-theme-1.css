@@ -1395,7 +1395,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
     button:not(:disabled, [aria-disabled="true"], .room-dust, .pet-portrait, [data-room-item], .navigation button),
     :is(a[href], summary, [role="button"]:not(button)):not([aria-disabled="true"])
   ):active {
-    scale: .95;
+    scale: var(--motion-button-scale);
     transition: scale var(--motion-button-press), background-color var(--motion-button-press),
       border-color var(--motion-button-press), box-shadow var(--motion-button-press);
   }

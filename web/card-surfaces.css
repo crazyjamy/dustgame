@@ -52,10 +52,10 @@
   border-start-end-radius: var(--radius-card);
 }
 
-/* Shared actionable card surfaces: all input methods use the same state
-   colors. Independent cards use the common spring; group rows keep their
-   geometry so their background never separates from the surrounding edge.
-   Legacy chapter rows without an explicit surface share the row behavior. */
+/* Shared actionable card surfaces: every eligible card and row uses the
+   same state colors and press scale. Hover never scales. A group with only
+   one actionable row scales its outer surface instead of the inner row,
+   so the outline and pressed background move together. */
 :is(#main#main, #modal#modal) :is(button, summary):is([data-card-surface="card"], [data-card-surface="row"], .chapter-list-row) {
   scale: 1;
   transition: none;
@@ -83,8 +83,20 @@
     transition: scale var(--motion-button-press), background-color var(--motion-button-press),
       border-color var(--motion-button-press), box-shadow var(--motion-button-press);
   }
-  html:not(.reduce-motion, .simple-effects) :is(#main#main, #modal#modal) :is(button, summary)[data-card-surface="card"]:not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, .selected, .active, .progress-complete, [aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"]))[data-card-press] {
-    scale: .95;
+  html:not(.reduce-motion, .simple-effects) :is(#main#main, #modal#modal) :is(button, summary):is([data-card-surface="card"], [data-card-surface="row"], .chapter-list-row):not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, .selected, .active, .progress-complete, [aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"]))[data-card-press] {
+    scale: var(--motion-button-scale);
+  }
+  /* A one-row group has one visual surface. Move its edge with the row.
+     Multi-row lists keep the outer edge and only scale the pressed item. */
+  html:not(.reduce-motion, .simple-effects) :is(#main#main, #modal#modal) [data-card-surface="group"]:has(> :is(button, summary):is([data-card-surface="card"], [data-card-surface="row"], .chapter-list-row):only-child) {
+    transition: scale var(--motion-button-release);
+  }
+  html:not(.reduce-motion, .simple-effects) :is(#main#main, #modal#modal) [data-card-surface="group"]:has(> :is(button, summary):is([data-card-surface="card"], [data-card-surface="row"], .chapter-list-row):not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, .selected, .active, .progress-complete, [aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])):only-child[data-card-press]) {
+    scale: var(--motion-button-scale);
+    transition: scale var(--motion-button-press);
+  }
+  html:not(.reduce-motion, .simple-effects) :is(#main#main, #modal#modal) [data-card-surface="group"]:has(> :is(button, summary):is([data-card-surface="card"], [data-card-surface="row"], .chapter-list-row):only-child) > :is(button, summary):is([data-card-surface="card"], [data-card-surface="row"], .chapter-list-row):not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, .selected, .active, .progress-complete, [aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])):only-child[data-card-press] {
+    scale: 1;
   }
 }
 :is(#main#main, #modal#modal) :is(button, summary):is([data-card-surface="card"], [data-card-surface="row"], .chapter-list-row):focus-visible {

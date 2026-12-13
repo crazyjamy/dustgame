@@ -360,15 +360,26 @@
   padding-block-start: 0;
   border-block-start: 0;
 }
-#modal #roomList .room-cost-details,
-#modal #roomList .room-past-chapters {
+#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) {
   min-inline-size: 0;
+  padding: 0;
+  background: transparent;
   border-block-start: 1px solid var(--color-border-subtle);
 }
-#modal #roomList .room-cost-details > summary,
-#modal #roomList .room-past-chapters > summary {
+#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) > summary {
   padding-inline: 0;
   font-size: var(--text-body);
+  text-align: start;
+}
+#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) > summary > span {
+  flex: 1 1 auto;
+  color: inherit;
+  text-align: start;
+}
+/* Reuse the shared disclosure icon; suppress the older chapter pseudo-chevron. */
+#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) > summary::after {
+  content: none;
+  display: none;
 }
 #modal #roomList .room-cost-details .growth-levels {
   margin: 0;

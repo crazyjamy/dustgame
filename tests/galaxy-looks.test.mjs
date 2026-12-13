@@ -309,3 +309,12 @@ test('focused growth map keeps only future planning rows and each actionable unl
   assert.equal(JSON.stringify(state),before);
  }
 });
+
+test('growth-map cost and history disclosures use one common chevron and flat rows',()=>{
+ const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
+ assert.match(css,/details:is\(\.room-cost-details,\.room-past-chapters\) \{[^}]*padding: 0;[^}]*background: transparent;/s);
+ assert.match(css,/details:is\(\.room-cost-details,\.room-past-chapters\) > summary > span \{[^}]*flex: 1 1 auto;[^}]*text-align: start;/s);
+ assert.match(css,/details:is\(\.room-cost-details,\.room-past-chapters\) > summary::after \{[^}]*content: none;[^}]*display: none;/s);
+ const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
+ assert.match(html,/galaxy-looks\.css\?v=[^"]+disclosure-qa"/);
+});

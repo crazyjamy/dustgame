@@ -168,8 +168,14 @@ test('populated shared story book renders real restored friend, postcard and pla
  assert.equal(JSON.stringify(saved),before);
  assert.equal((markup.growth.match(/data-card-surface="(?:card|muted)"/g)||[]).length,5);
  for(const id of ['postcards','place','friends']){
-  assert.equal((markup[id].match(/data-card-surface=/g)||[]).length,1);
-  assert.match(markup[id],/data-card-surface="group"/);
+  if(id==='friends'){
+   assert.match(markup[id],/record-list-cards/);
+   assert.equal((markup[id].match(/data-card-surface="card"/g)||[]).length,2);
+   assert.doesNotMatch(markup[id],/data-card-surface="group"/);
+  }else{
+   assert.equal((markup[id].match(/data-card-surface=/g)||[]).length,1);
+   assert.match(markup[id],/data-card-surface="group"/);
+  }
   for(const entry of sections.find(s=>s.id===id).entries){
    assert.ok(markup[id].includes('data-shared-entry="1|'+entry.key+'"'));
    assert.ok(readableRecords(saved,star).some(e=>e.key===entry.key));

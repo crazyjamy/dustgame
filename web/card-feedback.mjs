@@ -56,7 +56,9 @@ export function installCardFeedback(doc, {panThreshold = 8} = {}) {
   // A scroll can occur without a final pointermove (e.g. inertial scrolling,
   // operating-system interruption or a returning reader).
   for (const type of ['scroll', 'click', 'contextmenu', 'visibilitychange', 'touchcancel', 'touchend']) listen(doc, type, clear);
-  listen(doc.defaultView, 'blur', clear);
+  listen(doc.defaultView, 'blur', event => {
+    if (event.target === doc.defaultView) clear();
+  });
   listen(doc.defaultView, 'pagehide', clear);
   return () => {
     clear();

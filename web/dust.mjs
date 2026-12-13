@@ -594,7 +594,7 @@ async function choiceStore(uid){
 function departedButtons(id){
  const list=departedOf(state,id);
  if(!list.length)return '';
- return `<section class="final-letters farewell-departed-section"><h3 data-section-title>${tripCopy('별자리에서 지내는 별','Stars among the constellations')}</h3>${list.map(({star,at})=>`<div class="farewell-memory-card" data-card-surface="card" data-card-layout="related">${farewellMemoryIdentity(dustName(star),dustPortrait(star,true),archiveDate({at})+' · '+completionLabel())}<p data-card-part="description">${tripCopy('추억과 이름은 그대로 간직하고 있어요.','Their name and memories are kept.')}</p><button class="button secondary full" data-card-part="action" data-invite-star="${star.uid}" ${hasHomeSpace(state)?'':'disabled'}>${tripCopy('다시 은하계로 초대하기','Invite back to your galaxy')}</button>${!hasHomeSpace(state)?`<p class="help-text">${tripCopy('은하계에 빈 자리가 필요해요.','Make space in your galaxy first.')}</p>`:''}</div>`).join('')}</section>`;
+ return `<section class="final-letters farewell-departed-section"><h3 data-section-title>${tripCopy('별자리에서 지내는 별','Stars among the constellations')}</h3>${list.map(({star,at})=>`<div class="farewell-memory-card" data-card-surface="card" data-card-layout="related">${farewellMemoryIdentity(dustName(star),dustPortrait(star,true),tripCopy('별 #','Star #')+star.uid+' · '+archiveDate({at})+' · '+completionLabel())}<p data-card-part="description">${tripCopy('추억과 이름은 그대로 간직하고 있어요.','Their name and memories are kept.')}</p><button class="button secondary full" data-card-part="action" data-invite-star="${star.uid}" ${hasHomeSpace(state)?'':'disabled'}>${tripCopy('다시 은하계로 초대하기','Invite back to your galaxy')}</button>${!hasHomeSpace(state)?`<p class="help-text">${tripCopy('은하계에 빈 자리가 필요해요.','Make space in your galaxy first.')}</p>`:''}</div>`).join('')}</section>`;
 }
 async function confirmInvite(uid){
  if(!hasHomeSpace(state)||(state.pending&&!hasStorageSpace(state)&&homeCount(state)+1>=roomCapacity(state)))return toast(tripCopy('은하계에 빈 자리가 필요해요.','Make space in your galaxy first.'));
@@ -671,13 +671,17 @@ function storyBookSection(section,uid,empty,friendHint=''){
  const rowOptions=e=>({icon:e.kind==='postcard'?'mail':'story',title:e.title,label:e.label,available:e.available,unread:!e.read,action:`data-shared-entry="${uid}|${e.key}"`});
  let count=entries.filter(e=>e.available).length+'편';
  const row=e=>storyRow(rowOptions(e));
- let content=recordGroup(entries.map(row),'','divided','group');
+ let content;
  if(id==='growth'){
   const chapters=entries.filter(e=>e.kind==='growth');
   const opened=chapters.filter(e=>e.available).length;
   count=tripCopy('열린 이야기 '+opened+' / '+chapters.length+'편',opened+' / '+chapters.length+' unlocked');
   const steps=chapters.map(e=>storyStep(e.available,rowOptions(e))).join('');
   content=`<ol class="growth-timeline" role="list">${steps}</ol>`+recordGroup(entries.filter(e=>e.kind!=='growth').map(row),'','divided','group');
+ }else if(id==='friends'){
+  content=recordGroup(entries.map(e=>storyRow({...rowOptions(e),surface:e.available?'card':'muted'})),'','cards');
+ }else{
+  content=recordGroup(entries.map(row),'','divided','group');
  }
  return `<section class="shared-record-section" aria-labelledby="record-heading-${id}"><header><h3 id="record-heading-${id}">${title}</h3><small>${count}</small></header>${friendHint?`<p class="help-text">${friendHint}</p>`:''}${entries.length?content:friendHint?'':`<p class="shared-record-empty">${empty[id]}</p>`}</section>`;
 }
@@ -2889,7 +2893,7 @@ function openQuestGuide(focusSection,highlightQuest=false){
   html=`<section class="growth-journey" data-card-surface="group" id="goalPanel" tabindex="-1">${goalHTML}</section>`;
  }else if(active==='growth'){
   const companion=state.dusts.find(d=>d.uid===state.selectedUid&&remainingCompanion(state,d))||state.dusts.find(d=>remainingCompanion(state,d));
-  const care=companion?`<section class="mission-section" data-card-surface="group"><h3>${tripCopy('성장 완료한 종류의 작은 별','Companions of a completed species')}</h3><p>${esc(companionHint(companion))}</p><button class="button secondary" data-detail="${companion.id}" data-detail-uid="${companion.uid}">${esc(dustName(companion))} · ${tripCopy('별 상세보기','View star')}</button></section>`:'';
+  const care=companion?`<section class="nari-companion-card" data-card-surface="card" data-card-layout="related"><h3 data-card-part="title">${tripCopy('성장 완료한 종류의 작은 별','Companions of a completed species')}</h3><p data-card-part="description">${esc(companionHint(companion))}</p><button class="button secondary full" data-card-part="action" data-detail="${companion.id}" data-detail-uid="${companion.uid}">${esc(dustName(companion))} · ${tripCopy('별 상세보기','View star')}</button></section>`:'';
   html=`${care}<section class="mission-section" data-card-surface="group" id="missionCollection" tabindex="-1"><h3 data-card-part="title">다음에 만날 별</h3>${collectionTargetContent()}</section>${themeClues()}`;
  }else{
   html=missionProgress();

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {installStoryFeedback, STORY_CONTROL, STORY_ELIGIBLE} from '../web/story-feedback.mjs';
+import {installCardFeedback, CARD_CONTROL, CARD_ELIGIBLE} from '../web/card-feedback.mjs';
 
 function mock() {
   const host = () => {
@@ -27,20 +27,20 @@ function mock() {
     const a = new Map();
     const e = {
       eligible, isConnected:true,
-      closest(selector) { return selector===STORY_ELIGIBLE ? (this.eligible?this:null) : selector==='#main, #modal' && scoped ? {} : null; },
-      matches(selector) {return selector===STORY_ELIGIBLE && this.eligible;},
+      closest(selector) { return selector===CARD_ELIGIBLE ? (this.eligible?this:null) : selector==='#main, #modal' && scoped ? {} : null; },
+      matches(selector) {return selector===CARD_ELIGIBLE && this.eligible;},
       contains(target) {return target===this || target?.owner===this;},
       setAttribute(key,value) {a.set(key,value);}, removeAttribute(key){a.delete(key);},
-      get pressed() {return a.has('data-story-press');}
+      get pressed() {return a.has('data-card-press');}
     };
     return e;
   };
   const event = (target, opts={}) => ({target,pointerType:'touch',pointerId:7,isPrimary:true,button:0,clientX:100,clientY:100,...opts});
-  const dispose=installStoryFeedback(doc);
-  return {doc,row,event,dispose,mode:()=>attrs.get('data-story-pointer')};
+  const dispose=installCardFeedback(doc);
+  return {doc,row,event,dispose,mode:()=>attrs.get('data-card-pointer')};
 }
 
-test('story pointer feedback does not outlive a tap, even on returning to an existing story group',()=>{
+test('card feedback does not outlive a tap, even when returning to a group',()=>{
   const {doc,row,event,mode}=mock(), postcard=row(), friend=row();
   doc.emit('pointerdown',event(postcard));assert.equal(mode(),'direct');assert.equal(postcard.pressed,true);
   doc.emit('pointerup',event(postcard));assert.equal(postcard.pressed,false);
@@ -74,7 +74,7 @@ test('native scroll, pointer cancellation, lost capture, page hide and focus los
   doc.emit('pointerdown',event(r));r.isConnected=false;doc.emit('pointermove',event(r));assert.equal(r.pressed,false);
 });
 
-test('touch-to-mouse switching gates hover by real pointer input, with no synthetic tap activation',()=>{
+test('touch-to-mouse switching gates common hover by real pointer input, with no synthetic tap activation',()=>{
   const {doc,row,event,mode,dispose}=mock(), r=row();
   doc.emit('pointerdown',event(r));assert.equal(mode(),'direct');
   doc.emit('pointerup',event(r));
@@ -94,7 +94,22 @@ test('disabled, locked, selected, outside-scope and secondary pointer inputs can
   doc.emit('pointerdown',event(r,{pointerId:8,isPrimary:false}));assert.equal(r.pressed,false);
   doc.emit('pointerdown',event(r));r.eligible=false;doc.emit('pointermove',event(r));assert.equal(r.pressed,false);
   const css=readFileSync(new URL('../web/card-surfaces.css',import.meta.url),'utf8');
-  assert.ok(css.includes(STORY_CONTROL+' {\n  scale: 1;'));
-  assert.ok(css.includes(STORY_ELIGIBLE+'[data-story-press]'));
-  assert.ok(css.includes(STORY_ELIGIBLE+':hover'));
+  assert.ok(css.includes(CARD_CONTROL+' {\n  scale: 1;'));
+  assert.ok(css.includes(CARD_ELIGIBLE+'[data-card-press]'));
+  assert.ok(css.includes(CARD_ELIGIBLE+':hover'));
+});
+
+test('shared roles include independent profile, growth and postcard cards and grouped non-story rows',()=>{
+ assert.equal(CARD_CONTROL,":is(button, summary):is([data-card-surface=\"card\"], [data-card-surface=\"row\"], .chapter-list-row)");
+ assert.doesNotMatch(CARD_CONTROL,/data-shared-story|data-shared-entry|star-link/);
+ const {doc,row,event,mode}=mock();
+ for(const name of ['story card','growth card','postcard card','favorite row','friend row','room disclosure']){
+  const r=row(),child={owner:r};
+  doc.emit('pointerdown',event(r));assert.equal(r.pressed,true,name);
+  doc.emit('pointermove',event(child));assert.equal(r.pressed,true,name);
+  doc.emit('pointerout',event(r,{relatedTarget:child}));assert.equal(r.pressed,true,name);
+  doc.emit('pointerout',event(r,{relatedTarget:null}));assert.equal(r.pressed,false,name);
+ }
+ doc.emit('pointerover',event(row(),{pointerType:'mouse'}));
+ assert.equal(mode(),'mouse');
 });

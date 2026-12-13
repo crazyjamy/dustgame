@@ -47,15 +47,24 @@
   border-end-start-radius: var(--radius-card);
 }
 
-/* Shared chapter, disclosure and profile entry feedback. The normal surface
-   (including unread reward and locked colors) remains untouched at rest.
-   Only an eligible interactive element receives feedback, never its parent. */
-:is(#main#main, #modal#modal) :is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry])):not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, [aria-selected="true"], [aria-pressed="true"], [aria-current="true"]):active {
+/* Story controls are surfaces, not spring buttons. Keep the row geometry
+   fixed even during native :active; direct touch feedback uses the delegated
+   pointer lifecycle, not Safari's potentially sticky pseudo-classes. */
+:is(#main#main, #modal#modal) :is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry])) {
+  scale: 1;
+  transition: none;
+}
+:is(#main#main, #modal#modal) :is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry])):not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, [aria-selected="true"], [aria-pressed="true"], [aria-current="true"])[data-story-press] {
   background-color: var(--color-surface-hover);
 }
-@media (hover: hover) {
-  :is(#main#main, #modal#modal) :is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry])):not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, [aria-selected="true"], [aria-pressed="true"], [aria-current="true"]):hover {
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-story-pointer="direct"]) :is(#main#main, #modal#modal) :is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry])):not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, [aria-selected="true"], [aria-pressed="true"], [aria-current="true"]):hover {
     background-color: var(--color-surface-hover);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.reduce-motion, .simple-effects, [data-story-pointer="direct"]) :is(#main#main, #modal#modal) :is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry])) {
+      transition: background-color var(--motion-button-hover);
+    }
   }
 }
 :is(#main#main, #modal#modal) :is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry])):focus-visible {

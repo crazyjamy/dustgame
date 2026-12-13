@@ -67,14 +67,19 @@ test('card content roles share typography, responsive spacing and touch targets 
  assert.doesNotMatch(file('final-postcards.mjs'),/data-card-part|data-card-layout/);
 });
 
-test('profile story entries, chapter cards and disclosures use one shared hover and press contract',()=>{
+test('story controls hold their geometry and use transient pointer feedback, never sticky :active',()=>{
  const targets=':is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry]))';
  const gate=':not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, [aria-selected="true"], [aria-pressed="true"], [aria-current="true"])';
- const rule=state=>targets+gate+':'+state+' {\n';
- const hover=css.indexOf(rule('hover')), active=css.indexOf(rule('active'));
- assert.ok(hover>css.indexOf('@media (hover: hover)'));
- assert.ok(active>=0 && active<css.indexOf('@media (hover: hover)'));
- for(const state of ['hover','active'])assert.ok(css.includes(rule(state)+(state==='hover'?'    ':'  ')+'background-color: var(--color-surface-hover);'));
+ assert.ok(css.includes(targets+' {\n  scale: 1;\n  transition: none;'));
+ const hover=css.indexOf(targets+gate+':hover {'), press=css.indexOf(targets+gate+'[data-story-press] {');
+ const media=css.indexOf('@media (hover: hover) and (pointer: fine)');
+ assert.ok(hover>media && press>=0 && press<media);
+ assert.ok(css.includes('html:not([data-story-pointer="direct"]) :is(#main#main, #modal#modal) '+targets+gate+':hover'));
+ assert.ok(css.includes(targets+gate+'[data-story-press] {\n  background-color: var(--color-surface-hover);'));
+ assert.ok(css.includes(targets+gate+':hover {\n    background-color: var(--color-surface-hover);'));
+ assert.doesNotMatch(css, /:active\s*\{/);
+ assert.ok(css.includes('transition: background-color var(--motion-button-hover);'));
+ assert.ok(css.includes('html:not(.reduce-motion, .simple-effects, [data-story-pointer="direct"])'));
  assert.ok(css.includes(targets+':focus-visible'));
  assert.match(css,/outline: 2px solid var\(--color-focus\)/);
  assert.match(css,/\.chapter-list-row\[data-card-surface="card"\]\.is-unread \{\s*--card-surface-background: var\(--color-reward-surface\)/);
@@ -84,7 +89,8 @@ test('profile story entries, chapter cards and disclosures use one shared hover 
  }
  assert.equal((css.match(/:hover\s*\{/g)||[]).length,1);
  assert.match(ui,/profileRow\('story',tripCopy\('함께 쓴 이야기','Our stories'\)/);
- assert.match(file('index.html'),/card-surfaces\.css\?v=shared56-story-hover-20261212/);
+ assert.match(file('index.html'),/card-surfaces\.css\?v=shared56-story-hover-20261213-touch/);
+ assert.match(file('index.html'),/story-feedback\.mjs\?v=/);
 });
 
 test('story groups paint full-width rows with outer corners and no parent hover',()=>{

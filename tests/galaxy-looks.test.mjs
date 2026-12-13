@@ -316,5 +316,5 @@ test('growth-map cost and history disclosures use one common chevron and flat ro
  assert.match(css,/details:is\(\.room-cost-details,\.room-past-chapters\) > summary > span \{[^}]*flex: 1 1 auto;[^}]*text-align: start;/s);
  assert.match(css,/details:is\(\.room-cost-details,\.room-past-chapters\) > summary::after \{[^}]*content: none;[^}]*display: none;/s);
  const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
- assert.match(html,/galaxy-looks\.css\?v=[^"]+disclosure-qa"/);
+ assert.match(html,/galaxy-looks\.css\?v=[^"]+disclosure-qa-shelter-tutorial"/);
 });

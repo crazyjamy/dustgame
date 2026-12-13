@@ -58,3 +58,13 @@ test('farewell rehearsal starts ready for any chosen star without completing it'
   assert.deepEqual(restore(JSON.stringify(s)).finalObservations,{});
  }
 });
+
+test('the shelter rehearsal starts fresh or just before the last memory; no final reward is granted',()=>{
+ const start=seed('shelterStart'),ready=seed('shelterReady');
+ assert.equal(start.roomLevel,1);assert.equal(start.dusts[0].xp,0);
+ assert.deepEqual(start.roomMemory.read,[]);assert.equal(start.roomMemory.claimed,false);
+ assert.equal(ready.roomLevel,3);assert.deepEqual(ready.roomMemory.read,[0,1,2,3]);
+ assert.equal(ready.roomMemory.claimed,false);assert.equal(ready.roomMemory.placed,false);
+ const reloaded=restore(JSON.stringify(ready));assert.deepEqual(reloaded.roomMemory,ready.roomMemory);
+ assert.equal(reloaded.gold,60);assert.equal(reloaded.sparkles,6);
+});

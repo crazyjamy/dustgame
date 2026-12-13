@@ -46,7 +46,7 @@ test('QA disclosure and priority flows retain actions and limit initial missing 
 
 test('Nari shelter next action precedes mission checklist and furniture rows share compact tokens',()=>{
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
- const content=source.slice(source.indexOf('function missionProgress()'),source.indexOf('function greetReturningStar'));
+ const content=source.slice(source.indexOf('function shelterTutorialCard('),source.indexOf('function greetReturningStar'));
  assert.match(content,/data-room-memory/);
  assert.match(content,/<\/button>\$\{nextAction\}\s*<div class="memory-conditions"/);
  assert.match(content,/role="listitem"/);

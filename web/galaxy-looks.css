@@ -384,3 +384,13 @@
 #modal #roomList .room-cost-details .growth-levels {
   margin: 0;
 }
+
+/* Nari Today owns the unfinished tutorial; retain existing shared card and row roles. */
+#modal .quest-guide-dialog #goalPanel > .shelter-memory-card {
+  margin: 0;
+  padding: var(--space-panel);
+  min-inline-size: 0;
+  text-align: start;
+}
+#modal #goalPanel .memory-overview .memory-action-copy { min-inline-size: 0; text-align: start; }
+#modal #goalPanel .memory-overview > small { white-space: nowrap; }

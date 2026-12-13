@@ -1,11 +1,11 @@
-import {petReaction} from './dust-character.mjs?v=perf510';
-import {DUSTS,STORIES} from './dust-data.mjs?v=perf510';
-import {unlockedStories} from './dust-engine.mjs?v=perf510';
-import {personality} from './dust-life.mjs?v=perf510';
-import {isAway,roomResidents} from './adventures.mjs?v=perf510';
-import {routeUnlocked} from './rooms.mjs?v=perf510';
-import {journeyComplete,journeyFor} from './story-journey.mjs?v=perf510';
-import {aftermathFor,afterwordRecord,afterwordScene,STORY_ROUTES} from './story-aftermath.mjs?v=perf510';
+import {petReaction} from './dust-character.mjs?v=perf510-nari-empty-20261213';
+import {DUSTS,STORIES} from './dust-data.mjs?v=perf510-nari-empty-20261213';
+import {unlockedStories} from './dust-engine.mjs?v=perf510-nari-empty-20261213';
+import {personality} from './dust-life.mjs?v=perf510-nari-empty-20261213';
+import {isAway,roomResidents} from './adventures.mjs?v=perf510-nari-empty-20261213';
+import {routeUnlocked} from './rooms.mjs?v=perf510-nari-empty-20261213';
+import {journeyComplete,journeyFor} from './story-journey.mjs?v=perf510-nari-empty-20261213';
+import {aftermathFor,afterwordRecord,afterwordScene,STORY_ROUTES} from './story-aftermath.mjs?v=perf510-nari-empty-20261213';
 
 // A read-only view of existing records. Opening the book does not advance play.
 const moments={

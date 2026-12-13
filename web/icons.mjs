@@ -1,4 +1,4 @@
-import {spaceItemArt} from './space-items.mjs?v=perf510';
+import {spaceItemArt} from './space-items.mjs?v=perf510-nari-empty-20261213';
 const shapes={
 
 

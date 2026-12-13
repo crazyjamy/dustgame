@@ -1,4 +1,4 @@
-import {spaceItemArt} from './space-items.mjs?v=perf511-dev-galaxy';
+import {spaceItemArt} from './space-items.mjs?v=galaxy-story-copy-20261213';
 const shapes={
 
 

@@ -1,9 +1,9 @@
 // Preview-only test fixture, never part of the public application.
-import {createState,restore,mix,storeDust} from './dust-engine.mjs?v=perf511-dev-galaxy';
-import {DUSTS} from './dust-data.mjs?v=perf511-dev-galaxy';
-import {completeObservation,completeCompanionFarewell,remainingSpecies,inviteStar} from './star-lifecycle.mjs?v=perf511-dev-galaxy';
-import {readableRecords} from './star-records.mjs?v=perf511-dev-galaxy';
-import {startAdventure} from './adventures.mjs?v=perf511-dev-galaxy';
+import {createState,restore,mix,storeDust} from './dust-engine.mjs?v=galaxy-story-copy-20261213';
+import {DUSTS} from './dust-data.mjs?v=galaxy-story-copy-20261213';
+import {completeObservation,completeCompanionFarewell,remainingSpecies,inviteStar} from './star-lifecycle.mjs?v=galaxy-story-copy-20261213';
+import {readableRecords} from './star-records.mjs?v=galaxy-story-copy-20261213';
+import {startAdventure} from './adventures.mjs?v=galaxy-story-copy-20261213';
 export function makeFixture(count,scenario='empty',now=Date.now()){
  if(![1,49,50].includes(count))throw Error('Invalid count');
  const s=createState(now);s.nariObservation=2;

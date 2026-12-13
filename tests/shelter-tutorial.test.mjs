@@ -24,7 +24,8 @@ test('matching Today recommendation suppresses only the duplicate action and kee
  let ui=surface(state);
  assert.match(ui.shelterTutorialCard({action:'merge'}),/별 한 마리 Lv.2 달성/);
  assert.doesNotMatch(ui.shelterTutorialCard({action:'merge'}),/data-memory-grow/);
- assert.match(ui.shelterTutorialCard({action:'birth'}),/data-memory-grow/);
+ assert.doesNotMatch(ui.shelterTutorialCard({action:'birth'}),/data-memory-grow/);
+ assert.match(ui.shelterTutorialCard({action:'shop'}),/data-memory-grow/);
  state.dusts[0].xp=2;assert.ok(readRoomMemory(state,1).ok);
  assert.doesNotMatch(surface(state).shelterTutorialCard({action:'room'}),/data-page="shop"/);
  assert.match(surface(state).shelterTutorialCard({action:'birth'}),/data-page="shop"/);

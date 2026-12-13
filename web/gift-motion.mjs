@@ -1,9 +1,9 @@
-import {emotionalFace,emotionNames} from './gift-face-tween.mjs?v=perf511-dev-galaxy';
+import {emotionalFace,emotionNames} from './gift-face-tween.mjs?v=galaxy-story-copy-20261213';
 // Isolated gift reaction prototype. No player-state or reward dependency.
-import {DUSTS} from './dust-data.mjs?v=perf511-dev-galaxy';
-import {personality} from './dust-life.mjs?v=perf511-dev-galaxy';
-import {expressionPair} from './gift-expressions.mjs?v=perf511-dev-galaxy';
-import {characterProfile} from './dust-character.mjs?v=perf511-dev-galaxy';
+import {DUSTS} from './dust-data.mjs?v=galaxy-story-copy-20261213';
+import {personality} from './dust-life.mjs?v=galaxy-story-copy-20261213';
+import {expressionPair} from './gift-expressions.mjs?v=galaxy-story-copy-20261213';
+import {characterProfile} from './dust-character.mjs?v=galaxy-story-copy-20261213';
 const moods={'조용한 관찰자':'lean','느긋한 꿈꾸미':'rest','수줍은 다정함':'peek','장난꾸러기':'hop','호기심 수집가':'look'};
 const unique={knead:'knead',roll:'roll',peek:'peek',dance:'sway',sleep:'rest'};
 const poses={

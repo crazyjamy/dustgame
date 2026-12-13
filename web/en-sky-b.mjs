@@ -1,4 +1,4 @@
-import {monthlyStories} from './monthly-story-data.mjs?v=perf511-dev-galaxy';
+import {monthlyStories} from './monthly-story-data.mjs?v=galaxy-story-copy-20261213';
 
 // Each first line gives the name, motif, title and postcard; each following line is one episode.
 const stories = {

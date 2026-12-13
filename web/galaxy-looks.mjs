@@ -1,8 +1,8 @@
-import {escapeText} from './story-text.mjs?v=perf511-dev-galaxy';
-import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=perf511-dev-galaxy';
-import {guestLevel} from './guest-memories.mjs?v=perf511-dev-galaxy';
-import {collectionProgress} from './journal-components.mjs?v=perf511-dev-galaxy';
-import {recordGroup} from './story-timeline.mjs?v=perf511-dev-galaxy';
+import {escapeText} from './story-text.mjs?v=galaxy-story-copy-20261213';
+import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=galaxy-story-copy-20261213';
+import {guestLevel} from './guest-memories.mjs?v=galaxy-story-copy-20261213';
+import {collectionProgress} from './journal-components.mjs?v=galaxy-story-copy-20261213';
+import {recordGroup} from './story-timeline.mjs?v=galaxy-story-copy-20261213';
 // Cosmetics are independent of furniture slots, gold rates and story rewards.
 export const styleLevel=10;
 export const groups={sky:['배경','Sky'],light:['별빛','Starlight'],motion:['빛 효과','Effects'],edge:['테두리','Border']};
@@ -92,7 +92,7 @@ export function studioView(s,group,id,confirm,t){
 }
 
 // All entries reference real unlocks. A quest can still require another action.
-export function roadmap({chapters,furniture,gates,upgrades,limit,t,translate}){
+export function roadmap({chapters,furniture,gates,upgrades,limit,t,translate,routes=[],routeGate}){
  const levels=new Map();
  const add=(level,label)=>{
   if(!levels.has(level))levels.set(level,[]);
@@ -101,6 +101,7 @@ export function roadmap({chapters,furniture,gates,upgrades,limit,t,translate}){
  add(90,t('나만의 별자리 만들기','Create your own constellation'));
  add(guestLevel,t('오늘의 손님 · 방문 기록','Daily guest · Visitor memories'));
  add(styleLevel,t('별빛 공방 열림','Starlight Studio opens'));
+ for(const route of routes){const gate=routeGate(route.id);if(gate>1)add(gate,translate(route.name)+t(' 열림',' opens'));}
  for(const c of chapters){
   add(c.level,translate(c.title));
   if(zoneCount(c.level)>zoneCount(c.level-1))add(c.level,t('공간 '+zoneCount(c.level)+' 열림','Zone '+zoneCount(c.level)+' opens'));

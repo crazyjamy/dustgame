@@ -1,15 +1,15 @@
-import {POSTCARD_TITLES} from './postcard-titles.mjs?v=perf511-dev-galaxy';
-import {DUSTS} from './dust-data.mjs?v=perf511-dev-galaxy';
-import interfaceCopy from './en-interface.mjs?v=perf511-dev-galaxy';
-import skyA from './en-sky-a.mjs?v=perf511-dev-galaxy';
-import skyB from './en-sky-b.mjs?v=perf511-dev-galaxy';
-import skyC from './en-sky-c.mjs?v=perf511-dev-galaxy';
-import stars from './en-stars.mjs?v=perf511-dev-galaxy';
-import * as memories from './en-memories.mjs?v=perf511-dev-galaxy';
-import * as world from './en-world.mjs?v=perf511-dev-galaxy';
-import controlsA from './en-ui-patterns-a.mjs?v=perf511-dev-galaxy';
-import controlsB from './en-ui-patterns-b.mjs?v=perf511-dev-galaxy';
-import controlsC from './en-ui-patterns-c.mjs?v=perf511-dev-galaxy';
+import {POSTCARD_TITLES} from './postcard-titles.mjs?v=galaxy-story-copy-20261213';
+import {DUSTS} from './dust-data.mjs?v=galaxy-story-copy-20261213';
+import interfaceCopy from './en-interface.mjs?v=galaxy-story-copy-20261213';
+import skyA from './en-sky-a.mjs?v=galaxy-story-copy-20261213';
+import skyB from './en-sky-b.mjs?v=galaxy-story-copy-20261213';
+import skyC from './en-sky-c.mjs?v=galaxy-story-copy-20261213';
+import stars from './en-stars.mjs?v=galaxy-story-copy-20261213';
+import * as memories from './en-memories.mjs?v=galaxy-story-copy-20261213';
+import * as world from './en-world.mjs?v=galaxy-story-copy-20261213';
+import controlsA from './en-ui-patterns-a.mjs?v=galaxy-story-copy-20261213';
+import controlsB from './en-ui-patterns-b.mjs?v=galaxy-story-copy-20261213';
+import controlsC from './en-ui-patterns-c.mjs?v=galaxy-story-copy-20261213';
 // Player-facing copy. Source text and save identifiers remain in their original language.
 const copy = new Map(`
 게임 사용법 · 처음 안내|Welcome guide

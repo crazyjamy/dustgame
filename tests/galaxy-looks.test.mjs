@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState,restore} from '../web/dust-engine.mjs';
 import {FURNITURE,goldProduction,upgradeRoom} from '../web/economy.mjs';
-import {ROOM_CHAPTERS,claimRoomChapter,readRoomChapter} from '../web/rooms.mjs';
+import {ROOM_CHAPTERS,claimRoomChapter,readRoomChapter,routeUnlockLevel} from '../web/rooms.mjs';
 import {unlockGalaxy} from '../web/furniture-quests.mjs';
 import {upgradeGalaxy} from '../web/furniture.mjs';
 import {placedCount,furnitureLimit} from '../web/furniture-space.mjs';
@@ -11,9 +11,10 @@ import {encodeSave,decodeSave,hasConcurrentProgress} from '../web/save-files.mjs
 import {looks,wardrobe,changeLook,studioView,roadView,roadmap,skyArt} from '../web/galaxy-looks.mjs';
 import {sceneState,normalizeScene} from '../web/dev-scenes.mjs';
 import {english} from '../web/english.mjs';
+import {QUESTS} from '../web/adventures.mjs';
 const ko=(k,e)=>k,en=(k,e)=>e;
 const scene=mode=>sceneState(normalizeScene({mode,star:'crumb'}),0);
-const steps=t=>roadmap({chapters:ROOM_CHAPTERS,furniture:FURNITURE,gates:unlockGalaxy,upgrades:upgradeGalaxy,limit:furnitureLimit,t,translate:t===ko?x=>x:english});
+const steps=t=>roadmap({chapters:ROOM_CHAPTERS,furniture:FURNITURE,gates:unlockGalaxy,upgrades:upgradeGalaxy,limit:furnitureLimit,t,translate:t===ko?x=>x:english,routes:QUESTS,routeGate:routeUnlockLevel});
 test('Lv.9 to 10 unlocks the studio and preserves independent story reward',()=>{
  const s=createState(0);s.roomLevel=9;s.gold=30000;
  assert.deepEqual(wardrobe(restore(JSON.stringify(s),0)),{owned:[],wear:{}});
@@ -294,7 +295,7 @@ test('focused growth map keeps only future planning rows and each actionable unl
  for(const t of [ko,en])for(let level=1;level<=100;level++){
   const state=scene('skyEnd');state.roomLevel=level;state.roomGrowth.claimed=ROOM_CHAPTERS.filter(c=>c.level<level&&c.level%20===0).map(c=>c.level);
   const before=JSON.stringify(state);
-  const values={state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
+  const values={state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
   const html=Function(...Object.keys(values),code+';return roomListContent(false)')(...Object.values(values));
   const planning=[...html.matchAll(/<th scope="row">Lv\.(\d+)<\/th>/g)].map(m=>Number(m[1]));
   assert.deepEqual(planning,Array.from({length:Math.max(0,99-level)},(_,i)=>level+2+i));

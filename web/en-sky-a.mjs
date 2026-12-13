@@ -1,4 +1,4 @@
-import { monthlyStories } from './monthly-story-data.mjs?v=perf511-dev-galaxy';
+import { monthlyStories } from './monthly-story-data.mjs?v=galaxy-story-copy-20261213';
 
 // Each entry opens with the constellation, motif, title and letter. The five
 // lines that follow contain the episode title, story and observing note.

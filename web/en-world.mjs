@@ -527,10 +527,12 @@ const entries = [
   ["태양풍이 가리킨 길", "The solar wind’s path"],
   ["태양은 전하를 띤 입자를 우주로 내보내요. 루미가 그 흐름을 새 항로에 그리고, 돌아올 친구를 위해 출발점에 작은 점을 찍었어요.", "The Sun sends charged particles out into space. Lumi drew their flow along a new route and marked its starting point for the friends who would come home."],
   ["햇살 창가 모험 · 잎사귀 표식", "Solar Wind Trail expedition · Leaf Marker"],
+  ["잎사귀 표식 장식", "Leaf Marker decoration"],
   ["바람이 머무는 방", "The room where the wind rests"],
   ["고리 곁의 방문자", "A visitor by the rings"],
   ["루미의 지도에는 얼음을 내뿜는 토성의 위성 엔셀라두스가 있었어요. 솔라는 머나먼 위성에서 온 방문객을 상상하며 쉬어갈 자리를 내어주었어요.", "Lumi’s map showed Saturn’s moon Enceladus spraying ice. Imagining a visitor from that distant moon, Sola made a little resting place."],
   ["하루 한 번 손님 · 안부 정수 1개", "One visitor a day · 1 greeting essence"],
+  ["손님 맞이 장식", "Visitor welcome decoration"],
   ["꽃그늘 쉼터", "Flower Shade Shelter"],
   ["오리온이 품은 요람", "Orion’s cradle"],
   ["오리온자리 허리띠 아래에는 가스와 먼지에서 새 별이 태어나는 오리온성운이 있어요. 솔라는 희미한 빛을 빈 벽에 그려 걸었어요.", "Below Orion’s Belt lies the Orion Nebula, where stars form from gas and dust. Sola painted its faint glow and hung the picture on an empty wall."],
@@ -538,6 +540,7 @@ const entries = [
   ["거문고에서 시작하는 삼각형", "A triangle starting in Lyra"],
   ["베가와 데네브, 알타이르는 서로 다른 별자리에 있어요. 고개를 들어 셋을 이어 본 루미와 솔라는 전망대 지도에 커다란 삼각형을 그렸어요.", "Vega, Deneb and Altair belong to different constellations. Lumi and Sola looked up, joined the three stars and drew a large triangle on their observatory map."],
   ["다락 공간 외형 · 다락 별자리", "Attic appearance · Attic Constellation"],
+  ["다락 별자리 장식", "Attic Constellation decoration"],
   ["등불의 서재", "Lamplit Study"],
   ["오래 걸려 도착하는 빛", "Light that took its time"],
   ["먼 별을 볼 때 우리는 별이 예전에 내보낸 빛을 봐요. 솔라는 늦게 온 빛도 기록할 수 있게 관측 노트에 빈자리를 남겼어요.", "When we see a distant star, we see light it sent long ago. Sola left room in the notebook even for light that arrived late."],
@@ -545,6 +548,7 @@ const entries = [
   ["달 뒤편의 밤", "Night on the far side"],
   ["달의 같은 면이 대체로 지구를 향하는 것은 자전 주기와 공전 주기가 같기 때문이에요. 반대편에도 낮과 밤이 찾아와요. 루미는 지구에서 보이지 않는 쪽에 다음 항로를 그렸어요.", "The Moon rotates in the same time it takes to orbit Earth, so roughly the same face stays turned toward us. The far side has days and nights, too. Lumi drew a new route on the side hidden from Earth."],
   ["달빛 다락길 모험 · 온실 리스 · 조합 단서", "Far-Side Nebula expedition · Greenhouse Wreath · Recipe clue"],
+  ["온실 리스 장식", "Greenhouse Wreath decoration"],
   ["노을 우체국", "Sunset Post Office"],
   ["빛과 함께 보내는 엽서", "A postcard sent with the light"],
   ["탐사선은 먼 곳에서 전파로 관측 자료를 보내요. 전파도 먼 거리를 오는 데 시간이 걸려요. 솔라는 그날 늦게 도착한 엽서부터 읽었어요.", "Probes use radio waves to send observations from far away. Those waves take time to travel, too. That day Sola read the late postcard first."],
@@ -556,6 +560,7 @@ const entries = [
   ["다음 별을 만드는 재료", "What the next star is made of"],
   ["어떤 별은 초신성으로 폭발하며 원소를 우주로 흩뿌려요. 그 물질은 다음 별과 행성의 재료가 될 수 있어요. 솔라는 마지막 장 뒤에 새 친구를 위한 종이를 끼워 뒀어요.", "Some stars explode as supernovae and scatter elements through space. That material can become new stars and planets. Beyond the last page, Sola tucked a sheet of paper for a new friend."],
   ["완성 이야기 · 귀가의 은하수 특별 장식", "Final story · Special Milky Way Homecoming decoration"],
+  ["귀가의 은하수 특별 장식", "Special Milky Way Homecoming decoration"],
   ["아무도 읽지 못한 별무늬", "An unread pattern of stars"],
   ["솔라는 작은 쉼터에서 희미한 점 셋을 찾아냈어요. 루미는 별무늬를 찾는 일이 하늘의 길을 익히는 첫걸음이라며 지도를 펼쳤어요.", "Sola found three faint dots in the Little Shelter. Lumi unfolded a map. “Spotting patterns is the first step to finding your way across the sky.”"],
   ["처음부터 읽을 수 있어요", "Available from the beginning"],
@@ -592,6 +597,9 @@ const entries = [
   ["보관함에서 쉬는 별 만나기", "Meet a star resting in storage"],
   ["보관함에서 별을 꺼내 함께 지내요.", "Bring a star out of storage to spend time together."],
   ["첫 이야기가 열렸어요", "The first story is ready"],
+  ["별의 첫 성장 이야기가 열렸어요", "Your star’s first growth story is ready"],
+  ["별의 레벨이 오르면 성장 이야기가 열려요. 첫 장을 펼쳐볼까요?", "Growth stories unlock as your star levels up. Shall we turn the first page?"],
+  ["별 성장 이야기 읽기", "Read star growth story"],
   ["레벨이 오를 때마다 별의 이야기가 한 편씩 열려요. 첫 장을 펼쳐볼까요?", "A chapter opens each time your star levels up. Shall we turn the first page?"],
   ["별의 첫 이야기 · 언제든 다시 읽기", "A star’s first story, yours to reread"],
   ["첫 이야기 읽기", "Read the first story"],
@@ -617,6 +625,8 @@ const entries = [
   ["새 성역의 기록 · ", "New sanctuary record · "],
   ["함께 넓힌 은하계에 새 기억이 열렸어요. 이야기를 읽고 보상 장식을 받아요.", "Your growing galaxy holds a new memory. Read its story to claim a decoration."],
   ["성역의 기록과 보상 보기", "See sanctuary records and rewards"],
+  ["은하계 성장 이야기와 보상 보기", "See galaxy growth story and reward"],
+  ["은하계 성장 이야기 · ", "Galaxy growth story · "],
   ["돌아온 친구의 선물 받기", "Collect your returning friend’s gift"],
   ["첫 모험을 다녀오는 중이에요", "Your first adventurer is on the way"],
   ["루미가 친구와 함께 기다려요. 귀환 보상을 받으면 첫 엽서가 모은 별에 보관돼요.", "Lumi is waiting with your friend. Collect the return reward to keep the first postcard in your collection."],
@@ -822,7 +832,7 @@ const entries = [
   ["이제 손을 떼 보세요", "Lift your hand now"],
 ];
 
-import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?v=perf511-dev-galaxy';
+import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?v=galaxy-story-copy-20261213';
 
 const original = new Map(entries);
 const english = text => original.get(text) ?? text;
@@ -920,6 +930,7 @@ export const patterns = [
   [/^(.+?)(?:은|는) (.+) 곁에서 (나란히 잠을 잤어요\.|그림자 놀이를 했어요\.)$/, (_,a,b,action)=>english(a)+' '+(action.startsWith('나란히')?'napped beside ':'played with shadows with ')+english(b)+'.'],
   [/^(.+?)(?:은|는) (.+)$/, (whole,name,line) => original.has(name)&&original.has(line)?english(name)+' '+english(line)[0].toLowerCase()+english(line).slice(1):whole],
   [/^새 성역의 기록 · (.+)$/, (_,name) => 'New sanctuary record · '+english(name)],
+  [/^은하계 성장 이야기 · (.+)$/, (_,name) => 'Galaxy growth story · '+english(name)],
   [/^두 자리를 더 내어줘요\. Lv\.(\d+)에 (.+)의 이야기가 열려요\.$/, (_,level,name)=>'Make room for two more friends. At Lv.'+level+', the story of '+english(name)+' opens.'],
   [/^두 자리를 더 내어줘요\. 마지막 은하계를 완성해요\.$/, 'Make room for two more friends and complete your final galaxy.'],
   [/^방 \+2자리 · (.+)$/, (_,reward) => '2 more galaxy spaces · '+english(reward)],

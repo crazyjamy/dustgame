@@ -47,7 +47,12 @@ export function installCardFeedback(doc, {panThreshold = 8} = {}) {
     if (press?.id === event.pointerId) clear();
   }
   listen(doc, 'pointerdown', down);
-  listen(doc, 'pointerover', pointerMode);
+  listen(doc, 'pointerover', event => {
+    pointerMode(event);
+    if (event.pointerType !== 'mouse') return;
+    const button = event.target?.closest?.('button:is(.secondary, .text-button, .card-footer-action, .star-link)');
+    if (button?.closest('#main, #modal') && !button.disabled) prepareActionLabels(button);
+  });
   listen(doc, 'pointermove', move);
   listen(doc, 'pointerout', event => {
     if (press?.id === event.pointerId && !press.row.contains(event.relatedTarget)) clear();
@@ -65,6 +70,25 @@ export function installCardFeedback(doc, {panThreshold = 8} = {}) {
     for (const [host, type, fn] of listeners) host.removeEventListener(type, fn, options);
     root.removeAttribute('data-card-pointer');
   };
+}
+
+// Some secondary buttons contain bare text, others have a separate icon and caption.
+function prepareActionLabels(button) {
+  const doc = button.ownerDocument;
+  const walker = doc.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+  const labels = [];
+  while (walker.nextNode()) {
+    const text = walker.currentNode;
+    if (text.textContent.trim() && !text.parentElement.closest(
+      '.action-motion-label, svg, [aria-hidden="true"], [data-card-part="media"], .effect-badge, [data-ui-icon]'
+    )) labels.push(text);
+  }
+  for (const text of labels) {
+    const label = doc.createElement('span');
+    label.className = 'action-motion-label';
+    text.replaceWith(label);
+    label.append(text);
+  }
 }
 
 if (typeof document !== 'undefined') installCardFeedback(document);

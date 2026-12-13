@@ -136,7 +136,48 @@
   row-gap: var(--space-related);
 }
 
-/* Farewell memory layout; shared CSS owns the neutral surface. */
-#modal .farewell-memory-card { min-width: 0; padding: var(--space-panel); display: grid; gap: var(--space-related); }
-#modal .farewell-memory-card > :is(h3,p,small) { margin: 0; overflow-wrap: anywhere; }
-#modal .farewell-memory-card > .dust-art { width: 4rem; height: 4rem; }
+/* Farewell identity reuses the shared book's portrait and horizontal layout.
+   Its surrounding card (if present) owns the sole edge, never the identity. */
+#modal .farewell-memory-identity { margin: 0; gap: var(--space-action); text-align: start; }
+#modal .farewell-memory-identity > div { display: grid; gap: var(--space-caption); min-width: 0; }
+#modal .farewell-memory-identity :is(h3, small) { margin: 0; text-align: start; overflow-wrap: anywhere; }
+#modal .farewell-memory-identity small { color: var(--color-text-secondary); }
+#modal .farewell-memory-card { min-width: 0; padding: var(--space-panel); display: grid; gap: var(--space-related); text-align: start; }
+#modal .farewell-memory-card > p { margin: 0; color: var(--color-text-secondary); text-align: start; overflow-wrap: anywhere; }
+#modal .farewell-memory-card > .button { margin: var(--space-caption) 0 0; }
+#modal .farewell-memory-card > .help-text { margin: 0; }
+#modal .star-farewell-actions { display: grid; gap: var(--space-related); min-width: 0; }
+#modal .star-farewell-actions > .button,
+#modal .star-profile-body > [data-final-observation] { margin: 0; }
+#modal .farewell-departed-section { margin: var(--space-related) 0; }
+#modal .farewell-departed-section > h3 { margin: 0; }
+#modal .farewell-memory-view { gap: var(--space-section); min-width: 0; }
+#modal .farewell-record-section { display: grid; gap: var(--space-related); min-width: 0; }
+#modal .farewell-record-section > h3 { margin: 0; text-align: start; }
+
+/* A single divided record group owns the edge; disclosure headers are the
+   same chapter rows as elsewhere, including shared hover/pressed behavior. */
+#modal .archive-record-list { padding-inline: 0; }
+#modal .archive-record-list > .archive-record { min-width: 0; }
+#modal .archive-record-list > .archive-record > .chapter-list-row {
+  min-block-size: var(--size-reading-target);
+  padding: var(--space-action) var(--space-panel);
+  inline-size: 100%;
+}
+#modal#modal .archive-record-list > .archive-record:first-child > .chapter-list-row {
+  border-start-start-radius: var(--radius-card);
+  border-start-end-radius: var(--radius-card);
+}
+#modal#modal .archive-record-list > .archive-record:last-child:not([open]) > .chapter-list-row {
+  border-end-start-radius: var(--radius-card);
+  border-end-end-radius: var(--radius-card);
+}
+#modal .archive-record-copy { display: grid; gap: var(--space-panel); padding: 0 var(--space-panel) var(--space-panel); min-width: 0; text-align: start; }
+#modal .archive-record-copy .story-body {
+  margin: 0; color: var(--color-text-reading); font-size: var(--type-reading);
+  line-height: 1.9; font-weight: 400; text-align: start;
+  white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere;
+}
+/* A note within a reading group uses a divider, not another card. */
+#modal .archive-observation { display: grid; gap: var(--space-related); padding-block-start: var(--space-action); border-block-start: 1px solid var(--color-border-subtle); min-width: 0; }
+#modal .archive-observation h4 { margin: 0; text-align: start; color: var(--color-text-primary); }

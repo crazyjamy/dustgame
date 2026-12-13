@@ -513,18 +513,27 @@ function companionHint(d){
 function companionArchiveButton(id,item){
  return `<button class="button secondary full" data-companion-memory="${id}:${item.oldUid}">${esc(archiveName(id,item))} · ${esc(archiveDate(item))}</button>`;
 }
+function farewellMemoryIdentity(name,portrait,meta=''){
+ return `<header class="shared-book-profile farewell-memory-identity">${portrait}<div><h3 data-card-part="title">${esc(name)}</h3>${meta?`<small data-card-part="meta">${esc(meta)}</small>`:''}</div></header>`;
+}
 function openCompanionArchive(id,uid,afterFarewell=false,departed=null){
  const item=state.finalObservations[id]?.companions?.find(a=>a.oldUid===uid);
  if(!item)return;
- const html=`<section class="final-letters"><div class="farewell-memory-card" data-card-surface="card" data-card-layout="related">${departed?dustPortrait(departed,true):''}<h3 data-card-part="title">${esc(archiveName(id,item))}</h3><small data-card-part="meta">${esc(archiveDate(item))}</small>${archiveRecordsMarkup(item)}</div>${departedButtons(id)}</section>`;
- if(afterFarewell){modal(companionTitle(),html);if(departed)playStoryEmotion(departed,'farewell',null,true,'.farewell-memory-card');}
+ const remembered=departed||state.departedStars?.[uid]?.star||state.dusts.find(d=>d.uid===uid&&d.id===id);
+ const portrait=remembered?dustPortrait(remembered,true):dustArt(id,2,'story-finished inherited-light',6);
+ const html=`<section class="final-letters farewell-memory-view">${farewellMemoryIdentity(archiveName(id,item),portrait,archiveDate(item))}<section class="farewell-record-section"><h3 data-section-title>${tripCopy('함께한 기록','Memories together')}</h3>${archiveRecordsMarkup(item)}</section>${departedButtons(id)}</section>`;
+ if(afterFarewell){modal(companionTitle(),html);if(departed)playStoryEmotion(departed,'farewell',null,true,'.farewell-memory-identity');}
  else storyModal('companion-memory',()=>openCompanionArchive(id,uid),companionTitle(),html);
+}
+function profileArchiveRow(id){
+ const a=state.finalObservations?.[id];
+ return a?profileRow('journal',archiveDate(a),archiveName(id,a)+' · '+finalTitle(),`data-final-archive="${id}"`):'';
 }
 function observationEntry(d){
  const locked=farewellStatus(state,d)==='locked';
- if(finalStar(state,d))return archiveButton(d.id)+`<button class="button secondary full" data-final-observation="${d.uid}">${tripCopy('이 별 배웅하기','Say farewell to this star')}</button>`;
+ if(finalStar(state,d))return `<div class="star-farewell-actions" data-card-layout="related">${profileArchiveRow(d.id)}<button class="button secondary full" data-card-part="action" data-final-observation="${d.uid}">${tripCopy('이 별 배웅하기','Say farewell to this star')}</button></div>`;
  if(locked&&!remainingCompanion(state,d))return '';
- return `<button type="button" class="button secondary full" data-final-observation="${d.uid}" ${locked?'disabled':''}>${finalTitle()}</button>`;
+ return `<button type="button" class="button secondary full" data-card-part="action" data-final-observation="${d.uid}" ${locked?'disabled':''}>${finalTitle()}</button>`;
 }
 function memoryLine(memory){
  if(!memory)return '';
@@ -542,7 +551,7 @@ function openFinalObservation(uid){
  const completed=finalStar(state,d);
  const title=completed?tripCopy('이 별 배웅하기','Say farewell to this star'):finalTitle();
  const warning=completed?tripCopy('별이 되어 떠나면 한 자리가 비고, 추억은 도감에 남아요. 원할 때 같은 별을 다시 초대할 수 있어요.','This frees a space and keeps your memories in the catalog. You can invite the same star back whenever you wish.'):tripCopy('성장의 여정을 마무리해요. 이 별은 그대로 남고, 엽서는 종류마다 한 번 받을 수 있어요. 이후 같은 종류의 새 별은 태어나지 않아요.','Complete the growth journey. This star stays with you, and each species earns one postcard. New births of that species then end.');
- storyModal(completed?'companion-farewell':'farewell',()=>openFinalObservation(uid),title,`<section class="final-letters"><div class="farewell-memory-card" data-card-surface="card" data-card-layout="related">${dustPortrait(d,true)}<h3 data-card-part="title">${esc(name)}</h3><p data-card-part="description">${esc(memoryLine(memory))}</p></div>
+ storyModal(completed?'companion-farewell':'farewell',()=>openFinalObservation(uid),title,`<section class="final-letters"><div class="farewell-memory-card" data-card-surface="card" data-card-layout="related">${farewellMemoryIdentity(name,dustPortrait(d,true))}<p data-card-part="description">${esc(memoryLine(memory))}</p></div>
  ${!completed?`<details class="ui-disclosure">${disclosureSummary(tripCopy('루미의 관측 노트','Lumi’s observing note'))}<p>${esc(letter.note)}</p>${finalSources(d.id)}</details>`:''}
  <p>${esc(warning)}</p>${reason?`<p role="status">${reason}</p>`:''}
  <button class="button secondary full" data-detail="${d.id}" data-detail-uid="${uid}">${tripCopy('지금처럼 함께 지내기','Stay together for now')}</button>
@@ -564,7 +573,7 @@ async function confirmObservation(uid){
  const archive=await lifecycleAction(next=>completeObservation(next,uid,readableRecords(state,old)));
  if(!archive)return;
  const d=state.dusts.find(x=>x.uid===uid);
- modal(tripCopy('성장의 여정이 완성되었어요','Your growth journey is complete'),`<section class="final-letters"><div class="farewell-memory-card" data-card-surface="card" data-card-layout="related">${dustPortrait(d,true)}<h3 data-card-part="title">${esc(dustName(d))} · ${completionLabel()}</h3></div><p>${tripCopy('함께한 시간은 엽서에 남았어요. 이제 어디에 머물지 선택할 수 있어요.','Your time together is kept in a postcard. Choose where this star will stay.')}</p>${archiveButton(d.id)}
+ modal(tripCopy('성장의 여정이 완성되었어요','Your growth journey is complete'),`<section class="final-letters"><div class="farewell-memory-card" data-card-surface="card" data-card-layout="related">${farewellMemoryIdentity(dustName(d),dustPortrait(d,true),completionLabel())}</div><p>${tripCopy('함께한 시간은 엽서에 남았어요. 이제 어디에 머물지 선택할 수 있어요.','Your time together is kept in a postcard. Choose where this star will stay.')}</p>${archiveButton(d.id)}
  <button class="button primary full" data-detail="${d.id}" data-detail-uid="${uid}">${tripCopy('지금처럼 함께 지내기','Stay together')}</button>
  ${!d.stored?`<button class="button secondary full" data-choice-store="${uid}" ${hasStorageSpace(state)?'':'disabled'}>${tripCopy('보관함에서 쉬기','Rest in storage')}</button>`:''}
  ${!d.stored&&!hasStorageSpace(state)?`<p class="help-text">${tripCopy('보관함 자리가 가득 찼어요.','Storage is full.')}</p>`:''}
@@ -583,7 +592,7 @@ async function choiceStore(uid){
 function departedButtons(id){
  const list=departedOf(state,id);
  if(!list.length)return '';
- return `<section class="final-letters"><h3>${tripCopy('별자리에서 지내는 별','Stars among the constellations')}</h3>${list.map(({star,at})=>`<div class="farewell-memory-card" data-card-surface="card" data-card-layout="related">${dustPortrait(star,true)}<h3 data-card-part="title">${esc(dustName(star))}</h3><small data-card-part="meta">${archiveDate({at})} · ${completionLabel()}</small><p data-card-part="description">${tripCopy('추억과 이름은 그대로 간직하고 있어요.','Their name and memories are kept.')}</p><button class="button secondary full" data-card-part="action" data-invite-star="${star.uid}" ${hasHomeSpace(state)?'':'disabled'}>${tripCopy('다시 은하계로 초대하기','Invite back to your galaxy')}</button>${!hasHomeSpace(state)?`<p class="help-text">${tripCopy('은하계에 빈 자리가 필요해요.','Make space in your galaxy first.')}</p>`:''}</div>`).join('')}</section>`;
+ return `<section class="final-letters farewell-departed-section"><h3 data-section-title>${tripCopy('별자리에서 지내는 별','Stars among the constellations')}</h3>${list.map(({star,at})=>`<div class="farewell-memory-card" data-card-surface="card" data-card-layout="related">${farewellMemoryIdentity(dustName(star),dustPortrait(star,true),archiveDate({at})+' · '+completionLabel())}<p data-card-part="description">${tripCopy('추억과 이름은 그대로 간직하고 있어요.','Their name and memories are kept.')}</p><button class="button secondary full" data-card-part="action" data-invite-star="${star.uid}" ${hasHomeSpace(state)?'':'disabled'}>${tripCopy('다시 은하계로 초대하기','Invite back to your galaxy')}</button>${!hasHomeSpace(state)?`<p class="help-text">${tripCopy('은하계에 빈 자리가 필요해요.','Make space in your galaxy first.')}</p>`:''}</div>`).join('')}</section>`;
 }
 async function confirmInvite(uid){
  if(!hasHomeSpace(state)||(state.pending&&!hasStorageSpace(state)&&homeCount(state)+1>=roomCapacity(state)))return toast(tripCopy('은하계에 빈 자리가 필요해요.','Make space in your galaxy first.'));
@@ -591,7 +600,8 @@ async function confirmInvite(uid){
  if(result){close();go('room');detail(result.star.id,uid);toast(tripCopy('다시 만나 반가워요!','Welcome back!'));}
 }
 function archiveRecordsMarkup(a){
- return a.records.map(e=>`<details class="ui-disclosure">${disclosureSummary(displayCopy(e.title))}${e.shared?`<small>${tripCopy('같은 종류가 함께 모은 기록','Shared species record')}</small>`:''}<p>${esc(displayCopy(e.body))}</p>${e.observation?`<p>${esc(displayCopy(e.observation))}</p>`:''}</details>`).join('');
+ const rows=a.records.map(e=>`<details class="archive-record" data-story-section="${esc('archive-record:'+e.key)}">${storyRow({title:displayCopy(e.title),label:e.shared?tripCopy('같은 종류가 함께 모은 기록','Shared species record'):undefined,disclosure:true,icon:'next',surface:'row'})}<div class="record-list-content archive-record-copy">${storyParagraph(e.body,false,'story-body')}${e.observation?`<section class="archive-observation"><h4 data-card-part="title">${tripCopy('루미의 관측 노트','Lumi’s observing note')}</h4>${storyParagraph(e.observation,false,'story-body')}</section>`:''}</div></details>`);
+ return recordGroup(rows,'archive-record-list','divided','group');
 }
 function openFinalArchive(id){
  const a=state.finalObservations?.[id];if(!a)return;
@@ -599,7 +609,7 @@ function openFinalArchive(id){
  const oldName=archiveName(id,a),next=state.dusts.find(d=>d.uid===a.newUid);
  const records=archiveRecordsMarkup(a);
  storyModal('final-postcard',()=>openFinalArchive(id),finalTitle(),`<section class="final-letters" translate="no"><div data-final-sheet></div>
- <details class="ui-disclosure">${disclosureSummary(oldName+' · '+tripCopy('함께한 기록','Memories together'))}${records}</details>
+ <details class="ui-disclosure" data-story-section="archive-records">${disclosureSummary(oldName+' · '+tripCopy('함께한 기록','Memories together'))}${records}</details>
  ${next?`<button class="button secondary full" data-detail="${id}" data-detail-uid="${next.uid}">${tripCopy('별의 기록','Star profile')}</button>`: ''}${departedButtons(id)}</section>`,()=>{
  mountFinalPostcard($('#modal [data-final-sheet]'),{star:getDust(id),art:dustArt,esc,language:userPrefs.language,oldName,newName:next?.nickname||letterFor(id).name,date:archiveDate(a),memory:memoryLine(memory),choice:a.kind==='observation'});
  });
@@ -1253,7 +1263,7 @@ function detail(id,uid=null){
  const companion=remainingCompanion(state,star);
  const companionInfo=companion?`<p class="help-text" data-care-progress>${esc(companionHint(star))}</p>`:'';
  const gift=star&&level(star.xp)>=3?giftProfile(star,resident):'';
- const profile=found?`${gift}${story}${star?observationEntry(star):archiveButton(id)}${completedSpecies(state,id)?departedButtons(id):''}${companionInfo}${favoriteSection}${growthAction(d,star)}`:`<div class="detail-collect-target">${clueNote(recipeHint(id),'조합 단서')}<button class="button primary full" data-collect-target="${id}">이 친구를 다음 수집 목표로 →</button><p>정수 단서에 맞는 재료는 ${find(QUESTS,essenceRoute(d.essence)).name}에서 모을 수 있어요.</p><button class="button secondary full" id="detailMix">단서로 직접 조합해보기</button></div>`;
+ const profile=found?`${gift}${story}${star?observationEntry(star):profileArchiveRow(id)}${completedSpecies(state,id)?departedButtons(id):''}${companionInfo}${favoriteSection}${growthAction(d,star)}`:`<div class="detail-collect-target">${clueNote(recipeHint(id),'조합 단서')}<button class="button primary full" data-collect-target="${id}">이 친구를 다음 수집 목표로 →</button><p>정수 단서에 맞는 재료는 ${find(QUESTS,essenceRoute(d.essence)).name}에서 모을 수 있어요.</p><button class="button secondary full" id="detailMix">단서로 직접 조합해보기</button></div>`;
  modal(star?esc(dustName(star)):found?d.name:'아직 만나지 못했어요.',`<div class="star-profile-body">${hero}${found&&!star?`<p class="profile-bio">${esc(displayCopy(d.story))}</p>`:''}${profile}</div>`,()=>{
   $('.modal-card').classList.add('star-detail','star-profile-dialog');
   if(star){

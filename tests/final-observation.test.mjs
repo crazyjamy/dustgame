@@ -192,3 +192,73 @@ test('invitation checks capacity and blocks duplicate identity; damaged archives
  assert.equal(inviteStar(s,d.uid,now).reason,'space');assert.deepEqual(s.departedStars[d.uid],absent);
  const bad=structuredClone(s);bad.departedStars[d.uid].star.id='soot';assert.throws(()=>restore(JSON.stringify(bad),now),/invalid departed star/);
 });
+
+test('farewell and reopened memories share portrait, grouped disclosure and reading roles without changing saved records',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {storyRow,recordGroup}=await import('../web/story-timeline.mjs');
+ const {storyParagraph,escapeText:esc}=await import('../web/story-text.mjs');
+ const {departedOf,remainingCompanion}=await import('../web/star-lifecycle.mjs');
+ const {hasHomeSpace}=await import('../web/rooms.mjs');
+ const {uiIcon}=await import('../web/ui-icons.mjs');
+ const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const slice=(a,b)=>src.slice(src.indexOf('function '+a+'('),src.indexOf('function '+b+'('));
+ const markup=slice('farewellMemoryIdentity','openFinalArchive')+slice('profileRow','starStoryRow');
+ const make=(state,english=false,space=true)=>{
+  const tripCopy=(ko,en)=>english?en:ko;
+  let panel,emotion;
+  const args={state,tripCopy,esc,storyRow,recordGroup,storyParagraph,uiIcon,departedOf,remainingCompanion,finalStar,farewellStatus,
+   hasHomeSpace:()=>space&&hasHomeSpace(state),displayCopy:t=>t,
+   archiveName:(_,a)=>a.nickname||'솔라',archiveDate:()=>english?'Dec 13, 2026':'2026. 12. 13.',
+   completionLabel:()=>tripCopy('성장 완료','Growth complete'),finalTitle:()=>tripCopy('마지막 관측','Final observation'),
+   companionTitle:()=>tripCopy('함께한 별의 추억','Memories of a companion'),dustName:d=>d.nickname||'솔라',
+   dustPortrait:d=>`<span class="dust-art" data-portrait="${d.uid}"></span>`,
+   dustArt:id=>`<span class="dust-art" data-portrait-fallback="${id}"></span>`,
+   modal:(title,html)=>{panel={title,html};},storyModal:(_key,_reopen,title,html)=>{panel={title,html};},
+   playStoryEmotion:(_d,_kind,_index,_first,selector)=>{emotion=selector;}
+  };
+  const render=new Function(...Object.keys(args),markup+'\nreturn {openCompanionArchive,observationEntry,archiveRecordsMarkup,departedButtons};')(...Object.values(args));
+  return {...render,getPanel:()=>panel,getEmotion:()=>emotion};
+ };
+ const s=createState(now),d=ready(s.dusts[0]);d.nickname='솔라 별';
+ assert.ok(farewell(s,d));
+ const profile=make(s).observationEntry(d);
+ assert.match(profile,/class="star-farewell-actions"/);
+ assert.match(profile,/class="star-link .*?data-card-surface="card" data-final-archive=/);
+ assert.match(profile,/data-card-part="action" data-final-observation=/);
+ assert.ok(completeCompanionFarewell(s,d.uid,readableRecords(s,d),now));
+ const saved=restore(JSON.stringify(s),now),snapshot=JSON.stringify(saved);
+ const immediate=make(s);
+ immediate.openCompanionArchive(d.id,d.uid,true,d);
+ assert.equal(immediate.getEmotion(),'.farewell-memory-identity');
+ for(const english of [false,true]){
+  const ui=make(saved,english);
+  ui.openCompanionArchive(d.id,d.uid);
+  const {html}=ui.getPanel();
+  if(!english)assert.equal(html,immediate.getPanel().html);
+  assert.match(html,/<header class="shared-book-profile farewell-memory-identity"><span class="dust-art"[^>]*><\/span><div><h3 data-card-part="title">솔라 별<\/h3><small data-card-part="meta">/);
+  assert.match(html,/class="archive-record-list record-list-group record-list-divided" data-card-surface="group"/);
+  assert.match(html,/data-story-section="archive-record:[^"]+"><summary class="shared-record-row chapter-list-row" data-card-surface="row"/);
+  assert.match(html,/class="record-list-content archive-record-copy"/);
+  assert.match(html,/class="story-body"/);
+  assert.match(html,/class="archive-observation"><h4 data-card-part="title"/);
+  assert.equal((html.match(/data-invite-star=/g)||[]).length,1);
+  assert.match(html,new RegExp('data-invite-star="'+d.uid+'" (?!disabled)'));
+  assert.match(make(saved,english,false).departedButtons(d.id),/data-invite-star="[^"]+" disabled/);
+ }
+ assert.equal(JSON.stringify(saved),snapshot);
+ const returned=inviteStar(saved,d.uid,now+1000);assert.ok(returned.ok);
+ const ui=make(saved);ui.openCompanionArchive(d.id,d.uid);
+ assert.match(ui.getPanel().html,/data-portrait=/);
+ assert.doesNotMatch(ui.getPanel().html,/data-invite-star=/);
+});
+
+test('farewell views use semantic spacing, reading and state tokens in the loaded stylesheet',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const css=readFileSync(new URL('../web/star-detail.css',import.meta.url),'utf8');
+ const index=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
+ assert.match(css,/\.farewell-memory-identity \{[^}]*gap: var\(--space-action\)/);
+ assert.match(css,/\.archive-record-copy \.story-body \{[^}]*color: var\(--color-text-reading\); font-size: var\(--type-reading\)/);
+ assert.match(css,/\.archive-record-copy \.story-body \{[^}]*line-height: 1\.9/);
+ assert.match(css,/\.archive-observation \{[^}]*var\(--color-border-subtle\)/);
+ assert.match(index,/star-detail\.css\?v=shared56-farewell-design-20261213/);
+});

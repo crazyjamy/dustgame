@@ -177,3 +177,20 @@
 :is(#main#main, #modal#modal) .record-list-divided > * + [data-card-surface="row"] {
   border-block-start: 1px solid var(--color-border-subtle);
 }
+
+#modal .nari-companion-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-panel);
+  text-align: start;
+}
+#modal .nari-companion-card > * { margin: 0; }
+
+#modal .record-list-cards {
+  display: grid;
+  gap: var(--space-related);
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#modal .record-list-cards > .chapter-list-row { padding-inline: var(--space-panel); }

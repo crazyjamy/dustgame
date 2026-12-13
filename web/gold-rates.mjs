@@ -1,5 +1,5 @@
-import{DUSTS}from'./dust-data.mjs?v=perf510-nari-empty-20261213';
-import{lampFactor}from'./furniture.mjs?v=perf510-nari-empty-20261213';
+import{DUSTS}from'./dust-data.mjs?v=perf511-dev-galaxy';
+import{lampFactor}from'./furniture.mjs?v=perf511-dev-galaxy';
 export function baseGoldInterval(d){
  const i=DUSTS.findIndex(x=>x.id===d.id);
  return ({common:20,rare:30,legend:40}[DUSTS[i].rarity]+i%3*3)*1000;

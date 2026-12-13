@@ -1,17 +1,25 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=perf510-nari-empty-20261213';
-import {syncCollection} from './collection-book.mjs?v=perf510-nari-empty-20261213';
-import {startClock} from './economy.mjs?v=perf510-nari-empty-20261213';
-import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=perf510-nari-empty-20261213';
-import {FURNITURE} from './economy.mjs?v=perf510-nari-empty-20261213';
-import {depart,journal} from './star-trips.mjs?v=perf510-nari-empty-20261213';
-import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs?v=perf510-nari-empty-20261213';
-import {completeObservation} from './star-lifecycle.mjs?v=perf510-nari-empty-20261213';
-import {readableRecords} from './star-records.mjs?v=perf510-nari-empty-20261213';
-import {STORIES} from './dust-data.mjs?v=perf510-nari-empty-20261213';
-import {firstGreeting} from './dust-character.mjs?v=perf510-nari-empty-20261213';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=perf511-dev-galaxy';
+import {syncCollection} from './collection-book.mjs?v=perf511-dev-galaxy';
+import {startClock} from './economy.mjs?v=perf511-dev-galaxy';
+import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=perf511-dev-galaxy';
+import {FURNITURE} from './economy.mjs?v=perf511-dev-galaxy';
+import {depart,journal} from './star-trips.mjs?v=perf511-dev-galaxy';
+import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs?v=perf511-dev-galaxy';
+import {completeObservation} from './star-lifecycle.mjs?v=perf511-dev-galaxy';
+import {readableRecords} from './star-records.mjs?v=perf511-dev-galaxy';
+import {STORIES} from './dust-data.mjs?v=perf511-dev-galaxy';
+import {firstGreeting} from './dust-character.mjs?v=perf511-dev-galaxy';
+import {ROOMS, MAX_ROOM_LEVEL, ROOM_CHAPTERS, roomCapacity} from './rooms.mjs?v=perf511-dev-galaxy';
+import {zoneCount} from './galaxy-zones.mjs?v=perf511-dev-galaxy';
+import {furnitureLimit} from './furniture-space.mjs?v=perf511-dev-galaxy';
+import {claimFurnitureQuest, unlockGalaxy} from './furniture-quests.mjs?v=perf511-dev-galaxy';
+import {styleLevel} from './galaxy-looks.mjs?v=perf511-dev-galaxy';
+import {guestLevel} from './guest-memories.mjs?v=perf511-dev-galaxy';
+import {skyLevel} from './personal-sky.mjs?v=perf511-dev-galaxy';
+import {escapeText as esc} from './story-text.mjs?v=perf511-dev-galaxy';
 
 export const sceneNames = {
-  zones:'은하계 공간 · Lv.20', guest:'오늘의 손님 · Lv.30', album:'추억 앨범', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',
+  galaxy:'은하계 레벨 비교', zones:'은하계 공간 · Lv.20', guest:'오늘의 손님 · Lv.30', album:'추억 앨범', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',
   farewellReady: '개별 배웅 직전', companions: '성장 완료 관측 이후 남은 별', expansion: '은하계 확장 결제', ornaments: '가구 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
   farewell: '마지막 관측 · 배웅 직전', story: '이야기 미리보기', merge: '합치기 직전',
   newCard: '첫 엽서 귀환', repeatCard: '이미 받은 엽서 귀환'
@@ -28,12 +36,54 @@ export function normalizeScene(input) {
   const star = getDust(input.star) ? input.star : 'lemon';
   const rank = Math.max(1,Math.min(input.mode === 'merge' ? 5 : 6,parseInt(input.rank,10) || 1));
   const entry = storyEntries(star).some(e=>e.id===input.entry) ? input.entry : 'greeting';
+  if (input.mode === 'galaxy') {
+    return {mode:input.mode,star:'crumb',rank:2,entry:'greeting',
+      beforeLevel:galaxyLevel(input.beforeLevel,1),
+      afterLevel:galaxyLevel(input.afterLevel,10),
+      view:input.view === 'before' ? 'before' : 'after'};
+  }
   return {mode:input.mode,star,rank,entry};
+}
+// DEV comparison uses the same level range and rules as a new normal galaxy.
+function galaxyLevel(value,fallback=1){
+  const n=typeof value==='number'||typeof value==='string'&&/^-?\d+$/.test(value.trim())?Number(value):NaN;
+  return Number.isInteger(n)
+    ? Math.max(1,Math.min(MAX_ROOM_LEVEL,n)) : fallback;
+}
+export const galaxySceneLevel=scene=>scene.view==='before'?scene.beforeLevel:scene.afterLevel;
+export function galaxyPreview(value){
+  const room=ROOMS[galaxyLevel(value)-1], level=room.level;
+  return {...room,zones:zoneCount(level),furniture:furnitureLimit(level),
+    chapters:ROOM_CHAPTERS.filter(c=>c.level<=level).length,
+    unlockedFurnitureQuests:FURNITURE.filter(f=>unlockGalaxy[f.id]<=level).length,
+    studio:level>=styleLevel,guest:level>=guestLevel,personalSky:level>=skyLevel};
+}
+export function galaxyCompareTable(beforeLevel,afterLevel,t,translate){
+ const a=galaxyPreview(beforeLevel),b=galaxyPreview(afterLevel);
+ const status=v=>v?t('해금','Unlocked'):t('잠김','Locked');
+ const rows=[
+  [t('기본 테마','Base theme'),translate(a.name),translate(b.name)],
+  [t('공간','Zones'),a.zones,b.zones],
+  [t('별 자리','Star slots'),a.capacity,b.capacity],
+  [t('가구 자리','Furniture slots'),a.furniture,b.furniture],
+  [t('보관함','Storage'),a.storage,b.storage],
+  [t('골드 보너스','Gold bonus'),'+'+a.bonus+'%','+'+b.bonus+'%'],
+  [t('성장 이야기','Growth stories'),a.chapters,b.chapters],
+  [t('가구 임무 해금','Furniture quests unlocked'),a.unlockedFurnitureQuests,b.unlockedFurnitureQuests],
+  [t('별빛 공방','Starlight Studio'),status(a.studio),status(b.studio)],
+  [t('오늘의 손님','Daily guest'),status(a.guest),status(b.guest)],
+  [t('나만의 별자리','Personal constellation'),status(a.personalSky),status(b.personalSky)]
+ ];
+ return `<section class="dev-galaxy-comparison" data-card-surface="group" data-card-layout="related">
+  <table class="growth-levels" aria-label="${t('은하계 레벨 비교','Galaxy level comparison')}"><thead><tr><th scope="col">${t('성장 항목','Growth')}</th><th scope="col">Lv.${a.level}</th><th scope="col">Lv.${b.level}</th></tr></thead><tbody>${rows.map(([label,x,y])=>`<tr data-changed="${x!==y}"><th scope="row">${esc(label)}</th><td>${esc(String(x))}</td><td>${esc(String(y))}</td></tr>`).join('')}</tbody></table>
+  <p data-card-part="description">${t('별·가구 자리는 공간 전체가 공유해요. 해금 이후에도 획득 임무와 보상 수령은 별도예요.','All zones share slots. Quests and reward claims are still required after unlocking.')}</p>
+ </section>`;
 }
 export function sceneLabel(scene) {
   if (!scene) return '장면 선택';
   const name = getDust(scene.star).name;
   switch (scene.mode) {
+    case 'galaxy': return sceneNames.galaxy+' · Lv.'+galaxySceneLevel(scene);
     case 'farewell': return name+' · '+sceneNames.farewell;
     case 'detail': case 'merge': return name+' Lv.'+scene.rank+' · '+sceneNames[scene.mode];
     case 'story': return name+' · '+storyEntries(scene.star).find(e=>e.id===scene.entry).name;
@@ -54,6 +104,21 @@ export function sceneState(scene, now=Date.now()) {
     s.dusts.push(d);
     syncCollection(s);
     return d;
+  }
+  if(scene.mode==='galaxy'){
+    // Fresh synthetic data, not a copy of any player save. Keep examples consistent
+    // at every level (only truncate at the real capacity). Never grant chapter rewards.
+    s.roomLevel=galaxySceneLevel(scene);
+    s.gold=200000;
+    for(const id of ['crumb','pink','violet','puff','soot','lemon'].slice(0,roomCapacity(s))){
+      const sample=addStar(2,id);
+      sample.readStories=[0];
+    }
+    s.selectedUid=s.dusts[0].uid;
+    // Only real, satisfied acquisition quests may yield sample furniture.
+    // Their normal placement routine observes the global furniture-slot limit.
+    for(const f of FURNITURE)claimFurnitureQuest(s,f.id,now);
+    return s;
   }
   const d = addStar(scene.mode === 'farewell' ? 6 : scene.rank);
   if (scene.mode === 'farewell') d.readStories = STORIES[d.id].map((_,i)=>i);

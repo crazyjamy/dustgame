@@ -1,5 +1,5 @@
-import {DUSTS} from './dust-data.mjs?v=perf510-nari-empty-20261213';
-import {SOLA_JOURNEY,journeyFor,journeyComplete,afterwordKey} from './story-journey.mjs?v=perf510-nari-empty-20261213';
+import {DUSTS} from './dust-data.mjs?v=perf511-dev-galaxy';
+import {SOLA_JOURNEY,journeyFor,journeyComplete,afterwordKey} from './story-journey.mjs?v=perf511-dev-galaxy';
 
 // These are fictional experiences, kept separate from Lumi's astronomy notes.
 // id, route, favourite scene, favourite line, return scene, return line, friend line, next day.

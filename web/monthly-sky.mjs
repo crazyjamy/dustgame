@@ -1,5 +1,5 @@
-import { sky, observingNotebook } from './constellation.mjs?v=perf510-nari-empty-20261213';
-import { monthlyStories } from './monthly-story-data.mjs?v=perf510-nari-empty-20261213';
+import { sky, observingNotebook } from './constellation.mjs?v=perf511-dev-galaxy';
+import { monthlyStories } from './monthly-story-data.mjs?v=perf511-dev-galaxy';
 
 export const releaseDays = [1, 7, 14, 21, 28];
 const firstYear = ['Cas','Ori','Tau','Gem','Leo','UMa','Vir','Boo','Sco','Lyr','Cyg','Peg'];

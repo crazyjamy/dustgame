@@ -1,8 +1,8 @@
-import {motionMs} from './motion-time.mjs?v=perf510-nari-empty-20261213';
-import {motionGate} from './star-emotion-policy.mjs?v=perf510-nari-empty-20261213';
-import {idleGiftFace,mountGiftFace,sampleGiftFace} from './gift-face-tween.mjs?v=perf510-nari-empty-20261213';
-import {giftMotion,emotionMotion} from './gift-motion.mjs?v=perf510-nari-empty-20261213';
-import {DUSTS} from './dust-data.mjs?v=perf510-nari-empty-20261213';
+import {motionMs} from './motion-time.mjs?v=perf511-dev-galaxy';
+import {motionGate} from './star-emotion-policy.mjs?v=perf511-dev-galaxy';
+import {idleGiftFace,mountGiftFace,sampleGiftFace} from './gift-face-tween.mjs?v=perf511-dev-galaxy';
+import {giftMotion,emotionMotion} from './gift-motion.mjs?v=perf511-dev-galaxy';
+import {DUSTS} from './dust-data.mjs?v=perf511-dev-galaxy';
 const gate=motionGate();
 export const stopLiveMotion=()=>gate.stop();
 export const liveMotionKind=()=>gate.current?.kind;

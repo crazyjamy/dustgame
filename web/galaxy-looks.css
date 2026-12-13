@@ -145,7 +145,7 @@
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
-#modal #roomList .growth-levels {
+#modal :is(#roomList,.dev-galaxy-comparison) .growth-levels {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
@@ -157,48 +157,48 @@
   overflow-wrap: anywhere;
   color: var(--color-text-reading);
 }
-#modal #roomList .growth-levels :is(th, td) {
+#modal :is(#roomList,.dev-galaxy-comparison) .growth-levels :is(th, td) {
   padding: var(--space-action) var(--space-caption);
   vertical-align: middle;
 }
-#modal #roomList .growth-levels th:first-child {
+#modal :is(#roomList,.dev-galaxy-comparison) .growth-levels th:first-child {
   width: 23%;
   padding-inline-start: var(--space-related);
   text-align: start;
 }
-#modal #roomList .growth-levels thead th:nth-child(2) { width: 25%; }
-#modal #roomList .growth-levels :is(th, td):nth-child(2) { text-align: center; }
-#modal #roomList .growth-levels :is(th, td):last-child {
+#modal :is(#roomList,.dev-galaxy-comparison) .growth-levels thead th:nth-child(2) { width: 25%; }
+#modal :is(#roomList,.dev-galaxy-comparison) .growth-levels :is(th, td):nth-child(2) { text-align: center; }
+#modal :is(#roomList,.dev-galaxy-comparison) .growth-levels :is(th, td):last-child {
   padding-inline-end: var(--space-related);
   text-align: end;
 }
-#modal #roomList .growth-levels thead th {
+#modal :is(#roomList,.dev-galaxy-comparison) .growth-levels thead th {
   padding-block: var(--space-related);
   font-size: var(--type-metadata);
   color: var(--color-text-secondary);
 }
-#modal #roomList .growth-levels tbody tr {
+#modal :is(#roomList,.dev-galaxy-comparison) .growth-levels tbody tr {
   border-block-start: 1px solid var(--color-border-subtle);
 }
-#modal #roomList .growth-levels tbody th {
+#modal :is(#roomList,.dev-galaxy-comparison) .growth-levels tbody th {
   font-weight: 650;
   color: var(--color-text-primary);
 }
-#modal #roomList .growth-levels tr[aria-current="step"] {
+#modal :is(#roomList,.dev-galaxy-comparison) .growth-levels tr[aria-current="step"] {
   background-color: var(--color-surface-tag);
   color: var(--color-text-primary);
 }
-#modal #roomList .growth-levels tr[aria-current="step"] small {
+#modal :is(#roomList,.dev-galaxy-comparison) .growth-levels tr[aria-current="step"] small {
   margin-inline-start: var(--space-caption);
   color: var(--color-action-primary);
   font-size: var(--type-metadata);
   font-weight: 600;
 }
 @media (max-width: 767px) {
-  #modal #roomList .growth-levels th:first-child { width: 25%; }
-  #modal #roomList .growth-levels thead th:nth-child(2) { width: 26%; }
-  #modal #roomList .growth-levels tbody :is(th, td) { padding-block: var(--space-related); }
-  #modal #roomList .growth-levels tr[aria-current="step"] small { display: block; margin-inline-start: 0; }
+  #modal :is(#roomList,.dev-galaxy-comparison) .growth-levels th:first-child { width: 25%; }
+  #modal :is(#roomList,.dev-galaxy-comparison) .growth-levels thead th:nth-child(2) { width: 26%; }
+  #modal :is(#roomList,.dev-galaxy-comparison) .growth-levels tbody :is(th, td) { padding-block: var(--space-related); }
+  #modal :is(#roomList,.dev-galaxy-comparison) .growth-levels tr[aria-current="step"] small { display: block; margin-inline-start: 0; }
 }
 
 /* Full growth map: retain the shared page dialog, expose the current values
@@ -323,3 +323,11 @@
   grid-template-columns: 5ch minmax(0,1fr);
   gap: var(--space-related);
 }
+
+/* DEV comparison shares the growth-map table, but gives equal room to both levels. */
+#modal #devGalaxySummary .dev-galaxy-comparison .growth-levels { border-block-start: 0; }
+#modal #devGalaxySummary .dev-galaxy-comparison .growth-levels th:first-child { width: 36%; }
+#modal #devGalaxySummary .dev-galaxy-comparison .growth-levels thead th:nth-child(2) { width: 32%; }
+#modal #devGalaxySummary .dev-galaxy-comparison .growth-levels :is(th,td):last-child { text-align: center; }
+#modal #devGalaxySummary .dev-galaxy-comparison .growth-levels tr[data-changed="true"] td:last-child { color: var(--color-action-primary); font-weight: 650; }
+#modal #devGalaxySummary .dev-galaxy-comparison > p { padding: var(--space-panel); }

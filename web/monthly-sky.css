@@ -519,3 +519,12 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #modal .sky-date-actions .sky-today-button {flex:none;min-height:var(--size-reading-target);margin:0;white-space:nowrap}
 #modal .sky-date-picker label {flex:none}
 @media(max-width:360px){#modal .sky-date-picker {flex-wrap:wrap}#modal .sky-date-actions {flex:1 1 auto}}
+
+/* DEV galaxy comparison uses the existing field, card and button roles. */
+#devOpenScene[hidden] { display:none; }
+#devGalaxyFields:not([hidden]) { display:grid; gap:var(--space-panel); min-width:0; }
+#devGalaxyFields .dev-shortcuts { gap:var(--space-related); }
+#devGalaxyFields .dev-field { min-width:0; }
+#devGalaxyFields .dev-field select { min-height:var(--size-reading-target); }
+#devGalaxyFields [data-card-part="actions"] .button { min-width:0; white-space:normal; }
+.dev-toolbar [data-dev-compare],.dev-toolbar [data-dev-map] { min-height:var(--size-reading-target); }

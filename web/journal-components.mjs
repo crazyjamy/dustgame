@@ -1,7 +1,7 @@
-import {escapeText, sentenceMarkup} from './story-text.mjs?v=perf510-nari-empty-20261213';
-import {ESSENCES} from './dust-data.mjs?v=perf510-nari-empty-20261213';
-import {uiIcon} from './ui-icons.mjs?v=perf510-nari-empty-20261213';
-import {furnitureArt, icon} from './icons.mjs?v=perf510-nari-empty-20261213';
+import {escapeText, sentenceMarkup} from './story-text.mjs?v=perf511-dev-galaxy';
+import {ESSENCES} from './dust-data.mjs?v=perf511-dev-galaxy';
+import {uiIcon} from './ui-icons.mjs?v=perf511-dev-galaxy';
+import {furnitureArt, icon} from './icons.mjs?v=perf511-dev-galaxy';
 
 // Only artwork produced by the game's renderers is passed as markup.
 export function postcardCard({title, body, sender, about, color, portrait = '', stamp = uiIcon('mail'), context = '', date = '', isNew = false}) {

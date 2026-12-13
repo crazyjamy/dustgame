@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=perf510-nari-empty-20261213';
+import { english } from './english.mjs?v=perf511-dev-galaxy';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

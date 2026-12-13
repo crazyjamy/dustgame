@@ -1,6 +1,6 @@
-import {motionMs} from './motion-time.mjs?v=perf510-nari-empty-20261213';
-import letters from './final-postcard-text.mjs?v=perf510-nari-empty-20261213';
-import {storyNote, storyParagraph} from './story-text.mjs?v=perf510-nari-empty-20261213';
+import {motionMs} from './motion-time.mjs?v=perf511-dev-galaxy';
+import letters from './final-postcard-text.mjs?v=perf511-dev-galaxy';
+import {storyNote, storyParagraph} from './story-text.mjs?v=perf511-dev-galaxy';
 
 // Use the same distance and axis tolerance as the first-day guide.
 function bindPostcardSwipe(stage, flip) {

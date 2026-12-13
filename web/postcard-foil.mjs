@@ -1,4 +1,4 @@
-import {motionMs} from './motion-time.mjs?v=galaxy-story-copy-20261213';
+import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
 export function bindPostcardFoil(card, motionEnabled) {
  if (!card) return;
  const finePointer = window.matchMedia('(any-pointer: fine)');

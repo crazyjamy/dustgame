@@ -1,23 +1,23 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=galaxy-story-copy-20261213';
-import {syncCollection} from './collection-book.mjs?v=galaxy-story-copy-20261213';
-import {startClock} from './economy.mjs?v=galaxy-story-copy-20261213';
-import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=galaxy-story-copy-20261213';
-import {FURNITURE} from './economy.mjs?v=galaxy-story-copy-20261213';
-import {depart,journal} from './star-trips.mjs?v=galaxy-story-copy-20261213';
-import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs?v=galaxy-story-copy-20261213';
-import {completeObservation} from './star-lifecycle.mjs?v=galaxy-story-copy-20261213';
-import {readableRecords} from './star-records.mjs?v=galaxy-story-copy-20261213';
-import {STORIES} from './dust-data.mjs?v=galaxy-story-copy-20261213';
-import {firstGreeting} from './dust-character.mjs?v=galaxy-story-copy-20261213';
-import {ROOMS, MAX_ROOM_LEVEL, ROOM_CHAPTERS, roomCapacity} from './rooms.mjs?v=galaxy-story-copy-20261213';
-import {zoneCount} from './galaxy-zones.mjs?v=galaxy-story-copy-20261213';
-import {furnitureLimit} from './furniture-space.mjs?v=galaxy-story-copy-20261213';
-import {claimFurnitureQuest, unlockGalaxy} from './furniture-quests.mjs?v=galaxy-story-copy-20261213';
-import {styleLevel} from './galaxy-looks.mjs?v=galaxy-story-copy-20261213';
-import {guestLevel} from './guest-memories.mjs?v=galaxy-story-copy-20261213';
-import {skyLevel} from './personal-sky.mjs?v=galaxy-story-copy-20261213';
-import {readRoomMemory} from './room-memory.mjs?v=galaxy-story-copy-20261213';
-import {escapeText as esc} from './story-text.mjs?v=galaxy-story-copy-20261213';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
+import {syncCollection} from './collection-book.mjs?v=galaxy-stories-100-20261213';
+import {startClock} from './economy.mjs?v=galaxy-stories-100-20261213';
+import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=galaxy-stories-100-20261213';
+import {FURNITURE} from './economy.mjs?v=galaxy-stories-100-20261213';
+import {depart,journal} from './star-trips.mjs?v=galaxy-stories-100-20261213';
+import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs?v=galaxy-stories-100-20261213';
+import {completeObservation} from './star-lifecycle.mjs?v=galaxy-stories-100-20261213';
+import {readableRecords} from './star-records.mjs?v=galaxy-stories-100-20261213';
+import {STORIES} from './dust-data.mjs?v=galaxy-stories-100-20261213';
+import {firstGreeting} from './dust-character.mjs?v=galaxy-stories-100-20261213';
+import {ROOMS, MAX_ROOM_LEVEL, ROOM_CHAPTERS, roomCapacity} from './rooms.mjs?v=galaxy-stories-100-20261213';
+import {zoneCount} from './galaxy-zones.mjs?v=galaxy-stories-100-20261213';
+import {furnitureLimit} from './furniture-space.mjs?v=galaxy-stories-100-20261213';
+import {claimFurnitureQuest, unlockGalaxy} from './furniture-quests.mjs?v=galaxy-stories-100-20261213';
+import {styleLevel} from './galaxy-looks.mjs?v=galaxy-stories-100-20261213';
+import {guestLevel} from './guest-memories.mjs?v=galaxy-stories-100-20261213';
+import {skyLevel} from './personal-sky.mjs?v=galaxy-stories-100-20261213';
+import {readRoomMemory} from './room-memory.mjs?v=galaxy-stories-100-20261213';
+import {escapeText as esc} from './story-text.mjs?v=galaxy-stories-100-20261213';
 
 export const sceneNames = {
   shelterStart:'튜토리얼 · 처음', shelterReady:'튜토리얼 · 마지막 기억 직전', galaxy:'은하계 레벨 비교', zones:'은하계 공간 · Lv.20', guest:'오늘의 손님 · Lv.30', album:'추억 앨범', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',
@@ -55,7 +55,7 @@ export const galaxySceneLevel=scene=>scene.view==='before'?scene.beforeLevel:sce
 export function galaxyPreview(value){
   const room=ROOMS[galaxyLevel(value)-1], level=room.level;
   return {...room,zones:zoneCount(level),furniture:furnitureLimit(level),
-    chapters:ROOM_CHAPTERS.filter(c=>c.level<=level).length,
+    chapters:level,
     unlockedFurnitureQuests:FURNITURE.filter(f=>unlockGalaxy[f.id]<=level).length,
     studio:level>=styleLevel,guest:level>=guestLevel,personalSky:level>=skyLevel};
 }

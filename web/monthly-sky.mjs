@@ -1,5 +1,5 @@
-import { sky, observingNotebook } from './constellation.mjs?v=galaxy-story-copy-20261213';
-import { monthlyStories } from './monthly-story-data.mjs?v=galaxy-story-copy-20261213';
+import { sky, observingNotebook } from './constellation.mjs?v=galaxy-stories-100-20261213';
+import { monthlyStories } from './monthly-story-data.mjs?v=galaxy-stories-100-20261213';
 
 export const releaseDays = [1, 7, 14, 21, 28];
 const firstYear = ['Cas','Ori','Tau','Gem','Leo','UMa','Vir','Boo','Sco','Lyr','Cyg','Peg'];

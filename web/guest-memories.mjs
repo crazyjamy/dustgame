@@ -1,4 +1,4 @@
-import {propZone,currentZone,zoneCount,validName} from './galaxy-zones.mjs?v=galaxy-story-copy-20261213';
+import {propZone,currentZone,zoneCount,validName} from './galaxy-zones.mjs?v=galaxy-stories-100-20261213';
 // Guest identities do not add a star to the catalog or take up a space.
 export const guestLevel=30;
 export const visitors=[

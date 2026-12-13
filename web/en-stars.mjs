@@ -1,8 +1,8 @@
 // Each row follows its star's question, ending, then five title/body pairs.
-import {STAR_JOURNEYS} from './star-journeys.mjs?v=galaxy-story-copy-20261213';
-import {SKY_STORIES} from './sky-stories.mjs?v=galaxy-story-copy-20261213';
-import {SOLA_CHAPTERS} from './sola-chapters.mjs?v=galaxy-story-copy-20261213';
-import {firstGreeting, CHARACTERS, petReaction} from './dust-character.mjs?v=galaxy-story-copy-20261213';
+import {STAR_JOURNEYS} from './star-journeys.mjs?v=galaxy-stories-100-20261213';
+import {SKY_STORIES} from './sky-stories.mjs?v=galaxy-stories-100-20261213';
+import {SOLA_CHAPTERS} from './sola-chapters.mjs?v=galaxy-stories-100-20261213';
+import {firstGreeting, CHARACTERS, petReaction} from './dust-character.mjs?v=galaxy-stories-100-20261213';
 
 const arcs = {
 soot:`Could my shadow be a place for someone to rest?|I’ll save you a spot in my shade.

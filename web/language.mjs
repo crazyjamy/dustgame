@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=galaxy-story-copy-20261213';
+import { english } from './english.mjs?v=galaxy-stories-100-20261213';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

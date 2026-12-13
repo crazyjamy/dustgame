@@ -1,14 +1,14 @@
-import {lockProduction} from './economy.mjs?v=galaxy-story-copy-20261213';
-import {syncReceiver} from './receiver.mjs?v=galaxy-story-copy-20261213';
-import {appendExpeditionReturn} from './expedition-history.mjs?v=galaxy-story-copy-20261213';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=galaxy-story-copy-20261213';
-import{level}from'./dust-engine.mjs?v=galaxy-story-copy-20261213';
-import{routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=galaxy-story-copy-20261213';
-import{initDesk}from'./desk-exploration.mjs?v=galaxy-story-copy-20261213';
-import{pauseGoldClock}from'./gold-clock.mjs?v=galaxy-story-copy-20261213';
-import{keepPostcard,recordAfterwordReturn}from'./dust-life.mjs?v=galaxy-story-copy-20261213';
-import{activeLevel,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus}from'./furniture.mjs?v=galaxy-story-copy-20261213';
-import{goldInterval}from'./gold-rates.mjs?v=galaxy-story-copy-20261213';
+import {lockProduction} from './economy.mjs?v=galaxy-stories-100-20261213';
+import {syncReceiver} from './receiver.mjs?v=galaxy-stories-100-20261213';
+import {appendExpeditionReturn} from './expedition-history.mjs?v=galaxy-stories-100-20261213';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=galaxy-stories-100-20261213';
+import{level}from'./dust-engine.mjs?v=galaxy-stories-100-20261213';
+import{routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=galaxy-stories-100-20261213';
+import{initDesk}from'./desk-exploration.mjs?v=galaxy-stories-100-20261213';
+import{pauseGoldClock}from'./gold-clock.mjs?v=galaxy-stories-100-20261213';
+import{keepPostcard,recordAfterwordReturn}from'./dust-life.mjs?v=galaxy-stories-100-20261213';
+import{activeLevel,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus}from'./furniture.mjs?v=galaxy-stories-100-20261213';
+import{goldInterval}from'./gold-rates.mjs?v=galaxy-stories-100-20261213';
 export const MAX_ADVENTURERS=3;
 export const QUESTS=[
  {id:'bookshelf',name:'위성 온실',duration:20000,description:'위성 온실에서 보관 중인 혜성 얼음과 응결된 이슬을 모아요.',color:'#c3b4ec',rewards:[['group','daily',1],['rarity','common',1],['essence','leaf',2],['essence','dew',1]],sparkles:2},

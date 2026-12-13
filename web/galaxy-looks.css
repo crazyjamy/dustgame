@@ -394,3 +394,10 @@
 }
 #modal #goalPanel .memory-overview .memory-action-copy { min-inline-size: 0; text-align: start; }
 #modal #goalPanel .memory-overview > small { white-space: nowrap; }
+
+/* Growth story archive: a single surface with flat, shared record rows. */
+#modal .galaxy-stories { display: grid; gap: var(--space-panel); min-inline-size: 0; }
+#modal .galaxy-stories > :is(h3,p) { margin: 0; }
+#modal .galaxy-stories details { min-inline-size: 0; }
+#modal .galaxy-stories .shared-record-row { inline-size: 100%; }
+#modal .galaxy-stories .shared-record-row > span { min-inline-size: 0; overflow-wrap: anywhere; }

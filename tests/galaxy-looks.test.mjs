@@ -292,14 +292,17 @@ test('focused growth map keeps only future planning rows and each actionable unl
  const {storyRow,storyStep,recordGroup,disclosureSummary}=await import('../web/story-timeline.mjs');
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const code=src.slice(src.indexOf('function roomPriceText('),src.indexOf('function openRooms('));
+ const {galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups}=await import('../web/galaxy-stories.mjs');
  for(const t of [ko,en])for(let level=1;level<=100;level++){
   const state=scene('skyEnd');state.roomLevel=level;state.roomGrowth.claimed=ROOM_CHAPTERS.filter(c=>c.level<level&&c.level%20===0).map(c=>c.level);
   const before=JSON.stringify(state);
-  const values={state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
+  const values={galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
   const html=Function(...Object.keys(values),code+';return roomListContent(false)')(...Object.values(values));
   const planning=[...html.matchAll(/<th scope="row">Lv\.(\d+)<\/th>/g)].map(m=>Number(m[1]));
   assert.deepEqual(planning,Array.from({length:Math.max(0,99-level)},(_,i)=>level+2+i));
-  assert.equal((html.match(/data-room-chapter="\d+"/g)||[]).length,ROOM_CHAPTERS.filter(c=>c.level<=level).length);
+  assert.equal((html.match(/data-room-story="\d+"/g)||[]).length,level+1);
+  assert.equal((html.match(/data-galaxy-next-story/g)||[]).length,1);
+  assert.match(html,/data-story-section="galaxy-stories">/);
   assert.doesNotMatch(html,/class="gl-road"|room-cost-details" open|room-past-chapters" open|Lv\.101/);
   assert.equal(html.includes('data-upgrade-room='),level<100);
   assert.equal(html.includes('data-studio'),level>=10);

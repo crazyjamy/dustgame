@@ -1,8 +1,8 @@
-import {motionMs} from './motion-time.mjs?v=galaxy-story-copy-20261213';
-import{createDeskMovement}from'./desk-movement.mjs?v=galaxy-story-copy-20261213';
-import{DESK,DESK_ITEMS,deskBlocked,crateTile,canPushDesk,pickDesk,deskProgress}from'./desk-exploration.mjs?v=galaxy-story-copy-20261213';
-import{DUSTS}from'./dust-data.mjs?v=galaxy-story-copy-20261213';
-import{starLight,starFace,starLevelScale,crescentFaceInset}from'./star-art.mjs?v=galaxy-story-copy-20261213';
+import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
+import{createDeskMovement}from'./desk-movement.mjs?v=galaxy-stories-100-20261213';
+import{DESK,DESK_ITEMS,deskBlocked,crateTile,canPushDesk,pickDesk,deskProgress}from'./desk-exploration.mjs?v=galaxy-stories-100-20261213';
+import{DUSTS}from'./dust-data.mjs?v=galaxy-stories-100-20261213';
+import{starLight,starFace,starLevelScale,crescentFaceInset}from'./star-art.mjs?v=galaxy-stories-100-20261213';
 const T=48,W=960,H=672;
 export function mountDeskScene({translate = text => text,canvas,state,onUpdate,onSave,onExit,onPause,reduced,visuals,sound,bodyPath,growthStage=2,growthLevel=5}){
  const calm = () => reduced() || !visuals();

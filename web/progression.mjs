@@ -1,9 +1,9 @@
-import{mergeCandidates}from'./dust-engine.mjs?v=galaxy-story-copy-20261213';
-import{DUSTS}from'./dust-data.mjs?v=galaxy-story-copy-20261213';
-import{ROOMS,ROOM_CHAPTERS}from'./rooms.mjs?v=galaxy-story-copy-20261213';
-import{isAway}from'./adventures.mjs?v=galaxy-story-copy-20261213';
-import{remainingSpecies}from'./star-lifecycle.mjs?v=galaxy-story-copy-20261213';
-import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=galaxy-story-copy-20261213';
+import{mergeCandidates}from'./dust-engine.mjs?v=galaxy-stories-100-20261213';
+import{DUSTS}from'./dust-data.mjs?v=galaxy-stories-100-20261213';
+import{ROOMS,ROOM_CHAPTERS}from'./rooms.mjs?v=galaxy-stories-100-20261213';
+import{isAway}from'./adventures.mjs?v=galaxy-stories-100-20261213';
+import{remainingSpecies}from'./star-lifecycle.mjs?v=galaxy-stories-100-20261213';
+import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=galaxy-stories-100-20261213';
 
 export function firstSteps(s){return [
  {id:'birth',label:'새 별 관측',done:s.nextUid>2||s.dusts.some(d=>d.xp>0)||s.ownedFurniture.length>0||s.roomLevel>1},

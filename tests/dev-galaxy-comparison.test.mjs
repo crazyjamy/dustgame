@@ -34,7 +34,7 @@ test('all 100 previews use live policy and restore as valid play states',()=>{
   assert.equal(currentRoom(s).theme,r.theme);
   assert.deepEqual([p.capacity,p.storage,p.furniture,p.zones,p.chapters],[
    roomCapacity(s),storageCapacity(s),furnitureLimit(s.roomLevel),zoneCount(s.roomLevel),
-   ROOM_CHAPTERS.filter(c=>c.level<=r.level).length]);
+   r.level]);
   assert.equal(p.studio,r.level>=styleLevel);
   assert.equal(p.unlockedFurnitureQuests,FURNITURE.filter(f=>!furnitureQuest(s,f.id).locked).length);
   assert.equal(p.guest,!!roomGuest(s,now));

@@ -1,11 +1,11 @@
-import {petReaction} from './dust-character.mjs?v=galaxy-story-copy-20261213';
-import {DUSTS,STORIES} from './dust-data.mjs?v=galaxy-story-copy-20261213';
-import {unlockedStories} from './dust-engine.mjs?v=galaxy-story-copy-20261213';
-import {personality} from './dust-life.mjs?v=galaxy-story-copy-20261213';
-import {isAway,roomResidents} from './adventures.mjs?v=galaxy-story-copy-20261213';
-import {routeUnlocked} from './rooms.mjs?v=galaxy-story-copy-20261213';
-import {journeyComplete,journeyFor} from './story-journey.mjs?v=galaxy-story-copy-20261213';
-import {aftermathFor,afterwordRecord,afterwordScene,STORY_ROUTES} from './story-aftermath.mjs?v=galaxy-story-copy-20261213';
+import {petReaction} from './dust-character.mjs?v=galaxy-stories-100-20261213';
+import {DUSTS,STORIES} from './dust-data.mjs?v=galaxy-stories-100-20261213';
+import {unlockedStories} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
+import {personality} from './dust-life.mjs?v=galaxy-stories-100-20261213';
+import {isAway,roomResidents} from './adventures.mjs?v=galaxy-stories-100-20261213';
+import {routeUnlocked} from './rooms.mjs?v=galaxy-stories-100-20261213';
+import {journeyComplete,journeyFor} from './story-journey.mjs?v=galaxy-stories-100-20261213';
+import {aftermathFor,afterwordRecord,afterwordScene,STORY_ROUTES} from './story-aftermath.mjs?v=galaxy-stories-100-20261213';
 
 // A read-only view of existing records. Opening the book does not advance play.
 const moments={

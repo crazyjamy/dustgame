@@ -69,7 +69,7 @@ test('native scroll, pointer cancellation, lost capture, page hide and focus los
     doc.emit(type,event(r));assert.equal(r.pressed,false,type);
   }
   for (const type of ['blur','pagehide']) {
-    doc.emit('pointerdown',event(r));doc.defaultView.emit(type);assert.equal(r.pressed,false,type);
+    doc.emit('pointerdown',event(r));doc.defaultView.emit('blur',{target:r});assert.equal(r.pressed,true);doc.defaultView.emit(type,{target:doc.defaultView});assert.equal(r.pressed,false,type);
   }
   doc.emit('pointerdown',event(r));r.isConnected=false;doc.emit('pointermove',event(r));assert.equal(r.pressed,false);
 });

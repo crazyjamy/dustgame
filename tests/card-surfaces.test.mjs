@@ -67,19 +67,19 @@ test('card content roles share typography, responsive spacing and touch targets 
  assert.doesNotMatch(file('final-postcards.mjs'),/data-card-part|data-card-layout/);
 });
 
-test('story controls hold their geometry and use transient pointer feedback, never sticky :active',()=>{
- const targets=':is(button.chapter-list-row, summary.chapter-list-row, button.star-link:is([data-shared-story], [data-shared-entry]))';
- const gate=':not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, [aria-selected="true"], [aria-pressed="true"], [aria-current="true"])';
+test('interactive cards and rows share state colors, input lifecycle and geometry by surface role',()=>{
+ const targets=":is(button, summary):is([data-card-surface=\"card\"], [data-card-surface=\"row\"], .chapter-list-row)";
+ const gate=":not(:disabled, [aria-disabled=\"true\"], .is-locked, .is-selected, .selected, .active, .progress-complete, [aria-selected=\"true\"], [aria-pressed=\"true\"], [aria-current]:not([aria-current=\"false\"]))";
+ const scope=":is(#main#main, #modal#modal)";
  assert.ok(css.includes(targets+' {\n  scale: 1;\n  transition: none;'));
- const hover=css.indexOf(targets+gate+':hover {'), press=css.indexOf(targets+gate+'[data-story-press] {');
- const media=css.indexOf('@media (hover: hover) and (pointer: fine)');
- assert.ok(hover>media && press>=0 && press<media);
- assert.ok(css.includes('html:not([data-story-pointer="direct"]) :is(#main#main, #modal#modal) '+targets+gate+':hover'));
- assert.ok(css.includes(targets+gate+'[data-story-press] {\n  background-color: var(--color-surface-hover);'));
- assert.ok(css.includes(targets+gate+':hover {\n    background-color: var(--color-surface-hover);'));
+ assert.ok(css.includes(targets+gate+'[data-card-press] {\n  background-color: var(--color-surface-pressed);'));
+ assert.ok(css.includes('html:not([data-card-pointer="direct"]) '+scope+' '+targets+gate+':hover:not([data-card-press]) {\n    background-color: var(--color-surface-hover);'));
+ assert.match(css,/@media \(hover: hover\)/);
  assert.doesNotMatch(css, /:active\s*\{/);
- assert.ok(css.includes('transition: background-color var(--motion-button-hover);'));
- assert.ok(css.includes('html:not(.reduce-motion, .simple-effects, [data-story-pointer="direct"])'));
+ assert.match(css,/transition: scale var\(--motion-button-release\), background-color var\(--motion-button-state\)/);
+ assert.match(css,/transition: scale var\(--motion-button-press\), background-color var\(--motion-button-press\)/);
+ assert.ok(css.includes(':is(button, summary)[data-card-surface="card"]'+gate+'[data-card-press] {\n    scale: .95;'));
+ assert.equal((css.match(/scale: \.95/g)||[]).length,1,'only independent actionable cards shrink');
  assert.ok(css.includes(targets+':focus-visible'));
  assert.match(css,/outline: 2px solid var\(--color-focus\)/);
  assert.match(css,/\.chapter-list-row\[data-card-surface="card"\]\.is-unread \{\s*--card-surface-background: var\(--color-reward-surface\)/);
@@ -87,10 +87,11 @@ test('story controls hold their geometry and use transient pointer feedback, nev
    assert.doesNotMatch(source,/\.chapter-list-row[^{}]*:hover/);
    assert.doesNotMatch(source,/\.shared-record-row[^{}]*:hover/);
  }
- assert.equal((css.match(/:hover\s*\{/g)||[]).length,1);
  assert.match(ui,/profileRow\('story',tripCopy\('함께 쓴 이야기','Our stories'\)/);
- assert.match(file('index.html'),/card-surfaces\.css\?v=shared56-story-hover-20261213-touch/);
- assert.match(file('index.html'),/story-feedback\.mjs\?v=/);
+ assert.match(ui,/profileRow\('recipe',label,browse,'data-star-growth','star-growth-link'\)/);
+ assert.match(ui,/class="star-link" data-card-surface="row" data-star-favorite/);
+ assert.match(file('index.html'),/card-surfaces\.css\?v=shared56-card-feedback-20261213/);
+ assert.match(file('index.html'),/card-feedback\.mjs\?v=/);
 });
 
 test('story groups paint full-width rows with outer corners and no parent hover',()=>{
@@ -100,9 +101,14 @@ test('story groups paint full-width rows with outer corners and no parent hover'
  assert.ok(css.includes(group+' > .chapter-list-row:first-child {\n  border-start-start-radius: var(--radius-card);\n  border-start-end-radius: var(--radius-card);'));
  assert.ok(css.includes(group+' > .chapter-list-row:last-child {\n  border-end-start-radius: var(--radius-card);\n  border-end-end-radius: var(--radius-card);'));
  assert.doesNotMatch(css,/\.record-list-divided[^{}]*:hover/);
- assert.match(css,/\.star-news-group > button\.star-link\[data-shared-entry\] \{[^}]*border-start-start-radius: var\(--radius-card\);[^}]*border-end-start-radius: var\(--radius-card\)/);
+ assert.match(css,/\.star-news-group > button\.star-link:first-child \{[^}]*border-start-start-radius: var\(--radius-card\);[^}]*border-end-start-radius: var\(--radius-card\)/);
 });
 
+test('favorite and news grouped rows keep the same parent-card corners',()=>{
+ assert.ok(css.includes('.star-favorite-group > [data-card-surface="row"]:first-child {\n  border-start-start-radius: var(--radius-card);\n  border-start-end-radius: var(--radius-card);'));
+ assert.ok(css.includes('.star-news-group > button.star-link:first-child'));
+});
+ 
 test('locked starlight window is a flat notice while the calendar action remains intact',()=>{
  const locked=ui.slice(ui.indexOf("if(locked)return modal(tripCopy('별빛 창가'"),ui.indexOf("if(!story)return openTrips('sky')"));
  assert.match(locked,/<section class="trip-report" data-card-surface="surface"><h3 data-card-part="title">.*<\/h3><p data-card-part="description">.*<\/p><button data-card-part="action" class="button secondary full" data-trip-tab="sky">.*<\/button><\/section>/);

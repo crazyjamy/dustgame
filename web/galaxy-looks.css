@@ -316,3 +316,56 @@
   grid-template-columns: 5ch minmax(0,1fr);
   gap: var(--space-related);
 }
+
+/* Current expansion is actionable; later milestones and optional planning costs
+   share the chapter surface without repeating completed/current rows. */
+#modal #roomList:not([data-compact]) .room-map-expansion-spaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-caption) var(--space-action);
+}
+#modal #roomList .room-next-unlocks {
+  display: grid;
+  gap: var(--space-caption);
+  margin: 0;
+  padding-inline-start: var(--space-panel);
+  color: var(--color-text-reading);
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+#modal #roomList .room-map-final {
+  color: var(--color-text-primary);
+  font-size: var(--type-item-title);
+}
+#modal #roomList .room-map-section-title {
+  margin: 0 0 var(--space-related);
+  font-size: var(--type-item-title);
+}
+#modal #roomList .room-decades .gl-chapter {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) {
+  min-inline-size: 0;
+  padding: 0;
+  background: transparent;
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) > summary {
+  padding-inline: 0;
+  font-size: var(--text-body);
+  text-align: start;
+}
+#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) > summary > span {
+  flex: 1 1 auto;
+  color: inherit;
+  text-align: start;
+}
+/* Reuse the shared disclosure icon; suppress the older chapter pseudo-chevron. */
+#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) > summary::after {
+  content: none;
+  display: none;
+}
+#modal #roomList .room-cost-details .growth-levels {
+  margin: 0;
+}

@@ -1021,7 +1021,13 @@ function rememberStoryParent(dialog,focused=document.activeElement){
   const scope=section?current.querySelector('[data-story-section="'+CSS.escape(section)+'"]'):current;
   const target=focused?.hasAttribute('data-galaxy-next-story')?current.querySelector('[data-galaxy-next-story], [data-story-section="galaxy-stories"] > summary, .galaxy-stories [data-open-rooms]'):focused?.isConnected&&current.contains(focused)?focused:focusKey&&Array.from(scope?.querySelectorAll('button')||[]).find(b=>b.dataset[focusKey[0]]===focusKey[1]);
   const memoryTarget=focused?.matches('.memory-action,.memory-overview')&&(current.querySelector('.memory-action')||current.querySelector('.memory-overview')||current.querySelector('#goalPanel'));
-  (memoryTarget||target||(focusKey?.[0]==='roomStory'&&current.querySelector('[data-galaxy-next-story], [data-story-section="galaxy-stories"] > summary'))||current.querySelector('.sky-unread [data-month-read]')||current.querySelector('.survey-journal h3')||current.querySelector('#skyDate')||current).focus({preventScroll:true});
+  const destination=memoryTarget||target||(focusKey?.[0]==='roomStory'&&current.querySelector('[data-galaxy-next-story], [data-story-section="galaxy-stories"] > summary'))||current.querySelector('.sky-unread [data-month-read]')||current.querySelector('.survey-journal h3')||current.querySelector('#skyDate')||current;
+  destination.focus({preventScroll:true});
+  // Native nested disclosures may not have a focusable row until the next layout.
+  // Recover only when the same restored map still owns focus.
+  if(focusKey?.[0]==='roomStory'&&destination!==current&&document.activeElement!==destination)requestAnimationFrame(()=>{
+   if(dialog.firstElementChild===current&&(document.activeElement===current||document.activeElement===document.body))destination.focus({preventScroll:true});
+  });
   current.querySelectorAll(scrollSelector).forEach((el,i)=>{
    const offset=offsets[i]??0;
    if(current.matches('.shared-story-dialog')&&el.matches('.modal-body')){
@@ -2296,7 +2302,7 @@ function galaxyStoryRows(compact){
  const unread=progress.unread?tripCopy('미열람 '+progress.unread+'편',progress.unread+' unread'):tripCopy('열린 이야기를 모두 읽었어요','All unlocked stories read');
  const header=`<h3 data-card-part="title">${tripCopy('은하계 성장 이야기','Galaxy growth stories')}</h3><p data-card-part="meta">${label} · ${unread}</p>`;
  const archive=compact?`<button type="button" class="text-button detail-link" data-card-part="footer" data-open-rooms>${tripCopy('전체 성장 이야기','All growth stories')}</button>`:
- `<details class="ui-disclosure" data-story-section="galaxy-stories">${disclosureSummary(tripCopy('성장 이야기 모아보기','Browse growth stories'))}${galaxyStoryGroups(state).map(g=>`<details data-card-surface="row" data-story-section="galaxy-stories-${g.lo}">${storyRow({surface:'row',title:'Lv.'+g.lo+(g.hi>g.lo?'–'+g.hi:''),label:g.read+' / '+g.levels.length,disclosure:true,icon:'next'})}${recordGroup(g.levels.map(level=>storyRow({surface:'row',title:'Lv.'+level+' · '+galaxyStoryTitle(galaxyStory(level)),label:galaxyStoryRead(state,level)?undefined:tripCopy('미열람','Unread'),unread:!galaxyStoryRead(state,level),action:`data-room-story="${level}"`,icon:'next'})))}</details>`).join('')}</details>`;
+ `<details class="ui-disclosure" data-story-section="galaxy-stories">${disclosureSummary(tripCopy('성장 이야기 모아보기','Browse growth stories'))}${galaxyStoryGroups(state).map(g=>`<details data-card-surface="row" data-story-section="galaxy-stories-${g.lo}">${storyRow({surface:'row',title:'Lv.'+g.lo+(g.hi>g.lo?'–'+g.hi:''),label:tripCopy('읽음 '+g.read+' / '+g.levels.length,g.read+' / '+g.levels.length+' read'),disclosure:true,icon:'next'})}${recordGroup(g.levels.map(level=>storyRow({surface:'row',title:'Lv.'+level+' · '+galaxyStoryTitle(galaxyStory(level)),label:galaxyStoryRead(state,level)?undefined:tripCopy('미열람','Unread'),unread:!galaxyStoryRead(state,level),action:`data-room-story="${level}"`,icon:'next'})))}</details>`).join('')}</details>`;
  return `<section class="galaxy-stories" data-card-surface="${compact?'row':'card'}" data-card-layout="action">${header}${next}${archive}</section>`;
 }
 function roomListContent(compact=false){
@@ -2369,7 +2375,7 @@ function openGalaxyStory(n){
  if(firstRead)save();
  const nav=storyNavigation(tripCopy,n>1&&`data-room-story="${n-1}"`,n<state.roomLevel&&`data-room-story="${n+1}"`);
  const c=story.chapter,claimed=c&&state.roomGrowth.claimed.includes(n);
- const cover=`<div class="room-story-cover" style="--room-color:${story.room.color}"><span>⌂</span><b>Lv.${n} · ${esc(displayCopy(story.room.name))}</b></div>`;
+ const cover=c?`<div class="room-story-cover" style="--room-color:${story.room.color}"><span>⌂</span><b>Lv.${n} · ${esc(displayCopy(story.room.name))}</b></div>`:`<div class="shared-reader-context galaxy-story-context"><span>Lv.${n} · ${esc(displayCopy(story.room.name))}</span></div>`;
  const reward=c?`<p data-card-part="description">${tripCopy("이야기 보상","Story reward")} · ${esc(displayCopy(c.reward))}</p>${n===70?'<p>조합 단서 · 반짝 그룹 + 희귀 재료 + 별가루 8개. 작은 별의 온기를 따라가 보세요.</p>':''}<button class="button reward full" data-room-reward="${n}" ${claimed?'disabled':''}>${claimed?'✓ 보상 받음':'이야기 보상 받고 장식 놓기'}</button>`:'';
  const tutorial=n===1?`<button class="button secondary full" data-room-memory>${state.roomMemory.claimed?tripCopy('작은 쉼터의 기억 다시 읽기','Read shelter memories again'):tripCopy('튜토리얼 · 작은 쉼터의 기억','Tutorial · Memories of the little shelter')}</button>`:'';
  const body=c?(fieldPage(roomPage(n),firstRead)||storyParagraph(c.body,firstRead,'story-body')):storyParagraph(story.enBody?tripCopy(story.body,story.enBody):story.body,firstRead,'story-body');

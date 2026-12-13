@@ -62,3 +62,14 @@ test('malformed new read records rejected without touching existing reward state
   assert.throws(()=>restore(JSON.stringify(s),0),/invalid galaxy story reads/);
  }
 });
+
+test('short growth records reuse compact reader context and native disclosures',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const js=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
+ assert.match(js,/const cover=c\?[^\n]+shared-reader-context galaxy-story-context/);
+ assert.match(js,/if\(focusKey\?\.\[0\]==='roomStory'[^\n]+requestAnimationFrame/);
+ assert.match(css,/\.galaxy-stories\[data-card-surface="card"\] \{ padding: var\(--space-panel\)/);
+ assert.match(css,/\.galaxy-stories > :is\(h3,p\) \{ margin: 0; text-align: start;/);
+ assert.match(css,/\.galaxy-stories details\[open\] > summary.chapter-list-row > \.ui-icon \{ transform: rotate\(90deg\)/);
+});

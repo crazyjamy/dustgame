@@ -1,0 +1,37 @@
+// Supplementary expedition rehearsals; loaded only by the existing DEV host gate.
+import * as base from './dev-scenes.mjs?v=galaxy-stories-100-20261213';
+import {getDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
+import {startClock} from './economy.mjs?v=galaxy-stories-100-20261213';
+import {syncCollection} from './collection-book.mjs?v=galaxy-stories-100-20261213';
+import {depart,journal} from './star-trips.mjs?v=galaxy-stories-100-20261213';
+import {creditReturn} from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
+import {light} from './constellation.mjs?v=galaxy-stories-100-20261213';
+export * from './dev-scenes.mjs?v=galaxy-stories-100-20261213';
+const extra={returnFinal:'탐험 · 마지막 별자리 이야기 귀환',returnGift:'탐험 · 선물 추천 귀환',returnAlternate:'탐험 · 다른 별 선택'};
+export const sceneNames={...base.sceneNames,...extra};
+export function normalizeScene(input){
+ if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
+ return {mode:input.mode,star:input.mode==='returnAlternate'?'linen':'crumb',rank:4,entry:'greeting'};
+}
+export function sceneLabel(scene){return scene&&Object.hasOwn(extra,scene.mode)?extra[scene.mode]:base.sceneLabel(scene);}
+export function sceneState(scene,now=Date.now()){
+ if(!Object.hasOwn(extra,scene.mode))return base.sceneState(scene,now);
+ const s=base.sceneState({...scene,mode:'detail'},now),d=s.dusts[0],j=journal(s);
+ if(scene.mode==='returnFinal'){
+  const day=new Date(now+9*3600000).toISOString().slice(0,10);
+  j.stock[0]=2;j.blueprints[0]=true;
+  for(let n=0;n<4;n++){creditReturn(s,'솔라',day,d.id);light(s,'솔라',false,day);}
+  depart(s,d,scene.rank,getDust(d.id).essence,()=>0,now-120000);
+  // Deterministic first postcard for the rehearsal.
+  j.trip.postcardStop='bookshelf';
+ }else if(scene.mode==='returnGift'){
+  j.crafted[0]=true;j.blueprints[0]=true;j.levels[0]=1;
+  depart(s,d,scene.rank,getDust(d.id).essence,()=>0,now-120000,0);
+ }else{
+  const other={uid:s.nextUid++,id:'crumb',xp:0,stored:false,nickname:'',readStories:[]};
+  startClock(s,other,now);s.dusts.push(other);syncCollection(s);s.selectedUid=other.uid;
+  j.blueprints[1]=true;
+  depart(s,d,scene.rank,getDust(d.id).essence,()=>0,now-120000,1);
+ }
+ return s;
+}

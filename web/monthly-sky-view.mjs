@@ -81,7 +81,7 @@ function episodeCard(story,index,label,buttonLabel){
     const firstRead=!openedEpisodes.has(key);
     openedEpisodes.add(key);
     const attr='data-month-read';
-    const steps=storyNavigation(copy,index>0 && `${attr}="${id}-${index-1}"`,index+1<limit && `${attr}="${id}-${index+1}"`);
+    const steps=storyNavigation(copy,index>0 && `${attr}="${id}-${index-1}"`,index+1<limit && `${attr}="${id}-${index+1}"`,copy('별자리 이야기','Constellation stories'),index+1,limit);
     const card=index===4?'<button class="button primary full" data-month-card="'+id+'">완성 엽서 읽기</button>':'';
     return {title,html:'<article class="month-reader"><span class="month-reader-icon" aria-hidden="true">'+storyFigure(s)+'</span><small>'+esc(s.name)+' · '+copy((index+1)+'화','Episode '+(index+1))+'</small>'+storyParagraph(body,firstRead,'story-body')+observationNote(note)+steps+card+'</article>'};
   }

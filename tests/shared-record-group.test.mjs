@@ -18,7 +18,7 @@ test('record groups omit empty wrappers and preserve row actions and disclosure'
 test('shared groups use flat row tokens and retain notebook interaction selectors',()=>{
   const css=readFileSync(new URL('../web/galaxy-theme.css',import.meta.url),'utf8');
   const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
-  const sky=readFileSync(new URL('../web/monthly-sky-view.mjs',import.meta.url),'utf8');
+  const sky=readFileSync(new URL('../web/monthly-story-views.mjs',import.meta.url),'utf8');
   assert.match(css,/\.record-list-divided > \.chapter-list-row,\s*[^{}]+\{[^}]+border-radius: var\(--radius-flat\)/);
   assert.match(css,/\.record-list-divided > \* \+ \* \{ border-block-start: 1px solid var\(--color-border-subtle\)/);
   assert.match(source,/data-note-name=/);
@@ -112,7 +112,7 @@ test('independent story steps automatically own common card surfaces without cha
 });
 test('all ordinary timeline callers use structured chapter options; compound room and flat records stay separate',()=>{
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
- const sky=readFileSync(new URL('../web/monthly-sky-view.mjs',import.meta.url),'utf8');
+ const sky=readFileSync(new URL('../web/monthly-story-views.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(source+sky,/storyStep\([^,\n]+,storyRow\(/);
  assert.match(source,/storyStep\(e.available,rowOptions\(e\)\)/);
  assert.match(source,/storyStep\(!!e,row,extra\)/);

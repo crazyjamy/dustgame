@@ -19,7 +19,7 @@ import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus
 import finalLetters from './final-postcard-text.mjs?v=public-511-1-nari-empty-20261213';
 import {mountFinalPostcard} from './final-postcards.mjs?v=public-511-1-nari-empty-20261213';
 import {chapterLevels,travelChapters,discoveryScenes} from './travel-chapters.mjs?v=public-511-1-nari-empty-20261213';
-import {storyNavigation,mountStoryNavigation} from './story-navigation.mjs?v=public-511-1-nari-empty-20261213';
+import {storyNavigation,mountStoryNavigation} from './story-reader-controls.mjs?v=public-511-1-nari-empty-20261213';
 import {motionMs} from './motion-time.mjs?v=public-511-1-nari-empty-20261213';
 import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=public-511-1-nari-empty-20261213';
 import {bindPostcardFoil} from './postcard-foil.mjs?v=public-511-1-nari-empty-20261213';
@@ -32,7 +32,7 @@ import {bindPortraitPet} from './petting.mjs?v=public-511-1-nari-empty-20261213'
 import {today,sky,skyReason,art,light,observingNotebook,constellationFigure,otherSkyCard,collectOtherSky,otherSkyReason,otherSkyView,distantSkyOptions} from './constellation.mjs?v=public-511-1-nari-empty-20261213';
 import {completedPostcards, creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=public-511-1-nari-empty-20261213';
 import {monthlyStories as practiceStories} from './monthly-story-data.mjs?v=public-511-1-nari-empty-20261213';
-import {monthlyViews} from './monthly-sky-view.mjs?v=public-511-1-nari-empty-20261213';
+import {monthlyViews} from './monthly-story-views.mjs?v=public-511-1-nari-empty-20261213';
 import {designs,designCost,designLayer,ornamentGoldCost} from './furniture-designs.mjs?v=public-511-1-nari-empty-20261213';
 import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=public-511-1-nari-empty-20261213';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=public-511-1-nari-empty-20261213';

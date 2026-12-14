@@ -3853,6 +3853,22 @@ function travelRecords(i){
  }));
  return [...discoveries,...chapters].map(entry=>({...entry,read:read.includes(entry.key)}));
 }
+function destinationDiscoveries(i,j){
+ const d=destinations[i];
+ const found=d.quests.filter((_,n)=>j.counts[2*i+n]>0).length;
+ const title=tripCopy('발견 임무','Discovery missions');
+ const progress=found+' / '+d.quests.length;
+ if(found===d.quests.length)return `<p data-card-part="meta">${esc(title)} · ${progress}</p>`;
+ const rows=d.quests.map((quest,n)=>{
+  const complete=j.counts[2*i+n]>0;
+  const status=complete?tripCopy('발견 완료','Discovered'):tripCopy('미발견','Undiscovered');
+  const design=n===0&&!j.blueprints[i]&&!j.crafted[i]?tripCopy(' · '+d.furniture+' 도안',' · '+displayCopy(d.furniture)+' design'):'';
+  return `<li>${esc(displayCopy(quest))}<small data-card-part="meta">${esc(status+design)}</small></li>`;
+ });
+ return `<details class="ui-disclosure trip-discoveries-guide">${disclosureSummary(title,progress)}
+  <p data-card-part="description">${tripCopy('두 임무 중 하나가 무작위로 정해져요. 귀환 보상을 받으면 발견으로 기록돼요.','One of the two missions is assigned at random. Claim the return reward to record the discovery.')}</p>
+  <ul>${rows.join('')}</ul></details>`;
+}
 function travelDetail(i){
  const d=destinations[i];if(!d)return;
  const j=journal(state),level=j.levels[i],records=travelRecords(i);
@@ -3861,8 +3877,6 @@ function travelDetail(i){
   tripCopy('바위 틈에 햇살이 들면 연둣빛 점이 보여.','See that little green glint between the rocks? It shows up when the sun hits it.'),
   tripCopy('여기서 바다처럼 보이는 저 자리가 검은 돌로 덮인 평원이래.','From up here, I thought it was a sea. Down there, it’s dark rock as far as you can see.')
  ];
- const known=j.blueprints[i];
- const missing=d.quests.filter((q,n)=>!j.counts[2*i+n]&&(known||n!==0));
  const open=records.filter(entry=>entry.available).length;
  const name=displayCopy(j.crafted[i]?d.furniture:d.name);
  const ornament=j.crafted[i]?ornamentControls(d.art,level,true):'';
@@ -3875,8 +3889,7 @@ function travelDetail(i){
      <dt>${tripCopy('탐험 재료','Material')}</dt><dd>${esc(displayCopy(d.material))}</dd>
      <dt>${tripCopy('탐험 조건','Requirements')}</dt><dd>${destinationCondition(d)}</dd></dl>
     <p>${notes[i]}</p></section>
-   ${!known?clueNote(tripCopy('‘'+d.quests[0]+'’에서 도안을 발견해요.','Find the design on “'+displayCopy(d.quests[0])+'”.'),tripCopy('도안 단서','Design clue')):''}
-   ${missing.length?`<section><h3>${tripCopy('남은 발견','Still to discover')}</h3><ul>${missing.map(q=>`<li>${esc(displayCopy(q))}</li>`).join('')}</ul></section>`:''}
+   ${destinationDiscoveries(i,j)}
   </div>
   ${storyRow({title:displayCopy('함께 쓴 이야기'),label:caption,action:`data-travel-book="${i}"`,icon:'next'})}
   ${ornament}`);
@@ -3980,6 +3993,7 @@ function departureOptions(pet,target){
  ],tripCopy('예상 귀환 보상','Expected return rewards')):'';
  return `<div class="trip-destination-summary"><small data-card-part="meta">${tripCopy('탐험 목적지','Destination')}</small><strong>${d?esc(displayCopy(d.name)):tripCopy('랜덤 탐험','Random trip')}</strong>
   ${d?`<span data-card-part="meta">${tripCopy('소요 시간 '+seconds+'초','Duration: '+seconds+' s')}</span>${rewards}`:''}<p data-card-part="description">${d?tripCopy('지정 탐험에서는 모험 엽서와 별자리 별빛을 얻지 않아요.','Chosen trips do not award adventure postcards or constellation starlight.'):tripCopy('귀환하면 서울 밤하늘의 별자리 별빛을 모아요. 새 모험 엽서도 발견할 수 있어요.','Collect starlight for the Seoul night sky on return. You may also find a new adventure postcard.')}</p>${expeditionBonusPreview({postcard:!d,includeBase:true,essenceId:d?.rewardEssence})}</div>
+  ${d?destinationDiscoveries(target,journal(state)):''}
   <details class="lumi-options ui-disclosure">${disclosureSummary(tripCopy('목적지 변경','Change destination'))}
   ${tripButton(tripCopy('랜덤 탐험 · 엽서와 별빛','Random trip · Postcards and starlight'),'data-trip-plan="random"')}${menu}</details>
   ${state.dusts.length===1?'<p data-card-part="description">'+tripCopy('귀환 보상을 받을 때까지 이 별은 골드 생산을 쉬어요.','This star stops producing gold until you claim the return rewards.')+'</p>':''}

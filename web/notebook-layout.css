@@ -217,3 +217,15 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
   gap: var(--space-caption);
   min-width: 0;
 }
+
+#modal .trip-discoveries-guide ul {
+  display: grid;
+  gap: var(--space-related);
+  padding: 0;
+  list-style: none;
+}
+#modal .trip-discoveries-guide li {
+  display: grid;
+  gap: var(--space-caption);
+  overflow-wrap: anywhere;
+}

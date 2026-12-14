@@ -1094,14 +1094,8 @@ function modal(title,html,after,{keepSeen=false,story=false,compact=false,deferP
   heading.classList.add('story-heading');
   heading.insertAdjacentHTML('afterbegin',memoryBackButton(true));
  }
- const readerNav=body.querySelector('[data-reader-position]');
- if(readerNav){
-  const position=document.createElement('small');
-  position.textContent=readerNav.dataset.readerPosition;
-  dialog.querySelector('#modalTitle').before(position);
-  const finish=readerNav.querySelector('[data-reader-finish]');
-  if(finish)finish.onclick=backFromStory;
- }
+ const finish=body.querySelector('[data-reader-finish]');
+ if(finish)finish.onclick=backFromStory;
  if(story)dialog.querySelectorAll('[data-story-back]').forEach(button=>button.onclick=backFromStory);
  $('.close').onclick=close;dialog.onclick=e=>{if(e.target===dialog)close()};
  if(!deferPanel)focusModal();

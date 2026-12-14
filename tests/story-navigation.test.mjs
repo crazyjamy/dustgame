@@ -19,3 +19,9 @@ test('a reader offers only adjacent entries and finishes at the unlocked boundar
   assert.match(last,/Finish reading/);
   assert.doesNotMatch(last,/Next entry/);
 });
+
+test('the forward or finish button describes the entry currently being read',()=>{
+  const render=(next,position)=>storyNavigation(ko=>ko,'data-prev',next,'성장 이야기',position,3);
+  assert.match(render('data-next',2),/다음 편<br><small>성장 이야기 · 현재 2\/3<\/small>/);
+  assert.match(render(null,3),/읽기 마치기<br><small>성장 이야기 · 현재 3\/3<\/small>/);
+});

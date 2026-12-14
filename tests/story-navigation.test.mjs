@@ -2,20 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {storyNavigation} from '../web/story-navigation.mjs';
 
-test('a reader offers only adjacent entries and finishes at the unlocked boundary',()=>{
-  const render=(previous,next,position,count)=>storyNavigation((ko,en)=>en,previous,next,'Growth stories',position,count);
-  const only=render(null,null,1,1);
-  assert.match(only,/Growth stories · 1 of 1 unlocked/);
-  assert.match(only,/data-reader-finish/);
-  assert.doesNotMatch(only,/Previous entry|Next entry/);
-  const first=render(null,'data-next',1,3);
-  assert.match(first,/Next entry/);
-  assert.doesNotMatch(first,/Previous entry|data-reader-finish/);
-  const middle=render('data-prev','data-next',2,3);
-  assert.match(middle,/Previous entry/);
-  assert.match(middle,/Next entry/);
-  const last=render('data-prev',null,3,3);
-  assert.match(last,/Previous entry/);
-  assert.match(last,/Finish reading/);
-  assert.doesNotMatch(last,/Next entry/);
-});
+for(const [position,count] of [[1,1],[1,3],[2,3],[3,3]]){
+  test(`reader keeps all controls at ${position}/${count}`,()=>{
+    const html=storyNavigation((ko,en)=>en,position>1 && 'data-prev',position<count && 'data-next','Growth stories',position,count);
+    const buttons=html.match(/<button[^>]+>/g);
+    assert.equal(buttons.length,3);
+    assert.equal(buttons[0].includes('disabled'),position===1);
+    assert.equal(buttons[2].includes('disabled'),position===count);
+    assert.equal(buttons[0].includes('data-prev'),position>1);
+    assert.equal(buttons[2].includes('data-next'),position<count);
+    assert.match(buttons[1],/data-reader-list/);
+    assert.ok(html.includes(`${position} / ${count}`));
+  });
+}

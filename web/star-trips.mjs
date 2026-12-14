@@ -10,7 +10,7 @@ import {QUESTS} from './adventures.mjs?v=public-511-1-nari-empty-20261213';
 import {routeUnlocked} from './rooms.mjs?v=public-511-1-nari-empty-20261213';
 import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=public-511-1-nari-empty-20261213';
 import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=public-511-1-nari-empty-20261213';
-import {furnitureLevel,activeLevel,canUpgrade,third,windReduction,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?v=public-511-1-nari-empty-20261213';
+import {furnitureLevel,activeLevel,canUpgrade,third,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?v=public-511-1-nari-empty-20261213';
 
 function postcardStop(s,pet,random){
  const stops=QUESTS.filter(q=>routeUnlocked(s,q.id)&&!s.life.postcards.some(p=>p.dustId===pet.id&&p.route===q.id));
@@ -23,7 +23,8 @@ export const destinations=[
  {name:'달의 바다',symbol:'moon',rewardEssence:'moon',level:5,material:'달 현무암',furniture:'달빛 선반',art:'moonShelf',materialArt:'moonstone',color:'반짝이',price:3,gold:10,places:['달그늘','분화구','현무암 평원'],quests:['평원의 검은 돌 찾기','분화구의 현무암 모으기']}
 ];
 export const recipeQuantity=3;
-export const tripSeconds=[20,45,90];
+import {tripDuration} from './trip-duration.mjs?v=public-511-1-nari-empty-20261213';
+export {tripSeconds} from './trip-duration.mjs?v=public-511-1-nari-empty-20261213';
 export function journal(s){
  const j=s.starTrips??={stock:[0,0,0],counts:[0,0,0,0,0,0],crafted:[false,false,false],placed:[false,false,false],trip:null};
  // Earlier saves awarded the design for either quest at a destination.
@@ -50,7 +51,7 @@ export function depart(s,pet,lv,essence,random=Math.random,now=Date.now(),target
  const chosen=Number.isInteger(target);
  if(chosen&&!pool.includes(target))return false;
  const i=chosen?target:weighted(pool),q=weighted([0,1].flatMap(n=>Array(weights(i*2+n)).fill(i*2+n)));
- const duration=tripSeconds[i]*(1-windReduction(activeLevel(s,'windchime'))/100);
+ const duration=tripDuration(s,i);
  syncReceiver(s,now);
  if(Number.isFinite(pet.goldAt)) pauseGoldClock(pet,goldInterval(s,pet),now);
  j.trip={q,uid:pet.uid,goldPaused:true,end:now+Math.round(duration*1000),duration,postcardStop:chosen?null:postcardStop(s,pet,random)};

@@ -134,3 +134,27 @@
 }
 #modal .reader-navigation :is(.reader-next, .reader-finish) { grid-column: 3; justify-self: start; }
 #modal .reader-navigation .reader-finish:only-child { grid-column: 1 / -1; justify-self: center; }
+
+/* The body scrolls between the heading and controls, including on short screens. */
+#modal[data-presentation="page"] > .modal-card.story-reader-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+#modal[data-presentation="page"] > .story-reader-page > .modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-block-end: var(--space-panel);
+}
+#modal .story-reader-page > .reader-navigation.story-page-nav {
+  justify-self: center;
+  box-sizing: border-box;
+  width: min(100%, 22rem);
+  margin: 0;
+  padding: var(--space-related) var(--space-panel);
+  padding-bottom: calc(var(--space-related) + env(safe-area-inset-bottom, 0px));
+}
+#modal .story-reader-page > .reader-navigation :is(.reader-next, .reader-finish) {
+  justify-self: center;
+}
+#modal .story-reader-page > .reader-navigation .reader-previous { justify-self: center; }

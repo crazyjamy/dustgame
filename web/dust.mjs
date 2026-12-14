@@ -684,7 +684,7 @@ function storyBookSection(section,uid,empty,friendHint=''){
  }else{
   content=recordGroup(entries.map(row),'','divided','group');
  }
- return `<section class="shared-record-section" aria-labelledby="record-heading-${id}"><header><h3 id="record-heading-${id}">${title}</h3><small>${count}</small></header>${friendHint?`<p class="help-text">${friendHint}</p>`:''}${entries.length?content:friendHint?'':`<p class="shared-record-empty">${empty[id]}</p>`}</section>`;
+ return `<section class="shared-record-section" aria-labelledby="record-heading-${id}"><header><h3 id="record-heading-${id}">${title}</h3><small>${count}</small></header>${friendHint&&!entries.length?`<p class="help-text">${friendHint}</p>`:''}${entries.length?content:friendHint?'':`<p class="shared-record-empty">${empty[id]}</p>`}</section>`;
 }
 
 function sharedStoryBook(uid){
@@ -1094,8 +1094,14 @@ function modal(title,html,after,{keepSeen=false,story=false,compact=false,deferP
   heading.classList.add('story-heading');
   heading.insertAdjacentHTML('afterbegin',memoryBackButton(true));
  }
- const finish=body.querySelector('[data-reader-finish]');
- if(finish)finish.onclick=backFromStory;
+ const controls=body.querySelector('[data-reader-controls]');
+ if(controls){
+  const card=body.parentElement;
+  card.classList.add('story-reader-page');
+  card.append(controls);
+  const finish=controls.querySelector('[data-reader-finish]');
+  if(finish)finish.onclick=backFromStory;
+ }
  if(story)dialog.querySelectorAll('[data-story-back]').forEach(button=>button.onclick=backFromStory);
  $('.close').onclick=close;dialog.onclick=e=>{if(e.target===dialog)close()};
  if(!deferPanel)focusModal();

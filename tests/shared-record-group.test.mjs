@@ -164,7 +164,9 @@ test('populated shared story book renders real restored friend, postcard and pla
  const render=new Function('storyRow','storyStep','recordGroup','tripCopy',body+';return storyBookSection')(storyRow,storyStep,recordGroup,k=>k);
  const star=saved.dusts[0],before=JSON.stringify(saved);
  const sections=sharedRecords(saved,star);
- const markup=Object.fromEntries(sections.map(s=>[s.id,render(s,star.uid,'Empty')]));
+ const markup=Object.fromEntries(sections.map(s=>[s.id,render(s,star.uid,'Empty','friend hint')]));
+ assert.doesNotMatch(markup.friends,/friend hint/);
+ assert.match(render({id:'friends',title:'Friends',entries:[]},star.uid,{},'friend hint'),/friend hint/);
  assert.equal(JSON.stringify(saved),before);
  assert.equal((markup.growth.match(/data-card-surface="(?:card|muted)"/g)||[]).length,5);
  for(const id of ['postcards','place','friends']){

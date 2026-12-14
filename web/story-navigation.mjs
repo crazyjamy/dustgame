@@ -6,7 +6,7 @@ export function storyNavigation(copy, previous, next, label, position, count) {
   function arrow(direction, action, name) {
     return `<button type="button" class="button secondary reader-${direction}" ${action} aria-label="${name}" title="${name}">${uiIcon(direction)}</button>`;
   }
-  return `<nav class="story-page-nav reader-navigation" aria-label="${location}">
+  return `<nav class="story-page-nav reader-navigation" data-reader-controls aria-label="${location}">
     ${previous ? arrow('previous', previous, copy('이전 편','Previous entry')) : ''}
     ${count > 1 ? `<span class="reader-count" aria-hidden="true">${position} / ${count}</span>` : ''}
     ${next ? arrow('next', next, copy('다음 편','Next entry'))

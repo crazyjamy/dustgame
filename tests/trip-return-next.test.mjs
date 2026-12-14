@@ -40,3 +40,18 @@ test('return always shows reward result before final story and uses existing sto
  assert.match(ui,/if\(b.closest\('\.sky-unread, \.trip-return'\)\)readFromStoryRow/);
  assert.match(ui,/if\(!await save\(true\)\)\{state=snapshot;toast[\s\S]{0,250}render\(\);\s*if\(letter\)/);
 });
+test('completed furniture with empty stock offers only uses available after collection',async()=>{
+ const {giveStarGift}=await import('../web/star-gifts.mjs');
+ const {s,j}=setup(),p=s.dusts[0];p.xp=6;
+ j.crafted[0]=true;j.blueprints[0]=true;j.levels[0]=1;j.stock[0]=0;
+ const next=helper(s);
+ assert.match(next(0).materialHint,/보유 0개.*선물/);
+ assert.equal(next(0).main,undefined);
+ j.stock[0]++;
+ assert.match(next(0).main.attr,/data-star-gift/);
+ assert.ok(giveStarGift(s,p.uid,0).ok);
+ assert.match(next(0).materialHint,/보유 0개.*귀환 보상으로 1개/);
+ assert.doesNotMatch(next(0).materialHint,/선물/);
+ j.stock[0]++;
+ assert.match(next(0).hint,/선물은 모두 전했어요/);
+});

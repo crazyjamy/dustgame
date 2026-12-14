@@ -116,7 +116,7 @@
   }
 }
 
-#modal .modal-card .reader-navigation.story-page-nav {
+#modal .modal-card [data-reader-controls].story-page-nav {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
 }
@@ -132,8 +132,7 @@
   font-size: var(--text-label);
   font-variant-numeric: tabular-nums;
 }
-#modal .reader-navigation :is(.reader-next, .reader-finish) { grid-column: 3; justify-self: start; }
-#modal .reader-navigation .reader-finish:only-child { grid-column: 1 / -1; justify-self: center; }
+#modal [data-reader-controls] .reader-next { grid-column: 3; }
 
 /* Overlap the scrollport and dock so moving content shows through its glass. */
 #modal[data-presentation="page"] > .modal-card.story-reader-page {
@@ -196,4 +195,9 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+#modal [data-reader-controls] > button:not(:disabled):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }

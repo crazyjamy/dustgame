@@ -14,3 +14,12 @@ export function storyNavigation(copy, previous, next, label, position, count) {
     ${arrow('next', next, copy('다음 편','Next entry'))}
   </nav>`;
 }
+
+export function mountStoryNavigation(body, openList) {
+  const controls = body.querySelector('[data-reader-controls]');
+  if (!controls) return;
+  const card = body.parentElement;
+  card.classList.add('story-reader-page');
+  card.append(controls);
+  controls.querySelector('[data-reader-list]').onclick = openList;
+}

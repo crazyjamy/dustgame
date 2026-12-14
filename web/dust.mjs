@@ -19,7 +19,7 @@ import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus
 import finalLetters from './final-postcard-text.mjs?v=galaxy-stories-100-20261213';
 import {mountFinalPostcard} from './final-postcards.mjs?v=galaxy-stories-100-20261213';
 import {chapterLevels,travelChapters,discoveryScenes} from './travel-chapters.mjs?v=galaxy-stories-100-20261213';
-import {storyNavigation} from './story-navigation.mjs?v=galaxy-stories-100-20261213';
+import {storyNavigation,mountStoryNavigation} from './story-navigation.mjs?v=galaxy-stories-100-20261213';
 import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
 import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=galaxy-stories-100-20261213';
 import {bindPostcardFoil} from './postcard-foil.mjs?v=galaxy-stories-100-20261213';
@@ -1065,21 +1065,22 @@ function storyModal(key,reopen,title,html,after,listTarget){
  }
  storyPanel=key;
  guardStoryHistory();
- modal(title,html,after,{story:true});
- const list=dialog.querySelector('[data-reader-list]');
- if(list)list.onclick=()=>{
-  if(!listTarget||storyParents.at(-1)?.key===listTarget.key)return backFromStory();
-  // Replace a directly opened reader with its collection.
-  const old=restoringStory;
-  restoringStory=true;
-  try{listTarget.open();}finally{restoringStory=old;}
+ const openList=()=>{
+  if(!listTarget||storyParents.at(-1)?.key===listTarget.key)backFromStory();
+  else{
+   const old=restoringStory;
+   restoringStory=true;
+   try{listTarget.open();}finally{restoringStory=old;}
+  }
+  listTarget?.afterOpen?.();
  };
+ modal(title,html,after,{story:true,openList});
  reopenPanel=reopen;
 }
 function focusModal(){
  (isIOSApp?$('#modalTitle'):$('#modal .modal-card')).focus({preventScroll:true});
 }
-function modal(title,html,after,{keepSeen=false,story=false,compact=false,deferPanel=false}={}){
+function modal(title,html,after,{keepSeen=false,story=false,compact=false,deferPanel=false,openList=backFromStory}={}){
  stopLiveMotion();
  if(!story&&!restoringStory&&storyPanel)endStoryNavigation();
  reopenPanel=null;
@@ -1102,12 +1103,7 @@ function modal(title,html,after,{keepSeen=false,story=false,compact=false,deferP
   heading.classList.add('story-heading');
   heading.insertAdjacentHTML('afterbegin',memoryBackButton(true));
  }
- const controls=body.querySelector('[data-reader-controls]');
- if(controls){
-  const card=body.parentElement;
-  card.classList.add('story-reader-page');
-  card.append(controls);
- }
+ mountStoryNavigation(body,openList);
  if(story)dialog.querySelectorAll('[data-story-back]').forEach(button=>button.onclick=backFromStory);
  $('.close').onclick=close;dialog.onclick=e=>{if(e.target===dialog)close()};
  if(!deferPanel)focusModal();
@@ -2401,14 +2397,14 @@ function openGalaxyStory(n){
  const reward=c?`<p data-card-part="description">${tripCopy("이야기 보상","Story reward")} · ${esc(displayCopy(c.reward))}</p>${n===70?'<p>조합 단서 · 반짝 그룹 + 희귀 재료 + 별가루 8개. 작은 별의 온기를 따라가 보세요.</p>':''}<button class="button reward full" data-room-reward="${n}" ${claimed?'disabled':''}>${claimed?'✓ 보상 받음':'이야기 보상 받고 장식 놓기'}</button>`:'';
  const tutorial=n===1?`<button class="button secondary full" data-room-memory>${state.roomMemory.claimed?tripCopy('작은 쉼터의 기억 다시 읽기','Read shelter memories again'):tripCopy('튜토리얼 · 작은 쉼터의 기억','Tutorial · Memories of the little shelter')}</button>`:'';
  const body=c?(fieldPage(roomPage(n),firstRead)||storyParagraph(c.body,firstRead,'story-body')):storyParagraph(story.enBody?tripCopy(story.body,story.enBody):story.body,firstRead,'story-body');
- storyModal('room-chapter',()=>openGalaxyStory(n),galaxyStoryTitle(story),cover+body+reward+tutorial+nav,null,{key:'settings:은하계 성장 지도',open:()=>openRooms(true)});
- const list=$('#modal [data-reader-list]');
- const returnToMap=list.onclick;
- list.onclick=()=>{
-  returnToMap();
-  const group=$('#modal [data-story-section="galaxy-stories"]');
-  if(group){group.open=true;group.querySelector('summary').focus();}
- };
+ storyModal('room-chapter',()=>openGalaxyStory(n),galaxyStoryTitle(story),cover+body+reward+tutorial+nav,null,{
+  key:'settings:은하계 성장 지도',
+  open:()=>openRooms(true),
+  afterOpen:()=>{
+   const group=$('#modal [data-story-section="galaxy-stories"]');
+   if(group){group.open=true;group.querySelector('summary').focus();}
+  }
+ });
 }
 function ornamentArt(n){const shapes={10:'<path d="M22 72V30a28 28 0 0 1 56 0v42ZM50 4v68M22 40h56"/>',20:'<path d="M22 75Q10 12 78 18Q82 76 22 75ZM22 75l42-42"/>',30:'<path d="M15 55L50 18l35 37M25 48v35h50V48M43 83V61h14v22"/>',40:'<rect x="13" y="12" width="74" height="76" rx="8"/><path d="M50 70V40M50 55Q20 25 28 62M50 53Q80 25 72 62"/>',50:'<path d="M50 5l13 28 31 3-23 22 7 31-28-15-28 15 7-31L6 36l31-3Z"/>',60:'<path d="M50 5v17M30 25h40l10 52H20ZM30 83h40M50 37v24M43 50h14"/>',70:'<circle cx="50" cy="50" r="31"/><path d="M20 30l18 3M65 20l-4 19M80 65l-18-2M35 80l4-18"/>',80:'<path d="M5 22Q50 45 95 22M18 28v38M50 34v38M82 28v38"/><path d="M8 45h20v25H8ZM40 50h20v25H40ZM72 45h20v25H72Z"/>',90:'<path d="M70 15a35 35 0 1 0 15 58A31 31 0 0 1 70 15ZM18 76Q5 55 23 51Q26 34 42 48Q67 38 70 65Q88 80 18 76Z"/>',100:'<ellipse cx="50" cy="50" rx="43" ry="18" transform="rotate(-25 50 50)"/><circle cx="50" cy="50" r="23"/><path d="M22 15v12M16 21h12M82 74v12M76 80h12"/>'};return `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[n]||''}</svg>`;}
 function roomOrnament(){const n=state.roomGrowth.decor,c=ROOM_CHAPTERS.find(c=>c.level===n);return c?`<button class="room-growth-ornament ornament-${n}" data-room-chapter="${n}" aria-label="${esc(displayCopy(c.reward))} · ${esc(displayCopy('이야기 다시 보기'))}">${ornamentArt(n)}</button>`:'';}
@@ -3717,6 +3713,10 @@ function monthReturn(origin){
  if(origin==='postcards')return '<button class="button secondary full" data-postcard-close>엽서 목록으로</button>';
  return origin==='collection'?'<button class="button secondary full" data-sky-collection>모은 이야기로</button>':monthBack;
 }
+function openMonthlyStoryList(id,origin){
+ const html=monthly.detail(state,today(),id,origin);
+ if(html)storyModal('sky-detail',()=>openMonthlyStoryList(id,origin),displayCopy(monthly.byId(id).name),html);
+}
 function openMonthlyEpisode(id,index,origin='calendar'){
  const chapter=monthly.reader(state,today(),id,index,origin);
  if(!chapter)return false;
@@ -3729,7 +3729,7 @@ function openMonthlyEpisode(id,index,origin='calendar'){
   if(first||final){save();if(origin==='collection'&&page==='collection'&&collectionTab==='sky')$('#collectionPanel').innerHTML=skyCollection();}
  }
 
- storyModal('monthly',()=>openMonthlyEpisode(id,index,origin),chapter.title,chapter.html);
+ storyModal('monthly',()=>openMonthlyEpisode(id,index,origin),chapter.title,chapter.html,null,{key:'sky-detail',open:()=>openMonthlyStoryList(id,origin)});
  $('.modal-card').dataset.monthOrigin=origin;
  return true;
 }
@@ -4098,7 +4098,7 @@ document.addEventListener('click',async e=>{
  }
  if('monthTarget' in a){if(selectStory(state,monthly.byId(a.monthTarget),today()))save();return openMonthlyChoice(a.monthTarget);}
  if(a.skyDetail){
-  const id=a.skyDetail,origin=b.closest('#collectionPanel')?'collection':'calendar';const show=()=>{const html=monthly.detail(state,today(),id,origin);if(html)storyModal('sky-detail',show,displayCopy(monthly.byId(id).name),html);};return show();
+  return openMonthlyStoryList(a.skyDetail,b.closest('#collectionPanel')?'collection':'calendar');
  }
  if(a.monthCard){
   if(b.closest('#skyMonthly'))skyReaderFocus='#skyMonthly [data-month-card]';
@@ -4106,7 +4106,7 @@ document.addEventListener('click',async e=>{
  }
  if(a.monthRead){
   if(b.closest('.sky-view'))skyReaderFocus=b.id?'#'+b.id:b.closest('.story-lead')?'#skyDate':`#skyMonthly [data-month-read="${a.monthRead}"]`;
-  else if(!b.closest('.month-reader'))skyReaderFocus='';
+  else if(!b.closest('.month-reader, [data-reader-controls]'))skyReaderFocus='';
   const [id,index]=a.monthRead.split('-');
   const read=()=>openMonthlyEpisode(id,Number(index),a.monthOrigin||b.closest('.modal-card')?.dataset.monthOrigin||'calendar');
   if(b.closest('.sky-unread'))readFromStoryRow(b,read);else read();

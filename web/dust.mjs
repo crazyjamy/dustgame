@@ -30,7 +30,7 @@ import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v
 import {portraitReaction} from './portrait-reactions.mjs?v=galaxy-stories-100-20261213';
 import {bindPortraitPet} from './petting.mjs?v=galaxy-stories-100-20261213';
 import {today,sky,skyReason,art,light,observingNotebook,constellationFigure,otherSkyCard,collectOtherSky,otherSkyReason,otherSkyView,distantSkyOptions} from './constellation.mjs?v=galaxy-stories-100-20261213';
-import {completedPostcards, creditReturn, selectStory, activeStory, pendingFinalStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
+import {completedPostcards, creditReturn, selectStory, activeStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
 import {monthlyStories as practiceStories} from './monthly-story-data.mjs?v=galaxy-stories-100-20261213';
 import {monthlyViews} from './monthly-sky-view.mjs?v=galaxy-stories-100-20261213';
 import {designs,designCost,designLayer,ornamentGoldCost} from './furniture-designs.mjs?v=galaxy-stories-100-20261213';
@@ -1348,7 +1348,7 @@ function tick(finish=true){
  if(trip){const seconds=Math.max(0,Math.ceil(((trip.end??0)-Date.now())/1000));
  const door=$('#adventureDoorStatus');if(door&&!pendingReturns(state))door.textContent=seconds?'탐험 중 · '+seconds+'초':'돌아온 별 맞이하기';
  if(clock){if(seconds){clock.textContent=seconds+'초 뒤 돌아와요';clock.previousElementSibling.value=clock.previousElementSibling.max-seconds;}else openTrips('discover');}}
- if(finish&&!document.hidden){tickLife();maybeShowFinalStory();maybeShowReturnBook();}
+ if(finish&&!document.hidden){tickLife();maybeShowReturnBook();}
  if(!finish||page==='explore'||!state.pending)return;
  const result=finishMix(state);
  if(!result)return;
@@ -3733,11 +3733,6 @@ function openMonthlyEpisode(id,index,origin='calendar'){
  $('.modal-card').dataset.monthOrigin=origin;
  return true;
 }
-function maybeShowFinalStory(){
- if(saveBlocked||document.hidden||roomDrag||page!=='room'||state.pending||!$('#modal').classList.contains('hidden'))return;
- const story=pendingFinalStory(state,today());
- if(story)openMonthlyEpisode(story.id,4);
-}
 function openMonthlyChoice(id) {
  monthViewId=id;
  openTrips('sky',null,'#monthlyArchive');
@@ -3952,10 +3947,30 @@ function destinationCondition(d){
  return 'Lv.'+d.level+tripCopy(' 이상',' or higher')+(d.essence?tripCopy(' · 이슬 별',' · Dew star'):'');
 }
 function canSendTo(pet,d){
- return pet && canVisit(d,level(pet.xp),getDust(pet.id).essence);
+ return !!(pet && d && canVisit(d,level(pet.xp),getDust(pet.id).essence));
+}
+// A recommendation is a preview, never a reward, purchase or departure.
+function returnNextAction(i,traveler,credited,progress,skyTarget){
+ const j=journal(state),d=destinations[i];
+ const craft=j.blueprints[i]&&!j.crafted[i]&&j.stock[i]>=recipeQuantity;
+ const action=(attr,label)=>({attr,label});
+ if(credited?.opened&&progress)return {main:action(`data-month-origin="${skyTarget?'window':'calendar'}" data-month-read="${credited.story.id}-${progress.opened-1}"`,tripCopy('별자리 이야기 읽기','Read constellation story')),secondary:craft?action(`data-trip-design="${i}"`,tripCopy('제작하러 가기','Go to crafting')):null};
+ if(craft)return {main:action(`data-trip-design="${i}"`,tripCopy('제작하러 가기','Go to crafting'))};
+ if(!j.blueprints[i])return {main:action(`data-trip-design="${i}"`,tripCopy('도안 단서 보기','View design clue'))};
+ if(!j.crafted[i]){
+  if(!j.trip&&!pendingReturns(state)&&roomResidents(state).some(p=>canSendTo(p,d)))return {main:action(`data-trip-plan="${i}"`,tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))};
+  return {hint:j.trip||pendingReturns(state)?tripCopy('귀환 보상을 먼저 확인해 주세요.','Claim the pending return first.'):tripCopy('다음 탐험 조건 · ','Next trip requires ')+destinationCondition(d)};
+ }
+ const ornament=Object.keys(variants).find(id=>designLevel(state,id)>=2&&[
+  ['old',designs[id],j.ornaments?.[id],designCost(designs[id])],
+  ['new',variants[id],j.newOrnaments?.[id],3]
+ ].some(([kind,design,owned,cost])=>!owned&&design.material===i&&j.stock[i]>=cost&&state.gold>=ornamentGoldCost(kind)));
+ if(ornament)return {main:action(`data-design="${ornament}"`,tripCopy('장식 제작 살펴보기','Explore ornament crafting'))};
+ const gift=roomResidents(state).sort((a,b)=>Number(b.uid===traveler?.uid)-Number(a.uid===traveler?.uid)).find(p=>{const g=giftStatus(state,p.uid);return g.eligible&&!g.done;});
+ if(gift&&j.stock[i]>0)return {main:action(`data-star-gift="${gift.uid}"`,tripCopy(dustName(gift)+'에게 선물하기','Give a gift to '+displayCopy(dustName(gift))))};
+ return {};
 }
 function destinationCards(j){
- const pet=selected();
  const activeCards=[],completedCards=[];
  destinations.forEach((d,i)=>{
   const known=j.blueprints[i],crafted=j.crafted[i];
@@ -3964,7 +3979,7 @@ function destinationCards(j){
   const done=crafted&&!missing.length;
   const status=crafted?tripCopy('제작 완료','Crafted'):ready?tripCopy('제작 가능','Ready to craft'):known?tripCopy('도안 획득','Design found'):tripCopy('도안 미발견','Design undiscovered');
   const storyLabel=esc(displayCopy(d.furniture)+' · '+tripCopy('탐험 이야기 보기','View expedition stories'));
-  const canPrepare=!done&&!ready&&!j.trip&&canSendTo(pet,d);
+  const canPrepare=!done&&!ready&&!j.trip&&roomResidents(state).some(p=>canSendTo(p,d));
   const card=`<article id="lumi-place-${i}" tabindex="-1" class="theme-card trip-blueprint${done?' progress-complete':''}" data-card-surface="card" aria-labelledby="design-name-${i}">
    <div class="theme-card-title">${furnitureArt(d.art,1)}<div class="design-heading"><div class="design-name"><h2 data-card-part="title" id="design-name-${i}">${esc(displayCopy(d.furniture))}</h2>
     <button type="button" class="button secondary action-compact action-icon design-story-link" data-trip-story="${i}" aria-label="${storyLabel}" title="${storyLabel}">${uiIcon('journal')}</button></div><p data-card-part="meta">${status}</p></div></div>
@@ -3973,7 +3988,7 @@ function destinationCards(j){
    ${ready||canPrepare?`<div class="theme-prize design-expedition">
    ${ready?`<button type="button" class="button reward full" data-card-part="action" data-trip-craft="${i}">${hasFurnitureSpace(state)?tripCopy('제작하고 놓기','Craft and place'):tripCopy('제작 후 보관','Craft and store')}</button>`:''}
    ${canPrepare?`<button type="button" class="button primary full" data-card-part="action" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))}</button>`:''}
-   </div>`: ''}</article>`;
+   </div>`: !done&&!j.trip&&!roomResidents(state).some(p=>canSendTo(p,d))?`<p data-card-part="description">${destinationCondition(d)}</p>`:''}</article>`;
   (done?completedCards:activeCards).push(card);
  });
  return groupedProgressCards(activeCards,completedCards,rows=>`<div class="theme-grid design-list">${rows.join('')}</div>`);
@@ -4109,12 +4124,27 @@ document.addEventListener('click',async e=>{
   else if(!b.closest('.month-reader, [data-reader-controls]'))skyReaderFocus='';
   const [id,index]=a.monthRead.split('-');
   const read=()=>openMonthlyEpisode(id,Number(index),a.monthOrigin||b.closest('.modal-card')?.dataset.monthOrigin||'calendar');
-  if(b.closest('.sky-unread'))readFromStoryRow(b,read);else read();
+  if(b.closest('.sky-unread, .trip-return'))readFromStoryRow(b,read);else read();
   return;
  }
  if(a.skyDay)return selectCalendarDay(a.skyDay);
  if(a.tripTab==='sky'&&!calendarDay)calendarDay=today();
- if('tripPlan' in a)return openTrips(pendingReturns(state)?'discover':'trip',a.tripPlan==='random'?null:Number(a.tripPlan));
+ if(a.tripStar){
+  const [uid,index]=a.tripStar.split(':').map(Number),d=destinations[index];
+  const pet=roomResidents(state).find(p=>p.uid===uid);
+  if(pendingReturns(state))return openTrips('discover');
+  if(j.trip||!canSendTo(pet,d))return openTrips('trip');
+  if(selectDust(state,uid)){save();return openTrips('trip',index);}
+  return;
+ }
+ if('tripPlan' in a){
+  if(pendingReturns(state))return openTrips('discover');
+  const i=a.tripPlan==='random'?null:Number(a.tripPlan),d=destinations[i];
+  if(i===null||j.trip||canSendTo(selected(),d))return openTrips('trip',i);
+  if(!d)return openTrips('trip');
+  const eligible=roomResidents(state).filter(p=>canSendTo(p,d));
+  return modal(tripCopy('탐험할 별 선택','Choose an exploring star'),`<section class="trip-report" data-card-surface="surface"><h3 data-card-part="title">${esc(displayCopy(d.name))}</h3><p data-card-part="description">${destinationCondition(d)}</p>${eligible.length?eligible.map(p=>`<button class="button secondary full" data-trip-star="${p.uid}:${i}">${esc(dustName(p))} · Lv.${level(p.xp)}</button>`).join(''):`<p data-card-part="description">${tripCopy('지금 탐험할 수 있는 별이 없어요.','No eligible star is available right now.')}</p>`}<button class="button secondary full" data-trip-tab="trip">${tripCopy('탐험으로','Back to exploration')}</button></section>`);
+ }
  if('tripDesign' in a){
   collectionTab='themes';
   go('collection');
@@ -4146,7 +4176,6 @@ document.addEventListener('click',async e=>{
   if(traveler&&pendingEmotionReturn?.uid===traveler.uid&&(credited?.opened||letter))pendingEmotionReturn.discovery=true;
   const story=credited?.story;
   const progress=(!chosenTrip||skyTarget)&&story&&monthStatus(state,story,day);
-  const completed=credited?.opened&&progress.opened===5;
   const sparkleGain=state.sparkles-before.sparkles;
   const essenceGain=state.materials.essence[essenceId]-before.essence;
   const rewards=[
@@ -4156,7 +4185,7 @@ document.addEventListener('click',async e=>{
    essenceGain?rewardAmount(icon(essenceId),ESSENCES.find(item=>item.id===essenceId).name,essenceGain):''
   ].filter(Boolean);
   const result=()=>{
-   if(completed&&openMonthlyEpisode(story.id,4,skyTarget?'window':'calendar'))return;
+   const next=returnNextAction(i,traveler,credited,progress,skyTarget);
    modal('별이 돌아왔어요',`<section class="trip-report trip-return">
     <div class="trip-return-card" data-card-surface="surface" data-card-layout="related">
      <header class="trip-heading">
@@ -4167,14 +4196,16 @@ document.addEventListener('click',async e=>{
      ${finishedSky?`<p>${esc(displayCopy(finishedSky))} · ${tripCopy('별빛을 완성해 관측 기록과 이야기를 보관함에 담았어요.','Starlight complete! Your observation and story are in storage.')}</p>`:''}
      ${rewardGroup(rewards,tripCopy('획득한 보상','Collected rewards'))}
      ${j.crafted[i]?'':`<p class="trip-return-blueprint">${first?uiIcon('check'):''}<span>${first?tripCopy(destination.furniture+' 도안을 발견했어요. ','Found the '+displayCopy(destination.furniture)+' design. '):''}${j.blueprints[i]?(j.stock[i]>=recipeQuantity?tripCopy('이제 제작할 수 있어요.','Ready to craft.'):tripCopy(destination.material+' '+(recipeQuantity-j.stock[i])+'개를 더 모으면 만들 수 있어요.','Collect '+(recipeQuantity-j.stock[i])+' more '+displayCopy(destination.material)+' to craft it.')):tripCopy(destination.name+'에서 '+destination.furniture+' 도안도 발견할 수 있어요.','You can find the '+displayCopy(destination.furniture)+' design on '+displayCopy(destination.name)+'.')}</span></p>
-     <button class="text-button detail-link" data-trip-design="${i}">${j.blueprints[i]?tripCopy('도안 보기','View design'):tripCopy('도안 단서 보기','View design clue')}</button>`}
+     <div class="theme-progress"><b>${esc(displayCopy(destination.material))} · ${tripCopy('보유 '+j.stock[i]+' / 필요 '+recipeQuantity,'Owned '+j.stock[i]+' / Required '+recipeQuantity)}</b></div><div class="material-stamps" aria-hidden="true">${Array.from({length:recipeQuantity},(_,slot)=>slot<j.stock[i]?`<span class="filled">${icon(destination.materialArt)}</span>`:'<span></span>').join('')}</div>`}
     </div>
     ${progress?`<div class="trip-return-card trip-return-progress" data-card-surface="surface" data-card-layout="related">
      <div><h3 data-card-part="title">${esc(story.name)}</h3><span data-card-part="meta">별빛 ${progress.credits}/5</span></div>
      <progress aria-label="별빛 진행률" max="5" value="${progress.credits}"></progress>
     </div>`:''}
     <div class="trip-return-actions" data-card-part="actions">
-     ${credited?.opened?`<button class="button primary full" data-month-origin="${skyTarget?'window':'calendar'}" data-month-read="${story.id}-${progress.opened-1}">별자리 이야기 읽기</button>`:''}
+     ${next.main?`<button class="button primary full" data-card-part="action" ${next.main.attr}>${esc(next.main.label)}</button>`:''}
+     ${next.secondary?`<button class="text-button detail-link" ${next.secondary.attr}>${esc(next.secondary.label)}</button>`:''}
+     ${next.hint?`<p data-card-part="description">${esc(next.hint)}</p>`:''}
      <button class="button secondary full" data-card-part="action" data-trip-tab="discover">${uiIcon('journal','action-glyph')}${tripCopy('기록으로','Back to records')}</button>
     </div>
    </section>`);
@@ -4182,7 +4213,7 @@ document.addEventListener('click',async e=>{
   if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}
   render();
   if(letter){
-   modal('새 엽서가 도착했어요',`${postcardPaper(letter,true)}<button class="button primary full" data-close-modal>${completed?'마지막 이야기 읽기':'귀환 결과 보기'}</button>`,undefined,{compact:true});
+   modal('새 엽서가 도착했어요',`${postcardPaper(letter,true)}<button class="button primary full" data-close-modal>${tripCopy('귀환 결과 보기','View return results')}</button>`,undefined,{compact:true});
    returnFromPostcard=result;
   }else result();
   return;

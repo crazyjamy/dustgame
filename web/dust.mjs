@@ -709,7 +709,7 @@ function friendProfileLink(entry){
  const other=entry.kind==='friend'&&state.dusts.find(star=>star.uid===entry.otherUid);
  if(!other)return '';
  const name=esc(other.nickname||displayCopy(getDust(other.id).name));
- return `<button type="button" class="text-button detail-link shared-detail-return" data-detail="${other.id}" data-detail-uid="${other.uid}">${tripCopy(name+' · 별 상세보기','View star · '+name)}</button>`;
+ return `<button type="button" class="text-button detail-link shared-detail-return" data-detail="${other.id}" data-detail-uid="${other.uid}">${tripCopy(name+' 상세보기','View '+name)}</button>`;
 }
 function sharedStoryEntry(uid,key){
  const d=state.dusts.find(x=>x.uid===uid);if(!d)return;
@@ -721,7 +721,7 @@ function sharedStoryEntry(uid,key){
  const sequence=section.entries.filter(e=>e.available && (entry.kind==='growth'?e.kind==='growth':e.kind!=='growth')),index=sequence.findIndex(e=>e.key===key),prev=sequence[index-1],next=sequence[index+1];
  const cover=['growth','afterword'].includes(entry.kind)?`<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}</div>`:'';
  const body=entry.postcard?postcardPaper(entry.postcard):cover+storyParagraph(entry.body,firstRead,'story-body');
- storyModal('record',()=>sharedStoryEntry(uid,key),entry.postcard?'모험 엽서':esc(entry.title),`<div class="shared-reader-context"><span>${esc(dustName(d))} · 함께 쓴 이야기</span></div>${body}${friendProfileLink(entry)}${entry.kind==='growth'?finalGrowthLine(d.id,entry.index):''}<div class="story-reader-footer">${entry.observation?observationNote(entry.observation,entry.source[1],firstRead):''}${entry.change?`<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(entry.change)}</p></aside>`:''}${storyNavigation(tripCopy,prev && `data-shared-entry="${uid}|${prev.key}"`,next && `data-shared-entry="${uid}|${next.key}"`,displayCopy(section.title),index+1,sequence.length)}<small class="shared-reader-label">${entry.postcard?'같은 종류의 별이 함께 모은 엽서예요.':esc(entry.label)}</small></div>`);
+ storyModal('record',()=>sharedStoryEntry(uid,key),entry.postcard?'모험 엽서':esc(entry.title),`<div class="shared-reader-context"><span>${esc(dustName(d))} · ${displayCopy(section.title)}</span></div>${body}${friendProfileLink(entry)}${entry.kind==='growth'?finalGrowthLine(d.id,entry.index):''}<div class="story-reader-footer">${entry.observation?observationNote(entry.observation,entry.source[1],firstRead):''}${entry.change?`<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(entry.change)}</p></aside>`:''}${storyNavigation(tripCopy,prev && `data-shared-entry="${uid}|${prev.key}"`,next && `data-shared-entry="${uid}|${next.key}"`,displayCopy(section.title),index+1,sequence.length)}${entry.kind==='friend'?'':`<small class="shared-reader-label">${entry.postcard?'같은 종류의 별이 함께 모은 엽서예요.':esc(entry.label)}</small>`}</div>`);
  $('.modal-card').classList.add('shared-record-reader');
  playStoryEmotion(d,entry.kind,entry.kind==='growth'?entry.index:entry.afterwordKind,firstRead);
 }

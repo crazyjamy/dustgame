@@ -415,7 +415,7 @@ function openAlbum(initial){
   const art=entry.postcard?'':artwork(entry);
   const content=entry.postcard?postcardPaper(entry.postcard):`<div class="album-portrait" aria-hidden="true">${art}</div>${storyParagraph(entry.body,false,'story-body')}`;
   const action=n=>entries[n]&&`data-album-read="${n}"`;
-  storyModal('album-reader',()=>read(kind,i),entry.postcard?tripCopy('모험 엽서','Adventure postcard'):esc(entry.title),`<div class="shared-reader-context"><span ${entry.visit?'translate="no"':''}>${esc(entry.label)}</span><small>${i+1} / ${entries.length}</small></div>${content}${storyNavigation(tripCopy,action(i-1),action(i+1))}`,()=>{
+  storyModal('album-reader',()=>read(kind,i),entry.postcard?tripCopy('모험 엽서','Adventure postcard'):esc(entry.title),`<div class="shared-reader-context"><span ${entry.visit?'translate="no"':''}>${esc(entry.label)}</span></div>${content}${storyNavigation(tripCopy,action(i-1),action(i+1),tripCopy('추억 앨범','Memory album'),i+1,entries.length)}`,()=>{
    const card=$('#modal .modal-card');
    card.classList.add('shared-record-reader');
    card.querySelectorAll('[data-album-read]').forEach(b=>b.onclick=()=>read(kind,Number(b.dataset.albumRead)));
@@ -717,10 +717,11 @@ function sharedStoryEntry(uid,key){
  let firstRead=false;
  if(entry.kind==='growth'){firstRead=!entry.read;const result=readGrowthStory(d,entry.index);if(!result.ok)return toast(result.message);observeLife(state);save();render();}
  else if(entry.kind==='afterword'){const result=readAfterword(state,uid,entry.afterwordKind);if(!result.ok)return;firstRead=result.firstRead;save();render();}
- const sequence=readableRecords(state,d),index=sequence.findIndex(e=>e.key===key),prev=sequence[index-1],next=sequence[index+1];
+ const section=sharedRecords(state,d).find(group=>group.id===entry.section);
+ const sequence=section.entries.filter(e=>e.available && (entry.kind==='growth'?e.kind==='growth':e.kind!=='growth')),index=sequence.findIndex(e=>e.key===key),prev=sequence[index-1],next=sequence[index+1];
  const cover=['growth','afterword'].includes(entry.kind)?`<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}</div>`:'';
  const body=entry.postcard?postcardPaper(entry.postcard):cover+storyParagraph(entry.body,firstRead,'story-body');
- storyModal('record',()=>sharedStoryEntry(uid,key),entry.postcard?'모험 엽서':esc(entry.title),`<div class="shared-reader-context"><span>${esc(dustName(d))} · 함께 쓴 이야기</span><small>${index+1} / ${sequence.length}</small></div>${body}${friendProfileLink(entry)}${entry.kind==='growth'?finalGrowthLine(d.id,entry.index):''}<div class="story-reader-footer">${entry.observation?observationNote(entry.observation,entry.source[1],firstRead):''}${entry.change?`<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(entry.change)}</p></aside>`:''}${storyNavigation(tripCopy,prev && `data-shared-entry="${uid}|${prev.key}"`,next && `data-shared-entry="${uid}|${next.key}"`)}<small class="shared-reader-label">${entry.postcard?'같은 종류의 별이 함께 모은 엽서예요.':esc(entry.label)}</small></div>`);
+ storyModal('record',()=>sharedStoryEntry(uid,key),entry.postcard?'모험 엽서':esc(entry.title),`<div class="shared-reader-context"><span>${esc(dustName(d))} · 함께 쓴 이야기</span></div>${body}${friendProfileLink(entry)}${entry.kind==='growth'?finalGrowthLine(d.id,entry.index):''}<div class="story-reader-footer">${entry.observation?observationNote(entry.observation,entry.source[1],firstRead):''}${entry.change?`<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(entry.change)}</p></aside>`:''}${storyNavigation(tripCopy,prev && `data-shared-entry="${uid}|${prev.key}"`,next && `data-shared-entry="${uid}|${next.key}"`,displayCopy(section.title),index+1,sequence.length)}<small class="shared-reader-label">${entry.postcard?'같은 종류의 별이 함께 모은 엽서예요.':esc(entry.label)}</small></div>`);
  $('.modal-card').classList.add('shared-record-reader');
  playStoryEmotion(d,entry.kind,entry.kind==='growth'?entry.index:entry.afterwordKind,firstRead);
 }
@@ -745,7 +746,7 @@ function afterwordBook(uid,kind='favorite'){
  const kinds=AFTERWORD_KINDS.filter(k=>afterwordRecord(state,d,k));
  const position=kinds.indexOf(kind);
  const move=k=>k && `data-afterword="${uid}:${k}"`;
- storyModal('afterword',()=>afterwordBook(uid,kind),scene.title,`<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}<span>${esc(getDust(d.id).name)}와 함께 남긴 후일담</span></div>${storyParagraph(scene.body,r.firstRead,'story-body')}<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(scene.change)}</p></aside><div class="afterword-actions"><button class="button secondary" data-shared-story="${uid}">함께 쓴 이야기</button><button class="button primary" data-afterword-room="${uid}">은하계에서 만나기</button></div>${storyNavigation(tripCopy,move(kinds[position-1]),move(kinds[position+1]))}`);
+ storyModal('afterword',()=>afterwordBook(uid,kind),scene.title,`<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}<span>${esc(getDust(d.id).name)}와 함께 남긴 후일담</span></div>${storyParagraph(scene.body,r.firstRead,'story-body')}<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(scene.change)}</p></aside><div class="afterword-actions"><button class="button secondary" data-shared-story="${uid}">함께 쓴 이야기</button><button class="button primary" data-afterword-room="${uid}">은하계에서 만나기</button></div>${storyNavigation(tripCopy,move(kinds[position-1]),move(kinds[position+1]),tripCopy('후일담','Afterwords'),position+1,kinds.length)}`);
  playStoryEmotion(d,'afterword',kind,r.firstRead);
 }
 async function commitPlacement(move,ready){
@@ -790,7 +791,7 @@ function growthReaderBody(d,story,index,firstRead){
 function growthReaderNote(story,firstRead){
  return story.observation?observationNote(story.observation,story.source[1],firstRead):`<a class="story-source" aria-label="관측 자료" href="${esc(story.source[1])}" target="_blank" rel="noopener noreferrer">${esc(story.source[0])} ↗</a>`;
 }
-function storyBook(uid,index=null){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),result=readGrowthStory(d,index);if(!result.ok)return toast(result.message);observeLife(state);save();render();storyModal('growth',()=>storyBook(uid,index),result.story.title,`${growthReaderBody(d,result.story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(result.story,firstRead)}${storyNavigation(tripCopy,index>0 && `data-chapter="${uid}:${index-1}"`,index+1<count && `data-chapter="${uid}:${index+1}"`)}${index+1>=count&&count<5?`<p class="next-story-hint help-text">다음 이야기는 Lv.${count+2}에 열려요.</p>`:''}${journeyExtra(d,true)}</div>`);playStoryEmotion(d,'growth',index,firstRead);}
+function storyBook(uid,index=null){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),result=readGrowthStory(d,index);if(!result.ok)return toast(result.message);observeLife(state);save();render();storyModal('growth',()=>storyBook(uid,index),result.story.title,`${growthReaderBody(d,result.story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(result.story,firstRead)}${storyNavigation(tripCopy,index>0 && `data-chapter="${uid}:${index-1}"`,index+1<count && `data-chapter="${uid}:${index+1}"`,tripCopy('성장 이야기','Growth stories'),index+1,count)}${index+1>=count&&count<5?`<p class="next-story-hint help-text">다음 이야기는 Lv.${count+2}에 열려요.</p>`:''}${journeyExtra(d,true)}</div>`);playStoryEmotion(d,'growth',index,firstRead);}
 let roomDrag=null,moveReady=null,suppressRoomClickUntil=0;
 let suppressDustClickUntil=0;
 async function petDetail(dust){
@@ -1092,6 +1093,14 @@ function modal(title,html,after,{keepSeen=false,story=false,compact=false,deferP
   const heading=dialog.querySelector('.modal-heading');
   heading.classList.add('story-heading');
   heading.insertAdjacentHTML('afterbegin',memoryBackButton(true));
+ }
+ const readerNav=body.querySelector('[data-reader-position]');
+ if(readerNav){
+  const position=document.createElement('small');
+  position.textContent=readerNav.dataset.readerPosition;
+  dialog.querySelector('#modalTitle').before(position);
+  const finish=readerNav.querySelector('[data-reader-finish]');
+  if(finish)finish.onclick=backFromStory;
  }
  if(story)dialog.querySelectorAll('[data-story-back]').forEach(button=>button.onclick=backFromStory);
  $('.close').onclick=close;dialog.onclick=e=>{if(e.target===dialog)close()};
@@ -2251,7 +2260,7 @@ function readFurnitureChapter(id,i){
  ${id==='rug'&&i===0?storyNote('루미의 관측 노트 · 장미성운','사진 속 꽃의 가운데를 들여다보세요. 그곳에는 NGC 2244라는 별무리가 있어요. 이 별들이 내보내는 빛과 항성풍이 주변 가스를 밀어내 가운데에 빈 공간이 생겨요.',{
   source:'https://apod.nasa.gov/apod/ap240214.html',sourceLabel:'NASA에서 장미성운 사진 보기 ↗'
  }):''}
- ${storyNavigation(tripCopy,i>0 && `data-furniture-chapter="${id}:${i-1}"`,i+1<lv && `data-furniture-chapter="${id}:${i+1}"`)}`);
+ ${storyNavigation(tripCopy,i>0 && `data-furniture-chapter="${id}:${i-1}"`,i+1<lv && `data-furniture-chapter="${id}:${i+1}"`,tripCopy('설치물 이야기','Furniture stories'),i+1,lv)}`);
 }
 
 function roomPriceText(currency, amount) {
@@ -2380,7 +2389,7 @@ function openGalaxyStory(n){
  const firstRead=!galaxyStoryRead(state,n);
  if(!readGalaxyStory(state,n))return;
  if(firstRead)save();
- const nav=storyNavigation(tripCopy,n>1&&`data-room-story="${n-1}"`,n<state.roomLevel&&`data-room-story="${n+1}"`);
+ const nav=storyNavigation(tripCopy,n>1&&`data-room-story="${n-1}"`,n<state.roomLevel&&`data-room-story="${n+1}"`,tripCopy('은하계 성장 이야기','Galaxy growth stories'),n,state.roomLevel);
  const c=story.chapter,claimed=c&&state.roomGrowth.claimed.includes(n);
  const cover=c?`<div class="room-story-cover" style="--room-color:${story.room.color}"><span>⌂</span><b>Lv.${n} · ${esc(displayCopy(story.room.name))}</b></div>`:`<div class="shared-reader-context galaxy-story-context"><span>Lv.${n} · ${esc(displayCopy(story.room.name))}</span></div>`;
  const reward=c?`<p data-card-part="description">${tripCopy("이야기 보상","Story reward")} · ${esc(displayCopy(c.reward))}</p>${n===70?'<p>조합 단서 · 반짝 그룹 + 희귀 재료 + 별가루 8개. 작은 별의 온기를 따라가 보세요.</p>':''}<button class="button reward full" data-room-reward="${n}" ${claimed?'disabled':''}>${claimed?'✓ 보상 받음':'이야기 보상 받고 장식 놓기'}</button>`:'';
@@ -3247,7 +3256,7 @@ function openRoomMemory(index=null){
  const move=i=>i>=0&&i<ROOM_MEMORY.length&&available(i)&&`data-memory-chapter="${i+1}"`;
  const content=chapter
   ?`<article class="memory-chapter"><small data-card-part="meta">${index===0?'프롤로그':index===4?'마지막 기억':'기억 '+index}</small><h3>${esc(chapter.title)}</h3>${storyParagraph(chapter.body,firstRead)}${observationNote(memoryPage(index)[2],memoryPage(index)[3])}${result.reward?'<b>✧ 귀가의 별모빌을 받았어요. 은하계에 걸어두었어요.</b>':''}</article>
-    ${storyNavigation(tripCopy,move(index-1),move(index+1))}`
+    ${storyNavigation(tripCopy,move(index-1),move(index+1),tripCopy('작은 쉼터의 기억','Shelter memories'),index+1,ROOM_MEMORY.filter((_,i)=>available(i)).length)}`
   :`<p class="memory-intro">자라는 온기, 남겨둔 자리, 돌아오는 바람.<br>세 조각을 모아 루미의 별지도를 함께 완성해요.</p><div class="memory-progress"><b>기억 조각 ${progress.pieces} / 3</b><span>읽은 이야기 ${m.read.length} / 5 · ${m.claimed?'복원 완료':'복원 중'}</span></div>
     ${memoryChapterList(index,progress)}
     <div class="memory-reward" data-card-surface="card"><b data-card-part="title">완성 보상 · 귀가의 별모빌</b><p data-card-part="description">이 은하계로 돌아오는 친구를 맞이하는 특별 장식이에요. 생산 효과는 없으며, 한 번만 받아요. 은하계를 바꿔도 기억과 장식은 남아요.</p>${m.claimed?`<button data-card-part="action" class="button secondary full" data-memory-decor>${m.placed?'별모빌 잠시 넣어두기':'별모빌 은하계에 걸기'}</button>`:'<small data-card-part="meta">별 Lv.2 · 설치물 Lv.2 · 모험 귀환 보상 수령 후, 다섯 이야기를 차례로 읽으면 받아요.</small>'}</div>${nextAction}`;
@@ -3922,7 +3931,7 @@ function travelEntry(i,key){
  const entry=entries[index],j=journal(state);
  if(!entry.read){(j.storyReads??=[]).push(key);save();}
  const action=e=>e && `data-travel-entry="${i}|${e.key}"`;
- storyModal('travel-entry',()=>travelEntry(i,key),esc(entry.title),`<div class="shared-reader-context"><span>${esc(displayCopy(d.name))} · ${displayCopy('함께 쓴 이야기')}</span><small>${index+1} / ${entries.length}</small></div>${storyParagraph(entry.body,!entry.read,'story-body')}<div class="story-reader-footer"><small class="shared-reader-label">${esc(entry.condition)}</small>${storyNavigation(tripCopy,action(entries[index-1]),action(entries[index+1]))}</div>`);
+ storyModal('travel-entry',()=>travelEntry(i,key),esc(entry.title),`<div class="shared-reader-context"><span>${esc(displayCopy(d.name))} · ${displayCopy('함께 쓴 이야기')}</span></div>${storyParagraph(entry.body,!entry.read,'story-body')}<div class="story-reader-footer"><small class="shared-reader-label">${esc(entry.condition)}</small>${storyNavigation(tripCopy,action(entries[index-1]),action(entries[index+1]),tripCopy('함께 쓴 이야기','Shared stories'),index+1,entries.length)}</div>`);
  $('.modal-card').classList.add('shared-record-reader');
 }
 function tripCopy(ko,en){return userPrefs.language==='en'?en:ko;}
@@ -4317,7 +4326,7 @@ function showSceneStory(scene){
  const content=dev.sceneStory(scene);
  const entries=dev.storyEntries(scene.star),idx=entries.findIndex(item=>item.id===scene.entry);
  const move=entry=>entry && `data-dev-entry="${esc(entry.id)}"`;
- const nav=storyNavigation(tripCopy,move(entries[idx-1]),move(entries[idx+1]));
+ const nav=storyNavigation(tripCopy,move(entries[idx-1]),move(entries[idx+1]),tripCopy('원고 미리보기','Story preview'),idx+1,entries.length);
  const d={id:scene.star,xp:content.topic?(Number(scene.entry)+1)*2:0,readStories:[]};
  let body;
  if(content.greeting)body=`<div class="star-greeting">${dustPortrait(d)}<p>“${esc(content.greeting)}”</p></div>`;
@@ -4386,7 +4395,7 @@ function openPracticeLibrary(){
 function readPracticeMonth(s,index){
  if(!previewEnabled||!s?.episodes[index])return;
  const [title,body,note]=s.episodes[index];
- const nav=storyNavigation(tripCopy,index>0&&'data-prev-proof',index+1<s.episodes.length&&'data-next-proof');
+ const nav=storyNavigation(tripCopy,index>0&&'data-prev-proof',index+1<s.episodes.length&&'data-next-proof',tripCopy('별자리 원고','Constellation preview'),index+1,s.episodes.length);
  storyModal('dev-month',()=>readPracticeMonth(s,index),title,storyParagraph(body,true,'story-body')+observationNote(note)+nav,()=>{
   const prev=$('[data-prev-proof]'),next=$('[data-next-proof]');
   if(prev)prev.onclick=()=>readPracticeMonth(s,index-1);

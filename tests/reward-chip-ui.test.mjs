@@ -42,7 +42,8 @@ test('chosen destination preview uses dispatch duration and matching furniture g
  const state=createState(100000);
  state.ownedFurniture=['windchime'];state.decorations=['windchime'];state.furnitureLevels={windchime:1};
  const j=journal(state);j.crafted[1]=true;j.levels[1]=3;j.placed[1]=true;
- const preview=vm.createContext({...ctx,state,tripDuration,tripGold,canSendTo:()=>true,tripButton:()=>'',dustName:()=>'타이탄',disclosureSummary:()=>''});
+ const preview=vm.createContext({...ctx,state,journal,tripDuration,tripGold,canSendTo:()=>true,tripButton:()=>'',dustName:()=>'타이탄',disclosureSummary:()=>''});
+ vm.runInContext(source.slice(source.indexOf('function destinationDiscoveries('),source.indexOf('function travelDetail(')),preview);
  vm.runInContext(source.slice(source.indexOf('function departureOptions('),source.indexOf('function lumiDistantCard(')),preview);
  const html=vm.runInContext('departureOptions(state.dusts[0],1)',preview);
  assert.match(html,/소요 시간 43.65초/);
@@ -50,4 +51,23 @@ test('chosen destination preview uses dispatch duration and matching furniture g
  assert.ok(depart(state,state.dusts[0],3,'dew',()=>0,100000,1));
  assert.equal(j.trip.end,143650);
  const gold=state.gold;assert.ok(collectTrip(state,j.trip.end));assert.equal(state.gold-gold,10);
+});
+
+test('destination mission clues distinguish unlock, repeat, legacy designs and completion',()=>{
+ const ui=vm.createContext({...ctx,disclosureSummary:(title,label)=>title+' '+label});
+ vm.runInContext(source.slice(source.indexOf('function destinationDiscoveries('),source.indexOf('function travelDetail(')),ui);
+ for(const [i,d] of destinations.entries()){
+  const j={counts:Array(6).fill(0),blueprints:Array(3).fill(false)};
+  const render=()=>ui.destinationDiscoveries(i,j);
+  assert.match(render(),/0 \/ 2/);
+  assert.ok(render().includes(d.quests[0])&&render().includes(d.quests[1]));
+  assert.ok(render().includes(d.furniture+' 도안'));
+  j.counts[2*i+1]=3;
+  assert.match(render(),/1 \/ 2/);
+  j.blueprints[i]=true;
+  assert.ok(!render().includes(d.furniture+' 도안'));
+  j.counts[2*i]=1;
+  assert.match(render(),/2 \/ 2/);
+  assert.doesNotMatch(render(),/details|미발견/);
+ }
 });

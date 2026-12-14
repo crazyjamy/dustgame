@@ -57,3 +57,16 @@ test('completed discovery guidance matches actual stock, ornament cost and indiv
  assert.match(next.hint,/오늘 줄 수 있는 선물은 모두/);
  assert.equal(JSON.stringify(done),before);
 });
+test('exhausted materials suggest a future gift only when a recipient can receive it',async()=>{
+ const {sceneState,normalizeScene}=await import('../web/dev-trip-scenes.mjs');
+ for(const mode of ['stockEmpty','stockGiftDone']){
+  const s=sceneState(normalizeScene({mode})),j=journal(s),next=helper(s);
+  assert.equal(j.stock[0],0);
+  const before=next(0);
+  assert.match(before.materialHint,/보유 0개/);
+  assert.equal(before.materialHint.includes('선물'),mode==='stockEmpty');
+  assert.equal(before.main,undefined);
+  j.stock[0]++;
+  assert.equal(Boolean(next(0).main),mode==='stockEmpty');
+ }
+});

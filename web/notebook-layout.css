@@ -212,3 +212,8 @@
 html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-record-sections.section-enter {
   animation: none;
 }
+
+#modal .trip-destination-summary .reward-chip-group {
+  gap: var(--space-caption);
+  min-width: 0;
+}

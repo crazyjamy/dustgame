@@ -35,6 +35,7 @@ import {monthlyStories as practiceStories} from './monthly-story-data.mjs?v=gala
 import {monthlyViews} from './monthly-sky-view.mjs?v=galaxy-stories-100-20261213';
 import {designs,designCost,designLayer,ornamentGoldCost} from './furniture-designs.mjs?v=galaxy-stories-100-20261213';
 import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=galaxy-stories-100-20261213';
+import {tripDuration} from './trip-duration.mjs?v=galaxy-stories-100-20261213';
 import{journeyFor,hasJourney,journeyComplete,journeyHint}from'./story-journey.mjs?v=galaxy-stories-100-20261213';
 import{AFTERWORD_KINDS,AFTERWORD_LABELS,STORY_ROUTES,aftermathFor,afterwordRecord,afterwordScene,readAfterword,roomStoryReaction}from'./story-aftermath.mjs?v=galaxy-stories-100-20261213';
 import{escapeText as esc,storyParagraph,setStoryFormatter,storyNote,observationNote}from'./story-text.mjs?v=galaxy-stories-100-20261213';
@@ -4004,7 +4005,13 @@ function departureOptions(pet,target){
  const d=destinations[target];
  const name=esc(displayCopy(dustName(pet)));
  const menu=destinations.map((place,i)=>tripButton(esc(displayCopy(place.name))+' · '+(canSendTo(pet,place)?esc(displayCopy(place.material)):destinationCondition(place)),`data-trip-plan="${i}"`,canSendTo(pet,place))).join('');
- return `<div class="trip-destination-summary"><small data-card-part="meta">${tripCopy('탐험 목적지','Destination')}</small><strong>${d?esc(displayCopy(d.name)):tripCopy('랜덤 탐험','Random trip')}</strong><p data-card-part="description">${d?tripCopy('재료를 가져와요. 엽서와 별빛은 랜덤 탐험에서 얻어요.','Bring back materials. Random trips can also earn postcards and starlight.'):tripCopy('엽서와 관측 별빛을 발견할 수 있어요.','Discover postcards and observation starlight.')}</p>${expeditionBonusPreview({postcard:!d,includeBase:true,essenceId:d?.rewardEssence})}</div>
+ const seconds=d?Math.round(tripDuration(state,target)*1000)/1000:null;
+ const rewards=d?rewardGroup([
+  rewardAmount(icon(d.materialArt),displayCopy(d.material),1),
+  rewardAmount(uiIcon('gold'),tripCopy('골드','Gold'),tripGold(state,target),'gold')
+ ],tripCopy('예상 귀환 보상','Expected return rewards')):'';
+ return `<div class="trip-destination-summary"><small data-card-part="meta">${tripCopy('탐험 목적지','Destination')}</small><strong>${d?esc(displayCopy(d.name)):tripCopy('랜덤 탐험','Random trip')}</strong>
+  ${d?`<span data-card-part="meta">${tripCopy('소요 시간 '+seconds+'초','Duration: '+seconds+' s')}</span>${rewards}`:''}<p data-card-part="description">${d?tripCopy('지정 탐험에서는 모험 엽서와 별자리 별빛을 얻지 않아요.','Chosen trips do not award adventure postcards or constellation starlight.'):tripCopy('귀환하면 서울 밤하늘의 별자리 별빛을 모아요. 새 모험 엽서도 발견할 수 있어요.','Collect starlight for the Seoul night sky on return. You may also find a new adventure postcard.')}</p>${expeditionBonusPreview({postcard:!d,includeBase:true,essenceId:d?.rewardEssence})}</div>
   <details class="lumi-options ui-disclosure">${disclosureSummary(tripCopy('목적지 변경','Change destination'))}
   ${tripButton(tripCopy('랜덤 탐험 · 엽서와 별빛','Random trip · Postcards and starlight'),'data-trip-plan="random"')}${menu}</details>
   ${state.dusts.length===1?'<p data-card-part="description">'+tripCopy('귀환 보상을 받을 때까지 이 별은 골드 생산을 쉬어요.','This star stops producing gold until you claim the return rewards.')+'</p>':''}
@@ -4014,7 +4021,7 @@ function lumiDistantCard(target=''){
  const day=today(), locked=currentRoom(state).theme<1, busy=!!journal(state).trip, pet=selected();
  const targets=distantSkyOptions(day).map(({name,city})=>({story:practiceStories.find(s=>s.name===name),city})).filter(x=>x.story&&monthStatus(state,x.story,day).credits<5);
  const options=targets.map(({story,city})=>`<button data-card-part="action" class="button secondary full" data-distant-start="${story.id}" ${busy||!pet?'disabled':''} ${target===story.id?'id="lumi-distant-target"':''}>${esc(displayCopy(story.name))} · ${esc(userPrefs.language==='en'?city.english:city.name)} · ${monthStatus(state,story,day).credits}/5</button>`).join('');
- return `<section class="trip-report" data-card-surface="surface" id="lumi-distant" tabindex="-1"><h3 data-card-part="title">${tripCopy('먼 하늘 원정','Distant sky expedition')}</h3><p data-card-part="description">${tripCopy('다른 하늘의 별자리와 이야기를 발견해요.','Discover constellations and stories in distant skies.')}</p>${locked?`<p data-card-part="description">${tripCopy('은하계 Lv.10에서 열려요.','Opens at Galaxy Lv.10.')}</p>`:busy?`<p data-card-part="description">${tripCopy('별이 돌아오면 새로운 원정을 시작할 수 있어요.','Start a new expedition when your star returns.')}</p>`:options||`<p data-card-part="description">${tripCopy('지금 관측할 수 있는 새로운 먼 하늘이 없어요.','No new distant sky is available right now.')}</p>`}</section>`;
+ return `<section class="trip-report" data-card-surface="surface" id="lumi-distant" tabindex="-1"><h3 data-card-part="title">${tripCopy('먼 하늘 원정','Distant sky expedition')}</h3><p data-card-part="description">${tripCopy('귀환하면 선택한 별자리의 이야기 별빛 1개를 얻어요.','On return, earn one story starlight for the selected constellation.')}</p>${locked?`<p data-card-part="description">${tripCopy('은하계 Lv.10에서 열려요.','Opens at Galaxy Lv.10.')}</p>`:busy?`<p data-card-part="description">${tripCopy('별이 돌아오면 새로운 원정을 시작할 수 있어요.','Start a new expedition when your star returns.')}</p>`:options||`<p data-card-part="description">${tripCopy('지금 관측할 수 있는 새로운 먼 하늘이 없어요.','No new distant sky is available right now.')}</p>`}</section>`;
 }
 function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
 

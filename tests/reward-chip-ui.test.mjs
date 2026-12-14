@@ -34,3 +34,20 @@ test('preview preserves conditional labels and selected essence indication',()=>
  assert.match(source,/rewardGroup\(rewards,tripCopy\('획득한 보상'/);
  assert.match(source,/rewardGroup\(e.loot.map\(expeditionLootChip\)/);
 });
+
+test('chosen destination preview uses dispatch duration and matching furniture gold',async()=>{
+ const {createState}=await import('../web/dust-engine.mjs');
+ const {tripDuration}=await import('../web/trip-duration.mjs');
+ const {depart,collectTrip,journal,tripGold}=await import('../web/star-trips.mjs');
+ const state=createState(100000);
+ state.ownedFurniture=['windchime'];state.decorations=['windchime'];state.furnitureLevels={windchime:1};
+ const j=journal(state);j.crafted[1]=true;j.levels[1]=3;j.placed[1]=true;
+ const preview=vm.createContext({...ctx,state,tripDuration,tripGold,canSendTo:()=>true,tripButton:()=>'',dustName:()=>'타이탄',disclosureSummary:()=>''});
+ vm.runInContext(source.slice(source.indexOf('function departureOptions('),source.indexOf('function lumiDistantCard(')),preview);
+ const html=vm.runInContext('departureOptions(state.dusts[0],1)',preview);
+ assert.match(html,/소요 시간 43.65초/);
+ assert.match(html,/감람석 결정 \+1/);assert.match(html,/골드 \+10/);
+ assert.ok(depart(state,state.dusts[0],3,'dew',()=>0,100000,1));
+ assert.equal(j.trip.end,143650);
+ const gold=state.gold;assert.ok(collectTrip(state,j.trip.end));assert.equal(state.gold-gold,10);
+});

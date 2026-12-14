@@ -40,3 +40,20 @@ test('return always shows reward result before final story and uses existing sto
  assert.match(ui,/if\(b.closest\('\.sky-unread, \.trip-return'\)\)readFromStoryRow/);
  assert.match(ui,/if\(!await save\(true\)\)\{state=snapshot;toast[\s\S]{0,250}render\(\);\s*if\(letter\)/);
 });
+test('completed discovery guidance matches actual stock, ornament cost and individual gift day',async()=>{
+ const {sceneState,normalizeScene}=await import('../web/dev-trip-scenes.mjs');
+ const scene=mode=>sceneState(normalizeScene({mode}));
+ const short=scene('afterShort');
+ assert.match(helper(short)(0).materialHint,/소행성 암석 조각 1개/);
+ const ornament=scene('afterOrnament');
+ const ready=helper(ornament)(0);
+ assert.match(ready.materialHint,/장식을 만들 수/);
+ assert.match(ready.main.attr,/data-design="woodStool"/);
+ ornament.gold=119;
+ assert.match(helper(ornament)(0).main.attr,/data-star-gift/);
+ const done=scene('afterGift'),before=JSON.stringify(done);
+ const next=helper(done)(0);
+ assert.equal(next.main,undefined);
+ assert.match(next.hint,/오늘 줄 수 있는 선물은 모두/);
+ assert.equal(JSON.stringify(done),before);
+});

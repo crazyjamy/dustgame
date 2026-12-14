@@ -4,10 +4,11 @@ import {getDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
 import {startClock} from './economy.mjs?v=galaxy-stories-100-20261213';
 import {syncCollection} from './collection-book.mjs?v=galaxy-stories-100-20261213';
 import {depart,journal} from './star-trips.mjs?v=galaxy-stories-100-20261213';
+import {giveStarGift} from './star-gifts.mjs?v=galaxy-stories-100-20261213';
 import {creditReturn} from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
 import {light} from './constellation.mjs?v=galaxy-stories-100-20261213';
 export * from './dev-scenes.mjs?v=galaxy-stories-100-20261213';
-const extra={returnFinal:'탐험 · 마지막 별자리 이야기 귀환',returnGift:'탐험 · 선물 추천 귀환',returnAlternate:'탐험 · 다른 별 선택'};
+const extra={afterShort:'발견 완료 · 제작 재료 1개 부족',afterOrnament:'발견 완료 · 장식 제작 가능',afterGift:'발견 완료 · 오늘 선물 완료',returnFinal:'탐험 · 마지막 별자리 이야기 귀환',returnGift:'탐험 · 선물 추천 귀환',returnAlternate:'탐험 · 다른 별 선택'};
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
  if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
@@ -17,7 +18,15 @@ export function sceneLabel(scene){return scene&&Object.hasOwn(extra,scene.mode)?
 export function sceneState(scene,now=Date.now()){
  if(!Object.hasOwn(extra,scene.mode))return base.sceneState(scene,now);
  const s=base.sceneState({...scene,mode:'detail'},now),d=s.dusts[0],j=journal(s);
- if(scene.mode==='returnFinal'){
+ if(['afterShort','afterOrnament','afterGift'].includes(scene.mode)){
+  j.counts[0]=1;j.counts[1]=1;j.blueprints[0]=true;j.stock[0]=2;
+  if(scene.mode!=='afterShort'){
+   j.crafted[0]=true;j.placed[0]=true;
+   j.levels[0]=scene.mode==='afterOrnament'?2:1;
+   s.gold=120;
+  }
+  if(scene.mode==='afterGift')giveStarGift(s,d.uid,0,now);
+ }else if(scene.mode==='returnFinal'){
   const day=new Date(now+9*3600000).toISOString().slice(0,10);
   j.stock[0]=2;j.blueprints[0]=true;
   for(let n=0;n<4;n++){creditReturn(s,'솔라',day,d.id);light(s,'솔라',false,day);}

@@ -28,6 +28,15 @@
     padding-block-end: calc(var(--space-section) + env(safe-area-inset-bottom, 0px));
     scrollbar-gutter: auto;
   }
+  /* Nari's and Lumi's notebooks scroll inside their tab panel, so the bottom
+     inset moves into that scroller: content runs under the home indicator and
+     still ends at the same resting position when scrolled to the end. */
+  #modal[data-presentation="page"] > .modal-card:is(.quest-guide-dialog, .trip-book-dialog) > .modal-body {
+    padding-block-end: 0;
+  }
+  #modal[data-presentation="page"] :is(.trip-book-dialog .trip-book-content, .quest-guide-dialog [role="tabpanel"]:not([hidden])):not(#postcardKindPanel) {
+    padding-block-end: calc(var(--space-panel) + var(--space-section) + env(safe-area-inset-bottom, 0px));
+  }
   /* Reader actions stay reachable without changing their DOM ownership or
      the existing back-navigation and scroll restoration. */
   #modal[data-presentation="page"] .modal-body > .reader-navigation:last-child {

@@ -36,10 +36,19 @@ async function startTabBar() {
   }
 
   nav.style.display = 'none';
+  // Match GameTabBar.swift: a 62pt bar max(8, safe-area bottom - 13) above the screen edge.
+  const rootStyle = document.documentElement.style;
+  const navBottom = 'max(8px, calc(env(safe-area-inset-bottom, 0px) - 13px))';
+  rootStyle.setProperty('--floating-nav-height', '62px');
+  rootStyle.setProperty('--floating-nav-bottom', navBottom);
+  rootStyle.setProperty('--mobile-nav-bottom', navBottom);
   function sync() {
     void update().catch(() => {
       observer.disconnect();
       nav.style.removeProperty('display');
+      rootStyle.removeProperty('--floating-nav-height');
+      rootStyle.removeProperty('--floating-nav-bottom');
+      rootStyle.removeProperty('--mobile-nav-bottom');
       void listener.remove().catch(() => {});
     });
   }

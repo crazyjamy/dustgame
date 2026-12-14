@@ -111,14 +111,22 @@ private final class GameTabBar: UIVisualEffectView {
         translatesAutoresizingMaskIntoConstraints = false
         host.addSubview(self)
         let safeArea = host.safeAreaLayoutGuide
-        let preferredWidth = widthAnchor.constraint(equalToConstant: 384)
+        // Height and bottom offset match the system iOS 26 floating tab bar (measured from
+        // UITabBarController on iPhone): 62pt tall, 21pt above the screen edge (safe-area bottom - 13,
+        // never less than 8). The width stays compact for four icon-only tabs (~64pt each).
+        // mobile/tab-bar.mjs mirrors the height and bottom offset in --floating-nav-height /
+        // --floating-nav-bottom so the web layout lines up.
+        let preferredWidth = widthAnchor.constraint(equalToConstant: 272)
         preferredWidth.priority = .defaultHigh
+        let intoSafeArea = bottomAnchor.constraint(equalTo: safeArea.bottomAnchor, constant: 13)
+        intoSafeArea.priority = .defaultHigh
         NSLayoutConstraint.activate([
             preferredWidth,
-            widthAnchor.constraint(lessThanOrEqualTo: safeArea.widthAnchor, constant: -24),
+            widthAnchor.constraint(lessThanOrEqualTo: safeArea.widthAnchor, constant: -42),
             centerXAnchor.constraint(equalTo: safeArea.centerXAnchor),
-            bottomAnchor.constraint(equalTo: safeArea.bottomAnchor, constant: -8),
-            heightAnchor.constraint(equalToConstant: 56),
+            intoSafeArea,
+            bottomAnchor.constraint(lessThanOrEqualTo: host.bottomAnchor, constant: -8),
+            heightAnchor.constraint(equalToConstant: 62),
         ])
     }
 
@@ -158,7 +166,9 @@ private final class GameTabBar: UIVisualEffectView {
 
         let allowMotion = !reduceMotion && !UIAccessibility.isReduceMotionEnabled
         let inset: CGFloat = allowMotion && pressedButton != nil ? -2 : 1
+        // The pressed highlight grows, but never past the bar's 4pt inner padding at either end.
         let frame = contentView.convert(button.bounds, from: button).insetBy(dx: inset, dy: inset)
+            .intersection(contentView.bounds.insetBy(dx: 4, dy: 4))
         let wasVisible = !highlight.isHidden
         highlight.isHidden = false
         guard frame != highlight.frame else { return }

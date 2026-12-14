@@ -24,3 +24,18 @@ test('standalone Nari furniture pages can scroll their modal body and clear the 
  assert.ok(rules.some(rule=>rule.includes('overflow-y: auto')));
  assert.ok(rules.some(rule=>rule.includes('var(--space-section) + env(safe-area-inset-bottom, 0px)')));
 });
+test('Nari and Lumi notebooks scroll their tab panel to the bottom edge on mobile',()=>{
+ const css=read('mobile-dialog.css');
+ assert.match(css,/\.modal-card:is\(\.quest-guide-dialog, \.trip-book-dialog\) > \.modal-body\s*\{\s*padding-block-end: 0;/);
+ assert.match(css,/:is\(\.trip-book-dialog \.trip-book-content, \.quest-guide-dialog \[role="tabpanel"\]:not\(\[hidden\]\)\):not\(#postcardKindPanel\)\s*\{\s*padding-block-end: calc\(var\(--space-panel\) \+ var\(--space-section\) \+ env\(safe-area-inset-bottom, 0px\)\);/);
+});
+test('iOS native tab bar and web layout share one bottom offset and height',()=>{
+ const swift=readFileSync(new URL('../ios/App/App/GameTabBar.swift',import.meta.url),'utf8');
+ const bridge=readFileSync(new URL('../mobile/tab-bar.mjs',import.meta.url),'utf8');
+ assert.match(swift,/bottomAnchor\.constraint\(equalTo: safeArea\.bottomAnchor, constant: 13\)/);
+ assert.match(swift,/bottomAnchor\.constraint\(lessThanOrEqualTo: host\.bottomAnchor, constant: -8\)/);
+ assert.match(swift,/heightAnchor\.constraint\(equalToConstant: 62\)/);
+ assert.ok(bridge.includes("'max(8px, calc(env(safe-area-inset-bottom, 0px) - 13px))'"));
+ assert.match(bridge,/setProperty\('--floating-nav-height', '62px'\)/);
+ assert.match(bridge,/setProperty\('--floating-nav-bottom', navBottom\)/);
+});

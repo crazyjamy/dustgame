@@ -191,6 +191,7 @@ export function sceneState(scene, now=Date.now()) {
     s.decorations=['rug','plant'];
     const j=journal(s);
     j.crafted.fill(true);
+    j.blueprints.fill(true);
     j.placed[0]=true;
     j.levels.fill(2);
     j.stock=[16,9,6];

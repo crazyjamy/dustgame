@@ -3894,7 +3894,7 @@ function destinationDiscoveries(i,j){
  const rows=d.quests.map((quest,n)=>{
   const complete=j.counts[2*i+n]>0;
   const status=complete?tripCopy('발견 완료','Discovered'):tripCopy('미발견','Undiscovered');
-  const design=n===0&&!j.blueprints[i]?tripCopy(' · '+d.furniture+' 도안',' · '+displayCopy(d.furniture)+' design'):'';
+  const design=n===0&&!j.blueprints[i]&&!j.crafted[i]?tripCopy(' · '+d.furniture+' 도안',' · '+displayCopy(d.furniture)+' design'):'';
   return `<li>${esc(displayCopy(quest))}<small data-card-part="meta">${esc(status+design)}</small></li>`;
  });
  return `<details class="ui-disclosure trip-discoveries-guide">${disclosureSummary(title,progress)}

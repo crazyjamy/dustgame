@@ -57,13 +57,16 @@ test('destination mission clues distinguish unlock, repeat, legacy designs and c
  const ui=vm.createContext({...ctx,disclosureSummary:(title,label)=>title+' '+label});
  vm.runInContext(source.slice(source.indexOf('function destinationDiscoveries('),source.indexOf('function travelDetail(')),ui);
  for(const [i,d] of destinations.entries()){
-  const j={counts:Array(6).fill(0),blueprints:Array(3).fill(false)};
+  const j={counts:Array(6).fill(0),blueprints:Array(3).fill(false),crafted:Array(3).fill(false)};
   const render=()=>ui.destinationDiscoveries(i,j);
   assert.match(render(),/0 \/ 2/);
   assert.ok(render().includes(d.quests[0])&&render().includes(d.quests[1]));
   assert.ok(render().includes(d.furniture+' 도안'));
   j.counts[2*i+1]=3;
   assert.match(render(),/1 \/ 2/);
+  j.crafted[i]=true;
+  assert.ok(!render().includes(d.furniture+' 도안'));
+  j.crafted[i]=false;
   j.blueprints[i]=true;
   assert.ok(!render().includes(d.furniture+' 도안'));
   j.counts[2*i]=1;

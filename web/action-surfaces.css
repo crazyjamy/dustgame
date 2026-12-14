@@ -135,24 +135,43 @@
 #modal .reader-navigation :is(.reader-next, .reader-finish) { grid-column: 3; justify-self: start; }
 #modal .reader-navigation .reader-finish:only-child { grid-column: 1 / -1; justify-self: center; }
 
-/* The body scrolls between the heading and controls, including on short screens. */
+/* Overlap the scrollport and dock so moving content shows through its glass. */
 #modal[data-presentation="page"] > .modal-card.story-reader-page {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
 }
 #modal[data-presentation="page"] > .story-reader-page > .modal-body {
+  grid-area: 2 / 1 / 4 / 2;
   min-height: 0;
   overflow-y: auto;
-  padding-block-end: var(--space-panel);
+  padding-block-end: calc(44px + 3 * var(--space-related) + var(--space-panel) + 2px + env(safe-area-inset-bottom, 0px));
 }
 #modal .story-reader-page > .reader-navigation.story-page-nav {
+  grid-area: 3 / 1 / 4 / 2;
+  z-index: 1;
   justify-self: center;
   box-sizing: border-box;
-  width: min(100%, 22rem);
-  margin: 0;
+  width: min(calc(100% - 2 * var(--space-panel)), 22rem);
+  margin: 0 0 calc(var(--space-related) + env(safe-area-inset-bottom, 0px));
   padding: var(--space-related) var(--space-panel);
-  padding-bottom: calc(var(--space-related) + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-glass-panel);
+  background: var(--color-surface-panel);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #modal .story-reader-page > .reader-navigation.story-page-nav {
+    background: var(--color-glass-card);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  #modal .story-reader-page > .reader-navigation.story-page-nav {
+    background: var(--color-surface-panel);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 #modal .story-reader-page > .reader-navigation :is(.reader-next, .reader-finish) {
   justify-self: center;

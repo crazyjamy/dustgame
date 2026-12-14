@@ -100,8 +100,8 @@
 #collectionPanel .design-list .theme-card-title { gap: var(--space-action); }
 #collectionPanel .design-list .theme-card-title h2 { margin: 0 0 var(--space-caption); }
 #collectionPanel .design-list .theme-progress { margin-block-start: var(--space-action); }
-.design-list .material-stamps { display: flex; gap: var(--space-action); }
-.design-list .material-stamps > span {
+:is(.design-list, .trip-return) .material-stamps { display: flex; gap: var(--space-action); }
+:is(.design-list, .trip-return) .material-stamps > span {
   display: grid;
   place-items: center;
   width: 32px;
@@ -110,11 +110,11 @@
   background: var(--color-surface-inset);
   border-radius: var(--radius-circle);
 }
-.design-list .material-stamps > .filled {
+:is(.design-list, .trip-return) .material-stamps > .filled {
   border: 2px solid var(--color-brand-primary);
   background: var(--color-primary-container);
 }
-.design-list .material-stamps svg { width: 24px; height: 24px; }
+:is(.design-list, .trip-return) .material-stamps svg { width: 24px; height: 24px; }
 #collectionPanel .design-expedition {
   display: grid;
   gap: var(--space-related);

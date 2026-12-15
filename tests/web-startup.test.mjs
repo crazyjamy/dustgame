@@ -28,7 +28,7 @@ test('hosted build ships one content-addressed entry and keeps the source page i
 test('a slow startup offers manual retry without exposing the uninitialized game',()=>{
   const html = readFileSync(new URL('index.html',web),'utf8');
   const script = html.split('id="startup"')[1].split('<script>')[1].split('</script>')[0];
-  const retry={hidden:true}, startup={firstElementChild:{},querySelector:()=>retry};
+  const retry={hidden:true}, hint={hidden:true}, startup={querySelector:s=>({button:retry,small:hint,span:{}}[s])};
   let timeout, reloads=0;
   runInNewContext(script,{
     document:{getElementById:()=>startup,documentElement:{classList:{contains:()=>true}}},
@@ -38,8 +38,30 @@ test('a slow startup offers manual retry without exposing the uninitialized game
   assert.equal(retry.hidden,true);
   timeout();
   assert.equal(retry.hidden,false);
+  assert.equal(hint.hidden,false);
+  assert.match(hint.textContent,/connection/);
   assert.equal(reloads,0);
   retry.onclick();
   assert.equal(reloads,1);
   assert.doesNotMatch(html,/classList.remove\("booting"\)/);
+});
+
+test('startup follows the saved language, isolates the status and keeps retry hidden after success',()=>{
+  const html = readFileSync(new URL('index.html',web),'utf8');
+  const script = html.split('id="startup"')[1].split('<script>')[1].split('</script>')[0];
+  assert.match(html,/role="status" aria-atomic="true".*<\/div>\s*<button class="button primary" hidden/);
+  assert.match(html,/#startup \.button \{[^}]*var\(--size-primary-touch-target\)/);
+  assert.match(html,/\.booting \.app-shell \{ visibility: hidden/);
+  const parts={span:{},small:{hidden:true},button:{hidden:true}};
+  const startup={querySelector:s=>parts[s]};
+  runInNewContext(script,{
+    document:{getElementById:()=>startup,documentElement:{classList:{contains:()=>false}}},
+    navigator:{language:'ko-KR'}, sessionStorage:{getItem:()=>null},
+    localStorage:{getItem:key=>key==='tiny-dust-settings-v1'?'{"language":"en"}':null},
+    setTimeout:fn=>fn()
+  });
+  assert.equal(startup.lang,'en');
+  assert.equal(parts.span.textContent,'Loading your galaxy…');
+  assert.equal(parts.small.hidden,true);
+  assert.equal(parts.button.hidden,true);
 });

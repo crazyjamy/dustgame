@@ -203,7 +203,7 @@
 
 /* Full growth map: retain the shared page dialog, expose the current values
    and next actionable expansion before the longer unlock roadmap. */
-#modal .rooms-dialog > .modal-body > .mission-return {
+#modal .modal-body > .mission-return {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -219,16 +219,16 @@
   text-align: start;
   line-height: 1.5;
 }
-#modal .rooms-dialog > .modal-body > .mission-return .ui-icon {
+#modal .modal-body > .mission-return .ui-icon {
   width: var(--size-icon-default);
   height: var(--size-icon-default);
 }
-#modal .rooms-dialog > .modal-body > .mission-return:focus-visible {
+#modal .modal-body > .mission-return:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: var(--space-caption);
 }
 @media (hover: hover) {
-  #modal .rooms-dialog > .modal-body > .mission-return:hover { color: var(--color-text-primary); }
+  #modal .modal-body > .mission-return:hover { color: var(--color-text-primary); }
 }
 #modal #roomList:not([data-compact]) {
   display: grid;

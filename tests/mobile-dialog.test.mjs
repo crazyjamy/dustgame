@@ -31,3 +31,11 @@ test('iOS native tab bar and web layout share one bottom offset and height',()=>
  assert.match(bridge,/setProperty\('--floating-nav-height', '62px'\)/);
  assert.match(bridge,/setProperty\('--floating-nav-bottom', navBottom\)/);
 });
+
+test('standalone Nari furniture pages can scroll their modal body and clear the bottom inset',()=>{
+ const css=read('mobile-dialog.css');
+ const pages=':is(.furniture-mission-dialog, .furniture-quest-dialog) > .modal-body';
+ const rules=css.split(pages).slice(1).map(rule=>rule.slice(0,rule.indexOf('}')));
+ assert.ok(rules.some(rule=>rule.includes('overflow-y: auto')));
+ assert.ok(rules.some(rule=>rule.includes('var(--space-section) + env(safe-area-inset-bottom, 0px)')));
+});

@@ -52,6 +52,17 @@
   }
 }
 
+/* Standalone furniture requirements have no inner tab panel to scroll. */
+#modal[data-presentation="page"] > :is(.furniture-mission-dialog, .furniture-quest-dialog) > .modal-body {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+@media (max-width: 767px) {
+  #modal[data-presentation="page"] > .modal-card:is(.furniture-mission-dialog, .furniture-quest-dialog) > .modal-body {
+    padding-block-end: calc(var(--space-section) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* Reading and navigation surfaces share a stable desktop height; compact
    confirmations and rewards remain content-sized. */
 @media (min-width: 768px) {

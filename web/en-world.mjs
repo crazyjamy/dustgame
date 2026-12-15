@@ -1,5 +1,10 @@
 // English copy for stars, items, adventures, galaxy growth and the journal.
 const entries = [
+  ["잎사귀 표식 장식", "Leaf Marker decoration"],
+  ["손님 맞이 장식", "Visitor welcome decoration"],
+  ["다락 별자리 장식", "Attic Constellation decoration"],
+  ["온실 리스 장식", "Greenhouse Wreath decoration"],
+  ["귀가의 은하수 특별 장식", "Special Milky Way Homecoming decoration"],
   ['화물 상자 왼쪽의 빈 바닥으로 다가가세요.','Walk to the empty space on the left of the cargo crate.'],
   ['소리·효과 설정을 확인해주세요.','Check the sound and effects settings.'],
   ['5MB 이하의 게임 기록 파일을 골라주세요.','Select a game save file of 5 MB or less.'],

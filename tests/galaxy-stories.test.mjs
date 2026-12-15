@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createState,restore} from '../web/dust-engine.mjs';
+import {ROOMS,ROOM_CHAPTERS,claimRoomChapter} from '../web/rooms.mjs';
+import {galaxyStory,galaxyStoryRead,readGalaxyStory,galaxyStoryProgress,galaxyStoryGroups} from '../web/galaxy-stories.mjs';
+import {encodeSave,decodeSave,hasConcurrentProgress} from '../web/save-files.mjs';
+import {defaultPreferences} from '../web/player-settings.mjs';
+import {upgradeRoom} from '../web/economy.mjs';
+test('100 unique stories, original 11 sources and 89 complete Korean and English records',()=>{
+ const records=ROOMS.map(r=>galaxyStory(r.level));
+ assert.equal(new Set(records.map(r=>r.title)).size,100);
+ assert.equal(records.filter(r=>r.chapter).length,10);
+ assert.equal(records[0].title,ROOMS[0].storyTitle);assert.equal(records[0].body,ROOMS[0].story);
+ for(const r of records){
+  assert.ok(r.title&&r.body);
+  if(r.chapter){assert.deepEqual(r.chapter,ROOM_CHAPTERS.find(c=>c.level===r.level));assert.equal(r.title,r.chapter.title);assert.equal(r.body,r.chapter.body);}
+  else if(r.level>1){assert.ok(r.enTitle&&r.enBody);assert.doesNotMatch(r.enTitle+r.enBody,/[가-힣]/);}
+ }
+ for(const invalid of [0,-1,101,2.5,'2',null,undefined])assert.equal(galaxyStory(invalid),null);
+});
+test('every reached level unlocks exactly its own story including after an actual expansion',()=>{
+ const s=createState(0);s.gold=1e9;
+ for(let level=1;level<=100;level++){
+  assert.equal(s.roomLevel,level);
+  assert.equal(galaxyStoryProgress(s).firstUnread,level);
+  assert.equal(readGalaxyStory(s,level+1),false);
+  assert.equal(galaxyStoryGroups(s).flatMap(g=>g.levels).length,level);
+  assert.equal(readGalaxyStory(s,level),true);
+  assert.equal(readGalaxyStory(s,level),true);
+  assert.deepEqual(galaxyStoryProgress(s),{unlocked:level,read:level,unread:0,firstUnread:null});
+  if(level<100)assert.ok(upgradeRoom(s,'gold',level+1,0).ok);
+ }
+ assert.equal(s.roomGrowth.storyRead.length,90);assert.equal(s.roomGrowth.read.length,10);
+});
+test('new and prologue reading changes only reading records, never grants claims or currency',()=>{
+ const s=createState(0);s.roomLevel=100;
+ const before=structuredClone(s);
+ for(let n=1;n<=100;n++){
+  assert.ok(readGalaxyStory(s,n));
+  if(n%10!==0)assert.equal(claimRoomChapter(s,n).ok,false);
+ }
+ assert.ok(hasConcurrentProgress(s,before,before));
+ s.roomGrowth.storyRead=[];s.roomGrowth.read=[];assert.deepEqual(s,before);
+});
+test('legacy saves keep all previous reads, rewards, decor and other progress on reload/export',()=>{
+ const s=createState(0);s.roomLevel=25;delete s.roomGrowth.storyRead;
+ s.roomGrowth.read=[10,20];s.roomGrowth.claimed=[10];s.roomGrowth.decor=10;
+ const loaded=restore(JSON.stringify(s),0);
+ assert.deepEqual(loaded.roomGrowth.storyRead,[]);
+ assert.deepEqual(loaded.roomGrowth.read,[10,20]);assert.deepEqual(loaded.roomGrowth.claimed,[10]);assert.equal(loaded.roomGrowth.decor,10);
+ assert.equal(galaxyStoryRead(loaded,10),true);assert.equal(galaxyStoryProgress(loaded).firstUnread,1);
+ for(const n of [25,1,2])assert.ok(readGalaxyStory(loaded,n));
+ assert.equal(claimRoomChapter(loaded,10).ok,false);assert.equal(claimRoomChapter(loaded,20).ok,true);
+ const imported=decodeSave(encodeSave(loaded,defaultPreferences(),0),0).state;
+ assert.deepEqual(imported.roomGrowth,loaded.roomGrowth);
+ assert.equal(claimRoomChapter(imported,20).ok,false);
+ assert.equal(galaxyStoryProgress(imported).firstUnread,3);
+});
+test('malformed new read records rejected without touching existing reward state',()=>{
+ for(const value of [null,{},[0],[10],[101],[2,2],['2'],[2.5],[26]]){
+  const s=createState(0);s.roomLevel=25;s.roomGrowth.storyRead=value;
+  assert.throws(()=>restore(JSON.stringify(s),0),/invalid galaxy story reads/);
+ }
+});
+
+test('short growth records reuse compact reader context and native disclosures',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const js=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
+ assert.match(js,/const cover=c\?[^\n]+shared-reader-context galaxy-story-context/);
+ assert.match(js,/if\(focusKey\?\.\[0\]==='roomStory'[^\n]+requestAnimationFrame/);
+ assert.match(css,/\.galaxy-stories\[data-card-surface="card"\] \{ padding: var\(--space-panel\)/);
+ assert.match(css,/\.galaxy-stories > :is\(h3,p\) \{ margin: 0; text-align: start;/);
+ assert.match(css,/\.galaxy-stories details\[open\] > summary.chapter-list-row > \.ui-icon \{ transform: rotate\(90deg\)/);
+});

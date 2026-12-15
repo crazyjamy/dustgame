@@ -24,15 +24,15 @@ export const ROOM_TIERS=[
 
 export const ROOM_CHAPTERS=[
  {level:10,name:'햇무리 성운',color:'#f7f0dc',title:'태양 둘레의 왕관',body:'루미가 태양을 가린 달의 사진을 보여줬어요. 개기일식 때 달이 밝은 태양 원반을 가리면 바깥 대기인 코로나가 짧게 드러나요. 새 관측창에는 하얀 왕관이 걸렸어요.',reward:'햇살 정수 3개 · 열린 창 장식',essence:'spark',decor:'window'},
- {level:20,name:'초록빛 소용돌이',color:'#eaf0df',title:'태양풍이 가리킨 길',body:'태양은 전하를 띤 입자를 우주로 내보내요. 루미가 그 흐름을 새 항로에 그리고, 돌아올 친구를 위해 출발점에 작은 점을 찍었어요.',reward:'햇살 창가 모험 · 잎사귀 표식',decor:'leaf'},
- {level:30,name:'바람이 머무는 방',color:'#e4eee8',title:'고리 곁의 방문자',body:'루미의 지도에는 얼음을 내뿜는 토성의 위성 엔셀라두스가 있었어요. 솔라는 머나먼 위성에서 온 방문객을 상상하며 쉬어갈 자리를 내어주었어요.',reward:'하루 한 번 손님 · 안부 정수 1개',decor:'welcome'},
+ {level:20,name:'초록빛 소용돌이',color:'#eaf0df',title:'태양풍이 가리킨 길',body:'태양은 전하를 띤 입자를 우주로 내보내요. 루미가 그 흐름을 새 항로에 그리고, 돌아올 친구를 위해 출발점에 작은 점을 찍었어요.',reward:'잎사귀 표식 장식',decor:'leaf'},
+ {level:30,name:'바람이 머무는 방',color:'#e4eee8',title:'고리 곁의 방문자',body:'루미의 지도에는 얼음을 내뿜는 토성의 위성 엔셀라두스가 있었어요. 솔라는 머나먼 위성에서 온 방문객을 상상하며 쉬어갈 자리를 내어주었어요.',reward:'손님 맞이 장식',decor:'welcome'},
  {level:40,name:'꽃그늘 쉼터',color:'#f2e8e9',title:'오리온이 품은 요람',body:'오리온자리 허리띠 아래에는 가스와 먼지에서 새 별이 태어나는 오리온성운이 있어요. 솔라는 희미한 빛을 빈 벽에 그려 걸었어요.',reward:'꽃그늘 액자 장식',decor:'flower'},
- {level:50,name:'새벽의 별자리',color:'#ebe8f4',title:'거문고에서 시작하는 삼각형',body:'베가와 데네브, 알타이르는 서로 다른 별자리에 있어요. 고개를 들어 셋을 이어 본 루미와 솔라는 전망대 지도에 커다란 삼각형을 그렸어요.',reward:'다락 공간 외형 · 다락 별자리',decor:'stars'},
+ {level:50,name:'새벽의 별자리',color:'#ebe8f4',title:'거문고에서 시작하는 삼각형',body:'베가와 데네브, 알타이르는 서로 다른 별자리에 있어요. 고개를 들어 셋을 이어 본 루미와 솔라는 전망대 지도에 커다란 삼각형을 그렸어요.',reward:'다락 별자리 장식',decor:'stars'},
  {level:60,name:'등불의 서재',color:'#efe5d9',title:'오래 걸려 도착하는 빛',body:'먼 별을 볼 때 우리는 별이 예전에 내보낸 빛을 봐요. 솔라는 늦게 온 빛도 기록할 수 있게 관측 노트에 빈자리를 남겼어요.',reward:'귀가의 등불 장식',decor:'lantern'},
- {level:70,name:'바람결 성운',color:'#e3eee6',title:'달 뒤편의 밤',body:'달의 같은 면이 대체로 지구를 향하는 것은 자전 주기와 공전 주기가 같기 때문이에요. 반대편에도 낮과 밤이 찾아와요. 루미는 지구에서 보이지 않는 쪽에 다음 항로를 그렸어요.',reward:'달빛 다락길 모험 · 온실 리스 · 조합 단서',decor:'wreath'},
+ {level:70,name:'바람결 성운',color:'#e3eee6',title:'달 뒤편의 밤',body:'달의 같은 면이 대체로 지구를 향하는 것은 자전 주기와 공전 주기가 같기 때문이에요. 반대편에도 낮과 밤이 찾아와요. 루미는 지구에서 보이지 않는 쪽에 다음 항로를 그렸어요.',reward:'온실 리스 장식',decor:'wreath'},
  {level:80,name:'노을 우체국',color:'#f4e5d9',title:'빛과 함께 보내는 엽서',body:'탐사선은 먼 곳에서 전파로 관측 자료를 보내요. 전파도 먼 거리를 오는 데 시간이 걸려요. 솔라는 그날 늦게 도착한 엽서부터 읽었어요.',reward:'안부 엽서 줄 장식',decor:'letters'},
  {level:90,name:'달구름 은하',color:'#e7e5f1',title:'은하수 안의 우리 자리',body:'밤하늘의 은하수는 우리 은하를 안쪽에서 보는 모습이에요. 태양계도 이 은하에 속해요. 솔라는 은하 지도 한쪽에 돌아올 자리를 표시했어요.',reward:'달구름 문패 장식',decor:'moon'},
- {level:100,name:'우리들의 작은 우주',color:'#e6e8f3',title:'다음 별을 만드는 재료',body:'어떤 별은 초신성으로 폭발하며 원소를 우주로 흩뿌려요. 그 물질은 다음 별과 행성의 재료가 될 수 있어요. 솔라는 마지막 장 뒤에 새 친구를 위한 종이를 끼워 뒀어요.',reward:'완성 이야기 · 귀가의 은하수 특별 장식',decor:'galaxy'}
+ {level:100,name:'우리들의 작은 우주',color:'#e6e8f3',title:'다음 별을 만드는 재료',body:'어떤 별은 초신성으로 폭발하며 원소를 우주로 흩뿌려요. 그 물질은 다음 별과 행성의 재료가 될 수 있어요. 솔라는 마지막 장 뒤에 새 친구를 위한 종이를 끼워 뒀어요.',reward:'귀가의 은하수 특별 장식',decor:'galaxy'}
 ];
 const earlyGoldCosts = {2: 240, 3: 660};
 const sparkleExpansionCost=level=>level<=6?LEGACY_ROOMS[level-1].cost:Math.round(1500*(1+(level-6)*.15));
@@ -62,6 +62,8 @@ export function initRoomGrowth(s){
  if(!p||p.version!==1||!Number.isInteger(s.roomLevel)||s.roomLevel<1||s.roomLevel>100||!Number.isInteger(p.legacyTheme)||p.legacyTheme< -1||p.legacyTheme>5||!Number.isInteger(p.legacyBonus)||p.legacyBonus<0||p.legacyBonus>70||!Number.isInteger(p.legacyStorage)||p.legacyStorage<0||p.legacyStorage>250||typeof p.legacyRoutes!=='boolean'||!Number.isSafeInteger(p.guestDay)||p.guestDay< -1)throw Error('invalid room growth');
  validateVisits(p,s.roomLevel);
  for(const k of ['read','claimed'])if(!Array.isArray(p[k])||new Set(p[k]).size!==p[k].length||!p[k].every(n=>ROOM_CHAPTERS.some(c=>c.level===n)&&n<=s.roomLevel))throw Error('invalid room rewards');
+ if(p.storyRead===undefined)p.storyRead=[];
+ if(!Array.isArray(p.storyRead)||new Set(p.storyRead).size!==p.storyRead.length||!p.storyRead.every(n=>Number.isInteger(n)&&n>=1&&n<=s.roomLevel&&n%10!==0))throw Error('invalid galaxy story reads');
  if(!Number.isInteger(p.decor)||p.decor!==0&&!p.claimed.includes(p.decor)||p.claimed.some(n=>!p.read.includes(n)))throw Error('invalid room decor');
  return s;
 }

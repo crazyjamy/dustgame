@@ -26,3 +26,12 @@ test('reader groups controls with related spacing and keeps one gap before inlin
   assert.match(css,/p\.story-body:has\(\+ .button\) \{\s*margin-block-end: 0/);
   assert.match(css,/p\.story-body \+ .button \{\s*margin-block-start: var\(--space-action\)/);
 });
+
+test('afterwords use the reader list to return to shared stories and keep the galaxy action',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const source=await readFile(new URL('../web/dust.mjs',import.meta.url),'utf8');
+  const reader=source.slice(source.indexOf('function afterwordBook('),source.indexOf('async function commitPlacement('));
+  assert.match(reader,/open:\(\)=>sharedStoryBook\(uid\)/);
+  assert.match(reader,/data-afterword-room=/);
+  assert.doesNotMatch(reader,/data-shared-story=/);
+});

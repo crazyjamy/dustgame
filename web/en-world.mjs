@@ -822,7 +822,7 @@ const entries = [
   ["이제 손을 떼 보세요", "Lift your hand now"],
 ];
 
-import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?v=public-511-1-nari-empty-20261213';
+import {furnitureChapters, NEW_FURNITURE} from './furniture-twenty.mjs?v=public-growth32-20261215';
 
 const original = new Map(entries);
 const english = text => original.get(text) ?? text;

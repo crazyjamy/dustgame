@@ -1,16 +1,16 @@
-import {setPropZone} from './galaxy-zones.mjs?v=public-511-1-nari-empty-20261213';
-import {lockProduction} from './economy.mjs?v=public-511-1-nari-empty-20261213';
-import {syncReceiver} from './receiver.mjs?v=public-511-1-nari-empty-20261213';
-import {hasFurnitureSpace} from './furniture-space.mjs?v=public-511-1-nari-empty-20261213';
-import {pauseGoldClock} from './gold-clock.mjs?v=public-511-1-nari-empty-20261213';
-import {goldInterval} from './gold-rates.mjs?v=public-511-1-nari-empty-20261213';
-import {appendExpeditionReturn} from './expedition-history.mjs?v=public-511-1-nari-empty-20261213';
-import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=public-511-1-nari-empty-20261213';
-import {QUESTS} from './adventures.mjs?v=public-511-1-nari-empty-20261213';
-import {routeUnlocked} from './rooms.mjs?v=public-511-1-nari-empty-20261213';
-import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=public-511-1-nari-empty-20261213';
-import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=public-511-1-nari-empty-20261213';
-import {furnitureLevel,activeLevel,canUpgrade,third,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?v=public-511-1-nari-empty-20261213';
+import {setPropZone} from './galaxy-zones.mjs?v=public-growth32-20261215';
+import {lockProduction} from './economy.mjs?v=public-growth32-20261215';
+import {syncReceiver} from './receiver.mjs?v=public-growth32-20261215';
+import {hasFurnitureSpace} from './furniture-space.mjs?v=public-growth32-20261215';
+import {pauseGoldClock} from './gold-clock.mjs?v=public-growth32-20261215';
+import {goldInterval} from './gold-rates.mjs?v=public-growth32-20261215';
+import {appendExpeditionReturn} from './expedition-history.mjs?v=public-growth32-20261215';
+import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=public-growth32-20261215';
+import {QUESTS} from './adventures.mjs?v=public-growth32-20261215';
+import {routeUnlocked} from './rooms.mjs?v=public-growth32-20261215';
+import {keepPostcard,recordAfterwordReturn} from './dust-life.mjs?v=public-growth32-20261215';
+import {designs,designCost,ornamentGoldCost} from './furniture-designs.mjs?v=public-growth32-20261215';
+import {furnitureLevel,activeLevel,canUpgrade,third,basketEssenceBonus,takeFirstExpeditionBonus} from './furniture.mjs?v=public-growth32-20261215';
 
 function postcardStop(s,pet,random){
  const stops=QUESTS.filter(q=>routeUnlocked(s,q.id)&&!s.life.postcards.some(p=>p.dustId===pet.id&&p.route===q.id));
@@ -23,8 +23,8 @@ export const destinations=[
  {name:'달의 바다',symbol:'moon',rewardEssence:'moon',level:5,material:'달 현무암',furniture:'달빛 선반',art:'moonShelf',materialArt:'moonstone',color:'반짝이',price:3,gold:10,places:['달그늘','분화구','현무암 평원'],quests:['평원의 검은 돌 찾기','분화구의 현무암 모으기']}
 ];
 export const recipeQuantity=3;
-import {tripDuration} from './trip-duration.mjs?v=public-511-1-nari-empty-20261213';
-export {tripSeconds} from './trip-duration.mjs?v=public-511-1-nari-empty-20261213';
+import {tripDuration} from './trip-duration.mjs?v=public-growth32-20261215';
+export {tripSeconds} from './trip-duration.mjs?v=public-growth32-20261215';
 export function journal(s){
  const j=s.starTrips??={stock:[0,0,0],counts:[0,0,0,0,0,0],crafted:[false,false,false],placed:[false,false,false],trip:null};
  // Earlier saves awarded the design for either quest at a destination.

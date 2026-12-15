@@ -1,4 +1,4 @@
-import { monthlyStories } from './monthly-story-data.mjs?v=public-511-1-nari-empty-20261213';
+import { monthlyStories } from './monthly-story-data.mjs?v=public-growth32-20261215';
 
 // Each entry opens with the constellation, motif, title and letter. The five
 // lines that follow contain the episode title, story and observing note.

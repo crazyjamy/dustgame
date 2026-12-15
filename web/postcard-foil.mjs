@@ -1,4 +1,4 @@
-import {motionMs} from './motion-time.mjs?v=public-511-1-nari-empty-20261213';
+import {motionMs} from './motion-time.mjs?v=public-growth32-20261215';
 export function bindPostcardFoil(card, motionEnabled) {
  if (!card) return;
  const finePointer = window.matchMedia('(any-pointer: fine)');

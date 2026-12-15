@@ -6,7 +6,7 @@ import {hasHomeSpace} from '../web/rooms.mjs';
 import {knownDust} from '../web/collection-book.mjs';
 import {completeObservation,completeCompanionFarewell,remainingSpecies,completedSpecies,inviteStar} from '../web/star-lifecycle.mjs';
 import {readableRecords} from '../web/star-records.mjs';
-import {nextGoal,firstSteps} from '../web/progression.mjs';
+import {nextGoal,firstSteps,collectionGrowthGoal} from '../web/progression.mjs';
 import {startAdventure,claimAdventure} from '../web/adventures.mjs';
 import {encodeSave,decodeSave} from '../web/save-files.mjs';
 import {defaultPreferences} from '../web/player-settings.mjs';
@@ -157,4 +157,18 @@ test('rendered Nari and empty-home buttons lead into existing free-mix, pending,
  assert.ok(inviteStar(all,1,now).ok);assert.ok(storeDust(all,1,now).ok);
  const storage=render(all);assert.match(storage.goalPanelContent(),/data-next-goal\s*>보관함 열기/);storage.followGoal();
  assert.equal(storage.destination(),'storage');assert.equal(storage.tabs().storageTab,'stars');
+});
+test('all discovered points to an actionable individual while preserving manual goals and finished species',()=>{
+ const s=createState(),star=s.dusts[0];
+ s.collectionBook.discovered=DUSTS.map(d=>d.id);
+ const pair={...star,uid:2};s.dusts.push(pair);
+ assert.match(collectionGrowthGoal(s).description,/합칠/);
+ pair.xp=10;pair.readStories=[0,1,2,3,4];
+ assert.equal(collectionGrowthGoal(s).uid,2);
+ assert.match(collectionGrowthGoal(s).description,/마지막 관측을 시작/);
+ s.collectionBook.target=star.id;assert.equal(collectionGrowthGoal(s),null);
+ s.collectionBook.target=null;s.collectionBook.discovered.pop();assert.equal(collectionGrowthGoal(s),null);
+ s.collectionBook.discovered=DUSTS.map(d=>d.id);
+ s.finalObservations=Object.fromEntries(DUSTS.map(d=>[d.id,{}]));
+ assert.equal(collectionGrowthGoal(s),null);
 });

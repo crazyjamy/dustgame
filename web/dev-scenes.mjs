@@ -1,14 +1,14 @@
-import {createState, getDust, storeDust} from './dust-engine.mjs?v=public-511-1-nari-empty-20261213';
-import {syncCollection} from './collection-book.mjs?v=public-511-1-nari-empty-20261213';
-import {startClock} from './economy.mjs?v=public-511-1-nari-empty-20261213';
-import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=public-511-1-nari-empty-20261213';
-import {FURNITURE} from './economy.mjs?v=public-511-1-nari-empty-20261213';
-import {depart,journal} from './star-trips.mjs?v=public-511-1-nari-empty-20261213';
-import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs?v=public-511-1-nari-empty-20261213';
-import {completeObservation} from './star-lifecycle.mjs?v=public-511-1-nari-empty-20261213';
-import {readableRecords} from './star-records.mjs?v=public-511-1-nari-empty-20261213';
-import {STORIES} from './dust-data.mjs?v=public-511-1-nari-empty-20261213';
-import {firstGreeting} from './dust-character.mjs?v=public-511-1-nari-empty-20261213';
+import {createState, getDust, storeDust} from './dust-engine.mjs?v=public-growth32-20261215';
+import {syncCollection} from './collection-book.mjs?v=public-growth32-20261215';
+import {startClock} from './economy.mjs?v=public-growth32-20261215';
+import {keepPostcard, personality, observeLife} from './dust-life.mjs?v=public-growth32-20261215';
+import {FURNITURE} from './economy.mjs?v=public-growth32-20261215';
+import {depart,journal} from './star-trips.mjs?v=public-growth32-20261215';
+import {AFTERWORD_KINDS, AFTERWORD_LABELS, afterwordScene} from './story-aftermath.mjs?v=public-growth32-20261215';
+import {completeObservation} from './star-lifecycle.mjs?v=public-growth32-20261215';
+import {readableRecords} from './star-records.mjs?v=public-growth32-20261215';
+import {STORIES} from './dust-data.mjs?v=public-growth32-20261215';
+import {firstGreeting} from './dust-character.mjs?v=public-growth32-20261215';
 
 export const sceneNames = {
   zones:'은하계 공간 · Lv.20', guest:'오늘의 손님 · Lv.30', album:'추억 앨범', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',

@@ -298,6 +298,17 @@ test('focused growth map keeps only future planning rows and each actionable unl
   const before=JSON.stringify(state);
   const values={galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
   const html=Function(...Object.keys(values),code+';return roomListContent(false)')(...Object.values(values));
+  if(level>1){
+   const result=Function(...Object.keys(values),code+';return expansionReceipt(currentRoom({...state,roomLevel:state.roomLevel-1}))')(...Object.values(values));
+   assert.equal((result.match(/data-room-story=/g)||[]).length,1);
+   assert.ok(result.includes(`data-room-story="${level}"`));
+   assert.doesNotMatch(result,/data-upgrade-room|undefined|NaN|Lv.101/);
+   if(level===10){
+    assert.match(result,t===ko?/공간 2 열림/:/Zone 2 opens/);
+    assert.match(result,t===ko?/별빛 공방 열림/:/Starlight Studio opens/);
+    assert.match(result,t===ko?/가구 자리 \+1/:/Furniture slots \+1/);
+   }
+  }
   const planning=[...html.matchAll(/<th scope="row">Lv\.(\d+)<\/th>/g)].map(m=>Number(m[1]));
   assert.deepEqual(planning,Array.from({length:Math.max(0,99-level)},(_,i)=>level+2+i));
   assert.equal((html.match(/data-room-story="\d+"/g)||[]).length,level+1);

@@ -166,6 +166,10 @@ html:lang(en) .room-quests[open]>summary>i:after {content:'Collapse −';}
 #languageStatus:empty {display:none;}
 
 /* Narrative copy shares a typeface across both languages and reading modes. */
-#modal :is(.story-body, .postcard-body, .final-letter-face > p, .field-page > p, .memory-chapter > p, .journal-line) {
+#modal :is(.story-body, .postcard-body, .final-letter-face > p, .field-page > p, .memory-chapter > p) {
   font-family: 'Noto Serif KR', serif;
+}
+
+#modal .archive-observation > .story-body {
+  font-family: inherit;
 }

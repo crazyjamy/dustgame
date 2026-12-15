@@ -57,7 +57,8 @@ test('both languages share the UI typeface and narrative paragraphs use the stor
   assert.match(css, /family=Noto\+Serif\+KR:wght@400/);
   const rule = css.match(/#modal :is\(([^)]+)\)\s*\{\s*font-family: 'Noto Serif KR', serif;/);
   assert.ok(rule);
+  assert.match(css, /#modal \.archive-observation > \.story-body\s*\{\s*font-family: inherit;/);
   assert.ok(rule[1].includes('.story-body'));
   assert.ok(rule[1].includes('.postcard-body'));
-  assert.doesNotMatch(rule[1], /button|heading|title/);
+  assert.doesNotMatch(rule[1], /button|heading|title|journal-line/);
 });

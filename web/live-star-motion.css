@@ -7,8 +7,6 @@
 .gift-choice svg {width:32px;height:32px;flex:none;}
 .gift-choice span{flex:1;}
 .gift-choice input{accent-color:var(--color-primary);}
-.variant-preview{margin:16px 0;display:grid;justify-items:center;gap:8px;}
-.variant-preview svg.furniture-art{width:80px;height:80px;}
 
 /* Keep the original face visible through the crossfade, even near favorite furniture. */
 .live-emotion.character-active .pet-gaze :is(.dust-eyes,.dust-mouth){opacity:1;}
@@ -21,9 +19,6 @@
 .gift-choice small {flex:0 0 auto;font-variant-numeric:tabular-nums;}
 .gift-choice:has(input:disabled) {cursor:default;opacity:.6;}
 .gift-choice:has(input:focus-visible) {outline:2px solid var(--color-focus);outline-offset:2px;}
-.variant-preview {width:100%;box-sizing:border-box;text-align:center;}
-.variant-preview figcaption,.variant-preview p {max-width:100%;overflow-wrap:anywhere;}
-.variant-preview button {min-height:44px;white-space:normal;}
 
 #modal .star-gift-form {
   display: grid;
@@ -47,3 +42,26 @@
 #modal .gift-choice:has(:focus-visible) { outline-offset: -2px; }
 #modal .star-gift-form #giftBack { justify-self: center; min-height: var(--size-reading-target); }
 #modal .star-gift-form #giftWarning:empty { margin: 0; height: 0; position: absolute; }
+
+#modal .ornament-picker {
+  display: grid;
+  gap: var(--space-panel);
+  text-align: start;
+}
+#modal .ornament-picker :is(h3,p) { margin: 0; }
+#modal .ornament-picker .variant-preview {
+  display: grid;
+  grid-template-columns: 72px minmax(0,1fr);
+  gap: var(--space-related) var(--space-action);
+  align-items: center;
+  padding: var(--space-action);
+  overflow-wrap: anywhere;
+}
+#modal .variant-preview svg.furniture-art { width: 72px; height: 72px; }
+#modal .variant-preview h3 { font-size: var(--type-item-title); }
+#modal .variant-preview .ornament-hint { color: var(--color-focus); }
+#modal .variant-preview button {
+  grid-column: 1 / -1;
+  min-height: var(--size-reading-target);
+  white-space: normal;
+}

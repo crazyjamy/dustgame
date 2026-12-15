@@ -3624,41 +3624,95 @@ function furnitureArt(id,level=1,equipped=selectedVariant(state,id)){
 function tripFurnitureArt(index,level=1){
  return furnitureArt(destinations[index].art,level);
 }
+function ornamentOptions(id){
+ const j=journal(state);
+ return ['old','new'].map(choice=>{
+  const old=choice==='old';
+  const item=old?designs[id]:variants[id];
+  const owned=!!j[old?'ornaments':'newOrnaments']?.[id];
+  const cost=old?designCost(item):item.cost;
+  const gold=ornamentGoldCost(choice);
+  const stock=j.stock[item.material];
+  const name=tripCopy(old?item.name:item.proposal,item.en);
+  return {choice,name,owned,cost,gold,stock,material:item.material,available:owned||(stock>=cost&&state.gold>=gold)};
+ });
+}
 function ornamentControls(id,level,detail=false,upgrade='',shelf=false){
- const design=designs[id],j=journal(state),owned=j.ornaments?.[id]||j.newOrnaments?.[id];
- const material=displayCopy(destinations[design.material].material);
- const cost=designCost(design),stock=j.stock[design.material],gold=ornamentGoldCost('old'),affordable=stock>=cost&&state.gold>=gold;
- let hint='';
- if(level<2){
-  hint=tripCopy(`Lv.2에 열려요 · ${material} ${cost}개 + ${gold}골드`,`Unlocks at Lv.2 · ${cost} ${material.toLowerCase()} + ${gold} gold`);
- }else if(!owned){
-  hint=stock<cost
-   ?tripCopy(`${material} ${cost}개 중 ${cost-stock}개 더 모으면 돼요.`,`${material}: ${stock} of ${cost} collected · ${cost-stock} to go`)
-   :tripCopy(`${material} ${cost}개 · 골드 ${state.gold} / ${gold}`,`${material}: ${cost} needed · gold ${state.gold} / ${gold}`);
- }
- const label=owned?tripCopy('장식 변경','Change ornament'):!affordable?tripCopy('장식 미리보기','Preview ornament'):tripCopy('장식 제작','Craft ornament');
- const button=level>=2&&(!owned||detail||shelf)?`<button type="button" class="button secondary ${!owned&&affordable?'action-accent':''} ornament-action" data-card-part="action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:'';
+ const options=ornamentOptions(id);
+ const owned=options.some(option=>option.owned);
+ const affordable=options.some(option=>option.available);
+ const selected=selectedVariant(state,id);
+ const active=options.find(option=>option.choice===selected);
+ const hint=level<2?tripCopy('설치물 Lv.2부터 장식을 만들 수 있어요.','Craft ornaments at furniture Lv.2.')
+  :active?.name||'';
+ const label=owned?tripCopy('장식 변경','Change ornament'):affordable?tripCopy('장식 제작','Craft ornament'):tripCopy('장식 미리보기','Preview ornament');
+ const button=level>=2?`<button type="button" class="button secondary ${!owned&&affordable?'action-accent':''} ornament-action" data-card-part="action" data-design="${id}">${uiIcon('edit')}<span>${label}</span></button>`:'';
  if(shelf){
-  const message=hint||tripCopy('제작한 장식이에요.','Already crafted.');
-  return `<section class="shelf-ornament"><h3>${tripCopy('장식 재료','Ornament materials')}</h3><p>${esc(message)}</p>${button}</section>`;
+  const message=hint||label;
+  return `<section class="shelf-ornament"><h3>${tripCopy('장식','Ornament')}</h3><p>${esc(message)}</p>${button}</section>`;
  }
- const note=hint?clueNote(hint,tripCopy('장식 재료','Ornament materials')):'';
+ const note=hint?clueNote(hint,active?tripCopy('장착 중','Equipped'):tripCopy('장식','Ornament')):'';
  if(detail)return note+(button?`<div class="ornament-controls">${button}</div>`:'');
  const actions=upgrade+button;
  return note+(actions?`<div class="furniture-upgrade-row">${actions}</div>`:'');
 }
+function ornamentPrice({material,cost,gold,stock}){
+ const destination=destinations[material];
+ const name=displayCopy(destination.material);
+ const price=tripCopy(name+' '+cost+'개 · '+gold+'골드',name+' × '+cost+' · '+gold+' gold');
+ const remaining=tripCopy('제작 후 재료 '+(stock-cost)+'개 · '+(state.gold-gold).toLocaleString('ko')+'골드',
+  'After crafting · '+(stock-cost)+' left · '+(state.gold-gold).toLocaleString('en')+' gold');
+ const missing=[];
+ if(stock<cost)missing.push(tripCopy('재료 '+(cost-stock)+'개',(cost-stock)+' more '+name));
+ if(state.gold<gold)missing.push(tripCopy((gold-state.gold)+'골드',(gold-state.gold)+' more gold'));
+ let hint='';
+ if(missing.length){
+  hint=tripCopy(missing.join(' · ')+' 부족','Need '+missing.join(' and '));
+ }
+ if(stock>=cost&&reserveWarning(state,material,cost)){
+  if(hint)hint+=' · ';
+  hint+=tripCopy('제작 후 '+(stock-cost)+'개 남아요. '+destination.furniture+' 제작에는 3개가 필요해요.',
+   (stock-cost)+' left after crafting. '+displayCopy(destination.furniture)+' needs 3.');
+ }
+ return `<p data-card-part="description">${esc(price)}</p>
+  ${hint?`<p class="ornament-hint">${esc(hint)}</p>`:`<p data-card-part="meta">${esc(remaining)}</p>`}`;
+}
+function ornamentRow(id,level,selected,option){
+ const {choice,name,owned,available}=option;
+ const active=choice===selected;
+ const label=active?tripCopy('장착 중','Equipped'):owned?tripCopy('무료로 장착','Equip for free'):tripCopy('제작하고 장착','Craft and equip');
+ return `<div class="variant-preview" data-card-surface="row">
+  ${furnitureArt(id,level,choice)}
+  <div><h3 data-card-part="title">${esc(name)}</h3>${owned?'':ornamentPrice(option)}</div>
+  <button type="button" class="button secondary full ${available&&!active?'action-accent':''}" data-variant-choice="${choice}" aria-label="${esc(name+' · '+label)}" ${active||!available?'disabled':''}>${label}</button>
+ </div>`;
+}
 function showDesign(id){
  const level=designLevel(state,id),v=variants[id];if(level<2||!v)return;
- const j=journal(state),design=designs[id],selected=selectedVariant(state,id),fromDetails=storyPanel==='travel-detail'||storyPanel==='furniture-list'||storyPanel==='travel-ornament';
- const body=`<section class="trip-report" data-card-surface="surface"><p data-card-part="description">${tripCopy('새 장식을 만들 때 재료와 골드를 써요. 한 번 만든 장식은 무료로 바꿀 수 있고 효과는 동일해요.','New ornaments cost materials and gold. Once crafted, switch for free. Effects stay the same.')}</p>${['base','old','new'].map(choice=>{
- const old=choice==='old',item=old?design:v,owned=choice==='base'||!!j[old?'ornaments':'newOrnaments']?.[id],cost=owned?0:old?designCost(design):3,gold=owned?0:ornamentGoldCost(choice);
- const name=choice==='base'?tripCopy('기본 모습','Base appearance'):old?tripCopy(design.name,design.en):tripCopy(v.proposal,v.en);
- const material=displayCopy(destinations[item.material].material),stock=j.stock[item.material],warning=cost&&stock>=cost&&reserveWarning(state,item.material,cost)?tripCopy(' · 제작 후 '+(stock-cost)+'개 남아요. '+destinations[item.material].furniture+' 제작에는 3개가 필요해요.',' · '+(stock-cost)+' left after crafting. '+displayCopy(destinations[item.material].furniture)+' needs 3 to craft.'):'';
- return `<figure class="ornament-preview variant-preview">${furnitureArt(id,level,choice)}<figcaption>${esc(name)}</figcaption><p>${cost?esc(material)+' '+cost+' / '+stock+' · '+tripCopy('골드 '+gold+' / '+state.gold,'Gold '+gold+' / '+state.gold)+esc(warning):tripCopy('무료','Free')}</p><button class="button secondary full" data-variant-choice="${choice}" ${choice===selected||stock<cost||state.gold<gold?'disabled':''}>${choice===selected?tripCopy('장착 중','Equipped'):owned?tripCopy('장착','Equip'):tripCopy('제작하고 장착','Craft and equip')}</button></figure>`;
- }).join('')}</section>`;
- const after=()=>document.querySelectorAll('[data-variant-choice]').forEach(button=>button.onclick=async()=>{
-  const snapshot=structuredClone(state);if(!applyVariant(state,id,button.dataset.variantChoice))return;
-  if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요.','Could not save.'));return;}render();showDesign(id);
+ const selected=selectedVariant(state,id);
+ const fromDetails=storyPanel==='travel-detail'||storyPanel==='furniture-list'||storyPanel==='travel-ornament';
+ const base={choice:'base',name:tripCopy('기본 모습','Base appearance'),owned:true,available:true};
+ const rows=[base,...ornamentOptions(id)].map(option=>ornamentRow(id,level,selected,option));
+ const info=tripCopy('장식은 모습만 바꿔요. 한 번 만들면 무료로 다시 장착할 수 있어요.','Ornaments only change the look. Equip crafted ornaments again for free.');
+ const body=`<section class="ornament-picker"><p data-card-part="description">${info}</p>${recordGroup(rows,'','divided','group')}</section>`;
+ const after=()=>document.querySelectorAll('#modal [data-variant-choice]').forEach(button=>button.onclick=async()=>{
+  const snapshot=structuredClone(state);
+  const choice=button.dataset.variantChoice;
+  if(!applyVariant(state,id,choice))return;
+  const enabled=document.querySelectorAll('#modal [data-variant-choice]:enabled');
+  enabled.forEach(item=>item.disabled=true);
+  if(!await save(true)){
+   state=snapshot;
+   enabled.forEach(item=>item.disabled=false);
+   toast(tripCopy('저장하지 못했어요.','Could not save.'));
+   return;
+  }
+  const open=button.isConnected&&!$('#modal').inert;
+  render();
+  if(!open)return;
+  showDesign(id);
+  const current=document.querySelector('#modal [data-variant-choice="'+choice+'"]');
+  current?.closest('.variant-preview')?.scrollIntoView({block:'nearest'});
  });
  const title=tripCopy(v.name+' 장식 변경','Change ornament · '+displayCopy(v.name));
  if(fromDetails&&storyPanel!=='travel-ornament')storyModal('travel-ornament',()=>showDesign(id),title,body,after);

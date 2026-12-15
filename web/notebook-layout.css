@@ -249,3 +249,34 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
   line-height: 1.6;
   text-align: start;
 }
+
+/* The date and section own the outside spacing. Keep padding at row dividers. */
+#modal .life-dialog .notification-group > .notification-row:first-child { padding-block-start: 0; }
+#modal .life-dialog .notification-group > .notification-row:last-child { padding-block-end: 0; }
+#modal .life-dialog .notification-row .journal-line {
+  font-size: var(--type-reading);
+  line-height: 1.75;
+  font-weight: 400;
+  text-align: start;
+}
+#modal .life-dialog .journal-claims > .journal-reward {
+  margin-block-end: var(--space-panel);
+  text-align: start;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#modal .life-dialog .journal-reward > .button.reward {
+  --action-bg: var(--color-reward);
+  --action-fg: var(--color-on-reward);
+  --action-hover: var(--color-reward-hover);
+  --action-pressed: var(--color-reward-pressed);
+  width: 100%;
+  white-space: normal;
+}
+#modal .life-dialog .life-footnote {
+  margin: var(--space-section) 0 0;
+  font-size: var(--type-metadata);
+  line-height: 1.5;
+  text-align: start;
+  word-break: keep-all;
+}

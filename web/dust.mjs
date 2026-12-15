@@ -2668,7 +2668,7 @@ function journalEntry(entry){
  const lines=entry.text.split('\n');
  const stars=DUSTS.filter(d=>lines.some(line=>line.includes(d.name))||entry.title.startsWith(d.name));
  const art=stars.slice(0,3).map(d=>speciesPortrait(d.id)).join('')||uiIcon(entry.kind==='offline'?'away':'story');
- const rows=lines.map(line=>`<p data-card-part="description" class="journal-line">${esc(line)}</p>`).join('');
+ const rows=lines.map(line=>`<p class="journal-line">${esc(line)}</p>`).join('');
  const receipt=reward?`<small class="journal-sparkles">${uiIcon('sparkle')}<span>반짝이 +${reward}</span></small>`:'';
  const links=entry.linkedStories||(entry.storyUid?[entry]:[]);
  const afterword=links.map(story=>{
@@ -2689,7 +2689,9 @@ function journalEntry(entry){
  const title=entry.kind==='offline'&&entry.title==='네가 없는 동안에도'
   ?stars.length===1?tripCopy(stars[0].name+'의 하루',displayCopy(stars[0].name)+'’s day'):tripCopy('부재 중 이야기','While you were away')
   :entry.title;
- return notificationRow({title,time:new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(entry.at),label:labels[entry.kind]+(entry.repeats?` · ${entry.repeats}회`:''),art,body:rows,receipt,actions:afterword});
+ const category=labels[entry.kind];
+ const label=entry.repeats ? category+' · '+entry.repeats+'회' : entry.inAwaySection||title===category ? '' : category;
+ return notificationRow({title,time:new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(entry.at),label,art,body:rows,receipt,actions:afterword});
 
 }
 async function claimJournalGifts(button){
@@ -2735,17 +2737,17 @@ function lifeBook(){
  let away='';
  if(stories.length){
   const lines=[...new Set(stories.slice().reverse().flatMap(e=>e.text.split('\n')))];
-  const story={...stories[0],text:lines.join('\n'),earnedSparkles:stories.reduce((sum,e)=>sum+journalReward(e),0)};
+  const story={...stories[0],inAwaySection:true,text:lines.join('\n'),earnedSparkles:stories.reduce((sum,e)=>sum+journalReward(e),0)};
   let reward='';
   if(gifts.length){
    const amount=gifts.reduce((sum,d)=>sum+(d.amount||1),0);
    const names=[...new Set(gifts.map(d=>displayCopy(getDust(d.dustId).name)))].join(', ');
    const keys=JSON.stringify(gifts.map(d=>[d.uid,d.day]));
-   reward=`<div class="journal-reward"><small>${esc(names)} · ${tripCopy('별들이 머물던 자리에 작은 빛이 모였어요.','Little lights gathered where the stars had rested.')}</small><button class="button reward" data-journal-sparkle="${keys}">${tripCopy('반짝이 '+amount+'개 받기','Collect '+amount+(amount===1?' sparkle':' sparkles'))}</button></div>`;
+   reward=`<div class="journal-reward"><small data-card-part="description">${esc(names)} · ${tripCopy('별들이 머물던 자리에 작은 빛이 모였어요.','Little lights gathered where the stars had rested.')}</small><button class="button reward action-large" data-card-part="action" data-journal-sparkle="${keys}">${tripCopy('반짝이 '+amount+'개 받기','Collect '+amount+(amount===1?' sparkle':' sparkles'))}</button></div>`;
   }
-  away=`<section class="journal-section journal-claims" data-card-surface="group"><h3 data-section-title>${tripCopy('자리를 비운 동안','While you were away')}</h3>${journalDateGroups([story],journalEntry)}${reward}</section>`;
+  away=`<section class="journal-section journal-claims" data-card-surface="group"><h3 data-section-title>${tripCopy('자리를 비운 동안','While you were away')}</h3>${reward}${journalDateGroups([story],journalEntry)}</section>`;
  }
- const timeline=away+section('새 소식',unread.length?[]:fresh?[fresh]:[],true)+section('네가 없는 동안에도',previous,false);
+ const timeline=away+section('새 소식',unread.length?[]:fresh?[fresh]:[],true)+section(tripCopy('이전 기록','Previous entries'),previous,false);
  modal('은하계 생활 수첩',`${timeline||'<p class="empty-life">아직 별들이 남긴 기록이 없어요.</p>'}<p class="life-footnote help-text">생활 기록은 최근 120개, 발견한 엽서·추억·후일담은 계속 보관해요.</p>`,()=>{
   $('.modal-card').classList.add('life-dialog');
  });

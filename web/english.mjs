@@ -206,7 +206,7 @@ const patterns = [
   [/^게임 버전 (.+)$/, 'Game version $1'],
   [/^첫날 안내 (.+)$/, 'Welcome guide $1'],
   [/^(\d+)마리 · 조합 기록됨$/, '$1 owned · Recipe saved'],
-  [/^(\/?\s*\d+)마리$/, '$1 stars'],
+  [/^(\/?\s*)(\d+)마리$/, (_, prefix, count) => prefix + count + (count === '1' ? ' star' : ' stars')],
   [/^반짝이 ([\d,]+)개 부족$/, (_, n) => 'Need ' + n + (n === '1' ? ' more sparkle' : ' more sparkles')],
   [/^반짝이 ([\d,]+)개로 업그레이드$/, 'Upgrade for $1 sparkles'],
 ];

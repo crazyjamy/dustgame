@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DUSTS} from '../web/dust-data.mjs';
 import {createState,restore,mergeDust} from '../web/dust-engine.mjs';
-import {giveStarGift,preferredMaterial} from '../web/star-gifts.mjs';
+import {giftStatus,giveStarGift,preferredMaterial} from '../web/star-gifts.mjs';
 import {giftVoices,giftVoicesEn} from '../web/star-gift-voices.mjs';
 import {destinations,journal} from '../web/star-trips.mjs';
 import {readableRecords} from '../web/star-records.mjs';
@@ -63,4 +63,18 @@ test('new observation and farewell archives include the enriched text; re-invita
  const loaded=restore(JSON.stringify(s),now+3);
  assert.deepEqual(giftRecord(loaded,loaded.dusts[0]),record);
  assert.equal(giveStarGift(loaded,d.uid,0,now+3).ok,false);
+});
+
+test('a discovered material is shared by species while the first-gift note belongs to its recipient',()=>{
+ const {s,d}=fixture('crumb'),other={...d,uid:s.nextUid++};
+ s.dusts.push(other);
+ assert.equal(giftStatus(s,other.uid,now).known,false);
+ giveStarGift(s,d.uid,1,now);
+ assert.equal(giftStatus(s,other.uid,now).known,false);
+ giveStarGift(s,d.uid,preferredMaterial(d.id),now+day);
+ const saved=restore(JSON.stringify(s),now+day);
+ assert.equal(giftStatus(saved,other.uid,now+day).known,true);
+ assert.equal(saved.starGifts.individuals[other.uid],undefined);
+ assert.equal(giftStatus(saved,other.uid,now+day).done,false);
+ assert.equal(giftStatus(saved,d.uid,now+day).done,true);
 });

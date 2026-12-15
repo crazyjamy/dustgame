@@ -305,3 +305,44 @@ body.modal-open .app-shell > .navigation {
 @media (max-width: 700px) {
   .dust-room .adventure-keeper { background: transparent; }
 }
+
+/* Leave the mobile header's 48px grid intact. */
+@media (min-width: 701px) {
+  .app-shell > .topbar .header-utilities {
+    margin-inline-start: auto;
+    width: auto;
+  }
+  .app-shell > .topbar .wallet small[data-short]::after { content: none; }
+  .app-shell > .topbar .wallet :is(.gold-wallet, .sparkle-wallet) small {
+    display: inline;
+    font-size: var(--text-caption);
+  }
+  .app-shell > .topbar :is(.brand, .wallet > button) {
+    min-inline-size: var(--size-reading-target);
+    min-block-size: var(--size-reading-target);
+  }
+  .app-shell > .topbar .wallet #settings {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+.topbar .header-life #lifeUnread:not(:empty) { display: block; }
+@media (max-width: 700px) {
+  .topbar .header-life #lifeUnread:not(:empty) {
+    width: var(--space-related);
+    height: var(--space-related);
+    top: var(--space-related);
+    background: var(--color-reward);
+    box-shadow: 0 0 0 2px var(--color-surface-page);
+  }
+}
+/* Extend the hit area without resizing the artwork or moving the drag anchor. */
+.room-decor button.decor[data-room-item]::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: max(100%, var(--size-reading-target));
+  height: max(100%, var(--size-reading-target));
+}

@@ -437,9 +437,9 @@ function renderDustCollection(){
  const filters=[
   ['all','전체',DUSTS.length],
   ['found','발견',c.types+'/'+DUSTS.length],
-  ['missing','미발견',DUSTS.length-c.types],
-  ['grown','성장 완료',completeTypes],
-  ['departed','배웅',departedTypes],
+  ['missing',tripCopy('미발견','Not found'),DUSTS.length-c.types],
+  ['grown',tripCopy('성장 완료','Fully grown'),completeTypes],
+  ['departed',tripCopy('배웅','Farewells'),departedTypes],
  ];
  return `<p class="collection-intro">${tripCopy(`보유 중인 별 ${c.total}마리`, `${c.total} ${c.total === 1 ? 'star' : 'stars'} owned`)}</p><div class="catalog-links"><button type="button" class="text-button detail-link" data-memory-album>${uiIcon('journal')}${tripCopy('추억 앨범','Memories')}</button><button class="text-button detail-link catalog-recipe-link" data-collection-recipes>${tripCopy('조합 수첩','Recipe journal')}</button></div>${choiceFilters({label:'별 도감 필터', className:'collection-filters dust-filters', attribute:'data-dust-filter', resultsId:'dustFilterResults', selected:dustFilter, choices:filters})}<div id="dustFilterResults">${renderDustFilterResults(departed)}</div>`;
 }
@@ -459,7 +459,7 @@ function renderDustFilterResults(departed=dustFilter==='departed'?departedSpecie
   if(dustFilter==='all')return true;
   return knownDust(state,d.id)===(dustFilter==='found');
  });
- const emptyMessage=dustFilter==='grown'?'아직 성장 완료한 별이 없어요.':dustFilter==='departed'?'아직 배웅한 별이 없어요.':dustFilter==='missing'?'모든 별을 발견했어요.':'아직 발견한 별이 없어요.';
+ const emptyMessage=dustFilter==='grown'?tripCopy('아직 성장 완료한 별이 없어요.','No fully grown stars yet.'):dustFilter==='departed'?tripCopy('아직 배웅한 별이 없어요.','No farewells yet.'):dustFilter==='missing'?tripCopy('모든 별을 발견했어요.','You have found every star.'):tripCopy('아직 발견한 별이 없어요.','No stars found yet.');
  return list.length?`<div class="dust-grid">${list.map(d=>{const row=stats.get(d.id),count=row?.count??0,known=knownDust(state,d.id),complete=completedSpecies(state,d.id),xp=Math.max(complete?10:0,row?.xp??0),s=stage(xp);return `<button class="dust-card ${known?'':'undiscovered'}" data-card-surface="${known?'card':'muted'}" data-detail="${d.id}"><span class="catalog-meta"><span class="card-num" data-card-part="meta">${String(DUSTS.indexOf(d)+1).padStart(2,'0')}</span><span class="card-count" data-card-part="meta">${complete?completionLabel()+' · '+count+tripCopy('마리',' owned'):known?count+'마리':'작은 단서'}</span></span>${dustArt(d.id,known?s:2,known?'':'silhouette',known?level(xp):5)}<h2 data-card-part="title">${known?d.name:'아직 모르는 별'}</h2><p data-card-part="description">${known?displayCopy(find(GROUPS,d.group).name)+' · '+displayCopy(find(RARITIES,d.rarity).name):recipeHint(d.id, {preview:true})}</p></button>`}).join('')}</div>`:`<p class="dust-filter-empty">${emptyMessage}</p>`;
 }
 

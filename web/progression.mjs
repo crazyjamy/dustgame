@@ -1,6 +1,6 @@
 import{mergeCandidates}from'./dust-engine.mjs?v=galaxy-stories-100-20261213';
 import{DUSTS}from'./dust-data.mjs?v=galaxy-stories-100-20261213';
-import{ROOMS,ROOM_CHAPTERS}from'./rooms.mjs?v=galaxy-stories-100-20261213';
+import{ROOMS,ROOM_CHAPTERS,hasHomeSpace,hasStorageSpace}from'./rooms.mjs?v=galaxy-stories-100-20261213';
 import{isAway}from'./adventures.mjs?v=galaxy-stories-100-20261213';
 import{completedSpecies,farewellStatus,remainingSpecies}from'./star-lifecycle.mjs?v=galaxy-stories-100-20261213';
 import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=galaxy-stories-100-20261213';
@@ -31,6 +31,11 @@ export function collectionGrowthGoal(s){
  else if(star?.stored)description='보관함에서 쉬고 있어요. 별 상세에서 성장 기록을 확인해요.';
  else if(star&&isAway(s,star.uid))description='탐험에서 돌아오면 성장을 이어갈 수 있어요.';
  else if(star?.xp===10)description='별 상세에서 성장 이야기와 마지막 관측 조건을 확인해요.';
+ else if(star&&owned.some(d=>d.id===star.id&&d.stored&&d.xp<10)){
+  const description=hasHomeSpace(s)?'같은 별이 보관함에서 쉬고 있어요. 은하계로 데려오면 합칠 수 있어요.' :hasStorageSpace(s)?'같은 별이 보관함에서 쉬고 있어요. 은하계의 다른 별을 먼저 보관한 뒤 짝을 꺼내 주세요.':'같은 별이 보관함에서 쉬고 있어요. 은하계와 보관함이 가득 차서 지금은 꺼낼 수 없어요.';
+  return {id:'collection',action:'storage',species:species.id,title:species.name+' · 성장 이어가기',description,cta:'보관함 열기',currency:'free',cost:0,have:0,missing:0};
+ }
+ else if(star&&owned.some(d=>d.id===star.id&&d.uid!==star.uid&&d.xp<10&&isAway(s,d.uid)))description='같은 별이 탐험 중이에요. 돌아온 뒤 함께 합칠 수 있어요.';
  else if(star)description='같은 종류의 별이 한 마리 더 필요해요. 성장·조합에서 재료를 확인해요.';
  return {id:'collection',action:'growth-detail',species:species.id,uid:star?.uid,title:species.name+' · 성장 이어가기',description,cta:'별 상세보기',currency:'free',cost:0,have:0,missing:0};
 }

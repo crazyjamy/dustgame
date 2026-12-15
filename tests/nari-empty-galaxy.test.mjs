@@ -172,3 +172,21 @@ test('all discovered points to an actionable individual while preserving manual 
  s.finalObservations=Object.fromEntries(DUSTS.map(d=>[d.id,{}]));
  assert.equal(collectionGrowthGoal(s),null);
 });
+
+test('a stored matching star is the next goal until it returns home',()=>{
+ const s=createState(),star=s.dusts[0];
+ s.collectionBook.discovered=DUSTS.map(d=>d.id);
+ star.xp=8;
+ const partner={...star,uid:s.nextUid++,xp:0,stored:true};
+ s.dusts.push(partner);
+ assert.equal(collectionGrowthGoal(s).action,'storage');
+ const other={...star,id:'soot',uid:s.nextUid++};
+ s.dusts.push(other);
+ while(hasHomeSpace(s))s.dusts.push({...other,uid:s.nextUid++});
+ assert.match(collectionGrowthGoal(s).description,/다른 별을 먼저 보관/);
+ assert.ok(storeDust(s,other.uid).ok);
+ assert.ok(takeOutDust(s,partner.uid).ok);
+ assert.match(collectionGrowthGoal(s).description,/합칠 친구/);
+ partner.stored=true;partner.xp=10;
+ assert.doesNotMatch(collectionGrowthGoal(s).description,/보관함/);
+});

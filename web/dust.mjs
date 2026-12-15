@@ -3296,7 +3296,12 @@ function characterFace(id){const c=characterProfile(id),left='<ellipse cx="41" c
  return `<svg class="character-face" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor">${c.face==='wink'?left+wink:c.face==='blush'?left+right:closed}${c.face==='blush'?'<g opacity=".28"><ellipse cx="33" cy="55" rx="5" ry="2.5"/><ellipse cx="67" cy="55" rx="5" ry="2.5"/></g>':''}${c.face==='sleep'?'<ellipse cx="50" cy="59" rx="2.5" ry="2"/>':'<path d="M45 57Q50 63 55 57" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>'}</g></svg>`;}
 
 function collectionTargetContent(growthGoal){
- if(growthGoal)return `<section class="collection-target target-refined"><h4 data-card-part="title">${esc(growthGoal.title)}</h4><p data-card-part="description">${esc(growthGoal.description)}</p><button class="button primary target-detail-button" data-detail="${growthGoal.species}" ${growthGoal.uid?`data-detail-uid="${growthGoal.uid}"`:''}>${tripCopy('별 상세보기','View star')}</button></section>`;
+ if(growthGoal){
+  const storage=growthGoal.action==='storage';
+  const attrs=storage?'data-open-storage':`data-detail="${growthGoal.species}" ${growthGoal.uid?`data-detail-uid="${growthGoal.uid}"`:''}`;
+  const label=storage?tripCopy('보관함 열기','Open storage'):tripCopy('별 상세보기','View star');
+  return `<section class="collection-target target-refined"><h4 data-card-part="title">${esc(growthGoal.title)}</h4><p data-card-part="description">${esc(growthGoal.description)}</p><button class="button primary target-detail-button" ${attrs}>${label}</button></section>`;
+ }
  const d=targetDust(state);
  if(!d)return `<section class="collection-target target-refined target-complete"><p>모든 별의 흔적을 발견했어요. 친구들과 다녀온 여행을 엽서로 모아보세요.</p><button class="button primary target-detail-button" data-postcards>모험 엽서 살펴보기</button></section>`;
  if(completedSpecies(state,d.id))return archiveButton(d.id);

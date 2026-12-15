@@ -73,3 +73,11 @@ test('live language toggle restores the same Korean source, including an English
   applyLanguage('en');assert.equal(c.data,'Export pre-update save');applyLanguage('ko');
  }finally{Object.assign(globalThis,old);}
 });
+
+test('catalog card counts use singular for one star and plural for other counts', () => {
+  assert.equal(english('0마리'), '0 stars');
+  assert.equal(english('1마리'), '1 star');
+  assert.equal(english('2마리'), '2 stars');
+  assert.equal(english('11마리'), '11 stars');
+  assert.equal(english('/ 1마리'), '/ 1 star');
+});

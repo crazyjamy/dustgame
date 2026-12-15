@@ -748,7 +748,7 @@ function afterwordBook(uid,kind='favorite'){
  const kinds=AFTERWORD_KINDS.filter(k=>afterwordRecord(state,d,k));
  const position=kinds.indexOf(kind);
  const move=k=>k && `data-afterword="${uid}:${k}"`;
- storyModal('afterword',()=>afterwordBook(uid,kind),scene.title,`<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}<span>${esc(getDust(d.id).name)}와 함께 남긴 후일담</span></div>${storyParagraph(scene.body,r.firstRead,'story-body')}<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(scene.change)}</p></aside><div class="afterword-actions"><button class="button secondary" data-shared-story="${uid}">함께 쓴 이야기</button><button class="button primary" data-afterword-room="${uid}">은하계에서 만나기</button></div>${storyNavigation(tripCopy,move(kinds[position-1]),move(kinds[position+1]),tripCopy('후일담','Afterwords'),position+1,kinds.length)}`,null,{key:'records',open:()=>sharedStoryBook(uid)});
+ storyModal('afterword',()=>afterwordBook(uid,kind),scene.title,`<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}<span>${esc(getDust(d.id).name)}와 함께 남긴 후일담</span></div>${storyParagraph(scene.body,r.firstRead,'story-body')}<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(scene.change)}</p></aside><button class="button primary full" data-afterword-room="${uid}">은하계에서 만나기</button>${storyNavigation(tripCopy,move(kinds[position-1]),move(kinds[position+1]),tripCopy('후일담','Afterwords'),position+1,kinds.length)}`,null,{key:'records',open:()=>sharedStoryBook(uid)});
  playStoryEmotion(d,'afterword',kind,r.firstRead);
 }
 async function commitPlacement(move,ready){

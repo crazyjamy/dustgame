@@ -181,15 +181,19 @@ export function journalCards(entries){
  }
  return entries.filter(e=>!hidden.has(e)).map(e=>linked.has(e)?{...e,linkedStories:linked.get(e)}:e);
 }
-export function groupJournalHistory(entries){
- const rows=[];
+export function groupJournalHistory(entries,visibleStories=[]){
+ const key=entry=>entry.kind==='offline'&&!entry.newDecoration&&!entry.earnedSparkles&&!entry.linkedStories?.length&&!entry.storyUid
+  ?JSON.stringify([entry.title,entry.text,entry.starUids||[]]):null;
+ const visible=new Set(visibleStories.map(key).filter(Boolean));
+ const latest=new Map(),rows=[];
  for(const entry of entries){
-  const last=rows.at(-1);
-  const sameStars=JSON.stringify(entry.starUids||[])===JSON.stringify(last?.starUids||[]);
-  if(last?.kind==='offline'&&entry.kind==='offline'&&!last.newDecoration&&!entry.newDecoration&&
-     !last.earnedSparkles&&!entry.earnedSparkles&&sameStars&&last.text===entry.text){
-   last.repeats=(last.repeats||1)+1;
-  }else rows.push({...entry});
+  const identity=key(entry);
+  if(identity&&visible.has(identity))continue;
+  const prior=identity&&latest.get(identity);
+  if(prior){prior.repeats=(prior.repeats||1)+1;continue;}
+  const row={...entry};
+  rows.push(row);
+  if(identity)latest.set(identity,row);
  }
  return rows;
 }

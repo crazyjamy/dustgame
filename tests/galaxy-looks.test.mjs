@@ -247,7 +247,8 @@ test('full growth map prioritizes the current summary and expansion, keeping the
  assert.match(map,/summary\+\(compact\?goals\+expansion:expansion\+finalStatus\+furnitureLink\+mapActions\)/);
  assert.match(map,/다음 확장 · Lv\./);
  assert.match(map,/roomExpansionChanges\(r,next,steps\)/);
- assert.match(map,/fromSettings\?'':'?`<button type="button" class="text-button mission-return" data-card-part="action" data-quest-guide="progress">\$\{uiIcon\('previous'\)\}/);
+ assert.ok(map.includes("fromSettings?'':missionReturnButton('progress',"));
+ assert.ok(src.includes("missionReturnButton('today',tripCopy('나리의 오늘로 돌아가기'"));
  const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
  assert.match(css,/\.mission-return \{[^}]*justify-content: flex-start;[^}]*min-height: var\(--size-reading-target\);[^}]*font-size: var\(--text-body\)/s);
  assert.match(css,/\.room-map-level \{[^}]*font-size: var\(--text-title\)/);

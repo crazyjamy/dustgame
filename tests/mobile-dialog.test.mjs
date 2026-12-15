@@ -16,3 +16,11 @@ test('shared modal chooses page or compact on each open including confirmations 
  for(const marker of ['.merge-confirm','.merge-complete','.star-greeting','.returned-dust','.desk-return-seal','.trip-return','.observation-birth','#confirmReset','#applyImport','#nicknameForm','[data-final-confirm]']) assert.ok(source.includes(marker));
  assert.equal((source.match(/\{compact:true\}/g)||[]).length,2);
 });
+
+test('standalone Nari furniture pages can scroll their modal body and clear the bottom inset',()=>{
+ const css=read('mobile-dialog.css');
+ const pages=':is(.furniture-mission-dialog, .furniture-quest-dialog) > .modal-body';
+ const rules=css.split(pages).slice(1).map(rule=>rule.slice(0,rule.indexOf('}')));
+ assert.ok(rules.some(rule=>rule.includes('overflow-y: auto')));
+ assert.ok(rules.some(rule=>rule.includes('var(--space-section) + env(safe-area-inset-bottom, 0px)')));
+});

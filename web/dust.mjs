@@ -2503,9 +2503,12 @@ function roomListContent(compact=false){
  const future=timeline(upcoming),history=timeline(past);
  return overview+(future||history?`<div class="room-decades" data-card-surface="group">${future?`<h3 class="room-map-section-title" data-card-part="title">${tripCopy('성장 단계','Growth stages')}</h3>${future}`:''}${history?`<details class="ui-disclosure room-past-chapters">${disclosureSummary(tripCopy('지난 성장 단계','Past growth stages'))}${history}</details>`:''}</div>`:'');
 }
+function missionReturnButton(tab,label){
+ return `<button type="button" class="text-button mission-return" data-card-part="action" data-quest-guide="${tab}">${uiIcon('previous')}<span>${esc(label)}</span></button>`;
+}
 function openRooms(fromSettings=false){
  const open=fromSettings?settingsPage:modal;
- const missionReturn=fromSettings?'':`<button type="button" class="text-button mission-return" data-card-part="action" data-quest-guide="progress">${uiIcon('previous')}<span>${tripCopy('별빛 임무로 돌아가기','Back to Starlight Missions')}</span></button>`;
+ const missionReturn=fromSettings?'':missionReturnButton('progress',tripCopy('별빛 임무로 돌아가기','Back to Starlight Missions'));
  open('은하계 성장 지도',`${missionReturn}<div id="roomList">${roomListContent()}</div>`);roomDialogOpen=true;reopenPanel=()=>openRooms(fromSettings);$('.modal-card').classList.add('rooms-dialog');}
 function showExpansionResult(previous){
  const anchor=roomDialogOpen?$('#roomList .rooms-intro'):$('.shop-galaxy-summary');
@@ -3105,7 +3108,7 @@ function openQuestGuide(focusSection,highlightQuest=false){
 }
 function openFurnitureMissions(){
  const quests=FURNITURE.map(f=>furnitureQuest(state,f.id)).sort((a,b)=>a.gate-b.gate);
- modal(tripCopy('설치물 획득 조건','Furniture requirements'),`<button class="text-button detail-link" data-quest-guide="today">${uiIcon('previous')} ${tripCopy('나리의 오늘로 돌아가기','Back to Nari’s today')}</button>${furnitureMissions(quests)}`);
+ modal(tripCopy('설치물 획득 조건','Furniture requirements'),`${missionReturnButton('today',tripCopy('나리의 오늘로 돌아가기','Back to Nari’s today'))}${furnitureMissions(quests)}`);
  $('.modal-card').classList.add('quest-guide-dialog','furniture-mission-dialog');
  reopenPanel=openFurnitureMissions;
 }

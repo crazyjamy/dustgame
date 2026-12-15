@@ -1247,8 +1247,13 @@ function showStarGrowth(d,star){
 function giftProfile(star,resident){
  const status=giftStatus(state,star.uid),history=state.starGifts?.individuals?.[star.uid];
  const action=resident?`<button class="button secondary full" data-star-gift="${star.uid}" ${status.done?'disabled':''}>${tripCopy(status.done?'오늘 선물했어요':'선물하기',status.done?'Gift given today':'Give a gift')}</button>`:'';
- const memory=history?.firstAt!=null?`<p class="help-text">${tripCopy('첫 선물을 간직하고 있어요.','Keeps the memory of the first gift.')}${history.favoriteAt!==null?' · '+tripCopy('좋아하는 재료 발견','Favorite discovered'):''}</p>`:'';
- return action+memory;
+ const notes=[];
+ if(history?.firstAt!=null)notes.push(tripCopy('첫 선물을 간직하고 있어요.','Keeps the memory of the first gift.'));
+ if(status.known){
+  const material=destinations[preferredMaterial(star.id)].material;
+  notes.push(tripCopy('좋아하는 재료','Favorite material')+' · '+displayCopy(material));
+ }
+ return action+(notes.length?`<p class="help-text">${esc(notes.join(' · '))}</p>`:'');
 }
 function openStarGift(uid){
  const star=state.dusts.find(x=>x.uid===uid),status=giftStatus(state,uid);if(!star||!status.eligible||status.done)return;

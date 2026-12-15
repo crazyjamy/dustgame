@@ -1,3 +1,4 @@
+import {favoriteGiftMemory} from './gift-memory.mjs?v=public-growth35-20261215';
 import {POSTCARD_TITLES} from './postcard-titles.mjs?v=public-growth35-20261215';
 import {DUSTS} from './dust-data.mjs?v=public-growth35-20261215';
 import interfaceCopy from './en-interface.mjs?v=public-growth35-20261215';
@@ -218,6 +219,12 @@ for (const catalog of [world.default, interfaceCopy, skyA, skyB, skyC, stars, me
 
 for (const routes of Object.values(POSTCARD_TITLES)) {
   for (const [title, translation] of Object.values(routes)) copy.set(title, translation);
+}
+
+// Use the same material names and authored voice as the gift interaction.
+for (const {id} of DUSTS) {
+  const {material,body,replyEn} = favoriteGiftMemory(id);
+  copy.set(body, `You shared a gift: ${copy.get(material)}. “${replyEn}”`);
 }
 
 // Species names double as observing topics. Use the collection's proper names.

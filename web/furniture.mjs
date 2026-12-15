@@ -45,6 +45,11 @@ export const windReduction=n=>Math.ceil(n*2.5);
 export const clockBonus=n=>Math.ceil(1.5*n);
 export const furnitureCategory=id=>['lamp','cushion','hourglass'].includes(id)?'gold':['basket','windchime','blanket','terrarium','postbox'].includes(id)?'adventure':'sparkles';
 export const furnitureLevel=(s,id)=>s.ownedFurniture.includes(id)?s.furnitureLevels?.[id]||1:0;
+export function hasUpgradeableFurniture(s){
+ if(s.ownedFurniture.some(id=>canUpgrade(s,furnitureLevel(s,id))))return true;
+ const trips=s.starTrips;
+ return trips?.crafted?.some((owned,i)=>owned&&canUpgrade(s,trips.levels?.[i]??1))??false;
+}
 export const activeLevel=(s,id)=>s.decorations.includes(id)?furnitureLevel(s,id):0;
 export const upgradeCost=(s,id)=>{const l=furnitureLevel(s,id);return l>0&&l<MAX_FURNITURE_LEVEL?FURNITURE_UPGRADE_COSTS[l]:null;};
 export const lampFactor=s=>1-.02*activeLevel(s,'lamp');

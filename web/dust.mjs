@@ -60,7 +60,7 @@ import{HOLD_MS,beginGesture,advanceGesture,armGesture,shouldPlace,insideAdventur
 import{keepPostcard,personality,roomSpot,nearFavorite,companionship,storyCompanion,recipeHint,observeLife,smallWish,claimWish,resumeLife,readLife,journalCards,groupJournalHistory}from'./dust-life.mjs?v=galaxy-stories-100-20261213';
 import {galaxyStory,galaxyStoryRead,readGalaxyStory,galaxyStoryProgress,galaxyStoryGroups} from './galaxy-stories.mjs?v=galaxy-stories-100-20261213';
 import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,storedCount,currentRoom,ROOM_CHAPTERS,claimRoomChapter,equipRoomDecor,roomGuest,claimRoomGuest,routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=galaxy-stories-100-20261213';
-import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,upgradeGalaxy,canUpgrade,third,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost,firstExpeditionBonus,basketEssenceBonus}from'./furniture.mjs?v=galaxy-stories-100-20261213';
+import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,upgradeGalaxy,canUpgrade,hasUpgradeableFurniture,third,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost,firstExpeditionBonus,basketEssenceBonus}from'./furniture.mjs?v=galaxy-stories-100-20261213';
 import{DEFAULT_DECOR,placeBeside,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=galaxy-stories-100-20261213';
 import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=galaxy-stories-100-20261213';
 import{icon,collectibleGoldArt,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=galaxy-stories-100-20261213';
@@ -2471,8 +2471,10 @@ function roomListContent(compact=false){
  ${next?roomPaymentControls(next,false)+(compact?hint:''):''}</section>${compact?'</div>':''}`:'';
  const goals=compact?roadView(state,steps,tripCopy,true):'';
  const mapActions=compact?'':(r.level>=styleLevel?`<button class="button secondary full" data-card-part="action" data-studio>${tripCopy('별빛 공방 열기','Open Starlight Studio')}</button>`:'')+mySkyEntry();
+ const furnitureLink=!compact&&!next&&hasUpgradeableFurniture(state)
+  ? `<button type="button" class="button secondary full" data-card-part="action" data-storage-tab="furniture">${tripCopy('보유 설치물 보기','View owned furniture')}</button>` : '';
  const finalStatus=!compact&&!next?`<p class="room-map-final" data-card-surface="card" data-card-part="title">${tripCopy('마지막 은하계에 도착했어요','You reached the final galaxy')}</p>`:'';
- const overview=summary+(compact?goals+expansion:expansion+finalStatus+mapActions)+galaxyStoryRows(compact)+`${state.roomGrowth.legacyRoutes?'<p class="room-legacy-note" data-card-part="meta">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':''}${available.length?recordGroup([
+ const overview=summary+(compact?goals+expansion:expansion+finalStatus+furnitureLink+mapActions)+galaxyStoryRows(compact)+`${state.roomGrowth.legacyRoutes?'<p class="room-legacy-note" data-card-part="meta">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':''}${available.length?recordGroup([
   `<b data-card-part="title">${tripCopy('받을 이야기 보상 '+available.length+'개','Unclaimed story rewards · '+available.length)}</b>`,
   ...available.map(c=>storyRow({surface:'row',title:'Lv.'+c.level+' · '+displayCopy(c.title),action:`data-room-chapter="${c.level}"`,icon:'next'}))
  ],'room-unclaimed','divided',compact?'':'group'):''}`;

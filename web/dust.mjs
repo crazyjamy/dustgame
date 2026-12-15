@@ -4891,7 +4891,7 @@ function preferenceDetails(d,star,resident){
  const response=displayCopy(favorite.action);
  return `<div class="star-preference-body">
   <header class="favorite-hero">${quest.owned?furnitureStoryHero(favorite.id,furnitureLevel(state,favorite.id)):`<div class="furniture-story-art">${furnitureArt(favorite.id,1)}</div>`}<small>${esc(relationship)}</small></header>
-  <section><h3>“${esc(displayCopy(favorite.words))}”</h3><p>${esc(response)}</p></section>
+  <section><h3 data-star-speech>“${esc(displayCopy(favorite.words))}”</h3><p>${esc(response)}</p></section>
   <section>${label?`<h4>${label}</h4>`:''}<p>${esc(hint)}</p>${action?`<button class="button secondary full" ${action}>${button}</button>`:''}</section></div>`;
 }
 function groupedProgressCards(active,completed,group=rows=>rows.join('')){
@@ -4921,7 +4921,7 @@ function wishRow({d,w}){
   const play=installationLink?tripCopy('설치하고 놀기','Place and play'):w.near?tripCopy('바로 놀기','Play now'):tripCopy('곁으로 가서 놀기','Move and play');
   action=`<button data-card-part="action" class="button secondary action-accent action-compact" data-place-wish="${d.uid}" data-wish-day="${w.day}">${[play,'창가에 놓기','친구 곁에 놓기'][w.kind]}</button>`;
  }
- return `<article class="daily-wish nari-row${w.done?' progress-complete':''}${w.ready&&!w.done?' needs-review':''}"><span class="nari-art" data-card-part="media" aria-hidden="true">${dustPortrait(d)}</span><div><b data-card-part="title">${esc(dustName(d))}</b><p data-card-part="description">“${esc(wishText)}”</p></div>${action}</article>`;
+ return `<article class="daily-wish nari-row${w.done?' progress-complete':''}${w.ready&&!w.done?' needs-review':''}"><span class="nari-art" data-card-part="media" aria-hidden="true">${dustPortrait(d)}</span><div><b data-card-part="title">${esc(dustName(d))}</b><p data-card-part="description" data-star-speech>“${esc(wishText)}”</p></div>${action}</article>`;
 }
 function dailyWishesContent(wishes){
  if(!wishes.length)return '';
@@ -6100,7 +6100,7 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
    <section class="first-day-welcome" data-first-day-page>
     <div class="first-day-art" aria-hidden="true">${dustArt('crumb',0)}</div>
     <h3 tabindex="-1">솔라에게 인사해요</h3>
-    <p>“${esc(firstGreeting(getDust('crumb')))}”</p>
+    <p data-star-speech>“${esc(firstGreeting(getDust('crumb')))}”</p>
     <p class="first-day-next-step">${tripCopy("솔라를 눌러 ‘별 상세보기’를 열고, 살살 쓰다듬어 반짝이를 받아요.","Select Sola, open Star profile, and gently pet Sola to earn a sparkle.")}</p>
    </section>
    <section class="first-day-guide" data-first-day-page hidden>
@@ -7740,7 +7740,7 @@ function showSceneStory(scene){
  const nav=storyNavigation(tripCopy,move(entries[idx-1]),move(entries[idx+1]),tripCopy('원고 미리보기','Story preview'),idx+1,entries.length);
  const d={id:scene.star,xp:content.topic?(Number(scene.entry)+1)*2:0,readStories:[]};
  let body;
- if(content.greeting)body=`<div class="star-greeting">${dustPortrait(d)}<p>“${esc(content.greeting)}”</p></div>`;
+ if(content.greeting)body=`<div class="star-greeting">${dustPortrait(d)}<p data-star-speech>“${esc(content.greeting)}”</p></div>`;
  else if(content.change)body=`${dustPortrait(d)}${storyParagraph(content.body,true,'story-body')}<aside class="afterword-change"><b>은하계에 남은 변화</b><p>${esc(content.change)}</p></aside>`;
  else body=growthReaderBody(d,content,Number(scene.entry),true);
  storyModal('scene',()=>showSceneStory(scene),content.title,body+`<div class="story-reader-footer">${content.topic?growthReaderNote(content):''}${nav}</div>`);

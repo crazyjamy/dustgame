@@ -4,7 +4,7 @@ import {createState,restore} from '../web/dust-engine.mjs';
 import {FURNITURE,goldProduction,upgradeRoom} from '../web/economy.mjs';
 import {ROOM_CHAPTERS,claimRoomChapter,readRoomChapter,routeUnlockLevel} from '../web/rooms.mjs';
 import {unlockGalaxy} from '../web/furniture-quests.mjs';
-import {upgradeGalaxy} from '../web/furniture.mjs';
+import {upgradeGalaxy,hasUpgradeableFurniture} from '../web/furniture.mjs';
 import {placedCount,furnitureLimit} from '../web/furniture-space.mjs';
 import {defaultPreferences} from '../web/player-settings.mjs';
 import {encodeSave,decodeSave,hasConcurrentProgress} from '../web/save-files.mjs';
@@ -244,7 +244,7 @@ test('full growth map prioritizes the current summary and expansion, keeping the
  assert.match(map,/room-map-heading.*data-section-title.*room-map-level/);
  assert.match(map,/room-map-stats[\s\S]*?\$\{used\} \/ \$\{r.capacity\}[\s\S]*?\$\{placedCount\(state\)\} \/ \$\{furnitureLimit\(r.level\)\}[\s\S]*?\$\{r.storage\}/);
  assert.match(map,/\$\{away\?' · '\+tripCopy\('귀환 자리 /);
- assert.match(map,/summary\+\(compact\?goals\+expansion:expansion\+finalStatus\+mapActions\)/);
+ assert.match(map,/summary\+\(compact\?goals\+expansion:expansion\+finalStatus\+furnitureLink\+mapActions\)/);
  assert.match(map,/다음 확장 · Lv\./);
  assert.match(map,/roomExpansionChanges\(r,next,steps\)/);
  assert.match(map,/fromSettings\?'':'?`<button type="button" class="text-button mission-return" data-card-part="action" data-quest-guide="progress">\$\{uiIcon\('previous'\)\}/);
@@ -264,7 +264,7 @@ test('focused growth map keeps only future planning rows and each actionable unl
  for(const t of [ko,en])for(let level=1;level<=100;level++){
   const state=scene('skyEnd');state.roomLevel=level;state.roomGrowth.claimed=ROOM_CHAPTERS.filter(c=>c.level<level&&c.level%20===0).map(c=>c.level);
   const before=JSON.stringify(state);
-  const values={galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
+  const values={hasUpgradeableFurniture,galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
   const html=Function(...Object.keys(values),code+';return roomListContent(false)')(...Object.values(values));
   if(level>1){
    const result=Function(...Object.keys(values),code+';return expansionReceipt(currentRoom({...state,roomLevel:state.roomLevel-1}))')(...Object.values(values));
@@ -284,6 +284,7 @@ test('focused growth map keeps only future planning rows and each actionable unl
   assert.match(html,/data-story-section="galaxy-stories">/);
   assert.doesNotMatch(html,/class="gl-road"|room-cost-details" open|room-past-chapters" open|Lv\.101/);
   assert.equal(html.includes('data-upgrade-room='),level<100);
+  assert.equal(html.includes('data-storage-tab="furniture"'),level===100&&hasUpgradeableFurniture(state));
   assert.equal(html.includes('data-studio'),level>=10);
   assert.equal(html.includes('data-my-sky'),level>=90);
   const goalLevels=[...html.matchAll(/class="gl-stop" data-card-layout="action"><b data-card-part="meta">Lv\.(\d+)<\/b>/g)].map(m=>Number(m[1]));
@@ -300,4 +301,14 @@ test('growth-map cost and history disclosures use one common chevron and flat ro
  assert.match(css,/details:is\(\.room-cost-details,\.room-past-chapters\) > summary::after \{[^}]*content: none;[^}]*display: none;/s);
  const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
  assert.match(html,/galaxy-looks\.css\?v=[^"]+disclosure-qa"/);
+});
+
+test('remaining furniture upgrades include stored and legacy crafted items regardless of balance',()=>{
+ const s=createState(0);s.roomLevel=100;s.gold=0;
+ assert.equal(hasUpgradeableFurniture(s),false);
+ s.ownedFurniture=['rug'];assert.equal(hasUpgradeableFurniture(s),true);
+ s.furnitureLevels.rug=10;assert.equal(hasUpgradeableFurniture(s),false);
+ s.starTrips={crafted:[true,false,false]};assert.equal(hasUpgradeableFurniture(s),true);
+ s.starTrips.levels=[10,0,0];assert.equal(hasUpgradeableFurniture(s),false);
+ s.starTrips.crafted[1]=true;s.starTrips.levels[1]=9;assert.equal(hasUpgradeableFurniture(s),true);
 });

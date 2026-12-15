@@ -24,3 +24,26 @@
 .variant-preview {width:100%;box-sizing:border-box;text-align:center;}
 .variant-preview figcaption,.variant-preview p {max-width:100%;overflow-wrap:anywhere;}
 .variant-preview button {min-height:44px;white-space:normal;}
+
+#modal .star-gift-form {
+  display: grid;
+  gap: var(--space-action);
+  text-align: start;
+}
+#modal .star-gift-form p { margin: 0; }
+#modal .star-gift-form [role="radiogroup"] { overflow: hidden; }
+#modal .star-gift-form .gift-choice {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  gap: var(--space-related);
+  padding: var(--space-action) var(--space-panel);
+  min-height: var(--size-reading-target);
+  text-align: start;
+  color: var(--color-text-primary);
+}
+#modal .star-gift-form .gift-choice:last-child { border-bottom: 0; }
+#modal .gift-choice:has(:checked) { background: var(--color-surface-inset); }
+#modal .star-gift-form .gift-choice:has(:disabled) { opacity: 1; color: var(--color-text-secondary); }
+#modal .gift-choice:has(:focus-visible) { outline-offset: -2px; }
+#modal .star-gift-form #giftBack { justify-self: center; min-height: var(--size-reading-target); }
+#modal .star-gift-form #giftWarning:empty { margin: 0; height: 0; position: absolute; }

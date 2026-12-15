@@ -52,6 +52,11 @@
   border-start-end-radius: var(--radius-card);
 }
 
+/* A stored star has no furniture action below the preference row. */
+:is(#main#main, #modal#modal) .star-favorite-group > [data-card-surface="row"]:only-child {
+  border-radius: var(--radius-card);
+}
+
 /* Shared actionable card surfaces: every eligible card and row uses the
    same state colors and press scale. Hover never scales. A group with only
    one actionable row scales its outer surface instead of the inner row,

@@ -404,7 +404,7 @@ function openAlbum(initial){
   storyModal('album',()=>list(kind,page),title,html,()=>{
    const card=$('#modal .modal-card');
    card.classList.add('quest-guide-dialog','memory-album');
-   card.querySelectorAll('[data-album-tab]').forEach(b=>b.onclick=()=>list(b.dataset.albumTab,0,true));
+   card.querySelectorAll('[data-album-tab][aria-selected="false"]').forEach(b=>b.onclick=()=>list(b.dataset.albumTab,0,true));
    card.querySelectorAll('[data-album-page]').forEach(b=>b.onclick=()=>list(kind,Number(b.dataset.albumPage),true));
    card.querySelectorAll('[data-album-entry]').forEach(b=>b.onclick=()=>read(kind,Number(b.dataset.albumEntry)));
    if(focus)card.querySelector('#album-'+kind).focus({preventScroll:true});
@@ -1092,15 +1092,17 @@ function modal(title,html,after,{keepSeen=false,story=false,compact=false,deferP
  if(dialog.classList.contains('hidden'))lastFocus=document.activeElement;
  delete dialog.dataset.motionPhase;
  dialog.inert=false;
+ const albumListReturnsToParent=storyPanel==='album-reader'&&storyParents.at(-1)?.key==='album';
+ const showStoryBack=story&&storyParents.length&&!albumListReturnsToParent;
  const backLabel=storyParents.at(-1)?.settingsRoot?tripCopy('설정으로 돌아가기','Back to settings'):tripCopy('뒤로가기','Go back');
- $('#modal').innerHTML=`<div class="modal-card" tabindex="0"><header class="modal-heading${story&&storyParents.length?' story-heading':''}">${story&&storyParents.length?`<button type="button" class="story-back${isIOSApp ? ' close-icon-only' : ''}" data-story-back aria-label="${backLabel}" title="${backLabel}">${uiIcon('previous')}</button>`:''}<div><h2 id="modalTitle"${isIOSApp ? ' tabindex="-1"' : ''}>${title}</h2></div><button class="close${isIOSApp ? ' close-icon-only' : ''}" aria-label="닫기">${uiIcon('close')}</button></header><div class="modal-body">${previewEnabled&&title!==sceneMenuTitle()&&title!=='작은 기록과 설정'?devToolbar():''}${html}</div></div>`;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';document.body.classList.add('modal-open');$('.app-shell').inert=true;
+ $('#modal').innerHTML=`<div class="modal-card" tabindex="0"><header class="modal-heading${showStoryBack?' story-heading':''}">${showStoryBack?`<button type="button" class="story-back${isIOSApp ? ' close-icon-only' : ''}" data-story-back aria-label="${backLabel}" title="${backLabel}">${uiIcon('previous')}</button>`:''}<div><h2 id="modalTitle"${isIOSApp ? ' tabindex="-1"' : ''}>${title}</h2></div><button class="close${isIOSApp ? ' close-icon-only' : ''}" aria-label="닫기">${uiIcon('close')}</button></header><div class="modal-body">${previewEnabled&&title!==sceneMenuTitle()&&title!=='작은 기록과 설정'?devToolbar():''}${html}</div></div>`;$('#modal').classList.remove('hidden');document.body.style.overflow='hidden';document.body.classList.add('modal-open');$('.app-shell').inert=true;
  if(entering)enterSurface(dialog);
  const body=dialog.querySelector('.modal-body');
  // Compact decisions and reward celebrations keep their existing centered surface.
  const compactContent=body.querySelector('.merge-confirm, .merge-complete, .star-greeting, .returned-dust, .desk-return-seal, .trip-return, .observation-birth, #confirmReset, #applyImport, #nicknameForm, [data-final-confirm]');
  dialog.dataset.presentation=compact||compactContent?'compact':'page';
  if(!deferPanel)enterSections(body.querySelector('#tripBookContent, [data-first-day-page]:not([hidden])')||body);
- if(memoryOrigin&&!dialog.querySelector('[data-story-back]')){
+ if(memoryOrigin&&!albumListReturnsToParent&&!dialog.querySelector('[data-story-back]')){
   const heading=dialog.querySelector('.modal-heading');
   heading.classList.add('story-heading');
   heading.insertAdjacentHTML('afterbegin',memoryBackButton(true));

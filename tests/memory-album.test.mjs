@@ -36,3 +36,11 @@ test('archived memories stay available once after observation, departure, reload
  assert.ok(inviteStar(saved,d.uid,0).ok);
  assert.deepEqual(album(saved),a);
 });
+
+test('album navigation changes pages only on a different tab and provides one return to its parent list',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const ui=await readFile(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ assert.ok(ui.includes(`querySelectorAll('[data-album-tab][aria-selected="false"]')`));
+ assert.ok(ui.includes("storyPanel==='album-reader'&&storyParents.at(-1)?.key==='album'"));
+ assert.ok(ui.includes('story&&storyParents.length&&!albumListReturnsToParent'));
+});

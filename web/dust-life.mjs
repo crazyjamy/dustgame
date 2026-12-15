@@ -182,13 +182,15 @@ export function journalCards(entries){
  return entries.filter(e=>!hidden.has(e)).map(e=>linked.has(e)?{...e,linkedStories:linked.get(e)}:e);
 }
 export function groupJournalHistory(entries,visibleStories=[]){
+ // Return stories render unique lines, including for saves without participant IDs.
+ const lines=entry=>[...new Set(entry.text.split('\n').map(line=>line.trim()).filter(Boolean))];
+ const visibleLines=new Set(visibleStories.flatMap(lines));
  const key=entry=>entry.kind==='offline'&&!entry.newDecoration&&!entry.earnedSparkles&&!entry.linkedStories?.length&&!entry.storyUid
-  ?JSON.stringify([entry.title,entry.text,entry.starUids||[]]):null;
- const visible=new Set(visibleStories.map(key).filter(Boolean));
+  ?JSON.stringify([entry.title,lines(entry)]):null;
  const latest=new Map(),rows=[];
  for(const entry of entries){
   const identity=key(entry);
-  if(identity&&visible.has(identity))continue;
+  if(identity&&visibleLines.size&&lines(entry).every(line=>visibleLines.has(line)))continue;
   const prior=identity&&latest.get(identity);
   if(prior){prior.repeats=(prior.repeats||1)+1;continue;}
   const row={...entry};

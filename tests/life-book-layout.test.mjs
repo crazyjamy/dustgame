@@ -53,10 +53,20 @@ test('read through new entries in place and acknowledge only displayed cards',()
 test('group repeated routines across intervening news while keeping distinct events',()=>{
  const routine={kind:'offline',title:'하루',text:'쉬었어요.',starUids:[1]};
  const reward={...routine,earnedSparkles:1},discovery={...routine,newDecoration:true};
- const rows=[routine,{kind:'friend'},routine,reward,discovery,{...routine,starUids:[2]}];
+ const rows=[routine,{kind:'friend'},routine,reward,discovery,{...routine,text:'다른 별이 놀았어요.',starUids:[2]}];
  const grouped=groupJournalHistory(rows);
  assert.equal(grouped[0].repeats,2);
  assert.equal(grouped.length,5);
  assert.deepEqual(groupJournalHistory(rows,[routine]),[rows[1],reward,discovery,rows[5]]);
  assert.equal(routine.repeats,undefined);
+});
+
+test('legacy routine appears once alongside a multi-star return and retains event receipts',()=>{
+ const text='솔라는 몸을 좌우로 기울이며 폭신하게 납작해져요.';
+ const old={kind:'offline',title:'네가 없는 동안에도',text};
+ const recent={...old,starUids:[1]};
+ const current={...recent,text:text+'\n아리아가 쉬었어요.',earnedSparkles:1};
+ const event={...old,newDecoration:true};
+ assert.deepEqual(groupJournalHistory([recent,old,event],[current]),[event]);
+ assert.deepEqual(groupJournalHistory([recent,old,event]),[{...recent,repeats:2},event]);
 });

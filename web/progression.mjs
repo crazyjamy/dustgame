@@ -2,7 +2,7 @@ import{mergeCandidates}from'./dust-engine.mjs?v=galaxy-stories-100-20261213';
 import{DUSTS}from'./dust-data.mjs?v=galaxy-stories-100-20261213';
 import{ROOMS,ROOM_CHAPTERS}from'./rooms.mjs?v=galaxy-stories-100-20261213';
 import{isAway}from'./adventures.mjs?v=galaxy-stories-100-20261213';
-import{remainingSpecies}from'./star-lifecycle.mjs?v=galaxy-stories-100-20261213';
+import{completedSpecies,farewellStatus,remainingSpecies}from'./star-lifecycle.mjs?v=galaxy-stories-100-20261213';
 import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=galaxy-stories-100-20261213';
 
 export function firstSteps(s){return [
@@ -13,6 +13,26 @@ export function firstSteps(s){return [
 export function goldOverview(s,now=Date.now()){
  const entries=s.dusts.filter(d=>!d.stored&&!isAway(s,d.uid)).map(d=>({dust:d,...goldProduction(s,d,now)}));
  return {entries,ready:entries.reduce((sum,p)=>sum+p.amount,0),capped:entries.filter(p=>p.capped).length};
+}
+export function collectionGrowthGoal(s){
+ const book=s.collectionBook;
+ if(!book||book.target||!DUSTS.every(d=>book.discovered.includes(d.id)))return null;
+ const remaining=remainingSpecies(s);
+ if(!remaining.length)return null;
+ const owned=s.dusts.filter(d=>!completedSpecies(s,d.id));
+ const home=owned.filter(d=>!d.stored&&!isAway(s,d.uid));
+ const ready=home.find(d=>farewellStatus(s,d)==='ready');
+ const pair=!ready&&home.find(d=>mergeCandidates(s,d.uid).length);
+ const star=ready||pair||home.find(d=>d.xp===10)||home[0]||owned[0];
+ const species=star?DUSTS.find(d=>d.id===star.id):remaining[0];
+ let description='기록한 조합으로 다시 만나 성장을 이어갈 수 있어요.';
+ if(ready)description='성장 이야기 5편을 읽었어요. 별 상세에서 마지막 관측을 시작할 수 있어요.';
+ else if(pair)description='함께 자랄 같은 종류의 별이 있어요. 별 상세에서 합칠 친구를 확인해요.';
+ else if(star?.stored)description='보관함에서 쉬고 있어요. 별 상세에서 성장 기록을 확인해요.';
+ else if(star&&isAway(s,star.uid))description='탐험에서 돌아오면 성장을 이어갈 수 있어요.';
+ else if(star?.xp===10)description='별 상세에서 성장 이야기와 마지막 관측 조건을 확인해요.';
+ else if(star)description='같은 종류의 별이 한 마리 더 필요해요. 성장·조합에서 재료를 확인해요.';
+ return {id:'collection',action:'growth-detail',species:species.id,uid:star?.uid,title:species.name+' · 성장 이어가기',description,cta:'별 상세보기',currency:'free',cost:0,have:0,missing:0};
 }
 export function nextGoal(s,now=Date.now()){
  const steps=firstSteps(s),missing=steps.find(x=>!x.done),available=s.dusts.filter(d=>!d.stored&&!isAway(s,d.uid));
@@ -65,5 +85,8 @@ export function nextGoal(s,now=Date.now()){
  }
  if(!s.fairyOwned)return sparkleGoal({id:'fairy',title:'골드 모으는 요정 모아 만나기',description:'은하계에 찾아온 모아를 누르면 준비된 골드를 한 번에 받아요.',reward:'요정 모아 · 골드 모두 받기',action:'shop',cta:s.sparkles>=FAIRY_PRICE?'작은 상점으로':'반짝이 모으러 가기'},FAIRY_PRICE);
  if(!remainingSpecies(s).length)return {id:'collection',title:'함께한 별의 기록',description:'모든 종류의 성장을 완료했어요. 곁에 남은 별을 돌보고 도감에서 함께한 추억을 펼쳐보세요.',reward:'함께 쓴 이야기와 엽서',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
+ const growth=collectionGrowthGoal(s);
+ if(growth)return growth;
+ if(s.collectionBook?.target&&DUSTS.every(d=>s.collectionBook.discovered.includes(d.id)))return {id:'collection',title:'선택한 별의 단서 보기',description:'직접 정한 목표를 이어가요.',action:'selected-clue',cta:'별 단서 보기',currency:'free',cost:0,have:0,missing:0};
  return {id:'collection',title:'아직 모르는 친구의 단서 찾기',description:'모은 별에서 실루엣과 조합 힌트를 살펴보세요. 무료 랜덤 탄생도 계속할 수 있어요.',reward:'별 50종 · 각자의 이야기와 모험 엽서',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
 }

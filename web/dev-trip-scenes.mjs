@@ -1,5 +1,6 @@
 // Supplementary expedition rehearsals; loaded only by the existing DEV host gate.
 import * as base from './dev-scenes.mjs?v=galaxy-stories-100-20261213';
+import {DUSTS} from './dust-data.mjs?v=galaxy-stories-100-20261213';
 import {getDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
 import {startClock} from './economy.mjs?v=galaxy-stories-100-20261213';
 import {syncCollection} from './collection-book.mjs?v=galaxy-stories-100-20261213';
@@ -8,7 +9,7 @@ import {giveStarGift} from './star-gifts.mjs?v=galaxy-stories-100-20261213';
 import {creditReturn} from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
 import {light} from './constellation.mjs?v=galaxy-stories-100-20261213';
 export * from './dev-scenes.mjs?v=galaxy-stories-100-20261213';
-const extra={stockEmpty:'발견 완료 · 재료 소진',stockGiftDone:'발견 완료 · 선물 후 재료 소진',afterShort:'발견 완료 · 제작 재료 1개 부족',afterOrnament:'발견 완료 · 장식 제작 가능',afterGift:'발견 완료 · 오늘 선물 완료',returnFinal:'탐험 · 마지막 별자리 이야기 귀환',returnGift:'탐험 · 선물 추천 귀환',returnAlternate:'탐험 · 다른 별 선택'};
+const extra={growthPair:'성장 목표 · 합칠 별',growthObserve:'성장 목표 · 마지막 관측',stockEmpty:'발견 완료 · 재료 소진',stockGiftDone:'발견 완료 · 선물 후 재료 소진',afterShort:'발견 완료 · 제작 재료 1개 부족',afterOrnament:'발견 완료 · 장식 제작 가능',afterGift:'발견 완료 · 오늘 선물 완료',returnFinal:'탐험 · 마지막 별자리 이야기 귀환',returnGift:'탐험 · 선물 추천 귀환',returnAlternate:'탐험 · 다른 별 선택'};
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
  if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
@@ -18,7 +19,14 @@ export function sceneLabel(scene){return scene&&Object.hasOwn(extra,scene.mode)?
 export function sceneState(scene,now=Date.now()){
  if(!Object.hasOwn(extra,scene.mode))return base.sceneState(scene,now);
  const s=base.sceneState({...scene,mode:'detail'},now),d=s.dusts[0],j=journal(s);
- if(['afterShort','afterOrnament','afterGift','stockEmpty','stockGiftDone'].includes(scene.mode)){
+ if(scene.mode==='growthPair'||scene.mode==='growthObserve'){
+  s.collectionBook.discovered=DUSTS.map(info=>info.id);
+  if(scene.mode==='growthObserve'){d.xp=10;d.readStories=[0,1,2,3,4];}
+  else {
+   const partner={...d,uid:s.nextUid++,nickname:'',readStories:[...d.readStories]};
+   s.dusts.push(partner);startClock(s,partner,now);
+  }
+ }else if(['afterShort','afterOrnament','afterGift','stockEmpty','stockGiftDone'].includes(scene.mode)){
   j.counts[0]=1;j.counts[1]=1;j.blueprints[0]=true;j.stock[0]=2;
   if(scene.mode!=='afterShort'){
    j.crafted[0]=true;j.placed[0]=true;

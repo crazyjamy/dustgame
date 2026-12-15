@@ -1762,13 +1762,23 @@ function renderHeader(){
  $('#lifeUnread').textContent=unread?'+'+unread:'';
 }
 
-function careDock(active){return `<section class="care-dock care-panel compact-dock" aria-labelledby="dustPopupName"><div class="compact-top"><div class="compact-profile">${dustPortrait(active,journeyComplete(active))}${starIdentity(active,'dustPopupName')}</div><div class="compact-actions">
- ${selectedIncome()}
- <button class="text-button" data-detail="${active.id}" data-detail-uid="${active.uid}" aria-label="별 상세보기" title="별 상세보기">${uiIcon('detail')}</button>
- <button class="text-button" data-store="${active.uid}" aria-label="보관하기" title="보관하기">${uiIcon('storage')}</button>
-${!remainingCompanion(state,active)||mergeCandidates(state,active.uid).length?`<button class="button primary" data-open-merge="${active.uid}" aria-label="${active.xp>=10?'최고 레벨':'별 합치기'}" title="${active.xp>=10?'최고 레벨':'별 합치기'}" ${active.xp>=10?'disabled':''}>${uiIcon(active.xp>=10?'check':'merge')}</button>`:''}
- </div></div>${hasJourney(active)?journeyCue(active):''}</section>`;}
-
+function careDock(active){
+ const canShowMerge=!remainingCompanion(state,active)||mergeCandidates(state,active.uid).length>0;
+ const maxLevel=active.xp>=10;
+ const mergeLabel=maxLevel?tripCopy('최고 레벨','Max level'):tripCopy('별 합치기','Merge stars');
+ return `<section class="care-dock care-panel compact-dock star-quick" aria-labelledby="dustPopupName">
+  <div class="compact-top">
+   <div class="compact-profile">${dustPortrait(active,journeyComplete(active))}${starIdentity(active,'dustPopupName')}</div>
+   ${selectedIncome()}
+   <div class="compact-actions">
+    <button class="button secondary" data-detail="${active.id}" data-detail-uid="${active.uid}">${uiIcon('detail')}<span>${tripCopy('별 상세보기','Star profile')}</span></button>
+    <button class="button secondary" data-store="${active.uid}">${uiIcon('storage')}<span>${tripCopy('보관하기','Store')}</span></button>
+    ${canShowMerge?`<button class="button primary" data-open-merge="${active.uid}" ${maxLevel?'disabled':''}>${uiIcon(maxLevel?'check':'merge')}<span>${mergeLabel}</span></button>`:''}
+   </div>
+  </div>
+  ${hasJourney(active)?journeyCue(active):''}
+ </section>`;
+}
 
 function hideDustPopup(restoreFocus=false){
  const uid=dustPopupUid;

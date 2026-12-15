@@ -181,3 +181,55 @@
 /* A note within a reading group uses a divider, not another card. */
 #modal .archive-observation { display: grid; gap: var(--space-related); padding-block-start: var(--space-action); border-block-start: 1px solid var(--color-border-subtle); min-width: 0; }
 #modal .archive-observation h4 { margin: 0; text-align: start; color: var(--color-text-primary); }
+
+/* The home star picker shares its popup shell with furniture. */
+#dustPopup .star-quick .compact-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-related);
+  align-items: center;
+}
+#dustPopup .star-quick .compact-profile { gap: var(--space-related); }
+#dustPopup .star-quick .compact-name { flex-wrap: nowrap; }
+#dustPopup .star-quick .compact-name h2 { max-width: none; }
+#dustPopup .star-quick .star-meta { overflow-wrap: anywhere; }
+#dustPopup .star-quick .compact-income {
+  display: grid;
+  place-items: center;
+  min-width: var(--size-reading-target);
+  min-height: var(--size-reading-target);
+}
+#dustPopup .star-quick .compact-actions {
+  grid-column: 1 / -1;
+  margin: 0;
+  gap: var(--space-related);
+  align-items: stretch;
+}
+#dustPopup .star-quick .compact-actions .button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-caption);
+  min-width: var(--size-reading-target);
+  min-height: var(--size-primary-touch-target);
+  padding: var(--space-caption);
+  font-size: var(--text-meta);
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#dustPopup .star-quick .compact-actions .ui-icon { width: 18px; height: 18px; }
+#main #dustPopup .star-quick .journey-cue {
+  margin-top: var(--space-action);
+  text-align: start;
+}
+@media (min-width: 701px) {
+  #dustPopup .star-quick .compact-top { grid-template-columns: minmax(0, 1fr) auto 54%; }
+  #dustPopup .star-quick .compact-actions { grid-column: 3; }
+  #dustPopup .star-quick .compact-actions .button {
+    flex-direction: row;
+    min-height: var(--size-reading-target);
+  }
+}

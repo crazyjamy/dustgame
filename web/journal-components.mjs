@@ -11,7 +11,7 @@ export function postcardCard({title, body, sender, about, color, portrait = '', 
     <p class="postcard-body">${escapeText(body)}</p>
     <footer><span class="postcard-signature">${portrait ? `<span class="sender-portrait" aria-hidden="true">${portrait}</span>` : ''}<span>${escapeText(sender)} 보냄</span></span>
       ${date ? `<small>${escapeText(date)}</small>` : ''}</footer>
-    ${about ? `<details class="postcard-about"><summary>보낸 별의 소개</summary><p>${escapeText(about.story)}</p><p>“${escapeText(about.quote)}”</p></details>` : ''}
+    ${about ? `<details class="postcard-about"><summary>보낸 별의 소개</summary><p>${escapeText(about.story)}</p><p data-star-speech>“${escapeText(about.quote)}”</p></details>` : ''}
   </article>`;
 }
 

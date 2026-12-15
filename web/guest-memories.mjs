@@ -1,4 +1,4 @@
-import {propZone,currentZone,zoneCount,validName} from './galaxy-zones.mjs?v=public-growth32-20261215';
+import {propZone,currentZone,zoneCount,validName} from './galaxy-zones.mjs?v=public-growth35-20261215';
 // Guest identities do not add a star to the catalog or take up a space.
 export const guestLevel=30;
 export const visitors=[

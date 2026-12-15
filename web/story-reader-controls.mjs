@@ -1,4 +1,4 @@
-import {uiIcon} from './ui-icons.mjs?v=public-growth32-20261215';
+import {uiIcon} from './ui-icons.mjs?v=public-growth35-20261215';
 
 export function storyNavigation(copy, previous, next, label, position, count) {
   const location = copy(label + ' · 열린 ' + count + '편 중 ' + position + '번째',

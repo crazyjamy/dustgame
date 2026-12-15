@@ -1,4 +1,4 @@
-import catalog from './constellation-catalog.mjs?v=public-growth32-20261215';
+import catalog from './constellation-catalog.mjs?v=public-growth35-20261215';
 
 // J2000 right ascension (hours), declination (degrees), apparent magnitude.
 const figures = catalog.map(({name, stars, edges}) => [name, stars, edges]);

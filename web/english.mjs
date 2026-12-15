@@ -1,15 +1,15 @@
-import {POSTCARD_TITLES} from './postcard-titles.mjs?v=public-growth32-20261215';
-import {DUSTS} from './dust-data.mjs?v=public-growth32-20261215';
-import interfaceCopy from './en-interface.mjs?v=public-growth32-20261215';
-import skyA from './en-sky-a.mjs?v=public-growth32-20261215';
-import skyB from './en-sky-b.mjs?v=public-growth32-20261215';
-import skyC from './en-sky-c.mjs?v=public-growth32-20261215';
-import stars from './en-stars.mjs?v=public-growth32-20261215';
-import * as memories from './en-memories.mjs?v=public-growth32-20261215';
-import * as world from './en-world.mjs?v=public-growth32-20261215';
-import controlsA from './en-ui-patterns-a.mjs?v=public-growth32-20261215';
-import controlsB from './en-ui-patterns-b.mjs?v=public-growth32-20261215';
-import controlsC from './en-ui-patterns-c.mjs?v=public-growth32-20261215';
+import {POSTCARD_TITLES} from './postcard-titles.mjs?v=public-growth35-20261215';
+import {DUSTS} from './dust-data.mjs?v=public-growth35-20261215';
+import interfaceCopy from './en-interface.mjs?v=public-growth35-20261215';
+import skyA from './en-sky-a.mjs?v=public-growth35-20261215';
+import skyB from './en-sky-b.mjs?v=public-growth35-20261215';
+import skyC from './en-sky-c.mjs?v=public-growth35-20261215';
+import stars from './en-stars.mjs?v=public-growth35-20261215';
+import * as memories from './en-memories.mjs?v=public-growth35-20261215';
+import * as world from './en-world.mjs?v=public-growth35-20261215';
+import controlsA from './en-ui-patterns-a.mjs?v=public-growth35-20261215';
+import controlsB from './en-ui-patterns-b.mjs?v=public-growth35-20261215';
+import controlsC from './en-ui-patterns-c.mjs?v=public-growth35-20261215';
 // Player-facing copy. Source text and save identifiers remain in their original language.
 const copy = new Map(`
 게임 사용법 · 처음 안내|Welcome guide

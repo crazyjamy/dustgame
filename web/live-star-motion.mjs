@@ -1,8 +1,8 @@
-import {motionMs} from './motion-time.mjs?v=public-growth32-20261215';
-import {motionGate} from './star-emotion-policy.mjs?v=public-growth32-20261215';
-import {idleGiftFace,mountGiftFace,sampleGiftFace} from './gift-face-tween.mjs?v=public-growth32-20261215';
-import {giftMotion,emotionMotion} from './gift-motion.mjs?v=public-growth32-20261215';
-import {DUSTS} from './dust-data.mjs?v=public-growth32-20261215';
+import {motionMs} from './motion-time.mjs?v=public-growth35-20261215';
+import {motionGate} from './star-emotion-policy.mjs?v=public-growth35-20261215';
+import {idleGiftFace,mountGiftFace,sampleGiftFace} from './gift-face-tween.mjs?v=public-growth35-20261215';
+import {giftMotion,emotionMotion} from './gift-motion.mjs?v=public-growth35-20261215';
+import {DUSTS} from './dust-data.mjs?v=public-growth35-20261215';
 const gate=motionGate();
 export const stopLiveMotion=()=>gate.stop();
 export const liveMotionKind=()=>gate.current?.kind;

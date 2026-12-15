@@ -1,6 +1,6 @@
-import {personality,localDay} from './dust-life.mjs?v=public-growth32-20261215';
-import {isAway} from './adventures.mjs?v=public-growth32-20261215';
-import {DUSTS} from './dust-data.mjs?v=public-growth32-20261215';
+import {personality,localDay} from './dust-life.mjs?v=public-growth35-20261215';
+import {isAway} from './adventures.mjs?v=public-growth35-20261215';
+import {DUSTS} from './dust-data.mjs?v=public-growth35-20261215';
 const mapping={rug:0,cushion:0,plant:0,basket:0,bookshelf:1,lamp:1,musicbox:1,windchime:2,hourglass:2,teacup:2};
 export const preferredMaterial=id=>mapping[personality(id).favorite.id];
 export function initStarGifts(s){

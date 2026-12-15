@@ -1,4 +1,4 @@
-import {spaceItemArt} from './space-items.mjs?v=public-growth32-20261215';
+import {spaceItemArt} from './space-items.mjs?v=public-growth35-20261215';
 const shapes={
 
 

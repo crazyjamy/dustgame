@@ -1,4 +1,4 @@
-import { english } from './english.mjs?v=public-growth32-20261215';
+import { english } from './english.mjs?v=public-growth35-20261215';
 
 const attributes = ['aria-label', 'title', 'placeholder', 'data-tooltip', 'data-short'];
 let language = 'ko';

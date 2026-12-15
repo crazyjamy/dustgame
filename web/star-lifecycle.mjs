@@ -1,11 +1,11 @@
-import {currentZone,setStarZone,rememberDropZone} from './galaxy-zones.mjs?v=public-growth32-20261215';
-import {syncReceiver} from './receiver.mjs?v=public-growth32-20261215';
-import {sparkleDay} from './daily-sparkles.mjs?v=public-growth32-20261215';
-import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=public-growth32-20261215';
-import {goldProduction, startClock} from './economy.mjs?v=public-growth32-20261215';
-import {DUSTS, STORIES} from './dust-data.mjs?v=public-growth32-20261215';
-import {localDay} from './dust-life.mjs?v=public-growth32-20261215';
-import {isAway} from './adventures.mjs?v=public-growth32-20261215';
+import {currentZone,setStarZone,rememberDropZone} from './galaxy-zones.mjs?v=public-growth35-20261215';
+import {syncReceiver} from './receiver.mjs?v=public-growth35-20261215';
+import {sparkleDay} from './daily-sparkles.mjs?v=public-growth35-20261215';
+import {hasHomeSpace, hasStorageSpace, homeCount, roomCapacity} from './rooms.mjs?v=public-growth35-20261215';
+import {goldProduction, startClock} from './economy.mjs?v=public-growth35-20261215';
+import {DUSTS, STORIES} from './dust-data.mjs?v=public-growth35-20261215';
+import {localDay} from './dust-life.mjs?v=public-growth35-20261215';
+import {isAway} from './adventures.mjs?v=public-growth35-20261215';
 
 export const completedSpecies = (s, id) => Object.hasOwn(s.finalObservations || {}, id);
 export const remainingSpecies = s => DUSTS.filter(d => !completedSpecies(s, d.id));

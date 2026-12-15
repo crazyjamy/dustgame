@@ -9,13 +9,13 @@ const sections = [
         links: [['useAnimations', 'https://useanimations.com/#icons']]
       },
       {
-        name: 'DM Sans', license: 'SIL OFL 1.1', file: 'licenses/dm-sans-OFL.txt',
-        description: ['영문과 숫자를 표시하는 글꼴이에요. Google Fonts에서 불러와요.', 'The game loads this typeface from Google Fonts for Latin text and numbers.'],
-        links: [['DM Sans', 'https://fonts.google.com/specimen/DM+Sans']]
+        name: 'Noto Serif KR', license: 'SIL OFL 1.1', file: 'licenses/noto-serif-kr-OFL.txt',
+        description: ['한국어와 영어 이야기 본문에 쓰는 글꼴이에요. Google Fonts에서 불러와요.', 'The game loads this typeface from Google Fonts for Korean and English story text.'],
+        links: [['Noto Serif KR', 'https://fonts.google.com/noto/specimen/Noto+Serif+KR']]
       },
       {
         name: 'Noto Sans KR', license: 'SIL OFL 1.1', file: 'licenses/noto-sans-kr-OFL.txt',
-        description: ['한글을 표시하는 글꼴이에요. Google Fonts에서 불러와요.', 'The game loads this typeface from Google Fonts for Korean text.'],
+        description: ['한국어와 영어 메뉴 및 버튼에 쓰는 글꼴이에요. Google Fonts에서 불러와요.', 'The game loads this typeface from Google Fonts for Korean and English interface text.'],
         links: [['Noto Sans KR', 'https://fonts.google.com/noto/specimen/Noto+Sans+KR']]
       }
     ]

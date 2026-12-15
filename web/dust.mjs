@@ -685,13 +685,13 @@ function storyBookSection(section,uid,empty,friendHint=''){
  }else{
   content=recordGroup(entries.map(row),'','divided','group');
  }
- return `<section class="shared-record-section" aria-labelledby="record-heading-${id}"><header><h3 id="record-heading-${id}">${title}</h3><small>${count}</small></header>${friendHint&&!entries.length?`<p class="help-text">${friendHint}</p>`:''}${entries.length?content:friendHint?'':`<p class="shared-record-empty">${empty[id]}</p>`}</section>`;
+ return `<section class="shared-record-section" aria-labelledby="record-heading-${id}"><header><h3 data-section-title id="record-heading-${id}">${title}</h3><small>${count}</small></header>${friendHint&&!entries.length?`<p class="help-text">${friendHint}</p>`:''}${entries.length?content:friendHint?'':`<p class="shared-record-empty">${empty[id]}</p>`}</section>`;
 }
 
 function sharedStoryBook(uid){
  const d=state.dusts.find(x=>x.uid===uid);if(!d)return;
  const sections=sharedRecords(state,d),clue=nextStoryClue(state,d),empty={growth:'아직 열린 성장 이야기가 없어요.',postcards:'아직 도착한 엽서와 여행 이야기가 없어요.',place:'함께 쌓은 자리의 추억이 여기에 남아요.',friends:'친구와 나눈 순간이 여기에 남아요.'};
- storyModal('records',()=>sharedStoryBook(uid),'함께 쓴 이야기',`<header class="shared-book-profile">${dustPortrait(d,journeyComplete(d))}<div><h3>${esc(dustName(d))}</h3><p>${sharedRecordSummary(d)}</p></div></header><section class="first-meeting"><h3>${tripCopy('첫 만남','First meeting')}</h3><p>${esc(displayCopy(getDust(d.id).story))}</p></section>${clue.action==='book'?'':`<div class="shared-book-clue"><button class="text-button detail-link" data-record-clue="${uid}">다음 단서 · ${esc(clue.label)}</button></div>`}<div class="shared-record-sections">${sections.map(section=>storyBookSection(section,uid,empty,section.id==='friends'?friendshipHint(d,section.entries):'')).join('')}</div>${observationEntry(d)}<button class="text-button detail-link shared-detail-return" data-detail="${d.id}" data-detail-uid="${uid}">별 상세보기</button>`);
+ storyModal('records',()=>sharedStoryBook(uid),'함께 쓴 이야기',`<header class="shared-book-profile">${dustPortrait(d,journeyComplete(d))}<div><h3>${esc(dustName(d))}</h3><p>${sharedRecordSummary(d)}</p></div></header><section class="first-meeting"><h3 data-section-title>${tripCopy('첫 만남','First meeting')}</h3><p>${esc(displayCopy(getDust(d.id).story))}</p></section>${clue.action==='book'?'':`<div class="shared-book-clue"><button class="text-button detail-link" data-record-clue="${uid}">다음 단서 · ${esc(clue.label)}</button></div>`}<div class="shared-record-sections">${sections.map(section=>storyBookSection(section,uid,empty,section.id==='friends'?friendshipHint(d,section.entries):'')).join('')}</div>${observationEntry(d)}<button class="text-button detail-link shared-detail-return" data-detail="${d.id}" data-detail-uid="${uid}">별 상세보기</button>`);
  $('.modal-card').classList.add('shared-story-dialog');
 }
 function readGrowthStory(dust,index){

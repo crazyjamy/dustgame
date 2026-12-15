@@ -229,3 +229,23 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
   gap: var(--space-caption);
   overflow-wrap: anywhere;
 }
+
+#modal .shared-story-dialog .first-meeting h3 {
+  color: var(--color-text-primary);
+}
+#modal .shared-story-dialog .first-meeting p {
+  margin-block-start: var(--space-related);
+  line-height: 1.6;
+}
+#modal .shared-story-dialog .shared-record-section > header {
+  flex-wrap: wrap;
+  gap: var(--space-related);
+  margin-block-end: var(--space-related);
+}
+#modal .shared-story-dialog .shared-record-section > :is(.shared-record-empty, .help-text) {
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-body);
+  line-height: 1.6;
+  text-align: start;
+}

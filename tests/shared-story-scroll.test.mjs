@@ -16,3 +16,11 @@ test('shared story profile furniture and star art use the same responsive footpr
  assert.match(css, /@media \(max-width: 600px\) \{\s*#modal \.shared-story-dialog \.shared-book-profile > :is\(\.dust-art, \.furniture-art\) \{[^}]*width: 52px;[^}]*height: 52px;/s);
  assert.match(read('index.html'), /notebook-layout\.css\?v=shared-story-scroll-1/);
 });
+
+test('story list headings use the section role and empty hints share the first row inset',()=>{
+ const source=read('dust.mjs'), css=read('notebook-layout.css');
+ assert.match(source,/first-meeting"><h3 data-section-title>/);
+ assert.match(source,/data-section-title id="record-heading-\$\{id\}"/);
+ assert.match(css,/\.shared-record-section > header \{[^}]*flex-wrap: wrap;[^}]*margin-block-end: var\(--space-related\)/);
+ assert.match(css,/\.shared-record-section > :is\(\.shared-record-empty, \.help-text\) \{\s*margin: 0;\s*padding: 0;/);
+});

@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync, copyFileSync, readFileSync, readdirSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
+
+const web = new URL('../web/',import.meta.url);
+test('hosted build ships one content-addressed entry and keeps the source page intact', t => {
+  const dir = mkdtempSync(join(tmpdir(),'dust-web-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  for (const file of readdirSync(web).filter(f=>f.endsWith('.mjs') || ['index.html','VERSION.json','build.cjs'].includes(f))) {
+    copyFileSync(new URL(file,web),join(dir,file));
+  }
+  execFileSync(process.execPath,[join(dir,'build.cjs')]);
+  const html = readFileSync(join(dir,'dist/index.html'),'utf8');
+  assert.equal(html.match(/<script type="module"/g).length,1);
+  const [,file] = html.match(/src="(game-[a-f0-9]+\.mjs)"/);
+  const bundle = readFileSync(join(dir,'dist',file),'utf8');
+  assert.equal(file,'game-'+createHash('sha256').update(bundle).digest('hex').slice(0,16)+'.mjs');
+  assert.doesNotMatch(bundle,/from\s*["']\.\/[^"']+\.mjs\?v=/);
+  assert.match(readFileSync(join(dir,'index.html'),'utf8'),/src="dust.mjs\?v=/);
+  assert.deepEqual(readFileSync(join(dir,'dist/VERSION.json')),readFileSync(join(dir,'VERSION.json')));
+});
+
+test('a slow startup offers manual retry without exposing the uninitialized game',()=>{
+  const html = readFileSync(new URL('index.html',web),'utf8');
+  const script = html.split('id="startup"')[1].split('<script>')[1].split('</script>')[0];
+  const retry={hidden:true}, startup={firstElementChild:{},querySelector:()=>retry};
+  let timeout, reloads=0;
+  runInNewContext(script,{
+    document:{getElementById:()=>startup,documentElement:{classList:{contains:()=>true}}},
+    navigator:{language:'en'}, location:{reload:()=>reloads++},
+    setTimeout(fn,ms){assert.equal(ms,10000);timeout=fn;}
+  });
+  assert.equal(retry.hidden,true);
+  timeout();
+  assert.equal(retry.hidden,false);
+  assert.equal(reloads,0);
+  retry.onclick();
+  assert.equal(reloads,1);
+  assert.doesNotMatch(html,/classList.remove\("booting"\)/);
+});

@@ -680,7 +680,7 @@ function storyBookSection(section,uid,empty,friendHint=''){
   count=tripCopy('열린 이야기 '+opened+' / '+chapters.length+'편',opened+' / '+chapters.length+' unlocked');
   const steps=chapters.map(e=>storyStep(e.available,rowOptions(e))).join('');
   content=`<ol class="growth-timeline" role="list">${steps}</ol>`+recordGroup(entries.filter(e=>e.kind!=='growth').map(row),'','divided','group');
- }else if(id==='friends'){
+ }else if(id==='friends'||id==='place'){
   content=recordGroup(entries.map(e=>storyRow({...rowOptions(e),surface:e.available?'card':'muted'})),'','cards');
  }else{
   content=recordGroup(entries.map(row),'','divided','group');
@@ -1257,8 +1257,22 @@ function giftProfile(star,resident){
 }
 function openStarGift(uid){
  const star=state.dusts.find(x=>x.uid===uid),status=giftStatus(state,uid);if(!star||!status.eligible||status.done)return;
- const j=journal(state),title=tripCopy('별에게 선물하기','Give a star a gift');
- modal(title,`<section class="trip-report" data-card-surface="surface"><p data-card-part="description">${tripCopy('탐험 재료 하나를 마음으로 전해요. 하루 한 번, 보상이나 성장에는 영향이 없어요.','Share one expedition material. Once a day, with no effect on rewards or growth.')}</p><form id="giftForm">${destinations.map((d,i)=>`<label class="gift-choice"><input type="radio" name="gift" value="${i}" ${j.stock[i]<1?'disabled':''}> ${icon(d.materialArt)}<span>${esc(displayCopy(d.material))}${status.known&&preferredMaterial(star.id)===i?' · '+tripCopy('좋아해요','Favorite'):''}</span><small data-card-part="meta">${j.stock[i]}</small></label>`).join('')}<p data-card-part="description" id="giftWarning" class="help-text" role="status">${j.stock.every(n=>n<1)?tripCopy("탐험이나 작은 상점에서 재료를 모을 수 있어요.","Collect materials on expeditions or in the little shop."):""}</p><button data-card-part="action" id="giftConfirm" class="button primary full" type="submit" disabled>${tripCopy('재료 1개 선물하기','Give 1 material')}</button></form><button data-card-part="action" class="button secondary full" id="giftBack">${tripCopy('별 상세로','Back to star')}</button></section>`,()=>{
+ const j=journal(state),name=esc(star.nickname||displayCopy(getDust(star.id).name));
+ const title=tripCopy(name+'에게 선물하기','Give '+name+' a gift');
+ const choices=destinations.map((d,i)=>{
+  const stock=j.stock[i];
+  const favorite=status.known&&preferredMaterial(star.id)===i;
+  return `<label class="gift-choice"><input type="radio" name="gift" value="${i}" ${stock<1?'disabled':''}>
+   ${icon(d.materialArt)}<span>${esc(displayCopy(d.material))}${favorite?' · '+tripCopy('좋아해요','Favorite'):''}</span>
+   <small>${tripCopy(stock+'개',stock+' owned')}</small></label>`;
+ }).join('');
+ modal(title,`<form id="giftForm" class="star-gift-form">
+  <p>${tripCopy('하루 한 번, 탐험 재료 1개를 건넬 수 있어요.','Give one expedition material per day.')}</p>
+  <div role="radiogroup" aria-label="${tripCopy('선물할 재료','Gift material')}" data-card-surface="group">${choices}</div>
+  <p id="giftWarning" class="help-text" role="status">${j.stock.every(n=>n<1)?tripCopy('탐험이나 작은 상점에서 재료를 모을 수 있어요.','Collect materials on expeditions or in the little shop.'):''}</p>
+  <button id="giftConfirm" class="button primary full" type="submit" disabled>${tripCopy('재료 1개 선물하기','Give 1 material')}</button>
+  <button class="text-button detail-link" type="button" id="giftBack">${tripCopy('별 상세로','Back to star')}</button>
+ </form>`,()=>{
   const form=$('#giftForm'),confirm=$('#giftConfirm'),warning=$('#giftWarning');
   $('#giftBack').onclick=()=>detail(star.id,uid);
   form.onchange=()=>{const v=form.querySelector(':checked');if(!v)return;const i=Number(v.value);confirm.disabled=false;warning.textContent=reserveWarning(state,i,1)?tripCopy('선물 후 '+(j.stock[i]-1)+'개 남아요. '+destinations[i].furniture+' 제작에는 3개가 필요해요.','After gifting: '+(j.stock[i]-1)+' left. '+displayCopy(destinations[i].furniture)+' needs 3 to craft.'):tripCopy('선물 후 '+(j.stock[i]-1)+'개 남아요.',(j.stock[i]-1)+' left after gifting.');};

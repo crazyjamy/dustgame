@@ -1972,11 +1972,12 @@ function showFurnitureActions(item,refresh=false){
  const lv=crafted?journal(state).levels[i]:furnitureLevel(state,f.id);
  const price=crafted?(lv<10?tripUpgradePrice(lv):null):upgradeCost(state,f.id);
  const name=crafted?f.furniture:f.name,art=crafted?tripFurnitureArt(i,lv):furnitureArt(f.id,lv);
- const effect=crafted?`${f.name} 탐험 골드 +${lv-1}`:furnitureEffect(state,f.id);
+ const effect=crafted?tripFurnitureEffect(f,lv):furnitureEffect(state,f.id);
  const storyAttr=crafted?`data-trip-story="${i}"`:`data-furniture-story="${f.id}:${lv-1}"`;
  const upgradeAttr=crafted?`data-trip-upgrade="${i}"`:`data-upgrade-furniture="${f.id}"`;
- const clue=price===null?'':crafted?`${price}골드로 Lv.${lv+1}이 되면 ${f.name} 탐험 골드가 +${lv}가 돼요.`:`${price}골드로 Lv.${lv+1}이 되면 ‘${FURNITURE_STORIES[f.id][lv][0]}’ 이야기가 열려요.`;
- const content=`<div class="compact-top"><div class="compact-profile"><span class="furniture-portrait">${art}</span><div><div class="compact-name"><h2 id="furniturePopupName">${esc(name)}</h2><b>Lv.${lv}</b></div><p class="effect-badge">${esc(effect)}</p></div></div><div class="compact-actions"><button class="text-button" aria-label="이야기 읽기" title="이야기 읽기" ${storyAttr}>${uiIcon("story")}</button></div></div>${clue?clueNote(clue,tripCopy('다음 레벨','Next level')):''}${furnitureUpgradeRow(crafted?f.art:f.id,lv,price,upgradeAttr)}`;
+ const next=crafted?tripFurnitureEffect(f,lv+1):nextFurnitureEffect(f.id,lv);
+ const clue=upgradePreview(crafted?f.art:f.id,lv,effect,next);
+ const content=`<div class="compact-top"><div class="compact-profile"><span class="furniture-portrait">${art}</span><div><div class="compact-name"><h2 id="furniturePopupName">${esc(name)}</h2><b>Lv.${lv}</b></div><p class="effect-badge">${esc(effect)}</p></div></div><div class="compact-actions"><button class="text-button" aria-label="이야기 읽기" title="이야기 읽기" ${storyAttr}>${uiIcon("story")}</button></div></div>${clueNote(clue,next?'Lv.'+(lv+1):tripCopy('최고 레벨','Max level'))}${crafted?'':cushionUpgradePreview(f.id,lv)}${furnitureUpgradeRow(crafted?f.art:f.id,lv,price,upgradeAttr)}`;
  if(refresh){
   const card=host.querySelector('#furnitureActions');
   if(card){card.innerHTML=content;return;}
@@ -2007,8 +2008,11 @@ function refreshFurnitureUpgrade(button){
   const updatedCard=nextCardParent.children[cardIndex];
   for(const section of updatedCard.querySelectorAll('details'))section.open=expanded.includes(section.dataset.shelfSection);
   for(const other of document.querySelectorAll('.furniture-card [data-upgrade-furniture],.furniture-card [data-trip-upgrade]')){
-   const price=other.hasAttribute('data-trip-upgrade')?tripUpgradePrice(journal(state).levels[Number(other.dataset.tripUpgrade)]):upgradeCost(state,other.dataset.upgradeFurniture);
+   const crafted=other.hasAttribute('data-trip-upgrade');
+   const level=crafted?journal(state).levels[Number(other.dataset.tripUpgrade)]:furnitureLevel(state,other.dataset.upgradeFurniture);
+   const price=crafted?tripUpgradePrice(level):upgradeCost(state,other.dataset.upgradeFurniture);
    other.disabled=state.gold<price;
+   other.textContent=upgradeLabel(level,price);
   }
   const designId=trip?destinations[id].art:id;
   const next=document.querySelector(selector+':enabled')||document.querySelector(`[data-design="${designId}"]`)||document.querySelector(trip?`[data-trip-story="${id}"]`:`[data-furniture-story^="${id}:"]`);
@@ -2177,12 +2181,34 @@ document.addEventListener('click',e=>{
 
 function roomGestureTools(){return `<div class="room-placement">${zoneButton()}<button class="button ${placementMode?'primary':'secondary'}" id="togglePlacement" aria-pressed="${placementMode}" aria-label="${placementMode?'배치 끝내기':'배치하기'}" title="${placementMode?'배치 끝내기':'배치하기'}">${uiIcon(placementMode?'check':'move')}<span class="desktop-label">${placementMode?'배치 끝내기':'배치하기'}</span></button>${placementMode?`<button id="togglePlacementStars" class="button secondary" aria-label="별 숨기기" aria-pressed="${hidePlacementStars}" title="${hidePlacementStars?'별 다시 표시':'별 숨기기'}">${uiIcon(hidePlacementStars?'eyeOff':'eye')}<span class="desktop-label">${hidePlacementStars?'별 숨김':'별 표시'}</span></button>`:''}<small>${placementMode?'원하는 곳으로 끌어다 놓으세요':'길게 눌러도 옮길 수 있어요'}</small></div>`;}
 
-function upgradeLock(level){
+function tripFurnitureEffect(destination,level){
+ if(level>10)return null;
+ if(level===1)return tripCopy('탐험 골드 보너스 없음','No expedition gold bonus');
+ return destination.name+' 탐험 골드 +'+(level-1);
+}
+function nextFurnitureEffect(id,level){
+ if(level>=10)return null;
+ return furnitureEffect({...state,furnitureLevels:{...state.furnitureLevels,[id]:level+1}},id);
+}
+function upgradePreview(id,level,current,next){
+ if(!next)return tripCopy('모든 강화가 끝났어요.','All upgrades complete.');
+ const effect=current===next?tripCopy('효과 동일','Same effect'):displayCopy(next);
+ const title=FURNITURE_STORIES[id]?.[level]?.[0];
+ return title?effect+tripCopy(' · 새 이야기 〈'+title+'〉',' · New story: '+displayCopy(title)):effect;
+}
+function upgradeLabel(level,price){
+ const cost=price.toLocaleString(userPrefs.language);
+ const missing=(price-state.gold).toLocaleString(userPrefs.language);
+ const action=state.gold<price?tripCopy(missing+'골드 부족',missing+' gold short'):tripCopy('Lv.'+(level+1)+'로 강화','Upgrade to Lv.'+(level+1));
+ return tripCopy(cost+'골드',cost+' gold')+' · '+action;
+}
+function upgradeLock(level,price){
  const target=upgradeGalaxy[level+1];
- return '<small data-card-part="meta">'+tripCopy('은하계 Lv.'+target+'부터 강화 가능','Upgrade at galaxy Lv.'+target)+'</small>';
+ const cost=price.toLocaleString(userPrefs.language);
+ return '<small data-card-part="meta">'+tripCopy(cost+'골드 · 은하계 Lv.'+target+'부터 강화 가능',cost+' gold · Unlocks at galaxy Lv.'+target)+'</small>';
 }
 function furnitureUpgradeRow(id,level,price,action){
- const upgrade=price===null?'':!canUpgrade(state,level)?upgradeLock(level):`<button class="button primary action-compact" ${action} ${state.gold<price?'disabled':''}>${price} 골드 · Lv.${level+1}로 업그레이드</button>`;
+ const upgrade=price===null?'':!canUpgrade(state,level)?upgradeLock(level,price):`<button class="button primary action-compact" ${action} ${state.gold<price?'disabled':''}>${upgradeLabel(level,price)}</button>`;
  return ornamentControls(id,level,false,upgrade);
 }
 function cushionUpgradePreview(id,lv){
@@ -2190,14 +2216,14 @@ function cushionUpgradePreview(id,lv){
  const d=selected()||inRoom(state)[0];if(!d)return '';
  const placed={...state,decorations:[...new Set([...state.decorations,id])],furnitureLevels:{...state.furnitureLevels,[id]:lv}};
  const current=goldAmount(placed,d),next=goldAmount({...placed,furnitureLevels:{...placed.furnitureLevels,[id]:lv+1}},d);
- return `<p class="next-furniture-effect">${esc(tripCopy(dustName(d)+' · 배치 시 1회 골드 '+current+' → '+next,dustName(d)+' · Gold per cycle when placed: '+current+' → '+next))}</p>`;
+ return `<p class="next-furniture-effect">${esc(tripCopy(dustName(d)+' · 설치 시 1회 생산량 '+current+' → '+next,dustName(d)+' · Gold produced per cycle '+current+' → '+next))}</p>`;
 }
 function furnitureCard(f){
  const owned=state.ownedFurniture.includes(f.id), on=installed(state,f.id);
  const lv=furnitureLevel(state,f.id), price=upgradeCost(state,f.id);
  let growth='';
  if(owned){
-  const next=lv<10?furnitureEffect({...state,furnitureLevels:{...state.furnitureLevels,[f.id]:lv+1}},f.id):null;
+  const next=nextFurnitureEffect(f.id,lv);
   growth=(next?clueNote(next,'다음 레벨'):'<p data-card-part="meta" class="next-furniture-effect">모든 효과와 이야기가 열렸어요.</p>')+
    `<p data-card-part="description">${esc(FURNITURE_STORIES[f.id][lv-1][0])}</p>
     ${cushionUpgradePreview(f.id,lv)}${furnitureUpgradeRow(f.id,lv,price,`data-upgrade-furniture="${f.id}"`)}`;
@@ -2226,18 +2252,27 @@ function shelfHeader(title,art,placed,attribute,level){
 function leveledShelfCard({title,art,id,level,placed,placement,effect,next,price,upgrade,story,detail,unlockHint}){
  const effectLabel=placed?tripCopy('적용 중','Active'):tripCopy('설치 시','When placed');
  const summary=unlockHint||effectLabel+' · '+effect;
- const end=tripCopy('최고 레벨에 도달했어요.','Maximum level reached.');
- const effects=`<p data-card-part="description">${esc(effect)}</p><p data-card-part="description">${next?tripCopy('다음 레벨','Next level')+' · '+esc(next):end}</p>`;
- const upgradeButton=next&&!canUpgrade(state,level)?upgradeLock(level):next?`<button class="button secondary action-accent action-compact" data-card-part="action" ${upgrade} ${state.gold<price?'disabled':''}>${price} 골드 · Lv.${level+1}로 업그레이드</button>`:'';
+ let growth=`<small data-card-part="meta">${tripCopy('최고 레벨','Max level')}</small>`;
+ if(next){
+  const heading='Lv.'+(level+1)+(unlockHint?tripCopy(' 강화 비용',' cost'):tripCopy(' 강화 결과',' upgrade'));
+  const preview=unlockHint?'':`<p data-card-part="description">${esc(upgradePreview(id,level,effect,next))}</p>`;
+  const upgradeButton=canUpgrade(state,level)
+   ?`<button class="button secondary action-accent action-compact" data-card-part="action" ${upgrade} ${state.gold<price?'disabled':''}>${upgradeLabel(level,price)}</button>`
+   :upgradeLock(level,price);
+  growth=`<details class="ui-disclosure" data-shelf-section="growth">
+   ${disclosureSummary(tripCopy('강화 관리','Manage upgrades'))}
+   <section class="shelf-growth"><h3 data-card-part="title">${heading}</h3>${preview}${cushionUpgradePreview(id,level)}${upgradeButton}</section>
+  </details>`;
+ }
  return `<article class="furniture-card inventory-shelf-card ${placed?'placed':''}" data-card-surface="card">
   ${shelfHeader(title,art,placed,placement,level)}
   <p data-card-part="description">${esc(summary)}</p>
-  <details class="ui-disclosure" data-shelf-section="growth">${disclosureSummary(tripCopy('강화 관리','Manage upgrades'))}<section class="shelf-growth"><h3 data-card-part="title">${tripCopy('강화 효과','Upgrade effects')}</h3>${effects}${cushionUpgradePreview(id,level)}${upgradeButton}</section></details>
+  ${growth}
   <button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" ${detail}>${tripCopy('가구 상세','Furniture details')}</button></article>`;
 }
 function ownedShelfCard(f){
  const level=furnitureLevel(state,f.id);
- const next=level<10?furnitureEffect({...state,furnitureLevels:{...state.furnitureLevels,[f.id]:level+1}},f.id):null;
+ const next=nextFurnitureEffect(f.id,level);
  return leveledShelfCard({title:f.name,art:furnitureArt(f.id,level),id:f.id,level,placed:installed(state,f.id),
   placement:`data-furniture="${f.id}"`,effect:furnitureEffect(state,f.id),next,price:upgradeCost(state,f.id),
   upgrade:`data-upgrade-furniture="${f.id}"`,story:FURNITURE_STORIES[f.id][level-1][0],detail:`data-furniture-story="${f.id}:${level-1}"`});
@@ -3648,7 +3683,7 @@ function tripShop(){
 function tripShelfCard(i){
  const j=journal(state),d=destinations[i],level=j.levels[i];
  return leveledShelfCard({title:d.furniture,art:tripFurnitureArt(i,level),id:d.art,level,placed:j.placed[i],
-  placement:`data-trip-place="${i}"`,effect:d.name+' 탐험 골드 +'+(level-1),next:level<10?'탐험 골드 +'+level:null,
+  placement:`data-trip-place="${i}"`,effect:tripFurnitureEffect(d,level),next:tripFurnitureEffect(d,level+1),
   unlockHint:level===1?tripCopy('Lv.2부터 '+d.name+' 탐험 골드 +1','From Lv.2 · '+displayCopy(d.name)+' expedition gold +1'):'',
   price:tripUpgradePrice(level),upgrade:`data-trip-upgrade="${i}"`,detail:`data-trip-story="${i}"`});
 }
@@ -4298,7 +4333,13 @@ document.addEventListener('click',async e=>{
   }else result();
   return;
  }
- else {const action=['buy','craft','place','upgrade'].find(k=>b.hasAttribute('data-trip-'+k));if(!action)return;if(action==='place'&&!journal(state).placed[Number(a.tripPlace)]&&!hasFurnitureSpace(state))return fullFurnitureNotice();const snapshot=structuredClone(state);ok=workshop(state,action,Number(b.getAttribute('data-trip-'+action)));if(ok){if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}if(action==='upgrade')refreshFurnitureUpgrade(b);else render();
+ else {const action=['buy','craft','place','upgrade'].find(k=>b.hasAttribute('data-trip-'+k));if(!action)return;if(action==='place'&&!journal(state).placed[Number(a.tripPlace)]&&!hasFurnitureSpace(state))return fullFurnitureNotice();const snapshot=structuredClone(state);ok=workshop(state,action,Number(b.getAttribute('data-trip-'+action)));if(ok){if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}if(action==='upgrade'){
+  refreshFurnitureUpgrade(b);
+  const index=Number(a.tripUpgrade),trip=journal(state);
+  const bonus=trip.levels[index]-1;
+  const label=trip.placed[index]?tripCopy('적용 중','Active'):tripCopy('설치 시','When placed');
+  toast(label+' · '+displayCopy(destinations[index].name+' 탐험 골드 +'+bonus),'check');
+ }else render();
  if(action==='place')followShelfMove('[data-trip-place="'+a.tripPlace+'"]');
  if(action==='craft'){if(b.closest('.trip-blueprint'))document.getElementById('lumi-place-'+a.tripCraft)?.focus();toast(journal(state).placed[Number(a.tripCraft)]?tripCopy('제작·설치 완료 · 보관함 → 보유 설치물에서 관리해요.','Crafted and placed. See Storage → Your furniture.'):tripCopy('자리 부족 · 보관함 → 보유 설치물에 보관했어요.','No free slots. Stored in Storage → Your furniture.'),'check');}}return;}
  if(ok){if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}render();openTrips('trip');}

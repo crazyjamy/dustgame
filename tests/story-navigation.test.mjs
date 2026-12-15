@@ -15,3 +15,14 @@ for(const [position,count] of [[1,1],[1,3],[2,3],[3,3]]){
     assert.ok(html.includes(`${position} / ${count}`));
   });
 }
+
+test('reader groups controls with related spacing and keeps one gap before inline actions',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const css=await readFile(new URL('../web/action-surfaces.css',import.meta.url),'utf8');
+  const dock=css.match(/\.story-reader-page > \.reader-navigation\.story-page-nav \{([^}]+)\}/)[1];
+  assert.match(dock,/44px minmax\(0, 8rem\) 44px/);
+  assert.match(dock,/justify-content: center/);
+  assert.match(dock,/gap: var\(--space-related\)/);
+  assert.match(css,/p\.story-body:has\(\+ .button\) \{\s*margin-block-end: 0/);
+  assert.match(css,/p\.story-body \+ .button \{\s*margin-block-start: var\(--space-action\)/);
+});

@@ -48,3 +48,16 @@ test('each of the five shelter memories has its own observation and source', () 
   assert.equal(new Set(pages.map(page => page[2])).size, 5);
   assert.ok(pages.every(page => page[3].startsWith('https://')));
 });
+
+test('both languages share the UI typeface and narrative paragraphs use the story typeface', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const css = await readFile(new URL('../web/dust.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /DM[ +]Sans/);
+  assert.match(css, /body\{[^}]*font:[^}]*'Noto Sans KR',sans-serif/);
+  assert.match(css, /family=Noto\+Serif\+KR:wght@400/);
+  const rule = css.match(/#modal :is\(([^)]+)\)\s*\{\s*font-family: 'Noto Serif KR', serif;/);
+  assert.ok(rule);
+  assert.ok(rule[1].includes('.story-body'));
+  assert.ok(rule[1].includes('.postcard-body'));
+  assert.doesNotMatch(rule[1], /button|heading|title/);
+});

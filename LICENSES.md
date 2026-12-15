@@ -7,8 +7,8 @@
 | 요소 | 게임에서의 사용 | 저작권 표기와 원문 |
 | --- | --- | --- |
 | useAnimations 3.1.1 | 하트·달·음량의 동작, [별 표시 전환(Visibility V3)](https://useanimations.com/icons/visibility-v3), 설정 슬라이더, 보관함, 격자 대기 등 표준 조작의 도형과 움직임을 게임의 24px SVG·CSS에 맞춰 조정 | © 2018–2026 useAnimations · MIT. [배포본 원문](web/assets/useanimations-LICENSE.txt) · [아이콘 모음](https://useanimations.com/#icons) |
-| DM Sans | Google Fonts에서 불러오는 영문·숫자 글꼴 | © 2014 The DM Sans Project Authors · SIL Open Font License 1.1. [원문](web/assets/licenses/dm-sans-OFL.txt) · [공식 파일](https://github.com/google/fonts/blob/main/ofl/dmsans/OFL.txt) |
-| Noto Sans KR | Google Fonts에서 불러오는 한글 글꼴 | © 2014–2021 Adobe · SIL Open Font License 1.1. 원문에 예약 글꼴 이름 ‘Source’가 명시되어 있습니다. [원문](web/assets/licenses/noto-sans-kr-OFL.txt) · [공식 파일](https://github.com/google/fonts/blob/main/ofl/notosanskr/OFL.txt) |
+| Noto Serif KR | 한국어·영어 이야기 본문 | © 2012 Google Inc. · SIL Open Font License 1.1. [원문](web/assets/licenses/noto-serif-kr-OFL.txt) · [공식 파일](https://github.com/google/fonts/blob/main/ofl/notoserifkr/OFL.txt) |
+| Noto Sans KR | 한국어·영어 기본 UI | © 2014–2021 Adobe · SIL Open Font License 1.1. 원문에 예약 글꼴 이름 ‘Source’가 명시되어 있습니다. [원문](web/assets/licenses/noto-sans-kr-OFL.txt) · [공식 파일](https://github.com/google/fonts/blob/main/ofl/notosanskr/OFL.txt) |
 
 MIT 아이콘을 복제·수정해 배포할 때에는 저작권 표시와 허가문을 함께 제공합니다. OFL 글꼴 파일을 함께 배포하면 각 글꼴의 고지와 OFL 원문을 포함하고, 수정판을 만들 때는 해당 원문의 예약 이름 조건을 확인합니다.
 

@@ -1,0 +1,4 @@
+{
+  "buildCommand": "npx --yes --package=esbuild@0.28.2 -c 'node build.cjs'",
+  "outputDirectory": "dist"
+}

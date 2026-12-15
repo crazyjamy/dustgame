@@ -681,7 +681,7 @@ function storyBookSection(section,uid,empty,friendHint=''){
   count=tripCopy('열린 이야기 '+opened+' / '+chapters.length+'편',opened+' / '+chapters.length+' unlocked');
   const steps=chapters.map(e=>storyStep(e.available,rowOptions(e))).join('');
   content=`<ol class="growth-timeline" role="list">${steps}</ol>`+recordGroup(entries.filter(e=>e.kind!=='growth').map(row),'','divided','group');
- }else if(id==='friends'){
+ }else if(id==='friends'||id==='place'){
   content=recordGroup(entries.map(e=>storyRow({...rowOptions(e),surface:e.available?'card':'muted'})),'','cards');
  }else{
   content=recordGroup(entries.map(row),'','divided','group');

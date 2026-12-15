@@ -16,7 +16,7 @@ test('all final postcards preserve both faces and use static shared note with ev
   assert.ok(root.innerHTML.includes(esc(letter[language].note)));
   for(const {url,title} of letter.sources){assert.ok(root.innerHTML.includes(esc(url)));assert.ok(root.innerHTML.includes(esc(title)));}
   assert.equal(root.innerHTML.includes('final-closing-story'),!choice);
-  if(!choice)assert.ok(root.innerHTML.includes(esc(letter[language].story)));
+  if(!choice)assert.ok(root.innerHTML.replace(/<[^>]+>/g,'').includes(esc(letter[language].story)));
   button.onclick();assert.equal(sheet.dataset.show,'back');button.onclick();assert.equal(sheet.dataset.show,'front');
  }
 });

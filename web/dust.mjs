@@ -2772,9 +2772,7 @@ function lifeBook(){
  const unread=offline.filter(e=>!e.seen);
  const stories=unread.length?unread:gifts.length?offline.slice(0,1):[];
  const news=entries.filter(e=>!e.seen&&e.kind!=='offline');
- const fresh=unread.length?null:news[0];
- const remaining=news.length-(fresh?1:0);
- const previous=groupJournalHistory(entries.filter(e=>e.seen&&!stories.includes(e)));
+ const previous=groupJournalHistory(entries.filter(e=>e.seen&&!stories.includes(e)),stories);
  const section=(title,items,isNew)=>items.length?`<section class="journal-section${isNew?' needs-review':''}" data-card-surface="group"><h3 data-section-title>${title}</h3>${journalDateGroups(items,journalEntry)}</section>`:'';
  let away='';
  if(stories.length){
@@ -2789,22 +2787,11 @@ function lifeBook(){
   }
   away=`<section class="journal-section journal-claims" data-card-surface="group"><h3 data-section-title>${tripCopy('자리를 비운 동안','While you were away')}</h3>${reward}${journalDateGroups([story],journalEntry)}</section>`;
  }
- const nextNews=remaining ? `<button type="button" class="button secondary full" data-next-journal-news>${tripCopy('다음 소식 읽기 · '+remaining+'건 남음','Read next entry · '+remaining+' left')}</button>` : '';
- const timeline=away+section(tripCopy('새 소식','New entries'),fresh?[fresh]:[],true)+nextNews+section(tripCopy('이전 기록','Previous entries'),previous,false);
+ const timeline=away+section(tripCopy('새 소식','New entries'),news,true)+section(tripCopy('이전 기록','Previous entries'),previous,false);
  modal('은하계 생활 수첩',`${timeline||`<p class="empty-life">${tripCopy('아직 생활 기록이 없어요. 별들이 처음 만나거나 자리를 비운 사이에 생긴 일이 여기에 기록돼요.','Your journal is empty. First meetings and stories from your time away will appear here.')}</p>`}<p class="life-footnote help-text">생활 기록은 최근 120개, 발견한 엽서·추억·후일담은 계속 보관해요.</p>`,()=>{
   $('.modal-card').classList.add('life-dialog');
-  const next=$('[data-next-journal-news]');
-  if(next)next.onclick=()=>{
-   lifeBook();
-   const heading=$('.life-dialog .needs-review h3');
-   if(heading){
-    heading.tabIndex=-1;
-    heading.focus();
-   }
-  };
  });
- const read=unread.map(e=>e.id);
- if(!unread.length&&fresh)read.push(fresh.id,...(fresh.linkedStories||[]).map(e=>e.id));
+ const read=[...unread.map(e=>e.id),...news.flatMap(e=>[e.id,...(e.linkedStories||[]).map(story=>story.id)])];
  if(read.length)acknowledgeLifeBook(read);
 }
 function lifeDate(at){return new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(at);}

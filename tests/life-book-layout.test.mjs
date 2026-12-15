@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {notificationRow,recordGroup} from '../web/story-timeline.mjs';
 
+import {groupJournalHistory} from '../web/dust-life.mjs';
+
 const read=file=>readFileSync(new URL('../web/'+file,import.meta.url),'utf8');
 const ui=read('dust.mjs');
 test('return journal puts pending gifts before the story and keeps history separate',()=>{
@@ -12,9 +14,11 @@ test('return journal puts pending gifts before the story and keeps history separ
  let html,ids;
  const ctx={state,notificationRow,recordGroup,tripCopy:k=>k,userPrefs:{language:'ko'},DUSTS:[],
    esc:String,displayCopy:String,getDust:()=>({name:'솔라'}),uiIcon:()=>'',journalCards:x=>x,
-   groupJournalHistory:x=>x,modal:(_,body)=>html=body,acknowledgeLifeBook:x=>ids=[...x]};
+   groupJournalHistory,modal:(_,body)=>html=body,acknowledgeLifeBook:x=>ids=[...x]};
  vm.runInNewContext(ui.slice(ui.indexOf('function journalReward('),ui.indexOf('function lifeDate('))+';lifeBook()',ctx);
- assert.match(html,/data-journal-sparkle="\[\[1,1\]\]">반짝이 2개 받기[\s\S]*별이 쉬었어요[\s\S]*이전 기록/);
+ assert.match(html,/data-journal-sparkle="\[\[1,1\]\]">반짝이 2개 받기[\s\S]*별이 쉬었어요/);
+ assert.equal(html.split('별이 쉬었어요.').length-1,1);
+ assert.doesNotMatch(html,/이전 기록/);
  assert.deepEqual(ids,[1]);
  assert.doesNotMatch(html,/class="notification-meta"[^>]*>부재 중 이야기/);
  state.dailySparkles.drops=[];
@@ -35,13 +39,24 @@ test('read through new entries in place and acknowledge only displayed cards',()
  const state={life:{journal},dailySparkles:{drops:[]}};
  let html;
  const ctx={state,notificationRow,recordGroup,tripCopy:(_,en)=>en,userPrefs:{language:'en'},DUSTS:[],
-  esc:String,uiIcon:()=>'',journalCards:x=>x,groupJournalHistory:x=>x,modal:(_,body)=>html=body,
+  esc:String,uiIcon:()=>'',journalCards:x=>x,groupJournalHistory,modal:(_,body)=>html=body,
   acknowledgeLifeBook:ids=>journal.forEach(e=>{if(ids.includes(e.id))e.seen=true;})};
  vm.runInNewContext(ui.slice(ui.indexOf('function journalReward('),ui.indexOf('function lifeDate(')),ctx);
- for(const [id,remaining] of [[3,2],[2,1],[1,0]]){
-  ctx.lifeBook();
-  assert.deepEqual(journal.filter(e=>e.seen).map(e=>e.id),journal.filter(e=>e.id>=id).map(e=>e.id));
-  if(remaining)assert.ok(html.includes('Read next entry · '+remaining+' left'));
-  else assert.doesNotMatch(html,/data-next-journal-news/);
+ ctx.lifeBook();
+ assert.doesNotMatch(html,/data-next-journal-news/);
+ for(const entry of journal){
+  assert.ok(html.includes(entry.title));
+  assert.ok(entry.seen);
  }
+});
+
+test('group repeated routines across intervening news while keeping distinct events',()=>{
+ const routine={kind:'offline',title:'하루',text:'쉬었어요.',starUids:[1]};
+ const reward={...routine,earnedSparkles:1},discovery={...routine,newDecoration:true};
+ const rows=[routine,{kind:'friend'},routine,reward,discovery,{...routine,starUids:[2]}];
+ const grouped=groupJournalHistory(rows);
+ assert.equal(grouped[0].repeats,2);
+ assert.equal(grouped.length,5);
+ assert.deepEqual(groupJournalHistory(rows,[routine]),[rows[1],reward,discovery,rows[5]]);
+ assert.equal(routine.repeats,undefined);
 });

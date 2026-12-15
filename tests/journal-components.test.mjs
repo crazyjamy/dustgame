@@ -63,3 +63,12 @@ test('recipe previews show the opening hint and keep the rarity clue in the full
     assert.equal(preview.match(/\./g).length, 1);
   }
 });
+
+test('a full galaxy offers storage for a craftable blueprint', () => {
+  const card = blueprintCard(destinations[0], {
+    index: 0, discovered: true, stock: recipeQuantity, required: recipeQuantity,
+    craftLabel: '제작 후 보관'
+  });
+  assert.match(card, /data-trip-craft="0"[^>]*>제작 후 보관</);
+  assert.doesNotMatch(card, /제작하고 놓기/);
+});

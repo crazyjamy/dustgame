@@ -25,13 +25,13 @@ export function collectionProgress(label, value, total, color) {
     <div class="growth-track" aria-hidden="true"><i style="width:${percent}%;background:${color}"></i></div>`;
 }
 
-export function blueprintCard(destination, {index, discovered, stock, required, compact = false, crafted = false, clueText = ''}) {
+export function blueprintCard(destination, {index, discovered, stock, required, craftLabel = '제작하고 놓기', compact = false, crafted = false, clueText = ''}) {
   const ready = discovered && stock >= required;
   const status = discovered ? (ready ? '제작 가능' : '재료 모으는 중') : '미발견 도안';
   const {name, level, essence, quests, furniture, art, materialArt, material} = destination;
   const materialRow = `<p class="recipe-material"><span aria-hidden="true">${icon(materialArt)}</span><span>${escapeText(material)}</span>
       <span class="material-quantity">보유 ${stock} / 필요 ${required}</span></p>`;
-  const craftAction = `<button type="button" class="button primary full" data-card-part="action" data-trip-craft="${index}" ${ready ? '' : 'disabled'}>제작하고 놓기</button>`;
+  const craftAction = `<button type="button" class="button primary full" data-card-part="action" data-trip-craft="${index}" ${ready ? '' : 'disabled'}>${craftLabel}</button>`;
   if (compact) {
     const hint = discovered ? '' : `<p class="journey-cue-text story-shimmer">${sentenceMarkup(clueText)}</p>`;
     return `<div class="lumi-recipe"><div class="theme-card-title">${icon(materialArt)}<h3>${escapeText(material)}</h3></div>

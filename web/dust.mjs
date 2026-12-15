@@ -671,7 +671,8 @@ function friendshipHint(d,entries){
 function storyBookSection(section,uid,empty,friendHint=''){
  const {id,title,entries}=section;
  const rowOptions=e=>({icon:e.kind==='postcard'?'mail':'story',title:e.title,label:e.label,available:e.available,unread:!e.read,action:`data-shared-entry="${uid}|${e.key}"`});
- let count=entries.filter(e=>e.available).length+'편';
+ const availableCount=entries.filter(e=>e.available).length;
+ let count=tripCopy(availableCount+'편',availableCount===1?'1 chapter':availableCount+' chapters');
  const row=e=>storyRow(rowOptions(e));
  let content;
  if(id==='growth'){

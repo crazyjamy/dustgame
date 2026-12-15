@@ -1,6 +1,6 @@
 /* Shared action treatments. A button's size, position and semantics stay independent.
    Deliberately exclude text links, tabs, form controls, game objects and card edges. */
-:is(#main, #modal) .button:is(.secondary, .primary, .reward):not(.text-button) {
+:is(#main, #modal, #startup) .button:is(.secondary, .primary, .reward):not(.text-button) {
   --action-bg: var(--color-button-neutral);
   --action-fg: var(--color-button-on-neutral);
   --action-hover: var(--color-button-neutral-hover);
@@ -16,7 +16,7 @@
   --action-hover: var(--color-button-accent-hover);
   --action-pressed: var(--color-button-accent-pressed);
 }
-:is(#main, #modal) .button.primary:not(.reward) {
+:is(#main, #modal, #startup) .button.primary:not(.reward) {
   --action-bg: var(--color-button-primary);
   --action-fg: var(--color-button-on-primary);
   --action-hover: var(--color-button-primary-hover);
@@ -29,23 +29,23 @@
   --action-pressed: var(--color-reward-pressed);
 }
 /* Override existing panel-specific glass finishes without changing their layout. */
-:is(#main#main, #modal#modal) .button:is(.secondary, .primary, .reward):not(.text-button):is(:enabled, :disabled, [aria-disabled="true"]) {
+:is(#main#main, #modal#modal, #startup) .button:is(.secondary, .primary, .reward):not(.text-button):is(:enabled, :disabled, [aria-disabled="true"]) {
   background: var(--action-bg);
   color: var(--action-fg);
   border-color: transparent;
   box-shadow: none;
 }
 @media (hover: hover) {
-  :is(#main#main, #modal#modal) .button:is(.secondary, .primary, .reward):not(.text-button):enabled:not([aria-disabled="true"]):hover {
+  :is(#main#main, #modal#modal, #startup) .button:is(.secondary, .primary, .reward):not(.text-button):enabled:not([aria-disabled="true"]):hover {
     background: var(--action-hover);
     box-shadow: none;
   }
 }
-:is(#main#main, #modal#modal) .button:is(.secondary, .primary, .reward):not(.text-button):enabled:not([aria-disabled="true"]):active {
+:is(#main#main, #modal#modal, #startup) .button:is(.secondary, .primary, .reward):not(.text-button):enabled:not([aria-disabled="true"]):active {
   background: var(--action-pressed);
   box-shadow: none;
 }
-:is(#main, #modal) .button:is(.secondary, .primary, .reward):not(.text-button):is(:disabled, [aria-disabled="true"]) {
+:is(#main, #modal, #startup) .button:is(.secondary, .primary, .reward):not(.text-button):is(:disabled, [aria-disabled="true"]) {
   --action-bg: var(--color-button-disabled);
   --action-fg: var(--color-button-on-disabled);
   opacity: 1;

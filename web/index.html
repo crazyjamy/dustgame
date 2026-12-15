@@ -23,26 +23,77 @@
   })();
 </script>
 <!-- web-analytics:end -->
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101216"><meta name="description" content="별이 머무는 곳. 별을 수집하고 돌보며 나만의 은하계와 이야기를 만들어가요."><title>별이 머무는 곳</title><link rel="icon" type="image/svg+xml" href="favicon.svg?v=round-dust"><link rel="stylesheet" href="color-tokens.css?v=shared56"><link rel="stylesheet" href="motion-tokens.css?v=galaxy-stories-100-20261213-card-scale-20261213-stable-secondary"><link rel="stylesheet" href="dust.css?v=story-fonts-1"><link rel="stylesheet" href="dust-growth.css?v=profile-394-1"><link rel="stylesheet" href="galaxy-theme-1.css?v=shared56-final-card-scale-20261213"><link rel="stylesheet" href="galaxy-theme-2.css?v=shared56-final-story-hover-20261212"><link rel="stylesheet" href="galaxy-theme-3.css?v=shared56-final-story-hover-20261212"><link rel="stylesheet" href="galaxy-theme-4.css?v=shared56-final-story-hover-20261212"><link rel="stylesheet" href="monthly-sky.css?v=shared56-dev-galaxy-20261213"><link rel="stylesheet" href="journal-components.css?v=journal-components"><link rel="stylesheet" href="star-detail.css?v=shared56-farewell-design-20261213"><link rel="stylesheet" href="mobile-dialog.css?v=notebook-bottom-inset-1"><link rel="stylesheet" href="card-surfaces.css?v=shared56-card-feedback-20261213-scale-companion"><link rel="stylesheet" href="notebook-layout.css?v=shared-story-scroll-1-trip-return-departure22-discovery23-storylist1"><link rel="stylesheet" href="action-surfaces.css?v=reader-spacing-3"><link rel="stylesheet" href="star-eyes.css?v=1"><link rel="stylesheet" href="live-star-motion.css?v=3"><link rel="stylesheet" href="collection-layout.css?v=sky-section-spacing"><link rel="stylesheet" href="galaxy-looks.css?v=map-reading-20261212-story-hover-studio-cover-20261213-dev-galaxy-20261213-map-focus-20261213-galaxy-stories-100-20261213-story-reader-qa-disclosure-qa-shelter-tutorial"></head><body>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101216"><meta name="description" content="별이 머무는 곳. 별을 수집하고 돌보며 나만의 은하계와 이야기를 만들어가요."><title>별이 머무는 곳</title><link rel="icon" type="image/svg+xml" href="favicon.svg?v=round-dust"><link rel="stylesheet" href="color-tokens.css?v=shared56"><link rel="stylesheet" href="motion-tokens.css?v=galaxy-stories-100-20261213-card-scale-20261213-stable-secondary"><link rel="stylesheet" href="dust.css?v=story-fonts-1"><link rel="stylesheet" href="dust-growth.css?v=profile-394-1"><link rel="stylesheet" href="galaxy-theme-1.css?v=shared56-final-card-scale-20261213"><link rel="stylesheet" href="galaxy-theme-2.css?v=shared56-final-story-hover-20261212"><link rel="stylesheet" href="galaxy-theme-3.css?v=shared56-final-story-hover-20261212"><link rel="stylesheet" href="galaxy-theme-4.css?v=shared56-final-story-hover-20261212"><link rel="stylesheet" href="monthly-sky.css?v=shared56-dev-galaxy-20261213"><link rel="stylesheet" href="journal-components.css?v=journal-components"><link rel="stylesheet" href="star-detail.css?v=shared56-farewell-design-20261213"><link rel="stylesheet" href="mobile-dialog.css?v=notebook-bottom-inset-1"><link rel="stylesheet" href="card-surfaces.css?v=shared56-card-feedback-20261213-scale-companion"><link rel="stylesheet" href="notebook-layout.css?v=shared-story-scroll-1-trip-return-departure22-discovery23-storylist1"><link rel="stylesheet" href="action-surfaces.css?v=startup-1"><link rel="stylesheet" href="star-eyes.css?v=1"><link rel="stylesheet" href="live-star-motion.css?v=3"><link rel="stylesheet" href="collection-layout.css?v=sky-section-spacing"><link rel="stylesheet" href="galaxy-looks.css?v=map-reading-20261212-story-hover-studio-cover-20261213-dev-galaxy-20261213-map-focus-20261213-galaxy-stories-100-20261213-story-reader-qa-disclosure-qa-shelter-tutorial"></head><body>
 <style>
-#startup {display:none}
-.booting #startup {display:grid;position:fixed;inset:0;place-content:center;justify-items:center;gap:16px;background:#101216;color:#e4ebf4;font:16px/1.5 system-ui;z-index:9999}
-#startup button {min-height:44px;padding:0 20px;border:0;border-radius:12px;background:#dceaff;color:#162438;font:inherit}
+#startup, #startup [hidden] { display: none; }
+.booting .app-shell { visibility: hidden; }
+.booting #startup {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-panel);
+  padding: max(var(--space-section), env(safe-area-inset-top))
+           max(var(--space-panel), env(safe-area-inset-right))
+           max(var(--space-section), env(safe-area-inset-bottom))
+           max(var(--space-panel), env(safe-area-inset-left));
+  overflow: auto;
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  text-align: center;
+  word-break: keep-all;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#startup > img { flex: none; }
+#startup::before, #startup::after { content: ""; flex: 1 0 0; }
+#startup [role="status"] { max-width: 22rem; font-size: var(--type-section-title); font-weight: 650; line-height: 1.45; }
+#startup small {
+  display: block;
+  margin-block-start: var(--space-related);
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.6;
+}
+#startup .button {
+  flex: none;
+  min-height: var(--size-primary-touch-target);
+  width: min(100%, 16rem);
+  font-size: var(--text-body);
+}
 </style>
-<div id="startup" role="status"><span>은하계를 불러오고 있어요…</span><button hidden type="button">다시 시도</button></div>
+<div id="startup">
+  <img src="favicon.svg?v=round-dust" alt="" width="64" height="64">
+  <div role="status" aria-atomic="true"><span>은하계를 불러오고 있어요…</span><small hidden></small></div>
+  <button class="button primary" hidden type="button">다시 시도</button>
+</div>
 <script>
 {
   const startup = document.getElementById('startup');
   const retry = startup.querySelector('button');
-  const english = navigator.language.startsWith('en');
+  const title = startup.querySelector('span');
+  const hint = startup.querySelector('small');
+  let language = navigator.language.startsWith('en') ? 'en' : 'ko';
+  try {
+    const storage = sessionStorage.getItem('dustgame-practice-mode') === 'on' ? sessionStorage : localStorage;
+    const saved = JSON.parse(storage.getItem('tiny-dust-settings-v1'))?.language;
+    if (saved === 'en' || saved === 'ko') language = saved;
+  } catch {}
+  startup.lang = language;
+  const english = language === 'en';
   if (english) {
-    startup.firstElementChild.textContent = 'Loading your galaxy…';
+    title.textContent = 'Loading your galaxy…';
     retry.textContent = 'Try again';
   }
   retry.onclick = () => location.reload();
   setTimeout(() => {
     if (!document.documentElement.classList.contains('booting')) return;
-    startup.firstElementChild.textContent = english ? 'Loading is taking longer than usual.' : '불러오는 데 시간이 걸리고 있어요.';
+    title.textContent = english ? 'Loading is taking longer than usual' : '불러오는 데 시간이 걸리고 있어요';
+    hint.textContent = english ? 'You can wait or check your connection and try again.' : '잠시 기다리거나 연결을 확인한 뒤 다시 시도해 주세요.';
+    hint.hidden = false;
     retry.hidden = false;
   }, 10000);
 }

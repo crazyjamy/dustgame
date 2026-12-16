@@ -24,7 +24,7 @@ const poses={
 const transform=(p,k)=>'translate('+p[0]*k+'px,'+p[1]*k+'px) rotate('+p[2]*(p[2]===360?1:k)+'deg) scale('+(1+(p[3]-1)*k)+','+(1+(p[4]-1)*k)+')';
 export function giftMotion(id,preferred=false,reduced=false){
  if(!DUSTS.some(d=>d.id===id))throw Error('unknown star');
- const special=characterProfile(id),motion=unique[special?.motion]||moods[personality(id).mood.name];
+ const special=characterProfile(id),motion=special?.giftMotion||unique[special?.motion]||moods[personality(id).mood.name];
  const duration=reduced?0:preferred?1450:1100;
  const intensity=preferred?1:.65;
  const [a,b]=poses[motion];

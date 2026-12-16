@@ -1,5 +1,7 @@
 import {POSTCARD_TITLES} from './postcard-titles.mjs?v=galaxy-stories-100-20261213';
 import {DUSTS} from './dust-data.mjs?v=galaxy-stories-100-20261213';
+import {CHARACTERS} from './dust-character.mjs?v=galaxy-stories-100-20261213';
+import {FAVORITES,personality} from './dust-life.mjs?v=galaxy-stories-100-20261213';
 import {favoriteGiftMemory} from './gift-memory.mjs?v=galaxy-stories-100-20261213';
 import interfaceCopy from './en-interface.mjs?v=galaxy-stories-100-20261213';
 import skyA from './en-sky-a.mjs?v=galaxy-stories-100-20261213';
@@ -231,6 +233,25 @@ for (const {id} of DUSTS) {
 const speciesNames = new Set(DUSTS.map(star => star.name));
 for (const [source, name] of world.default) {
   if (speciesNames.has(source)) copy.set(source,name);
+}
+// New individual profiles can enrich the existing favorite memory without
+// replacing its original paragraph or introducing new persistent record IDs.
+for (const [id, profile] of Object.entries(CHARACTERS)) {
+  if (!profile.reflection && !profile.idle) continue;
+  const name=DUSTS.find(star=>star.id===id).name;
+  const subject=name+((name.charCodeAt(name.length-1)-44032)%28?'은':'는');
+  const translatedName=copy.get(name);
+  for (const line of [profile.action,profile.idle].filter(Boolean)) {
+    const translated=copy.get(line);
+    if (!translatedName || !translated) throw Error('Missing character localization: '+id);
+    copy.set(subject+' '+line,translatedName+' '+translated[0].toLowerCase()+translated.slice(1));
+  }
+  if (profile.reflection) {
+    const original=FAVORITES.find(item=>item.id===profile.favorite).memory;
+    const baseEn=copy.get(original),reflectionEn=copy.get(profile.reflection);
+    if (!baseEn || !reflectionEn) throw Error('Missing favorite memory localization: '+id);
+    copy.set(personality(id).favorite.memory,baseEn+'\n\n'+reflectionEn);
+  }
 }
 const hangul = /[가-힣]/;
 const originalCapturePatterns = new Set(world.patterns.map(([regex]) => regex));

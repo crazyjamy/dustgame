@@ -52,7 +52,7 @@ import{encodeSave,decodeSave,saveSummary,commitImport,MAX_SAVE_BYTES,preserveFar
 import{createSound}from'./sound.mjs?v=galaxy-stories-100-20261213';
 import { showLicenses } from './licenses.mjs?v=galaxy-stories-100-20261213';
 import{THEMES,knownDust,syncCollection,themeProgress,setCollectionTarget,targetDust,materialNeeds,essenceRoute,claimTheme,toggleThemeDecor,routeCollection}from'./collection-book.mjs?v=galaxy-stories-100-20261213';
-import{CHARACTERS,characterProfile,dustName,firstGreeting,renameDust,rememberPetReaction}from'./dust-character.mjs?v=galaxy-stories-100-20261213';
+import{characterProfile,dustName,firstGreeting,renameDust,rememberPetReaction}from'./dust-character.mjs?v=galaxy-stories-100-20261213';
 import{ROOM_MEMORY,syncRoomMemory,memoryProgress,readRoomMemory,toggleMemoryDecor,keepHomecomingLetter}from'./room-memory.mjs?v=galaxy-stories-100-20261213';
 import{firstSteps,nextGoal,goldOverview,collectionGrowthGoal}from'./progression.mjs?v=galaxy-stories-100-20261213';
 import{unlockGalaxy,furnitureQuest,claimFurnitureQuest}from'./furniture-quests.mjs?v=galaxy-stories-100-20261213';
@@ -2628,8 +2628,8 @@ function windowSpot(){
   <span>별빛 창가</span></button>`;
 }
 function storyReaction(d){return roomStoryReaction(state,d,{near:nearFavorite(state,d),other:storyCompanion(state,d)});}
-function lifeClass(d){const pair=companionship(state,d),r=storyReaction(d);return [nearFavorite(state,d)&&characterProfile(d.id)?'character-active character-'+d.id:'',nearFavorite(state,d)?'cozy':'',pair?'social-'+pair.kind:'',r.settled?'story-settled':'',r.keepsake?'story-traveler':'',r.text?'story-speaking':''].filter(Boolean).join(' ');}
-function lifeLabel(d){const reaction=storyReaction(d);if(reaction.text)return reaction.text;if(nearFavorite(state,d)&&characterProfile(d.id))return characterProfile(d.id).words;const pair=companionship(state,d);return pair?(pair.kind==='nap'?'zzz · 함께 낮잠':'♪ 함께 놀아요'):nearFavorite(state,d)?'♡ 여기 좋아':'';}
+function lifeClass(d){const pair=companionship(state,d),r=storyReaction(d);return [!pair&&nearFavorite(state,d)&&characterProfile(d.id)?'character-active character-'+d.id:'',nearFavorite(state,d)?'cozy':'',pair?'social-'+pair.kind:'',r.settled?'story-settled':'',r.keepsake?'story-traveler':'',r.text?'story-speaking':''].filter(Boolean).join(' ');}
+function lifeLabel(d){const reaction=storyReaction(d);if(reaction.text)return reaction.text;const pair=companionship(state,d);if(pair)return pair.kind==='nap'?'zzz · 함께 낮잠':'♪ 함께 놀아요';if(nearFavorite(state,d)&&characterProfile(d.id))return characterProfile(d.id).words;return nearFavorite(state,d)?'♡ 여기 좋아':'';}
 function lifeBubble(d){return `<span class="life-bubble" data-life-bubble="${d.uid}" aria-hidden="true">${esc(lifeLabel(d))}</span>`;}
 function preferenceDetails(d,star,resident){
  const favorite=personality(d.id).favorite;
@@ -2661,7 +2661,7 @@ function preferenceDetails(d,star,resident){
  const name=displayCopy(d.name);
  const subject=d.name+((d.name.charCodeAt(d.name.length-1)-44032)%28?'이':'가');
  const relationship=tripCopy(subject+' 좋아하는 설치물',name+'’s favorite furniture');
- const response=favorite.id==='musicbox'?tripCopy('수신기에서 흘러나오는 가락에 맞춰 작게 춤을 춰요.','Dances to the tune coming from the receiver.'):displayCopy(favorite.action);
+ const response=displayCopy(favorite.action);
  return `<div class="star-preference-body">
   <header class="favorite-hero">${quest.owned?furnitureStoryHero(favorite.id,furnitureLevel(state,favorite.id)):`<div class="furniture-story-art">${furnitureArt(favorite.id,1)}</div>`}<small>${esc(relationship)}</small></header>
   <section><h3 data-star-speech>“${esc(displayCopy(favorite.words))}”</h3><p>${esc(response)}</p></section>
@@ -2737,7 +2737,7 @@ function updateLifeView(){if(page!=='room')return;
   else if(!button)$('#main .dust-room')?.insertAdjacentHTML('beforeend',guestButton());
   else if(Number(button.dataset.roomGuest)!==guest.day)button.outerHTML=guestButton();
  }
- for(const el of document.querySelectorAll('.room-dust')){const d=state.dusts.find(x=>x.uid===Number(el.dataset.dust));if(!d)continue;const classes=lifeClass(d);for(const c of ['cozy','social-nap','social-play','character-active','story-settled','story-traveler','story-speaking',...Object.keys(CHARACTERS).map(id=>'character-'+id)])el.classList.toggle(c,classes.includes(c));const bubble=el.querySelector('[data-life-bubble]');if(bubble)bubble.textContent=lifeLabel(d);}
+ for(const el of document.querySelectorAll('.room-dust')){const d=state.dusts.find(x=>x.uid===Number(el.dataset.dust));if(!d)continue;const classes=lifeClass(d);for(const c of ['cozy','social-nap','social-play','character-active','story-settled','story-traveler','story-speaking','character-'+d.id])el.classList.toggle(c,classes.includes(c));const bubble=el.querySelector('[data-life-bubble]');if(bubble)bubble.textContent=lifeLabel(d);}
  const active=selected();
  for(const el of document.querySelectorAll('.decor'))el.classList.toggle('favorite-decor',!!active&&personality(active.id).favorite.id===el.dataset.roomId);
  const nari=$('#roomQuestGuide');

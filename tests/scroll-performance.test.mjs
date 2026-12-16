@@ -53,14 +53,19 @@ test('catalog counts siblings once per copy and displays peak growth and distinc
  assert.match(departed,/b-xp10/);
 });
 test('gold UI skips absent controls but still sums all stars for Moa',()=>{
- let calls=0,fairy=null;
- const ctx={document:{querySelectorAll:()=>[]},$:id=>id==='#fairyCollect'?fairy:id==='#fairyStatus'?{}:null,
-  state:{dusts:[{uid:1},{uid:2}]},goldProduction:()=>{calls++;return {cycles:1,amount:4}}};
+ let calls=0,fairy=null,amount=4,text='',writes=0;
+ const attrs=new Map(),status={get textContent(){return text},set textContent(v){text=v;writes++;}};
+ const ctx={document:{querySelectorAll:()=>[]},$:id=>id==='#fairyCollect'?fairy:id==='#fairyStatus'?status:null,
+  state:{dusts:[{uid:1},{uid:2}]},goldProduction:()=>{calls++;return {cycles:1,amount}}};
  vm.runInNewContext(block('function updateGoldUI()', 'function showCurrencyGain('),ctx);
  ctx.updateGoldUI();
  assert.equal(calls,0);
- fairy={dataset:{},setAttribute(){}};
+ fairy={dataset:{},getAttribute(k){return attrs.get(k)??null},setAttribute(k,v){attrs.set(k,v);writes++;}};
  ctx.updateGoldUI();
  assert.equal(calls,2);
  assert.equal(fairy.title,'8 골드 모두 받기');
+ assert.equal(writes,2);
+ ctx.updateGoldUI();
+ assert.equal(calls,4);assert.equal(writes,2,'unchanged text and accessibility label are not rewritten');
+ amount=5;ctx.updateGoldUI();assert.equal(fairy.title,'10 골드 모두 받기');assert.equal(text,'10 골드 모두 받기');assert.equal(writes,4);
 });

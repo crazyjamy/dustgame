@@ -152,10 +152,10 @@ export function recordAfterwordReturn(s,d,route,now=Date.now()){
  if(!d.readStories.includes(0)||aftermathFor(d).route!==route)return null;
  return discoverAfterword(s,d,'route',now);
 }
-export function observeLife(s,now=Date.now()){
+export function observeLife(s,now=Date.now(),scene=null){
  initLife(s,now);const events=[];
  for(const d of s.dusts)if(journeyComplete(d)){const e=discoverAfterword(s,d,'complete',now);if(e)events.push(e);}
- for(const {d,profile:p,near,storyOther,pair} of lifeScene(s).values()){
+ for(const {d,profile:p,near,storyOther,pair} of (scene??lifeScene(s)).values()){
   const key=String(d.uid);
   if(d.readStories.includes(0)){
    if(near){const e=discoverAfterword(s,d,'favorite',now);if(e)events.push(e);}
@@ -167,10 +167,14 @@ export function observeLife(s,now=Date.now()){
  return events;
 }
 export const localDay=now=>Math.floor((now+9*3600000)/86400000);
-export function smallWish(s,d,now=Date.now()){
- const day=localDay(now),p=personality(d.id);let kind=(day+d.uid)%3;if(kind===2&&residents(s).length<2)kind=1;
+// The caller may share a fresh scene among wishes evaluated in the same
+// synchronous refresh. Never retain it across state or placement changes.
+export function smallWish(s,d,now=Date.now(),scene=null){
+ const day=localDay(now),p=personality(d.id);let kind=(day+d.uid)%3;
+ const current=scene??lifeScene(s),entry=current.get(d.uid);
+ if(kind===2&&current.size<2)kind=1;
  const text=kind===0?`${p.favorite.name} 곁에 있고 싶어.`:kind===1?'오늘은 햇살이 드는 창가에 있고 싶어.':'다른 친구와 가까이 있고 싶어.';
- const ready=kind===0?nearFavorite(s,d):kind===1?residents(s).some(x=>x.uid===d.uid)&&dist(roomSpot(s,d),{x:68,y:22})<=14:!!companionship(s,d);
+ const ready=kind===0?!!entry?.near:kind===1?!!entry&&dist(entry.spot,{x:68,y:22})<=14:!!entry?.pair;
  return {day,kind,text,ready,done:s.life.requests[d.uid]===day,reward:wishReward(s)};
 }
 export function claimWish(s,uid,now=Date.now()){

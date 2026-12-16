@@ -105,7 +105,7 @@ test('existing motion grammar, reduced motion, selected-only speech and friend p
  assert.match(live,/\.live-emotion \.character-performance\s*\{\s*animation:none!important/);
  const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  assert.match(ui,/level\(d\.xp\)<5\)return art/);
- assert.match(ui,/!pair&&nearFavorite\(state,d\)&&characterProfile\(d\.id\)/);
+ assert.match(ui,/!pair&&near&&profile/);
  assert.match(ui,/const response=displayCopy\(favorite\.action\)/);
  assert.doesNotMatch(ui,/Object\.keys\(CHARACTERS\)\.map/);
  const gate=motionGate(),cancel=[];gate.begin('idle',()=>cancel.push('idle'));gate.begin('gift',()=>cancel.push('gift'));

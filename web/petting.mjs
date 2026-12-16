@@ -60,8 +60,9 @@ export function bindPortraitPet(portrait, uid, onPet, personality = null) {
  }
 
  portrait.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0 || pointer !== null) return;
+  if (!event.isPrimary || event.button !== 0 || pointer !== null || portrait.classList.contains('live-emotion')) return;
   pointer = event.pointerId;
+  portrait.dataset.petting='true';
   portrait.setPointerCapture(pointer);
   if (phase) {
    followTouch = { x:event.clientX, y:event.clientY, tap:phase === 'invite' };
@@ -79,6 +80,7 @@ export function bindPortraitPet(portrait, uid, onPet, personality = null) {
  function end(event) {
   if (event.pointerId !== pointer) return;
   pointer = null;
+  delete portrait.dataset.petting;
   stroke = null;
   if (followTouch) {
    const tap = followTouch.tap && phase === 'invite' && event.type === 'pointerup' && Math.hypot(event.clientX-followTouch.x,event.clientY-followTouch.y)<=10;
@@ -98,7 +100,7 @@ export function bindPortraitPet(portrait, uid, onPet, personality = null) {
  }
  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) portrait.addEventListener(type, end);
  // Keyboard and assistive-technology activation uses the same reward cooldown.
- portrait.addEventListener('click', event => { if (event.detail !== 0 || event.pointerType || pointer !== null) return;
+ portrait.addEventListener('click', event => { if (event.detail !== 0 || event.pointerType || pointer !== null || portrait.classList.contains('live-emotion')) return;
   if (!phase) {
    onPet();
    if (personality) react('invite');

@@ -65,3 +65,31 @@
   min-height: var(--size-reading-target);
   white-space: normal;
 }
+
+/* A single explicit expression owns face and body, even beside a friend or furniture. */
+.live-emotion .dust-body,.live-emotion .character-prop,.live-emotion .character-prop i {
+  animation:none!important;
+}
+/* Explicit touch outranks ambient friend/favorite loops. */
+.room-dust:is(.rubbing,.happy) .character-performance,
+.room-dust:is(.rubbing,.happy) .character-prop,
+.room-dust:is(.rubbing,.happy) .character-prop i {
+  animation:none!important;
+}
+html:not(.reduce-motion,.simple-effects) .room-dust.rubbing:not(.live-emotion) .dust-body {
+  animation:rub-squish var(--motion-rub-squish-slow) var(--motion-easing-gesture) infinite;
+}
+html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emotion) .dust-body {
+  animation:happy-squish var(--motion-happy-squish) var(--motion-easing-gesture) 3;
+}
+/* The existing >9 grid is the dense scene; keep rewards, positions and all stars visible.
+   Selected or actively reacting stars retain their full motion. */
+.dense-life .room-dust:not(.selected,.live-emotion,.rubbing,.happy) :is(.dust-body,.dust-lift,.character-performance,.character-prop,.character-prop i,.dust-eyes,.eye-open,.eye-rest) {
+  animation:none!important;
+}
+/* In a dense grid keep hit targets and their gold anchors aligned and still.
+   Moving one selected star remains legible; tapping another does not chase drift. */
+.dense-life .room-dust:not(.selected,.live-emotion,.rubbing,.happy),
+.dense-life .room-dust:not(.selected,.live-emotion,.rubbing,.happy) + .gold-slot {
+  animation:none!important;
+}

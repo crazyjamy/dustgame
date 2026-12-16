@@ -8,17 +8,31 @@ import {depart,journal} from './star-trips.mjs?v=galaxy-stories-100-20261213';
 import {giveStarGift} from './star-gifts.mjs?v=galaxy-stories-100-20261213';
 import {creditReturn} from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
 import {light} from './constellation.mjs?v=galaxy-stories-100-20261213';
+import {personality} from './dust-life.mjs?v=galaxy-stories-100-20261213';
 export * from './dev-scenes.mjs?v=galaxy-stories-100-20261213';
-const extra={growthPair:'성장 목표 · 합칠 별',growthObserve:'성장 목표 · 마지막 관측',stockEmpty:'발견 완료 · 재료 소진',stockGiftDone:'발견 완료 · 선물 후 재료 소진',afterShort:'발견 완료 · 제작 재료 1개 부족',afterOrnament:'발견 완료 · 장식 제작 가능',afterGift:'발견 완료 · 오늘 선물 완료',returnFinal:'탐험 · 마지막 별자리 이야기 귀환',returnGift:'탐험 · 선물 추천 귀환',returnAlternate:'탐험 · 다른 별 선택'};
+const extra={denseLife:'교감 성능 · 별 50마리',growthPair:'성장 목표 · 합칠 별',growthObserve:'성장 목표 · 마지막 관측',stockEmpty:'발견 완료 · 재료 소진',stockGiftDone:'발견 완료 · 선물 후 재료 소진',afterShort:'발견 완료 · 제작 재료 1개 부족',afterOrnament:'발견 완료 · 장식 제작 가능',afterGift:'발견 완료 · 오늘 선물 완료',returnFinal:'탐험 · 마지막 별자리 이야기 귀환',returnGift:'탐험 · 선물 추천 귀환',returnAlternate:'탐험 · 다른 별 선택'};
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
  if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
- return {mode:input.mode,star:input.mode==='returnAlternate'?'linen':'crumb',rank:4,entry:'greeting'};
+ return {mode:input.mode,star:input.mode==='returnAlternate'?'linen':'crumb',rank:input.mode==='denseLife'?5:4,entry:'greeting'};
 }
 export function sceneLabel(scene){return scene&&Object.hasOwn(extra,scene.mode)?extra[scene.mode]:base.sceneLabel(scene);}
 export function sceneState(scene,now=Date.now()){
  if(!Object.hasOwn(extra,scene.mode))return base.sceneState(scene,now);
  const s=base.sceneState({...scene,mode:'detail'},now),d=s.dusts[0],j=journal(s);
+ if(scene.mode==='denseLife'){
+  s.roomLevel=100;
+  for(const {id} of DUSTS.slice(1)){
+   const star={uid:s.nextUid++,id,xp:8,stored:false,nickname:'',readStories:[]};
+   s.dusts.push(star);startClock(s,star,now);
+  }
+  d.xp=8;s.selectedUid=d.uid;
+  syncCollection(s);
+  s.ownedFurniture=[...new Set(DUSTS.map(info=>personality(info.id).favorite.id))];
+  s.decorations=[...s.ownedFurniture];
+  s.furnitureLevels=Object.fromEntries(s.ownedFurniture.map(id=>[id,3]));
+  j.stock=[5,5,5];return s;
+ }
  if(scene.mode==='growthPair'||scene.mode==='growthObserve'){
   s.collectionBook.discovered=DUSTS.map(info=>info.id);
   if(scene.mode==='growthObserve'){d.xp=10;d.readStories=[0,1,2,3,4];}

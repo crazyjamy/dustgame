@@ -38,35 +38,70 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const lookup=id=>DUSTS.find(d=>d.id===id);
 const topic=id=>{const name=lookup(id).name;return name+((name.charCodeAt(name.length-1)-44032)%28?'은':'는');};
 const neighbors=(s,d)=>residents(s).filter(x=>starZone(x)===starZone(d));
+// Reserve explicit positions first. Automatic spots use a stable, collision-aware
+// search, keeping the old starting point whenever there is enough clearance.
+function zoneSpots(s,group){
+ const spots=new Map(),occupied=[];
+ for(const {d} of group){const p=s.roomPositions.dust[d.uid];if(p){spots.set(d.uid,p);occupied.push(p);}}
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const clearance=p=>occupied.length?Math.min(...occupied.map(q=>Math.hypot(p.x-q.x,(p.y-q.y)*.65))):Infinity;
+ group.forEach(({d,profile},i)=>{
+  if(spots.has(d.uid))return;
+  const like=profile.favorite.id,base=layoutSpot(s,d,group.length,i,like);
+  let p=base;
+  // Preserve old dense grid, except where user-fixed spots overlap exactly.
+  if(clearance(base)<(group.length>9?1:9)){
+   const favorite=group.length<=9&&propZone(s,like)===starZone(d)&&s.decorations.includes(like)?s.roomPositions.furniture[like]||FURNITURE_SPOTS[like]:null;
+   const anchor=favorite||base,candidates=[];
+   for(let dx=-18;dx<=18;dx+=3)for(let dy=-18;dy<=18;dy+=3){
+    const q={x:clamp(anchor.x+dx,8,92),y:clamp(anchor.y+dy,-75,90)};
+    if(!favorite||dist(q,favorite)<=18)candidates.push(q);
+   }
+   candidates.sort((a,b)=>dist(a,base)-dist(b,base)||a.x-b.x||a.y-b.y);
+   p=candidates.find(q=>clearance(q)>=9)||candidates.reduce((best,q)=>clearance(q)>clearance(best)?q:best,base);
+   if(clearance(p)<.001){
+    for(let x=8;x<=92;x+=4)for(let y=-65;y<=90;y+=5){const q={x,y};if(clearance(q)>clearance(p))p=q;}
+   }
+  }
+  spots.set(d.uid,p);occupied.push(p);
+ });
+ return spots;
+}
 export function roomSpot(s,d,index){
  const saved=s.roomPositions.dust[d.uid];if(saved)return saved;
  const home=neighbors(s,d);index??=home.findIndex(x=>x.uid===d.uid);
- return layoutSpot(s,d,home.length,index,personality(d.id).favorite.id);
+ return zoneSpots(s,home.map(d=>({d,profile:personality(d.id)}))).get(d.uid)||layoutSpot(s,d,home.length,index,personality(d.id).favorite.id);
 }
 function layoutSpot(s,d,count,index,like){
  if(count<=9&&propZone(s,like)===starZone(d)&&s.decorations.includes(like)){const p=s.roomPositions.furniture[like]||FURNITURE_SPOTS[like];return {x:Math.max(8,Math.min(92,p.x+(d.uid%2?8:-8))),y:Math.min(90,p.y+7)};}
  const cols=Math.ceil(Math.sqrt(count*1.25)),rows=Math.ceil(count/cols),p=count>9?[9+(index%cols)*80/Math.max(1,cols-1),24+Math.floor(index/cols)*65/Math.max(1,rows-1)]:DEFAULT_SPOTS[index]||[50,50];return {x:p[0],y:p[1]};
 }
-export function nearFavorite(s,d){if(!residents(s).some(x=>x.uid===d.uid))return false;const id=personality(d.id).favorite.id;return propZone(s,id)===starZone(d)&&s.decorations.includes(id)&&dist(roomSpot(s,d),s.roomPositions.furniture[id]||FURNITURE_SPOTS[id])<=18;}
-export function companionship(s,d){if(!residents(s).some(x=>x.uid===d.uid))return null;const other=neighbors(s,d).find(x=>x.uid!==d.uid&&dist(roomSpot(s,d),roomSpot(s,x))<=14);if(!other)return null;const nap=personality(d.id).favorite.id===personality(other.id).favorite.id||[d,other].some(x=>personality(x.id).mood.name==='느긋한 꿈꾸미');return {other,kind:nap?'nap':'play',label:nap?'나란히 낮잠 중':'그림자 놀이 중'};}
-export function storyCompanion(s,d){const home=neighbors(s,d);if(!home.some(x=>x.uid===d.uid))return null;return home.find(x=>x.uid!==d.uid&&x.id!==d.id&&dist(roomSpot(s,d),roomSpot(s,x))<=14)||null;}
+export function nearFavorite(s,d){return lifeScene(s).get(d.uid)?.near||false;}
+export function companionship(s,d){return lifeScene(s).get(d.uid)?.pair||null;}
+export function storyCompanion(s,d){return lifeScene(s).get(d.uid)?.storyOther||null;}
+export function personalCareMoment({near,pair,selected,stage,elapsed}){
+ return !!near&&(!pair||(selected&&stage>=5&&Math.floor(Math.max(0,elapsed)/8000)%2===0));
+}
 // A short-lived scene snapshot, never written to saves. Preserve resident order,
 // zone isolation and the existing first eligible neighbor (not nearest neighbor).
 export function lifeScene(s){
- const groups=new Map(),byUid=new Map();
+ const groups=new Map(),byUid=new Map(),rememberedFriends=new Map((s.life?.afterwords||[]).filter(e=>e.kind==='friend'&&e.read).map(e=>[e.uid,e]));
  for(const d of residents(s)){
   const zone=starZone(d);if(!groups.has(zone))groups.set(zone,[]);
   const entry={d,profile:personality(d.id)};groups.get(zone).push(entry);byUid.set(d.uid,entry);
  }
  for(const group of groups.values()){
+  const spots=zoneSpots(s,group);
   group.forEach((v,i)=>{
    const {d,profile}=v,id=profile.favorite.id;
-   v.spot=s.roomPositions.dust[d.uid]||layoutSpot(s,d,group.length,i,id);
+   v.spot=spots.get(d.uid);
    v.near=propZone(s,id)===starZone(d)&&s.decorations.includes(id)&&dist(v.spot,s.roomPositions.furniture[id]||FURNITURE_SPOTS[id])<=18;
   });
   for(const v of group){
    const close=group.filter(x=>x!==v&&dist(v.spot,x.spot)<=14),other=close[0];
    v.storyOther=close.find(x=>x.d.id!==v.d.id)?.d||null;
+   const remembered=rememberedFriends.get(v.d.uid);
+   v.rememberedStoryOther=remembered?.read?close.find(x=>x.d.uid===remembered.otherUid&&x.d.id===remembered.otherId)?.d||null:null;
    v.pair=null;
    if(other){
     const nap=v.profile.favorite.id===other.profile.favorite.id||[v,other].some(x=>x.profile.mood.name==='느긋한 꿈꾸미');

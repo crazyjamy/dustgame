@@ -118,7 +118,7 @@ export function roomStoryReaction(s,d,{near=false,other=null}={}){
  const p=aftermathFor(d),favorite=afterwordRecord(s,d,'favorite'),route=afterwordRecord(s,d,'route'),friend=afterwordRecord(s,d,'friend');
  const complete=journeyComplete(d);
  let text='',tone='';
- if(other&&friend?.read&&friend.otherId===other.id){text=star(other.id).name+', 오늘은 네 속도로 쉬어볼까?';tone='friend';}
+ if(other&&friend?.read&&friend.otherUid===other.uid&&friend.otherId===other.id){text=star(other.id).name+', 오늘은 네 속도로 쉬어볼까?';tone='friend';}
  else if(near&&favorite?.read){text=complete?journeyFor(d).ending:p.atHome;tone='favorite';}
  else if(route?.read){text=p.onReturn;tone='route';}
  else if(complete){text=journeyFor(d).ending;tone='complete';}

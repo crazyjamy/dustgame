@@ -5,24 +5,58 @@ import {getDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
 import {startClock} from './economy.mjs?v=galaxy-stories-100-20261213';
 import {syncCollection} from './collection-book.mjs?v=galaxy-stories-100-20261213';
 import {depart,journal} from './star-trips.mjs?v=galaxy-stories-100-20261213';
-import {giveStarGift} from './star-gifts.mjs?v=galaxy-stories-100-20261213';
+import {giveStarGift,preferredMaterial} from './star-gifts.mjs?v=galaxy-stories-100-20261213';
 import {creditReturn} from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
 import {light} from './constellation.mjs?v=galaxy-stories-100-20261213';
-import {personality} from './dust-life.mjs?v=galaxy-stories-100-20261213';
+import {readAfterword,aftermathFor} from './story-aftermath.mjs?v=galaxy-stories-100-20261213';
+import {personality,observeLife,recordAfterwordReturn} from './dust-life.mjs?v=galaxy-stories-100-20261213';
 export * from './dev-scenes.mjs?v=galaxy-stories-100-20261213';
-const extra={bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리',growthPair:'성장 목표 · 합칠 별',growthObserve:'성장 목표 · 마지막 관측',stockEmpty:'발견 완료 · 재료 소진',stockGiftDone:'발견 완료 · 선물 후 재료 소진',afterShort:'발견 완료 · 제작 재료 1개 부족',afterOrnament:'발견 완료 · 장식 제작 가능',afterGift:'발견 완료 · 오늘 선물 완료',returnFinal:'탐험 · 마지막 별자리 이야기 귀환',returnGift:'탐험 · 선물 추천 귀환',returnAlternate:'탐험 · 다른 별 선택'};
+export const bondDailyEntries=[
+ {id:'baseline',ko:'기존 성장 표현',en:'Original growth expression'},
+ {id:'ordinary',ko:'일상 교감',en:'Everyday variation'},
+ {id:'noMemory',ko:'기억이 없는 날',en:'No memories yet'},
+ {id:'firstGift',ko:'첫 선물 기억 · Lv.3+',en:'First gift memory · Lv.3+'},
+ {id:'favoriteGift',ko:'선호 선물 기억 · Lv.3+',en:'Favorite gift memory · Lv.3+'},
+ {id:'placeMemory',ko:'설치물 추억 · Lv.3+',en:'Favorite place memory · Lv.3+'},
+ {id:'afterword',ko:'읽은 설치물 후일담 · Lv.3+',en:'Read favorite-place afterword · Lv.3+'},
+ {id:'routeMemory',ko:'읽은 항로 후일담 · Lv.3+',en:'Read route afterword · Lv.3+'},
+ {id:'completeMemory',ko:'성장 이야기 5편 완료 · Lv.6',en:'All five growth stories read · Lv.6'}
+];
+export const bondDailyPhase=scene=>scene.entry==='baseline'?0:scene.entry==='ordinary'||['afterword','routeMemory','completeMemory'].includes(scene.entry)?1:3;
+const extra={bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리',growthPair:'성장 목표 · 합칠 별',growthObserve:'성장 목표 · 마지막 관측',stockEmpty:'발견 완료 · 재료 소진',stockGiftDone:'발견 완료 · 선물 후 재료 소진',afterShort:'발견 완료 · 제작 재료 1개 부족',afterOrnament:'발견 완료 · 장식 제작 가능',afterGift:'발견 완료 · 오늘 선물 완료',returnFinal:'탐험 · 마지막 별자리 이야기 귀환',returnGift:'탐험 · 선물 추천 귀환',returnAlternate:'탐험 · 다른 별 선택'};
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
  if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
+ if(input.mode==='bondDaily'){
+  const scene=base.normalizeScene({...input,mode:'detail'});
+  const entry=bondDailyEntries.some(e=>e.id===input.entry)?input.entry:'ordinary';
+  return {...scene,mode:'bondDaily',entry,rank:entry==='completeMemory'?6:['firstGift','favoriteGift','placeMemory','afterword','routeMemory'].includes(entry)?Math.max(scene.rank,3):scene.rank};
+ }
  if(input.mode==='bondGrowth')return {...base.normalizeScene({...input,mode:'detail'}),mode:'bondGrowth'};
  return {mode:input.mode,star:input.mode==='returnAlternate'?'linen':'crumb',rank:input.mode==='denseLife'?5:4,entry:'greeting'};
 }
-export function sceneLabel(scene){return scene?.mode==='bondGrowth'?DUSTS.find(x=>x.id===scene.star).name+' Lv.'+scene.rank+' · '+extra.bondGrowth:scene&&Object.hasOwn(extra,scene.mode)?extra[scene.mode]:base.sceneLabel(scene);}
+export function sceneLabel(scene){return ['bondGrowth','bondDaily'].includes(scene?.mode)?DUSTS.find(x=>x.id===scene.star).name+' Lv.'+scene.rank+' · '+extra[scene.mode]:scene&&Object.hasOwn(extra,scene.mode)?extra[scene.mode]:base.sceneLabel(scene);}
 export function sceneState(scene,now=Date.now()){
  if(!Object.hasOwn(extra,scene.mode))return base.sceneState(scene,now);
  const s=base.sceneState({...scene,mode:'detail'},now),d=s.dusts[0],j=journal(s);
- if(scene.mode==='bondGrowth'){
-  const id=personality(d.id).favorite.id;s.roomLevel=20;s.ownedFurniture=[id];s.decorations=[id];s.furnitureLevels={[id]:1};return s;
+ if(scene.mode==='bondGrowth'||scene.mode==='bondDaily'){
+  const id=personality(d.id).favorite.id;s.roomLevel=20;s.ownedFurniture=[id];s.decorations=[id];s.furnitureLevels={[id]:1};
+  if(scene.mode==='bondDaily'){
+   const past=Math.max(0,now-2*86400000);
+   if(['firstGift','favoriteGift'].includes(scene.entry)){
+    j.stock=[2,2,2];const material=preferredMaterial(d.id);
+    if(!giveStarGift(s,d.uid,scene.entry==='favoriteGift'?material:(material+1)%3,past).ok)throw Error('invalid gift rehearsal');
+   }else if(scene.entry==='placeMemory'){
+    s.furnitureLevels[id]=3;observeLife(s,past);
+   }else if(scene.entry==='afterword'){
+    d.readStories=[0];observeLife(s,past);readAfterword(s,d.uid,'favorite');
+   }else if(scene.entry==='routeMemory'){
+    d.readStories=[0];recordAfterwordReturn(s,d,aftermathFor(d).route,past);readAfterword(s,d.uid,'route');
+   }else if(scene.entry==='completeMemory'){
+    d.readStories=[0,1,2,3,4];observeLife(s,past);
+   }
+  }
+  return s;
  }
  if(scene.mode==='denseLife'){
   s.roomLevel=100;

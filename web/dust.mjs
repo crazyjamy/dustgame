@@ -28,6 +28,7 @@ import {postcardPassages} from './postcard-voices.mjs?v=galaxy-stories-100-20261
 import {postcardCard, clueNote, blueprintCard, collectionProgress, choiceFilters} from './journal-components.mjs?v=galaxy-stories-100-20261213';
 import { trackFirstPlay } from './first-play-analytics.mjs?v=galaxy-stories-100-20261213';
 import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=galaxy-stories-100-20261213';
+import {dailyBond,bondDayPhase,dailyStoryBond} from './daily-bond.mjs?v=galaxy-stories-100-20261213';
 import {growthBond,growthPortraitReaction,growthRoomCue} from './growth-bond.mjs?v=galaxy-stories-100-20261213';
 import {bindPortraitPet} from './petting.mjs?v=galaxy-stories-100-20261213';
 import {today,sky,skyReason,art,light,observingNotebook,constellationFigure,otherSkyCard,collectOtherSky,otherSkyReason,otherSkyView,distantSkyOptions} from './constellation.mjs?v=galaxy-stories-100-20261213';
@@ -1316,8 +1317,8 @@ function detail(id,uid=null){
  const d=getDust(id),found=knownDust(state,id),all=copies(id);
  const star=all.find(v=>v.uid===uid)||all.find(v=>v.uid===state.selectedUid)||all[0];
  const resident=roomResidents(state).find(v=>v.uid===star?.uid);
- const bond=star&&growthBond(id,level(star.xp)),growthText=bond?bondCopy(bond):displayCopy(d.quote);
- const reaction=resident&&growthPortraitReaction(id,level(star.xp),bondCopy);
+ const bond=star&&currentDailyBond(star),growthText=bond?bondCopy(bond):displayCopy(d.quote);
+ const reaction=resident&&growthPortraitReaction(id,level(star.xp),()=>bondCopy(bond));
  const portrait=star?dustPortrait(star,journeyComplete(star)):dustArt(id,completedSpecies(state,id)?2:found?0:2,found?'':'silhouette',completedSpecies(state,id)?6:found?1:5);
  const hero=resident?`<div class="detail-pet"><button type="button" class="pet-portrait" data-emotion-uid="${star.uid}" data-personality="${reaction?.motion||''}" data-bond-stage="${bond.stage}" aria-describedby="petRewardHint" aria-label="${esc(dustName(star))} 쓰다듬기"><span class="pet-pose"><span class="dust-lift">${portrait}</span></span></button><span class="portrait-status" role="status"></span><strong class="star-quote" ${bond.speech?'data-star-speech':''}>${esc(bond.speech?'“'+growthText+'”':growthText)}</strong><small id="petRewardHint" class="pet-reward-hint help-text">별을 살살 문질러 주세요 ${rewardAmount(uiIcon('sparkle'),'반짝이',petSparkles(state,star),'sparkle')}</small><small class="star-earned" role="status"></small></div>`:`<div class="star-still">${portrait}${found?`<strong ${!bond||bond.speech?'data-star-speech':''}>${esc(!bond||bond.speech?'“'+growthText+'”':growthText)}</strong>`:''}</div>`;
  const p=personality(id);
@@ -1356,7 +1357,7 @@ function detail(id,uid=null){
       return;
      }
     }
-    const voice=growthBond(id,level(current.xp)),hello=result?.firstHello;
+    const voice=currentDailyBond(current),hello=result?.firstHello;
     const words=hello?letterFor(id).back:bondCopy(voice);
     quote.toggleAttribute('data-star-speech',!!hello||voice.speech);
     quote.textContent=hello||voice.speech?'“'+words+'”':words;
@@ -2682,6 +2683,15 @@ function windowSpot(){
   <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="19"/><ellipse cx="26" cy="26" rx="10" ry="19" transform="rotate(37 26 26)"/><path d="M26 20v12m-6-6h12"/></svg>
   <span>별빛 창가</span></button>`;
 }
+function currentBondPhase(d,now){
+ // The stage-comparison scene always shows the original stage reference.
+ if(previewEnabled&&activeScene?.mode==='bondGrowth')return 0;
+ if(previewEnabled&&activeScene?.mode==='bondDaily')return dev.bondDailyPhase(activeScene);
+ return bondDayPhase(d,now);
+}
+function currentDailyBond(d,now=Date.now(),phase=currentBondPhase(d,now)){
+ return dailyBond(state,d,level(d.xp),now,phase);
+}
 function bondCopy(bond){return bond.en===null?displayCopy(bond.text):tripCopy(bond.text,bond.en);}
 var selectedCareUid=null,selectedCareAt=0;
 function lifePresentation(d,scene){
@@ -2690,13 +2700,18 @@ function lifePresentation(d,scene){
  const personal=!!profile&&rank>=5&&personalCareMoment({near,pair,selected:active,stage:level(d.xp),elapsed:now-selectedCareAt});
  const r=roomStoryReaction(state,d,{near,other:rememberedStoryOther||storyOther});
  const storyText=personal&&pair&&r.tone!=='favorite'?'':r.text;
- const bond=growthBond(d.id,rank);
+ const phase=active?currentBondPhase(d,now):0;
+ const bond=active?currentDailyBond(d,now,phase):growthBond(d.id,rank);
+ const variedStory=active&&storyText?dailyStoryBond(d,rank,r,phase):null;
  // Earlier stages keep their real face/art; only the selected star's subtle cue
  // is shown when no actual friend/afterword is already expressing itself.
  const early=!!bond&&growthRoomCue({rank,selected:active,placement:placementMode,pair,storyText});
- const voice=early||personal?bondCopy(bond):'';
- const classes=[...(personal?['character-active','character-'+d.id]:[]),early?'growth-bond-active':'',early&&!bond.speech?'growth-bond-narrative':'',near?'cozy':'',pair&&!personal?'social-'+pair.kind:'',r.settled?'story-settled':'',r.keepsake?'story-traveler':'',storyText||early||personal&&active?'story-speaking':''].filter(Boolean);
- return {classes,label:storyText?displayCopy(storyText):pair&&!personal?displayCopy(pair.kind==='nap'?'zzz · 함께 낮잠':'♪ 함께 놀아요'):voice};
+ // A quiet alternative is safe even away from favorite furniture; it
+ // does not start a favorite animation or claim that the furniture is present.
+ const restVoice=rank>=5&&active&&!placementMode&&!near&&!pair&&!storyText&&bond?.kind!=='baseline';
+ const voice=early||personal||restVoice?bondCopy(bond):'';
+ const classes=[...(personal?['character-active','character-'+d.id]:[]),early?'growth-bond-active':'',early&&!bond.speech?'growth-bond-narrative':'',near?'cozy':'',pair&&!personal?'social-'+pair.kind:'',r.settled?'story-settled':'',r.keepsake?'story-traveler':'',storyText||early||restVoice||personal&&active?'story-speaking':''].filter(Boolean);
+ return {classes,label:storyText?(variedStory?bondCopy(variedStory):displayCopy(storyText)):pair&&!personal?displayCopy(pair.kind==='nap'?'zzz · 함께 낮잠':'♪ 함께 놀아요'):voice};
 }
 function lifeBubble(d,label){return `<span class="life-bubble" data-life-bubble="${d.uid}" aria-hidden="true">${esc(label)}</span>`;}
 function preferenceDetails(d,star,resident){
@@ -4648,7 +4663,7 @@ function openSceneMenu(){
  });
  if(!previewEnabled)return openPicker();
  const pick=activeScene||dev.normalizeScene({mode:'detail',star:'lemon'});
- const english={bondGrowth:'Bonding · Growth stage',denseLife:'Bond performance · 50 stars',growthPair:'Growth goal · merge pair',growthObserve:'Growth goal · final observation',stockEmpty:'Discovery · no material',stockGiftDone:'Discovery · no material after gift',afterShort:'Discovery · one material short',afterOrnament:'Discovery · ornament ready',afterGift:'Discovery · gifts complete',shelterStart:'Tutorial · start',shelterReady:'Tutorial · before final memory',galaxy:'Galaxy level comparison',zones:'Galaxy zones · Lv.20',guest:'Today’s visitor · Lv.30',album:'Star memories',friends:'Two stars together',studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return',returnFinal:'Expedition · fifth story',returnGift:'Expedition · gift recommendation',returnAlternate:'Expedition · choose another star'};
+ const english={bondDaily:'Bonding · Everyday memories',bondGrowth:'Bonding · Growth stage',denseLife:'Bond performance · 50 stars',growthPair:'Growth goal · merge pair',growthObserve:'Growth goal · final observation',stockEmpty:'Discovery · no material',stockGiftDone:'Discovery · no material after gift',afterShort:'Discovery · one material short',afterOrnament:'Discovery · ornament ready',afterGift:'Discovery · gifts complete',shelterStart:'Tutorial · start',shelterReady:'Tutorial · before final memory',galaxy:'Galaxy level comparison',zones:'Galaxy zones · Lv.20',guest:'Today’s visitor · Lv.30',album:'Star memories',friends:'Two stars together',studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return',returnFinal:'Expedition · fifth story',returnGift:'Expedition · gift recommendation',returnAlternate:'Expedition · choose another star'};
  const modes=Object.entries(dev.sceneNames).map(([id,name])=>({id,name:tripCopy(name,english[id])}));
  openPicker(`<div class="dev-picker">
   <p>${tripCopy('확인할 장면에서 바로 시작해요. 연습 기록은 이 탭에 따로 저장돼요.','Jump to a scene. Practice progress is saved separately in this tab.')}</p>
@@ -4674,10 +4689,10 @@ function openSceneMenu(){
    const rank=$('#devSceneRank')?.value||pick.rank;
    const entry=$('#devSceneEntry')?.value||pick.entry;
    star.closest('label').hidden=['denseLife','empty','expansion','studio','skyEnd','guest','zones','galaxy','shelterStart','shelterReady','returnFinal','returnGift','returnAlternate','afterShort','afterOrnament','afterGift','stockEmpty','stockGiftDone','growthPair','growthObserve'].includes(mode.value);
-   const showRank=['detail','merge','bondGrowth'].includes(mode.value);
+   const showRank=['detail','merge','bondGrowth','bondDaily'].includes(mode.value);
    const levels=Array.from({length:mode.value==='merge'?5:6},(_,i)=>({id:i+1,name:'Lv.'+(i+1)+' · '+growthName(i+1)}));
    rankField.innerHTML=showRank?sceneField('devSceneRank',tripCopy('시작 레벨','Starting level'),levels,Math.min(rank,levels.length)):'';
-   entryField.innerHTML=mode.value==='story'?sceneField('devSceneEntry',tripCopy('읽을 이야기','Story entry'),dev.storyEntries(star.value),entry):'';
+   entryField.innerHTML=mode.value==='story'?sceneField('devSceneEntry',tripCopy('읽을 이야기','Story entry'),dev.storyEntries(star.value),entry):mode.value==='bondDaily'?sceneField('devSceneEntry',tripCopy('교감 상황','Bonding situation'),dev.bondDailyEntries.map(x=>({id:x.id,name:tripCopy(x.ko,x.en)})),entry):'';
    const isGalaxy=mode.value==='galaxy';
    galaxyFields.hidden=!isGalaxy;
    $('#devOpenScene').hidden=isGalaxy;
@@ -4713,7 +4728,7 @@ function startScene(input){
  clearTimeout(happyTimer);
  happyUid=null;
  if(scene.mode!=='story')state=dev.sceneState(scene);
- if(scene.mode==='galaxy'||scene.mode==='denseLife'||scene.mode==='bondGrowth'){placementMode=false;hidePlacementStars=false;}
+ if(scene.mode==='galaxy'||scene.mode==='denseLife'||scene.mode==='bondGrowth'||scene.mode==='bondDaily'){placementMode=false;hidePlacementStars=false;}
  activeScene=scene;
  saveBlocked=false;damagedRaw=null;migrationBackupFailed=false;offlineReturn=false;
  selection={group:'',rarity:'',essence:''};
@@ -4727,7 +4742,7 @@ function showActiveScene(){
  if(!scene)return openSceneMenu();
  const d=state.dusts.find(d=>d.id===scene.star);
  switch(scene.mode){
-  case 'bondGrowth':case 'denseLife':case 'galaxy':case 'zones':case 'guest':case 'shelterStart':case 'shelterReady':break;
+  case 'bondDaily':case 'bondGrowth':case 'denseLife':case 'galaxy':case 'zones':case 'guest':case 'shelterStart':case 'shelterReady':break;
   case 'album':collectionTab='dust';go('collection');break;
   case 'friends':if(d)sharedStoryBook(d.uid);break;
   case 'studio':openStudio();break;

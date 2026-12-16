@@ -352,7 +352,7 @@ function roomSelectionRisk(visible,scene){
  const spots=visible.map(d=>toPlanetScreen(scene.get(d.uid).spot));
  return spots.some((a,i)=>spots.slice(i+1).some(b=>Math.abs(a.x-b.x)<14&&Math.abs(a.y-b.y)<7));
 }
-function renderRoom(){if(!selected())return renderEmptyRoom();const active=selected(),visible=roomResidents(state).filter(d=>starZone(d)===currentZone(state)),scene=lifeScene(state),clustered=visible.length<=9&&roomSelectionRisk(visible,scene);return `<section class="dust-room ${clustered?'clustered-life':''} ${visible.length>9?'dense-life':''} ${placementMode?(hidePlacementStars?'placement-mode stars-hidden':'placement-mode'):'care-mode'} room-level-${state.roomLevel} room-theme-${currentRoom(state).theme}" style="--room-color:${currentRoom(state).color};--tier-accent:${currentRoom(state).accent};--room-growth:${currentRoom(state).detail};--room-floor:${2+currentRoom(state).detail}px;--dense-cols:${Math.ceil(Math.sqrt(visible.length*1.25))};--dense-rows:${Math.ceil(visible.length/Math.max(1,Math.ceil(Math.sqrt(visible.length*1.25))))}" aria-label="별이 머무는 곳 · 나의 은하계"><div class="planet-landscape" aria-hidden="true"></div><div class="room-playfield">${placementMode?'':skyButton()}${roomDecor()}${roomOrnament()}${guestButton()}${memoryDecor()}${themeDecorations()}${questGuide()}${roomGestureTools()}${adventureDoor()}${roomFairy()}${windowSpot()}${glowButton()}<div id="dailySparkleDrops" class="daily-sparkle-drops" aria-label="별들이 흘린 반짝이">${dailySparkleButtons(visible.length>9||clustered)}</div><div class="merge-drop-status" id="mergeDropStatus" role="status" aria-live="polite"></div><span class="room-speck s1">✦</span><span class="room-speck s2">·</span><span class="room-speck s3">✧</span><span class="room-speck s4">·</span>${visible.map((v,i)=>{const saved=state.roomPositions.dust[v.uid],spot=toPlanetScreen(scene.get(v.uid)?.spot||roomSpot(state,v,i)),p=[spot.x,spot.y],life=lifePresentation(v,scene.get(v.uid));return `<button class="room-dust ${life.classes.join(' ')} ${saved?'positioned':''} ${v.uid===active.uid?'selected':''}  ${v.uid===happyUid?'happy':''}" data-dust="${v.uid}" data-room-item="dust" data-room-id="${v.uid}" aria-pressed="${v.uid===active.uid}" aria-expanded="${v.uid===dustPopupUid&&!placementMode}" aria-controls="dustPopup" aria-label="${esc(dustName(v))} ${growthName(level(v.xp))} 선택" data-speech-below="${p[1]<28}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px;--color:${getDust(v.id).color}"><span class="dust-hit-area" aria-hidden="true"></span><span class="selection-aura" aria-hidden="true"></span><span class="dust-lift"${level(v.xp)>=6?' style="scale:.75"':''}>${characterArt(v,journeyComplete(v))}</span>${lifeBubble(v,life.label)}<span class="dust-shadow"></span><span class="dust-name">${esc(dustName(v))}</span><span class="hearts" aria-hidden="true">♡</span></button><span class="gold-slot ${saved?'positioned':''}" data-gold-slot="${v.uid}" data-speech-below="${p[1]<28}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px"></span>`}).join('')}<div id="dustPopup">${!placementMode&&dustPopupUid===active.uid?careDock(active):''}</div></div></section>`}
+function renderRoom(){if(!selected())return renderEmptyRoom();const active=selected(),visible=roomResidents(state).filter(d=>starZone(d)===currentZone(state)),scene=lifeScene(state),clustered=visible.length<=9&&roomSelectionRisk(visible,scene);return `<section class="dust-room ${clustered?'clustered-life':''} ${visible.length>9?'dense-life':''} ${placementMode?(hidePlacementStars?'placement-mode stars-hidden':'placement-mode'):'care-mode'} room-level-${state.roomLevel} room-theme-${currentRoom(state).theme}" style="--room-color:${currentRoom(state).color};--tier-accent:${currentRoom(state).accent};--room-growth:${currentRoom(state).detail};--room-floor:${2+currentRoom(state).detail}px;--dense-cols:${Math.ceil(Math.sqrt(visible.length*1.25))};--dense-rows:${Math.ceil(visible.length/Math.max(1,Math.ceil(Math.sqrt(visible.length*1.25))))}" aria-label="별이 머무는 곳 · 나의 은하계"><div class="planet-landscape" aria-hidden="true"></div><div class="room-playfield">${placementMode?'':skyButton()}${roomDecor()}${roomOrnament()}${guestButton()}${memoryDecor()}${themeDecorations()}${questGuide(scene)}${roomGestureTools()}${adventureDoor()}${roomFairy()}${windowSpot()}${glowButton()}<div id="dailySparkleDrops" class="daily-sparkle-drops" aria-label="별들이 흘린 반짝이">${dailySparkleButtons(visible.length>9||clustered)}</div><div class="merge-drop-status" id="mergeDropStatus" role="status" aria-live="polite"></div><span class="room-speck s1">✦</span><span class="room-speck s2">·</span><span class="room-speck s3">✧</span><span class="room-speck s4">·</span>${visible.map((v,i)=>{const saved=state.roomPositions.dust[v.uid],spot=toPlanetScreen(scene.get(v.uid)?.spot||roomSpot(state,v,i)),p=[spot.x,spot.y],life=lifePresentation(v,scene.get(v.uid));return `<button class="room-dust ${life.classes.join(' ')} ${saved?'positioned':''} ${v.uid===active.uid?'selected':''}  ${v.uid===happyUid?'happy':''}" data-dust="${v.uid}" data-room-item="dust" data-room-id="${v.uid}" aria-pressed="${v.uid===active.uid}" aria-expanded="${v.uid===dustPopupUid&&!placementMode}" aria-controls="dustPopup" aria-label="${esc(dustName(v))} ${growthName(level(v.xp))} 선택" data-speech-below="${p[1]<28}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px;--color:${getDust(v.id).color}"><span class="dust-hit-area" aria-hidden="true"></span><span class="selection-aura" aria-hidden="true"></span><span class="dust-lift"${level(v.xp)>=6?' style="scale:.75"':''}>${characterArt(v,journeyComplete(v))}</span>${lifeBubble(v,life.label)}<span class="dust-shadow"></span><span class="dust-name">${esc(dustName(v))}</span><span class="hearts" aria-hidden="true">♡</span></button><span class="gold-slot ${saved?'positioned':''}" data-gold-slot="${v.uid}" data-speech-below="${p[1]<28}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px"></span>`}).join('')}<div id="dustPopup">${!placementMode&&dustPopupUid===active.uid?careDock(active):''}</div></div></section>`}
 function glowButton(){
  if(!remainingSpecies(state).length)return `<button class="birth-glow" data-page="collection">${uiIcon("collection")}<small>${tripCopy("별 도감","Star catalog")}</small></button>`;
  const hasSpace=hasHomeSpace(state);
@@ -1614,11 +1614,12 @@ function updateGoldUI(){
  if(fairy){
   const sum=[...ready.values()].reduce((total,amount)=>total+amount,0);
   const label=ready.size?`${sum} 골드 모두 받기`:'골드가 모이는 중';
-  fairy.dataset.badge=ready.size?'◉':'';
-  fairy.title=label;
-  fairy.disabled=!ready.size;
-  fairy.setAttribute('aria-label','요정 모아 · '+label);
-  $('#fairyStatus').textContent=label;
+  const badge=ready.size?'◉':'',accessible='요정 모아 · '+label;
+  if(fairy.dataset.badge!==badge)fairy.dataset.badge=badge;
+  if(fairy.title!==label)fairy.title=label;
+  if(fairy.disabled!==!ready.size)fairy.disabled=!ready.size;
+  if(fairy.getAttribute('aria-label')!==accessible)fairy.setAttribute('aria-label',accessible);
+  const status=$('#fairyStatus');if(status&&status.textContent!==label)status.textContent=label;
  }
  const d=timer&&selected();
  if(d&&timer){
@@ -1627,7 +1628,8 @@ function updateGoldUI(){
   timer.classList.toggle('gold-ready',Boolean(p.cycles));
   const value=$('#goldTimerValue'),label=p.cycles?String(p.amount):seconds+'초';
   if(value.textContent!==label)value.textContent=label;
-  timer.closest('button').setAttribute('aria-label',p.cycles?`${p.amount} 골드 받기 가능 · 골드 안내`:`${seconds}초 뒤 골드 · 골드 안내`);
+  const button=timer.closest('button'),accessible=p.cycles?`${p.amount} 골드 받기 가능 · 골드 안내`:`${seconds}초 뒤 골드 · 골드 안내`;
+  if(button.getAttribute('aria-label')!==accessible)button.setAttribute('aria-label',accessible);
  }
 }
 function showCurrencyGain(source,rewards,event){
@@ -1885,12 +1887,12 @@ function updateAdventureUI(){
  const now=Date.now(),ready=pendingReturns(state,now),keeper=$('#adventureDoor'),door=$('#adventureDoorStatus');
  if(keeper){
   const label=ready?`루미 · 확인할 귀환 ${ready}건`:'은하계 요정 루미 · 탐험 관리';
-  keeper.dataset.badge=ready?String(ready):'';
+  const badge=ready?String(ready):'';if(keeper.dataset.badge!==badge)keeper.dataset.badge=badge;
   const accessible=displayCopy(label);
   if(keeper.title!==accessible)keeper.title=accessible;
   if(keeper.getAttribute('aria-label')!==accessible)keeper.setAttribute('aria-label',accessible);
  }
- if(door)door.textContent=ready?`${ready}마리 돌아왔어요!`:state.adventures.length?`${state.adventures.length}마리 모험 중`:'별을 이곳으로 ↗';
+ if(door){const label=ready?`${ready}마리 돌아왔어요!`:state.adventures.length?`${state.adventures.length}마리 모험 중`:'별을 이곳으로 ↗';if(door.textContent!==label)door.textContent=label;}
  const rewardTab=$('#modal:not(.hidden) [data-trip-tab="discover"].trip-tab');
  if(rewardTab){const count=rewardTab.querySelector('.lumi-reward-count');if(count){const changed=Number(count.textContent)!==ready;count.hidden=!ready;count.textContent=String(ready);if(changed&&$('.trip-book-content')&&!$('.sky-view')&&(!$('.desk-entry')||rewardTab.getAttribute('aria-pressed')==='true'&&!$('.survey-back'))){openTrips(rewardTab.getAttribute('aria-pressed')==='true'?'discover':'trip');return;}}}
  if(!adventureDialogOpen)return;
@@ -2812,14 +2814,14 @@ async function placeForWish(uid){
  },()=>smallWish(state,d).ready);
  if(ok){refreshDailyWishes(uid);toast(tripCopy('원하는 자리에 놓았어요.','Placed just where they wished.'),'check');}
 }
-function updateLifeView(){if(page!=='room')return;
+function updateLifeView(scene=null,now=Date.now()){if(page!=='room')return;
  if(!placementMode&&state.roomLevel>=guestLevel){
   const button=$('[data-room-guest]'),guest=roomGuest(state);
   if(!guest.ready)button?.remove();
   else if(!button)$('#main .dust-room')?.insertAdjacentHTML('beforeend',guestButton());
   else if(Number(button.dataset.roomGuest)!==guest.day)button.outerHTML=guestButton();
  }
- const scene=lifeScene(state);
+ scene??=lifeScene(state);
  for(const el of document.querySelectorAll('.room-dust')){
   const context=scene.get(Number(el.dataset.dust));if(!context||el.matches('.live-emotion,.rubbing,.happy'))continue;
   const d=context.d,{classes,label}=lifePresentation(d,context);
@@ -2832,7 +2834,7 @@ function updateLifeView(){if(page!=='room')return;
  for(const el of document.querySelectorAll('.decor'))el.classList.toggle('favorite-decor',!!active&&personality(active.id).favorite.id===el.dataset.roomId);
  const nari=$('#roomQuestGuide');
  if(nari){
-  const {count}=readyMissionRewards();
+  const {count}=readyMissionRewards(scene,now);
   const mark=nari.querySelector('.quest-reward-count');
   if(count!==Number(mark?.textContent||0)){
    nari.classList.toggle('has-reward',count>0);
@@ -2842,8 +2844,8 @@ function updateLifeView(){if(page!=='room')return;
    else nari.insertAdjacentHTML('beforeend',`<i class="quest-reward-count" aria-hidden="true">${count}</i>`);
   }
  }
- const badge=$('#lifeUnread');if(badge){const count=journalCards(state.life.journal.filter(e=>!e.seen)).length;badge.textContent=count?'+'+count:'';}
- const postcardCount=$('#postcardCount');if(postcardCount)postcardCount.textContent=state.life.postcards.length;
+ const badge=$('#lifeUnread');if(badge){const count=journalCards(state.life.journal.filter(e=>!e.seen)).length,label=count?'+'+count:'';if(badge.textContent!==label)badge.textContent=label;}
+ const postcardCount=$('#postcardCount'),postcardLabel=String(state.life.postcards.length);if(postcardCount&&postcardCount.textContent!==postcardLabel)postcardCount.textContent=postcardLabel;
 }
 function dailySparkleButton(d,staticMarks=!!$('.dust-room:is(.dense-life,.clustered-life)')){if(staticMarks)return `<span class="dense-sparkle-mark" data-daily-sparkle="${d.uid}" aria-hidden="true" style="left:${d.x}%;top:${toPlanetScreen(d).y}%">✦</span>`;return `<button class="daily-sparkle" data-daily-sparkle="${d.uid}" aria-label="${esc(getDust(d.dustId).name)} · 반짝이 ${d.amount||1}개 받기" title="별이 흘린 반짝이 +${d.amount||1}" style="left:${d.x}%;top:${toPlanetScreen(d).y}%"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3Q18 13 29 16Q18 19 16 29Q13 19 3 16Q13 13 16 3Z" fill="var(--color-sparkle-fill)" stroke="var(--color-sparkle-edge)" stroke-width="1.4"/><circle cx="16" cy="16" r="2" fill="var(--color-sparkle-core)"/></svg>${d.amount>1?`<small>+${d.amount}</small>`:''}</button>`;}
 function dailySparkleButtons(staticMarks=false){return visibleDrops(state).map(d=>dailySparkleButton(d,staticMarks)).join('');}
@@ -2931,7 +2933,7 @@ document.addEventListener('scroll',quietStarInput,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLiveMotion();});
 document.addEventListener('click',e=>{if(e.target.closest('.pet-portrait')&&liveMotionKind()!=='gift'){stopLiveMotion();nextIdleEmotion=Math.max(nextIdleEmotion,Date.now()+12000);}},true);
 systemReduced.addEventListener('change',()=>stopLiveMotion());
-function tickLife(){tickStarEmotion();const now=Date.now();if(now-lifeLastTick<2000)return;lifeLastTick=now;const events=observeLife(state,now);if(events.length)save();if(!roomDrag?.active&&!$('#modal:not(.hidden) .quest-guide-dialog')){updateLifeView();updateDailySparkleUI();}}
+function tickLife(){tickStarEmotion();const now=Date.now();if(now-lifeLastTick<2000)return;lifeLastTick=now;const scene=lifeScene(state);const events=observeLife(state,now,scene);if(events.length)save();if(!roomDrag?.active&&!$('#modal:not(.hidden) .quest-guide-dialog')){updateLifeView(scene,now);updateDailySparkleUI();}}
 function acknowledgeLifeBook(ids){
  readLife(state,ids);
  save();
@@ -3143,10 +3145,10 @@ function openPostcard(id) {
  if (p) modal('모험 엽서', postcardPaper(p) + '<button class="button secondary full" data-postcard-close>엽서 목록으로</button>');
 }
 
-function readyMissionRewards(){
+function readyMissionRewards(scene=lifeScene(state),now=Date.now()){
  const furniture=FURNITURE.map(f=>furnitureQuest(state,f.id)).filter(q=>q.ready);
  const chapters=ROOM_CHAPTERS.filter(c=>c.level<=state.roomLevel&&state.roomGrowth.read.includes(c.level)&&!state.roomGrowth.claimed.includes(c.level));
- const wishes=roomResidents(state).map(d=>({d,w:smallWish(state,d)}));
+ const wishes=Array.from(scene.values(),({d})=>({d,w:smallWish(state,d,now,scene)}));
  const thanks=wishes.filter(({w})=>w.ready&&!w.done);
  return {furniture,chapters,wishes,thanks,count:furniture.length+chapters.length+thanks.length};
 }
@@ -3158,8 +3160,8 @@ function todayRewards({furniture,chapters}){
  return `<section class="mission-section nari-rewards" data-card-surface="group"><h3 data-card-part="title">${tripCopy('받을 보상','Ready to claim')} <small data-card-part="meta">${count}</small></h3>${taskRowGroup(items)}</section>`;
 }
 function missionFairyArt(){return icon('nari');}
-function questGuide(){
- const {count}=readyMissionRewards();
+function questGuide(scene){
+ const {count}=readyMissionRewards(scene);
  const label=count ? `별빛 임무지기 나리 · 받을 보상 ${count}개` : '별빛 임무지기 나리';
  return `<button type="button" class="quest-guide${count?' has-reward':''}" id="roomQuestGuide" data-quest-guide aria-label="${label}" aria-haspopup="dialog" title="별빛 임무 열기">
  ${missionFairyArt()}<span>별빛 임무지기 나리</span>${count?`<i class="quest-reward-count" aria-hidden="true">${count}</i>`: ''}</button>`;

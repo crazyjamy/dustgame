@@ -404,7 +404,7 @@
   gap: 0;
   padding-block-start: var(--space-action);
 }
-#modal #roomList[data-compact] .galaxy-stories > :is(h3,p) {
+#modal #roomList[data-compact] :is(.galaxy-stories, [data-growth-result]) > :is(h3,p) {
   padding-inline: var(--space-panel);
 }
 #modal #roomList[data-compact] .galaxy-stories > p {

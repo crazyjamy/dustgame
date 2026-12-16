@@ -410,6 +410,8 @@
 #modal #roomList[data-compact] .galaxy-stories > p {
   padding-block: var(--space-caption) var(--space-related);
 }
+/* The expanded group already offers the recommended story as a list row. */
+#modal .galaxy-stories > [data-galaxy-next-story]:has(+ details[open] > details[data-first-unread-group][open]) { display: none; }
 #modal .galaxy-stories details[open] > summary.chapter-list-row > .ui-icon { transform: rotate(90deg); }
 #modal .galaxy-stories details > summary.chapter-list-row::after { content: none; }
 #modal .galaxy-stories details { min-inline-size: 0; }

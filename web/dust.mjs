@@ -406,7 +406,19 @@ function openAlbum(initial){
    card.classList.add('quest-guide-dialog','memory-album');
    card.querySelectorAll('[data-album-tab][aria-selected="false"]').forEach(b=>b.onclick=()=>list(b.dataset.albumTab,0,true));
    card.querySelectorAll('[data-album-page]').forEach(b=>b.onclick=()=>list(kind,Number(b.dataset.albumPage),true));
-   card.querySelectorAll('[data-album-entry]').forEach(b=>b.onclick=()=>read(kind,Number(b.dataset.albumEntry)));
+   const panel=card.querySelector('#album-list');
+   let pressed=null;
+   panel.addEventListener('pointerdown',event=>{
+    const row=event.target.closest('[data-album-entry]');
+    pressed=row&&event.isPrimary?{row,scroll:panel.scrollTop}:null;
+   });
+   panel.addEventListener('pointercancel',()=>{pressed=null;});
+   card.querySelectorAll('[data-album-entry]').forEach(row=>row.onclick=event=>{
+    // Focus on press may scroll the list before click opens the reader.
+    if(event.detail>0&&pressed?.row===row)panel.scrollTop=pressed.scroll;
+    pressed=null;
+    readFromStoryRow(row,()=>read(kind,Number(row.dataset.albumEntry)));
+   });
    if(focus)card.querySelector('#album-'+kind).focus({preventScroll:true});
   });
  }

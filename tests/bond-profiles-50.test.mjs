@@ -104,7 +104,7 @@ test('existing motion grammar, reduced motion, selected-only speech and friend p
  const live=readFileSync(new URL('../web/live-star-motion.css',import.meta.url),'utf8');
  assert.match(live,/\.live-emotion \.character-performance\s*\{\s*animation:none!important/);
  const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
- assert.match(ui,/level\(d\.xp\)<5\)return art/);
+ assert.match(ui,/if\(rank<5\)return .*bond-growth-gesture/);
  assert.match(ui,/personalCareMoment\(\{near,pair,selected:active/);
  assert.match(ui,/const response=displayCopy\(favorite\.action\)/);
  assert.doesNotMatch(ui,/Object\.keys\(CHARACTERS\)\.map/);

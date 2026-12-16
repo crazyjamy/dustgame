@@ -132,3 +132,44 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 .clustered-life.care-mode .room-dust:not(.live-emotion,.rubbing,.happy) {animation:none;}
 .related-mode-choice {display:flex;gap:8px;}
 .related-mode-choice .button {flex:1;min-width:0;min-height:44px;}
+
+/* Growth presentation uses the original silhouette and eye/mouth shapes until Lv.5.
+   One selected early star only; a single low-amplitude transform on the wrapper. */
+.bond-growth-gesture {display:block;position:relative;width:100%;aspect-ratio:1;transform-origin:50% 65%;pointer-events:none;--bond-angle:3deg;--bond-lift:2px;--bond-squash:.98;}
+.bond-growth-gesture[data-bond-stage="2"] {--bond-angle:5deg;--bond-lift:3px;--bond-squash:.96;}
+.bond-growth-gesture[data-bond-stage="3"] {--bond-angle:8deg;--bond-lift:5px;--bond-squash:.93;}
+.bond-growth-gesture[data-bond-stage="4"] {--bond-angle:11deg;--bond-lift:7px;--bond-squash:.9;}
+.room-dust.growth-bond-narrative .life-bubble {font-family:inherit;}
+#modal .star-quote:not([data-star-speech]),#modal .star-still strong:not([data-star-speech]) {font-weight:500; color:var(--color-text-secondary);}
+@media(prefers-reduced-motion:no-preference) {
+ html:not(.reduce-motion,.simple-effects) .care-mode .room-dust.selected.growth-bond-active:not(.live-emotion,.rubbing,.happy,.moving-item,.press-pending) .bond-growth-gesture {
+  animation:var(--bond-key,bond-peek) var(--bond-duration,var(--motion-character-peek)) var(--motion-easing-gesture) infinite;
+ }
+ .bond-cue-knead{--bond-duration:var(--motion-character-knead);--bond-key:bond-press;}
+ .bond-cue-roll{--bond-duration:var(--motion-character-roll);--bond-key:bond-turn;}
+ .bond-cue-peek{--bond-duration:var(--motion-character-peek);--bond-key:bond-peek;}
+ .bond-cue-dance{--bond-duration:var(--motion-character-dance);--bond-key:bond-bounce;}
+ .bond-cue-sleep{--bond-duration:var(--motion-character-sleep);--bond-key:bond-rest;}
+ html:not(.reduce-motion,.simple-effects) .care-mode .room-dust.selected.growth-bond-active:not(.live-emotion,.rubbing,.happy,.moving-item,.press-pending) :is(.dust-lift,.dust-body){animation:none;}
+ /* The stage-6 appearance and existing favorite gesture remain; only its pace settles. */
+ .character-performance[data-bond-stage="6"] {--bond-mature-pace:1.25;}
+ .character-active .motion-knead[data-bond-stage="6"] {animation-duration:calc(var(--motion-character-knead)*var(--bond-mature-pace));}
+ .character-active .motion-roll[data-bond-stage="6"] {animation-duration:calc(var(--motion-character-roll)*var(--bond-mature-pace));}
+ .character-active .motion-peek[data-bond-stage="6"] {animation-duration:calc(var(--motion-character-peek)*var(--bond-mature-pace));}
+ .character-active .motion-dance[data-bond-stage="6"] {animation-duration:calc(var(--motion-character-dance)*var(--bond-mature-pace));}
+ .character-active .motion-sleep[data-bond-stage="6"] {animation-duration:calc(var(--motion-character-sleep)*var(--bond-mature-pace));}
+ .pet-portrait[data-personality="lean"]{--bond-touch-key:bond-press;}
+ .pet-portrait[data-personality="roll"]{--bond-touch-key:bond-turn;}
+ .pet-portrait:is([data-personality="hop"],[data-personality="sway"]){--bond-touch-key:bond-bounce;}
+ .pet-portrait[data-personality="rest"]{--bond-touch-key:bond-rest;}
+ /* Touch at the two youngest stages: tiny acknowledgement, not a mature roll or hop.
+    The second-touch sequence and reward timing are unchanged. */
+ html:not(.reduce-motion,.simple-effects) #modal .pet-portrait:is([data-bond-stage="1"],[data-bond-stage="2"]):not(.live-emotion):is([data-response="invite"],[data-response="reply"]) .dust-lift {animation:none;transform:none;}
+ html:not(.reduce-motion,.simple-effects) #modal .pet-portrait:is([data-bond-stage="1"],[data-bond-stage="2"]):not(.live-emotion):is([data-response="invite"],[data-response="reply"]) .pet-pose {animation:var(--bond-touch-key,bond-peek) var(--motion-pet-peek-invite) var(--motion-easing-settle) both;--bond-angle:3deg;--bond-lift:2px;--bond-squash:.98;}
+ html:not(.reduce-motion,.simple-effects) #modal .pet-portrait[data-bond-stage="2"]:not(.live-emotion):is([data-response="invite"],[data-response="reply"]) .pet-pose {--bond-angle:5deg;--bond-lift:3px;--bond-squash:.96;}
+}
+@keyframes bond-press {0%,100%{transform:none}50%{transform:scaleY(var(--bond-squash)) rotate(var(--bond-angle))}}
+@keyframes bond-turn {0%,100%{transform:none}40%{transform:rotate(var(--bond-angle))}70%{transform:rotate(calc(-1 * var(--bond-angle)))}}
+@keyframes bond-peek {0%,100%{transform:none}50%{transform:translateY(calc(-1 * var(--bond-lift))) rotate(var(--bond-angle))}}
+@keyframes bond-bounce {0%,100%{transform:none}40%{transform:translateY(calc(-1 * var(--bond-lift))) rotate(calc(-1 * var(--bond-angle)))}70%{transform:rotate(var(--bond-angle))}}
+@keyframes bond-rest {0%,100%{transform:none}50%{transform:translateY(var(--bond-lift)) scaleY(var(--bond-squash))}}

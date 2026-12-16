@@ -69,6 +69,7 @@ test('star speech has its own type rule and pet instructions stay outside it', a
   const css = await read('dust.css');
   const detail = await read('dust.mjs');
   assert.match(css, /#modal \[data-star-speech\],\s*\.room-dust:is\(\.story-speaking, \.character-active\) \.life-bubble\s*\{\s*font-family: 'Noto Serif KR', serif;\s*font-weight: 500;/);
-  assert.match(detail, /class="star-quote" data-star-speech/);
+  assert.match(detail, /class="star-quote" \$\{bond\.speech\?'data-star-speech':''\}/);
+  assert.match(detail, /quote\.toggleAttribute\('data-star-speech',!!hello\|\|voice\.speech\)/);
   assert.doesNotMatch(detail, /<(?:small|button|span)[^>]*data-star-speech/);
 });

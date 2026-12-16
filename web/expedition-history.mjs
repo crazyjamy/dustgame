@@ -6,7 +6,7 @@ export function expeditionHistory(state) {
 }
 function validReceipt(e) {
   return e && Number.isFinite(e.at) && e.at >= 0 &&
-    ['random','chosen','distant','legacy'].includes(e.kind) &&
+    ['random','chosen','seoul','distant','legacy'].includes(e.kind) &&
     ['dustId','name','destination','result'].every(key => typeof e[key]==='string') &&
     (e.skyTarget===undefined || typeof e.skyTarget==='string') &&
     Array.isArray(e.loot) && e.loot.every(item => item && Number.isSafeInteger(item.amount) && item.amount>0 &&

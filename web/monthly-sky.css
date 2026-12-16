@@ -528,3 +528,25 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #devGalaxyFields .dev-field select { min-height:var(--size-reading-target); }
 #devGalaxyFields [data-card-part="actions"] .button { min-width:0; white-space:normal; }
 .dev-toolbar [data-dev-compare],.dev-toolbar [data-dev-map] { min-height:var(--size-reading-target); }
+
+/* Additional observing choices reuse the calendar card, disclosure and shared record rows. */
+#modal .sky-planner,#modal .sky-plan-detail,#modal .sky-selected-records {
+ display:grid;
+ gap:var(--space-action);
+ min-inline-size:0;
+}
+#modal .sky-planner :is(h3,h4,p),#modal .sky-plan-detail :is(h3,p),#modal .sky-selected-records h3 {margin:0}
+.sky-plan-recommended {display:grid;gap:var(--space-caption);padding:var(--space-panel);min-inline-size:0;}
+.sky-plan-recommended > small {color:var(--color-text-secondary);font-size:var(--text-meta);}
+.sky-plan-disclosure[open] {display:grid;gap:var(--space-action);}
+.sky-plan-filters {display:grid;gap:var(--space-caption);min-inline-size:0;}
+.sky-plan-filters .select-field {margin:0;min-inline-size:0;}
+.sky-plan-filters select {max-inline-size:100%;min-block-size:var(--size-reading-target);}
+.sky-plan-filters .sky-weekend-filter {display:flex;align-items:center;gap:var(--space-related);min-block-size:var(--size-reading-target);}
+.sky-weekend-filter input {accent-color:var(--color-brand-primary);}
+.sky-plan-region {display:grid;gap:var(--space-related);min-inline-size:0;}
+.sky-plan-region h4 {color:var(--color-text-secondary);font-size:var(--text-meta);}
+.sky-plan-rows .shared-record-row,.sky-plan-recommended .shared-record-row {min-inline-size:0;word-break:keep-all;}
+.sky-plan-rows .shared-record-row small,.sky-plan-recommended .shared-record-row small {white-space:normal;overflow-wrap:anywhere;}
+#modal .sky-plan-detail {text-align:start;margin-block:var(--space-action);}
+#skySelectedRecords:empty {display:none;}

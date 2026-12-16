@@ -5,7 +5,7 @@ const figures = catalog.map(({name, stars, edges}) => [name, stars, edges]);
 const legacyNames = ['카시오페이아자리', '사자자리', '백조자리', '오리온자리'];
 const rad = Math.PI / 180;
 const latitude = 37.57 * rad;
-export const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+export const today=(now=Date.now())=>new Date(now+9*3600000).toISOString().slice(0,10);
 
 const dayMs = 86400000;
 function altitudeAtNine(noon, lat = latitude, longitude = 126.98) {
@@ -97,6 +97,68 @@ const otherFigures = figures.filter(figure => visibility(figure,
  ([,dec]) => 90 - Math.abs(37.57 - dec)).score === -Infinity);
 
 const seoulFigures = figures.filter(figure => !otherFigures.includes(figure));
+export const isSeoulFigure=name=>seoulFigures.some(f=>f[0]===name);
+export const validSkyDay=day=>typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(Date.parse(day+'T12:00:00Z'))&&new Date(day+'T12:00:00Z').toISOString().slice(0,10)===day;
+export const seoulHours=[19,20,21,22,23];
+// The representative 21:00 calendar above is intentionally unchanged.
+const seoulOptionCache=new Map();
+function cacheDay(cache,day,make){
+ if(cache.has(day))return cache.get(day);
+ const value=make();cache.set(day,value);
+ if(cache.size>400)cache.delete(cache.keys().next().value);
+ return value;
+}
+export function seoulSkyOptions(day){
+ if(!validSkyDay(day))return [];
+ return cacheDay(seoulOptionCache,day,()=>{
+  const noon=Date.parse(day+'T12:00:00Z');
+  const slots=seoulHours.flatMap(hour=>{
+   const instant=noon+(hour-21)*3600000, altitude=altitudeAtNine(instant);
+   return altitude(sunPosition(instant))<=-12?[{hour,altitude}]:[];
+  });
+  return seoulFigures.flatMap(figure=>{
+   const times=slots.flatMap(({hour,altitude})=>{
+    const {score,meanAltitude}=visibility(figure,altitude);
+    return Number.isFinite(score)?[{hour,score,meanAltitude}]:[];
+   });
+   if(!times.length)return [];
+   const best=times.reduce((a,b)=>b.score>a.score?b:a);
+   return [{name:figure[0],hour:best.hour,meanAltitude:best.meanAltitude,hours:times.map(t=>t.hour)}];
+  });
+ });
+}
+export function validSeoulObservation(obs){
+ return Boolean(obs&&typeof obs.id==='string'&&obs.id.length>0&&validSkyDay(obs.day)&&
+  Number.isInteger(obs.hour)&&seoulSkyOptions(obs.day).some(o=>o.name===obs.name&&o.hours.includes(obs.hour)));
+}
+export function seoulObservationEvents(state){
+ return Array.isArray(state.nightSky?.events)?state.nightSky.events:[];
+}
+export function restoreSeoulObservations(state){
+ if(state.nightSky?.events===undefined)return;
+ const seen=new Set();
+ state.nightSky.events=seoulObservationEvents(state).filter(e=>{
+  if(!validSeoulObservation(e)||!validSkyDay(e.receivedDay)||e.receivedDay<e.day||!Number.isInteger(e.count)||e.count<1||e.count>constellationFigure(e.name)[1].length||typeof e.sender!=='string'||seen.has(e.id))return false;
+  seen.add(e.id);return true;
+ });
+}
+export function recordSeoulObservation(state,obs,sender,receivedDay){
+ if(!validSeoulObservation(obs)||!validSkyDay(receivedDay)||receivedDay<obs.day||seoulObservationEvents(state).some(e=>e.id===obs.id))return null;
+ const figure=constellationFigure(obs.name),book=state.nightSky??={counts:{},days:{}};
+ const old=book.counts[obs.name]||0, count=Math.min(figure[1].length,old+1);
+ book.counts[obs.name]=count;
+ const event={id:obs.id,name:obs.name,day:obs.day,hour:obs.hour,receivedDay,sender,count,completed:old<figure[1].length&&count===figure[1].length};
+ (book.events??=[]).push(event);
+ return {event,finishedSky:old<figure[1].length&&count===figure[1].length?obs.name:null};
+}
+export function selectedSkyReason(obs,english){
+ const option=seoulSkyOptions(obs.day).find(o=>o.name===obs.name),figure=constellationFigure(obs.name);
+ if(!option||!figure||!option.hours.includes(obs.hour))return '';
+ const altitude=altitudeAtNine(Date.parse(obs.day+'T12:00:00Z')+(obs.hour-21)*3600000);
+ const height=Math.round(visibility(figure,altitude).meanAltitude);
+ return english? `Seoul ${obs.day} ${obs.hour}:00 · Planned observation · Bright stars average ${height}° high.` :
+  `서울 ${obs.day} ${obs.hour}시 · 예정 관측 · 밝은 별 평균 고도 ${height}°예요.`;
+}
 
 // Full outlines and their dated receipts already persist in every game save.
 // Use the earliest full receipt so a later postcard cannot replace the observation.
@@ -112,6 +174,12 @@ export function observingNotebook(state) {
   const [name,stars] = sky(date,entry);
   const note = full.get(name);
   if (note && entry.count >= stars.length && (!note.date || date < note.date)) note.date = date;
+ }
+ for(const event of seoulObservationEvents(state)){
+  const note=full.get(event.name),figure=constellationFigure(event.name);
+  if(note&&figure&&event.completed&&event.count>=figure[1].length&&(!note.date||event.receivedDay<=note.date)){
+   note.date=event.receivedDay;note.observation=event;
+  }
  }
  const other = Object.entries(state.otherSkyNotes ?? {}).map(([date,name]) => ({date,name,source:'other'}));
  const notes = [...full.values(), ...other].sort((a,b) => (b.date ?? '').localeCompare(a.date ?? ''));
@@ -260,9 +328,11 @@ export function art(figure,count){
 }
 
 // Distant excursions use the same geometric thresholds as the comparison calendar.
+const distantOptionCache=new Map();
 export function distantSkyOptions(day) {
- return otherFigures.flatMap(figure => {
+ if(!validSkyDay(day))return [];
+ return cacheDay(distantOptionCache,day,()=>otherFigures.flatMap(figure => {
   const city = comparisonCity(day,figure);
   return city?.suitable ? [{name:figure[0],city}] : [];
- });
+ }));
 }

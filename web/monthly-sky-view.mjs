@@ -1,12 +1,12 @@
 import {storyStep,storyRow,recordGroup} from './story-timeline.mjs?v=galaxy-stories-100-20261213';
 import {storyNavigation} from './story-navigation.mjs?v=galaxy-stories-100-20261213';
 import {uiIcon} from './ui-icons.mjs?v=galaxy-stories-100-20261213';
-import {art, postcardFigure, constellationFigure} from './constellation.mjs?v=galaxy-stories-100-20261213';
+import {art, postcardFigure, constellationFigure, isSeoulFigure} from './constellation.mjs?v=galaxy-stories-100-20261213';
 import {storyParagraph,observationNote} from './story-text.mjs?v=galaxy-stories-100-20261213';
 import {postcardCard} from './journal-components.mjs?v=galaxy-stories-100-20261213';
 import { monthlyStories } from './monthly-story-data.mjs?v=galaxy-stories-100-20261213';
 import { observingNotebook } from './constellation.mjs?v=galaxy-stories-100-20261213';
-import { availableStories, activeStory, status } from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
+import { availableStories, activeStory, status, seoulNeeds } from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
 
 const stamps = Object.fromEntries(`And ✧ Ant ⚙ Aps 🪶 Aqr 🏺 Aql 🦅 Ara 🔥 Ari 🐏 Aur 🐐 Boo ✴ Cae ✒ Cam 🦒 Cnc 🐝 CVn 🌀 CMa ✦ CMi △ Cap 🐐 Car ⚓ Cas ✧ Cen ✉ Cep ♖ Cet 🐋 Cha 🍃 Cir ◯ Col 🕊 Com 🎀 CrA ♕ CrB ♛ Crv 🪶 Crt 🏺 Cru ✛ Cyg 🦢 Del 🐬 Dor 🐟 Dra 🐉 Equ ♘ Eri ≋ For 🪟 Gem ♊ Gru 🪶 Her ✧ Hor ◷ Hya 🐍 Hyi ✉ Ind 🗺 Lac 🦎 Leo ♌ LMi 🐾 Lep 🐇 Lib ⚖ Lup 🐾 Lyn 🐾 Lyr ♫ Men ⛰ Mic 🔬 Mon 🌹 Mus 🪽 Nor 📐 Oct ◎ Oph 🐍 Ori ✦ Pav 🦚 Peg 🪽 Per ✧ Phe 🪶 Pic 🎨 Psc 🐟 PsA ◯ Pup ⚓ Pyx 🧭 Ret ▦ Sge ➶ Sgr 🫖 Sco ♏ Scl ◒ Sct 🛡 Ser 🐍 Sex ◴ Tau ♉ Tel 🔭 Tri △ TrA △ Tuc ☁ UMa 🐻 UMi ✧ Vel ⛵ Vir 🌾 Vol 🐟 Vul 🦊`.split(' ').reduce((pairs, value, i, all) => i%2 ? pairs : [...pairs,[value,all[i+1]]],[]));
 
@@ -52,24 +52,28 @@ function episodeCard(story,index,label,buttonLabel){
   function archive(state,day) {
     const notes=new Set(observingNotebook(state).notes.map(n=>n.name));
     const all=availableStories(state,day).filter(s=>status(state,s,day).credits>0||notes.has(s.name)).sort((a,b)=>status(state,b,day).opened-status(state,a,day).opened);
-    const row=s=>storyRow({title:s.name,label:copy('열린 이야기','Unlocked stories')+' '+status(state,s,day).opened+'/5',action:'data-sky-detail="'+s.id+'"',icon:'next'});
-    const collecting=all.filter(s=>!status(state,s,day).cardReady), completed=all.filter(s=>status(state,s,day).cardReady);
+    const row=s=>{
+      const needs=seoulNeeds(state,s,day);
+      return storyRow({title:s.name,label:copy('열린 이야기','Unlocked stories')+' '+status(state,s,day).opened+'/5'+(needs?' · '+copy('별점','Points')+' '+needs.points+'/'+needs.total:''),action:'data-sky-detail="'+s.id+'"',icon:'next'});
+    };
+    const done=s=>status(state,s,day).cardReady&&!(seoulNeeds(state,s,day)?.remaining);
+    const collecting=all.filter(s=>!done(s)), completed=all.filter(done);
     const section=(title,items)=>items.length?'<section><h2>'+title+' <small>'+items.length+'</small></h2>'+recordGroup(items.map(row),'sky-archive-list','divided','group')+'</section>':'';
-    return '<section id="skyMonthly" class="sky-archive">'+(all.length?section(copy('수집 중','Collecting'),collecting)+section(copy('수집 완료','Completed'),completed):'<p class="collection-intro">'+copy('탐험하거나 관측 기록을 담으면 별자리 이야기가 모여요.','Explore or save observations to collect constellation stories.')+'</p>')+'</section>';
+    return '<section id="skyMonthly" class="sky-archive">'+(all.length?section(copy('수집 중','Collecting'),collecting)+section(copy('수집 완료','Completed'),completed):'<p class="collection-intro">'+copy('탐험 귀환으로 이야기를 열어요. 비교 기록은 별도로 담을 수 있어요.','Expedition returns unlock stories. Comparison notes can be saved separately.')+'</p>')+'</section>';
   }
   function storyFigure(s) {
     const figure=constellationFigure(s.name);
     return figure?art(figure,figure[1].length):'';
   }
-  function detail(state,day,id,origin='calendar') {
+  function detail(state,day,id,origin='calendar',planning='',allowUncollected=false) {
     const s=byId(id);
-    if(!s||!availableStories(state,day).includes(s))return null;
-    const p=status(state,s,day);
+    if(!s||(!allowUncollected&&!availableStories(state,day).includes(s)))return null;
+    const p=status(state,s,day),needs=seoulNeeds(state,s,day);
     const rows=s.episodes.map(([title],i)=>{
       const open=i<p.opened,read=state.monthlySky?.entries?.[id]?.read?.includes(i);
       return storyStep(open,{title:open?title:copy('아직 잠든 이야기','Story not yet unlocked'),label:open?(read?copy('읽은 이야기','Read'):copy('새 이야기','New story')):copy('별빛 '+(i+1)+'개에서 열려요','Unlocks at '+(i+1)+' starlight'),available:open,unread:open&&!read,action:'data-month-origin="'+origin+'" data-card-part="footer" data-month-read="'+id+'-'+i+'"'});
     }).join('');
-    return '<section class="monthly-book sky-story-detail"><div class="sky-story-figure">'+storyFigure(s)+'</div><h3>'+esc(s.title)+'</h3><p class="sky-story-progress">'+copy('열린 이야기','Unlocked stories')+' '+p.opened+' / 5</p><ol class="growth-timeline" role="list">'+rows+'</ol>'+(p.cardReady?'<button class="button secondary full" data-month-origin="'+origin+'" data-month-card="'+id+'">'+copy('완성 엽서 읽기','Read completed postcard')+'</button>':'')+'</section>';
+    return '<section class="monthly-book sky-story-detail"><div class="sky-story-figure">'+storyFigure(s)+'</div><h3>'+esc(s.title)+'</h3><p class="sky-story-progress">'+copy('열린 이야기','Unlocked stories')+' '+p.opened+' / 5'+(needs?' · '+copy('관측 별점','Observation points')+' '+needs.points+' / '+needs.total:'')+'</p>'+planning+'<ol class="growth-timeline" role="list">'+rows+'</ol>'+(p.cardReady?'<button class="button secondary full" data-month-origin="'+origin+'" data-month-card="'+id+'">'+copy('완성 엽서 읽기','Read completed postcard')+'</button>':'')+'</section>';
   }
   function reader(state,day,id,index,origin='calendar') {
     const s=byId(id);

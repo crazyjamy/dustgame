@@ -84,7 +84,9 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 }
 /* The existing >9 grid is the dense scene; keep rewards, positions and all stars visible.
    Selected or actively reacting stars retain their full motion. */
-.dense-life .room-dust:not(.selected,.live-emotion,.rubbing,.happy) :is(.dust-body,.dust-lift,.character-performance,.character-prop,.character-prop i,.dust-eyes,.eye-open,.eye-rest) {
+/* An idle star with a still body must not keep animating its shadow independently.
+   Preserve shadow breathing for the selected star and all explicit reactions. */
+.dense-life .room-dust:not(.selected,.live-emotion,.rubbing,.happy) :is(.dust-body,.dust-lift,.dust-shadow,.character-performance,.character-prop,.character-prop i,.dust-eyes,.eye-open,.eye-rest) {
   animation:none!important;
 }
 /* In a dense grid keep hit targets and their gold anchors aligned and still.

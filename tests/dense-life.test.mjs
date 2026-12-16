@@ -41,3 +41,9 @@ test('DEV dense scene has all fifty unique stars and isolated practice data, no 
  assert.equal(restore(JSON.stringify(s),now,{allowEmpty:true}).dusts.length,50);
  assert.equal(sceneState(normalizeScene({mode:'denseLife'}),now).starTrips.stock[0],5);
 });
+
+test('dense idle shadows are static with the body, without suppressing selected or reacting shadows',()=>{
+ const css=src('live-star-motion.css'),rule=css.match(/\.dense-life \.room-dust:not\(\.selected,\.live-emotion,\.rubbing,\.happy\) :is\(([^)]+)\)\s*\{\s*animation:none!important;/);
+ assert.ok(rule);assert.ok(rule[1].split(',').includes('.dust-shadow'));
+ assert.ok(rule[1].split(',').includes('.dust-body'));
+});

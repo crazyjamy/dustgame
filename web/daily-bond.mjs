@@ -74,7 +74,8 @@ export function dailyBond(s,d,rank,now=Date.now(),phase=bondDayPhase(d,now)){
  const alternative={...base,text:row[i],en:row[i+1],kind:'everyday'};
  if(phase!==3||!base.speech)return alternative;
  // Do not infer materials from a species-wide discovery or firstAt.
- // Re-invitations intentionally have no individual gift timestamps.
+ // Re-invitation returns the same UID and retains its actual gift timestamps.
+ // A different individual (including a legacy successor) has no inferred memory.
  const gift=s.starGifts?.individuals?.[d.uid];
  const past=at=>Number.isFinite(at)&&at>=0&&localDay(at)<localDay(now);
  if(gift?.id===d.id&&past(gift.favoriteAt)){

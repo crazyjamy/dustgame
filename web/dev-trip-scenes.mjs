@@ -1,0 +1,72 @@
+// Supplementary expedition rehearsals; loaded only by the existing DEV host gate.
+import * as base from './dev-scenes.mjs?v=public-growth35-20261215';
+import {DUSTS} from './dust-data.mjs?v=public-growth35-20261215';
+import {startClock} from './economy.mjs?v=public-growth35-20261215';
+import {journal} from './star-trips.mjs?v=public-growth35-20261215';
+import {syncCollection} from './collection-book.mjs?v=public-growth35-20261215';
+import {giveStarGift,preferredMaterial} from './star-gifts.mjs?v=public-growth35-20261215';
+import {readAfterword,aftermathFor} from './story-aftermath.mjs?v=public-growth35-20261215';
+import {personality,observeLife,recordAfterwordReturn} from './dust-life.mjs?v=public-growth35-20261215';
+export * from './dev-scenes.mjs?v=public-growth35-20261215';
+export const bondDailyEntries=[
+ {id:'baseline',ko:'기존 성장 표현',en:'Original growth expression'},
+ {id:'ordinary',ko:'일상 교감',en:'Everyday variation'},
+ {id:'noMemory',ko:'기억이 없는 날',en:'No memories yet'},
+ {id:'firstGift',ko:'첫 선물 기억 · Lv.3+',en:'First gift memory · Lv.3+'},
+ {id:'favoriteGift',ko:'선호 선물 기억 · Lv.3+',en:'Favorite gift memory · Lv.3+'},
+ {id:'placeMemory',ko:'설치물 추억 · Lv.3+',en:'Favorite place memory · Lv.3+'},
+ {id:'afterword',ko:'읽은 설치물 후일담 · Lv.3+',en:'Read favorite-place afterword · Lv.3+'},
+ {id:'routeMemory',ko:'읽은 항로 후일담 · Lv.3+',en:'Read route afterword · Lv.3+'},
+ {id:'completeMemory',ko:'성장 이야기 5편 완료 · Lv.6',en:'All five growth stories read · Lv.6'}
+];
+export const bondDailyPhase=scene=>scene.entry==='baseline'?0:scene.entry==='ordinary'||['afterword','routeMemory','completeMemory'].includes(scene.entry)?1:3;
+const extra={bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리'};
+export const sceneNames={...base.sceneNames,...extra};
+export function normalizeScene(input){
+ if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
+ if(input.mode==='bondDaily'){
+  const scene=base.normalizeScene({...input,mode:'detail'});
+  const entry=bondDailyEntries.some(e=>e.id===input.entry)?input.entry:'ordinary';
+  return {...scene,mode:'bondDaily',entry,rank:entry==='completeMemory'?6:['firstGift','favoriteGift','placeMemory','afterword','routeMemory'].includes(entry)?Math.max(scene.rank,3):scene.rank};
+ }
+ if(input.mode==='bondGrowth')return {...base.normalizeScene({...input,mode:'detail'}),mode:'bondGrowth'};
+ return {mode:input.mode,star:'crumb',rank:5,entry:'greeting'};
+}
+export function sceneLabel(scene){return ['bondGrowth','bondDaily'].includes(scene?.mode)?DUSTS.find(x=>x.id===scene.star).name+' Lv.'+scene.rank+' · '+extra[scene.mode]:scene&&Object.hasOwn(extra,scene.mode)?extra[scene.mode]:base.sceneLabel(scene);}
+export function sceneState(scene,now=Date.now()){
+ if(!Object.hasOwn(extra,scene.mode))return base.sceneState(scene,now);
+ const s=base.sceneState({...scene,mode:'detail'},now),d=s.dusts[0],j=journal(s);
+ if(scene.mode==='bondGrowth'||scene.mode==='bondDaily'){
+  const id=personality(d.id).favorite.id;s.roomLevel=20;s.ownedFurniture=[id];s.decorations=[id];s.furnitureLevels={[id]:1};
+  if(scene.mode==='bondDaily'){
+   const past=Math.max(0,now-2*86400000);
+   if(['firstGift','favoriteGift'].includes(scene.entry)){
+    j.stock=[2,2,2];const material=preferredMaterial(d.id);
+    if(!giveStarGift(s,d.uid,scene.entry==='favoriteGift'?material:(material+1)%3,past).ok)throw Error('invalid gift rehearsal');
+   }else if(scene.entry==='placeMemory'){
+    s.furnitureLevels[id]=3;observeLife(s,past);
+   }else if(scene.entry==='afterword'){
+    d.readStories=[0];observeLife(s,past);readAfterword(s,d.uid,'favorite');
+   }else if(scene.entry==='routeMemory'){
+    d.readStories=[0];recordAfterwordReturn(s,d,aftermathFor(d).route,past);readAfterword(s,d.uid,'route');
+   }else if(scene.entry==='completeMemory'){
+    d.readStories=[0,1,2,3,4];observeLife(s,past);
+   }
+  }
+  return s;
+ }
+ if(scene.mode==='denseLife'){
+  s.roomLevel=100;
+  for(const {id} of DUSTS.slice(1)){
+   const star={uid:s.nextUid++,id,xp:8,stored:false,nickname:'',readStories:[]};
+   s.dusts.push(star);startClock(s,star,now);
+  }
+  d.xp=8;s.selectedUid=d.uid;
+  syncCollection(s);
+  s.ownedFurniture=[...new Set(DUSTS.map(info=>personality(info.id).favorite.id))];
+  s.decorations=[...s.ownedFurniture];
+  s.furnitureLevels=Object.fromEntries(s.ownedFurniture.map(id=>[id,3]));
+  j.stock=[5,5,5];return s;
+ }
+ return s;
+}

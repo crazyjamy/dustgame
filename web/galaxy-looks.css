@@ -399,6 +399,17 @@
 #modal .galaxy-stories { display: grid; gap: var(--space-panel); min-inline-size: 0; }
 #modal .galaxy-stories[data-card-surface="card"] { padding: var(--space-panel); }
 #modal .galaxy-stories > :is(h3,p) { margin: 0; text-align: start; }
+/* Compact stories share the progress card. Inset the copy; rows and footer own their hit areas. */
+#modal #roomList[data-compact] .galaxy-stories {
+  gap: 0;
+  padding-block-start: var(--space-action);
+}
+#modal #roomList[data-compact] .galaxy-stories > :is(h3,p) {
+  padding-inline: var(--space-panel);
+}
+#modal #roomList[data-compact] .galaxy-stories > p {
+  padding-block: var(--space-caption) var(--space-related);
+}
 #modal .galaxy-stories details[open] > summary.chapter-list-row > .ui-icon { transform: rotate(90deg); }
 #modal .galaxy-stories details > summary.chapter-list-row::after { content: none; }
 #modal .galaxy-stories details { min-inline-size: 0; }

@@ -2445,7 +2445,7 @@ function galaxyStoryRows(compact){
  const label=tripCopy('읽은 이야기 '+progress.read+' / '+progress.unlocked+'편',progress.read+' / '+progress.unlocked+' stories read');
  const unread=progress.unread?tripCopy('미열람 '+progress.unread+'편',progress.unread+' unread'):tripCopy('열린 이야기를 모두 읽었어요','All unlocked stories read');
  const header=`<h3 data-card-part="title">${tripCopy('은하계 성장 이야기','Galaxy growth stories')}</h3><p data-card-part="meta">${label} · ${unread}</p>`;
- const archive=compact?`<button type="button" class="text-button detail-link" data-card-part="footer" data-open-rooms>${tripCopy('전체 성장 이야기','All growth stories')}</button>`:
+ const archive=compact?`<button type="button" class="text-button card-footer-action" data-card-part="footer" data-open-rooms>${tripCopy('전체 성장 이야기','All growth stories')}</button>`:
  `<details class="ui-disclosure" data-story-section="galaxy-stories">${disclosureSummary(tripCopy('성장 이야기 모아보기','Browse growth stories'))}${galaxyStoryGroups(state).map(g=>`<details data-card-surface="row" data-story-section="galaxy-stories-${g.lo}">${storyRow({surface:'row',title:'Lv.'+g.lo+(g.hi>g.lo?'–'+g.hi:''),label:tripCopy('읽음 '+g.read+' / '+g.levels.length,g.read+' / '+g.levels.length+' read'),disclosure:true,icon:'next'})}${recordGroup(g.levels.map(level=>storyRow({surface:'row',title:'Lv.'+level+' · '+galaxyStoryTitle(galaxyStory(level)),label:galaxyStoryRead(state,level)?undefined:tripCopy('미열람','Unread'),unread:!galaxyStoryRead(state,level),action:`data-room-story="${level}"`,icon:'next'})))}</details>`).join('')}</details>`;
  return `<section class="galaxy-stories" data-card-surface="${compact?'row':'card'}" data-card-layout="action">${header}${next}${archive}</section>`;
 }

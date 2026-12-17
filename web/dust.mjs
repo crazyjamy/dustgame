@@ -1756,7 +1756,7 @@ function shopGalaxyCard(room,next) {
 function studioCover(){
  const {owned,wear}=wardrobe(state);
  const label=state.roomLevel<styleLevel?tripCopy('은하계 Lv.10에서 열려요','Unlock at galaxy Lv.10'):tripCopy('소장 '+owned.length+' / '+looks.length,'Owned '+owned.length+' / '+looks.length);
- return `<button class="gl-cover" data-card-surface="surface" data-card-part="action" type="button" data-studio>${skyArt({sky:'lilac',...wear})}<span>${tripCopy('별빛 공방','Starlight Studio')}<small data-card-part="meta">${label}</small></span><span>${uiIcon('next')}</span></button>`;
+ return `<button class="gl-cover" data-card-surface="surface" data-card-part="action" type="button" data-studio>${skyArt({sky:'lilac',...wear})}<span class="gl-cover-copy"><span class="gl-cover-title" data-card-part="title">${uiIcon('planet')}<span>${tripCopy('별빛 공방','Starlight Studio')}</span></span><small data-card-part="meta">${label}</small></span><span class="gl-cover-next" aria-hidden="true">${uiIcon('next')}</span></button>`;
 }
 function openStudio(group='sky',pick=null,confirm=false){
  if(state.roomLevel<styleLevel){openRooms();return;}

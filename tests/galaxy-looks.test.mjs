@@ -313,3 +313,34 @@ test('remaining furniture upgrades include stored and legacy crafted items regar
  s.starTrips.levels=[10,0,0];assert.equal(hasUpgradeableFurniture(s),false);
  s.starTrips.crafted[1]=true;s.starTrips.levels[1]=9;assert.equal(hasUpgradeableFurniture(s),true);
 });
+test('studio cover keeps the equipped look visible and uses only the shared title icon',()=>{
+ const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const code=src.slice(src.indexOf('function studioCover()'),src.indexOf('function openStudio('));
+ for(const t of [ko,en]){
+  const s=scene('studio');
+  const cover=Function('state','wardrobe','looks','styleLevel','skyArt','tripCopy','uiIcon',code+';return studioCover()')(s,wardrobe,looks,styleLevel,skyArt,t,id=>'<i data-icon="'+id+'"></i>');
+  assert.match(cover,/gl-cover-copy.*gl-cover-title" data-card-part="title"/);
+  assert.match(cover,/data-icon="planet".*data-icon="next"/);
+  assert.match(cover,/gl-lilac/);
+  for(const item of looks){
+   const next=scene('studio');
+   assert.ok(changeLook(next,item.group,item.id,true));
+   const before=JSON.stringify(next);
+   const html=Function('state','wardrobe','looks','styleLevel','skyArt','tripCopy','uiIcon',code+';return studioCover()')(next,wardrobe,looks,styleLevel,skyArt,t,id=>'<i data-icon="'+id+'"></i>');
+   assert.match(html,/aria-hidden="true" class="gl-art/);
+   assert.ok(html.includes(item.group==='sky'?'gl-'+item.id:item.group==='light'?'gl-sparks':item.group==='edge'?'gl-'+item.id:item.id==='shower'?'gl-trails':'gl-pulse'));
+   assert.equal(JSON.stringify(next),before);
+  }
+ }
+ const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
+ const coverCss=css.slice(css.indexOf('/* The studio cover'),css.indexOf('/* The map uses'));
+ assert.doesNotMatch(coverCss,/studio-orbit|\.gl-cover::after/);
+ assert.match(coverCss,/grid-template-columns:minmax\(0,3fr\) minmax\(0,2fr\) var\(--size-icon-default\)/);
+ assert.match(coverCss,/gl-cover-copy\{grid-column:1/);
+ assert.match(coverCss,/gl-cover-next\{grid-column:3/);
+ assert.match(coverCss,/linear-gradient\(to right,var\(--color-glass-overlay\),var\(--color-glass-surface\) 42%,transparent 70%\)/);
+ assert.match(coverCss,/min-height:var\(--size-cover-min\)/);
+ const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
+ assert.match(html,/galaxy-looks\.css\?v=[^"]*studio-cover-20261213/);
+ assert.match(html,/dust\.mjs\?v=[^"]*studio-cover-20261213/);
+});

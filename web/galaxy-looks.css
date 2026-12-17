@@ -47,11 +47,18 @@
 .gl-wallet [data-short=true]{color:var(--color-error-text)}
 .gl-studio .gl-note{font-size:var(--type-metadata);color:var(--color-text-secondary);word-break:keep-all}
 .gl-studio .button{min-height:var(--size-reading-target);min-width:0;white-space:normal}
-.gl-cover{overflow:hidden;display:flex;align-items:center;justify-content:space-between;width:100%;border:none;color:var(--color-text-primary);gap:var(--space-related);min-height:var(--size-cover-min);text-align:start;padding:var(--space-action) var(--space-panel);margin-bottom:var(--space-related)}
-.gl-cover::after{content:"";position:absolute;right:9%;top:0;height:100%;width:min(31%,124px);background:url('./assets/studio-orbit.svg') center/contain no-repeat}
-.gl-cover>span:not(.gl-art){position:relative;z-index:1;text-shadow:0 1px 5px var(--color-surface-page);font-size:var(--text-body-large)}
-.gl-cover>span:nth-child(2){max-width:58%;overflow-wrap:anywhere}
-.gl-cover small{display:block;font-size:var(--text-label)}
+/* The studio cover previews the equipped sky without a foreground illustration.
+   A shared title icon identifies the studio; the middle/right area is artwork. */
+.gl-cover{overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) var(--size-icon-default);align-items:center;width:100%;border:none;color:var(--color-text-primary);gap:var(--space-related);min-height:var(--size-cover-min);text-align:start;padding:var(--space-action) var(--space-panel);margin-bottom:var(--space-related)}
+.gl-cover>.gl-art{background:var(--color-surface-page) url('./assets/galaxy-stars.svg') center/auto 500px}
+.gl-cover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to right,var(--color-glass-overlay),var(--color-glass-surface) 42%,transparent 70%)}
+.gl-cover-copy,.gl-cover-next{position:relative;z-index:2;min-width:0;color:var(--color-text-primary)}
+.gl-cover-copy{grid-column:1;display:grid;gap:var(--space-caption);text-shadow:0 1px 4px var(--color-shadow)}
+.gl-cover-title{display:flex;align-items:center;gap:var(--space-related)}
+.gl-cover-title>.ui-icon{flex:none}
+.gl-cover-title>span{min-width:0;overflow-wrap:anywhere}
+.gl-cover small{display:block;color:inherit}
+.gl-cover-next{grid-column:3;display:grid;place-items:center;filter:drop-shadow(0 1px 4px var(--color-shadow))}
 /* The map uses shared group dividers, progress and footer controls. */
 #modal .gl-road{margin-block:var(--space-action) var(--space-panel);color:var(--color-text-reading)}
 #modal #missionProgress .gl-road{background:transparent;border-radius:var(--radius-flat);margin-block-end:0}

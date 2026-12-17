@@ -11,7 +11,9 @@
     "ios:sync": "npm run build:mobile -- --ios && node mobile/build-ios-icons.mjs && cap sync ios",
     "ios:open": "cap open ios",
     "android:sync": "npm run build:mobile -- --android && cap sync android",
-    "android:open": "cap open android"
+    "android:open": "cap open android",
+    "test:design": "node --test tests/design-guide.test.mjs tests/component-qa.test.mjs tests/action-surfaces.test.mjs tests/card-surfaces.test.mjs tests/motion-tokens.test.mjs tests/radius-tokens.test.mjs",
+    "test:design:browser": "node scripts/design-browser.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.3",
@@ -23,6 +25,8 @@
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "playwright-core": "^1.66.0",
+    "postcss": "^8.5.35"
   }
 }

@@ -1,0 +1,6 @@
+[
+  "dust.css | #modal :is(.star-greeting > p, .first-day-welcome > h3 + p, .star-preference-body > section > h3, .daily-wish [data-card-part=\"description\"], .postcard-about > p + p) | font-weight | 500",
+  "galaxy-looks.css | #modal #roomList .growth-levels | line-height | 1.6",
+  "galaxy-looks.css | #modal #roomList .growth-levels tbody th | font-weight | 650",
+  "galaxy-looks.css | #modal #roomList .growth-levels tr[aria-current=\"step\"] small | font-weight | 600"
+]

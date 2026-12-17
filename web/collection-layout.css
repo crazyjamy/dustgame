@@ -283,16 +283,20 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  line-height:1.5;
 }
 
-/* Leave a gutter around feedback on the first and last disclosure, too. */
+/* Leave a gutter around feedback on the first and last row, too. */
+#main #collectionPanel .sky-archive-list { padding-inline: var(--space-panel); }
+#main #collectionPanel .sky-archive-list,
 #main #collectionPanel :is(.sky-notes-group, .sky-missing-group) {
   display: grid;
   gap: var(--space-related);
   padding-block: var(--space-related);
 }
+#main #collectionPanel .sky-archive-list > button.chapter-list-row,
 #main #collectionPanel :is(.sky-notes-group, .sky-missing-group) > details[data-card-surface="row"] {
   min-inline-size: 0;
   border-block-start: 0;
 }
+#main #collectionPanel .sky-archive-list > button.chapter-list-row,
 #main #collectionPanel :is(.sky-notes-group, .sky-missing-group) > details > summary.chapter-list-row {
   box-sizing: border-box;
   inline-size: calc(100% + 2 * var(--space-action-row-outset));

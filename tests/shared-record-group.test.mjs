@@ -24,7 +24,7 @@ test('shared groups use flat row tokens and retain notebook interaction selector
   assert.match(source,/data-note-name=/);
   assert.match(source,/data-missing="seoul"/);
   assert.match(source,/recordGroup\(rows,'sky-notes-group','divided','group'\)/);
-  assert.match(sky,/recordGroup\(items.map\(row\),'sky-archive-list','divided','group'\)/);
+  assert.match(sky,/recordGroup\(items.map\(row\),'sky-archive-list','spaced','group'\)/);
 });
 
 test('QA disclosure and priority flows retain actions and limit initial missing list',async()=>{
@@ -210,4 +210,12 @@ test('sky disclosures share card roles and inset feedback without inset nested t
   assert.match(rule(''),/padding-block: var\(--space-related\)/);
   assert.match(rule(' > details[data-card-surface="row"]'),/border-block-start: 0/);
   assert.match(rule(' > details > summary.chapter-list-row'),/padding: var\(--space-action\) var\(--space-action-row-outset\)/);
+});
+
+test('collecting and completed sky buttons share notebook row insets',()=>{
+  const css=readFileSync(new URL('../web/collection-layout.css',import.meta.url),'utf8');
+  const archive='#main #collectionPanel .sky-archive-list';
+  const notes='#main #collectionPanel :is(.sky-notes-group, .sky-missing-group)';
+  assert.ok(css.includes(archive+',\n'+notes+' {'));
+  assert.ok(css.includes(archive+' > button.chapter-list-row,\n'+notes+' > details > summary.chapter-list-row {'));
 });

@@ -1,3 +1,4 @@
+import {materialNeeds as recipeNeeds} from '../web/collection-book.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState,restore,mix,finishMix,checkMix,recipe,storeDust,takeOutDust} from '../web/dust-engine.mjs';
@@ -109,7 +110,7 @@ test('rendered Nari and empty-home buttons lead into existing free-mix, pending,
  const {readFileSync}=await import('node:fs');
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const slice=(a,b)=>src.slice(src.indexOf('function '+a+'('),src.indexOf('function '+b+'('));
- const markup=slice('goalPanelContent','syncGoalPanel')+slice('followGoal','economyTable')+slice('glowButton','openMix');
+ const markup=slice('recipeRow','recipeRecord')+slice('goalPanelContent','syncGoalPanel')+slice('followGoal','economyTable')+slice('glowButton','openMix');
  const openMix=slice('openMix','renderCollection');
  // Include just the actual openMix declaration (the following helpers are not needed).
  const openMixCode=openMix.slice(0,openMix.indexOf('\n'));
@@ -121,7 +122,7 @@ test('rendered Nari and empty-home buttons lead into existing free-mix, pending,
  const render=(state)=>{
   let destination=null,dialog=null;
   const esc=t=>String(t),tripCopy=ko=>ko;
-  const args={state,nextGoal,firstSteps,remainingSpecies,esc,tripCopy,
+  const args={materialNeeds:recipeNeeds,state,nextGoal,firstSteps,remainingSpecies,esc,tripCopy,
    counts:()=>({total:state.dusts.length,stored:state.dusts.filter(d=>d.stored).length,away:state.adventures.length}),
    readyMissionRewards:()=>({furniture:[],chapters:[],wishes:[]}),
    storyParagraph:t=>'<p>'+t+'</p>',clueNote:t=>'<p>'+t+'</p>',

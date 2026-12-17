@@ -37,10 +37,13 @@ test('archived memories stay available once after observation, departure, reload
  assert.deepEqual(album(saved),a);
 });
 
-test('album navigation changes pages only on a different tab and provides one return to its parent list',async()=>{
+test('album categories share one panel and reading leaves the source list mounted',async()=>{
  const {readFile}=await import('node:fs/promises');
  const ui=await readFile(new URL('../web/dust.mjs',import.meta.url),'utf8');
- assert.ok(ui.includes(`querySelectorAll('[data-album-tab][aria-selected="false"]')`));
- assert.ok(ui.includes("storyPanel==='album-reader'&&storyParents.at(-1)?.key==='album'"));
- assert.ok(ui.includes('story&&storyParents.length&&!albumListReturnsToParent'));
+ assert.ok(ui.includes("if(state.roomLevel>=guestLevel)kinds.push(['visits'"));
+ assert.ok(ui.includes("postcardBook('visits')"));
+ assert.ok(ui.includes("postcardKind==='adventure'?adventurePostcardList():albumRecords(postcardKind)"));
+ assert.ok(ui.includes('postcardKind === tab.dataset.postcardKind) return;'));
+ assert.ok(ui.includes("storyModal('album-reader'"));
+ assert.ok(!ui.includes("storyModal('album',"));
 });

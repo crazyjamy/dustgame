@@ -4171,14 +4171,14 @@ function renderObservingNotebook(){
   const observation=seoul
    ? `<p>${tripCopy('별빛','Starlight')} ${figure[1].length}/${figure[1].length} · ${tripCopy('완성','Complete')}</p>${date?`<p>${chosenObservation?selectedSkyReason(chosenObservation,english):skyReason(date,figure,english,!state.nightSky?.days?.[date]?.figure)}</p>`:''}`
    : `<p>${otherSkyReason(date,figure,english)}</p><p>${otherSkyView(date,figure,english)}</p>`;
-  return `<details class="stored-sky-note" data-note-name="${esc(name)}">${storyRow({title:displayCopy(name),label:(seoul?tripCopy('별빛 완성','Starlight complete'):tripCopy('비교 기록에 담음','Saved comparison'))+' · '+stamp,disclosure:true,icon:'next'})}<div class="record-list-content">
+  return `<details class="stored-sky-note" data-card-surface="row" data-note-name="${esc(name)}">${storyRow({title:displayCopy(name),label:(seoul?tripCopy('별빛 완성','Starlight complete'):tripCopy('비교 기록에 담음','Saved comparison'))+' · '+stamp,disclosure:true,icon:'next'})}<div class="record-list-content">
    <h3>${tripCopy('관측 기록','Observation')} · ${origin}</h3>${observation}
    <h3>${tripCopy('짧은 이야기','Short story')}</h3><p class="observing-story">${esc(observingStories[name][english?1:0])}</p></div></details>`;
  }).join('');
  return `<section class="inventory-shelf sky-notebook"><h2 data-section-title>${tripCopy('별자리 관측 기록','Constellation observation records')} <small data-card-part="meta">${notes.length}/${total}</small></h2>
   <p>${tripCopy('서울 밤 9시','Seoul at 9 pm')} ${seoulCount}/${seoulTotal} · ${tripCopy('같은 시각, 다른 하늘','Same time, another sky')} ${otherCount}/${otherTotal}</p>
 
-  ${recordGroup(rows,'sky-notes-group')||`<p>${tripCopy('서울 별점을 완성하거나 다른 하늘의 비교 기록을 담아 보세요.','Complete a Seoul outline or save a comparison note.')}</p>`}
+  ${recordGroup(rows,'sky-notes-group','divided','group')||`<p>${tripCopy('서울 별점을 완성하거나 다른 하늘의 비교 기록을 담아 보세요.','Complete a Seoul outline or save a comparison note.')}</p>`}
   <button class="text-button detail-link" data-trip-tab="sky">${tripCopy('별자리 달력 보기','Open sky calendar')}</button></section>`;
 }
 function renderMissingSky(){

@@ -282,3 +282,25 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  color:var(--color-text-secondary);
  line-height:1.5;
 }
+
+/* Leave a gutter around feedback on the first and last disclosure, too. */
+#main #collectionPanel :is(.sky-notes-group, .sky-missing-group) {
+  display: grid;
+  gap: var(--space-related);
+  padding-block: var(--space-related);
+}
+#main #collectionPanel :is(.sky-notes-group, .sky-missing-group) > details[data-card-surface="row"] {
+  min-inline-size: 0;
+  border-block-start: 0;
+}
+#main #collectionPanel :is(.sky-notes-group, .sky-missing-group) > details > summary.chapter-list-row {
+  box-sizing: border-box;
+  inline-size: calc(100% + 2 * var(--space-action-row-outset));
+  margin-inline: calc(0px - var(--space-action-row-outset));
+  padding: var(--space-action) var(--space-action-row-outset);
+  border-radius: var(--radius-button);
+}
+#main #collectionPanel :is(.sky-notes-group, .sky-missing-group) > details > summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}

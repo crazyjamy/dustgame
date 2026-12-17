@@ -76,6 +76,9 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 @media (max-width: 460px) {
   html:lang(en) #main .theme-members { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+@media (max-width: 359px) {
+  html:lang(en) #main .theme-members { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 #main #shopPanel .material-card > h3 {
   white-space: normal;
   word-break: keep-all;

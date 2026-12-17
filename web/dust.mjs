@@ -3649,7 +3649,7 @@ function renderThemes(){
   const recommended=p.missing.includes(currentTarget)?currentTarget:p.missing[0];
   const members=t.members.map(id=>{
    const known=knownDust(state,id),d=getDust(id);
-   return `<button data-card-part="action" data-detail="${id}" aria-label="${known||id===recommended?d.name:'미발견 도감 '+(DUSTS.indexOf(d)+1)} · 수집 단서">${speciesPortrait(id,known)}<small data-card-part="meta">${known||id===recommended?d.name:'?'}</small>${id===recommended?'<small data-card-part="meta" class="theme-recommend-label">추천</small>':''}</button>`;
+   return `<button data-card-part="action" data-detail="${id}" aria-label="${known||id===recommended?d.name:'미발견 도감 '+(DUSTS.indexOf(d)+1)} · 수집 단서">${speciesPortrait(id,known)}<small data-card-part="meta">${known||id===recommended?d.name:'?'}</small>${id===recommended?`<small data-card-part="meta" class="theme-recommend-label">${tripCopy('추천','Next')}</small>`:''}</button>`;
   }).join('');
   let action='';
   if(p.claimed)action=`<button class="button secondary full" data-card-part="action" data-theme-decor="${t.id}">${placed?'은하계에서 잠시 넣어두기':'은하계에 다시 놓기'}</button>`;

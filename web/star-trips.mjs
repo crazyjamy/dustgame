@@ -1,3 +1,7 @@
+import {today,seoulSkyOptions,seoulObservationEvents} from './constellation.mjs?v=public-growth35-20261215';
+import {editions,seoulNeeds,creditSeoulReturn} from './monthly-sky.mjs?v=public-growth35-20261215';
+import {dustName} from './dust-character.mjs?v=public-growth35-20261215';
+import {isAway} from './adventures.mjs?v=public-growth35-20261215';
 import {setPropZone} from './galaxy-zones.mjs?v=public-growth35-20261215';
 import {lockProduction} from './economy.mjs?v=public-growth35-20261215';
 import {syncReceiver} from './receiver.mjs?v=public-growth35-20261215';
@@ -58,6 +62,20 @@ export function depart(s,pet,lv,essence,random=Math.random,now=Date.now(),target
  if(chosen)j.trip.chosen=true;
  return true;
 }
+// A selected observation is planned for the Korean departure date; the active representative is untouched.
+export function departSeoul(s,pet,lv,essence,storyId,day,hour,random=Math.random,now=Date.now()){
+ const story=editions.find(x=>x.id===storyId),needs=seoulNeeds(s,story,day);
+ if(day!==today(now)||!pet||pet.stored||isAway(s,pet.uid)||!needs?.remaining)return false;
+ const option=seoulSkyOptions(day).find(o=>o.name===story.name&&o.hours.includes(hour));
+ if(!option)return false;
+ const id='seoul:'+now+':'+pet.uid;
+ if(seoulObservationEvents(s).some(e=>e.id===id))return false;
+ if(!depart(s,pet,lv,essence,random,now))return false;
+ const trip=journal(s).trip;
+ trip.seoulObservation={id,name:story.name,day,hour};
+ trip.skyTarget=story.id;trip.chosen=true;trip.postcardStop=null;
+ return true;
+}
 export function pendingReturns(state, now=Date.now()) {
  const trip=state.starTrips?.trip;
  return state.adventures.filter(q=>q.end<=now).length + Number(Boolean(trip && (trip.end??0)<=now));
@@ -70,6 +88,7 @@ export function tripUpgradePrice(level){return level*20;}
 export function collectTrip(s,now=Date.now(),random=Math.random){
  const j=journal(s),t=j.trip;
  if(!t||now<(t.end??0))return false;
+ if(t.seoulObservation&&seoulObservationEvents(s).some(e=>e.id===t.seoulObservation.id))return false;
  syncReceiver(s,now);
  const pet=s.dusts.find(d=>d.uid===t.uid);
  const before={gold:s.gold,sparkles:s.sparkles};
@@ -96,7 +115,8 @@ export function collectTrip(s,now=Date.now(),random=Math.random){
  s.materials.essence[essence]+=basketEssenceBonus(activeLevel(s,'basket'));
  s.sparkles+=third(activeLevel(s,'blanket'))+takeFirstExpeditionBonus(s,now);
  j.counts[t.q]++;j.stock[i]++;s.gold+=tripGold(s,i);j.trip=null;
- appendExpeditionReturn(s,{at:now,dust:pet,kind:t.skyTarget?'distant':t.chosen?'chosen':'random',destination:destinations[i].name,skyTarget:t.skyTarget,result:destinations[i].quests[t.q%2],loot:[{label:'골드',amount:s.gold-before.gold},{label:destinations[i].material,amount:1},{label:'반짝이',amount:s.sparkles-before.sparkles},{key:'essence',id:essence,amount:s.materials.essence[essence]-beforeEssence}]});
+ appendExpeditionReturn(s,{at:now,dust:pet,kind:t.seoulObservation?'seoul':t.skyTarget?'distant':t.chosen?'chosen':'random',destination:destinations[i].name,skyTarget:t.skyTarget,result:destinations[i].quests[t.q%2],loot:[{label:'골드',amount:s.gold-before.gold},{label:destinations[i].material,amount:1},{label:'반짝이',amount:s.sparkles-before.sparkles},{key:'essence',id:essence,amount:s.materials.essence[essence]-beforeEssence}]});
+ if(t.seoulObservation)return {seoulObservation:creditSeoulReturn(s,t,pet?dustName(pet):'별',today(now),pet?.id)};
  return true;
 }
 export function workshop(s,action,i){

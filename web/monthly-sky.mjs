@@ -1,4 +1,4 @@
-import { sky, observingNotebook } from './constellation.mjs?v=public-growth35-20261215';
+import { sky, observingNotebook, constellationFigure, isSeoulFigure, recordSeoulObservation } from './constellation.mjs?v=public-growth35-20261215';
 import { monthlyStories } from './monthly-story-data.mjs?v=public-growth35-20261215';
 
 export const releaseDays = [1, 7, 14, 21, 28];
@@ -101,4 +101,20 @@ export function markChapterRead(state, story, index, day) {
 export function pendingFinalStory(state, day) {
   return editions.find(story => state.monthlySky?.entries?.[story.id]?.finalPending === true
     && status(state,story,day).cardReady) || null;
+}
+
+// Selected Seoul trips share the original story IDs and count book, not the representative day receipt.
+export function seoulNeeds(state,story,day){
+ if(!story||!isSeoulFigure(story.name))return null;
+ const total=constellationFigure(story.name)[1].length;
+ const points=Math.min(total,state.nightSky?.counts?.[story.name]||0);
+ const chapters=status(state,story,day).opened;
+ return {points,total,chapters,remaining:Math.max(total-points,5-chapters)};
+}
+export function creditSeoulReturn(state,trip,sender,day,starId){
+ const story=editions.find(s=>s.id===trip?.skyTarget);
+ if(!story||story.name!==trip.seoulObservation?.name)return null;
+ const receipt=recordSeoulObservation(state,trip.seoulObservation,sender,day);
+ if(!receipt)return null;
+ return {...receipt,credited:creditReturn(state,sender,day,starId,story.id)};
 }

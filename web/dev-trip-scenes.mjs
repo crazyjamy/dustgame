@@ -5,8 +5,11 @@ import {startClock} from './economy.mjs?v=public-growth35-20261215';
 import {journal} from './star-trips.mjs?v=public-growth35-20261215';
 import {syncCollection} from './collection-book.mjs?v=public-growth35-20261215';
 import {giveStarGift,preferredMaterial} from './star-gifts.mjs?v=public-growth35-20261215';
+import {creditReturn,editions} from './monthly-sky.mjs?v=public-growth35-20261215';
+import {light,sky,constellationFigure} from './constellation.mjs?v=public-growth35-20261215';
 import {readAfterword,aftermathFor} from './story-aftermath.mjs?v=public-growth35-20261215';
 import {personality,observeLife,recordAfterwordReturn} from './dust-life.mjs?v=public-growth35-20261215';
+import {skyPlan} from './sky-planning.mjs?v=public-growth35-20261215';
 export * from './dev-scenes.mjs?v=public-growth35-20261215';
 export const bondDailyEntries=[
  {id:'baseline',ko:'기존 성장 표현',en:'Original growth expression'},
@@ -20,7 +23,7 @@ export const bondDailyEntries=[
  {id:'completeMemory',ko:'성장 이야기 5편 완료 · Lv.6',en:'All five growth stories read · Lv.6'}
 ];
 export const bondDailyPhase=scene=>scene.entry==='baseline'?0:scene.entry==='ordinary'||['afterword','routeMemory','completeMemory'].includes(scene.entry)?1:3;
-const extra={bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리'};
+const extra={skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리'};
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
  if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
@@ -36,6 +39,12 @@ export function sceneLabel(scene){return ['bondGrowth','bondDaily'].includes(sce
 export function sceneState(scene,now=Date.now()){
  if(!Object.hasOwn(extra,scene.mode))return base.sceneState(scene,now);
  const s=base.sceneState({...scene,mode:'detail'},now),d=s.dusts[0],j=journal(s);
+ if(scene.mode==='skyPlanner'){
+  s.roomLevel=10;const day=new Date(now+9*3600000).toISOString().slice(0,10);
+  const candidate=skyPlan(s,day).find(x=>x.seoul&&x.option&&x.name!==sky(day)[0]);
+  if(candidate){const story=editions.find(x=>x.id===candidate.id);s.nightSky={counts:{[candidate.name]:Math.max(0,constellationFigure(candidate.name)[1].length-1)},days:{}};for(let i=0;i<4;i++)creditReturn(s,'솔라',day,d.id,story.id);}
+  return s;
+ }
  if(scene.mode==='bondGrowth'||scene.mode==='bondDaily'){
   const id=personality(d.id).favorite.id;s.roomLevel=20;s.ownedFurniture=[id];s.decorations=[id];s.furnitureLevels={[id]:1};
   if(scene.mode==='bondDaily'){

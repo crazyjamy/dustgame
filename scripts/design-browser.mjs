@@ -72,7 +72,9 @@ try {
       const changed=await measure(52);
       assert.ok(changed[0][1]>=52,'카드 행동 버튼 토큰 미반영');
       const fixed=changed.slice(1).filter(([w,h])=>w<52||h<52).length;
-      console.log(width,locale,'홈 진입·카드·이야기 검사 통과',fixed?'기존 경고 action-surfaces.css 이야기 버튼 52px 미반영 '+fixed+'개':'');
+      assert.equal(fixed,0,'이야기 버튼 --size-reading-target 미반영 '+fixed+'개');
+      for(let i=2;i<4;i++) assert.ok(changed[i-1][3]<=changed[i][2],'토큰 변경 후 이야기 버튼 겹침');
+      console.log(width,locale,'홈 진입·카드·이야기 검사 통과');
     } catch(e) {
       failures++;
       console.error(width,locale,e.message.slice(0,300),await page.locator('body').innerText().catch(()=> '').then(s=>s.slice(0,80)));

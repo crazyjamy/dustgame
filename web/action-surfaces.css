@@ -124,8 +124,8 @@
 }
 #modal .reader-navigation[data-reader-controls] > .button {
   width: auto;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--size-reading-target);
+  min-height: var(--size-reading-target);
 }
 #modal .reader-navigation .reader-count {
   color: var(--color-text-secondary);
@@ -151,7 +151,7 @@
   z-index: 1;
   justify-self: center;
   width: min(calc(100% - 2 * var(--space-panel)), 22rem);
-  grid-template-columns: 44px minmax(0, 8rem) 44px;
+  grid-template-columns: var(--size-reading-target) minmax(0, 8rem) var(--size-reading-target);
   justify-content: center;
   align-items: center;
   gap: var(--space-related);
@@ -169,8 +169,8 @@
   color: var(--color-text-primary);
 }
 #modal .reader-navigation[data-reader-controls] > .reader-arrow {
-  width: 44px;
-  height: 44px;
+  width: var(--size-reading-target);
+  height: var(--size-reading-target);
   padding: 0;
 }
 #modal .reader-navigation[data-reader-controls] > .reader-list {

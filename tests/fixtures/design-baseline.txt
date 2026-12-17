@@ -1,10 +1,5 @@
 action-surfaces.css | #modal .modal-card .modal-body p.story-body | line-height | 1.75
-action-surfaces.css | #modal .reader-navigation[data-reader-controls] > .button | min-height | 44px
-action-surfaces.css | #modal .reader-navigation[data-reader-controls] > .button | min-width | 44px
-action-surfaces.css | #modal .reader-navigation[data-reader-controls] > .reader-arrow | height | 44px
-action-surfaces.css | #modal .reader-navigation[data-reader-controls] > .reader-arrow | width | 44px
 action-surfaces.css | #modal .reader-navigation[data-reader-controls] > .reader-list | line-height | 1.2
-action-surfaces.css | #modal .story-reader-page > .reader-navigation.story-page-nav | grid-template-columns | 44px minmax(0, 8rem) 44px
 action-surfaces.css | #modal .story-reader-page > .reader-navigation.story-page-nav | margin | 0 0 calc(var(--space-related) + env(safe-area-inset-bottom, 0px))
 card-surfaces.css | :is(#main#main, #modal#modal) [data-card-part="description"] | line-height | 1.6
 card-surfaces.css | :is(#main#main, #modal#modal) [data-card-part="meta"] | line-height | 1.5

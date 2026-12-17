@@ -53,7 +53,7 @@ Lv.2~6에서 이야기가 한 편씩 열려요.|One story chapter unlocks at eac
 보관함|Storage
 작은 상점|Shop
 별과 설치물을 돌보는 홈|Care for stars and furniture
-별 도감과 엽서 보기|Browse stars and postcards
+별 도감과 추억 앨범 보기|Browse stars and memories
 쉬고 있는 별 보기|Visit resting stars
 설치물 강화와 재료 구매|Upgrade furniture and buy materials
 이 브라우저에 자동 저장|Autosaved in this browser

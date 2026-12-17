@@ -1,17 +1,13 @@
-#collectionPanel .catalog-recipe-link{display:flex;align-items:center;justify-content:flex-end;gap:var(--space-related);margin:0 0 var(--space-action);width:100%}
 #collectionPanel .sky-archive h2 small{color:var(--color-text-secondary);font-size:var(--type-metadata)}
 #storagePanel .storage-actions [data-take-out]{white-space:nowrap}
 #storagePanel .inventory-shelf-card details .shelf-growth{margin-top:var(--space-related)}
 
-#collectionPanel .catalog-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-related);margin-block-end:var(--space-action)}
-#collectionPanel .catalog-links .text-button{display:flex;align-items:center;gap:var(--space-caption);width:auto;margin:0;min-height:var(--size-reading-target)}
-#modal .memory-album #album-list{margin-block-start:0;text-align:start}
-#modal .memory-album .chapter-list-row b{overflow-wrap:anywhere}
+#collectionPanel #postcardKindPanel .chapter-list-row b{overflow-wrap:anywhere}
 #modal .album-portrait{display:flex;justify-content:center;gap:var(--space-related);margin-block:var(--space-section)}
 #modal .album-portrait>*{width:clamp(4rem,22vw,6rem);height:auto}
-#modal .memory-album .record-art{display:flex;flex:none;align-items:center;gap:0}
-#modal .memory-album .record-art>*{width:var(--size-reading-target);height:auto}
-#modal .memory-album .record-art>*+*{margin-inline-start:calc(-1 * var(--space-action))}
+#collectionPanel #postcardKindPanel .record-art{display:flex;flex:none;align-items:center;gap:0}
+#collectionPanel #postcardKindPanel .record-art>*{width:var(--size-reading-target);height:auto}
+#collectionPanel #postcardKindPanel .record-art>*+*{margin-inline-start:calc(-1 * var(--space-action))}
 
 #main .dust-room .room-guest{min-width:var(--size-reading-target);min-height:var(--size-reading-target);background:var(--color-surface-panel);border-color:var(--color-reward)}
 #main .room-guest>span:last-child{top:auto;bottom:calc(-1 * var(--space-action));left:50%;right:auto;transform:translateX(-50%);color:var(--color-reward);background:var(--color-surface-raised);border-radius:var(--radius-pill);padding:var(--space-caption) var(--space-related);font-size:var(--type-metadata);white-space:nowrap}
@@ -137,3 +133,51 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
+#collectionPanel .album-filters.postcard-type-switch {
+ display:flex;
+ gap:var(--space-related);
+ overflow-x:auto;
+ scrollbar-width:none;
+ padding:0;
+ background:none;
+ border:0;
+ border-radius:var(--radius-flat);
+ scroll-margin-top:var(--space-panel);
+}
+#collectionPanel .album-filters.postcard-type-switch button {
+ flex:none;
+ white-space:nowrap;
+ padding-inline:var(--space-action);
+ border:1px solid var(--color-border-subtle);
+ border-radius:var(--radius-pill);
+}
+#collectionPanel .album-filters.postcard-type-switch button[aria-selected=true] {
+ border-color:var(--color-action-primary);
+}
+#collectionPanel .dust-filters {
+ display:flex;
+ flex-wrap:nowrap;
+ overflow-x:auto;
+ gap:var(--space-caption);
+ scrollbar-width:none;
+}
+#collectionPanel .dust-filters button.filter-choice {
+ flex:1 0 auto;
+ min-width:var(--size-reading-target);
+ padding-inline:var(--space-caption);
+ white-space:nowrap;
+}
+#collectionPanel #postcardKindPanel .story-page-nav {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:var(--space-related);
+ margin-block-start:var(--space-panel);
+}
+#collectionPanel .story-page-nav small {white-space:nowrap}
+#modal .recipes .recipe small {white-space:normal;overflow-wrap:anywhere}
+
+#collectionPanel .collection-intro:has(+ .dust-filters) {
+ margin-block:var(--space-related) var(--space-panel);
+}
+#collectionPanel .dust-filters {margin-block-start:0}

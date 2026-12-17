@@ -12,6 +12,10 @@
 
 배포 파일에는 빌드·설치가 필요 없어요. 이미지·아이콘은 대부분 코드 안의 SVG이며 파일 경로는 `/dustgame/` 아래에서도 동작하도록 상대 경로를 사용해요. 글꼴을 내려받을 수 없는 환경에서는 기본 글꼴로 표시돼요.
 
+## Vercel 테스트 사이트
+
+게임 변경분은 `npm test` 통과 후 `codex/vercel-preview` 브랜치에 푸시해요. Vercel의 `dustgame-web` 프로젝트가 이 브랜치의 `web/` 폴더를 배포해요. [배포 목록](https://vercel.com/star-1fcf/dustgame-web/deployments)에서 해당 커밋이 `Ready`가 되면 [고정 미리보기 주소](https://dustgame-web-git-codex-vercel-preview-star-1fcf.vercel.app)에서 테스트해요.
+
 <a id="itch-html5"></a>
 
 ## itch.io 브라우저판 업데이트

@@ -108,38 +108,83 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
   margin: 0 0 var(--space-related);
 }
 
-#collectionPanel .album-filters.postcard-type-switch {
+/* Shared typography and spacing for the four collection tabs. */
+#main #collectionPanel [data-section-title] {
+ font-weight:650;
+ margin:0 0 var(--space-related);
+ overflow-wrap:anywhere;
+}
+#main #collectionPanel [data-section-title] small,
+#collectionPanel .shared-record-row small,
+#collectionPanel .sky-missing li small,
+#collectionPanel .theme-progress b,
+#collectionPanel .collection-intro:has(+ .dust-filters) {
+ font-size:var(--type-metadata);
+ line-height:1.5;
+ font-weight:400;
+ color:var(--color-text-secondary);
+}
+#collectionPanel [data-section-title] small {margin-inline-start:var(--space-caption)}
+#collectionPanel .collection-intro,
+#collectionPanel .theme-prize > span {
+ font-size:var(--text-body);
+ line-height:1.6;
+ margin:0;
+}
+#collectionPanel .route-postcards,
+#collectionPanel .postcard-grid,
+#collectionPanel .theme-grid {margin:0}
+#collectionPanel .route-postcards + .postcard-controls,
+#collectionPanel > section:has(> .theme-grid) + section {margin-block-start:var(--space-section)}
+#collectionPanel .collection-intro + .theme-grid,
+#collectionPanel .collection-intro + .button {margin-block-start:var(--space-action)}
+#collectionPanel .theme-grid .theme-card {padding:var(--space-panel)}
+#collectionPanel .theme-card-title {gap:var(--space-action)}
+#collectionPanel .theme-card-title h2 {margin:0 0 var(--space-caption)}
+#collectionPanel .theme-prize .text-button {
+ font-size:var(--text-body);
+ min-height:var(--size-reading-target);
+ white-space:normal;
+}
+#main .collection-record-tabs button[role=tab] {
+ flex:1 0 auto;
+ font-size:var(--text-body);
+ line-height:1.5;
+}
+#collectionPanel .album-filters.postcard-type-switch,
+#collectionPanel .dust-filters {
  display:flex;
- gap:var(--space-caption);
  flex-wrap:wrap;
+ gap:var(--space-related);
+}
+#collectionPanel .album-filters.postcard-type-switch {
  padding:0;
  background:none;
  border:0;
  border-radius:var(--radius-flat);
  scroll-margin-top:var(--space-panel);
 }
-#collectionPanel .album-filters.postcard-type-switch button {
+#collectionPanel .album-filters.postcard-type-switch button,
+#main #collectionPanel .dust-filters button.filter-choice {
  flex:1 0 auto;
+ min-width:var(--size-reading-target);
+ min-height:var(--size-reading-target);
  font-size:var(--text-label);
+ font-weight:500;
+ line-height:1.5;
+ padding:var(--space-caption);
  white-space:nowrap;
+}
+#main .collection-record-tabs button[role=tab][aria-selected=true],
+#main #collectionPanel .dust-filters button.filter-choice[aria-pressed=true],
+#collectionPanel .album-filters.postcard-type-switch button[aria-selected=true] {font-weight:650}
+#collectionPanel .album-filters.postcard-type-switch button {
  padding-inline:var(--space-related);
  border:1px solid var(--color-border-subtle);
  border-radius:var(--radius-pill);
 }
 #collectionPanel .album-filters.postcard-type-switch button[aria-selected=true] {
  border-color:var(--color-action-primary);
-}
-#collectionPanel .dust-filters {
- display:flex;
- flex-wrap:wrap;
- gap:var(--space-caption);
-
-}
-#collectionPanel .dust-filters button.filter-choice {
- flex:1 0 auto;
- min-width:var(--size-reading-target);
- padding-inline:var(--space-caption);
- white-space:nowrap;
 }
 #collectionPanel #postcardKindPanel .story-page-nav {
  display:flex;
@@ -161,17 +206,33 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  column-gap:var(--space-related);
  row-gap:0;
 }
-#main .collection-record-tabs button[role=tab] {flex:1 0 auto}
 #collectionPanel .postcard-controls {
  gap:var(--space-related);
  border-bottom:0;
  padding:0;
- margin-bottom:var(--space-panel);
+ margin-bottom:var(--space-section);
 }
 #collectionPanel .postcard-place {flex:1 1 10rem;width:auto}
 #collectionPanel .postcard-place .select-field {width:100%;flex:auto;max-width:22rem}
 #collectionPanel .postcard-controls .setting-switch {width:auto;gap:var(--space-related);white-space:nowrap;flex:none}
-#collectionPanel .dust-card.undiscovered p {color:var(--color-text-primary)}
+#dustFilterResults .dust-card {
+ display:flex;
+ flex-direction:column;
+ align-items:stretch;
+ min-height:0;
+ text-align:start;
+}
+#dustFilterResults .dust-card .dust-art {
+ width:clamp(4rem,22vw,6rem);
+ margin:var(--space-related) auto 0;
+}
+#dustFilterResults .dust-card p {min-height:0;margin:0}
+#dustFilterResults .dust-card.undiscovered p {
+ color:var(--color-text-primary);
+ margin-top:var(--space-related);
+ text-wrap:balance;
+}
+#dustFilterResults .dust-card .catalog-meta {flex-wrap:wrap}
 #collectionPanel #postcardKindPanel .story-page-nav {flex-wrap:wrap}
 @media (min-width:48rem){
  #main .collection-record-tabs button[role=tab],
@@ -187,7 +248,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  grid-template-columns:minmax(0,1fr) auto;
  align-content:center;
  align-items:center;
- gap:var(--space-caption) var(--space-panel);
+ gap:var(--space-caption) var(--space-action);
  min-height:0;
  padding:var(--space-panel);
 }
@@ -206,10 +267,18 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  overflow-wrap:anywhere;
 }
 #collectionPanel .postcard-thumb b:last-child {grid-row:1 / span 2}
-@media (max-width:24rem) {
+@media (max-width:25rem) {
  #collectionPanel .album-filters.postcard-type-switch button,
  #collectionPanel .dust-filters button.filter-choice {padding-inline:var(--space-caption)}
 }
 @media (max-width:22rem) {
+ #collectionPanel .album-filters.postcard-type-switch {gap:var(--space-caption)}
+ #collectionPanel .album-filters.postcard-type-switch button {padding-inline:calc(var(--space-caption) / 2)}
  #collectionPanel .postcard-controls .setting-switch {width:100%;justify-content:space-between}
+}
+#collectionPanel .shared-record-row:has(.record-art) {gap:var(--space-action)}
+#collectionPanel .sky-notebook > h2 + p {
+ font-size:var(--type-metadata);
+ color:var(--color-text-secondary);
+ line-height:1.5;
 }

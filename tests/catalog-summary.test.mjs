@@ -16,3 +16,11 @@ test('the catalog summary shows individuals owned directly above the filters', (
   assert.ok(ui.includes('if(remainingSpecies(state).length)return'));
   assert.ok(ui.includes('${recipeRecord(d,false)}'));
 });
+
+test('collection headings and counts use shared section and metadata roles', () => {
+  for (const label of ['테마 수집','별자리 관측 기록','나리의 관측']) {
+    const heading = ui.split('\n').find(line => line.includes("<h2 data-section-title>${tripCopy('"+label+"'"));
+    assert.ok(heading, label);
+    assert.match(heading, /<small data-card-part="meta">/);
+  }
+});

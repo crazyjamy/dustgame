@@ -4518,10 +4518,13 @@ function departureOptions(pet,target){
   <button data-card-part="action" class="button primary full action-large" data-trip-start="${d?target:''}">${d?tripCopy(d.name+' 탐험 시작','Set out for '+displayCopy(d.name)):tripCopy(name+' 탐험 보내기','Send '+name+' exploring')}</button>`;
 }
 function lumiDistantCard(target=''){
- const day=today(), locked=currentRoom(state).theme<1, busy=!!journal(state).trip, pet=selected();
+ const day=today(), locked=currentRoom(state).theme<1, trip=journal(state).trip, busy=!!trip, pet=selected();
+ const busyMessage=trip?.seoulObservation
+  ? tripCopy('서울 관측 원정 중이에요. 귀환 후 다른 원정을 시작할 수 있어요.','A Seoul observing expedition is underway. You can start another expedition after your star returns.')
+  : tripCopy('별이 돌아오면 새로운 원정을 시작할 수 있어요.','Start a new expedition when your star returns.');
  const targets=distantSkyOptions(day).map(({name,city})=>({story:practiceStories.find(s=>s.name===name),city})).filter(x=>x.story&&monthStatus(state,x.story,day).credits<5);
  const options=targets.map(({story,city})=>`<button data-card-part="action" class="button secondary full" data-distant-start="${story.id}" ${busy||!pet?'disabled':''} ${target===story.id?'id="lumi-distant-target"':''}>${esc(displayCopy(story.name))} · ${esc(userPrefs.language==='en'?city.english:city.name)} · ${monthStatus(state,story,day).credits}/5</button>`).join('');
- return `<section class="trip-report" data-card-surface="surface" id="lumi-distant" tabindex="-1"><h3 data-card-part="title">${tripCopy('먼 하늘 원정','Distant sky expedition')}</h3><p data-card-part="description">${tripCopy('귀환하면 선택한 별자리의 이야기 별빛 1개를 얻어요.','On return, earn one story starlight for the selected constellation.')}</p>${locked?`<p data-card-part="description">${tripCopy('은하계 Lv.10에서 열려요.','Opens at Galaxy Lv.10.')}</p>`:busy?`<p data-card-part="description">${tripCopy('별이 돌아오면 새로운 원정을 시작할 수 있어요.','Start a new expedition when your star returns.')}</p>`:options||`<p data-card-part="description">${tripCopy('지금 관측할 수 있는 새로운 먼 하늘이 없어요.','No new distant sky is available right now.')}</p>`}</section>`;
+ return `<section class="trip-report" data-card-surface="surface" id="lumi-distant" tabindex="-1"><h3 data-card-part="title">${tripCopy('먼 하늘 원정','Distant sky expedition')}</h3><p data-card-part="description">${tripCopy('귀환하면 선택한 별자리의 이야기 별빛 1개를 얻어요.','On return, earn one story starlight for the selected constellation.')}</p>${locked?`<p data-card-part="description">${tripCopy('은하계 Lv.10에서 열려요.','Opens at Galaxy Lv.10.')}</p>`:busy?`<p data-card-part="description">${busyMessage}</p>`:options||`<p data-card-part="description">${tripCopy('지금 관측할 수 있는 새로운 먼 하늘이 없어요.','No new distant sky is available right now.')}</p>`}</section>`;
 }
 function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
 

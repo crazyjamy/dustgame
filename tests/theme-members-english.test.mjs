@@ -10,3 +10,11 @@ test('English theme members use four wider tracks on narrow phones; Korean keeps
   assert.match(block[1], /html:lang\(en\) #main \.theme-members \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/);
   assert.doesNotMatch(block[1], /lang\(ko\)/);
 });
+
+test('the narrowest English phones use three tracks so the longest star name fits whole', () => {
+  const block = css.match(/@media \(max-width: 359px\) \{([^}]*\})\s*\}/);
+  assert.ok(block, 'narrowest English theme member rule');
+  assert.match(block[1], /html:lang\(en\) #main \.theme-members \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/);
+  assert.ok(css.indexOf('max-width: 359px') > css.indexOf('max-width: 460px'), 'three-column rule follows the four-column rule');
+});
+

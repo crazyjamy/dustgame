@@ -71,6 +71,11 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
   line-height: 1.5;
 }
 #main .theme-members button { align-content: start; }
+/* English star names are longer than Korean ones; on narrow phones give each
+   member a wider track so names wrap between words instead of mid-word. */
+@media (max-width: 460px) {
+  html:lang(en) #main .theme-members { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 #main #shopPanel .material-card > h3 {
   white-space: normal;
   word-break: keep-all;

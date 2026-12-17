@@ -47,3 +47,17 @@ test('album categories share one panel and reading leaves the source list mounte
  assert.ok(ui.includes("storyModal('album-reader'"));
  assert.ok(!ui.includes("storyModal('album',"));
 });
+
+test('story postcards show one empty hint or only the sections with records',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const ui=await readFile(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const source=ui.slice(ui.indexOf('function storyPostcardList('),ui.indexOf('const homecomingTitle'));
+ const render=new Function('tripCopy','postcardEmptyNote','postcardThumb','furnitureArt','prologueText',
+  'archivedPostcards','finalTitle',source+';return storyPostcardList;')(
+  ko=>ko,()=>'<p>hint</p>',card=>card.title,id=>id,[1,2],()=>'<button>final</button>',()=>'마지막 관측');
+ assert.equal(render([],[],[]),'<p>hint</p>');
+ const nari=render([['첫 별','First star'],['두 별','Two stars']],[],[]);
+ assert.equal(nari.match(/나리의 관측/g).length,1);
+ assert.doesNotMatch(nari,/hint|마지막 관측|별자리/);
+ assert.match(render([],[],[['crumb',{}]]),/마지막 관측.*final/);
+});

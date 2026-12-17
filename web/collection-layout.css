@@ -110,9 +110,8 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 
 #collectionPanel .album-filters.postcard-type-switch {
  display:flex;
- gap:var(--space-related);
- overflow-x:auto;
- scrollbar-width:none;
+ gap:var(--space-caption);
+ flex-wrap:wrap;
  padding:0;
  background:none;
  border:0;
@@ -120,9 +119,10 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  scroll-margin-top:var(--space-panel);
 }
 #collectionPanel .album-filters.postcard-type-switch button {
- flex:none;
+ flex:1 0 auto;
+ font-size:var(--text-label);
  white-space:nowrap;
- padding-inline:var(--space-action);
+ padding-inline:var(--space-related);
  border:1px solid var(--color-border-subtle);
  border-radius:var(--radius-pill);
 }
@@ -131,10 +131,9 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 }
 #collectionPanel .dust-filters {
  display:flex;
- flex-wrap:nowrap;
- overflow-x:auto;
+ flex-wrap:wrap;
  gap:var(--space-caption);
- scrollbar-width:none;
+
 }
 #collectionPanel .dust-filters button.filter-choice {
  flex:1 0 auto;
@@ -156,3 +155,61 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  margin-block:var(--space-related) var(--space-panel);
 }
 #collectionPanel .dust-filters {margin-block-start:0}
+
+#main .collection-record-tabs {
+ flex-wrap:wrap;
+ column-gap:var(--space-related);
+ row-gap:0;
+}
+#main .collection-record-tabs button[role=tab] {flex:1 0 auto}
+#collectionPanel .postcard-controls {
+ gap:var(--space-related);
+ border-bottom:0;
+ padding:0;
+ margin-bottom:var(--space-panel);
+}
+#collectionPanel .postcard-place {flex:1 1 10rem;width:auto}
+#collectionPanel .postcard-place .select-field {width:100%;flex:auto;max-width:22rem}
+#collectionPanel .postcard-controls .setting-switch {width:auto;gap:var(--space-related);white-space:nowrap;flex:none}
+#collectionPanel .dust-card.undiscovered p {color:var(--color-text-primary)}
+#collectionPanel #postcardKindPanel .story-page-nav {flex-wrap:wrap}
+@media (min-width:48rem){
+ #main .collection-record-tabs button[role=tab],
+ #collectionPanel .album-filters.postcard-type-switch button {flex-grow:0}
+ #main .collection-record-tabs {column-gap:var(--space-panel)}
+ #collectionPanel .postcard-controls {justify-content:flex-start}
+ #collectionPanel .postcard-place {flex-grow:0;flex-basis:18rem}
+}
+
+#collectionPanel .postcard-controls .setting-switch > span:first-child {flex:auto;width:auto}
+#collectionPanel .postcard-thumb {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ align-content:center;
+ align-items:center;
+ gap:var(--space-caption) var(--space-panel);
+ min-height:0;
+ padding:var(--space-panel);
+}
+#collectionPanel .postcard-thumb > span {
+ grid-column:2;
+ grid-row:1 / span 2;
+ align-self:center;
+ margin:0;
+ width:var(--size-reading-target);
+ height:var(--size-reading-target);
+}
+#collectionPanel .postcard-thumb :is(b,i) {
+ grid-column:1;
+ margin:0;
+ word-break:keep-all;
+ overflow-wrap:anywhere;
+}
+#collectionPanel .postcard-thumb b:last-child {grid-row:1 / span 2}
+@media (max-width:24rem) {
+ #collectionPanel .album-filters.postcard-type-switch button,
+ #collectionPanel .dust-filters button.filter-choice {padding-inline:var(--space-caption)}
+}
+@media (max-width:22rem) {
+ #collectionPanel .postcard-controls .setting-switch {width:100%;justify-content:space-between}
+}

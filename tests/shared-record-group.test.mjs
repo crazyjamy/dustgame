@@ -23,8 +23,8 @@ test('shared groups use flat row tokens and retain notebook interaction selector
   assert.match(css,/\.record-list-divided > \* \+ \* \{ border-block-start: 1px solid var\(--color-border-subtle\)/);
   assert.match(source,/data-note-name=/);
   assert.match(source,/data-missing="seoul"/);
-  assert.match(source,/recordGroup\(rows,'sky-notes-group'\)/);
-  assert.match(sky,/recordGroup\(items.map\(row\),'sky-archive-list','divided','group'\)/);
+  assert.match(source,/recordGroup\(rows,'sky-notes-group','divided','group'\)/);
+  assert.match(sky,/recordGroup\(items.map\(row\),'sky-archive-list','spaced','group'\)/);
 });
 
 test('QA disclosure and priority flows retain actions and limit initial missing list',async()=>{
@@ -195,4 +195,24 @@ test('populated shared story book renders real restored friend, postcard and pla
  const emptyFriends=sharedRecords(empty,empty.dusts[0]).find(s=>s.id==='friends');
  assert.match(render(emptyFriends,1,'Empty'),/shared-record-empty/);
  assert.doesNotMatch(render(emptyFriends,1,'Empty'),/data-card-surface=/);
+});
+test('sky disclosures share card roles and inset feedback without inset nested toggles',()=>{
+  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+  const css=readFileSync(new URL('../web/collection-layout.css',import.meta.url),'utf8');
+  for(const name of ['stored-sky-note','sky-missing']){
+    assert.ok(source.includes('<details class="'+name+'" data-card-surface="row"'));
+  }
+  const group='#main #collectionPanel :is(.sky-notes-group, .sky-missing-group)';
+  const rule=suffix=>css.split(group+suffix+' {')[1]?.split('}')[0]||'';
+  assert.match(rule(''),/padding-block: var\(--space-related\)/);
+  assert.match(rule(' > details[data-card-surface="row"]'),/border-block-start: 0/);
+  assert.match(rule(' > details > summary.chapter-list-row'),/padding: var\(--space-action\) var\(--space-action-row-outset\)/);
+});
+
+test('collecting and completed sky buttons share notebook row insets',()=>{
+  const css=readFileSync(new URL('../web/collection-layout.css',import.meta.url),'utf8');
+  const archive='#main #collectionPanel .sky-archive-list';
+  const notes='#main #collectionPanel :is(.sky-notes-group, .sky-missing-group)';
+  assert.ok(css.includes(archive+',\n'+notes+' {'));
+  assert.ok(css.includes(archive+' > button.chapter-list-row,\n'+notes+' > details > summary.chapter-list-row {'));
 });

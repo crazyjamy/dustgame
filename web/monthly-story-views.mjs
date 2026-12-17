@@ -54,7 +54,7 @@ function episodeCard(story,index,label,buttonLabel){
     const all=availableStories(state,day).filter(s=>status(state,s,day).credits>0||notes.has(s.name)).sort((a,b)=>status(state,b,day).opened-status(state,a,day).opened);
     const row=s=>storyRow({title:s.name,label:copy('열린 이야기','Unlocked stories')+' '+status(state,s,day).opened+'/5',action:'data-sky-detail="'+s.id+'"',icon:'next'});
     const collecting=all.filter(s=>!status(state,s,day).cardReady), completed=all.filter(s=>status(state,s,day).cardReady);
-    const section=(title,items)=>items.length?'<section><h2>'+title+' <small>'+items.length+'</small></h2>'+recordGroup(items.map(row),'sky-archive-list','divided','group')+'</section>':'';
+    const section=(title,items)=>items.length?'<section><h2>'+title+' <small>'+items.length+'</small></h2>'+recordGroup(items.map(row),'sky-archive-list','spaced','group')+'</section>':'';
     return '<section id="skyMonthly" class="sky-archive">'+(all.length?section(copy('수집 중','Collecting'),collecting)+section(copy('수집 완료','Completed'),completed):'<p class="collection-intro">'+copy('탐험하거나 관측 기록을 담으면 별자리 이야기가 모여요.','Explore or save observations to collect constellation stories.')+'</p>')+'</section>';
   }
   function storyFigure(s) {

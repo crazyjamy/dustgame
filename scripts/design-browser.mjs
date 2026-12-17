@@ -1,0 +1,83 @@
+import {chromium} from 'playwright-core';
+import {resolve,sep} from 'node:path';
+import {readFileSync,existsSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+
+const root=resolve(process.argv[2]||'.','web');
+const {storyNavigation}=await import(pathToFileURL(resolve(root,'story-navigation.mjs')));
+const {defaultPreferences,PREFS_KEY}=await import(pathToFileURL(resolve(root,"player-settings.mjs")));
+const browser=await chromium.launch({channel:'chrome'});
+let failures=0;
+try {
+  for(const width of [320,375,390,430,1280]) for(const locale of ['ko','en']){
+    const page=await browser.newPage({viewport:{width,height:844},locale, reducedMotion:'reduce'});
+    page.setDefaultTimeout(5000);
+    try {
+      await page.route('**/*',route=>{
+        const u=new URL(route.request().url());
+        const file=resolve(root,'.'+u.pathname);
+        if(u.host!=='design.test'||!file.startsWith(root+sep)||!existsSync(file)) return route.abort();
+        return route.fulfill({path:file,...(file.endsWith('.mjs')?{contentType:'text/javascript'}:{})});
+      });
+      await page.addInitScript(([key,prefs])=>localStorage.setItem(key,JSON.stringify(prefs)),[PREFS_KEY,{...defaultPreferences(),language:locale}]);
+      await page.goto('http://design.test/index.html');
+      const start=page.locator('#beginPlaying');
+      await start.waitFor();
+      assert.match(await start.innerText(),locale==='en'?/Enter the galaxy/i:/은하계로 가기/);
+      await start.click();
+      await start.waitFor({state:'hidden'});
+      await page.locator('#main').waitFor();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'홈 가로 넘침');
+      const styles=readFileSync(resolve(root,'index.html'),'utf8').match(/<link rel="stylesheet"[^>]+>/g);
+      const nav=storyNavigation((ko,en)=>locale==='ko'?ko:en,null,'data-next','Star',1,2);
+      await page.goto('about:blank');
+      await page.setContent('<!doctype html><base href="http://design.test/">'+styles.join('')+
+        '<div id="modal" class="modal" data-presentation="page"><div class="modal-card story-reader-page"><div class="modal-body">'+
+        '<section data-card-surface="card"><button class="button secondary full" data-card-part="action">OK</button></section></div>'+nav+'</div></div>');
+      const measure=target=>page.evaluate(size=>{
+        if(size) document.documentElement.style.setProperty('--size-reading-target',size+'px');
+        return [...document.querySelectorAll('button')].map(el=>{
+          const r=el.getBoundingClientRect();
+          return [r.width,r.height,r.x,r.right,el.scrollWidth>el.clientWidth+1];
+        });
+      },target);
+      const initial=await measure(0);
+      assert.equal(initial.length,4);
+      assert.ok(initial.every(([w,h,x,end,overflow])=>w>=44&&h>=44&&x>=0&&end<=width+1&&!overflow),JSON.stringify(initial));
+      for(let i=2;i<4;i++) assert.ok(initial[i-1][3]<=initial[i][2],'이야기 버튼 겹침');
+      const action=page.locator('[data-card-part="action"]');
+      const checkColor=async token=>{
+        const ok=await action.evaluate((el,token)=>{
+          const probe=document.createElement('span');
+          probe.style.backgroundColor='var('+token+')';
+          el.append(probe);
+          const match=getComputedStyle(el).backgroundColor===getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return match;
+        },token);
+        assert.ok(ok,token+' 버튼 배경 불일치');
+      };
+      await page.addStyleTag({content:'*{transition:none!important;animation:none!important}'});
+      await page.mouse.move(0,0);
+      await checkColor('--color-button-neutral');
+      await action.hover();
+      await checkColor('--color-button-neutral-hover');
+      await page.mouse.down();
+      await checkColor('--color-button-neutral-pressed');
+      await page.mouse.up();
+      await action.evaluate(el=>el.disabled=true);
+      await checkColor('--color-button-disabled');
+      await action.evaluate(el=>el.disabled=false);
+      const changed=await measure(52);
+      assert.ok(changed[0][1]>=52,'카드 행동 버튼 토큰 미반영');
+      const fixed=changed.slice(1).filter(([w,h])=>w<52||h<52).length;
+      console.log(width,locale,'홈 진입·카드·이야기 검사 통과',fixed?'기존 경고 action-surfaces.css 이야기 버튼 52px 미반영 '+fixed+'개':'');
+    } catch(e) {
+      failures++;
+      console.error(width,locale,e.message.slice(0,300),await page.locator('body').innerText().catch(()=> '').then(s=>s.slice(0,80)));
+      await page.screenshot({path:'design-'+width+'-'+locale+'.png'}).catch(()=>{});
+    } finally {await page.close();}
+  }
+} finally {await browser.close();}
+if(failures) process.exitCode=1;

@@ -1,5 +1,4 @@
 action-surfaces.css | #modal .story-reader-page > .reader-navigation.story-page-nav | margin | 0 0 calc(var(--space-related) + env(safe-area-inset-bottom, 0px))
-card-surfaces.css | :is(#main#main, #modal#modal) [data-card-part="title"] | font-weight | 650
 collection-layout.css | #collectionPanel .album-filters.postcard-type-switch button, #main #collectionPanel .dust-filters button.filter-choice | font-weight | 500
 collection-layout.css | #main #collectionPanel .sky-archive-list > button.chapter-list-row, #main #collectionPanel :is(.sky-notes-group, .sky-missing-group) > details > summary.chapter-list-row | margin-inline | calc(0px - var(--space-action-row-outset))
 collection-layout.css | #main #collectionPanel [data-section-title] small, #collectionPanel .shared-record-row small, #collectionPanel .sky-missing li small, #collectionPanel .theme-progress b, #collectionPanel .collection-intro:has(+ .dust-filters) | font-weight | 400
@@ -32,7 +31,6 @@ dust.css | #deskPouch | gap | 12px
 dust.css | #deskPouch>span | gap | 7px
 dust.css | #main | padding-top | 19px
 dust.css | #main | padding-top | 25px
-dust.css | #modal [data-star-speech], .room-dust:is(.story-speaking, .character-active) .life-bubble | font-weight | 500
 dust.css | #toast | padding | 11px 16px
 dust.css | #toast | padding | 12px 20px
 dust.css | .adventure-dialog | padding | 26px 18px
@@ -1290,12 +1288,9 @@ dust.css | .wish-note .text-button | margin | 3px 0 7px
 dust.css | .wish-note | padding | 13px 0 0
 dust.css | .wish-note | padding-left | 25px
 dust.css | .wish-thanks | line-height | 2.8
-galaxy-looks.css | #modal #devGalaxySummary .dev-galaxy-comparison .growth-levels tr[data-changed="true"] td:last-child | font-weight | 650
 galaxy-looks.css | #modal #roomList:not([data-compact]) .room-payment-options > .button span | font-weight | 650
 galaxy-looks.css | #modal .modal-body > .mission-return | font-weight | 600
 galaxy-looks.css | #modal .room-map-level small | font-weight | 400
-galaxy-looks.css | #modal :is(#roomList,.dev-galaxy-comparison) .growth-levels tbody th | font-weight | 650
-galaxy-looks.css | #modal :is(#roomList,.dev-galaxy-comparison) .growth-levels tr[aria-current="step"] small | font-weight | 600
 galaxy-looks.css | .gl-dawn | background | linear-gradient(147deg,transparent 21%,#934e8755 34%,#f5948875 44%,#ffe7a691 47%,#e4c0ff5e 49%,#5e90efa1 53%,#40478066 61%,transparent 82%),radial-gradient(ellipse at 18% 77%,#c3794f55,transparent 52%)
 galaxy-looks.css | .gl-eclipse | background | radial-gradient(circle at 74% 38%,#0b1425 0 12%,#e6f9ff 12.4%,#81cff8b5 13%,#497de259 16%,transparent 29%),radial-gradient(ellipse at 74% 38%,#48a0fa52,transparent 67%)
 galaxy-looks.css | .gl-edge i | border | 1px solid #e7c28880

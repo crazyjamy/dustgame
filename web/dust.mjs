@@ -1220,7 +1220,7 @@ function pairShelf(){
  const p=storagePair(state);
  if(!p)return '';
  const label=p.stage==='offer'?tripCopy('두 별 꺼내기','Bring out both stars'):p.stage==='taken'?tripCopy('합치기 확인','Review merge'):tripCopy('첫 이야기와 보관','First story and storage');
- return `<section class="nari-companion-card" data-card-surface="card" data-card-layout="related"><h3 data-card-part="title">${esc(pairTitle(p))}</h3><p data-card-part="description">${pairNames(p)}</p>${pairButton(p,'review',label,true)}</section>`;
+ return `<section class="nari-companion-card" data-card-stack data-card-surface="card" data-card-layout="related"><h3 data-card-part="title">${esc(pairTitle(p))}</h3><p data-card-part="description">${pairNames(p)}</p>${pairButton(p,'review',label,true)}</section>`;
 }
 function pairNames(p){
  return p.stars.map(d=>`${esc(dustName(d))} #${d.uid} · Lv.${level(d.xp)}`).join('<br>');
@@ -3368,7 +3368,7 @@ function openQuestGuide(focusSection,highlightQuest=false){
   html=`<section class="growth-journey" data-card-surface="group" id="goalPanel" tabindex="-1">${goalHTML}</section>`;
  }else if(active==='growth'){
   const companion=state.dusts.find(d=>d.uid===state.selectedUid&&remainingCompanion(state,d))||state.dusts.find(d=>remainingCompanion(state,d));
-  const care=companion?`<section class="nari-companion-card" data-card-surface="card" data-card-layout="related"><h3 data-card-part="title">${tripCopy('성장 완료한 종류의 작은 별','Companions of a completed species')}</h3><p data-card-part="description">${esc(companionHint(companion))}</p><button class="button secondary full" data-card-part="action" data-detail="${companion.id}" data-detail-uid="${companion.uid}">${esc(dustName(companion))} · ${tripCopy('별 상세보기','View star')}</button></section>`:'';
+  const care=companion?`<section class="nari-companion-card" data-card-stack data-card-surface="card" data-card-layout="related"><h3 data-card-part="title">${tripCopy('성장 완료한 종류의 작은 별','Companions of a completed species')}</h3><p data-card-part="description">${esc(companionHint(companion))}</p><button class="button secondary full" data-card-part="action" data-detail="${companion.id}" data-detail-uid="${companion.uid}">${esc(dustName(companion))} · ${tripCopy('별 상세보기','View star')}</button></section>`:'';
   const growthGoal=collectionGrowthGoal(state);
   html=`${care}<section class="mission-section" data-card-surface="group" id="missionCollection" tabindex="-1"><h3 data-card-part="title">${growthGoal?tripCopy('다음 성장 목표','Next growth goal'):'다음에 만날 별'}</h3>${collectionTargetContent(growthGoal)}</section>${pairClue(growthGoal)}${themeClues()}`;
  }else{

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {recordGroup} from '../web/story-timeline.mjs';
+import {recordGroup,storyRow} from '../web/story-timeline.mjs';
 const file=name=>readFileSync(new URL('../web/'+name,import.meta.url),'utf8');
 const css=file('card-surfaces.css'),tokens=file('color-tokens.css'),ui=file('dust.mjs');
 test('neutral card roles share one token and a uniform inset edge without fading content',()=>{
@@ -68,7 +68,7 @@ test('card content roles share typography, responsive spacing and touch targets 
 });
 
 test('interactive cards and rows share state colors, input lifecycle and press scale',()=>{
- const targets=":is(button, summary):is([data-card-surface=\"card\"], [data-card-surface=\"row\"], .chapter-list-row)";
+ const targets=":is(button, summary):is([data-card-surface=\"card\"], [data-card-surface=\"row\"], [data-card-item])";
  const gate=":not(:disabled, [aria-disabled=\"true\"], .is-locked, .is-selected, .selected, .active, .progress-complete, [aria-selected=\"true\"], [aria-pressed=\"true\"], [aria-current]:not([aria-current=\"false\"]))";
  const scope=":is(#main#main, #modal#modal)";
  assert.ok(css.includes(targets+' {\n  scale: 1;\n  transition: none;'));
@@ -92,7 +92,7 @@ test('interactive cards and rows share state colors, input lifecycle and press s
  assert.match(css,/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*html:not\(\.reduce-motion, \.simple-effects\)/);
  assert.ok(css.includes(targets+':focus-visible'));
  assert.match(css,/outline: 2px solid var\(--color-focus\)/);
- assert.match(css,/\.chapter-list-row\[data-card-surface="card"\]\.is-unread \{\s*--card-surface-background: var\(--color-reward-surface\)/);
+ assert.match(css,/\[data-card-item\]\[data-card-surface="card"\]\.is-unread \{\s*--card-surface-background: var\(--color-reward-surface\)/);
  for(const source of [file('galaxy-theme.css'),file('galaxy-looks.css')]) {
    assert.doesNotMatch(source,/\.chapter-list-row[^{}]*:hover/);
    assert.doesNotMatch(source,/\.shared-record-row[^{}]*:hover/);
@@ -105,12 +105,12 @@ test('interactive cards and rows share state colors, input lifecycle and press s
 });
 
 test('story groups paint full-width rows with outer corners and no parent hover',()=>{
- const group='.record-list-divided[data-card-surface="group"]:has(> .chapter-list-row):not(:has(> :not(.chapter-list-row)))';
+ const group='[data-card-list=divided][data-card-surface="group"]:has(> [data-card-item]):not(:has(> :not([data-card-item])))';
  assert.ok(css.includes(group+' {\n  padding-inline: 0;'));
- assert.ok(css.includes(group+' > .chapter-list-row {\n  padding-inline: var(--space-panel);\n  inline-size: 100%;\n  margin-inline: 0;'));
- assert.ok(css.includes(group+' > .chapter-list-row:first-child {\n  border-start-start-radius: var(--radius-card);\n  border-start-end-radius: var(--radius-card);'));
- assert.ok(css.includes(group+' > .chapter-list-row:last-child {\n  border-end-start-radius: var(--radius-card);\n  border-end-end-radius: var(--radius-card);'));
- assert.doesNotMatch(css,/\.record-list-divided[^{}]*:hover/);
+ assert.ok(css.includes(group+' > [data-card-item] {\n  padding-inline: var(--space-panel);\n  inline-size: 100%;\n  margin-inline: 0;'));
+ assert.ok(css.includes(group+' > [data-card-item]:first-child {\n  border-start-start-radius: var(--radius-card);\n  border-start-end-radius: var(--radius-card);'));
+ assert.ok(css.includes(group+' > [data-card-item]:last-child {\n  border-end-start-radius: var(--radius-card);\n  border-end-end-radius: var(--radius-card);'));
+ assert.doesNotMatch(css,/\[data-card-list=divided\][^{}]*:hover/);
  assert.match(css,/\.star-news-group > button\.star-link:first-child \{[^}]*border-start-start-radius: var\(--radius-card\);[^}]*border-end-start-radius: var\(--radius-card\)/);
 });
 
@@ -127,4 +127,26 @@ test('locked starlight window is a flat notice while the calendar action remains
  const rule=css.slice(css.indexOf(target+' {'),css.indexOf(target+' {')+400);
  assert.match(rule,/gap: var\(--space-related\);[^}]*text-align: start;[^}]*box-shadow: none;/s);
  assert.ok(css.includes(target+' > .button {'));
+});
+
+test('shared list markup supplies the same roles as card styles and feedback',()=>{
+ for(const disclosure of [true,false]) {
+   const row=storyRow({title:'Story',disclosure});
+   assert.match(row,/<(?:button|summary) [^>]*data-card-item>/);
+   for(const mode of ['divided','cards']) {
+     assert.ok(recordGroup(row,'',mode).includes('data-card-list="'+mode+'"'));
+     assert.ok(css.includes('[data-card-list='+mode+']'));
+   }
+ }
+ assert.match(ui,/class="nari-companion-card" data-card-stack/);
+ assert.doesNotMatch(css,/\.(?:nari-|chapter-list-|record-list-)/);
+});
+test('shared type tokens preserve speech, card and table metrics',()=>{
+ for(const [role,value] of Object.entries({'weight-medium':500,'weight-semibold':600,'weight-title':650})) {
+   assert.ok(tokens.includes('--type-'+role+': '+value+';'));
+ }
+ assert.ok(css.includes('var(--type-weight-title)'));
+ for(const n of [145,150,160]) assert.ok(css.includes('var(--line-height-'+n+')'));
+ assert.ok(file('galaxy-looks.css').includes('var(--line-height-160)'));
+ for(const role of ['weight-title','weight-semibold']) assert.ok(file('galaxy-looks.css').includes('var(--type-'+role+')'));
 });

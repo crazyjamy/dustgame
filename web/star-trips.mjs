@@ -93,14 +93,6 @@ export function collectTrip(s,now=Date.now(),random=Math.random){
  const pet=s.dusts.find(d=>d.uid===t.uid);
  const before={gold:s.gold,sparkles:s.sparkles};
  if(pet){
-  if(Number.isFinite(pet.goldAt)){
-   // Older trips did not snapshot production. Recover only the time before departure.
-   if(!t.goldPaused && Number.isFinite(t.end) && Number.isFinite(t.duration) && t.duration>0){
-    const departure=t.end-Math.round(t.duration*1000);
-    if(departure>=0) pauseGoldClock(pet,goldInterval(s,pet),departure);
-   }
-   pet.goldAt=now+pet.goldRemaining;
-  }
   const stop=t.postcardStop===undefined?postcardStop(s,pet,random):t.postcardStop;
   if(stop&&QUESTS.some(q=>q.id===stop)&&keepPostcard(s,pet,stop,now).isNew)s.sparkles+=activeLevel(s,'postbox');
   const unlocked=QUESTS.filter(q=>routeUnlocked(s,q.id));

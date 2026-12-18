@@ -5,7 +5,7 @@ import {depart,collectTrip} from '../web/star-trips.mjs';
 import {collectGold,goldProduction} from '../web/economy.mjs';
 
 for(const mode of ['random','chosen','distant','legacy']){
- test(mode+' preserves banked gold and incomplete interval across a delayed return',()=>{
+ test(mode+' resumes production at scheduled return and caps combined gold',()=>{
   let s=createState(0);
   const original=structuredClone(s.dusts[0]);
   assert.ok(depart(s,s.dusts[0],1,'moon',()=>0.9,45000,mode==='chosen'?0:null));
@@ -19,17 +19,17 @@ for(const mode of ['random','chosen','distant','legacy']){
   assert.equal(s.gold,65);
   assert.equal(collectTrip(s,now),false);
   s=restore(JSON.stringify(s),now);
-  assert.equal(collectGold(s,1,now).amount,2);
-  assert.equal(goldProduction(s,s.dusts[0],now+14999).amount,0);
-  assert.equal(collectGold(s,1,now+15000).amount,1);
-  assert.equal(s.gold,68);
+  assert.equal(collectGold(s,1,now).amount,90);
+  assert.equal(goldProduction(s,s.dusts[0],now+19999).amount,0);
+  assert.equal(collectGold(s,1,now+20000).amount,1);
+  assert.equal(s.gold,156);
  });
 }
-test('immediate departure yields only the expedition reward after half an hour',()=>{
+test('only time after arrival earns new gold',()=>{
  const s=createState(0);
  assert.ok(depart(s,s.dusts[0],1,'moon',()=>0,0,0));
  assert.ok(collectTrip(s,1800000));
  assert.equal(s.gold,65);
- assert.equal(collectGold(s,1,1800000).ok,false);
+ assert.equal(collectGold(s,1,1800000).amount,89);
  assert.equal(collectGold(s,1,1820000).amount,1);
 });

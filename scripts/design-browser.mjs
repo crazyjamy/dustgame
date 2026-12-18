@@ -119,6 +119,11 @@ try {
             });
         }),'Lv.6 첫 안내에서 말풍선 또는 버튼이 가려짐');
         await ok.click();
+        // The notice closes before the asynchronous save lock is acquired.
+        await ok.waitFor({state:'hidden'});
+        await page.waitForFunction(()=>
+          JSON.parse(localStorage.getItem('tiny-dust-club-v1'))?.seenMatureHomeNote===true
+        );
         await page.reload();
         await page.click('#beginPlaying');
         await page.waitForSelector('.selected .life-bubble');

@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 const root=resolve(process.argv[2]||'.','web');
 const {storyNavigation}=await import(pathToFileURL(resolve(root,'story-navigation.mjs')));
 const {defaultPreferences,PREFS_KEY}=await import(pathToFileURL(resolve(root,"player-settings.mjs")));
+const {createState}=await import(pathToFileURL(resolve(root,'dust-engine.mjs')));
+const {journal}=await import(pathToFileURL(resolve(root,'star-trips.mjs')));
 const browser=await chromium.launch({channel:'chrome'});
 let failures=0;
 try {
@@ -74,6 +76,31 @@ try {
       const fixed=changed.slice(1).filter(([w,h])=>w<52||h<52).length;
       assert.equal(fixed,0,'이야기 버튼 --size-reading-target 미반영 '+fixed+'개');
       for(let i=2;i<4;i++) assert.ok(changed[i-1][3]<=changed[i][2],'토큰 변경 후 이야기 버튼 겹침');
+      if(width===320){
+        const state=createState(Date.now());
+        state.roomLevel=30;
+        state.gold=1000;
+        state.dusts[0].xp=4;
+        state.ownedFurniture=['rug'];
+        state.furnitureLevels.rug=2;
+        journal(state).stock=[3,0,0];
+        state.starGifts={version:1,preferences:{[state.dusts[0].id]:true},individuals:{}};
+        await page.setViewportSize({width,height:568});
+        await page.addInitScript(s=>localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s)),state);
+        await page.goto('http://design.test/index.html');
+        for(const selector of ['#beginPlaying','[data-page=storage]','#storage-tab-furniture','[data-furniture-story^=rug]','[data-design=rug]','[data-variant-choice=new]']){
+          await page.locator(selector).first().click();
+        }
+        const choices=page.locator('.variant-preview:has([data-confirm-craft]) button');
+        assert.equal(await choices.count(),2);
+        for(const choice of await choices.all()){
+          assert.ok(await choice.evaluate(el=>{
+            const r=el.getBoundingClientRect();
+            return [r.top+1,r.bottom-1].every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,y)));
+          }),'마지막 재료 선택 버튼이 가려짐');
+        }
+        assert.ok(await choices.first().evaluate(el=>el===document.activeElement));
+      }
       console.log(width,locale,'홈 진입·카드·이야기 검사 통과');
     } catch(e) {
       failures++;

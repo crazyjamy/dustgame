@@ -1,4 +1,4 @@
-import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=galaxy-stories-100-20261213';
+import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=public-growth35-20261215';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=public-growth35-20261215';
 import {galaxyStory,galaxyStoryRead,readGalaxyStory,galaxyStoryProgress,galaxyStoryGroups} from './galaxy-stories.mjs?v=public-growth35-20261215';
 import {relatedZonePlan,applyRelatedZonePlan} from './related-zones.mjs?v=public-growth35-20261215';

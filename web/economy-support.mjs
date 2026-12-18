@@ -1,7 +1,7 @@
-import {checkMix,recipe} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
-import {materialPrice} from './economy.mjs?v=galaxy-stories-100-20261213';
-import {materialNeeds} from './collection-book.mjs?v=galaxy-stories-100-20261213';
-import {giftStatus,preferredMaterial} from './star-gifts.mjs?v=galaxy-stories-100-20261213';
+import {checkMix,recipe} from './dust-engine.mjs?v=public-growth35-20261215';
+import {materialPrice} from './economy.mjs?v=public-growth35-20261215';
+import {materialNeeds} from './collection-book.mjs?v=public-growth35-20261215';
+import {giftStatus,preferredMaterial} from './star-gifts.mjs?v=public-growth35-20261215';
 
 export function bundleQuote(s,v,now=Date.now()){
  if(!v||checkMix(s,v).reason!=='short')return null;

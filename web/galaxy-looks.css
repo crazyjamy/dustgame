@@ -23,7 +23,7 @@
 }
 @keyframes gl-shoot{0%,68%{opacity:0;transform:rotate(-34deg) translateX(65%)}75%{opacity:1}96%,100%{opacity:0;transform:rotate(-34deg) translateX(-160%)}}
 @keyframes gl-drift{from{opacity:.35;transform:translate(-2px,7px)}to{opacity:1;transform:translate(3px,-8px)}}
-.gl-studio{display:grid;gap:var(--space-related);min-width:0;color:var(--color-text-reading);font-size:var(--text-body);line-height:1.55}
+.gl-studio{display:grid;gap:var(--space-related);min-width:0;color:var(--color-text-reading);font-size:var(--text-body);line-height:var(--line-height-155)}
 .gl-studio{grid-template-columns:minmax(0,1fr);padding:var(--space-panel);text-align:start}
 .gl-tabs,.gl-decide,.gl-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-related)}
 .gl-tabs{grid-template-columns:1fr 1.35fr 1.15fr 1.1fr;gap:0;border-bottom:1px solid var(--color-border-subtle)}
@@ -35,7 +35,7 @@
 .gl-preview :is(strong,small){position:relative;z-index:2;color:var(--color-text-primary);text-shadow:0 1px 4px var(--color-shadow)}
 .gl-studio .gl-preview small{font-size:var(--type-metadata);background:var(--color-glass-overlay);border-radius:var(--radius-pill);padding:var(--space-caption) var(--space-related);color:var(--color-text-primary)}
 .gl-preview strong{font-size:var(--text-body-large)}
-.gl-options [data-look-pick]{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);text-align:start;border-radius:var(--radius-button);background:var(--color-surface-raised);color:var(--color-text-primary);line-height:1.35}
+.gl-options [data-look-pick]{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);text-align:start;border-radius:var(--radius-button);background:var(--color-surface-raised);color:var(--color-text-primary);line-height:var(--line-height-135)}
 .gl-sample{height:clamp(44px,7dvh,72px);border-radius:var(--radius-flat);background-size:auto 200px}
 .gl-name{padding:var(--space-related);word-break:keep-all;font-weight:600}
 .gl-studio .gl-name small{display:block;font-size:var(--type-metadata);font-weight:400;color:var(--color-text-secondary)}
@@ -152,7 +152,7 @@
   border-block-start: 1px solid var(--color-border-subtle);
   font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
-  line-height: 1.6;
+  line-height: var(--line-height-160);
   word-break: keep-all;
   overflow-wrap: anywhere;
   color: var(--color-text-reading);
@@ -217,7 +217,7 @@
   font-size: var(--text-body);
   font-weight: 600;
   text-align: start;
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #modal .modal-body > .mission-return .ui-icon {
   width: var(--size-icon-default);
@@ -317,7 +317,7 @@
 }
 #modal #roomList:not([data-compact]) .gl-road .gl-goals {
   gap: var(--space-related);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 #modal #roomList:not([data-compact]) .gl-road .gl-stop {
   grid-template-columns: 5ch minmax(0,1fr);

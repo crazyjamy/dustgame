@@ -27,7 +27,7 @@ export function audit(root) {
       const {prop,value} = d, selector = d.parent.selector || d.parent.params || '';
       const loc = file+':'+d.source.start.line;
       if (prop.startsWith('--')) definitions.add(prop);
-      for (const [,token] of value.matchAll(/var\(\s*(--(?:color|text|type|size|space|radius|motion)-[\w-]+)\s*\)/g))
+      for (const [,token] of value.matchAll(/var\(\s*(--(?:color|text|type|size|space|radius|motion|line-height)-[\w-]+)\s*\)/g))
         refs.push([token,loc]);
       if (file.endsWith('-tokens.css')) return;
       let rule;

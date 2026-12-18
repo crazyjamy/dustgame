@@ -397,7 +397,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
   border-radius: var(--radius-pill);
   padding: 3px 8px;
   font-size: var(--text-meta);
-  line-height: 1.3;
+  line-height: var(--line-height-130);
   white-space: nowrap;
 }
 .furniture-picture, .furniture-story-art {
@@ -409,7 +409,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 .furniture-info > p, .furniture-info .next-furniture-effect {
   color: var(--color-text-secondary);
   font-size: var(--text-body);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 .furniture-card.placed { border-color: var(--color-border-subtle); }
 .route-collection-card .quest-rewards { justify-content: flex-start; }
@@ -767,7 +767,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 .shop-currency b {
   color: var(--currency-color);
   font-size: clamp(var(--text-title), 5vw, var(--text-heading));
-  line-height: 1.2;
+  line-height: var(--line-height-120);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -847,14 +847,14 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 #modal .first-day-art .dust-art { width: 94px; margin: 0; }
 #modal .first-day h3 { margin: 0 0 8px; font-size: var(--type-section-title); }
 #modal .first-day h3:focus { outline: 0; }
-#modal .first-day-welcome p { margin: 0; font-size: var(--type-reading); line-height: 1.6; }
+#modal .first-day-welcome p { margin: 0; font-size: var(--type-reading); line-height: var(--line-height-160); }
 .first-day-guide { text-align: start; }
 .first-day-list { display: grid; gap: var(--space-panel); margin: var(--space-panel) 0; padding: 0; list-style: none; }
 .first-day-list li { display: grid; grid-template-columns: var(--size-reading-target) minmax(0, 1fr); align-items: start; gap: var(--space-related); }
 .first-day-list li > span { display: grid; place-items: center; font-size: 22px; color: var(--color-link); }
 .first-day-list svg { display: block; width: 40px; height: 36px; }
 #modal .first-day-list li > div > b { font-size: var(--type-item-title); }
-#modal .first-day-list p, #modal .first-day-details p { margin: var(--space-caption) 0 0; font-size: var(--text-body); line-height: 1.6; }
+#modal .first-day-list p, #modal .first-day-details p { margin: var(--space-caption) 0 0; font-size: var(--text-body); line-height: var(--line-height-160); }
 #modal .first-day-actions button { font-size: var(--text-body); }
 .first-day-details { padding-block: 10px 0; border-top: 1px solid var(--color-border-subtle); text-align: start; }
 .first-day-details summary { padding-block: 6px; cursor: pointer; }
@@ -885,7 +885,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 
 .field-page { margin: 0 0 20px; }
 .field-page h3 { margin: 0 0 8px; color: var(--color-text-primary); }
-.field-page > p { margin: 0; line-height: 1.8; }
+.field-page > p { margin: 0; line-height: var(--line-height-180); }
 #modal .field-page > p {
   color: var(--color-text-reading);
   font-size: var(--type-reading);
@@ -903,7 +903,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   margin: 0 0 6px;
   color: var(--color-text-primary);
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 .observation-note[data-note-author="nari"] { --record-color: #ffb4da; }
 .observation-note[data-note-author="lumi"] { --record-color: #b6aaff; }
@@ -911,7 +911,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--text-body);
-  line-height: 1.8;
+  line-height: var(--line-height-180);
 }
 #modal .observation-note > .observation-copy {
   color: var(--color-text-reading);
@@ -1277,7 +1277,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 #modal .settings-dialog .settings-note {
   margin: 0;
   color: var(--color-text-secondary);
-  line-height: 1.75;
+  line-height: var(--line-height-175);
   text-align: start;
   word-break: keep-all;
 }
@@ -1358,7 +1358,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 #modal .settings-dialog .release-version { font-size: var(--type-metadata); margin-block: 0; }
 #modal .settings-records > :is(h3, p) { text-align: start; margin: 0; }
 #modal .settings-records > h3 { font-size: var(--type-section-title); }
-#modal .settings-records > p { color: var(--color-text-reading); line-height: 1.6; }
+#modal .settings-records > p { color: var(--color-text-reading); line-height: var(--line-height-160); }
 
 .dust-art.pastel-star {
   position: relative;
@@ -1628,7 +1628,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-#modal .mix-dialog .recipe-drawer .recipe small { margin-top: 4px; line-height: 1.5; }
+#modal .mix-dialog .recipe-drawer .recipe small { margin-top: 4px; line-height: var(--line-height-150); }
 @media (max-width: 600px) {
   #modal .mix-dialog .recipe-drawer .recipes { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1670,7 +1670,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   margin-block-start: 3px;
   color: var(--color-text-secondary);
   font-size: var(--text-meta);
-  line-height: 1.65;
+  line-height: var(--line-height-165);
 }
 #modal .quest-choice .quest-rewards {
   justify-content: start;
@@ -1741,7 +1741,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   color: var(--color-text-primary);
   box-shadow: var(--glass-card-shadow);
   font-size: var(--text-meta);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
   pointer-events: auto;
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -1909,8 +1909,8 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   font-size: var(--text-meta);
 }
 /* Sola's story lives alongside the existing compact care controls. */
-.journey-question{font-weight:600;line-height:1.7}.journey-afterword{margin:20px 0 4px;padding-top:14px;border-top:1px solid var(--color-border-subtle,#766694)}
-.journey-afterword>small{display:block;margin-bottom:10px}.journey-afterword p,.journey-next{font-size:14px;line-height:1.8}.journey-ending{font-weight:600}
+.journey-question{font-weight:600;line-height:var(--line-height-170)}.journey-afterword{margin:20px 0 4px;padding-top:14px;border-top:1px solid var(--color-border-subtle,#766694)}
+.journey-afterword>small{display:block;margin-bottom:10px}.journey-afterword p,.journey-next{font-size:14px;line-height:var(--line-height-180)}.journey-ending{font-weight:600}
 
 /* One floating navigation position across the room and scrolling pages. */
 html {
@@ -2027,7 +2027,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   padding: 0;
   font-size: var(--type-reading);
   font-weight: 400;
-  line-height: 1.9;
+  line-height: var(--line-height-190);
   text-align: start;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -2050,11 +2050,11 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   min-height: 44px;
   margin: 0;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #modal .story-reader-footer > .next-story-hint {
   font-size: 13px;
-  line-height: 1.7;
+  line-height: var(--line-height-170);
 }
 #modal .story-reader-footer .journey-afterword {
   display: grid;
@@ -2073,7 +2073,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 
 /* Navigation hierarchy: floating main menu, line tabs, then quiet filters. */
 .collection-heading { margin: var(--space-related) 0 var(--space-panel); }
-.collection-heading h1 { margin: 0; font-size: 22px; line-height: 1.4; }
+.collection-heading h1 { margin: 0; font-size: 22px; line-height: var(--line-height-140); }
 .collection-heading p { margin: var(--space-caption) 0 0; color: var(--color-text-secondary); font-size: 14px; }
 :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) {
   display: flex;
@@ -2106,7 +2106,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   color: var(--color-text-secondary);
   font-size: 14px;
   font-weight: 500;
-  line-height: 1.5;
+  line-height: var(--line-height-150);
   background: none;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -2166,7 +2166,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   padding: 7px 11px;
   color: var(--color-text-secondary);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: var(--line-height-150);
   font-weight: 500;
   white-space: nowrap;
   border: 1px solid transparent;
@@ -2247,7 +2247,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   translate: 0 0; top: auto; bottom: calc(100% + 5px);
   color: var(--color-text-primary); background: var(--color-surface-raised);
   border: 0; border-radius: var(--radius-field); box-shadow: 0 3px 12px #0006;
-  padding: 9px 13px; opacity: 1; font-size: 15px; line-height: 1.55;
+  padding: 9px 13px; opacity: 1; font-size: 15px; line-height: var(--line-height-155);
   text-align: start; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
 }
 .app-shell .room-dust.story-speaking.selected[data-speech-below="true"] .life-bubble:not(:empty) {
@@ -2272,15 +2272,15 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   background: #c8d9f306;
 }
 .afterword-row > span { flex: 1; min-width: 0; display: grid; gap: 5px; }
-.afterword-row b { font-size: 14px; line-height: 1.5; font-weight: 600; }
-.afterword-row small { font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); }
+.afterword-row b { font-size: 14px; line-height: var(--line-height-150); font-weight: 600; }
+.afterword-row small { font-size: 12px; line-height: var(--line-height-160); color: var(--color-text-secondary); }
 .afterword-row em { flex: 0 0 auto; font-size: 12px; font-style: normal; color: var(--color-accent-highlight); }
 .afterword-row.is-locked { color: var(--color-text-secondary); background: transparent; border-style: dashed; flex-wrap: wrap; }
 .afterword-row.is-locked > .text-button { min-height: 36px; padding: 4px 0 4px 8px; font-size: 13px; margin: 0; }
 .afterword-row.is-new { border-color: var(--color-reward-border); }
 .afterword-row.is-new em { color: var(--color-reward); }
 .afterword-row:is(:hover, :focus-visible):not(.is-locked) { background: #c8d9f313; }
-.afterword-footnote { color: var(--color-text-secondary); font-size: 12px; line-height: 1.7; }
+.afterword-footnote { color: var(--color-text-secondary); font-size: 12px; line-height: var(--line-height-170); }
 #modal .story-reader-footer > .afterword-disclosure {
   display: block;
   border-top: 0;
@@ -2291,12 +2291,12 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .afterword-disclosure .afterword-collection > header { display: none; }
 .afterword-change { margin: 20px 0; padding: 16px; border-radius: var(--radius-field); text-align: start; background: #b6d6ff0a; border: 1px solid var(--color-glass-edge); }
 .afterword-change b { font-size: 14px; }
-.afterword-change p { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; }
+.afterword-change p { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: var(--line-height-180); }
 .afterword-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .afterword-actions .button { min-height: 44px; font-size: 14px; }
 .return-afterword { padding: 18px; margin: 18px 0; border: 1px solid var(--color-reward-border); border-radius: var(--radius-card); }
 .return-afterword b { font-size: 14px; }
-.return-afterword p { font-size: 16px; line-height: 1.8; }
+.return-afterword p { font-size: 16px; line-height: var(--line-height-180); }
 @media (max-width: 600px) {
   .afterword-row { padding: 11px; gap: 6px; }
   .afterword-row.is-locked > .ui-icon { display: none; }
@@ -2338,18 +2338,18 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .shared-story-entrance { display: grid; gap: 12px; margin: 22px 0; padding: 18px; text-align: start; border: 1px solid var(--color-glass-edge); border-radius: var(--radius-card); background: #bfd5ff08; }
 .shared-story-entrance > header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .shared-story-entrance h3 { margin: 0; font-size: 16px; }
-.shared-story-entrance p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; }
+.shared-story-entrance p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: var(--line-height-180); }
 .shared-story-entrance .full { margin: 0; min-height: 44px; font-size: 14px; }
-.shared-story-entrance small { color: var(--color-text-secondary); font-size: 12px; line-height: 1.6; }
+.shared-story-entrance small { color: var(--color-text-secondary); font-size: 12px; line-height: var(--line-height-160); }
 .record-copy-label { display: grid; gap: 6px; color: var(--color-text-secondary); font-size: 12px; width: min(100%, 240px); }
 .record-copy-label select { width: 100%; min-height: 40px; padding: 8px 32px 8px 10px; background-color: var(--color-surface-panel); border: 1px solid var(--color-glass-edge); border-radius: var(--radius-field); font-size: 14px; }
 .record-copy-label select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='%23aab5c3' stroke-width='1.5'%3E%3Cpath d='m5 7 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
 .shared-book-profile { display: flex; align-items: center; gap: 16px; text-align: start; margin-bottom: 16px; }
 .shared-book-profile > .dust-art { flex: 0 0 64px; width: 64px; margin: 0; }
 .shared-book-profile h3 { margin: 0; font-size: 18px; }
-.shared-book-profile p { margin: 7px 0 0; font-size: 12px; line-height: 1.7; color: var(--color-text-secondary); }
+.shared-book-profile p { margin: 7px 0 0; font-size: 12px; line-height: var(--line-height-170); color: var(--color-text-secondary); }
 .shared-book-clue { padding: 16px 0; border-block: 1px solid var(--color-glass-edge); text-align: start; }
-.shared-book-clue p { margin: 0 0 6px; font-size: 16px; line-height: 1.8; }
+.shared-book-clue p { margin: 0 0 6px; font-size: 16px; line-height: var(--line-height-180); }
 .shared-book-clue .text-button { margin: 0; padding: 6px 0; min-height: 40px; font-size: 14px; text-align: start; }
 .shared-record-sections { display: grid; gap: var(--space-section); margin-top: var(--space-section); text-align: start; }
 .shared-record-section > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
@@ -2357,17 +2357,17 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .shared-record-section > header small { color: var(--color-text-secondary); font-size: 12px; }
 .shared-record-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 64px; padding: 13px 4px; border: 0; border-bottom: 1px solid var(--color-glass-edge); background: transparent; color: var(--color-text-primary); text-align: start; }
 .shared-record-row > span { flex: 1; min-width: 0; display: grid; gap: 6px; }
-.shared-record-row b { font-size: 14px; line-height: 1.6; font-weight: 500; }
-.shared-record-row small { color: var(--color-text-secondary); font-size: 12px; line-height: 1.6; }
+.shared-record-row b { font-size: 14px; line-height: var(--line-height-160); font-weight: 500; }
+.shared-record-row small { color: var(--color-text-secondary); font-size: 12px; line-height: var(--line-height-160); }
 .shared-record-row.is-unread small { color: var(--color-reward); }
 .shared-record-row em { color: var(--color-accent-highlight); font-size: 12px; font-style: normal; white-space: nowrap; }
 .shared-record-row > .ui-icon { flex: 0 0 16px; width: 16px; height: 16px; opacity: .65; }
 .shared-record-row.is-locked { color: var(--color-text-secondary); }
-.shared-record-empty { color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; margin: 0; padding: 12px 0; }
+.shared-record-empty { color: var(--color-text-secondary); font-size: 14px; line-height: var(--line-height-180); margin: 0; padding: 12px 0; }
 .shared-detail-return { margin-top: 24px; font-size: 14px; min-height: 44px; }
 .shared-reader-context { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin: 4px 0 24px; text-align: start; color: var(--color-text-secondary); font-size: 13px; }
 .shared-reader-context small { white-space: nowrap; font-size: 12px; }
-.shared-reader-label { display: block; color: var(--color-text-secondary); font-size: 12px; line-height: 1.7; }
+.shared-reader-label { display: block; color: var(--color-text-secondary); font-size: 12px; line-height: var(--line-height-170); }
 .shared-record-reader .story-reader-footer .afterword-change { margin: 0; }
 @media (max-width: 600px) {
   .shared-story-entrance { padding: 14px; }
@@ -2380,7 +2380,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 
 /* Korean wordmark on desktop; a compact resource row on mobile. */
 .app-shell > .topbar .brand { display: flex; align-items: center; gap: 9px; width: auto; min-width: 0; }
-.app-shell .brand-wordmark { display: block; white-space: nowrap; font-size: 18px; font-weight: 700; letter-spacing: -.5px; line-height: 1.4; }
+.app-shell .brand-wordmark { display: block; white-space: nowrap; font-size: 18px; font-weight: 700; letter-spacing: -.5px; line-height: var(--line-height-140); }
 .app-shell .brand .brand-dust { flex: 0 0 30px; width: 30px; height: 30px; }
 @media (max-width: 700px) {
   html { --header-height: 56px; }
@@ -2393,7 +2393,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 
 /* Collection hint: one quiet surface, readable resource counts, one main action. */
 #modal #missionCollection { padding: 18px; background: #b6c8e608; box-shadow: none; border-radius: var(--radius-card); }
-#modal #missionCollection > h3 { margin: 0 0 16px; font-size: 16px; line-height: 1.5; }
+#modal #missionCollection > h3 { margin: 0 0 16px; font-size: 16px; line-height: var(--line-height-150); }
 #modal #missionCollection .target-refined {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2409,13 +2409,13 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .target-intro { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .target-portrait { flex: 0 0 52px; width: 52px; height: 52px; padding: 6px; border: 1px solid #b9cbe61a; border-radius: var(--radius-card); background: #080d1626; }
 .target-portrait .dust-art { width: 100%; height: 100%; margin: 0; }
-.target-catalog { display: block; color: var(--color-text-secondary); font-size: 12px; line-height: 1.5; }
-.target-intro h4 { margin: 5px 0 0; color: var(--color-text-primary); font-size: 16px; line-height: 1.5; font-weight: 600; }
-#modal #missionCollection .target-description { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.85; word-break: keep-all; overflow-wrap: anywhere; }
+.target-catalog { display: block; color: var(--color-text-secondary); font-size: 12px; line-height: var(--line-height-150); }
+.target-intro h4 { margin: 5px 0 0; color: var(--color-text-primary); font-size: 16px; line-height: var(--line-height-150); font-weight: 600; }
+#modal #missionCollection .target-description { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: var(--line-height-185); word-break: keep-all; overflow-wrap: anywhere; }
 .target-requirements { padding: 13px 14px; border-radius: var(--radius-field); background: #080d1626; }
 .target-resource { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .target-resource > b { color: var(--color-text-primary); font-size: 14px; font-weight: 500; }
-.target-readiness { display: inline-flex; padding: 3px 7px; border-radius: var(--radius-pill); font-size: 12px; line-height: 1.5; }
+.target-readiness { display: inline-flex; padding: 3px 7px; border-radius: var(--radius-pill); font-size: 12px; line-height: var(--line-height-150); }
 .target-readiness.is-ready { color: #c6dbcf; background: #a6cdb314; }
 .target-readiness.is-missing { color: #e7d3a7; background: #d9b66c14; }
 .target-material-counts { display: flex; align-items: center; gap: 24px; margin: 10px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -2426,7 +2426,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 #modal #missionCollection .target-detail-button { width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 10px 14px; border-radius: var(--radius-button); font-size: 14px; font-weight: 500; background: #315785; border: 1px solid #8cb1df40; box-shadow: none; }
 #modal #missionCollection .target-detail-button:hover { background: #3d6595; }
 #modal #missionCollection .target-recommend { min-height: 40px; margin: 0; font-size: 12px; color: var(--color-text-secondary); }
-#modal #missionCollection .target-complete > p { margin: 0; font-size: 16px; line-height: 1.8; }
+#modal #missionCollection .target-complete > p { margin: 0; font-size: 16px; line-height: var(--line-height-180); }
 @media (max-width: 600px) {
   #modal #missionCollection { padding: 16px; }
   .target-portrait { flex-basis: 48px; width: 48px; height: 48px; }
@@ -2492,7 +2492,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 #modal .merge-preview .dust-art { width: min(84px, 100%); }
 #modal .merge-preview > span { align-self: start; margin-top: 25px; }
 #modal .merge-result-preview { margin: 0 0 14px; padding: 12px 8px; }
-#modal .merge-result-preview p { margin: 6px 0 0; line-height: 1.65; }
+#modal .merge-result-preview p { margin: 6px 0 0; line-height: var(--line-height-165); }
 #modal .merge-complete {
   display: grid;
   justify-items: center;
@@ -2703,7 +2703,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   }
   .night-figure.is-complete span { color: var(--color-currency-gold); }
 }
-.quest-guide-dialog .mission-section > summary {cursor:pointer;min-height:44px;line-height:1.5;align-content:center;overflow-wrap:anywhere}
+.quest-guide-dialog .mission-section > summary {cursor:pointer;min-height:44px;line-height:var(--line-height-150);align-content:center;overflow-wrap:anywhere}
 .quest-guide-dialog .mission-section > summary small {font-weight:500;margin-inline-start:.4em}
 .quest-guide-dialog details.mission-section:not([open]) {display:block}
 .quest-guide-dialog .nari-clue-art {display:inline-flex;width:24px;height:24px;vertical-align:middle;margin-inline-end:6px}
@@ -2781,7 +2781,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   padding: 14px;
 }
 #modal .star-detail :is(.shared-story-entrance, .preference-detail) h3 { font-size: var(--text-body-large); }
-#modal .star-detail :is(.shared-story-entrance, .preference-detail) p { font-size: var(--text-body); line-height: 1.7; }
+#modal .star-detail :is(.shared-story-entrance, .preference-detail) p { font-size: var(--text-body); line-height: var(--line-height-170); }
 #modal .star-detail :is(.shared-story-entrance, .preference-detail) small { font-size: var(--text-meta); }
 #modal .star-detail :is(.copy-row button, .text-button, .button, select) { min-height: var(--size-reading-target); }
 #modal .star-detail .copy-row .copy-store { min-width: var(--size-reading-target); }
@@ -2800,14 +2800,14 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 
 /* Instructions accompany the action. Currency amounts remain one readable unit. */
 .app-shell .help-text, #modal .modal-card .help-text {
-  font-size: var(--text-label); font-weight: 400; line-height: 1.55;
+  font-size: var(--text-label); font-weight: 400; line-height: var(--line-height-155);
   color: var(--color-text-secondary); word-break: keep-all; overflow-wrap: anywhere;
 }
 .app-shell .reward-amount, #modal .modal-card .reward-amount {
   display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
   border: 0; border-radius: var(--radius-pill); background: var(--color-reward-surface);
   color: var(--color-reward); font-size: var(--text-label); font-weight: 600;
-  line-height: 1.55; font-variant-numeric: tabular-nums; white-space: nowrap;
+  line-height: var(--line-height-155); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .reward-amount[data-kind=sparkle] i { color: var(--color-currency-sparkle); }
 .reward-amount i, .reward-amount i svg { display: block; width: 16px; height: 16px; }
@@ -2824,7 +2824,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   margin-top: 0;
 }
 #modal .star-profile-summary .detail-tags { justify-content: center; margin: 0; }
-#modal .star-profile-summary .star-intro { margin: 8px 0 0; text-align: center; font-size: var(--text-body); line-height: 1.65; color: var(--color-text-primary); word-break: keep-all; overflow-wrap: anywhere; }
+#modal .star-profile-summary .star-intro { margin: 8px 0 0; text-align: center; font-size: var(--text-body); line-height: var(--line-height-165); color: var(--color-text-primary); word-break: keep-all; overflow-wrap: anywhere; }
 
 #modal .star-detail .copy-identity { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
 #modal .star-detail .copy-identity small { margin: 0; }
@@ -2854,7 +2854,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   color: var(--color-text-primary);
   font-size: var(--text-title-small);
   font-weight: 500;
-  line-height: 1.3;
+  line-height: var(--line-height-130);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2865,7 +2865,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   margin: 3px 0 0;
   color: var(--color-text-secondary);
   font-size: var(--text-meta);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
   word-break: keep-all;
 }
 
@@ -3049,7 +3049,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   color: var(--color-text-secondary); background: var(--color-surface-panel);
 }
 #modal .expedition-icon .dust-art { width: 36px; height: 36px; }
-#modal .expedition-entry p { margin: 0; text-align: start; line-height: 1.7; }
+#modal .expedition-entry p { margin: 0; text-align: start; line-height: var(--line-height-170); }
 #modal .expedition-entry .button { margin: 0; width: 100%; min-height: 44px; }
 #modal .desk-entry-body .text-button { justify-self: center; min-height: 44px; }
 #modal .story-chapters.month-chapters { border-inline-start: 0; padding-inline-start: 0; }
@@ -3108,13 +3108,13 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   color: var(--color-text-primary);
   font-size: var(--type-item-title);
   font-weight: 650;
-  line-height: 1.45;
+  line-height: var(--line-height-145);
 }
-#modal #goalPanel .goal-title { margin: 0; font-size: var(--type-item-title); font-weight: 650; line-height: 1.45; }
+#modal #goalPanel .goal-title { margin: 0; font-size: var(--type-item-title); font-weight: 650; line-height: var(--line-height-145); }
 #goalPanel .journey-steps li, #goalPanel .journey-steps li > span,
 #modal :is(#goalPanel, .shelter-memory-card) .journey-cue > span { font-size: var(--type-metadata); }
 #modal #goalPanel :is(.goal-card header p, .journey-action .button, .journey-cue-text) { font-size: var(--text-body); }
-#goalPanel .goal-card header p { margin: var(--space-related) 0 0; color: var(--color-text-secondary); line-height: 1.65; }
+#goalPanel .goal-card header p { margin: var(--space-related) 0 0; color: var(--color-text-secondary); line-height: var(--line-height-165); }
 #goalPanel .goal-funds { display: grid; gap: 8px; }
 #goalPanel .goal-funds label { display: flex; align-items: center; gap: 6px; font-size: var(--text-label); }
 #goalPanel .goal-funds label svg { width: 16px; height: 16px; color: var(--color-currency-sparkle); }
@@ -3126,7 +3126,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #goalPanel .goal-outcome svg { width: 18px; height: 18px; flex: none; color: var(--color-text-secondary); }
 #goalPanel .goal-outcome div { display: grid; gap: 4px; }
 #goalPanel .goal-outcome small { color: var(--color-text-secondary); font-size: var(--text-meta); }
-#goalPanel .goal-outcome b { color: var(--color-text-primary); font-size: var(--text-body); line-height: 1.6; }
+#goalPanel .goal-outcome b { color: var(--color-text-primary); font-size: var(--text-body); line-height: var(--line-height-160); }
 #goalPanel .goal-card .journey-action { display: block; padding: 0; border: 0; background: transparent; }
 #goalPanel .goal-card .button { width: 100%; min-height: var(--size-reading-target); margin: 0; }
 
@@ -3152,7 +3152,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   position: absolute; inset: -3px -3px auto auto; z-index: 2;
   min-width: 19px; height: 19px; padding: 0 4px; box-sizing: border-box;
   border-radius: var(--radius-pill); background: var(--color-reward); color: var(--color-on-reward);
-  font-size: 12px; font-weight: 700; line-height: 1; pointer-events: none;
+  font-size: 12px; font-weight: 700; line-height: var(--line-height-100); pointer-events: none;
 }
 #modal .quest-guide-dialog :is(#goalPanel, #missionCollection) {
   border: 0; border-radius: var(--radius-flat); background: transparent; box-shadow: none; padding: 0;
@@ -3254,7 +3254,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   background: var(--color-benefit-surface);
   color: var(--color-benefit);
   font-size: var(--text-meta);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
@@ -3266,31 +3266,31 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal #modalTitle, #main .desk-heading h1 {
   font-size: var(--type-view-title);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: var(--line-height-135);
 }
 #modal :is(.mission-section > h3, .related-themes > h3, .journal-section > h3, .journal-reward > h3,
   .expedition-heading h3, .trip-heading h3, .goal-title), #main .route-postcards > h2 {
   font-size: var(--type-section-title);
   font-weight: 650;
-  line-height: 1.45;
+  line-height: var(--line-height-145);
 }
 #main :is(.dust-card, .storage-card, .material-card, .furniture-info, .fairy-shop-card,
   .upgrade-card, .recipe-journal-title, .theme-card-title) h2,
 #modal :is(.life-entry h4, .target-intro h4), :is(#modal,#main) .shared-record-row b {
   font-size: var(--type-item-title);
   font-weight: 650;
-  line-height: 1.45;
+  line-height: var(--line-height-145);
 }
 #main :is(.furniture-info, .fairy-shop-card) h2 { margin: 0 0 var(--space-related); }
 #modal .life-entry h4 { margin: 0 0 var(--space-caption); }
 #modal .life-entry small, #main .catalog-meta :is(.card-num,.card-count),
 #modal .target-catalog, #modal .trip-heading small {
   font-size: var(--type-metadata);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #modal .life-entry .journal-line, #modal .story-body {
   font-size: var(--type-reading);
-  line-height: 1.75;
+  line-height: var(--line-height-175);
 }
 
 /* Use the same lightness for a narrative across the diary and story readers. */
@@ -3391,7 +3391,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   padding: 16px 20px 0;
   font-size: var(--type-item-title);
   font-weight: 650;
-  line-height: 1.45;
+  line-height: var(--line-height-145);
   color: var(--color-text-primary);
 }
 
@@ -3440,13 +3440,13 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   display: block;
   font-size: var(--type-item-title);
   font-weight: 650;
-  line-height: 1.45;
+  line-height: var(--line-height-145);
 }
 #modal .quest-guide-dialog #furnitureMissions .daily-wish p {
   margin: var(--space-caption) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #modal .quest-guide-dialog #furnitureMissions .daily-wish > small {
   color: var(--color-text-secondary);
@@ -3473,10 +3473,10 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal #dailyWishes .wish-head { display: flex; align-items: center; gap: var(--space-related); min-width: 0; }
 #modal #dailyWishes .wish-star { display: inline-flex; flex: none; }
 #modal #dailyWishes .wish-star svg { display: block; width: 2rem; height: 2rem; }
-#modal #dailyWishes .wish-head b { display: block; font-size: var(--type-item-title); font-weight: 650; line-height: 1.45; }
-#modal #dailyWishes .wish-head small { display: block; margin-top: 2px; font-size: var(--type-metadata); line-height: 1.5; color: var(--color-text-secondary); }
+#modal #dailyWishes .wish-head b { display: block; font-size: var(--type-item-title); font-weight: 650; line-height: var(--line-height-145); }
+#modal #dailyWishes .wish-head small { display: block; margin-top: 2px; font-size: var(--type-metadata); line-height: var(--line-height-150); color: var(--color-text-secondary); }
 #modal #dailyWishes .wish-card.is-ready .wish-head small { color: var(--color-reward); }
-#modal #dailyWishes .wish-text { margin: 0; font-size: var(--type-reading); line-height: 1.6; color: var(--color-text-reading); }
+#modal #dailyWishes .wish-text { margin: 0; font-size: var(--type-reading); line-height: var(--line-height-160); color: var(--color-text-reading); }
 #modal #dailyWishes .wish-card.is-done :is(.wish-text, .wish-head b) { color: var(--color-text-secondary); }
 #modal .quest-guide-dialog #dailyWishes .wish-card .button { justify-self: stretch; width: 100%; max-width: none; min-height: var(--size-reading-target); }
 #modal #dailyWishes .wish-card .detail-link { justify-self: start; min-height: var(--size-reading-target); }
@@ -3653,7 +3653,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 }
 #modal .license-dialog .license-item p {
   margin: 0 0 var(--space-related);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 #modal .license-dialog .license-links {
   display: flex;
@@ -3677,7 +3677,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   color: var(--color-text-primary);
   border-radius: var(--radius-card);
   font-size: 0.8125rem;
-  line-height: 1.55;
+  line-height: var(--line-height-155);
 }
 
 /* Block text and image copying in the game; the star nickname field stays editable. */
@@ -3723,7 +3723,7 @@ input, textarea, select {
 #collectionPanel .lumi-place > header,
 #collectionPanel .lumi-place .lumi-recipe,
 #collectionPanel .lumi-place .lumi-remaining { display:grid; gap:4px; min-width:0; margin:0; }
-#collectionPanel .lumi-place :is(h3,h4,p,ul) { margin:0; line-height:1.45; }
+#collectionPanel .lumi-place :is(h3,h4,p,ul) { margin:0; line-height:var(--line-height-145); }
 #collectionPanel .lumi-place header h3 { font-size:var(--type-item-title); color:var(--color-text-primary); }
 #collectionPanel .lumi-place p { font-size:var(--text-body); color:var(--color-text-reading); }
 #collectionPanel .lumi-place .recipe-material,
@@ -3945,7 +3945,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
   margin: 0 0 var(--space-action);
   color: var(--color-text-reading);
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #modal #goalPanel > .mission-section { container-type: inline-size; }
 #modal .life-dialog .journal-section + .journal-section { margin-block-start: var(--space-section); }
@@ -4030,7 +4030,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
   gap: var(--space-action);
   min-block-size: var(--size-reading-target);
   color: var(--color-text-primary);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #modal .settings-dialog .record-help > span { flex: 0 0 24px; }
 #modal .settings-dialog .record-help > b { min-width: 0; overflow-wrap: anywhere; text-align: start; }
@@ -4338,7 +4338,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 .ornament-controls > small {
   color: var(--color-text-secondary);
   font-size: var(--type-metadata);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
   overflow-wrap: anywhere;
 }
 .ornament-controls .ornament-action {
@@ -4445,7 +4445,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
           .room-capacity, .room-upgrade-actions > button, #buyFairy, .selection-filters > .filter-choice) {
   font-size: var(--text-body);
 }
-#main .dust-card > p { line-height: 1.6; }
+#main .dust-card > p { line-height: var(--line-height-160); }
 #main :is(.shop-currency dd small, .room-placement > small, .adventure-keeper > small, .birth-glow > small) { font-size: var(--type-metadata); }
 
 /* First paint: keep the shell hidden until the game has rendered once, then reveal it in one step. */
@@ -4470,7 +4470,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 }
 #modal .license-dialog .license-item p {
   margin: 0 0 var(--space-related);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 #modal .license-dialog .license-links {
   display: flex;
@@ -4494,7 +4494,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   color: var(--color-text-primary);
   border-radius: var(--radius-card);
   font-size: 0.8125rem;
-  line-height: 1.55;
+  line-height: var(--line-height-155);
 }
 
 #modal .related-themes.action-list {padding:0;gap:0}
@@ -4529,7 +4529,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   grid-column: 2 / -1;
   color: var(--color-text-secondary);
   font-size: var(--text-body);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 #modal .shelter-memory-card .memory-conditions { display: grid; gap: var(--space-related); }
 #modal .shelter-memory-card .memory-condition {
@@ -4656,15 +4656,15 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 }
 #modal .final-letter-face :is(h3,p,small,footer) { margin: 0; }
 #modal .final-letter-face h3 { padding-inline-end: 52px; font-size: var(--text-heading); }
-#modal .final-letter-face p { font-size: var(--text-body); line-height: 1.65; }
+#modal .final-letter-face p { font-size: var(--text-body); line-height: var(--line-height-165); }
 #modal .final-letter-face :is(small,footer) { font-size: var(--text-label); color: var(--color-text-secondary); }
 .final-letter-stamp { position: absolute; inset: 12px 12px auto auto; padding: 4px; width: 43px; height: 48px; border: 1px dashed var(--record-color); border-radius: var(--radius-option); transform: rotate(5deg); display: grid; place-items: center; }
 #modal .final-letter-stamp .dust-art { width: 32px; height: 32px; }
 #modal .final-letters .ui-disclosure { border-top: 1px solid var(--color-border-subtle); text-align: start; }
-#modal .final-letters .ui-disclosure > p { margin: 0 0 var(--space-action); color: var(--color-text-reading); font-size: var(--type-reading); line-height: 1.7; }
+#modal .final-letters .ui-disclosure > p { margin: 0 0 var(--space-action); color: var(--color-text-reading); font-size: var(--type-reading); line-height: var(--line-height-170); }
 #modal .final-closing-story { display: grid; gap: var(--space-related); text-align: start; margin-block-start: var(--space-action); }
 #modal .final-closing-story > h3, #modal .final-letters > h3 { margin: 0; font-size: var(--type-section-title); text-align: start; }
-#modal .final-closing-story > .story-body { margin: 0; text-align: start; color: var(--color-text-reading); font-size: var(--type-reading); line-height: 1.7; }
+#modal .final-closing-story > .story-body { margin: 0; text-align: start; color: var(--color-text-reading); font-size: var(--type-reading); line-height: var(--line-height-170); }
 #modal .final-letters :is([data-final-sheet], [data-dev-final-sheet]) > .observation-note { margin-block-start: var(--space-action); }
 .observation-birth {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-related,12px);text-align:center}
 .observation-birth figure {margin:0}
@@ -4700,7 +4700,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   margin: 0;
   font-size: var(--type-item-title);
   font-weight: 600;
-  line-height: 1.45;
+  line-height: var(--line-height-145);
 }
 #main .shop-galaxy-summary h2 small {
   display: inline;
@@ -4713,7 +4713,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   margin: var(--space-caption) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #main .shop-galaxy-summary .effect-badge { margin: var(--space-related) 0 0; }
 #main .shop-galaxy-next p { font-size: var(--type-metadata); }
@@ -4770,7 +4770,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   margin: 0;
   padding: var(--space-related);
   font-size: var(--text-body);
-  line-height: 1.4;
+  line-height: var(--line-height-140);
 }
 .room-payment-options small { font-weight: normal; }
 @media (min-width: 720px) {
@@ -4824,7 +4824,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   margin: 0;
   color: var(--color-text-primary);
   font-size: var(--type-item-title);
-  line-height: 1.4;
+  line-height: var(--line-height-140);
 }
 #storagePanel .inventory-card-header .button {
   width: auto;
@@ -4836,7 +4836,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   margin: 0;
   color: var(--color-text-reading);
   font-size: var(--text-body);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 .inventory-shelf-card small {
   color: var(--color-text-secondary);
@@ -4967,7 +4967,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   min-inline-size: var(--size-reading-target);
   padding: var(--space-related) var(--space-action);
   font-size: var(--text-meta);
-  line-height: 1.4;
+  line-height: var(--line-height-140);
   word-break: keep-all;
   overflow-wrap: anywhere;
   white-space: normal;
@@ -5139,7 +5139,7 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 }
 #modal .shelter-memory-card .memory-condition {
   padding-block: var(--space-related); min-width: 0;
-  font-size: var(--text-label); color: var(--color-text-primary); line-height: 1.5;
+  font-size: var(--text-label); color: var(--color-text-primary); line-height: var(--line-height-150);
 }
 #modal .memory-condition > small { white-space: nowrap; color: var(--color-text-secondary); font-size: var(--type-metadata); }
 #modal .memory-condition.is-complete { color: var(--color-text-secondary); }
@@ -5189,7 +5189,7 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 #modal :is(.life-dialog,.survey-journal) .notification-copy small { color:var(--color-text-secondary); }
 #modal :is(.life-dialog,.survey-journal) .notification-body { display:grid; gap:var(--space-caption); }
 #modal :is(.life-dialog,.survey-journal) .notification-row .journal-line {
- display:block; margin:0; font-size:var(--text-body); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere;
+ display:block; margin:0; font-size:var(--text-body); line-height:var(--line-height-150); word-break:keep-all; overflow-wrap:anywhere;
 }
 #modal :is(.life-dialog,.survey-journal) .notification-row .journal-sparkles { display:flex; align-items:center; gap:var(--space-caption); color:var(--color-reward); }
 #modal :is(.life-dialog,.survey-journal) .notification-row .journal-sparkles svg { margin:0; }
@@ -5215,7 +5215,7 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 #modal .first-day-welcome .first-day-next-step { margin-top: var(--space-related); color: var(--color-text-secondary); font-size: var(--text-body); }
 
 /* Welcome guide: no nested panels, shared reading typography and pager. */
-#modal .first-day-guide .first-day-lead { margin: 0; color: var(--color-text-secondary); font-size: var(--text-body); line-height: 1.6; }
+#modal .first-day-guide .first-day-lead { margin: 0; color: var(--color-text-secondary); font-size: var(--text-body); line-height: var(--line-height-160); }
 #modal .first-day-list li > span { min-height: var(--size-reading-target); }
 #modal .first-day-list li > div { min-width: 0; }
 #modal .first-day-pager { margin-top: var(--space-panel); }

@@ -19,7 +19,7 @@
 #modal .star-profile-body .pet-portrait {width:clamp(110px,17dvh,140px)}
 .star-profile-body .star-still {display:grid;justify-items:center;gap:var(--space-related);text-align:center}
 .star-profile-body .star-still .dust-art {width:112px}
-.star-profile-body :is(.star-quote,.star-still strong) {font-size:var(--text-body);font-weight:600;line-height:1.45;text-align:center}
+.star-profile-body :is(.star-quote,.star-still strong) {font-size:var(--text-body);font-weight:600;line-height:var(--line-height-145);text-align:center}
 #modal .star-profile-body .star-earned {color:var(--color-currency-sparkle)}
 .star-earned:empty {display:none}
 .star-profile-body .detail-pet:has(.star-earned:not(:empty)) .pet-reward-hint {display:none}
@@ -29,7 +29,7 @@
 .star-link > span {display:grid;gap:var(--space-caption);min-width:0;overflow-wrap:anywhere}
 .star-link small,.star-growth-body small {font-size:var(--type-metadata)}
 .star-link small,.star-growth-body small,.star-growth-body p {color:var(--color-text-secondary)}
-.star-link strong {font-size:var(--text-body);font-weight:600;line-height:1.45;word-break:keep-all}
+.star-link strong {font-size:var(--text-body);font-weight:600;line-height:var(--line-height-145);word-break:keep-all}
 .star-link[data-shared-story] strong {font-weight:400}
 .star-news small {color:var(--color-reward)}
 .star-news-group {display:flex;align-items:center;background:var(--color-surface-raised);border-radius:var(--radius-card);padding-inline-end:var(--space-related)}
@@ -48,7 +48,7 @@
   padding: var(--space-related) var(--space-panel);
   color: var(--color-action-primary);
   font-size: var(--text-label);
-  line-height: 1.35;
+  line-height: var(--line-height-135);
   text-align: center;
 }
 :is(#main,#modal) .text-button.card-footer-action::before {
@@ -91,7 +91,7 @@
 }
 #modal .star-preference-body h3 {font-size:var(--type-section-title);color:var(--color-text-primary)}
 #modal .star-preference-body :is(small,h4) {font-size:var(--text-label);color:var(--color-text-secondary)}
-#modal .star-preference-body p {font-size:var(--type-reading);line-height:1.5;color:var(--color-text-primary)}
+#modal .star-preference-body p {font-size:var(--type-reading);line-height:var(--line-height-150);color:var(--color-text-primary)}
 #modal .star-preference-body p.journey-cue-text {display:block;font-weight:400}
 #modal .star-preference-body .button {margin:0;min-height:var(--size-reading-target)}
 
@@ -102,7 +102,7 @@
 #modal .star-preference-body section:has(.button) {row-gap:0}
 #modal .star-preference-body h4 + p {margin-block-start:var(--space-caption)}
 #modal .star-preference-body section:has(.button) .button {margin-block-start:var(--space-action)}
-#modal .star-profile-body .profile-bio {display:grid;gap:var(--space-caption);line-height:1.45;text-align:start;margin:0;color:var(--color-text-secondary);font-size:var(--text-label)}
+#modal .star-profile-body .profile-bio {display:grid;gap:var(--space-caption);line-height:var(--line-height-145);text-align:start;margin:0;color:var(--color-text-secondary);font-size:var(--text-label)}
 #modal .profile-bio small {display:block;font-size:inherit}
 
 /* Quiet labels and distinct surfaces keep each destination easy to scan. */
@@ -113,7 +113,7 @@
 
 #modal .first-meeting {text-align:start;margin-block:var(--space-panel)}
 #modal .first-meeting h3 {margin:0;font-size:var(--text-label);color:var(--color-text-secondary)}
-#modal .first-meeting p {margin:var(--space-caption) 0 0;text-align:start;font-size:var(--text-body);color:var(--color-text-reading);line-height:1.5}
+#modal .first-meeting p {margin:var(--space-caption) 0 0;text-align:start;font-size:var(--text-body);color:var(--color-text-reading);line-height:var(--line-height-150)}
 
 /* Petting changes the contents of two reserved rows, never the list position. */
 #modal .star-profile-body .detail-pet {
@@ -175,7 +175,7 @@
 #modal .archive-record-copy { display: grid; gap: var(--space-panel); padding: 0 var(--space-panel) var(--space-panel); min-width: 0; text-align: start; }
 #modal .archive-record-copy .story-body {
   margin: 0; color: var(--color-text-reading); font-size: var(--type-reading);
-  line-height: 1.9; font-weight: 400; text-align: start;
+  line-height: var(--line-height-190); font-weight: 400; text-align: start;
   white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere;
 }
 /* A note within a reading group uses a divider, not another card. */

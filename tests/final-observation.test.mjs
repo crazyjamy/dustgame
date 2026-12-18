@@ -258,7 +258,7 @@ test('farewell views use semantic spacing, reading and state tokens in the loade
  const index=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
  assert.match(css,/\.farewell-memory-identity \{[^}]*gap: var\(--space-action\)/);
  assert.match(css,/\.archive-record-copy \.story-body \{[^}]*color: var\(--color-text-reading\); font-size: var\(--type-reading\)/);
- assert.match(css,/\.archive-record-copy \.story-body \{[^}]*line-height: 1\.9/);
+ assert.match(css,/\.archive-record-copy \.story-body \{[^}]*line-height: var\(--line-height-190\)/);
  assert.match(css,/\.archive-observation \{[^}]*var\(--color-border-subtle\)/);
  assert.match(index,/star-detail\.css\?v=shared56-farewell-design-20261213/);
 });

@@ -60,7 +60,7 @@
 #modal [data-join-friend]{white-space:normal;overflow-wrap:anywhere;min-height:var(--size-reading-target)}
 dialog.save-conflict{box-sizing:border-box;width:min(90vw,24rem);padding:var(--space-panel);color:var(--color-text-primary);background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-card)}
 dialog.save-conflict h2{margin:0;font-size:var(--type-item-title)}
-dialog.save-conflict p{font-size:var(--text-body);line-height:1.55;word-break:keep-all}
+dialog.save-conflict p{font-size:var(--text-body);line-height:var(--line-height-155);word-break:keep-all}
 dialog.save-conflict::backdrop{background:var(--color-scrim)}
 
 /* Let translated labels wrap inside the existing grid tracks. */
@@ -68,7 +68,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
   display: block;
   white-space: normal;
   overflow-wrap: anywhere;
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #main .theme-members button { align-content: start; }
 /* English star names are longer than Korean ones; on narrow phones give each
@@ -128,7 +128,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .theme-progress b,
 #collectionPanel .collection-intro:has(+ .dust-filters) {
  font-size:var(--type-metadata);
- line-height:1.5;
+ line-height:var(--line-height-150);
  font-weight:400;
  color:var(--color-text-secondary);
 }
@@ -136,7 +136,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .collection-intro,
 #collectionPanel .theme-prize > span {
  font-size:var(--text-body);
- line-height:1.6;
+ line-height:var(--line-height-160);
  margin:0;
 }
 #collectionPanel .route-postcards,
@@ -157,7 +157,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main .collection-record-tabs button[role=tab] {
  flex:1 0 auto;
  font-size:var(--text-body);
- line-height:1.5;
+ line-height:var(--line-height-150);
 }
 #collectionPanel .album-filters.postcard-type-switch,
 #collectionPanel .dust-filters {
@@ -179,7 +179,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  min-height:var(--size-reading-target);
  font-size:var(--text-label);
  font-weight:500;
- line-height:1.5;
+ line-height:var(--line-height-150);
  padding:var(--space-caption);
  white-space:nowrap;
 }
@@ -288,7 +288,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .sky-notebook > h2 + p {
  font-size:var(--type-metadata);
  color:var(--color-text-secondary);
- line-height:1.5;
+ line-height:var(--line-height-150);
 }
 
 /* Leave a gutter around feedback on the first and last row, too. */

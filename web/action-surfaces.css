@@ -181,7 +181,7 @@
   align-items: center;
   gap: 0 var(--space-related);
   width: 100%;
-  line-height: 1.2;
+  line-height: var(--line-height-120);
 }
 #modal .reader-navigation[data-reader-controls] > .reader-arrow:disabled {
   color: var(--color-button-on-disabled);
@@ -215,7 +215,7 @@
   text-align: start;
   word-break: keep-all;
   overflow-wrap: anywhere;
-  line-height: 1.75;
+  line-height: var(--line-height-175);
 }
 #modal .story-body .story-passage {
   display: block;

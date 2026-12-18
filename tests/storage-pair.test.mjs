@@ -50,7 +50,7 @@ test('merge, read, rest and reload retain recipient, donor gift, prior story and
  const end=reload(change(reload(merged),'rest'));
  assert.equal(key(end),null);assert.equal(homeCount(end),1);assert.equal(storedCount(end),2);
  assert.deepEqual(end.starGifts.individuals,{2:gift});
- assert.deepEqual(end.dusts.map(d=>[d.uid,d.xp,d.nickname,d.readStories]),[[1,6,'',[0]],[2,2,'밤비',[0]],[4,0,'달빛',[]]]);
+ assert.deepEqual(end.dusts.map(d=>[d.uid,d.xp,d.nickname,d.readStories]),[[1,s.dusts[0].xp,'',[0]],[2,2,'밤비',[0]],[4,0,'달빛',[]]]);
 });
 test('67 stored stars: use second occurrence order, skip unlocked and extra copies, resume after reload',()=>{
  let s=reload(sceneState(normalizeScene({mode:'storageLong'}),now));

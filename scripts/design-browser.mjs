@@ -86,6 +86,38 @@ try {
         journal(state).stock=[3,0,0];
         state.starGifts={version:1,preferences:{[state.dusts[0].id]:true},individuals:{}};
         await page.setViewportSize({width,height:568});
+        const mature=createState(Date.now());
+        mature.roomLevel=20;
+        mature.dusts[0].id='ripple';
+        mature.dusts[0].xp=10;
+        await page.addInitScript(s=>{
+          if(!sessionStorage.getItem('mature-tested')){
+            localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
+            sessionStorage.setItem('mature-tested','1');
+          }
+        },mature);
+        await page.goto('http://design.test/index.html');
+        await page.click('#beginPlaying');
+        const ok=page.locator('[data-mature-note-ok]');
+        await ok.waitFor();
+        await page.waitForSelector('.selected .life-bubble');
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+        assert.ok(await page.evaluate(()=>{
+          const rect=s=>document.querySelector(s).getBoundingClientRect();
+          const room=rect('.dust-room'),speech=rect('.selected .life-bubble');
+          return speech.height>0&&speech.top>=room.top&&speech.bottom<=room.bottom&&
+            ['.birth-glow','.galaxy-portal','[data-mature-note-ok]'].every(selector=>{
+              const r=rect(selector);
+              return document.querySelector(selector).contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))&&
+                (r.bottom<=speech.top||r.top>=speech.bottom||r.left>=speech.right||r.right<=speech.left);
+            });
+        }),'Lv.6 첫 안내에서 말풍선 또는 버튼이 가려짐');
+        await ok.click();
+        await page.reload();
+        await page.click('#beginPlaying');
+        await page.waitForSelector('.selected .life-bubble');
+        assert.equal(await ok.count(),0,'확인한 안내가 다시 표시됨');
+
         await page.addInitScript(s=>localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s)),state);
         await page.goto('http://design.test/index.html');
         await page.click('#beginPlaying');

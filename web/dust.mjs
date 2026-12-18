@@ -4206,8 +4206,8 @@ function renderOtherSky(day,now){
    :`<p data-card-part="description">${tripCopy('비교 기록은 당일에만 담을 수 있어요.','Comparison notes can only be saved on the day.')}</p>`}</div>`;
 }
 function calendarTripAction(){
- const t=journal(state).trip;
- const label=t?(t.end>Date.now()?tripCopy('탐험 진행 보기','View expedition'):tripCopy('귀환 보상 받기','Claim return rewards')):tripCopy('별빛 모으러 가기','Explore for starlight');
+ if(journal(state).trip)return '';
+ const label=tripCopy('별빛 모으러 가기','Explore for starlight');
  return `<button class="button primary full action-large" data-trip-plan="random">${label}</button>`;
 }
 function distantCalendarAction(name,day){
@@ -4220,7 +4220,7 @@ function distantCalendarAction(name,day){
   const label=skyPlanWeekend?tripCopy('다음 주말 원정','Next weekend expedition'):tripCopy('다음 원정','Next expedition');
   return `<button class="button secondary full" data-sky-plan="${story.id}">${label} · ${skyPlanDateLabel(item.next.day)}</button>`;
  }
- return skyBusyAction()||`<button class="button secondary full" data-distant-plan="${story.id}">${tripCopy('먼 하늘 원정 살펴보기','Explore distant skies')}</button>`;
+ return journal(state).trip?'':`<button class="button secondary full" data-distant-plan="${story.id}">${tripCopy('먼 하늘 원정 살펴보기','Explore distant skies')}</button>`;
 }
 function calendar(){
  const now=today(),day=calendarDay||now,book=state.nightSky,entry=book?.days[day],f=sky(day,entry);
@@ -4305,11 +4305,9 @@ function skyBusyAction(){
  if(!t)return '';
  const ready=t.end<=Date.now();
  const label=ready?tripCopy('귀환 보상 보기','View return rewards'):tripCopy('탐험 진행 보기','View expedition');
- return `<button class="button secondary full" data-trip-tab="${ready?'discover':'trip'}">${label}</button>`;
+ return `<button class="button secondary full" data-sky-trip>${label}</button>`;
 }
 function completedSkyAction(day){
- const busy=skyBusyAction();
- if(busy)return busy;
  const pet=selected(),j=journal(state);
  const button=(attr,label)=>`<button id="skyCompleteAction" class="button secondary full" ${attr}>${label}</button>`;
  if(pet&&QUESTS.some(q=>routeUnlocked(state,q.id)&&!state.life.postcards.some(p=>p.dustId===pet.id&&p.route===q.id)))
@@ -4330,15 +4328,17 @@ function renderSkyPlanning(){
  const goal=first&&all.find(x=>x.id===state.firstSkyGoal);
  const candidate=first&&!goal&&firstSkyCandidate(all,unlocked);
  const recommended=goal||rows.find(x=>x.remaining&&x.option&&(x.seoul||unlocked));
+ const busy=day===now?skyBusyAction():'';
  let card='';
  if(complete){
-  card=`<strong>${tripCopy('별자리 88종을 모두 모았어요','All 88 constellations collected')}</strong>${day===now?completedSkyAction(now):''}`;
+  card=`<strong>${tripCopy('별자리 88종을 모두 모았어요','All 88 constellations collected')}</strong>${day===now&&!busy?completedSkyAction(now):''}`;
  }else if(recommended){
   const title=goal?tripCopy('내 목표 · 원정 '+goal.remaining+'회 남음','My goal · '+goal.remaining+' trips left'):tripCopy('관측 기회가 적은 별자리','Less frequent observing opportunity');
   card=`<small data-card-part="meta">${title}</small>${skyPlanRow(recommended,day)}`;
-  if(goal)card+=skyBusyAction()+`<button class="text-button" data-first-sky="">${tripCopy('목표 해제','Clear goal')}</button>`;
-  else if(candidate)card+=`<button class="button secondary full" data-first-sky="${candidate.id}">${tripCopy('한 종 먼저 완성하기','Finish one first')} · ${esc(displayCopy(candidate.name))}</button>`;
+  if(goal)card+=`<button class="text-button" data-first-sky="">${tripCopy('목표 해제','Clear goal')}</button>`;
+  else if(candidate&&!busy)card+=`<button class="button secondary full" data-first-sky="${candidate.id}">${tripCopy('한 종 먼저 완성하기','Finish one first')} · ${esc(displayCopy(candidate.name))}</button>`;
  }
+ if(busy)card=busy+card;
  const group=(key,title,items)=>{
   if(!items.length)return '';
   const limit=skyPlanLimits[key];
@@ -4619,6 +4619,7 @@ document.addEventListener('click',async e=>{
  }
  if('starlightWindow' in a)return windowStory();
  if(a.skyMore){if(!Object.hasOwn(skyPlanLimits,a.skyMore))return;skyPlanLimits[a.skyMore]+=5;skyPlanExpanded=true;return refreshSkyPlanning(`[data-sky-more="${a.skyMore}"]`);}
+ if('skyTrip' in a)return openTrips(j.trip&&j.trip.end<=Date.now()?'discover':'trip');
  if('firstSky' in a){
   const day=today(),old=state.firstSkyGoal;
   if(committing||saveConflict)return;

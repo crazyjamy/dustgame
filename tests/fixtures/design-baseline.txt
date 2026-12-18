@@ -24,32 +24,24 @@ dust-growth.css | .galaxy-portal svg | fill | #aab5c029
 dust-growth.css | .dust-room .room-speck | color | #c9d1d9
 dust.css | .app-shell | padding | 0 50px
 dust.css | .brand | gap | 11px
-dust.css | .brand | font-weight | 700
-dust.css | .brand small | font-weight | 500
 dust.css | .brand small | margin-top | 5px
 dust.css | .brand-dust | padding-left | 4px
 dust.css | .wallet | gap | 24px
 dust.css | .wallet>span | gap | 9px
-dust.css | .wallet b | font-weight | 600
 dust.css | .wallet>button:where(:not(.header-life)) | width | 34px
 dust.css | .wallet>button:where(:not(.header-life)) | height | 34px
 dust.css | .room-heading | padding | 37px 0 29px
-dust.css | .kicker | font-weight | 500
 dust.css | .room-heading h1 | line-height | 1.48
-dust.css | .room-heading h1 | font-weight | 700
 dust.css | .room-heading h1 | margin | 12px 0 12px
-dust.css | .room-heading h1 em | font-weight | 500
 dust.css | .title-dot | margin-left | 2px
 dust.css | .room-counts | gap | 38px
 dust.css | .room-counts | padding-right | 12px
 dust.css | .room-counts>div | gap | 8px
-dust.css | .room-counts b | font-weight | 500
 dust.css | .dust-room | border | 1px solid #e3e5dc
 dust.css | .dust-room | background | #f2f2e9
 dust.css | .room-label | gap | 7px
 dust.css | .gift | padding | 9px 12px
 dust.css | .gift | column-gap | 7px
-dust.css | .gift b | font-weight | 500
 dust.css | .gift small | margin-top | 3px
 dust.css | .floor-oval | background | #e9e9dc
 dust.css | .room-speck | color | #c9cdbc
@@ -57,15 +49,11 @@ dust.css | .dust-shadow | background | #a8b19b
 dust.css | .care-bar | gap | 32px
 dust.css | .care-bar | padding | 23px 2px 19px
 dust.css | .care-name | gap | 12px
-dust.css | .care-name h2 | font-weight | 600
-dust.css | .care-name h2 small | font-weight | 400
 dust.css | .care-name h2 small | padding | 3px 5px
 dust.css | .care-name h2 small | margin-left | 8px
 dust.css | .care-name p | margin | 5px 0 0
 dust.css | .growth>div:first-child | gap | 15px
 dust.css | .growth>div:first-child | margin-bottom | 7px
-dust.css | .growth b | font-weight | 500
-dust.css | .growth small | font-weight | 400
 dust.css | .growth-labels | margin-top | 7px
 dust.css | .care-actions | gap | 8px
 dust.css | .button | min-height | 40px
@@ -80,11 +68,9 @@ dust.css | .navigation | gap | 8px
 dust.css | .navigation | padding | 6px
 dust.css | .navigation button | min-height | 44px
 dust.css | .navigation button | gap | 8px
-dust.css | .navigation button span | font-weight | 400
 dust.css | .navigation button small | padding | 2px 4px
 dust.css | .app-shell>footer | padding | 18px 0 24px
 dust.css | .heading | padding | 42px 0 30px
-dust.css | .heading h1 | font-weight | 600
 dust.css | .heading h1 | margin | 13px 0 12px
 dust.css | .mix-box | padding | 32px
 dust.css | .recipe-inputs | gap | 15px
@@ -96,24 +82,19 @@ dust.css | .mix-box>p | margin | 7px 0 19px
 dust.css | .mix-box>.text-button | margin | 12px auto -8px
 dust.css | .orbit-dot | background | #ddc560
 dust.css | .recipe-heading | margin | 26px 0 14px
-dust.css | .recipe-heading h2 | font-weight | 500
 dust.css | .recipes | gap | 9px
 dust.css | .recipe | padding | 7px 13px
 dust.css | .recipe | gap | 8px
-dust.css | .recipe b | font-weight | 500
 dust.css | .recipe small | margin-top | 5px
 dust.css | .collection-summary | padding | 18px 20px
 dust.css | .collection-summary | margin-bottom | 24px
-dust.css | .collection-summary b | font-weight | 500
 dust.css | .collection-summary b | margin | 0 5px
 dust.css | .dust-grid | gap | 15px
 dust.css | .dust-card | padding | 20px
 dust.css | .dust-card .dust-art | margin | -3px auto -3px
-dust.css | .dust-card h2 | font-weight | 500
 dust.css | .dust-card h2 | margin | 7px 0
 dust.css | .modal | padding | 20px
 dust.css | .modal-card | padding | 31px
-dust.css | .modal-heading h2 | font-weight | 500
 dust.css | .modal-heading h2 | margin | 14px 0 15px
 dust.css | .modal-body>p | margin | 14px 0 18px
 dust.css | .modal-body>.dust-art | margin | -8px auto
@@ -122,7 +103,6 @@ dust.css | .full+.full | margin-top | 8px
 dust.css | .new-badge | padding | 7px 12px
 dust.css | .growth-pair | gap | 5px
 dust.css | .growth-pair | margin | 14px 0 17px
-dust.css | .growth-pair>b | font-weight | 400
 dust.css | .growth-pair small | margin-top | 6px
 dust.css | .growth-pair.trio | gap | 8px
 dust.css | .growth-pair.trio | padding | 11px 0 17px
@@ -137,17 +117,14 @@ dust.css | .copies button | padding | 11px
 dust.css | .copies button>span | width | 8px
 dust.css | .copies button>span | height | 8px
 dust.css | .material-set | margin-top | 20px
-dust.css | .material-set h3 | font-weight | 500
 dust.css | .material-set h3 | margin-bottom | 10px
 dust.css | .material-set>div | gap | 8px
 dust.css | .material-set>div>span | padding | 12px
-dust.css | .material-set b | font-weight | 500
 dust.css | .material-set b | margin-top | 7px
 dust.css | .save-buttons | gap | 8px
 dust.css | .save-buttons | margin-top | 23px
 dust.css | .reset | margin-top | 22px
 dust.css | .guide-list p | margin-top | 20px
-dust.css | .guide-list b | font-weight | 500
 dust.css | .guide-list b | margin-bottom | 5px
 dust.css | #toast | padding | 12px 20px
 dust.css | .app-shell | padding | 0 30px
@@ -237,22 +214,18 @@ dust.css | .collection-tabs | margin | 0 0 20px
 dust.css | .collection-tabs | padding | 4px
 dust.css | .collection-tabs button | padding | 9px 19px
 dust.css | .collection-tabs button | min-height | 35px
-dust.css | .collection-tabs b | font-weight | 500
 dust.css | .collection-tabs b | margin-left | 5px
 dust.css | .storage-note | padding | 17px 4px 20px
-dust.css | .storage-note b | font-weight | 500
 dust.css | .storage-note b | margin | 0 4px
 dust.css | .storage-grid | gap | 13px
 dust.css | .storage-card | gap | 9px
 dust.css | .storage-card | padding | 17px
-dust.css | .storage-card h2 | font-weight | 500
 dust.css | .storage-card h2 | margin | 0 0 7px
 dust.css | .storage-story-count | margin-top | 5px
 dust.css | .storage-actions | gap | 7px
 dust.css | .storage-actions .button | min-height | 35px
 dust.css | .storage-actions .button | padding | 9px 10px
 dust.css | .empty-storage | padding | 60px 20px
-dust.css | .empty-storage h2 | font-weight | 500
 dust.css | .empty-storage h2 | margin | 17px 0 13px
 dust.css | .empty-storage p | margin-bottom | 23px
 dust.css | .empty-room-message | gap | 20px
@@ -261,7 +234,6 @@ dust.css | .copies .copy-row | gap | 5px
 dust.css | .copies .copy-row>button.copy-story | width | 32px
 dust.css | .copies .copy-row>button.copy-story | padding | 8px
 dust.css | .copies .copy-row>button.copy-store | padding | 8px 10px
-dust.css | .unlocked-story-title | font-weight | 500
 dust.css | .unlocked-story-title | margin | 20px 0 7px
 dust.css | .read-later | margin | 13px auto -5px
 dust.css | .story-cover | margin-top | -10px
@@ -277,7 +249,6 @@ dust.css | .story-chapters | gap | 8px
 dust.css | .story-chapters | margin-top | 23px
 dust.css | .story-chapters button | gap | 13px
 dust.css | .story-chapters button | padding | 13px
-dust.css | .story-chapters button b | font-weight | 500
 dust.css | .story-chapters button small | margin-top | 6px
 dust.css | .storage-card | padding | 17px 20px
 dust.css | .storage-actions | gap | 12px
@@ -304,7 +275,6 @@ dust.css | .story-chapters button | padding | 12px
 dust.css | .story-chapters button | gap | 11px
 dust.css | .rub-bubble | padding | 7px 10px 6px
 dust.css | .rub-progress | margin-top | 5px
-dust.css | .petting-tip b | font-weight | 400
 dust.css | .care-actions | gap | 17px
 dust.css | .recipe | padding | 7px 9px
 dust.css | .dust-card | padding | 17px
@@ -328,7 +298,6 @@ dust.css | .mix-dialog .popup-mix>p | margin | 7px 0 15px
 dust.css | .mix-tools | margin-top | 10px
 dust.css | .mix-tools | gap | 15px
 dust.css | .mix-tools .text-button | min-height | 28px
-dust.css | .random-seed>b | font-weight | 400
 dust.css | .recipe-drawer | margin-top | 21px
 dust.css | .recipe-drawer | padding-top | 15px
 dust.css | .recipe-drawer summary | min-height | 30px
@@ -360,23 +329,18 @@ dust.css | .material-set>div>span>.material-icon | margin | 0 auto 6px
 dust.css | .room-tools | gap | 14px
 dust.css | .room-tools | margin-bottom | 11px
 dust.css | .room-tier | gap | 7px
-dust.css | .room-tier b | font-weight | 500
 dust.css | .dust-room | background-color | var(--room-color,#f2f2e9)
 dust.css | .gold-slot | margin-left | 29px
 dust.css | .gold-slot | margin-top | -25px
 dust.css | .gold-bubble | gap | 1px
 dust.css | .gold-bubble | padding | 3px 7px 3px 3px
-dust.css | .gold-bubble b | font-weight | 500
 dust.css | .income-strip | gap | 10px
 dust.css | .income-strip | padding | 12px 0
 dust.css | .income-strip>span:first-child | gap | 5px
-dust.css | .income-strip b,.income-strip strong | font-weight | 500
 dust.css | .upgrade-card | gap | 22px
 dust.css | .upgrade-card | padding | 22px
 dust.css | .upgrade-card | margin-bottom | 25px
-dust.css | .upgrade-house b | font-weight | 500
 dust.css | .upgrade-house b | margin-top | 5px
-dust.css | .upgrade-card h2 | font-weight | 500
 dust.css | .upgrade-card h2 | margin | 7px 0 9px
 dust.css | .upgrade-card p | margin | 0 0 7px
 dust.css | .shop-note | margin | 18px 0
@@ -385,15 +349,12 @@ dust.css | .furniture-picture | background | color-mix(in srgb,var(--furniture-c
 dust.css | .furniture-picture>span | margin-top | 8px
 dust.css | .furniture-info | padding | 20px
 dust.css | .effect-badge | padding | 4px 7px
-dust.css | .furniture-info h2 | font-weight | 500
 dust.css | .furniture-info h2 | margin | 11px 0
 dust.css | .furniture-info .full | margin-top | 19px
 dust.css | .shop-materials | margin | 24px 0
-dust.css | .shop-materials>h2 | font-weight | 500
 dust.css | .shop-materials>h2 | margin | 0 0 12px
 dust.css | .shop-materials>div | gap | 12px
 dust.css | .material-card | padding | 17px 10px
-dust.css | .material-card h3 | font-weight | 500
 dust.css | .material-card h3 | margin | 10px 0 6px
 dust.css | .material-card p | margin | 0 0 13px
 dust.css | .material-card .button | padding | 9px
@@ -422,13 +383,10 @@ dust.css | .material-card .button | padding | 9px 4px
 dust.css | .topbar | gap | 25px
 dust.css | .header-dust-name | gap | 6px
 dust.css | .header-dust-name | margin-bottom | 10px
-dust.css | .header-dust-name>b | font-weight | 500
 dust.css | .header-growth-label | gap | 8px
 dust.css | .header-growth-label | margin-bottom | 5px
-dust.css | .header-growth-label b | font-weight | 500
 dust.css | .header-counts | gap | 19px
 dust.css | .header-counts>div | gap | 6px
-dust.css | .header-counts b | font-weight | 500
 dust.css | .header-links | gap | 17px
 dust.css | .header-links | margin-top | 9px
 dust.css | .header-links .text-button | min-height | 18px
@@ -478,7 +436,6 @@ dust.css | .wallet | gap | 7px
 dust.css | .selection-aura | background | radial-gradient(circle,#fffbe5 12%,#f6e79c80 35%,#f8e8a11f 58%,transparent 72%)
 dust.css | .adventure-dialog | padding | 30px
 dust.css | .adventure-intro | margin | 0 0 24px
-dust.css | .quest-planning>h3,.travelers>h3 | font-weight | 500
 dust.css | .quest-planning>h3,.travelers>h3 | margin | 21px 0 13px
 dust.css | .quest-dust-select | gap | 14px
 dust.css | .quest-dust-select | padding | 12px 14px
@@ -487,21 +444,17 @@ dust.css | .quest-dust-select select | padding | 6px
 dust.css | .quest-routes | gap | 12px
 dust.css | .quest-route | padding | 17px
 dust.css | .route-title | gap | 10px
-dust.css | .route-number | font-weight | 500
-dust.css | .route-title h4 | font-weight | 500
 dust.css | .route-title h4 | margin | 0 0 6px
 dust.css | .quest-rewards | gap | 8px
 dust.css | .quest-rewards | margin | 15px 0 0
 dust.css | .quest-rewards>span | gap | 3px
 dust.css | .quest-rewards>span | padding | 5px 7px
-dust.css | .quest-rewards b | font-weight | 400
 dust.css | .quest-route .full | margin-top | 14px
 dust.css | .quest-footnote | margin | 21px 0 0
 dust.css | .no-traveler | padding | 14px
 dust.css | .traveler | padding | 14px 17px
 dust.css | .traveler | margin-bottom | 10px
 dust.css | .traveler-heading | gap | 9px
-dust.css | .traveler-heading>b | font-weight | 500
 dust.css | .travel-scene | margin | 5px 6px
 dust.css | .returned-dust | margin | 7px auto
 dust.css | .returned-dust+.quest-rewards | margin-bottom | 17px
@@ -517,16 +470,12 @@ dust.css | .traveler | padding | 12px
 dust.css | .topbar | gap | 24px
 dust.css | .wallet | gap | 15px
 dust.css | .wallet .resource-count | gap | 5px
-dust.css | .wallet .resource-count>b | font-weight | 500
-dust.css | .wallet .resource-count b em | font-weight | 400
 dust.css | .wallet .gold-wallet | gap | 5px
 dust.css | .wallet>span | gap | 5px
 dust.css | .room-plaque | gap | 9px
 dust.css | .room-plaque | padding | 9px 10px
-dust.css | .room-plaque b | font-weight | 500
 dust.css | .room-plaque small | margin-top | 3px
 dust.css | .room-plaque small i | margin | 0 4px
-dust.css | .room-fairy b | font-weight | 500
 dust.css | .room-fairy small | padding | 2px 7px
 dust.css | .fairy-aura | background | radial-gradient(circle,#fffae799,#f8efad3d 45%,transparent 70%)
 dust.css | .fairy-invite .fairy-aura | background | radial-gradient(circle,#eff4dc80,transparent 70%)
@@ -534,12 +483,10 @@ dust.css | .fairy-shop-card | gap | 21px
 dust.css | .fairy-shop-card | padding | 22px
 dust.css | .fairy-shop-card | margin | 0 0 26px
 dust.css | .fairy-portrait | background | radial-gradient(circle,#fffbea,#f4edbf44 57%,transparent 72%)
-dust.css | .fairy-shop-card h2 | font-weight | 500
 dust.css | .fairy-shop-card h2 | margin | 10px 0 8px
 dust.css | .record-help | gap | 10px
 dust.css | .record-help | padding | 14px
 dust.css | .record-help | margin | 22px 0 18px
-dust.css | .record-help>b | font-weight | 500
 dust.css | .topbar | gap | 19px
 dust.css | .wallet | gap | 10px
 dust.css | .wallet .resource-count | gap | 4px
@@ -581,9 +528,7 @@ dust.css | .care-panel | margin-top | 17px
 dust.css | .care-main | gap | 26px
 dust.css | .care-main | padding | 22px 25px
 dust.css | .care-identity | gap | 10px
-dust.css | .care-identity h2 | font-weight | 500
 dust.css | .care-identity h2 | margin | 6px 0
-dust.css | .care-identity h2 small | font-weight | 400
 dust.css | .care-identity h2 small | padding | 4px 6px
 dust.css | .care-identity h2 small | margin-left | 8px
 dust.css | .care-growth .header-growth-label | margin-bottom | 9px
@@ -596,7 +541,6 @@ dust.css | .care-bottom .income-strip | gap | 12px
 dust.css | .care-bottom .story-actions | gap | 17px
 dust.css | .adventure-keeper | padding | 8px
 dust.css | .keeper-character | margin-top | 10px
-dust.css | .adventure-keeper>b | font-weight | 500
 dust.css | .adventure-keeper>small | margin-top | 3px
 dust.css | .adventure-keeper>[id] | margin-top | 4px
 dust.css | .adventure-keeper>[id] | padding | 2px 7px
@@ -609,7 +553,6 @@ dust.css | .furniture-chapters | gap | 7px
 dust.css | .furniture-chapters | margin-top | 21px
 dust.css | .furniture-chapters>button | gap | 12px
 dust.css | .furniture-chapters>button | padding | 11px 13px
-dust.css | .furniture-chapters b | font-weight | 500
 dust.css | .care-main | gap | 18px
 dust.css | .care-main | padding | 20px
 dust.css | .care-bottom | padding | 13px 20px
@@ -639,13 +582,11 @@ dust.css | .room-list | gap | 12px
 dust.css | .room-option | gap | 17px
 dust.css | .room-option | padding | 17px
 dust.css | .room-miniature>small | margin-top | 5px
-dust.css | .room-option-info h3 | font-weight | 500
 dust.css | .room-option-info h3 | margin | 6px 0 8px
 dust.css | .room-option-info>div | gap | 10px
 dust.css | .room-option-info>div | margin-top | 9px
 dust.css | .room-option-info .button | padding | 9px 11px
 dust.css | .room-story-cover | margin-top | 21px
-dust.css | .room-story-cover>b | font-weight | 500
 dust.css | .room-story-cover>b | margin-top | 9px
 dust.css | .rooms-dialog | padding | 27px 17px
 dust.css | .rooms-intro | padding | 13px 14px
@@ -658,7 +599,6 @@ dust.css | .upgrade-card>.room-upgrade-actions | margin-top | 8px
 dust.css | .upgrade-card>.room-upgrade-actions | gap | 12px
 dust.css | .life-overview | gap | 24px
 dust.css | .life-overview | margin | 25px auto 20px
-dust.css | .life-overview h1 | font-weight | 500
 dust.css | .life-overview h1 | margin | 8px 0
 dust.css | .life-overview>div>small | margin-top | 4px
 dust.css | .life-overview-actions | gap | 10px
@@ -668,7 +608,6 @@ dust.css | .life-window:after | background | radial-gradient(#fff6b859,transpare
 dust.css | .care-life | padding | 18px 25px
 dust.css | .care-life | gap | 25px
 dust.css | .life-section-label | margin-bottom | 7px
-dust.css | .favorite-note>b | font-weight | 500
 dust.css | .care-life p | margin | 6px 0
 dust.css | .wish-note | padding-left | 25px
 dust.css | .wish-note .button | padding | 9px 13px
@@ -680,7 +619,6 @@ dust.css | .life-bubble | padding | 2px 5px
 dust.css | .dust-card.undiscovered p | margin | 10px auto 0
 dust.css | .preference-detail | padding | 18px
 dust.css | .preference-detail | margin | 20px 0
-dust.css | .preference-detail h3 | font-weight | 500
 dust.css | .preference-detail h3 | margin | 8px 0
 dust.css | .preference-detail p | margin | 8px 0
 dust.css | .life-book-intro | margin | 25px 0
@@ -689,21 +627,17 @@ dust.css | .life-timeline | gap | 23px
 dust.css | .life-timeline | margin-top | 22px
 dust.css | .life-entry | gap | 16px
 dust.css | .life-entry>div | padding-bottom | 20px
-dust.css | .life-entry h4 | font-weight | 500
 dust.css | .life-entry h4 | margin | 8px 0
 dust.css | .life-entry p | margin | 9px 0
 dust.css | .empty-life | padding | 25px 10px 35px
 dust.css | .empty-life>p | margin | 16px 0 7px
 dust.css | .postcard-summary | margin | 25px 0
-dust.css | .postcard-summary>b | font-weight | 500
-dust.css | .postcard-summary small | font-weight | 400
 dust.css | .postcard-grid | gap | 12px
 dust.css | .postcard-grid | margin | 24px 0
 dust.css | .postcard-thumb | padding | 18px
 dust.css | .postcard-thumb>span | margin-bottom | -24px
 dust.css | .postcard-thumb>span | background | color-mix(in srgb,var(--postcard-color) 12%,#fff)
 dust.css | .postcard-thumb small | margin-top | 15px
-dust.css | .postcard-thumb b | font-weight | 500
 dust.css | .postcard-thumb b | margin-top | 10px
 dust.css | .postcard-thumb i | margin-top | 12px
 dust.css | .postcard-entry | margin | 20px 0 0 auto
@@ -840,7 +774,6 @@ dust.css | .room-gesture-tools | margin | 0 auto 14px
 dust.css | .room-gesture-tools | gap | 18px
 dust.css | .room-gesture-tools | padding | 13px 17px
 dust.css | .room-gesture-tools>div | gap | 16px
-dust.css | .room-gesture-tools b | font-weight | 500
 dust.css | .room-gesture-tools .button | padding | 10px 16px
 dust.css | .room-gesture-tools .button | min-height | 40px
 dust.css | .departure-preview | gap | 20px
@@ -861,13 +794,10 @@ dust.css | .journey-top .text-button | min-height | 32px
 dust.css | .journey-steps | gap | 20px
 dust.css | .journey-steps | margin | 16px 0 22px
 dust.css | .journey-steps li | gap | 6px
-dust.css | .journey-steps li.current | font-weight | 700
-dust.css | .journey-steps small | font-weight | 400
 dust.css | .journey-content | gap | 30px
 dust.css | .journey-content h2 | margin | 4px 0 8px
 dust.css | .journey-reward | gap | 4px
 dust.css | .journey-reward | margin-top | 13px
-dust.css | .journey-reward b | font-weight | 500
 dust.css | .journey-action | gap | 12px
 dust.css | .goal-cost | gap | 5px
 dust.css | .journey-action .button | min-height | 46px
@@ -888,7 +818,6 @@ dust.css | .economy-book h4 | margin | 20px 0 10px
 dust.css | .economy-book p | margin | 10px 0
 dust.css | .economy-table-wrap | margin | 14px 0
 dust.css | .economy-table th,.economy-table td | padding | 11px 13px
-dust.css | .economy-table th | font-weight | 600
 dust.css | .economy-book .offline-policy | padding | 20px
 dust.css | .economy-book details | margin | 18px 0
 dust.css | .economy-book summary | padding | 12px 0
@@ -1003,7 +932,6 @@ dust.css | .route-collection-card .quest-rewards>span | gap | 4px
 dust.css | .route-collection-card>small | margin-top | 12px
 dust.css | .route-collection-card .button | min-height | 42px
 dust.css | .route-postcards | margin | 30px 0
-dust.css | .route-postcards>h2 small | font-weight | 400
 dust.css | .route-postcards>h2 small | margin-left | 8px
 dust.css | .collection-target | padding | 18px 14px
 dust.css | .collection-target | gap | 12px
@@ -1023,7 +951,6 @@ dust.css | .collection-target-summary | padding | 12px
 dust.css | .collection-target-summary | gap | 8px
 dust.css | .player-options | margin | 22px 0
 dust.css | .player-options | padding | 16px
-dust.css | .player-options summary | font-weight | 600
 dust.css | .player-options label | gap | 16px
 dust.css | .player-options label | margin | 20px 0 10px
 dust.css | .player-options .button | margin-top | 10px
@@ -1056,7 +983,6 @@ dust.css | .desk-open .app-shell | padding | 16px 22px
 dust.css | .desk-heading | gap | 14px
 dust.css | .desk-heading | margin | 0 0 14px
 dust.css | .desk-heading h1 | margin | 6px 0
-dust.css | .desk-heading h1 small | font-weight | 400
 dust.css | .desk-heading h1 small | margin-left | 12px
 dust.css | .desk-heading .button | min-height | 40px
 dust.css | .desk-objectives | gap | 10px
@@ -1108,18 +1034,15 @@ dust.css | .header-life | padding | 10px 2px
 dust.css | .room-quests | margin | 0 auto 12px
 dust.css | .room-quests>summary | gap | 15px
 dust.css | .room-quests>summary | padding | 12px 18px
-dust.css | .room-quests>summary>b | font-weight | 500
 dust.css | .room-placement | gap | 9px
 dust.css | .room-placement .button | min-height | 34px
 dust.css | .room-placement .button | padding | 7px 11px
 dust.css | .room-memory-entry | gap | 4px
 dust.css | .room-memory-entry | padding | 8px 11px
-dust.css | .care-growth>b | font-weight | 500
 dust.css | .care-growth>p | margin | 7px 0
 dust.css | .merge-options | gap | 9px
 dust.css | .merge-option | gap | 12px
 dust.css | .merge-option | padding | 9px 14px
-dust.css | .merge-option b | font-weight | 500
 dust.css | .merge-option small | margin-top | 5px
 dust.css | .merge-footnote | margin-top | 18px
 dust.css | .merge-preview | gap | 18px
@@ -1152,15 +1075,12 @@ dust.css | .compact-dock .compact-top | gap | 20px
 dust.css | .compact-dock .compact-top | padding | 13px 16px
 dust.css | .compact-profile | gap | 9px
 dust.css | .compact-name | gap | 7px
-dust.css | .compact-name h2 | font-weight | 500
-dust.css | .compact-name>b | font-weight | 400
 dust.css | .compact-name>b | padding | 3px 5px
 dust.css | .compact-name .text-button | min-width | 28px
 dust.css | .compact-name .text-button | min-height | 28px
 dust.css | .compact-name .text-button | padding | 2px 6px
 dust.css | .compact-profile p | margin | 3px 0 0
 dust.css | .compact-merge | gap | 12px
-dust.css | .compact-merge b | font-weight | 500
 dust.css | .compact-merge small | margin-top | 3px
 dust.css | .compact-merge .button | min-height | 38px
 dust.css | .compact-merge .button | padding | 8px 13px
@@ -1174,7 +1094,6 @@ dust.css | .compact-footer | gap | 6px
 dust.css | .compact-income | gap | 8px
 dust.css | .compact-income>span | gap | 5px
 dust.css | .compact-income small | margin-left | 5px
-dust.css | .compact-income strong | font-weight | 500
 dust.css | .compact-dock .compact-footer .story-actions | gap | 18px
 dust.css | .compact-dock .story-actions .text-button | min-height | 28px
 dust.css | .compact-dock .story-actions .text-button | padding | 3px 0
@@ -1278,7 +1197,6 @@ dust.css | .furniture-filters | gap | 6px
 dust.css | .furniture-filters button | min-height | 38px
 dust.css | .language-setting | gap | 12px
 dust.css | .language-setting | margin | 12px 0
-dust.css | .language-setting label | font-weight | 600
 dust.css | .language-setting select | background | var(--surface,#242532)
 dust.css | .language-setting select | padding | 8px 12px
 dust.css | .settings-dialog .language-setting.player-options | padding | 10px 14px
@@ -1294,13 +1212,6 @@ galaxy-looks.css | .gl-edge i::after | color | #ffe5ac
 galaxy-looks.css | .gl-edge.gl-lace i | border-color | #dad8ffc4
 galaxy-looks.css | .gl-edge.gl-lace i::after | color | #dfd6ff
 galaxy-looks.css | .gl-edge.gl-lace i::after | font-size | 1.35rem
-galaxy-looks.css | .gl-tabs [aria-pressed=true] | font-weight | 700
-galaxy-looks.css | .gl-name | font-weight | 600
-galaxy-looks.css | .gl-studio .gl-name small | font-weight | 400
-galaxy-looks.css | .gl-options [aria-pressed=true]::after | font-weight | 800
-galaxy-looks.css | #modal .modal-body > .mission-return | font-weight | 600
-galaxy-looks.css | #modal .room-map-level small | font-weight | 400
-galaxy-looks.css | #modal #roomList:not([data-compact]) .room-payment-options > .button span | font-weight | 650
 galaxy-theme-1.css | html:not(.room-open, .desk-open) .app-shell | padding-top | env(safe-area-inset-top, 0px)
 galaxy-theme-1.css | .app-shell > #main:has(.collection-clue, .collection-target-summary) > :first-child | margin-top | 6px
 galaxy-theme-1.css | .app-shell > .topbar | gap | 6px
@@ -1308,11 +1219,9 @@ galaxy-theme-1.css | .app-shell > .topbar .header-utilities .wallet | gap | 2px
 galaxy-theme-1.css | .app-shell > .topbar .wallet :is(.resource-count, .gold-wallet, .sparkle-wallet) | gap | 1px
 galaxy-theme-1.css | .collection-switch button | min-height | 44px
 galaxy-theme-1.css | .furniture-picture, .furniture-story-art | background | radial-gradient(ellipse at 50% 60%, #77839038, transparent 66%), #161a1f
-galaxy-theme-1.css | :is(.furniture-card, .dust-card, .material-card) :is(h2, h3) | font-weight | 650
 galaxy-theme-1.css | .quest-guide .quest-reward-count | padding | 1px 4px
 galaxy-theme-1.css | .quest-guide .quest-reward-count | font-size | 11px
 galaxy-theme-1.css | .quest-guide .quest-reward-count | line-height | 17px
-galaxy-theme-1.css | .quest-guide .quest-reward-count | font-weight | 700
 galaxy-theme-1.css | #modal .mission-ready-notice | column-gap | 12px
 galaxy-theme-1.css | #modal .mission-ready-notice | padding | 8px 14px
 galaxy-theme-1.css | #modal .mission-ready-notice | border | 1px solid #e8cb7f44
@@ -1362,7 +1271,6 @@ galaxy-theme-1.css | .field-page | margin | 0 0 20px
 galaxy-theme-1.css | .field-page h3 | margin | 0 0 8px
 galaxy-theme-1.css | #modal .observation-note > h3 | margin | 0 0 6px
 galaxy-theme-1.css | #modal .observation-note > .note-subtitle | margin-bottom | 4px
-galaxy-theme-1.css | #modal .observation-note > .note-subtitle | font-weight | 600
 galaxy-theme-1.css | #modal .story-page-nav | gap | clamp(4px, 2vw, 12px)
 galaxy-theme-1.css | #modal .story-page-nav :is(.button, .text-button) | gap | 5px
 galaxy-theme-1.css | #modal .story-page-nav :is(.button, .text-button) | padding | 6px clamp(6px, 2vw, 14px)
@@ -1406,7 +1314,6 @@ galaxy-theme-1.css | #modal .mix-dialog .recipe-drawer .recipe | padding | 10px
 galaxy-theme-1.css | #modal .mix-dialog .recipe-drawer .recipe small | margin-top | 4px
 galaxy-theme-1.css | #modal .quest-planning | margin | 20px 0 0
 galaxy-theme-1.css | #modal .quest-planning legend | margin-block-end | 10px
-galaxy-theme-1.css | #modal .quest-planning legend | font-weight | 650
 galaxy-theme-1.css | #modal .quest-choice .route-description | margin-block-start | 3px
 galaxy-theme-1.css | #modal .quest-choice .quest-rewards | margin-block | 10px 0
 galaxy-theme-1.css | #toast | gap | 10px
@@ -1431,13 +1338,10 @@ galaxy-theme-1.css | .compact-dock .story-actions .text-button | gap | 2px
 galaxy-theme-2.css | .furniture-missions | margin-block-start | 8px
 galaxy-theme-2.css | #modal .furniture-missions .daily-wish | gap | 8px
 galaxy-theme-2.css | #modal .furniture-missions .daily-wish p | margin | 2px 0 0
-galaxy-theme-2.css | .journey-question | font-weight | 600
 galaxy-theme-2.css | .journey-afterword | margin | 20px 0 4px
 galaxy-theme-2.css | .journey-afterword | padding-top | 14px
 galaxy-theme-2.css | .journey-afterword>small | margin-bottom | 10px
 galaxy-theme-2.css | .journey-afterword p,.journey-next | font-size | 14px
-galaxy-theme-2.css | .journey-ending | font-weight | 600
-galaxy-theme-2.css | #modal .modal-body > p.story-body | font-weight | 400
 galaxy-theme-2.css | #modal .story-reader-footer .story-page-nav > button | min-height | 44px
 galaxy-theme-2.css | #modal .story-reader-footer .story-page-nav > button | font-size | 14px
 galaxy-theme-2.css | #modal .story-reader-footer > .next-story-hint | font-size | 13px
@@ -1451,18 +1355,13 @@ galaxy-theme-2.css | :is(.app-shell, .quest-guide-dialog) :is(.collection-switch
 galaxy-theme-2.css | :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"] | min-height | 48px
 galaxy-theme-2.css | :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"] | padding | 11px 2px
 galaxy-theme-2.css | :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"] | font-size | 14px
-galaxy-theme-2.css | :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"] | font-weight | 500
-galaxy-theme-2.css | :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"][aria-selected="true"] | font-weight | 700
 galaxy-theme-2.css | :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"] small | font-size | 12px
-galaxy-theme-2.css | :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"] small | font-weight | 400
 galaxy-theme-2.css | .app-shell :is(.furniture-filters, .collection-filters) | gap | 4px
 galaxy-theme-2.css | .app-shell :is(.collection-filters, .furniture-filters) button.filter-choice | gap | 6px
 galaxy-theme-2.css | .app-shell :is(.collection-filters, .furniture-filters) button.filter-choice | min-height | 36px
 galaxy-theme-2.css | .app-shell :is(.collection-filters, .furniture-filters) button.filter-choice | padding | 7px 11px
 galaxy-theme-2.css | .app-shell :is(.collection-filters, .furniture-filters) button.filter-choice | font-size | 13px
-galaxy-theme-2.css | .app-shell :is(.collection-filters, .furniture-filters) button.filter-choice | font-weight | 500
 galaxy-theme-2.css | .app-shell :is(.collection-filters, .furniture-filters) button.filter-choice[aria-pressed="true"] | border-color | #c1d8ff20
-galaxy-theme-2.css | .app-shell .selection-filters button.filter-choice[aria-pressed="true"] | font-weight | 650
 galaxy-theme-2.css | .app-shell .filter-choice small | font-size | 12px
 galaxy-theme-2.css | .app-shell .filter-choice.filter-toggle | margin-inline-start | 12px
 galaxy-theme-2.css | .collection-heading | margin-top | 4px
@@ -1482,7 +1381,6 @@ galaxy-theme-2.css | .afterword-row | padding | 12px 14px
 galaxy-theme-2.css | .afterword-row | background | #c8d9f306
 galaxy-theme-2.css | .afterword-row > span | gap | 5px
 galaxy-theme-2.css | .afterword-row b | font-size | 14px
-galaxy-theme-2.css | .afterword-row b | font-weight | 600
 galaxy-theme-2.css | .afterword-row small | font-size | 12px
 galaxy-theme-2.css | .afterword-row em | font-size | 12px
 galaxy-theme-2.css | .afterword-row.is-locked > .text-button | min-height | 36px
@@ -1493,9 +1391,7 @@ galaxy-theme-2.css | .afterword-footnote | font-size | 12px
 galaxy-theme-2.css | .afterword-disclosure > summary | gap | 10px
 galaxy-theme-2.css | .afterword-disclosure > summary | min-height | 44px
 galaxy-theme-2.css | .afterword-disclosure > summary | font-size | 14px
-galaxy-theme-2.css | .afterword-disclosure > summary | font-weight | 600
 galaxy-theme-2.css | .afterword-disclosure > summary small | font-size | 12px
-galaxy-theme-2.css | .afterword-disclosure > summary small | font-weight | 400
 galaxy-theme-2.css | #modal .afterword-disclosure > .afterword-collection | padding-top | 12px
 galaxy-theme-2.css | .afterword-change | margin | 20px 0
 galaxy-theme-2.css | .afterword-change | padding | 16px
@@ -1552,7 +1448,6 @@ galaxy-theme-2.css | .shared-record-row | gap | 12px
 galaxy-theme-2.css | .shared-record-row | padding | 13px 4px
 galaxy-theme-2.css | .shared-record-row > span | gap | 6px
 galaxy-theme-2.css | .shared-record-row b | font-size | 14px
-galaxy-theme-2.css | .shared-record-row b | font-weight | 500
 galaxy-theme-2.css | .shared-record-row small | font-size | 12px
 galaxy-theme-2.css | .shared-record-row em | font-size | 12px
 galaxy-theme-2.css | .shared-record-empty | font-size | 14px
@@ -1572,7 +1467,6 @@ galaxy-theme-2.css | .shared-record-reader .story-page-nav .button | font-size |
 galaxy-theme-2.css | .shared-record-reader .story-page-nav .button | padding-inline | 6px
 galaxy-theme-2.css | .app-shell > .topbar .brand | gap | 9px
 galaxy-theme-2.css | .app-shell .brand-wordmark | font-size | 18px
-galaxy-theme-2.css | .app-shell .brand-wordmark | font-weight | 700
 galaxy-theme-2.css | .app-shell > .topbar | gap | 6px
 galaxy-theme-2.css | .app-shell .brand-wordmark | font-size | 16px
 galaxy-theme-2.css | #modal #missionCollection | padding | 18px
@@ -1587,13 +1481,11 @@ galaxy-theme-2.css | .target-portrait | background | #080d1626
 galaxy-theme-2.css | .target-catalog | font-size | 12px
 galaxy-theme-2.css | .target-intro h4 | margin | 5px 0 0
 galaxy-theme-2.css | .target-intro h4 | font-size | 16px
-galaxy-theme-2.css | .target-intro h4 | font-weight | 600
 galaxy-theme-2.css | #modal #missionCollection .target-description | font-size | 14px
 galaxy-theme-2.css | .target-requirements | padding | 13px 14px
 galaxy-theme-2.css | .target-requirements | background | #080d1626
 galaxy-theme-2.css | .target-resource | gap | 8px
 galaxy-theme-2.css | .target-resource > b | font-size | 14px
-galaxy-theme-2.css | .target-resource > b | font-weight | 500
 galaxy-theme-2.css | .target-readiness | padding | 3px 7px
 galaxy-theme-2.css | .target-readiness | font-size | 12px
 galaxy-theme-2.css | .target-readiness.is-ready | color | #c6dbcf
@@ -1606,12 +1498,10 @@ galaxy-theme-2.css | .target-material-counts | font-size | 13px
 galaxy-theme-2.css | .target-material-counts > div | gap | 8px
 galaxy-theme-2.css | .target-material-counts dt | font-size | 12px
 galaxy-theme-2.css | .target-material-counts dd | font-size | 14px
-galaxy-theme-2.css | .target-material-counts dd | font-weight | 500
 galaxy-theme-2.css | #modal #missionCollection .target-actions | gap | 8px
 galaxy-theme-2.css | #modal #missionCollection .target-detail-button | min-height | 44px
 galaxy-theme-2.css | #modal #missionCollection .target-detail-button | padding | 10px 14px
 galaxy-theme-2.css | #modal #missionCollection .target-detail-button | font-size | 14px
-galaxy-theme-2.css | #modal #missionCollection .target-detail-button | font-weight | 500
 galaxy-theme-2.css | #modal #missionCollection .target-detail-button | background | #315785
 galaxy-theme-2.css | #modal #missionCollection .target-detail-button | border | 1px solid #8cb1df40
 galaxy-theme-2.css | #modal #missionCollection .target-detail-button:hover | background | #3d6595
@@ -1660,8 +1550,6 @@ galaxy-theme-2.css | #modal .life-return-note | margin-bottom | 14px
 galaxy-theme-2.css | #modal .life-return-note | padding | 12px
 galaxy-theme-2.css | #modal .trip-book nav | gap | clamp(12px, 3vw, 24px)
 galaxy-theme-2.css | #modal .trip-book .trip-tab | padding | 11px 2px
-galaxy-theme-2.css | #modal .trip-book .trip-tab | font-weight | 500
-galaxy-theme-2.css | #modal .trip-book .trip-tab[aria-pressed="true"] | font-weight | 700
 galaxy-theme-2.css | .trip-pilot | margin | -12px
 galaxy-theme-2.css | #modal .trip-book .desk-entry | gap | 14px
 galaxy-theme-2.css | #modal .desk-entry-head | gap | 12px
@@ -1675,34 +1563,27 @@ galaxy-theme-2.css | .trip-discoveries :is(h3, p) | gap | 8px
 galaxy-theme-2.css | .night-figure span | margin | 3px auto 0
 galaxy-theme-2.css | .night-figure span | padding | 3px 6px
 galaxy-theme-2.css | .quest-guide-dialog .mission-section > summary | min-height | 44px
-galaxy-theme-2.css | .quest-guide-dialog .mission-section > summary small | font-weight | 500
 galaxy-theme-2.css | .quest-guide-dialog .nari-clue-art | margin-inline-end | 6px
 galaxy-theme-2.css | #modal .quest-guide-dialog details.mission-section | margin-block-start | 8px
 galaxy-theme-2.css | #modal .quest-guide-dialog details.mission-section | padding | 0 12px
 galaxy-theme-2.css | #modal .quest-guide-dialog details.mission-section[open] | padding-bottom | 12px
-galaxy-theme-2.css | #modal .quest-guide-dialog summary .nari-quest-meta | font-weight | 400
-galaxy-theme-2.css | #modal .quest-guide-dialog .mission-section h3 small | font-weight | 400
 galaxy-theme-2.css | #modal .detail-pet | gap | 8px
 galaxy-theme-2.css | #modal .star-detail .pet-reward-hint | gap | 4px 8px
 galaxy-theme-2.css | #modal .star-detail :is(.preference-detail, .shared-story-entrance) | margin-block | 16px
 galaxy-theme-2.css | #modal .star-detail :is(.preference-detail, .shared-story-entrance) | padding | 14px
 galaxy-theme-2.css | #modal .star-detail .copy-row | gap | 4px
-galaxy-theme-2.css | .app-shell .help-text, #modal .modal-card .help-text | font-weight | 400
 galaxy-theme-2.css | .app-shell .reward-amount, #modal .modal-card .reward-amount | gap | 4px
 galaxy-theme-2.css | .app-shell .reward-amount, #modal .modal-card .reward-amount | padding | 2px 8px
-galaxy-theme-2.css | .app-shell .reward-amount, #modal .modal-card .reward-amount | font-weight | 600
 galaxy-theme-2.css | #modal .star-detail .star-profile-summary | margin | 16px 0
 galaxy-theme-2.css | #modal .star-profile-summary .star-intro | margin | 8px 0 0
 galaxy-theme-2.css | #modal .star-detail .copy-identity | gap | 2px
 galaxy-theme-2.css | #modal .star-detail .copy-row > .primary | color | #fff
-galaxy-theme-2.css | :is(#modal .star-detail, #dustPopup) .star-identity h2 | font-weight | 500
 galaxy-theme-2.css | :is(#modal .star-detail, #dustPopup) .star-identity .star-meta | margin | 3px 0 0
 galaxy-theme-2.css | #modal .star-detail .modal-heading:has(.star-header-tools) | gap | 4px
 galaxy-theme-2.css | #modal .star-detail .star-header-tools .copy-row | gap | 2px
 galaxy-theme-2.css | #modal .star-detail .record-copy-field | margin-block-start | var(--space-xs, 4px)
 galaxy-theme-2.css | .life-dialog :is(.journal-section,.journal-reward) > h3 | font-size | 1rem
 galaxy-theme-2.css | .life-dialog .journal-sparkles svg | margin-inline-start | .25rem
-galaxy-theme-2.css | #modal .language-setting #gameLanguage | font-weight | 600
 galaxy-theme-2.css | #modal .nari-tabs > button[role="tab"] | gap | 3px
 galaxy-theme-2.css | .nari-ready-clue | gap | 4px 12px
 galaxy-theme-2.css | .nari-ready-clue | margin-top | 12px
@@ -1721,8 +1602,6 @@ galaxy-theme-2.css | #modal .furniture-record-list | margin-block | 16px 0
 galaxy-theme-2.css | #goalPanel .goal-card | gap | 16px
 galaxy-theme-2.css | #goalPanel .goal-card | padding | clamp(14px, 3vw, 20px)
 galaxy-theme-2.css | #goalPanel .goal-card | margin-block | 12px
-galaxy-theme-2.css | #modal #goalPanel .current-goal-heading, #modal #goalPanel #dailyWishes > h3 | font-weight | 650
-galaxy-theme-2.css | #modal #goalPanel .goal-title | font-weight | 650
 galaxy-theme-2.css | #goalPanel .goal-funds | gap | 8px
 galaxy-theme-2.css | #goalPanel .goal-funds label | gap | 6px
 galaxy-theme-2.css | #goalPanel .goal-outcome | gap | 10px
@@ -1733,7 +1612,6 @@ galaxy-theme-2.css | :is(#modal, #main) .shared-record-row.needs-review, #modal 
 galaxy-theme-2.css | :is(#modal, #main) .shared-record-row.needs-review + .shared-record-row | margin-top | 4px
 galaxy-theme-2.css | .dust-room .adventure-keeper[data-badge]:not([data-badge=""])::after | padding | 0 4px
 galaxy-theme-2.css | .dust-room .adventure-keeper[data-badge]:not([data-badge=""])::after | font-size | 12px
-galaxy-theme-2.css | .dust-room .adventure-keeper[data-badge]:not([data-badge=""])::after | font-weight | 700
 galaxy-theme-2.css | #modal #missionCollection .target-resource | gap | 7px
 galaxy-theme-2.css | .sky-collection | gap | 4px
 galaxy-theme-2.css | .sky-collection > .button | margin-block-start | 12px
@@ -1748,20 +1626,12 @@ galaxy-theme-2.css | #modal .related-themes .text-button | min-height | 44px
 galaxy-theme-2.css | .dust-card .catalog-meta | gap | .5rem
 galaxy-theme-2.css | :is(#main, #modal, #dustPopup) .effect-badge | padding | 4px 9px
 galaxy-theme-2.css | #main .upgrade-card .effect-badge | margin-bottom | 6px
-galaxy-theme-2.css | #modal #modalTitle, #main .desk-heading h1 | font-weight | 700
-galaxy-theme-2.css | #modal :is(.mission-section > h3, .related-themes > h3, .journal-section > h3, .journal-reward > h3, .expedition-heading h3, .trip-heading h3, .goal-title), #main .route-postcards > h2 | font-weight | 650
-galaxy-theme-2.css | #main :is(.dust-card, .storage-card, .material-card, .furniture-info, .fairy-shop-card, .upgrade-card, .recipe-journal-title, .theme-card-title) h2, #modal :is(.life-entry h4, .target-intro h4), :is(#modal,#main) .shared-record-row b | font-weight | 650
-galaxy-theme-3.css | .growth-levels thead th | font-weight | 500
 galaxy-theme-3.css | #main .furniture-card > .furniture-heading | padding | 16px 20px 0
-galaxy-theme-3.css | #main .furniture-card > .furniture-heading | font-weight | 650
 galaxy-theme-3.css | #modal .quest-guide-dialog #furnitureMissions .daily-wish | gap | var(--space-related) 12px
 galaxy-theme-3.css | #modal .quest-guide-dialog #furnitureMissions .daily-wish | padding | 12px
-galaxy-theme-3.css | #modal .quest-guide-dialog #furnitureMissions .daily-wish b | font-weight | 650
-galaxy-theme-3.css | #modal #dailyWishes .wish-head b | font-weight | 650
 galaxy-theme-3.css | #modal #dailyWishes .wish-head small | margin-top | 2px
 galaxy-theme-3.css | #modal .trip-target | padding | 8px 12px
 galaxy-theme-3.css | #modal .trip-target span | gap | 2px
-galaxy-theme-3.css | #modal .trip-target b | font-weight | 650
 galaxy-theme-3.css | #modal .trip-target small | gap | 4px
 galaxy-theme-3.css | #modal .license-dialog pre | font-size | 0.8125rem
 galaxy-theme-3.css | #modal .story-reader-footer .story-page-nav | grid-template-columns | minmax(0, 1fr) 44px minmax(0, 1fr)
@@ -1796,11 +1666,9 @@ galaxy-theme-3.css | #collectionPanel .postcard-type-switch | padding | 3px
 galaxy-theme-3.css | #collectionPanel .postcard-type-switch button | gap | .5rem
 galaxy-theme-3.css | #collectionPanel .postcard-type-switch button | min-height | 44px
 galaxy-theme-3.css | #collectionPanel .postcard-type-switch button | padding | .4rem
-galaxy-theme-3.css | #collectionPanel .postcard-type-switch button[aria-selected="true"] | font-weight | 600
 galaxy-theme-3.css | .postcard-controls | gap | 0 1.25rem
 galaxy-theme-3.css | .postcard-controls | padding-block | .25rem .75rem
 galaxy-theme-3.css | .postcard-place, .postcard-controls .setting-switch | gap | .625rem
-galaxy-theme-3.css | #modal .furniture-quest-card > small | font-weight | 400
 galaxy-theme-3.css | #main #shopPanel .shop-materials .material-card | gap | 2px var(--space-action)
 galaxy-theme-3.css | .ornament-preview | gap | .65rem
 galaxy-theme-3.css | .ornament-preview | margin | 1rem auto
@@ -1818,17 +1686,13 @@ galaxy-theme-3.css | #modal .final-letter-face | padding | 22px 20px
 galaxy-theme-3.css | #modal .final-letter-face h3 | padding-inline-end | 52px
 galaxy-theme-3.css | .final-letter-stamp | padding | 4px
 galaxy-theme-3.css | .observation-birth | gap | var(--space-related,12px)
-galaxy-theme-3.css | #main .shop-galaxy-summary h2, #main .shop-galaxy-next h3 | font-weight | 600
-galaxy-theme-3.css | #main .shop-galaxy-summary h2 small | font-weight | 400
 galaxy-theme-3.css | .growth-timeline .growth-step | padding-inline-start | 24px
 galaxy-theme-4.css | .sky-notebook > .detail-link | min-height | 44px
-galaxy-theme-4.css | .ui-disclosure-summary > span > b | font-weight | 600
 galaxy-theme-4.css | .ui-disclosure-summary > .ui-icon | width | 20px
 galaxy-theme-4.css | .ui-disclosure-summary > .ui-icon | height | 20px
 galaxy-theme-4.css | #modal .memory-action > .ui-icon | width | 20px
 galaxy-theme-4.css | #modal .memory-action > .ui-icon | height | 20px
 galaxy-theme-4.css | #modal .lumi-reward-count:not([hidden]) | padding | 2px 5px
-journal-components.css | .journey-cue-text | font-weight | 500
 live-star-motion.css | .gift-choice | gap | 12px
 live-star-motion.css | .gift-choice | padding | 8px 0
 live-star-motion.css | :is(.dense-life,.clustered-life) .dense-gold-mark,:is(.dense-life,.clustered-life) .dense-sparkle-mark | font-size | 12px
@@ -1841,7 +1705,6 @@ live-star-motion.css | .dense-directory-rewards | gap | 8px
 live-star-motion.css | .dense-directory .button | min-height | 44px
 live-star-motion.css | .related-mode-choice | gap | 8px
 live-star-motion.css | .related-mode-choice .button | min-height | 44px
-live-star-motion.css | #modal .star-quote:not([data-star-speech]),#modal .star-still strong:not([data-star-speech]) | font-weight | 500
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-heading | padding-block-start | calc(var(--space-action) + env(safe-area-inset-top, 0px))
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-heading | padding-inline-start | max(var(--space-dialog), env(safe-area-inset-left, 0px))
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-heading | padding-inline-end | max(var(--space-dialog), env(safe-area-inset-right, 0px))
@@ -1860,9 +1723,7 @@ monthly-sky.css | .month-reader .month-nav + .button | margin-top | 1rem
 monthly-sky.css | #modal .month-reader-icon | min-height | 32px
 monthly-sky.css | #modal .month-reader-icon | color | var(--color-brand-primary, #c1d9ff)
 monthly-sky.css | #modal .month-reader-icon | font-size | 24px
-monthly-sky.css | #modal :is(.monthly-book > h3, .month-latest h4, .sky-day-stories h3) | font-weight | 650
 monthly-sky.css | .sky-section > summary | min-height | 48px
-monthly-sky.css | .sky-section > summary | font-weight | 650
 monthly-sky.css | .sky-section > summary::after | height | 8px
 monthly-sky.css | .sky-section > summary::after | margin-inline-end | 4px
 monthly-sky.css | #modal .sky-month-nav > button | width | 44px
@@ -1870,7 +1731,6 @@ monthly-sky.css | #modal .sky-month-nav > button | font-size | 1.4rem
 monthly-sky.css | .sky-days | gap | 2px
 monthly-sky.css | #modal .sky-days button | min-height | 44px
 monthly-sky.css | #modal .sky-days button | padding | 0 0 5px
-monthly-sky.css | #modal .sky-days button[aria-pressed="true"] | font-weight | 700
 monthly-sky.css | #modal .sky-calendar-tools :is(input, button) | height | 44px
 monthly-sky.css | #modal .sky-calendar-tools :is(input, button) | min-height | 44px
 monthly-sky.css | .dev-toolbar | gap | 4px 8px
@@ -1890,11 +1750,4 @@ monthly-sky.css | .dev-field | font-size | 14px
 monthly-sky.css | .dev-field select | padding-inline | 10px
 monthly-sky.css | .dev-exit | font-size | 14px
 monthly-sky.css | .dev-picker [data-dev-final-sheet] | gap | var(--space-related,12px)
-notebook-layout.css | #modal .life-dialog .notification-row .journal-line | font-weight | 400
-star-detail.css | .star-profile-body :is(.star-quote,.star-still strong) | font-weight | 600
-star-detail.css | .star-link strong | font-weight | 600
-star-detail.css | .star-link[data-shared-story] strong | font-weight | 400
 star-detail.css | :is(#main,#modal) .text-button.card-footer-action::before | height | 1px
-star-detail.css | .star-growth-body .growth-owner | font-weight | 700
-star-detail.css | #modal .star-preference-body p.journey-cue-text | font-weight | 400
-star-detail.css | #modal .archive-record-copy .story-body | font-weight | 400

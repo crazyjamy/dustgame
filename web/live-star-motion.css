@@ -142,7 +142,7 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 .bond-growth-gesture[data-bond-stage="3"] {--bond-angle:8deg;--bond-lift:5px;--bond-squash:.93;}
 .bond-growth-gesture[data-bond-stage="4"] {--bond-angle:11deg;--bond-lift:7px;--bond-squash:.9;}
 .room-dust.growth-bond-narrative .life-bubble {font-family:inherit;}
-#modal .star-quote:not([data-star-speech]),#modal .star-still strong:not([data-star-speech]) {font-weight:500; color:var(--color-text-secondary);}
+#modal .star-quote:not([data-star-speech]),#modal .star-still strong:not([data-star-speech]) {font-weight:var(--type-weight-medium); color:var(--color-text-secondary);}
 @media(prefers-reduced-motion:no-preference) {
  html:not(.reduce-motion,.simple-effects) .care-mode .room-dust.selected.growth-bond-active:not(.live-emotion,.rubbing,.happy,.moving-item,.press-pending) .bond-growth-gesture {
   animation:var(--bond-key,bond-peek) var(--bond-duration,var(--motion-character-peek)) var(--motion-easing-gesture) infinite;

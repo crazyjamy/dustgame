@@ -103,7 +103,7 @@
   display: block;
   color: var(--color-text-primary);
   font-size: var(--text-body);
-  font-weight: 500;
+  font-weight: var(--type-weight-medium);
   line-height: var(--line-height-160);
 }
 #main .compact-dock .journey-cue {

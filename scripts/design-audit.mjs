@@ -29,6 +29,9 @@ export function audit(root) {
       if (prop.startsWith('--')) definitions.add(prop);
       for (const [,token] of value.matchAll(/var\(\s*(--(?:color|text|type|size|space|radius|motion|line-height)-[\w-]+)\s*\)/g))
         refs.push([token,loc]);
+      // A fallback must not mask a misspelled weight token.
+      for (const [,token] of value.matchAll(/var\(\s*(--type-weight-[\w-]+)\s*,/g))
+        refs.push([token,loc]);
       if (file.endsWith('-tokens.css')) return;
       let rule;
       if (/^(?:min-)?(?:width|height|inline-size|block-size|grid-template-columns)$/.test(prop) &&

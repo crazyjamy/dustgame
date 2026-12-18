@@ -19,7 +19,7 @@
 #modal .star-profile-body .pet-portrait {width:clamp(110px,17dvh,140px)}
 .star-profile-body .star-still {display:grid;justify-items:center;gap:var(--space-related);text-align:center}
 .star-profile-body .star-still .dust-art {width:112px}
-.star-profile-body :is(.star-quote,.star-still strong) {font-size:var(--text-body);font-weight:600;line-height:var(--line-height-145);text-align:center}
+.star-profile-body :is(.star-quote,.star-still strong) {font-size:var(--text-body);font-weight:var(--type-weight-semibold);line-height:var(--line-height-145);text-align:center}
 #modal .star-profile-body .star-earned {color:var(--color-currency-sparkle)}
 .star-earned:empty {display:none}
 .star-profile-body .detail-pet:has(.star-earned:not(:empty)) .pet-reward-hint {display:none}
@@ -29,8 +29,8 @@
 .star-link > span {display:grid;gap:var(--space-caption);min-width:0;overflow-wrap:anywhere}
 .star-link small,.star-growth-body small {font-size:var(--type-metadata)}
 .star-link small,.star-growth-body small,.star-growth-body p {color:var(--color-text-secondary)}
-.star-link strong {font-size:var(--text-body);font-weight:600;line-height:var(--line-height-145);word-break:keep-all}
-.star-link[data-shared-story] strong {font-weight:400}
+.star-link strong {font-size:var(--text-body);font-weight:var(--type-weight-semibold);line-height:var(--line-height-145);word-break:keep-all}
+.star-link[data-shared-story] strong {font-weight:var(--type-weight-regular)}
 .star-news small {color:var(--color-reward)}
 .star-news-group {display:flex;align-items:center;background:var(--color-surface-raised);border-radius:var(--radius-card);padding-inline-end:var(--space-related)}
 .star-news-group .text-button {min-inline-size:var(--size-reading-target);min-height:var(--size-reading-target)}
@@ -64,7 +64,7 @@
 #modal .star-favorite-group .star-link,#modal .star-news-group .star-link {background:transparent;min-width:0;flex:1}
 #modal .star-growth-link {color:var(--color-action-primary);background:var(--color-surface-raised)}
 .star-growth-body {gap:var(--space-section)}
-.star-growth-body .growth-owner {font-weight:700}
+.star-growth-body .growth-owner {font-weight:var(--type-weight-bold)}
 .star-growth-body .growth-owner small {margin-inline-start:var(--space-caption)}
 .star-growth-body section > header {display:flex;justify-content:space-between;align-items:center;gap:var(--space-related)}
 #modal .star-growth-body h3 {margin:0;font-size:var(--type-section-title)}
@@ -92,7 +92,7 @@
 #modal .star-preference-body h3 {font-size:var(--type-section-title);color:var(--color-text-primary)}
 #modal .star-preference-body :is(small,h4) {font-size:var(--text-label);color:var(--color-text-secondary)}
 #modal .star-preference-body p {font-size:var(--type-reading);line-height:var(--line-height-150);color:var(--color-text-primary)}
-#modal .star-preference-body p.journey-cue-text {display:block;font-weight:400}
+#modal .star-preference-body p.journey-cue-text {display:block;font-weight:var(--type-weight-regular)}
 #modal .star-preference-body .button {margin:0;min-height:var(--size-reading-target)}
 
 #modal .favorite-hero {display:grid;justify-items:center;gap:var(--space-related)}
@@ -175,7 +175,7 @@
 #modal .archive-record-copy { display: grid; gap: var(--space-panel); padding: 0 var(--space-panel) var(--space-panel); min-width: 0; text-align: start; }
 #modal .archive-record-copy .story-body {
   margin: 0; color: var(--color-text-reading); font-size: var(--type-reading);
-  line-height: var(--line-height-190); font-weight: 400; text-align: start;
+  line-height: var(--line-height-190); font-weight: var(--type-weight-regular); text-align: start;
   white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere;
 }
 /* A note within a reading group uses a divider, not another card. */

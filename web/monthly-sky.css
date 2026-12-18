@@ -145,7 +145,7 @@
 
 #modal :is(.monthly-book > h3, .month-latest h4, .sky-day-stories h3) {
   font-size: var(--type-item-title);
-  font-weight: 650;
+  font-weight: var(--type-weight-title);
   line-height: var(--line-height-145);
 }
 #modal :is(.month-count, .month-latest small) { font-size: var(--type-metadata); }
@@ -230,7 +230,7 @@
   min-height: 48px;
   cursor: pointer;
   font-size: var(--type-item-title);
-  font-weight: 650;
+  font-weight: var(--type-weight-title);
   list-style: none;
 }
 .sky-section > summary::-webkit-details-marker { display: none; }
@@ -288,7 +288,7 @@
   background: var(--glass-selection);
   color: var(--color-brand-primary);
   border-color: currentColor;
-  font-weight: 700;
+  font-weight: var(--type-weight-bold);
 }
 .sky-marker {
   position: absolute;

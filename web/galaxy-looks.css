@@ -181,7 +181,7 @@
   border-block-start: 1px solid var(--color-border-subtle);
 }
 #modal :is(#roomList,.dev-galaxy-comparison) .growth-levels tbody th {
-  font-weight: 650;
+  font-weight: var(--type-weight-title);
   color: var(--color-text-primary);
 }
 #modal :is(#roomList,.dev-galaxy-comparison) .growth-levels tr[aria-current="step"] {
@@ -192,7 +192,7 @@
   margin-inline-start: var(--space-caption);
   color: var(--color-action-primary);
   font-size: var(--type-metadata);
-  font-weight: 600;
+  font-weight: var(--type-weight-semibold);
 }
 @media (max-width: 767px) {
   #modal :is(#roomList,.dev-galaxy-comparison) .growth-levels th:first-child { width: 25%; }
@@ -329,7 +329,7 @@
 #modal #devGalaxySummary .dev-galaxy-comparison .growth-levels th:first-child { width: 36%; }
 #modal #devGalaxySummary .dev-galaxy-comparison .growth-levels thead th:nth-child(2) { width: 32%; }
 #modal #devGalaxySummary .dev-galaxy-comparison .growth-levels :is(th,td):last-child { text-align: center; }
-#modal #devGalaxySummary .dev-galaxy-comparison .growth-levels tr[data-changed="true"] td:last-child { color: var(--color-action-primary); font-weight: 650; }
+#modal #devGalaxySummary .dev-galaxy-comparison .growth-levels tr[data-changed="true"] td:last-child { color: var(--color-action-primary); font-weight: var(--type-weight-title); }
 #modal #devGalaxySummary .dev-galaxy-comparison > p { padding: var(--space-panel); }
 
 /* Current expansion is actionable; later milestones and optional planning costs

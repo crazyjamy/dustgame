@@ -100,7 +100,7 @@ test('disabled, locked, selected, outside-scope and secondary pointer inputs can
 });
 
 test('shared roles include independent profile, growth and postcard cards and grouped non-story rows',()=>{
- assert.equal(CARD_CONTROL,":is(button, summary):is([data-card-surface=\"card\"], [data-card-surface=\"row\"], .chapter-list-row)");
+ assert.equal(CARD_CONTROL,":is(button, summary):is([data-card-surface=\"card\"], [data-card-surface=\"row\"], [data-card-item])");
  assert.doesNotMatch(CARD_CONTROL,/data-shared-story|data-shared-entry|star-link/);
  const {doc,row,event,mode}=mock();
  for(const name of ['story card','growth card','postcard card','favorite row','friend row','room disclosure']){

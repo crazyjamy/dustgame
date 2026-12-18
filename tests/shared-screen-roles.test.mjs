@@ -39,7 +39,7 @@ test('shared layout and content roles are unique per tag in view templates',()=>
 test('the action role keeps large actions at their own size and flat grouped rows keep their divider',()=>{
  const css=read('card-surfaces.css');
  assert.match(css,/\[data-card-part="action"\]\.action-large\s*\{\s*min-block-size: var\(--size-action-large\)/);
- assert.match(css,/\.record-list-divided > \* \+ \[data-card-surface="row"\]\s*\{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
+ assert.match(css,/\[data-card-list=divided\] > \* \+ \[data-card-surface="row"\]\s*\{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
 });
 test('furniture quest text inherits shared typography without a higher specificity size override',()=>{
  const css=read('galaxy-theme.css');

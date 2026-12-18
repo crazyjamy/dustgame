@@ -1,7 +1,7 @@
 // Shared card feedback uses actual pointer input for all actionable surfaces.
 // This delegated controller only changes visual attributes, not input or gameplay.
 // Different card types share this role-based implementation.
-export const CARD_CONTROL = ':is(button, summary):is([data-card-surface="card"], [data-card-surface="row"], .chapter-list-row)';
+export const CARD_CONTROL = ':is(button, summary):is([data-card-surface="card"], [data-card-surface="row"], [data-card-item])';
 export const CARD_ELIGIBLE = CARD_CONTROL + ':not(:disabled, [aria-disabled="true"], .is-locked, .is-selected, .selected, .active, .progress-complete, [aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"]))';
 
 export function installCardFeedback(doc, {panThreshold = 8} = {}) {

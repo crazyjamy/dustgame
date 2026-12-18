@@ -181,7 +181,7 @@
   border-block-start: 1px solid var(--color-border-subtle);
 }
 #modal #roomList .growth-levels tbody th {
-  font-weight: 650;
+  font-weight: var(--type-weight-title);
   color: var(--color-text-primary);
 }
 #modal #roomList .growth-levels tr[aria-current="step"] {
@@ -192,7 +192,7 @@
   margin-inline-start: var(--space-caption);
   color: var(--color-action-primary);
   font-size: var(--type-metadata);
-  font-weight: 600;
+  font-weight: var(--type-weight-semibold);
 }
 @media (max-width: 767px) {
   #modal #roomList .growth-levels th:first-child { width: 25%; }

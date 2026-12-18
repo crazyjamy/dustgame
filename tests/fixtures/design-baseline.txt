@@ -1,5 +1,4 @@
 action-surfaces.css | #modal .story-reader-page > .reader-navigation.story-page-nav | margin | 0 0 calc(var(--space-related) + env(safe-area-inset-bottom, 0px))
-card-surfaces.css | :is(#main#main, #modal#modal) [data-card-part="title"] | font-weight | 650
 collection-layout.css | #modal .my-sky | background | radial-gradient(ellipse at 38% 80%,#503c77,transparent 68%),linear-gradient(140deg,#11152e,#223b5a)
 collection-layout.css | #modal .my-sky | color | #ffedbe
 collection-layout.css | #main #collectionPanel .sky-archive-list > button.chapter-list-row, #main #collectionPanel :is(.sky-notes-group, .sky-missing-group) > details > summary.chapter-list-row | margin-inline | calc(0px - var(--space-action-row-outset))
@@ -1285,8 +1284,6 @@ dust.css | .language-setting select | padding | 8px 12px
 dust.css | .settings-dialog .language-setting.player-options | padding | 10px 14px
 dust.css | .settings-dialog .language-setting.player-options | gap | 12px
 dust.css | .language-setting .select-field select | padding-right | 30px
-dust.css | #modal :is(.star-greeting > p, .first-day-welcome > h3 + p, .star-preference-body > section > h3, .daily-wish [data-card-part="description"], .postcard-about > p + p) | font-weight | 500
-dust.css | #modal [data-star-speech], .room-dust:is(.story-speaking, .character-active) .life-bubble | font-weight | 500
 galaxy-looks.css | .gl-lilac | background | radial-gradient(ellipse at 15% 68%,#cc84f05e,transparent 48%),radial-gradient(ellipse at 73% 24%,#7e80ff68,transparent 46%),linear-gradient(135deg,transparent 22%,#c18ce329,transparent 70%)
 galaxy-looks.css | .gl-tide | background | radial-gradient(ellipse 85% 40% at 87% 75%,#073343 42%,#52d9c34f 65%,transparent 79%),radial-gradient(ellipse at 10% 24%,#258f995e,transparent 62%),linear-gradient(40deg,#0a405a80,transparent)
 galaxy-looks.css | .gl-eclipse | background | radial-gradient(circle at 74% 38%,#0b1425 0 12%,#e6f9ff 12.4%,#81cff8b5 13%,#497de259 16%,transparent 29%),radial-gradient(ellipse at 74% 38%,#48a0fa52,transparent 67%)
@@ -1301,8 +1298,6 @@ galaxy-looks.css | .gl-tabs [aria-pressed=true] | font-weight | 700
 galaxy-looks.css | .gl-name | font-weight | 600
 galaxy-looks.css | .gl-studio .gl-name small | font-weight | 400
 galaxy-looks.css | .gl-options [aria-pressed=true]::after | font-weight | 800
-galaxy-looks.css | #modal #roomList .growth-levels tbody th | font-weight | 650
-galaxy-looks.css | #modal #roomList .growth-levels tr[aria-current="step"] small | font-weight | 600
 galaxy-looks.css | #modal .modal-body > .mission-return | font-weight | 600
 galaxy-looks.css | #modal .room-map-level small | font-weight | 400
 galaxy-looks.css | #modal #roomList:not([data-compact]) .room-payment-options > .button span | font-weight | 650

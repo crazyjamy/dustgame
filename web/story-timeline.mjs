@@ -3,7 +3,7 @@ import {uiIcon} from './ui-icons.mjs?v=public-growth35-20261215';
 // A related list owns its surface; its rows never own rounded card borders.
 export function recordGroup(rows, className = '', mode = 'divided', surface = '') {
   const content = Array.isArray(rows) ? rows.filter(Boolean).join('') : rows;
-  return content ? `<div class="${className ? className + ' ' : ''}record-list-group record-list-${mode}"${surface ? ` data-card-surface="${surface}"` : ''}>${content}</div>` : '';
+  return content ? `<div class="${className ? className + ' ' : ''}record-list-group record-list-${mode}"${surface ? ` data-card-surface="${surface}"` : ''} data-card-list="${mode}">${content}</div>` : '';
 }
 
 // Independent chapter cards share the same surface roles as the rest of the game.
@@ -18,7 +18,7 @@ export function storyRow({title, label, available = true, unread = false, action
   const tag = disclosure ? 'summary' : available ? 'button' : 'div';
   const state = available ? (unread ? ' is-unread' : '') : ' is-locked';
   const attrs = disclosure ? '' : available ? 'type="button" ' + action : '';
-  return `<${tag} class="shared-record-row chapter-list-row${state}"${surface ? ` data-card-surface="${surface}"` : ''} ${attrs}>
+  return `<${tag} class="shared-record-row chapter-list-row${state}"${surface ? ` data-card-surface="${surface}"` : ''} ${attrs} data-card-item>
     ${artwork ? `<span class="record-art" aria-hidden="true">${artwork}</span>` : ''}<span><b>${escapeText(title)}</b>${label != null ? `<small>${escapeText(label)}</small>` : ''}</span>
     ${uiIcon(available ? icon : 'lock')}</${tag}>`;
 }

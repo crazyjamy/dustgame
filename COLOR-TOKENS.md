@@ -2,6 +2,11 @@
 
 색상과 유리 효과는 [`web/color-tokens.css`](web/color-tokens.css)에서, 각 화면의 적용 규칙은 [`web/galaxy-theme.css`](web/galaxy-theme.css)에서 관리해요.
 
+## 글자 굵기와 줄 높이
+
+별의 대사에는 `--type-weight-medium`(500), 성장 표의 현재 단계 강조에는 `--type-weight-semibold`(600), 표의 행 제목과 카드 제목에는 `--type-weight-title`(650)을 써요.
+줄 높이는 카드 제목에 `--line-height-145`(1.45), 보조 정보에 `--line-height-150`(1.5), 카드 설명과 성장 표에 `--line-height-160`(1.6)를 써요.
+
 ## 모션 토큰
 
 시간과 속도 곡선은 [모션 토큰 CSS](web/motion-tokens.css)에서 관리해요. 기존 동작에는 역할 이름을 쓰고, 새로운 전환은 Material 3 시간 단계와 곡선을 골라요. 선택기나 버튼이 놓인 화면이 달라져도 같은 조작에는 같은 토큰을 써요. [디자인 위키의 시간표와 곡선 선택 기준](https://crazyjamy.github.io/lmmwiki/wiki/design-guide.html#motion-tokens)

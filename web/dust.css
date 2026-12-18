@@ -186,7 +186,7 @@ html:lang(en) .room-quests[open]>summary>i:after {content:'Collapse −';}
 #modal [data-star-speech],
 .room-dust:is(.story-speaking, .character-active) .life-bubble {
   font-family: 'Noto Serif KR', serif;
-  font-weight: 500;
+  font-weight: var(--type-weight-medium);
 }
 #modal [data-star-speech] {
   word-break: keep-all;

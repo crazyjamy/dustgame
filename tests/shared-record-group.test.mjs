@@ -121,7 +121,7 @@ test('all ordinary timeline callers use structured chapter options; compound roo
  const css=readFileSync(new URL('../web/card-surfaces.css',import.meta.url),'utf8');
  assert.match(css,/box-shadow: inset 0 0 0 1px var\(--color-card-edge\)/);
  assert.match(css,/\[data-card-surface="muted"\][^{]*\{[^}]*background-color: var\(--color-surface-panel\);[^}]*border-radius: var\(--radius-card\)/);
- assert.match(css,/\.chapter-list-row\[data-card-surface="card"\]\.is-unread\s*\{\s*--card-surface-background: var\(--color-reward-surface\)/);
+ assert.match(css,/\[data-card-item\]\[data-card-surface="card"\]\.is-unread\s*\{\s*--card-surface-background: var\(--color-reward-surface\)/);
 });
 
 test('shared story sections use one group card with flat divided rows and omit empty groups',()=>{

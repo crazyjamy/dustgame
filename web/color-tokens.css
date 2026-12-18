@@ -2,6 +2,10 @@
 :root {
   color-scheme: dark;
 
+  --type-weight-medium: 500;
+  --type-weight-semibold: 600;
+  --type-weight-title: 650;
+
   --text-caption: 0.6875rem;
   --text-meta: 0.75rem;
   --text-label: 0.8125rem;

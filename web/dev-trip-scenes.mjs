@@ -23,7 +23,7 @@ export const bondDailyEntries=[
  {id:'completeMemory',ko:'성장 이야기 5편 완료 · Lv.6',en:'All five growth stories read · Lv.6'}
 ];
 export const bondDailyPhase=scene=>scene.entry==='baseline'?0:scene.entry==='ordinary'||['afterword','routeMemory','completeMemory'].includes(scene.entry)?1:3;
-const extra={storagePair:"보관함 · 첫 이야기",skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리'};
+const extra={storageLong:'보관함 · 별 67마리',storagePair:"보관함 · 첫 이야기",skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리'};
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
  if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
@@ -39,8 +39,16 @@ export function sceneLabel(scene){return ['bondGrowth','bondDaily'].includes(sce
 export function sceneState(scene,now=Date.now()){
  if(!Object.hasOwn(extra,scene.mode))return base.sceneState(scene,now);
  const s=base.sceneState({...scene,mode:'detail'},now),d=s.dusts[0],j=journal(s);
- if(scene.mode==='storagePair'){
+ if(scene.mode==='storagePair'||scene.mode==='storageLong'){
   s.roomLevel=10;d.readStories=[0];s.ownedFurniture=['rug'];s.decorations=['rug'];s.furnitureLevels={rug:1};
+  if(scene.mode==='storageLong'){
+   const pairs=new Map([[1,'soot'],[35,'soot'],[8,'pink'],[21,'pink'],[34,'puff'],[66,'puff'],[67,'pink']]);
+   for(let i=1;i<=67;i++){
+    const star={uid:s.nextUid++,id:pairs.get(i)||'violet',xp:pairs.has(i)?0:2,stored:true,nickname:'',readStories:[]};
+    s.dusts.push(star);startClock(s,star,now);
+   }
+   return syncCollection(s);
+  }
   for(const nickname of ['밤비','구름','달빛']){
    const star={uid:s.nextUid++,id:'soot',xp:0,stored:true,nickname,readStories:[]};
    s.dusts.push(star);startClock(s,star,now);

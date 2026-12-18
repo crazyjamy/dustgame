@@ -54,7 +54,7 @@
 }
 .month-nav .ui-icon { width: 20px; height: 20px; }
 .month-reader .month-nav + .button { margin-top: 1rem; }
-.month-reader .story-body{line-height:1.85}
+.month-reader .story-body{line-height:var(--line-height-185)}
 
 
 .monthly-book label {
@@ -78,7 +78,7 @@
 }
 #modal .monthly-book > p {
   margin: var(--space-caption) 0;
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 #modal .monthly-book .month-count {
   font-size: var(--text-meta);
@@ -111,7 +111,7 @@
   margin: 0 auto var(--space-related);
   color: var(--color-brand-primary, #c1d9ff);
   font-size: 24px;
-  line-height: 1;
+  line-height: var(--line-height-100);
 }
 #modal .month-reader-icon svg {
   display: block;
@@ -146,7 +146,7 @@
 #modal :is(.monthly-book > h3, .month-latest h4, .sky-day-stories h3) {
   font-size: var(--type-item-title);
   font-weight: 650;
-  line-height: 1.45;
+  line-height: var(--line-height-145);
 }
 #modal :is(.month-count, .month-latest small) { font-size: var(--type-metadata); }
 
@@ -212,7 +212,7 @@
   margin: var(--space-action) 0 0;
   color: var(--color-text-reading);
   font-size: var(--text-body);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 #modal .sky-next > button { margin: var(--space-related) 0 0; }
 
@@ -374,10 +374,10 @@
 #modal .story-lead h3 {
   margin: 0;
   font-size: var(--type-item-title);
-  line-height: 1.4;
+  line-height: var(--line-height-140);
 }
 
-#modal .story-lead > p { margin:0; color:var(--color-text-reading); font-size: var(--type-reading); line-height: 1.6; }
+#modal .story-lead > p { margin:0; color:var(--color-text-reading); font-size: var(--type-reading); line-height: var(--line-height-160); }
 #modal .story-lead > .detail-link {
   justify-self: start;
   margin: calc(var(--space-action) - var(--space-related)) 0 0;
@@ -418,7 +418,7 @@
 #skyDates[open] ~ .sky-collection-link {display:none}
 
 .dev-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; color:var(--color-text-secondary); font-size:13px; }
-.dev-context { display:flex; flex:1 1 100px; align-items:baseline; gap:7px; min-width:0; line-height:1.45; }
+.dev-context { display:flex; flex:1 1 100px; align-items:baseline; gap:7px; min-width:0; line-height:var(--line-height-145); }
 .dev-context b { color:var(--color-link); letter-spacing:.06em; }
 .dev-toolbar button,.dev-exit { color:var(--color-link); font:inherit; min-height:36px; background:transparent; border:0; padding:4px 6px; }
 body.modal-open #devHomeTools { visibility:hidden; }
@@ -505,7 +505,7 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #modal .sky-day-comparison > .sky-day-summary > :is(h3,p,.observation-note,.button,.text-button) {
   margin: 0;
 }
-#modal .sky-day-summary > p { line-height: 1.6; }
+#modal .sky-day-summary > p { line-height: var(--line-height-160); }
 #modal .sky-day-summary > .sky-day-record { font-size: var(--type-metadata); }
 #modal .sky-day-summary > .button {
   min-width: 0; min-height: var(--size-reading-target);

@@ -60,7 +60,7 @@
 #modal [data-join-friend]{white-space:normal;overflow-wrap:anywhere;min-height:var(--size-reading-target)}
 dialog.save-conflict{box-sizing:border-box;width:min(90vw,24rem);padding:var(--space-panel);color:var(--color-text-primary);background:var(--color-surface-raised);border:1px solid var(--color-border-subtle);border-radius:var(--radius-card)}
 dialog.save-conflict h2{margin:0;font-size:var(--type-item-title)}
-dialog.save-conflict p{font-size:var(--text-body);line-height:1.55;word-break:keep-all}
+dialog.save-conflict p{font-size:var(--text-body);line-height:var(--line-height-155);word-break:keep-all}
 dialog.save-conflict::backdrop{background:var(--color-scrim)}
 
 /* Let translated labels wrap inside the existing grid tracks. */
@@ -68,7 +68,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
   display: block;
   white-space: normal;
   overflow-wrap: anywhere;
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #main .theme-members button { align-content: start; }
 /* English star names are longer than Korean ones; on narrow phones give each

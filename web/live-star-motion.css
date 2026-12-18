@@ -99,7 +99,7 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 /* Dense care: rewards remain visible but never intercept a star's touch. */
 :is(.dense-life,.clustered-life) .dense-gold-mark,:is(.dense-life,.clustered-life) .dense-sparkle-mark {
   display:grid;place-items:center;position:absolute;pointer-events:none;
-  width:14px;height:14px;font-size:12px;line-height:1;animation:none;
+  width:14px;height:14px;font-size:12px;line-height:var(--line-height-100);animation:none;
 }
 :is(.dense-life,.clustered-life) .dense-gold-mark { left:50%;top:50%;translate:-50% -50%;color:var(--color-currency-gold); }
 :is(.dense-life,.clustered-life) .dense-sparkle-mark { translate:-50% -50%;color:var(--color-sparkle-fill); }

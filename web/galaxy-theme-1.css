@@ -397,7 +397,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
   border-radius: var(--radius-pill);
   padding: 3px 8px;
   font-size: var(--text-meta);
-  line-height: 1.3;
+  line-height: var(--line-height-130);
   white-space: nowrap;
 }
 .furniture-picture, .furniture-story-art {
@@ -409,7 +409,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 .furniture-info > p, .furniture-info .next-furniture-effect {
   color: var(--color-text-secondary);
   font-size: var(--text-body);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 .furniture-card.placed { border-color: var(--color-border-subtle); }
 .route-collection-card .quest-rewards { justify-content: flex-start; }
@@ -767,7 +767,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 .shop-currency b {
   color: var(--currency-color);
   font-size: clamp(var(--text-title), 5vw, var(--text-heading));
-  line-height: 1.2;
+  line-height: var(--line-height-120);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -847,14 +847,14 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 #modal .first-day-art .dust-art { width: 94px; margin: 0; }
 #modal .first-day h3 { margin: 0 0 8px; font-size: var(--type-section-title); }
 #modal .first-day h3:focus { outline: 0; }
-#modal .first-day-welcome p { margin: 0; font-size: var(--type-reading); line-height: 1.6; }
+#modal .first-day-welcome p { margin: 0; font-size: var(--type-reading); line-height: var(--line-height-160); }
 .first-day-guide { text-align: start; }
 .first-day-list { display: grid; gap: var(--space-panel); margin: var(--space-panel) 0; padding: 0; list-style: none; }
 .first-day-list li { display: grid; grid-template-columns: var(--size-reading-target) minmax(0, 1fr); align-items: start; gap: var(--space-related); }
 .first-day-list li > span { display: grid; place-items: center; font-size: 22px; color: var(--color-link); }
 .first-day-list svg { display: block; width: 40px; height: 36px; }
 #modal .first-day-list li > div > b { font-size: var(--type-item-title); }
-#modal .first-day-list p, #modal .first-day-details p { margin: var(--space-caption) 0 0; font-size: var(--text-body); line-height: 1.6; }
+#modal .first-day-list p, #modal .first-day-details p { margin: var(--space-caption) 0 0; font-size: var(--text-body); line-height: var(--line-height-160); }
 #modal .first-day-actions button { font-size: var(--text-body); }
 .first-day-details { padding-block: 10px 0; border-top: 1px solid var(--color-border-subtle); text-align: start; }
 .first-day-details summary { padding-block: 6px; cursor: pointer; }
@@ -885,7 +885,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 
 .field-page { margin: 0 0 20px; }
 .field-page h3 { margin: 0 0 8px; color: var(--color-text-primary); }
-.field-page > p { margin: 0; line-height: 1.8; }
+.field-page > p { margin: 0; line-height: var(--line-height-180); }
 #modal .field-page > p {
   color: var(--color-text-reading);
   font-size: var(--type-reading);
@@ -903,7 +903,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   margin: 0 0 6px;
   color: var(--color-text-primary);
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 .observation-note[data-note-author="nari"] { --record-color: #ffb4da; }
 .observation-note[data-note-author="lumi"] { --record-color: #b6aaff; }
@@ -911,7 +911,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--text-body);
-  line-height: 1.8;
+  line-height: var(--line-height-180);
 }
 #modal .observation-note > .observation-copy {
   color: var(--color-text-reading);
@@ -1277,7 +1277,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 #modal .settings-dialog .settings-note {
   margin: 0;
   color: var(--color-text-secondary);
-  line-height: 1.75;
+  line-height: var(--line-height-175);
   text-align: start;
   word-break: keep-all;
 }
@@ -1358,7 +1358,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 #modal .settings-dialog .release-version { font-size: var(--type-metadata); margin-block: 0; }
 #modal .settings-records > :is(h3, p) { text-align: start; margin: 0; }
 #modal .settings-records > h3 { font-size: var(--type-section-title); }
-#modal .settings-records > p { color: var(--color-text-reading); line-height: 1.6; }
+#modal .settings-records > p { color: var(--color-text-reading); line-height: var(--line-height-160); }
 
 .dust-art.pastel-star {
   position: relative;
@@ -1628,7 +1628,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-#modal .mix-dialog .recipe-drawer .recipe small { margin-top: 4px; line-height: 1.5; }
+#modal .mix-dialog .recipe-drawer .recipe small { margin-top: 4px; line-height: var(--line-height-150); }
 @media (max-width: 600px) {
   #modal .mix-dialog .recipe-drawer .recipes { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1670,7 +1670,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   margin-block-start: 3px;
   color: var(--color-text-secondary);
   font-size: var(--text-meta);
-  line-height: 1.65;
+  line-height: var(--line-height-165);
 }
 #modal .quest-choice .quest-rewards {
   justify-content: start;
@@ -1741,7 +1741,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   color: var(--color-text-primary);
   box-shadow: var(--glass-card-shadow);
   font-size: var(--text-meta);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
   pointer-events: auto;
 }
 @media (prefers-reduced-transparency: reduce) {

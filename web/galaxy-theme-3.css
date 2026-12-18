@@ -52,7 +52,7 @@
   padding: 16px 20px 0;
   font-size: var(--type-item-title);
   font-weight: 650;
-  line-height: 1.45;
+  line-height: var(--line-height-145);
   color: var(--color-text-primary);
 }
 
@@ -101,13 +101,13 @@
   display: block;
   font-size: var(--type-item-title);
   font-weight: 650;
-  line-height: 1.45;
+  line-height: var(--line-height-145);
 }
 #modal .quest-guide-dialog #furnitureMissions .daily-wish p {
   margin: var(--space-caption) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #modal .quest-guide-dialog #furnitureMissions .daily-wish > small {
   color: var(--color-text-secondary);
@@ -134,10 +134,10 @@
 #modal #dailyWishes .wish-head { display: flex; align-items: center; gap: var(--space-related); min-width: 0; }
 #modal #dailyWishes .wish-star { display: inline-flex; flex: none; }
 #modal #dailyWishes .wish-star svg { display: block; width: 2rem; height: 2rem; }
-#modal #dailyWishes .wish-head b { display: block; font-size: var(--type-item-title); font-weight: 650; line-height: 1.45; }
-#modal #dailyWishes .wish-head small { display: block; margin-top: 2px; font-size: var(--type-metadata); line-height: 1.5; color: var(--color-text-secondary); }
+#modal #dailyWishes .wish-head b { display: block; font-size: var(--type-item-title); font-weight: 650; line-height: var(--line-height-145); }
+#modal #dailyWishes .wish-head small { display: block; margin-top: 2px; font-size: var(--type-metadata); line-height: var(--line-height-150); color: var(--color-text-secondary); }
 #modal #dailyWishes .wish-card.is-ready .wish-head small { color: var(--color-reward); }
-#modal #dailyWishes .wish-text { margin: 0; font-size: var(--type-reading); line-height: 1.6; color: var(--color-text-reading); }
+#modal #dailyWishes .wish-text { margin: 0; font-size: var(--type-reading); line-height: var(--line-height-160); color: var(--color-text-reading); }
 #modal #dailyWishes .wish-card.is-done :is(.wish-text, .wish-head b) { color: var(--color-text-secondary); }
 #modal .quest-guide-dialog #dailyWishes .wish-card .button { justify-self: stretch; width: 100%; max-width: none; min-height: var(--size-reading-target); }
 #modal #dailyWishes .wish-card .detail-link { justify-self: start; min-height: var(--size-reading-target); }
@@ -314,7 +314,7 @@
 }
 #modal .license-dialog .license-item p {
   margin: 0 0 var(--space-related);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 #modal .license-dialog .license-links {
   display: flex;
@@ -338,7 +338,7 @@
   color: var(--color-text-primary);
   border-radius: var(--radius-card);
   font-size: 0.8125rem;
-  line-height: 1.55;
+  line-height: var(--line-height-155);
 }
 
 /* Block text and image copying in the game; the star nickname field stays editable. */
@@ -384,7 +384,7 @@ input, textarea, select {
 #collectionPanel .lumi-place > header,
 #collectionPanel .lumi-place .lumi-recipe,
 #collectionPanel .lumi-place .lumi-remaining { display:grid; gap:4px; min-width:0; margin:0; }
-#collectionPanel .lumi-place :is(h3,h4,p,ul) { margin:0; line-height:1.45; }
+#collectionPanel .lumi-place :is(h3,h4,p,ul) { margin:0; line-height:var(--line-height-145); }
 #collectionPanel .lumi-place header h3 { font-size:var(--type-item-title); color:var(--color-text-primary); }
 #collectionPanel .lumi-place p { font-size:var(--text-body); color:var(--color-text-reading); }
 #collectionPanel .lumi-place .recipe-material,
@@ -606,7 +606,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
   margin: 0 0 var(--space-action);
   color: var(--color-text-reading);
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #modal #goalPanel > .mission-section { container-type: inline-size; }
 #modal .life-dialog .journal-section + .journal-section { margin-block-start: var(--space-section); }
@@ -691,7 +691,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
   gap: var(--space-action);
   min-block-size: var(--size-reading-target);
   color: var(--color-text-primary);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #modal .settings-dialog .record-help > span { flex: 0 0 24px; }
 #modal .settings-dialog .record-help > b { min-width: 0; overflow-wrap: anywhere; text-align: start; }
@@ -999,7 +999,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 .ornament-controls > small {
   color: var(--color-text-secondary);
   font-size: var(--type-metadata);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
   overflow-wrap: anywhere;
 }
 .ornament-controls .ornament-action {
@@ -1106,7 +1106,7 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
           .room-capacity, .room-upgrade-actions > button, #buyFairy, .selection-filters > .filter-choice) {
   font-size: var(--text-body);
 }
-#main .dust-card > p { line-height: 1.6; }
+#main .dust-card > p { line-height: var(--line-height-160); }
 #main :is(.shop-currency dd small, .room-placement > small, .adventure-keeper > small, .birth-glow > small) { font-size: var(--type-metadata); }
 
 /* First paint: keep the shell hidden until the game has rendered once, then reveal it in one step. */
@@ -1131,7 +1131,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 }
 #modal .license-dialog .license-item p {
   margin: 0 0 var(--space-related);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 #modal .license-dialog .license-links {
   display: flex;
@@ -1155,7 +1155,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   color: var(--color-text-primary);
   border-radius: var(--radius-card);
   font-size: 0.8125rem;
-  line-height: 1.55;
+  line-height: var(--line-height-155);
 }
 
 #modal .related-themes.action-list {padding:0;gap:0}
@@ -1190,7 +1190,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   grid-column: 2 / -1;
   color: var(--color-text-secondary);
   font-size: var(--text-body);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 #modal .shelter-memory-card .memory-conditions { display: grid; gap: var(--space-related); }
 #modal .shelter-memory-card .memory-condition {
@@ -1317,15 +1317,15 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
 }
 #modal .final-letter-face :is(h3,p,small,footer) { margin: 0; }
 #modal .final-letter-face h3 { padding-inline-end: 52px; font-size: var(--text-heading); }
-#modal .final-letter-face p { font-size: var(--text-body); line-height: 1.65; }
+#modal .final-letter-face p { font-size: var(--text-body); line-height: var(--line-height-165); }
 #modal .final-letter-face :is(small,footer) { font-size: var(--text-label); color: var(--color-text-secondary); }
 .final-letter-stamp { position: absolute; inset: 12px 12px auto auto; padding: 4px; width: 43px; height: 48px; border: 1px dashed var(--record-color); border-radius: var(--radius-option); transform: rotate(5deg); display: grid; place-items: center; }
 #modal .final-letter-stamp .dust-art { width: 32px; height: 32px; }
 #modal .final-letters .ui-disclosure { border-top: 1px solid var(--color-border-subtle); text-align: start; }
-#modal .final-letters .ui-disclosure > p { margin: 0 0 var(--space-action); color: var(--color-text-reading); font-size: var(--type-reading); line-height: 1.7; }
+#modal .final-letters .ui-disclosure > p { margin: 0 0 var(--space-action); color: var(--color-text-reading); font-size: var(--type-reading); line-height: var(--line-height-170); }
 #modal .final-closing-story { display: grid; gap: var(--space-related); text-align: start; margin-block-start: var(--space-action); }
 #modal .final-closing-story > h3, #modal .final-letters > h3 { margin: 0; font-size: var(--type-section-title); text-align: start; }
-#modal .final-closing-story > .story-body { margin: 0; text-align: start; color: var(--color-text-reading); font-size: var(--type-reading); line-height: 1.7; }
+#modal .final-closing-story > .story-body { margin: 0; text-align: start; color: var(--color-text-reading); font-size: var(--type-reading); line-height: var(--line-height-170); }
 #modal .final-letters :is([data-final-sheet], [data-dev-final-sheet]) > .observation-note { margin-block-start: var(--space-action); }
 .observation-birth {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-related,12px);text-align:center}
 .observation-birth figure {margin:0}
@@ -1361,7 +1361,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   margin: 0;
   font-size: var(--type-item-title);
   font-weight: 600;
-  line-height: 1.45;
+  line-height: var(--line-height-145);
 }
 #main .shop-galaxy-summary h2 small {
   display: inline;
@@ -1374,7 +1374,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   margin: var(--space-caption) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: var(--line-height-150);
 }
 #main .shop-galaxy-summary .effect-badge { margin: var(--space-related) 0 0; }
 #main .shop-galaxy-next p { font-size: var(--type-metadata); }
@@ -1431,7 +1431,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   margin: 0;
   padding: var(--space-related);
   font-size: var(--text-body);
-  line-height: 1.4;
+  line-height: var(--line-height-140);
 }
 .room-payment-options small { font-weight: normal; }
 @media (min-width: 720px) {
@@ -1485,7 +1485,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   margin: 0;
   color: var(--color-text-primary);
   font-size: var(--type-item-title);
-  line-height: 1.4;
+  line-height: var(--line-height-140);
 }
 #storagePanel .inventory-card-header .button {
   width: auto;
@@ -1497,7 +1497,7 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   margin: 0;
   color: var(--color-text-reading);
   font-size: var(--text-body);
-  line-height: 1.6;
+  line-height: var(--line-height-160);
 }
 .inventory-shelf-card small {
   color: var(--color-text-secondary);

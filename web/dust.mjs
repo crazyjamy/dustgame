@@ -1288,7 +1288,7 @@ function starIdentity(star, headingId, showPersonality=false) {
 }
 function starHeaderActions(star, all) {
  const away=isAway(state,star.uid);
- const picker=all.length>1?`<div class="select-field record-copy-field"><select id="recordCopy" data-record-copy="${star.id}" aria-label="보유 별 선택">${all.map((v,i)=>`<option value="${v.uid}" ${v.uid===star.uid?'selected':''}>#${i+1} ${esc(dustName(v))} · ${finalStar(state,v)?inheritedLabel():'Lv.'+level(v.xp)}</option>`).join('')}</select></div>`:'';
+ const picker=all.length>1?`<div class="select-field record-copy-field"><select id="recordCopy" data-record-copy="${star.id}" aria-label="보유 별 선택">${all.map(v=>`<option value="${v.uid}" ${v.uid===star.uid?'selected':''}>#${v.uid} ${esc(dustName(v))} · ${finalStar(state,v)?inheritedLabel():'Lv.'+level(v.xp)}</option>`).join('')}</select></div>`:'';
  const locationAction=star.stored?copyAction(star,'take-out','home','은하계로 꺼내기'):away?copyAction(star,'copy','survey','탐험 확인'):copyAction(star,'store','storage','보관하기');
  return `<div class="star-header-tools">${picker}<div class="copy-row">${locationAction}</div></div>`;
 }
@@ -3472,7 +3472,7 @@ function chooseStorySeat(d,incoming){
  modal('첫 이야기 준비하기',`<div class="story-seat">
   <p>${incoming?name+'를 은하계로 데려오려면':name+'와 같은 별을 맞이하려면'} 자리가 하나 필요해요. 보관함에서 잠시 쉴 별을 골라주세요.</p>
   <div class="merge-options">${candidates.map(star=>{
-   const label=esc(dustName(star))+(copies(star.id).length>1?' #'+(copies(star.id).findIndex(copy=>copy.uid===star.uid)+1):'');
+   const label=esc(dustName(star))+(copies(star.id).length>1?' #'+star.uid:'');
    return `<button type="button" class="merge-option" data-story-seat="${star.uid}" aria-label="${label} 보관함으로 옮기기">${dustPortrait(star)}<span><b>${label}</b><small>Lv.${level(star.xp)} · 이야기 ${star.readStories.length}편 읽음</small></span><i>보관함으로 →</i></button>`;
   }).join('')}</div>
   <small>보관함에서도 레벨과 이야기는 그대로예요.</small>

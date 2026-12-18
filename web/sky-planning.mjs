@@ -37,3 +37,15 @@ export function skyPlan(state,day,{weekend=false,filter='unfinished',onlyId=null
   a.opportunities30-b.opportunities30||a.opportunities60-b.opportunities60||
   a.remaining-b.remaining||a.name.localeCompare(b.name,'ko'));
 }
+
+// Completion is independent of the visible date, filter and free comparison notes.
+export function completedSkyCount(state,day){
+ return editions.filter(s=>status(state,s,day).cardReady&&!seoulNeeds(state,s,day)?.remaining).length;
+}
+export function firstSkyCandidate(rows,distantUnlocked){
+ return rows.find(x=>x.option&&(x.seoul||distantUnlocked)&&x.remaining>0&&
+  x.remaining<=5&&x.opportunities30>=x.remaining);
+}
+export function clearFinishedGoal(state,day){
+ if(state.firstSkyGoal && (completedSkyCount(state,day)>0||!editions.some(s=>s.id===state.firstSkyGoal)))delete state.firstSkyGoal;
+}

@@ -37,7 +37,9 @@ test('other eligible stars can support preparation; gift and ornament respect av
 test('return always shows reward result before final story and uses existing story parent capture',()=>{
  assert.doesNotMatch(ui,/maybeShowFinalStory|if\(completed&&openMonthlyEpisode/);
  assert.match(ui,/returnFromPostcard=result/);
- assert.match(ui,/if\(b.closest\('\.sky-unread, \.trip-return'\)\)readFromStoryRow/);
+ assert.match(ui,/class="trip-return-actions"[^>]*data-story-list-origin="sky-expedition"/);
+ assert.match(ui,/key:'sky-detail',origin:'sky-expedition'/);
+ assert.match(ui,/if\(b.closest\('\.sky-unread, \.trip-return, \.sky-plan-recommended'\)\)readFromStoryRow/);
  assert.match(ui,/if\(!await save\(true\)\)\{state=snapshot;toast[\s\S]{0,250}render\(\);\s*if\(letter\)/);
 });
 test('completed discovery guidance matches actual stock, ornament cost and individual gift day',async()=>{

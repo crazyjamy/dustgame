@@ -178,7 +178,7 @@ html:lang(en) .room-quests[open]>summary>i:after {content:'Collapse −';}
 /* Direct speech: existing public story snippets, and conditional growth/day dialogue. */
 #modal :is(.star-greeting > p, .first-day-welcome > h3 + p, .star-preference-body > section > h3, .daily-wish [data-card-part="description"], .postcard-about > p + p) {
   font-family: 'Noto Serif KR', serif;
-  font-weight: 500;
+  font-weight: var(--type-weight-medium);
   word-break: keep-all;
   overflow-wrap: anywhere;
   text-wrap: pretty;

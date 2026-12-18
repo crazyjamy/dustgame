@@ -134,7 +134,7 @@
 }
 :is(#main,#modal) .ui-disclosure-summary::-webkit-details-marker { display: none; }
 .ui-disclosure-summary > span { min-width: 0; overflow-wrap: anywhere; }
-.ui-disclosure-summary > span > b { font-weight: 600; }
+.ui-disclosure-summary > span > b { font-weight: var(--type-weight-semibold); }
 .ui-disclosure-summary > span > small { display: block; color: var(--color-text-secondary); }
 .ui-disclosure-summary > .ui-icon { flex: 0 0 auto; width: 20px; height: 20px; }
 details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rotate(90deg); }

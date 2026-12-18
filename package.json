@@ -12,7 +12,7 @@
     "ios:open": "cap open ios",
     "android:sync": "npm run build:mobile -- --android && cap sync android",
     "android:open": "cap open android",
-    "test:design": "node --test tests/design-guide.test.mjs tests/component-qa.test.mjs tests/action-surfaces.test.mjs tests/card-surfaces.test.mjs tests/motion-tokens.test.mjs tests/radius-tokens.test.mjs tests/line-height-tokens.test.mjs",
+    "test:design": "node --test tests/design-guide.test.mjs tests/component-qa.test.mjs tests/action-surfaces.test.mjs tests/card-surfaces.test.mjs tests/motion-tokens.test.mjs tests/radius-tokens.test.mjs tests/line-height-tokens.test.mjs tests/font-weight-tokens.test.mjs",
     "test:design:browser": "node scripts/design-browser.mjs"
   },
   "dependencies": {

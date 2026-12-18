@@ -2,9 +2,15 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {audit,compare} from './design-audit.mjs';
 
-const [root,,wiki]=process.argv.slice(2);
+const [root,branch,wiki]=process.argv.slice(2);
 const read=file=>readFileSync(file,'utf8');
 const base=read(new URL('../tests/fixtures/design-baseline.txt',import.meta.url)).trimEnd().split('\n');
+// During rollout, only main may still have reviewed numeric weights.
+// Its own baseline drops these rows with the public migration.
+if(branch==='main'&&!base.some(key=>key.includes(' | font-weight | '))){
+  const published=read(resolve(root,'tests/fixtures/design-baseline.txt'));
+  base.push(...published.split(/\r?\n/).filter(key=>key.includes(' | font-weight | ')));
+}
 const result=audit(root);
 const errors=compare(result,base);
 const guide=read(wiki);

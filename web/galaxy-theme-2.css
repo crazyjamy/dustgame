@@ -19,8 +19,8 @@
   font-size: var(--text-meta);
 }
 /* Sola's story lives alongside the existing compact care controls. */
-.journey-question{font-weight:600;line-height:var(--line-height-170)}.journey-afterword{margin:20px 0 4px;padding-top:14px;border-top:1px solid var(--color-border-subtle,#766694)}
-.journey-afterword>small{display:block;margin-bottom:10px}.journey-afterword p,.journey-next{font-size:14px;line-height:var(--line-height-180)}.journey-ending{font-weight:600}
+.journey-question{font-weight:var(--type-weight-semibold);line-height:var(--line-height-170)}.journey-afterword{margin:20px 0 4px;padding-top:14px;border-top:1px solid var(--color-border-subtle,#766694)}
+.journey-afterword>small{display:block;margin-bottom:10px}.journey-afterword p,.journey-next{font-size:14px;line-height:var(--line-height-180)}.journey-ending{font-weight:var(--type-weight-semibold)}
 
 /* One floating navigation position across the room and scrolling pages. */
 html {
@@ -136,7 +136,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   margin: var(--space-section) 0;
   padding: 0;
   font-size: var(--type-reading);
-  font-weight: 400;
+  font-weight: var(--type-weight-regular);
   line-height: var(--line-height-190);
   text-align: start;
   word-break: keep-all;
@@ -215,7 +215,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   white-space: nowrap;
   color: var(--color-text-secondary);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--type-weight-medium);
   line-height: var(--line-height-150);
   background: none;
   border: 0;
@@ -226,7 +226,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 }
 :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"][aria-selected="true"] {
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: var(--type-weight-bold);
   border-bottom-color: var(--color-accent-highlight);
 }
 :is(.app-shell, .quest-guide-dialog) :is(.collection-switch, .collection-tabs[role="tablist"]) button[role="tab"] small {
@@ -235,7 +235,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   background: none;
   color: var(--color-text-secondary);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: var(--type-weight-regular);
   font-variant-numeric: tabular-nums;
 }
 @media (hover: hover) {
@@ -277,7 +277,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   color: var(--color-text-secondary);
   font-size: 13px;
   line-height: var(--line-height-150);
-  font-weight: 500;
+  font-weight: var(--type-weight-medium);
   white-space: nowrap;
   border: 1px solid transparent;
   border-radius: var(--radius-button);
@@ -320,7 +320,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .app-shell .selection-filters button.filter-choice[aria-pressed="true"] {
   color: var(--color-text-primary);
   border-color: var(--color-brand-primary);
-  font-weight: 650;
+  font-weight: var(--type-weight-title);
 }
 .app-shell .selection-filters button[aria-pressed="true"] small {
   color: var(--color-text-primary);
@@ -382,7 +382,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   background: #c8d9f306;
 }
 .afterword-row > span { flex: 1; min-width: 0; display: grid; gap: 5px; }
-.afterword-row b { font-size: 14px; line-height: var(--line-height-150); font-weight: 600; }
+.afterword-row b { font-size: 14px; line-height: var(--line-height-150); font-weight: var(--type-weight-semibold); }
 .afterword-row small { font-size: 12px; line-height: var(--line-height-160); color: var(--color-text-secondary); }
 .afterword-row em { flex: 0 0 auto; font-size: 12px; font-style: normal; color: var(--color-accent-highlight); }
 .afterword-row.is-locked { color: var(--color-text-secondary); background: transparent; border-style: dashed; flex-wrap: wrap; }
@@ -395,8 +395,8 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
   display: block;
   border-top: 0;
 }
-.afterword-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer; }
-.afterword-disclosure > summary small { color: var(--color-text-secondary); font-size: 12px; font-weight: 400; }
+.afterword-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: 14px; font-weight: var(--type-weight-semibold); cursor: pointer; }
+.afterword-disclosure > summary small { color: var(--color-text-secondary); font-size: 12px; font-weight: var(--type-weight-regular); }
 #modal .afterword-disclosure > .afterword-collection { border: 0; margin: 0; padding-top: 12px; }
 .afterword-disclosure .afterword-collection > header { display: none; }
 .afterword-change { margin: 20px 0; padding: 16px; border-radius: var(--radius-field); text-align: start; background: #b6d6ff0a; border: 1px solid var(--color-glass-edge); }
@@ -498,7 +498,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .shared-record-section > header small { color: var(--color-text-secondary); font-size: 12px; }
 .shared-record-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 64px; padding: 13px 4px; border: 0; border-bottom: 1px solid var(--color-glass-edge); background: transparent; color: var(--color-text-primary); text-align: start; }
 .shared-record-row > span { flex: 1; min-width: 0; display: grid; gap: 6px; }
-.shared-record-row b { font-size: 14px; line-height: var(--line-height-160); font-weight: 500; }
+.shared-record-row b { font-size: 14px; line-height: var(--line-height-160); font-weight: var(--type-weight-medium); }
 .shared-record-row small { color: var(--color-text-secondary); font-size: 12px; line-height: var(--line-height-160); }
 .shared-record-row.is-unread small { color: var(--color-reward); }
 .shared-record-row em { color: var(--color-accent-highlight); font-size: 12px; font-style: normal; white-space: nowrap; }
@@ -521,7 +521,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 
 /* Korean wordmark on desktop; a compact resource row on mobile. */
 .app-shell > .topbar .brand { display: flex; align-items: center; gap: 9px; width: auto; min-width: 0; }
-.app-shell .brand-wordmark { display: block; white-space: nowrap; font-size: 18px; font-weight: 700; letter-spacing: -.5px; line-height: var(--line-height-140); }
+.app-shell .brand-wordmark { display: block; white-space: nowrap; font-size: 18px; font-weight: var(--type-weight-bold); letter-spacing: -.5px; line-height: var(--line-height-140); }
 .app-shell .brand .brand-dust { flex: 0 0 30px; width: 30px; height: 30px; }
 @media (max-width: 700px) {
   html { --header-height: 56px; }
@@ -551,20 +551,20 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .target-portrait { flex: 0 0 52px; width: 52px; height: 52px; padding: 6px; border: 1px solid #b9cbe61a; border-radius: var(--radius-card); background: #080d1626; }
 .target-portrait .dust-art { width: 100%; height: 100%; margin: 0; }
 .target-catalog { display: block; color: var(--color-text-secondary); font-size: 12px; line-height: var(--line-height-150); }
-.target-intro h4 { margin: 5px 0 0; color: var(--color-text-primary); font-size: 16px; line-height: var(--line-height-150); font-weight: 600; }
+.target-intro h4 { margin: 5px 0 0; color: var(--color-text-primary); font-size: 16px; line-height: var(--line-height-150); font-weight: var(--type-weight-semibold); }
 #modal #missionCollection .target-description { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: var(--line-height-185); word-break: keep-all; overflow-wrap: anywhere; }
 .target-requirements { padding: 13px 14px; border-radius: var(--radius-field); background: #080d1626; }
 .target-resource { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.target-resource > b { color: var(--color-text-primary); font-size: 14px; font-weight: 500; }
+.target-resource > b { color: var(--color-text-primary); font-size: 14px; font-weight: var(--type-weight-medium); }
 .target-readiness { display: inline-flex; padding: 3px 7px; border-radius: var(--radius-pill); font-size: 12px; line-height: var(--line-height-150); }
 .target-readiness.is-ready { color: #c6dbcf; background: #a6cdb314; }
 .target-readiness.is-missing { color: #e7d3a7; background: #d9b66c14; }
 .target-material-counts { display: flex; align-items: center; gap: 24px; margin: 10px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; }
 .target-material-counts > div { display: flex; align-items: baseline; gap: 8px; }
 .target-material-counts dt { color: var(--color-text-secondary); font-size: 12px; }
-.target-material-counts dd { margin: 0; color: var(--color-text-primary); font-size: 14px; font-weight: 500; }
+.target-material-counts dd { margin: 0; color: var(--color-text-primary); font-size: 14px; font-weight: var(--type-weight-medium); }
 #modal #missionCollection .target-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; min-width: 0; }
-#modal #missionCollection .target-detail-button { width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 10px 14px; border-radius: var(--radius-button); font-size: 14px; font-weight: 500; background: #315785; border: 1px solid #8cb1df40; box-shadow: none; }
+#modal #missionCollection .target-detail-button { width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 10px 14px; border-radius: var(--radius-button); font-size: 14px; font-weight: var(--type-weight-medium); background: #315785; border: 1px solid #8cb1df40; box-shadow: none; }
 #modal #missionCollection .target-detail-button:hover { background: #3d6595; }
 #modal #missionCollection .target-recommend { min-height: 40px; margin: 0; font-size: 12px; color: var(--color-text-secondary); }
 #modal #missionCollection .target-complete > p { margin: 0; font-size: 16px; line-height: var(--line-height-180); }
@@ -739,13 +739,13 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   background: transparent;
   color: var(--color-text-secondary);
   font-size: var(--text-body);
-  font-weight: 500;
+  font-weight: var(--type-weight-medium);
   cursor: pointer;
 }
 #modal .trip-book .trip-tab[aria-pressed="true"] {
   border-bottom-color: var(--color-accent-highlight);
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: var(--type-weight-bold);
 }
 #modal .trip-book .trip-tab:focus-visible { outline-offset: -3px; }
 #modal .trip-book section,
@@ -845,7 +845,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   .night-figure.is-complete span { color: var(--color-currency-gold); }
 }
 .quest-guide-dialog .mission-section > summary {cursor:pointer;min-height:44px;line-height:var(--line-height-150);align-content:center;overflow-wrap:anywhere}
-.quest-guide-dialog .mission-section > summary small {font-weight:500;margin-inline-start:.4em}
+.quest-guide-dialog .mission-section > summary small {font-weight:var(--type-weight-medium);margin-inline-start:.4em}
 .quest-guide-dialog details.mission-section:not([open]) {display:block}
 .quest-guide-dialog .nari-clue-art {display:inline-flex;width:24px;height:24px;vertical-align:middle;margin-inline-end:6px}
 .quest-guide-dialog .nari-clue-art > * {width:100%;height:100%}
@@ -860,7 +860,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   border-radius: var(--radius-circle);
   background: var(--color-reward);
 }
-#modal .quest-guide-dialog summary .nari-quest-meta {font-size:var(--text-meta);font-weight:400}
+#modal .quest-guide-dialog summary .nari-quest-meta {font-size:var(--text-meta);font-weight:var(--type-weight-regular)}
 #modal .quest-guide-dialog .nari-rewards {margin-top:0}
 
 #modal .quest-guide-dialog .mission-section:not(#missionCollection) {
@@ -876,7 +876,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal .quest-guide-dialog .mission-section h3 small {
   margin-inline-start: .4em;
   font-size: var(--text-meta);
-  font-weight: 400;
+  font-weight: var(--type-weight-regular);
   color: var(--color-text-secondary);
 }
 
@@ -941,13 +941,13 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 
 /* Instructions accompany the action. Currency amounts remain one readable unit. */
 .app-shell .help-text, #modal .modal-card .help-text {
-  font-size: var(--text-label); font-weight: 400; line-height: var(--line-height-155);
+  font-size: var(--text-label); font-weight: var(--type-weight-regular); line-height: var(--line-height-155);
   color: var(--color-text-secondary); word-break: keep-all; overflow-wrap: anywhere;
 }
 .app-shell .reward-amount, #modal .modal-card .reward-amount {
   display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
   border: 0; border-radius: var(--radius-pill); background: var(--color-reward-surface);
-  color: var(--color-reward); font-size: var(--text-label); font-weight: 600;
+  color: var(--color-reward); font-size: var(--text-label); font-weight: var(--type-weight-semibold);
   line-height: var(--line-height-155); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .reward-amount[data-kind=sparkle] i { color: var(--color-currency-sparkle); }
@@ -994,7 +994,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   margin: 0;
   color: var(--color-text-primary);
   font-size: var(--text-title-small);
-  font-weight: 500;
+  font-weight: var(--type-weight-medium);
   line-height: var(--line-height-130);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1111,7 +1111,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-field);
-  font-weight: 600;
+  font-weight: var(--type-weight-semibold);
 }
 #modal .language-setting #gameLanguage:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 @media (hover:hover) {
@@ -1248,10 +1248,10 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   margin: 0;
   color: var(--color-text-primary);
   font-size: var(--type-item-title);
-  font-weight: 650;
+  font-weight: var(--type-weight-title);
   line-height: var(--line-height-145);
 }
-#modal #goalPanel .goal-title { margin: 0; font-size: var(--type-item-title); font-weight: 650; line-height: var(--line-height-145); }
+#modal #goalPanel .goal-title { margin: 0; font-size: var(--type-item-title); font-weight: var(--type-weight-title); line-height: var(--line-height-145); }
 #goalPanel .journey-steps li, #goalPanel .journey-steps li > span,
 #modal :is(#goalPanel, .shelter-memory-card) .journey-cue > span { font-size: var(--type-metadata); }
 #modal #goalPanel :is(.goal-card header p, .journey-action .button, .journey-cue-text) { font-size: var(--text-body); }
@@ -1293,7 +1293,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   position: absolute; inset: -3px -3px auto auto; z-index: 2;
   min-width: 19px; height: 19px; padding: 0 4px; box-sizing: border-box;
   border-radius: var(--radius-pill); background: var(--color-reward); color: var(--color-on-reward);
-  font-size: 12px; font-weight: 700; line-height: var(--line-height-100); pointer-events: none;
+  font-size: 12px; font-weight: var(--type-weight-bold); line-height: var(--line-height-100); pointer-events: none;
 }
 #modal .quest-guide-dialog :is(#goalPanel, #missionCollection) {
   border: 0; border-radius: var(--radius-flat); background: transparent; box-shadow: none; padding: 0;
@@ -1406,20 +1406,20 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 /* Use a role within the current view, independent of its HTML heading level. */
 #modal #modalTitle, #main .desk-heading h1 {
   font-size: var(--type-view-title);
-  font-weight: 700;
+  font-weight: var(--type-weight-bold);
   line-height: var(--line-height-135);
 }
 #modal :is(.mission-section > h3, .related-themes > h3, .journal-section > h3, .journal-reward > h3,
   .expedition-heading h3, .trip-heading h3, .goal-title), #main .route-postcards > h2 {
   font-size: var(--type-section-title);
-  font-weight: 650;
+  font-weight: var(--type-weight-title);
   line-height: var(--line-height-145);
 }
 #main :is(.dust-card, .storage-card, .material-card, .furniture-info, .fairy-shop-card,
   .upgrade-card, .recipe-journal-title, .theme-card-title) h2,
 #modal :is(.life-entry h4, .target-intro h4), :is(#modal,#main) .shared-record-row b {
   font-size: var(--type-item-title);
-  font-weight: 650;
+  font-weight: var(--type-weight-title);
   line-height: var(--line-height-145);
 }
 #main :is(.furniture-info, .fairy-shop-card) h2 { margin: 0 0 var(--space-related); }

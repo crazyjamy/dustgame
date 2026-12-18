@@ -118,7 +118,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 
 /* Shared typography and spacing for the four collection tabs. */
 #main #collectionPanel [data-section-title] {
- font-weight:650;
+ font-weight:var(--type-weight-title);
  margin:0 0 var(--space-related);
  overflow-wrap:anywhere;
 }
@@ -129,7 +129,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .collection-intro:has(+ .dust-filters) {
  font-size:var(--type-metadata);
  line-height:var(--line-height-150);
- font-weight:400;
+ font-weight:var(--type-weight-regular);
  color:var(--color-text-secondary);
 }
 #collectionPanel [data-section-title] small {margin-inline-start:var(--space-caption)}
@@ -178,14 +178,14 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  min-width:var(--size-reading-target);
  min-height:var(--size-reading-target);
  font-size:var(--text-label);
- font-weight:500;
+ font-weight:var(--type-weight-medium);
  line-height:var(--line-height-150);
  padding:var(--space-caption);
  white-space:nowrap;
 }
 #main .collection-record-tabs button[role=tab][aria-selected=true],
 #main #collectionPanel .dust-filters button.filter-choice[aria-pressed=true],
-#collectionPanel .album-filters.postcard-type-switch button[aria-selected=true] {font-weight:650}
+#collectionPanel .album-filters.postcard-type-switch button[aria-selected=true] {font-weight:var(--type-weight-title)}
 #collectionPanel .album-filters.postcard-type-switch button {
  padding-inline:var(--space-related);
  border:1px solid var(--color-border-subtle);

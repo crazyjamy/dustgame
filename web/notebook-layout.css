@@ -256,7 +256,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 #modal .life-dialog .notification-row .journal-line {
   font-size: var(--type-reading);
   line-height: var(--line-height-175);
-  font-weight: 400;
+  font-weight: var(--type-weight-regular);
   text-align: start;
 }
 #modal .life-dialog .journal-claims > .journal-reward {

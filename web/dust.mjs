@@ -1899,6 +1899,11 @@ function updateAdventureUI(){
   if(keeper.getAttribute('aria-label')!==accessible)keeper.setAttribute('aria-label',accessible);
  }
  if(door){const label=ready?`${ready}마리 돌아왔어요!`:state.adventures.length?`${state.adventures.length}마리 모험 중`:'별을 이곳으로 ↗';if(door.textContent!==label)door.textContent=label;}
+ const skyTrip=state.starTrips?.trip&&$('#modal:not(.hidden) [data-sky-trip]');
+ if(skyTrip&&state.starTrips.trip.end<=now){
+  const label=tripCopy('귀환 보상 보기','View return rewards');
+  if(skyTrip.textContent!==label)skyTrip.textContent=label;
+ }
  const rewardTab=$('#modal:not(.hidden) [data-trip-tab="discover"].trip-tab');
  if(rewardTab){const count=rewardTab.querySelector('.lumi-reward-count');if(count){const changed=Number(count.textContent)!==ready;count.hidden=!ready;count.textContent=String(ready);if(changed&&$('.trip-book-content')&&!$('.sky-view')&&(!$('.desk-entry')||rewardTab.getAttribute('aria-pressed')==='true'&&!$('.survey-back'))){openTrips(rewardTab.getAttribute('aria-pressed')==='true'?'discover':'trip');return;}}}
  if(!adventureDialogOpen)return;

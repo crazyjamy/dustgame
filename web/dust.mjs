@@ -4072,7 +4072,9 @@ function showDesign(id){
    button.dataset.confirmCraft='1';
    button.textContent=tripCopy('그대로 제작','Craft anyway');
    button.removeAttribute('aria-label');
-   first.focus();return;
+   first.focus({preventScroll:true});
+   button.closest('.variant-preview').scrollIntoView({block:'nearest',behavior:'instant'});
+   return;
   }
   if(!applyVariant(state,id,choice))return;
   const enabled=document.querySelectorAll('#modal [data-variant-choice]:enabled');

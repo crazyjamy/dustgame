@@ -88,7 +88,15 @@ try {
         await page.setViewportSize({width,height:568});
         await page.addInitScript(s=>localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s)),state);
         await page.goto('http://design.test/index.html');
-        for(const selector of ['#beginPlaying','[data-page=storage]','#storage-tab-furniture','[data-furniture-story^=rug]','[data-design=rug]','[data-variant-choice=new]']){
+        await page.click('#beginPlaying');
+        await page.waitForSelector('.selected .life-bubble');
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+        assert.ok(await page.evaluate(()=>{
+          const speech=document.querySelector('.selected .life-bubble').getBoundingClientRect();
+          const button=document.querySelector('.birth-glow').getBoundingClientRect();
+          return speech.height>0&&button.height>0&&(speech.bottom<=button.top||speech.top>=button.bottom);
+        }),'선택한 별의 말풍선과 새 별 만나기 버튼이 겹침');
+        for(const selector of ['[data-page=storage]','#storage-tab-furniture','[data-furniture-story^=rug]','[data-design=rug]','[data-variant-choice=new]']){
           await page.locator(selector).first().click();
         }
         const choices=page.locator('.variant-preview:has([data-confirm-craft]) button');

@@ -872,6 +872,7 @@ function render({resumeStorage=false}={}){stopLiveMotion();if(dustPopupUid!==nul
  }
  main.dataset.pageView=page;
  main.innerHTML=page==='explore'?renderDesk():page==='room'?renderRoom():page==='mix'?renderMix():page==='shop'?renderShop():page==='storage'?renderStorage():renderCollection();document.querySelectorAll('.navigation button').forEach(button=>{const active=button.dataset.page===page;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});tick(false);if(page==='explore')attachDesk();
+ watchRoomSpeech();
  if(page==='room'&&!saveBlocked&&!state.seenMatureHomeNote&&roomResidents(state).some(d=>level(d.xp)>=6)){
   main.insertAdjacentHTML('beforeend','<aside class="afterword-change"><p>'+tripCopy('조금 떨어져 보니 다 자란 별들이 한눈에 들어와요. 별 상세를 열면 다시 가까이에서 만날 수 있어요.','From here you can see your fully grown stars together. Open a star’s details to see it up close again.')+'</p><button type="button" class="button secondary" data-mature-note-ok>'+tripCopy('확인','Got it')+'</button></aside>');
   main.querySelector('[data-mature-note-ok]').onclick=e=>{state.seenMatureHomeNote=true;save();e.currentTarget.closest('aside').remove();};
@@ -1957,7 +1958,7 @@ function focusRoomDust(uid,showPopup=false){
   enterSurface(popup.firstElementChild);
   enterSections(popup.firstElementChild);
  }
- updateGoldUI();updateLifeView();
+ updateGoldUI();updateLifeView();watchRoomSpeech();
 }
 function adventureDoor(){return `<button class="adventure-keeper" id="adventureDoor" data-badge="" aria-label="은하계 요정 루미 · 탐험 관리"><span class="keeper-gate" aria-hidden="true">${icon('residents')}</span><span class="keeper-character">${icon('keeper')}</span><b>모험 관리인 루미</b><small>탐험 수첩</small><span id="adventureDoorStatus">별을 이곳으로 ↗</span></button>`;}
 function rewardAmount(symbol, label, amount, kind='material'){
@@ -2823,6 +2824,30 @@ function lifePresentation(d,scene){
  const voice=early||personal||restVoice?bondCopy(bond):'';
  const classes=[...(personal?['character-active','character-'+d.id]:[]),early?'growth-bond-active':'',early&&!bond.speech?'growth-bond-narrative':'',near?'cozy':'',pair&&!personal?'social-'+pair.kind:'',r.settled?'story-settled':'',r.keepsake?'story-traveler':'',storyText||early||restVoice||personal&&active?'story-speaking':''].filter(Boolean);
  return {classes,label:storyText?(variedStory?bondCopy(variedStory):displayCopy(storyText)):pair&&!personal?displayCopy(pair.kind==='nap'?'zzz · 함께 낮잠':'♪ 함께 놀아요'):voice};
+}
+// Observe just the current speaker. Text, font and viewport changes can all
+// change the height of a bubble, even when the star stays in the same spot.
+var speechObserver;
+function watchRoomSpeech(){
+ speechObserver?.disconnect();
+ const bubble=$('.care-mode .room-dust.selected .life-bubble'),glow=$('.care-mode .birth-glow');
+ if(!bubble||!glow||typeof ResizeObserver==='undefined')return;
+ speechObserver??=new ResizeObserver(()=>{
+  const el=$('.care-mode .room-dust.selected .life-bubble'),button=$('.care-mode .birth-glow');
+  if(!el||!button)return;
+  const box=el.getBoundingClientRect(),target=button.getBoundingClientRect();
+  const offset=Number(el.dataset.speechOffset)||0;
+  const top=box.top-offset,bottom=box.bottom-offset;
+  const overlaps=box.width&&box.left<target.right&&box.right>target.left&&bottom>target.top&&top<target.bottom;
+  const below=el.closest('.room-dust').dataset.speechBelow==='true';
+  const shift=!overlaps?0:below?Math.ceil(target.bottom-top+6):Math.floor(target.top-bottom-6);
+  if(shift!==offset){
+   el.dataset.speechOffset=String(shift);
+   el.style.translate=shift?'0 '+shift+'px':'';
+  }
+ });
+ speechObserver.observe(bubble);
+ speechObserver.observe(glow.parentElement);
 }
 function lifeBubble(d,label){return `<span class="life-bubble" data-life-bubble="${d.uid}" aria-hidden="true">${esc(label)}</span>`;}
 function preferenceDetails(d,star,resident){
@@ -4978,7 +5003,7 @@ async function switchPracticeMode(next){
 }
 function devToolbar(){
  const isGalaxy=activeScene?.mode==='galaxy';
- const label=isGalaxy?tripCopy('시작 Lv.','Start Lv.')+dev.galaxySceneLevel(activeScene):activeScene?.mode==='skyEnd'?tripCopy('마지막 성장 지도 · Lv.100','Growth map · Lv.100'):activeScene?.mode==='zones'?tripCopy('은하계 공간 · Lv.20','Galaxy zones · Lv.20'):esc(dev.sceneLabel(activeScene));
+ const label=activeScene?.mode==='bondDaily'?esc(displayCopy(getDust(activeScene.star).name)+' Lv.'+activeScene.rank+' · '+tripCopy('일상과 기억','Everyday memories')):isGalaxy?tripCopy('시작 Lv.','Start Lv.')+dev.galaxySceneLevel(activeScene):activeScene?.mode==='skyEnd'?tripCopy('마지막 성장 지도 · Lv.100','Growth map · Lv.100'):activeScene?.mode==='zones'?tripCopy('은하계 공간 · Lv.20','Galaxy zones · Lv.20'):esc(dev.sceneLabel(activeScene));
  return `<nav class="dev-toolbar" aria-label="DEV 도구">
   <span class="dev-context"><b>DEV</b><span>${label}</span></span>
   <button type="button" data-dev-scenes>${tripCopy('장면 선택','Choose scene')}</button>

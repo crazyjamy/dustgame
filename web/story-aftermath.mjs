@@ -122,5 +122,5 @@ export function roomStoryReaction(s,d,{near=false,other=null}={}){
  else if(near&&favorite?.read){text=complete?journeyFor(d).ending:p.atHome;tone='favorite';}
  else if(route?.read){text=p.onReturn;tone='route';}
  else if(complete){text=journeyFor(d).ending;tone='complete';}
- return {text,tone,keepsake:!!route?.read,settled:complete};
+ return {text,tone,...(tone==='friend'?{friendName:star(other.id).name}:{}),keepsake:!!route?.read,settled:complete};
 }

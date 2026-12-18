@@ -1,3 +1,4 @@
+import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {relatedZonePlan,applyRelatedZonePlan} from './related-zones.mjs?v=galaxy-stories-100-20261213';
 import {zoneCount,currentZone,starZone,propZone,zoneLabel,zoneTitle,renameZone,placedProps,viewZone,transferZone,distributeZones,visibleDrops,setStarZone} from './galaxy-zones.mjs?v=galaxy-stories-100-20261213';
 import {visitors,guestLevel,craftedStops,visitStory} from './guest-memories.mjs?v=galaxy-stories-100-20261213';
@@ -495,7 +496,7 @@ function renderStorage(){
  }).join('');
  return `<div class="collection-tabs" role="tablist" aria-label="보관함 분류">${tabs}</div><section id="storagePanel" role="tabpanel" aria-labelledby="storage-tab-${storageTab}">${storageTab==='stars'?storedStars():ownedFurnitureShelf()}</section>`;
 }
-function storedStars(){const all=state.dusts.filter(d=>d.stored);return `<section class="inventory-shelf"><div class="storage-note"><span>보관한 별 <b>${all.length}</b> / ${storageCapacity(state)}마리</span><small>${tripCopy('은하계 빈자리','Free galaxy spaces')} ${Math.max(0,roomCapacity(state)-homeCount(state))} · ${tripCopy('꺼내면 이어서 키울 수 있어요.','Resume growing when returned.')}</small></div>${all.length?recordGroup(all.map(d=>{const info=getDust(d.id),num=copies(d.id).findIndex(x=>x.uid===d.uid)+1;return `<article class="storage-card" data-card-surface="row">${dustPortrait(d,journeyComplete(d))}<div><h2 data-card-part="title">${esc(dustName(d))}${copies(d.id).length>1?' #'+num:''}</h2><p data-card-part="description">${finalStar(state,d)?completionLabel()+' · '+inheritedLabel():'Lv.'+level(d.xp)+' · '+growthName(level(d.xp))}</p><span class="storage-story-count" data-card-part="meta">이야기 ${unlockedStories(d)} / 5</span></div><div class="storage-actions" data-card-part="actions">${level(d.xp)>=5?`<button class="text-button" data-rename="${d.uid}" aria-label="${esc(dustName(d))} · 별명 짓기" title="별명 짓기">${uiIcon('edit')}</button>`:''}<button class="text-button" data-detail="${d.id}" data-detail-uid="${d.uid}" aria-label="${esc(dustName(d))} · 별 상세" title="별 상세">${uiIcon('story')}</button><button class="button primary action-compact" data-take-out="${d.uid}" aria-label="${esc(dustName(d))} · 꺼내서 키우기" title="꺼내서 키우기">${tripCopy('꺼내기','Return')}</button></div></article>`}),'storage-grid storage-row-group','spaced','group'):`<div class="empty-storage" data-card-surface="card"><span>${uiIcon('storage')}</span><h2 data-card-part="title">아직 쉬고 있는 별이 없어요.</h2><p data-card-part="description">별의 은하계에서 ‘보관하기’를 눌러보세요.<br>모든 성장 기록은 그대로 남아요.</p><button class="button secondary" data-card-part="action" data-page="room">별의 은하계로 →</button></div>`}</section>`;}
+function storedStars(){const all=state.dusts.filter(d=>d.stored);return `<section class="inventory-shelf"><div class="storage-note"><span>보관한 별 <b>${all.length}</b> / ${storageCapacity(state)}마리</span><small>${tripCopy('은하계 빈자리','Free galaxy spaces')} ${Math.max(0,roomCapacity(state)-homeCount(state))} · ${tripCopy('꺼내면 이어서 키울 수 있어요.','Resume growing when returned.')}</small></div>${pairShelf()}${all.length?recordGroup(all.map(d=>{const info=getDust(d.id),num=d.uid;return `<article class="storage-card" data-card-surface="row">${dustPortrait(d,journeyComplete(d))}<div><h2 data-card-part="title">${esc(dustName(d))}${copies(d.id).length>1?' #'+num:''}</h2><p data-card-part="description">${finalStar(state,d)?completionLabel()+' · '+inheritedLabel():'Lv.'+level(d.xp)+' · '+growthName(level(d.xp))}</p><span class="storage-story-count" data-card-part="meta">이야기 ${unlockedStories(d)} / 5</span></div><div class="storage-actions" data-card-part="actions">${level(d.xp)>=5?`<button class="text-button" data-rename="${d.uid}" aria-label="${esc(dustName(d))} · 별명 짓기" title="별명 짓기">${uiIcon('edit')}</button>`:''}<button class="text-button" data-detail="${d.id}" data-detail-uid="${d.uid}" aria-label="${esc(dustName(d))} · 별 상세" title="별 상세">${uiIcon('story')}</button><button class="button primary action-compact" data-take-out="${d.uid}" aria-label="${esc(dustName(d))} · 꺼내서 키우기" title="꺼내서 키우기">${tripCopy('꺼내기','Return')}</button></div></article>`}),'storage-grid storage-row-group','spaced','group'):`<div class="empty-storage" data-card-surface="card"><span>${uiIcon('storage')}</span><h2 data-card-part="title">아직 쉬고 있는 별이 없어요.</h2><p data-card-part="description">별의 은하계에서 ‘보관하기’를 눌러보세요.<br>모든 성장 기록은 그대로 남아요.</p><button class="button secondary" data-card-part="action" data-page="room">별의 은하계로 →</button></div>`}</section>`;}
 function renderEmptyRoom(){
  const c=counts();
  const goal=c.total===0&&Object.keys(state.departedStars||{}).length?nextGoal(state):null;
@@ -817,7 +818,7 @@ function growthReaderBody(d,story,index,firstRead){
 function growthReaderNote(story,firstRead){
  return story.observation?observationNote(story.observation,story.source[1],firstRead):`<a class="story-source" aria-label="관측 자료" href="${esc(story.source[1])}" target="_blank" rel="noopener noreferrer">${esc(story.source[0])} ↗</a>`;
 }
-function storyBook(uid,index=null){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),result=readGrowthStory(d,index);if(!result.ok)return toast(result.message);observeLife(state);save();render();storyModal('growth',()=>storyBook(uid,index),result.story.title,`${growthReaderBody(d,result.story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(result.story,firstRead)}${storyNavigation(tripCopy,index>0 && `data-chapter="${uid}:${index-1}"`,index+1<count && `data-chapter="${uid}:${index+1}"`,tripCopy('성장 이야기','Growth stories'),index+1,count)}${index+1>=count&&count<5?`<p class="next-story-hint help-text">다음 이야기는 Lv.${count+2}에 열려요.</p>`:''}${journeyExtra(d,true)}</div>`,null,{key:'growth-list',open:()=>storyList(uid)});playStoryEmotion(d,'growth',index,firstRead);}
+async function storyBook(uid,index=null,guided=false){const before=guided&&structuredClone(state);const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),result=readGrowthStory(d,index);if(!result.ok)return toast(result.message);observeLife(state);if(guided){if(!await saveReward(before))return;}else save();render();storyModal('growth',()=>storyBook(uid,index,guided),result.story.title,`${growthReaderBody(d,result.story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(result.story,firstRead)}${storyNavigation(tripCopy,index>0 && `data-chapter="${uid}:${index-1}"`,index+1<count && `data-chapter="${uid}:${index+1}"`,tripCopy('성장 이야기','Growth stories'),index+1,count)}${index+1>=count&&count<5?`<p class="next-story-hint help-text">다음 이야기는 Lv.${count+2}에 열려요.</p>`:''}${journeyExtra(d,true)}</div>`,null,guided?null:{key:'growth-list',open:()=>storyList(uid)});playStoryEmotion(d,'growth',index,firstRead);}
 let roomDrag=null,moveReady=null,suppressRoomClickUntil=0;
 let suppressDustClickUntil=0;
 async function petDetail(dust){
@@ -1169,7 +1170,65 @@ function mergeZone(d,result=false){
  return `<small class="merge-zone" translate="no">${esc(result?tripCopy('합친 뒤 남는 곳 · ','After merging · ')+label:label)}</small>`;
 }
 function openMerge(uid){const pair=firstSolaPair(state,uid);if(pair)return previewMerge(...pair);const d=state.dusts.find(d=>d.uid===uid);if(!d||d.stored||isAway(state,uid))return toast('은하계에 있는 별을 골라주세요.');const matches=mergeCandidates(state,uid),info=getDust(d.id);if(!matches.length&&firstSola(state)?.uid===uid)return prepareFirstStory(uid);modal('온기를 모아, 한 뼘 더.',`<div class="merge-intro">${dustPortrait(d,journeyComplete(d))}<h3>${esc(dustName(d))} · Lv.${level(d.xp)}</h3>${mergeZone(d)}</div>${matches.length?`<h3 class="merge-list-title">함께 합칠 친구를 골라주세요</h3><div class="merge-options">${matches.map(x=>`<button class="merge-option" data-merge-preview="${uid}:${x.uid}">${dustPortrait(x)}<span><b>${esc(dustName(x))} · Lv.${level(x.xp)}</b><small>별 #${x.uid} · 이야기 ${x.readStories.length}편 읽음</small>${mergeZone(x)}</span><i>선택 →</i></button>`).join('')}</div>`:`<p class="merge-empty">은하계에 같은 종류의 ${info.name} 친구가 한 마리 더 필요해요.<br>보관함에서 꺼내거나, 작은 빛에서 같은 친구를 만나보세요.<br>모험 중인 친구는 돌아온 뒤 합칠 수 있어요.</p><button class="button primary full" data-recipe="${d.id}">이 친구의 탄생 재료 고르기 →</button><button class="text-button detail-link" data-page="storage">보관함 살펴보기</button>`}`);}
-function previewMerge(uid,otherUid){
+function pairButton(p,action,label,primary=false){
+ return `<button class="button ${primary?'primary':'secondary'} full" data-pair-action="${action}" data-pair-key="${pairKey(p)}">${label}</button>`;
+}
+function pairTitle(p){
+ const species=displayCopy(getDust(p.stars[0].id).name);
+ return species+' · '+(p.stage==='merged'?tripCopy('첫 이야기','First story'):p.stage==='taken'?tripCopy('꺼낸 두 별','Your two stars'):tripCopy('첫 이야기를 열 수 있어요','Unlock the first story'));
+}
+function pairClue(goal){
+ const p=storagePair(state);
+ if(!p||p.stage!=='offer'||goal?.action==='storage'&&goal.species===p.stars[0].id)return '';
+ return recordGroup([storyRow({title:pairTitle(p),label:tripCopy('보관함에서 보기','View in storage'),action:`data-pair-action="show" data-pair-key="${pairKey(p)}"`,icon:'next'})],'','divided','group');
+}
+function pairShelf(){
+ const p=storagePair(state);
+ if(!p)return '';
+ const label=p.stage==='offer'?tripCopy('두 별 꺼내기','Bring out both stars'):p.stage==='taken'?tripCopy('합치기 확인','Review merge'):tripCopy('첫 이야기와 보관','First story and storage');
+ return `<section class="nari-companion-card" data-card-surface="card" data-card-layout="related"><h3 data-card-part="title">${esc(pairTitle(p))}</h3><p data-card-part="description">${pairNames(p)}</p>${pairButton(p,'review',label,true)}</section>`;
+}
+function pairNames(p){
+ return p.stars.map(d=>`${esc(dustName(d))} #${d.uid} · Lv.${level(d.xp)}`).join('<br>');
+}
+function pairChoices(p){
+ const merged=p.stage==='merged',read=p.stars[0].readStories.includes(0);
+ modal(esc(pairTitle(p)),`<div class="merge-confirm"><p>${pairNames(p)}</p><div class="merge-actions">
+  ${merged?pairButton(p,'read',read?tripCopy('첫 이야기 다시 읽기','Reread first story'):tripCopy('첫 이야기 읽기','Read first story'),!read):''}
+  ${pairButton(p,'rest',merged?tripCopy('다시 보관','Return to storage'):tripCopy('두 별 다시 보관','Store both stars'),!merged||read)}
+  ${pairButton(p,'keep',merged?tripCopy('은하계에 두기','Keep in galaxy'):tripCopy('그대로 두기','Leave both in galaxy'))}
+ </div></div>`);
+ reopenPanel=()=>{const current=storagePair(state);if(pairKey(current)===pairKey(p))pairChoices(current);else close();};
+}
+document.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-pair-action]');
+ if(!button||committing||saveConflict)return;
+ const {pairAction:action,pairKey:key}=button.dataset,p=storagePair(state);
+ const changed=()=>{close();render();toast(tripCopy('별과 빈자리를 다시 확인해 주세요.','Check the stars and free spaces again.'));};
+ if(!p||pairKey(p)!==key)return changed();
+ const [a,b]=p.stars;
+ if(action==='show')return openStorage();
+ if(action==='cancel')return pairChoices(p);
+ if(action==='review'){
+  if(p.stage==='merged')return pairChoices(p);
+  if(p.stage==='taken')return previewMerge(a.uid,b.uid,p);
+  const n=homeCount(state);
+  return modal(tripCopy('두 별을 꺼낼까요?','Bring out both stars?'),`<div class="merge-confirm"><p>${pairNames(p)}</p>
+   <p>${tripCopy('은하계 배치','In galaxy')} ${n} → ${n+2} / ${roomCapacity(state)}<br>${tripCopy('합치기는 다음 화면에서 선택해요.','Choose whether to merge on the next screen.')}</p>
+   <div class="merge-actions">${pairButton(p,'take',tripCopy('두 별 꺼내기','Bring out both stars'),true)}<button class="button secondary full" data-close-modal>${tripCopy('취소','Cancel')}</button></div></div>`);
+ }
+ if(action==='read'&&p.stage==='merged')return storyBook(a.uid,0,true);
+ const before=state,next=pairChange(state,key,action);
+ if(!next)return changed();
+ state=next;
+ if(!await saveReward(before))return;
+ render();
+ if(action==='take')return previewMerge(a.uid,b.uid,storagePair(state));
+ if(action==='merge'){sounds.play('birth');return pairChoices(storagePair(state));}
+ close();
+ toast(action==='rest'?tripCopy('다시 보관했어요.','Returned to storage.'):tripCopy('은하계에 남겨 두었어요.','Kept in the galaxy.'));
+});
+function previewMerge(uid,otherUid,guided=null){
  const pair=firstSolaPair(state,uid);
  const onboarding=pair?.includes(otherUid)&&uid!==otherUid;
  if(onboarding)[uid,otherUid]=pair;
@@ -1185,8 +1244,8 @@ function previewMerge(uid,otherUid){
    <p>${onboarding?'처음 만난 솔라가 빛방울로 자라요. 두 솔라가 한 마리가 되고 첫 이야기가 열려요.':`#${uid}가 자라고 #${otherUid}는 합쳐져요.<br>읽은 이야기는 모두 남고, 쌓인 골드는 받아요.<br>별명과 위치는 #${uid}의 기록을 사용해요.`}</p>
   </div>
   <div class="merge-actions">
-   <button class="button primary full" data-confirm-merge="${uid}:${otherUid}">${onboarding?'솔라 키우기':'합치기'}</button>
-   <button class="button secondary full" ${onboarding?'data-close-modal':`data-open-merge="${uid}"`}>${onboarding?'돌아가기':'다시 고르기'}</button>
+   ${guided?pairButton(guided,'merge',tripCopy('합치기','Merge'),true)+pairButton(guided,'cancel',tripCopy('합치기 취소','Cancel merge')):`<button class="button primary full" data-confirm-merge="${uid}:${otherUid}">${onboarding?'솔라 키우기':'합치기'}</button>
+   <button class="button secondary full" ${onboarding?'data-close-modal':`data-open-merge="${uid}"`}>${onboarding?'돌아가기':'다시 고르기'}</button>`}
   </div>
  </div>`);
 }
@@ -3247,7 +3306,7 @@ function openQuestGuide(focusSection,highlightQuest=false){
   const companion=state.dusts.find(d=>d.uid===state.selectedUid&&remainingCompanion(state,d))||state.dusts.find(d=>remainingCompanion(state,d));
   const care=companion?`<section class="nari-companion-card" data-card-surface="card" data-card-layout="related"><h3 data-card-part="title">${tripCopy('성장 완료한 종류의 작은 별','Companions of a completed species')}</h3><p data-card-part="description">${esc(companionHint(companion))}</p><button class="button secondary full" data-card-part="action" data-detail="${companion.id}" data-detail-uid="${companion.uid}">${esc(dustName(companion))} · ${tripCopy('별 상세보기','View star')}</button></section>`:'';
   const growthGoal=collectionGrowthGoal(state);
-  html=`${care}<section class="mission-section" data-card-surface="group" id="missionCollection" tabindex="-1"><h3 data-card-part="title">${growthGoal?tripCopy('다음 성장 목표','Next growth goal'):'다음에 만날 별'}</h3>${collectionTargetContent(growthGoal)}</section>${themeClues()}`;
+  html=`${care}<section class="mission-section" data-card-surface="group" id="missionCollection" tabindex="-1"><h3 data-card-part="title">${growthGoal?tripCopy('다음 성장 목표','Next growth goal'):'다음에 만날 별'}</h3>${collectionTargetContent(growthGoal)}</section>${pairClue(growthGoal)}${themeClues()}`;
  }else{
   html=missionProgress();
  }
@@ -4873,7 +4932,7 @@ function openSceneMenu(){
  });
  if(!previewEnabled)return openPicker();
  const pick=activeScene||dev.normalizeScene({mode:'detail',star:'lemon'});
- const english={skyPlanner:'Constellations · Observation planner',bondDaily:'Bonding · Everyday memories',bondGrowth:'Bonding · Growth stage',denseLife:'Bond performance · 50 stars',growthPair:'Growth goal · merge pair',growthObserve:'Growth goal · final observation',stockEmpty:'Discovery · no material',stockGiftDone:'Discovery · no material after gift',afterShort:'Discovery · one material short',afterOrnament:'Discovery · ornament ready',afterGift:'Discovery · gifts complete',shelterStart:'Tutorial · start',shelterReady:'Tutorial · before final memory',galaxy:'Galaxy level comparison',zones:'Galaxy zones · Lv.20',guest:'Today’s visitor · Lv.30',album:'Star memories',friends:'Two stars together',studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return',returnFinal:'Expedition · fifth story',returnGift:'Expedition · gift recommendation',returnAlternate:'Expedition · choose another star'};
+ const english={storagePair:'Storage · First story',skyPlanner:'Constellations · Observation planner',bondDaily:'Bonding · Everyday memories',bondGrowth:'Bonding · Growth stage',denseLife:'Bond performance · 50 stars',growthPair:'Growth goal · merge pair',growthObserve:'Growth goal · final observation',stockEmpty:'Discovery · no material',stockGiftDone:'Discovery · no material after gift',afterShort:'Discovery · one material short',afterOrnament:'Discovery · ornament ready',afterGift:'Discovery · gifts complete',shelterStart:'Tutorial · start',shelterReady:'Tutorial · before final memory',galaxy:'Galaxy level comparison',zones:'Galaxy zones · Lv.20',guest:'Today’s visitor · Lv.30',album:'Star memories',friends:'Two stars together',studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return',returnFinal:'Expedition · fifth story',returnGift:'Expedition · gift recommendation',returnAlternate:'Expedition · choose another star'};
  const modes=Object.entries(dev.sceneNames).map(([id,name])=>({id,name:tripCopy(name,english[id])}));
  openPicker(`<div class="dev-picker">
   <p>${tripCopy('확인할 장면에서 바로 시작해요. 연습 기록은 이 탭에 따로 저장돼요.','Jump to a scene. Practice progress is saved separately in this tab.')}</p>
@@ -4898,7 +4957,7 @@ function openSceneMenu(){
   const updateFields=()=>{
    const rank=$('#devSceneRank')?.value||pick.rank;
    const entry=$('#devSceneEntry')?.value||pick.entry;
-   star.closest('label').hidden=['skyPlanner','denseLife','empty','expansion','studio','skyEnd','guest','zones','galaxy','shelterStart','shelterReady','returnFinal','returnGift','returnAlternate','afterShort','afterOrnament','afterGift','stockEmpty','stockGiftDone','growthPair','growthObserve'].includes(mode.value);
+   star.closest('label').hidden=['storagePair','skyPlanner','denseLife','empty','expansion','studio','skyEnd','guest','zones','galaxy','shelterStart','shelterReady','returnFinal','returnGift','returnAlternate','afterShort','afterOrnament','afterGift','stockEmpty','stockGiftDone','growthPair','growthObserve'].includes(mode.value);
    const showRank=['detail','merge','bondGrowth','bondDaily'].includes(mode.value);
    const levels=Array.from({length:mode.value==='merge'?5:6},(_,i)=>({id:i+1,name:'Lv.'+(i+1)+' · '+growthName(i+1)}));
    rankField.innerHTML=showRank?sceneField('devSceneRank',tripCopy('시작 레벨','Starting level'),levels,Math.min(rank,levels.length)):'';
@@ -4970,6 +5029,7 @@ function showActiveScene(){
    else if(d)detail(d.id,d.uid);
    break;
   case 'growthPair':case 'growthObserve':openQuestGuide('collection');break;
+  case 'storagePair':openQuestGuide('growth');break;
   case 'skyPlanner':calendarDay=today();skyPlanFilter='unfinished';skyPlanWeekend=false;skyPlanExpanded=false;openTrips('sky');break;
   case 'stockEmpty':case 'stockGiftDone':case 'afterShort':case 'afterOrnament':case 'afterGift':case 'newCard':case 'repeatCard':case 'returnFinal':case 'returnGift':case 'returnAlternate':openTrips();break;
   case 'story':showSceneStory(scene);break;

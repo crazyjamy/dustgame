@@ -14,15 +14,17 @@ export * from './dev-scenes.mjs?v=public-growth35-20261215';
 export const bondDailyEntries=[
  {id:'baseline',ko:'기존 성장 표현',en:'Original growth expression'},
  {id:'ordinary',ko:'일상 교감',en:'Everyday variation'},
+ {id:'thirdDay',ko:'세 번째 날의 교감',en:'Third day'},
  {id:'noMemory',ko:'기억이 없는 날',en:'No memories yet'},
  {id:'firstGift',ko:'첫 선물 기억 · Lv.3+',en:'First gift memory · Lv.3+'},
  {id:'favoriteGift',ko:'선호 선물 기억 · Lv.3+',en:'Favorite gift memory · Lv.3+'},
  {id:'placeMemory',ko:'설치물 추억 · Lv.3+',en:'Favorite place memory · Lv.3+'},
+ {id:'friendMemory',ko:'친구와 나눈 말 · Lv.3+',en:'A friend’s conversation · Lv.3+'},
  {id:'afterword',ko:'읽은 설치물 후일담 · Lv.3+',en:'Read favorite-place afterword · Lv.3+'},
  {id:'routeMemory',ko:'읽은 항로 후일담 · Lv.3+',en:'Read route afterword · Lv.3+'},
  {id:'completeMemory',ko:'성장 이야기 5편 완료 · Lv.6',en:'All five growth stories read · Lv.6'}
 ];
-export const bondDailyPhase=scene=>scene.entry==='baseline'?0:scene.entry==='ordinary'||['afterword','routeMemory','completeMemory'].includes(scene.entry)?1:3;
+export const bondDailyPhase=scene=>scene.entry==='baseline'?0:scene.entry==='thirdDay'?2:scene.entry==='ordinary'||['friendMemory','afterword','routeMemory','completeMemory'].includes(scene.entry)?1:3;
 const extra={storageLong:'보관함 · 별 67마리',storagePair:"보관함 · 첫 이야기",skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리'};
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
@@ -30,7 +32,7 @@ export function normalizeScene(input){
  if(input.mode==='bondDaily'){
   const scene=base.normalizeScene({...input,mode:'detail'});
   const entry=bondDailyEntries.some(e=>e.id===input.entry)?input.entry:'ordinary';
-  return {...scene,mode:'bondDaily',entry,rank:entry==='completeMemory'?6:['firstGift','favoriteGift','placeMemory','afterword','routeMemory'].includes(entry)?Math.max(scene.rank,3):scene.rank};
+  return {...scene,mode:'bondDaily',entry,rank:entry==='completeMemory'?6:['firstGift','favoriteGift','placeMemory','friendMemory','afterword','routeMemory'].includes(entry)?Math.max(scene.rank,3):scene.rank};
  }
  if(input.mode==='bondGrowth')return {...base.normalizeScene({...input,mode:'detail'}),mode:'bondGrowth'};
  return {mode:input.mode,star:'crumb',rank:5,entry:'greeting'};
@@ -70,6 +72,12 @@ export function sceneState(scene,now=Date.now()){
     if(!giveStarGift(s,d.uid,scene.entry==='favoriteGift'?material:(material+1)%3,past).ok)throw Error('invalid gift rehearsal');
    }else if(scene.entry==='placeMemory'){
     s.furnitureLevels[id]=3;observeLife(s,past);
+   }else if(scene.entry==='friendMemory'){
+    const friend={uid:s.nextUid++,id:d.id==='crumb'?'soot':'crumb',xp:4,stored:false,nickname:'',readStories:[]};
+    s.dusts.push(friend);startClock(s,friend,now);syncCollection(s);
+    s.roomPositions.dust[d.uid]={x:40,y:65};
+    s.roomPositions.dust[friend.uid]={x:49,y:65};
+    d.readStories=[0];observeLife(s,past);readAfterword(s,d.uid,'friend');
    }else if(scene.entry==='afterword'){
     d.readStories=[0];observeLife(s,past);readAfterword(s,d.uid,'favorite');
    }else if(scene.entry==='routeMemory'){

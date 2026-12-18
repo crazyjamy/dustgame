@@ -1,8 +1,8 @@
-import {firstSteps} from './progression.mjs?v=galaxy-stories-100-20261213';
-import {homeCount,roomCapacity} from './rooms.mjs?v=galaxy-stories-100-20261213';
-import {completedSpecies,farewellStatus} from './star-lifecycle.mjs?v=galaxy-stories-100-20261213';
-import {isAway} from './adventures.mjs?v=galaxy-stories-100-20261213';
-import {mergeCandidates,takeOutDust,storeDust,mergeDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
+import {firstSteps} from './progression.mjs?v=public-growth35-20261215';
+import {homeCount,roomCapacity} from './rooms.mjs?v=public-growth35-20261215';
+import {completedSpecies,farewellStatus} from './star-lifecycle.mjs?v=public-growth35-20261215';
+import {isAway} from './adventures.mjs?v=public-growth35-20261215';
+import {mergeCandidates,takeOutDust,storeDust,mergeDust} from './dust-engine.mjs?v=public-growth35-20261215';
 
 const unstarted=d=>d.xp<2&&!d.unknownStoryHistory&&Array.isArray(d.readStories)&&!d.readStories.length;
 export function storagePair(s){

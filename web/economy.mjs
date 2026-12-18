@@ -42,8 +42,22 @@ export const goldAmount=(s,d)=>goldUnits(s,d)/100;
 function pendingUnits(s,d,cycles){
  return (d.pricedUnits||0)+(cycles-(d.pricedCycles||0))*goldUnits(s,d);
 }
+// Expedition rewards and the travel slot remain locked until the player claims them.
+function productionPaused(s,d,now){
+ const t=s.starTrips?.trip;
+ if(d.stored||!t||t.uid!==d.uid||!Number.isFinite(t.end)||now<t.end)return d.stored||isAway(s,d.uid);
+ if(!t.productionResumed){
+  if(!t.goldPaused&&Number.isFinite(t.duration)&&t.duration>0){
+   const start=t.end-Math.round(t.duration*1000);
+   if(start>=0)pauseGoldClock(d,goldInterval(s,d),start);
+  }
+  d.goldAt=t.end+d.goldRemaining;
+  t.productionResumed=true;
+ }
+ return false;
+}
 export function lockProduction(s,d,now){
- const paused=d.stored||isAway(s,d.uid);
+ const paused=productionPaused(s,d,now);
  if(!paused)pauseGoldClock(d,goldInterval(s,d),now);
  d.pricedUnits=pendingUnits(s,d,d.goldBanked);
  d.pricedCycles=d.goldBanked;
@@ -54,6 +68,9 @@ function beforeChange(s,id,now){
 }
 export function startClock(s,d,now=Date.now()){if(d.sparkleDropDay===undefined)startDailySparkle(d,now);d.goldAt=now+goldInterval(s,d);d.goldRemaining=goldInterval(s,d);d.goldBanked=0;d.pricedCycles=0;d.pricedUnits=0;}
 export function initEconomy(s,now=Date.now()){
+ const ledger=s.moaGold;
+ if(ledger!==undefined&&(!ledger||!Number.isSafeInteger(ledger.day)||!Number.isInteger(ledger.remainder)||ledger.remainder<0||ledger.remainder>3||!ledger.pending||typeof ledger.pending!=='object'||Array.isArray(ledger.pending)||Object.entries(ledger.pending).some(([key,n])=>!/^\d+$/.test(key)||!Number.isSafeInteger(n)||n<1)))throw Error('invalid first gold');
+ if(s.moaDiscountDay!==undefined&&!Number.isSafeInteger(s.moaDiscountDay))throw Error('invalid discount day');
  if(s.gold===undefined)s.gold=180;
  initRoomGrowth(s);
  if(s.ownedFurniture===undefined)s.ownedFurniture=[];
@@ -70,24 +87,45 @@ export function initEconomy(s,now=Date.now()){
  for(const d of s.dusts){
   const fresh=d.goldAt===undefined,i=DUSTS.findIndex(x=>x.id===d.id),oldInterval=Math.round((20+i*3)*1000*lampFactor(s));if(fresh)startClock(s,d,now);
   if(!Number.isFinite(d.goldAt)||d.goldAt<0||!Number.isFinite(d.goldRemaining)||d.goldRemaining<0)throw Error('invalid clock');
-  if(d.goldBanked===undefined){d.goldBanked=(d.stored||isAway(s,d.uid))&&d.goldRemaining===0?1:0;if(d.goldRemaining===0)d.goldRemaining=migrating&&!fresh?oldInterval:goldInterval(s,d);}
+  if(d.goldBanked===undefined){d.goldBanked=(productionPaused(s,d,now))&&d.goldRemaining===0?1:0;if(d.goldRemaining===0)d.goldRemaining=migrating&&!fresh?oldInterval:goldInterval(s,d);}
   if(!Number.isSafeInteger(d.goldBanked)||d.goldBanked<0||d.goldBanked>10000)throw Error('invalid gold bank');
   const {pricedCycles=0,pricedUnits=0,petDay=-1,careBonus=0}=d;
   if(!Number.isSafeInteger(pricedCycles)||pricedCycles<0||pricedCycles>d.goldBanked||!Number.isSafeInteger(pricedUnits)||pricedUnits<100*pricedCycles||pricedUnits>1200*pricedCycles+99||!Number.isSafeInteger(petDay)||petDay< -1||!Number.isInteger(careBonus)||careBonus<0||careBonus>=100)throw Error('invalid earned production');
   if(d.goldRemaining<=0)throw Error('invalid remaining clock');
-  if(migrating&&!fresh)rescaleGoldClock(d,oldInterval,goldInterval(s,d),now,d.stored||isAway(s,d.uid));
+  if(migrating&&!fresh)rescaleGoldClock(d,oldInterval,goldInterval(s,d),now,productionPaused(s,d,now));
  }
  s.goldClockVersion=2;
  initDesk(s);initNicknames(s);initRoomMemory(s);initCollection(s);initDailySparkles(s,now);return initRoomLayout(s);
 }
-export function goldProduction(s,d,now=Date.now()){const paused=d.stored||isAway(s,d.uid),clock=goldClock(d,goldInterval(s,d),now,paused);return {...clock,paused,amount:Math.floor(pendingUnits(s,d,clock.cycles)/100)};}
+export function goldProduction(s,d,now=Date.now()){const paused=productionPaused(s,d,now),clock=goldClock(d,goldInterval(s,d),now,paused);return {...clock,paused,amount:Math.floor(pendingUnits(s,d,clock.cycles)/100)};}
 export function goldReady(s,d,now=Date.now()){const p=goldProduction(s,d,now);return !p.paused&&p.cycles>0;}
 export function pauseGold(s,d,now=Date.now()){pauseGoldClock(d,goldInterval(s,d),now);}
-export function collectGold(s,uid,now=Date.now()){
- const d=s.dusts.find(x=>x.uid===uid);if(!d||!goldReady(s,d,now))return {ok:false,message:'골드가 모일 때까지 조금 기다려주세요.'};
- const clock=goldProduction(s,d,now),amount=clock.amount;s.gold+=amount;d.pricedUnits=pendingUnits(s,d,clock.cycles)%100;d.pricedCycles=0;d.goldBanked=0;d.goldRemaining=clock.remaining;d.goldAt=now+clock.remaining;const day=Math.floor((now+9*3600000)/86400000),candle=activeLevel(s,'candle'),first=candle&&s.furnitureDaily.candleDay<day?candle*2:0;if(s.furnitureDaily.candleDay<day)s.furnitureDaily.candleDay=day;const sparkles=syncReceiver(s,now,true)+first;s.sparkles+=sparkles;return {ok:true,amount,sparkles};
+const koreaDay=now=>Math.floor((now+9*3600000)/86400000);
+function firstGold(s,d,amount,now){
+ if(!s.fairyOwned||s.roomLevel>=100||amount<=0)return 0;
+ const day=koreaDay(now);
+ if(!s.moaGold||s.moaGold.day<day){
+  const pending={};
+  for(const star of s.dusts){
+   if(!star.stored&&!isAway(s,star.uid)){
+    const n=goldProduction(s,star,now).amount;
+    if(n>0)pending[star.uid]=n;
+   }
+  }
+  s.moaGold={day,pending,remainder:0};
+ }
+ const ledger=s.moaGold;
+ if(ledger.day!==day||!Object.hasOwn(ledger.pending,d.uid))return 0;
+ const units=Math.min(amount,ledger.pending[d.uid])+ledger.remainder;
+ delete ledger.pending[d.uid];
+ ledger.remainder=units%4;
+ return Math.floor(units/4);
 }
-export function collectAllGold(s,now=Date.now()){if(!s.fairyOwned)return {ok:false,amount:0,message:'골드 모으는 요정을 먼저 데려와 주세요.'};let amount=0,sparkles=0;for(const d of s.dusts){const r=collectGold(s,d.uid,now);if(r.ok){amount+=r.amount;sparkles+=r.sparkles;}}return {ok:amount>0,amount,sparkles};}
+export function collectGold(s,uid,now=Date.now()){
+ const d=s.dusts.find(x=>x.uid===uid);if(!d||isAway(s,uid)||!goldReady(s,d,now))return {ok:false,message:'골드가 모일 때까지 조금 기다려주세요.'};
+ const clock=goldProduction(s,d,now),bonus=firstGold(s,d,clock.amount,now),amount=clock.amount+bonus;s.gold+=amount;d.pricedUnits=pendingUnits(s,d,clock.cycles)%100;d.pricedCycles=0;d.goldBanked=0;d.goldRemaining=clock.remaining;d.goldAt=now+clock.remaining;const day=Math.floor((now+9*3600000)/86400000),candle=activeLevel(s,'candle'),first=candle&&s.furnitureDaily.candleDay<day?candle*2:0;if(s.furnitureDaily.candleDay<day)s.furnitureDaily.candleDay=day;const sparkles=syncReceiver(s,now,true)+first;s.sparkles+=sparkles;return {ok:true,amount,sparkles,...(bonus?{bonus}:{})};
+}
+export function collectAllGold(s,now=Date.now()){if(!s.fairyOwned)return {ok:false,amount:0,message:'골드 모으는 요정을 먼저 데려와 주세요.'};let amount=0,sparkles=0,bonus=0;for(const d of s.dusts){const r=collectGold(s,d.uid,now);if(r.ok){amount+=r.amount;sparkles+=r.sparkles;bonus+=r.bonus||0;}}return {ok:amount>0,amount,sparkles,...(bonus?{bonus}:{})};}
 export function buyFairy(s){if(s.fairyOwned)return {ok:false,message:'이미 요정과 함께하고 있어요.'};if(s.sparkles<FAIRY_PRICE)return {ok:false,message:'반짝이가 조금 더 필요해요.'};s.sparkles-=FAIRY_PRICE;s.fairyOwned=true;return {ok:true};}
 export function buyMaterial(s,key,id,quantity=1){
  if(!lists[key]?.some(x=>x.id===id)||!Number.isInteger(quantity)||quantity<1||quantity>99)return {ok:false,message:'구매할 재료를 확인해주세요.'};
@@ -113,7 +151,7 @@ export function toggleFurniture(s,id,now=Date.now()){
  const old=s.dusts.map(d=>goldInterval(s,d)),on=installed(s,id);if(on)s.decorations=s.decorations.filter(x=>x!==id);else {s.decorations.push(id);setPropZone(s,id);}
  if(id==='musicbox')syncReceiver(s,now);
  if(id==='glassjar')s.furnitureDaily.jarAt=on?0:now+jarInterval(s);
- if(id==='lamp')s.dusts.forEach((d,i)=>{rescaleGoldClock(d,old[i],goldInterval(s,d),now,d.stored||isAway(s,d.uid));});
+ if(id==='lamp')s.dusts.forEach((d,i)=>{rescaleGoldClock(d,old[i],goldInterval(s,d),now,productionPaused(s,d,now));});
  return {ok:true,placed:!on};
 }
 
@@ -122,6 +160,6 @@ export function upgradeFurniture(s,id,now=Date.now()){
  beforeChange(s,id,now);
  const old=s.dusts.map(d=>goldInterval(s,d));s.gold-=price;s.furnitureLevels[id]=furnitureLevel(s,id)+1;
  if(id==='glassjar'&&installed(s,id))s.furnitureDaily.jarAt=Math.min(s.furnitureDaily.jarAt||Infinity,now+jarInterval(s));
- if(id==='lamp'&&installed(s,id))s.dusts.forEach((d,i)=>{rescaleGoldClock(d,old[i],goldInterval(s,d),now,d.stored||isAway(s,d.uid));});
+ if(id==='lamp'&&installed(s,id))s.dusts.forEach((d,i)=>{rescaleGoldClock(d,old[i],goldInterval(s,d),now,productionPaused(s,d,now));});
  return {ok:true,level:s.furnitureLevels[id],price};
 }

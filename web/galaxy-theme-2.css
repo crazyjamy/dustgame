@@ -402,6 +402,37 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .afterword-change { margin: 20px 0; padding: 16px; border-radius: var(--radius-field); text-align: start; background: #b6d6ff0a; border: 1px solid var(--color-glass-edge); }
 .afterword-change b { font-size: 14px; }
 .afterword-change p { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: var(--line-height-180); }
+/* Give the note its natural height and leave the remaining space to the galaxy. */
+.room-open #main:has(> .mature-home-note) { grid-template-rows: auto minmax(0, 1fr); }
+#main > .mature-home-note {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: var(--space-action);
+  margin: 0 var(--space-action);
+  padding: var(--space-related) var(--space-action);
+  background: var(--color-surface-raised);
+}
+#main > .mature-home-note p {
+  word-break: keep-all;
+  text-wrap: balance;
+  margin: 0;
+  line-height: var(--line-height-145);
+  color: var(--color-text-primary);
+}
+.mature-home-note .button {
+  flex: none;
+  width: auto;
+  min-width: var(--size-reading-target);
+  min-height: var(--size-reading-target);
+}
+@media (max-width: 700px) {
+  #main:has(> .mature-home-note) .care-mode .galaxy-portal {
+    top: 22%;
+    left: 68%;
+  }
+}
 .afterword-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .afterword-actions .button { min-height: 44px; font-size: 14px; }
 .return-afterword { padding: 18px; margin: 18px 0; border: 1px solid var(--color-reward-border); border-radius: var(--radius-card); }

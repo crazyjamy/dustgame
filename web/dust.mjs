@@ -874,7 +874,7 @@ function render({resumeStorage=false}={}){stopLiveMotion();if(dustPopupUid!==nul
  main.innerHTML=page==='explore'?renderDesk():page==='room'?renderRoom():page==='mix'?renderMix():page==='shop'?renderShop():page==='storage'?renderStorage():renderCollection();document.querySelectorAll('.navigation button').forEach(button=>{const active=button.dataset.page===page;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});tick(false);if(page==='explore')attachDesk();
  watchRoomSpeech();
  if(page==='room'&&!saveBlocked&&!state.seenMatureHomeNote&&roomResidents(state).some(d=>level(d.xp)>=6)){
-  main.insertAdjacentHTML('beforeend','<aside class="afterword-change"><p>'+tripCopy('조금 떨어져 보니 다 자란 별들이 한눈에 들어와요. 별 상세를 열면 다시 가까이에서 만날 수 있어요.','From here you can see your fully grown stars together. Open a star’s details to see it up close again.')+'</p><button type="button" class="button secondary" data-mature-note-ok>'+tripCopy('확인','Got it')+'</button></aside>');
+  main.insertAdjacentHTML('beforeend','<aside class="afterword-change mature-home-note"><p>'+tripCopy('별 상세에서 다 자란 별을 가까이 볼 수 있어요.','Open a grown star’s profile for a closer look.')+'</p><button type="button" class="button secondary" data-mature-note-ok>'+tripCopy('확인','Got it')+'</button></aside>');
   main.querySelector('[data-mature-note-ok]').onclick=e=>{state.seenMatureHomeNote=true;save();e.currentTarget.closest('aside').remove();};
  }
  if(memoryOrigin&&page!==memoryOrigin.page)main.insertAdjacentHTML('afterbegin',memoryBackButton(false));

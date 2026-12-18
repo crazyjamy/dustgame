@@ -26,4 +26,4 @@ export function giftFirst(s,option,now=Date.now()){
   return g.eligible&&!g.done&&g.known&&preferredMaterial(star.id)===option.material;
  });
 }
-export const distantSeconds=duration=>Math.max(90,1.5*duration);
+export const distantSeconds=duration=>Math.max(90000,Math.round(1500*duration))/1000;

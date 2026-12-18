@@ -61,3 +61,15 @@ test('distant time uses reduced duration, old timer persists and idle clock only
  assert.equal(collectGold(s,1,200000).amount,4);
  assert.equal(collectTrip(s,200000),false);
 });
+
+import {windReduction} from '../web/furniture.mjs';
+test('Distant sky preview and departure share exact millisecond durations across all wind levels',()=>{
+ const expected=[135,130.95,128.25,124.2,121.5,117.45,114.75,110.7,108,103.95,101.25];
+ for(const [level,seconds] of expected.entries()){
+  const factor=1-windReduction(level)/100;
+  assert.equal(distantSeconds(90*factor),seconds);
+  assert.equal(distantSeconds(45*factor),90);
+  assert.equal(distantSeconds(20*factor),90);
+  assert.equal(Math.round(distantSeconds(90*factor)*1000),[135000,130950,128250,124200,121500,117450,114750,110700,108000,103950,101250][level]);
+ }
+});

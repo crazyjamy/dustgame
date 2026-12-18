@@ -4788,7 +4788,7 @@ document.addEventListener('click',async e=>{
   const snapshot=structuredClone(state);
   if(depart(state,p,level(p.xp),getDust(p.id).essence)){
    j.trip.skyTarget=story.id;j.trip.chosen=true;j.trip.postcardStop=null;
-   j.trip.duration=distantSeconds(j.trip.duration);j.trip.end=Date.now()+j.trip.duration*1000;
+   j.trip.duration=distantSeconds(j.trip.duration);j.trip.end=Date.now()+Math.round(j.trip.duration*1000);
    if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}
    render();openTrips('trip');
   }

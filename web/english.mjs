@@ -300,6 +300,9 @@ export function english(text, names = []) {
       value = undefined;
     }
   }
+  // Screens wrap a star's line in quotes; the catalog keys the line itself.
+  const quoted = /^“([^“”]+)”$/.exec(key);
+  if (value === undefined && quoted) value = '“' + translate(quoted[1]) + '”';
   if (value === undefined) {
     const sections = key.split(/( · |\n+|(?<=[.!?])\s+(?=[가-힣“]))/u);
     value = sections.length > 1 ? sections.map(translate).join('') : translateFragments(key,names);

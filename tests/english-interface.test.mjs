@@ -81,3 +81,15 @@ test('catalog card counts use singular for one star and plural for other counts'
   assert.equal(english('11마리'), '11 stars');
   assert.equal(english('/ 1마리'), '/ 1 star');
 });
+
+test('quoted star speech is translated as the whole line, not word by word',async()=>{
+ const {firstGreeting}=await import('../web/dust-character.mjs');
+ const {DUSTS}=await import('../web/dust-data.mjs');
+ for(const star of DUSTS){
+  const line=firstGreeting(star),translated=english(line);
+  assert.equal(english('“'+line+'”'),'“'+translated.replace(/^“|”$/g,'')+'”',star.id);
+  assert.doesNotMatch(english('“'+line+'”'),/[가-힣]/,star.id);
+ }
+ assert.equal(english('“안녕! 창 너머 볼 거면 이쪽으로 와. 방금 닦았어.”'),'“Hello! Come over here to look out the window. I just polished it.”');
+ assert.equal(english('“안녕, 나 솔라야. 네 옆에 앉아도 돼?”'),'“Hi, I’m Sola. Can I sit next to you?”');
+});

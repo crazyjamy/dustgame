@@ -10,6 +10,16 @@ export function displayCopy(source) {
 let observer;
 let originals = new WeakMap();
 
+// Korean particles attach directly to a bold word (<b>횟수</b>까지만); English
+// words beside that element still need a space between them.
+const wordEnd = /[A-Za-z0-9)”’.,!?:%]$/, wordStart = /^[A-Za-z0-9(“]/;
+function spaceBesideInline(node, source, translation) {
+  const before = node.previousSibling, after = node.nextSibling;
+  if (before?.nodeType === 1 && !/^\s/.test(source) && wordStart.test(translation) && wordEnd.test(before.textContent || '')) translation = ' ' + translation;
+  if (after?.nodeType === 1 && !/\s$/.test(source) && wordEnd.test(translation) && /^[A-Za-z0-9(“가-힣]/.test(after.textContent || '')) translation += ' ';
+  return translation;
+}
+
 function localize(node, field, source) {
   const read = () => field === 'text' ? node.data : node.getAttribute(field);
   const write = value => field === 'text' ? node.data = value : node.setAttribute(field, value);
@@ -20,8 +30,9 @@ function localize(node, field, source) {
     return;
   }
   if (!source || previous?.translation === source || !/[가-힣]/.test(source)) return;
-  const translation = displayCopy(source);
+  let translation = displayCopy(source);
   if (translation === source) return;
+  if (field === 'text') translation = spaceBesideInline(node, source, translation);
   const fields = saved || new Map();
   fields.set(field, {source, translation});
   originals.set(node, fields);

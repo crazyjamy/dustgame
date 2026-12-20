@@ -32,7 +32,7 @@ import {postcardCard, clueNote, blueprintCard, collectionProgress, choiceFilters
 import { trackFirstPlay } from './first-play-analytics.mjs?v=public-growth35-20261215';
 import { applyLanguage, displayCopy, protectPlayerNames } from './language.mjs?v=public-growth35-20261215';
 import {dailyBond,bondDayPhase,dailyStoryBond} from './daily-bond.mjs?v=public-growth35-20261215';
-import {growthBond,growthPortraitReaction,growthRoomCue} from './growth-bond.mjs?v=public-growth35-20261215';
+import {growthBond,growthPortraitReaction,growthRoomCue,matureRestVoice} from './growth-bond.mjs?v=public-growth35-20261215';
 import {bindPortraitPet} from './petting.mjs?v=public-growth35-20261215';
 import {today,sky,skyReason,art,light,observingNotebook,constellationFigure,otherSkyCard,collectOtherSky,otherSkyReason,otherSkyView,distantSkyOptions,comparisonCity,isSeoulFigure,seoulObservationEvents,selectedSkyReason} from './constellation.mjs?v=public-growth35-20261215';
 import {completedPostcards, creditReturn, selectStory, activeStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=public-growth35-20261215';
@@ -2819,7 +2819,7 @@ function lifePresentation(d,scene){
  const early=!!bond&&growthRoomCue({rank,selected:active,placement:placementMode,pair,storyText});
  // A quiet alternative is safe even away from favorite furniture; it
  // does not start a favorite animation or claim that the furniture is present.
- const restVoice=rank>=5&&active&&!placementMode&&!near&&!pair&&!storyText&&bond?.kind!=='baseline';
+ const restVoice=matureRestVoice({rank,selected:active,placement:placementMode,near,pair,storyText,bond});
  const voice=early||personal||restVoice?bondCopy(bond):'';
  const classes=[...(personal?['character-active','character-'+d.id]:[]),early?'growth-bond-active':'',early&&!bond.speech?'growth-bond-narrative':'',near?'cozy':'',pair&&!personal?'social-'+pair.kind:'',r.settled?'story-settled':'',r.keepsake?'story-traveler':'',storyText||early||restVoice||personal&&active?'story-speaking':''].filter(Boolean);
  return {classes,label:storyText?(variedStory?bondCopy(variedStory):displayCopy(storyText)):pair&&!personal?displayCopy(pair.kind==='nap'?'zzz · 함께 낮잠':'♪ 함께 놀아요'):voice};

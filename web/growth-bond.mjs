@@ -68,3 +68,6 @@ export function growthPortraitReaction(id,rank,localize){
 }
 
 export function growthRoomCue({rank,selected,placement,pair,storyText}){return rank>=1&&rank<5&&!!selected&&!placement&&!pair&&!storyText;}
+// Lv.5+ selected star with nothing else to say (no favorite furniture nearby, friend or afterword)
+// speaks a quiet line every day: the original growth line on base days, the everyday/memory line otherwise.
+export function matureRestVoice({rank,selected,placement,near,pair,storyText,bond}){return rank>=5&&!!selected&&!placement&&!near&&!pair&&!storyText&&!!bond?.text;}

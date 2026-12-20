@@ -239,6 +239,8 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  color:var(--color-text-primary);
  margin-top:var(--space-related);
  text-wrap:balance;
+ word-break:keep-all;
+ overflow-wrap:break-word;
 }
 #dustFilterResults .dust-card .catalog-meta {flex-wrap:wrap}
 #collectionPanel #postcardKindPanel .story-page-nav {flex-wrap:wrap}

@@ -93,3 +93,18 @@ test('quoted star speech is translated as the whole line, not word by word',asyn
  assert.equal(english('“안녕! 창 너머 볼 거면 이쪽으로 와. 방금 닦았어.”'),'“Hello! Come over here to look out the window. I just polished it.”');
  assert.equal(english('“안녕, 나 솔라야. 네 옆에 앉아도 돼?”'),'“Hi, I’m Sola. Can I sit next to you?”');
 });
+
+test('storage tab, growth goal and gold guide copy read from the current source translate fully',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const game=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const goals=readFileSync(new URL('../web/progression.mjs',import.meta.url),'utf8');
+ const collect=game.match(/<b>받는 방법<\/b>([^<]+)/)[1];
+ const expand=game.match(/한 단계씩 확장해요[^<]+/)[0];
+ const growth=goals.slice(goals.indexOf("let description='기록한"),goals.lastIndexOf("title:species.name+' · 성장 이어가기'"));
+ const lines=[...growth.matchAll(/'([^']*[가-힣][^']*)'/g)].map(m=>m[1]).filter(text=>!text.startsWith(' · '));
+ assert.ok(lines.length>=10);
+ for(const text of ['쉬고 있는 별','솔라 · 성장 이어가기',collect,expand,...lines])assert.doesNotMatch(english(text),/[가-힣]/,text);
+ assert.equal(english('쉬고 있는 별'),'Resting stars');
+ assert.equal(english('솔라 · 성장 이어가기'),'Sola · Keep growing');
+ assert.match(english(collect),/scheduled return time.+25% more until galaxy Lv\.99.+up to 20 sparkles/);
+});

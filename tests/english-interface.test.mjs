@@ -108,3 +108,28 @@ test('storage tab, growth goal and gold guide copy read from the current source 
  assert.equal(english('솔라 · 성장 이어가기'),'Sola · Keep growing');
  assert.match(english(collect),/scheduled return time.+25% more until galaxy Lv\.99.+up to 20 sparkles/);
 });
+
+test('English text beside a bold word keeps a space where Korean attaches a particle',async()=>{
+ const {applyLanguage}=await import('../web/language.mjs');
+ const text=data=>({nodeType:3,data});
+ const element=(textContent,child)=>({nodeType:1,textContent,matches:()=>false,closest:()=>null,hasAttribute:()=>false,childNodes:[child]});
+ const lead=text('별별 30분에 해당하는 '),boldText=text('완성된 생산 횟수'),bold=element('완성된 생산 횟수',boldText),tail=text('까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.');
+ const nodes=[lead,bold,tail];
+ nodes.forEach((node,i)=>{node.previousSibling=nodes[i-1]||null;node.nextSibling=nodes[i+1]||null;});
+ const paragraph={nodeType:1,matches:()=>false,closest:()=>null,hasAttribute:()=>false,childNodes:nodes};
+ const root={nodeType:1,matches:()=>false,closest:()=>null,hasAttribute:()=>false,childNodes:[paragraph]};
+ const old={Node:globalThis.Node,document:globalThis.document,MutationObserver:globalThis.MutationObserver};
+ globalThis.Node={TEXT_NODE:3,ELEMENT_NODE:1};
+ globalThis.document={documentElement:root};
+ globalThis.MutationObserver=class{observe(){}disconnect(){}};
+ try{
+  // The bold element reports its translated text once its child is visited.
+  Object.defineProperty(bold,'textContent',{get:()=>boldText.data});
+  applyLanguage('en');
+  assert.equal(boldText.data,'completed production cycles');
+  assert.match(tail.data,/^ before resting\./);
+  assert.doesNotMatch(lead.data+boldText.data+tail.data,/cyclesbefore/);
+  applyLanguage('ko');
+  assert.equal(tail.data,'까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.');
+ }finally{Object.assign(globalThis,old);}
+});

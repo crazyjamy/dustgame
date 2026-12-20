@@ -9,6 +9,10 @@ const {storyNavigation}=await import(pathToFileURL(resolve(root,'story-navigatio
 const {defaultPreferences,PREFS_KEY}=await import(pathToFileURL(resolve(root,"player-settings.mjs")));
 const {createState}=await import(pathToFileURL(resolve(root,'dust-engine.mjs')));
 const {journal}=await import(pathToFileURL(resolve(root,'star-trips.mjs')));
+const {bondDayPhase}=await import(pathToFileURL(resolve(root,'daily-bond.mjs')));
+// 선택한 Lv.5 이상 별은 (한국 날짜 + UID) % 4가 0인 날 일부러 말하지 않는다(baseline).
+// 말풍선 배치 검사가 날짜에 따라 실패하지 않도록 첫 별이 말하는 날(phase 1)로 시계를 맞춘다.
+const speakingDay=(uid,now=Date.now())=>{for(let k=0;k<4;k++){const t=now+k*86400000;if(bondDayPhase({uid},t)===1)return t;}throw new Error('phase 1 날짜 없음');};
 const browser=await chromium.launch({channel:'chrome'});
 let failures=0;
 try {
@@ -77,7 +81,9 @@ try {
       assert.equal(fixed,0,'이야기 버튼 --size-reading-target 미반영 '+fixed+'개');
       for(let i=2;i<4;i++) assert.ok(changed[i-1][3]<=changed[i][2],'토큰 변경 후 이야기 버튼 겹침');
       if(width===320){
-        const state=createState(Date.now());
+        const now=speakingDay(createState(Date.now()).dusts[0].uid);
+        await page.clock.setFixedTime(now);
+        const state=createState(now);
         state.roomLevel=30;
         state.gold=1000;
         state.dusts[0].xp=4;
@@ -86,7 +92,7 @@ try {
         journal(state).stock=[3,0,0];
         state.starGifts={version:1,preferences:{[state.dusts[0].id]:true},individuals:{}};
         await page.setViewportSize({width,height:568});
-        const mature=createState(Date.now());
+        const mature=createState(now);
         mature.roomLevel=20;
         mature.dusts[0].id='ripple';
         mature.dusts[0].xp=10;

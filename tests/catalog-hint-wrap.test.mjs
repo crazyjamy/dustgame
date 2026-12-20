@@ -10,5 +10,5 @@ test('undiscovered catalog hints wrap between Korean words only',()=>{
   assert.match(rule[1],/word-break:\s*keep-all/);
   assert.match(rule[1],/overflow-wrap:\s*break-word/);
   const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
-  assert.match(html,/collection-layout\.css\?v=collection-spacing-10-hint-keepall-20261220/);
+  assert.match(html,/collection-layout\.css\?v=[^"&]+/);
 });

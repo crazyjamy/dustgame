@@ -205,6 +205,10 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .postcard-place .select-field {width:100%;flex:auto;max-width:22rem}
 #collectionPanel .postcard-controls .setting-switch {width:auto;gap:var(--space-related);white-space:nowrap;flex:none}
 #collectionPanel .dust-card.undiscovered p {color:var(--color-text-primary)}
+#dustFilterResults .dust-card.undiscovered p {
+ word-break:keep-all;
+ overflow-wrap:break-word;
+}
 #collectionPanel #postcardKindPanel .story-page-nav {flex-wrap:wrap}
 @media (min-width:48rem){
  #main .collection-record-tabs button[role=tab],

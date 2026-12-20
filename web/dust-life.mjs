@@ -32,7 +32,7 @@ export function personality(id){const i=DUSTS.findIndex(d=>d.id===id);if(i<0)thr
  // Existing memory text stays intact; a profile may add a present-day reflection.
  return {favorite:c?{...favorite,action:c.action,words:c.words,memory:c.reflection?favorite.memory+'\n\n'+c.reflection:favorite.memory}:favorite,mood:c?.idle?{...mood,idle:c.idle}:mood,index:i};}
 export const DEFAULT_SPOTS=[[45,40],[22,52],[66,54],[36,62],[58,23],[15,26],[76,29],[49,65],[72,68]];
-export const FURNITURE_SPOTS={rug:{x:50,y:66},plant:{x:9,y:52},lamp:{x:89,y:45},cushion:{x:80,y:84},bookshelf:{x:20,y:27},teacup:{x:28,y:78},basket:{x:84,y:60},windchime:{x:45,y:18},hourglass:{x:76,y:40},musicbox:{x:65,y:86}};
+export const FURNITURE_SPOTS={rug:{x:50,y:66},plant:{x:9,y:52},lamp:{x:89,y:45},cushion:{x:80,y:84},bookshelf:{x:20,y:27},teacup:{x:28,y:78},basket:{x:84,y:60},windchime:{x:44,y:-24},hourglass:{x:76,y:40},musicbox:{x:65,y:86}};
 const residents=s=>s.dusts.filter(d=>!d.stored&&!s.adventures.some(q=>q.uid===d.uid)&&s.deskRun?.uid!==d.uid&&s.starTrips?.trip?.uid!==d.uid);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const lookup=id=>DUSTS.find(d=>d.id===id);

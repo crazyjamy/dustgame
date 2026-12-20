@@ -1712,6 +1712,7 @@ mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-body
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-body | padding-inline-end | max(var(--space-dialog), env(safe-area-inset-right, 0px))
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-body | padding-block-end | calc(var(--space-section) + env(safe-area-inset-bottom, 0px))
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card:is(.furniture-mission-dialog, .furniture-quest-dialog) > .modal-body | padding-block-end | calc(var(--space-section) + env(safe-area-inset-bottom, 0px))
+mobile-dialog.css | #modal[data-presentation="page"] :is(.trip-book-dialog .trip-book-content, .quest-guide-dialog [role="tabpanel"]:not([hidden])):not(#postcardKindPanel) | padding-block-end | calc(var(--space-panel) + var(--space-section) + env(safe-area-inset-bottom, 0px))
 monthly-sky.css | .night-figure span | margin | 3px auto 0
 monthly-sky.css | .night-figure span | padding | 3px 6px
 monthly-sky.css | #modal .month-reader .month-nav | gap | .5rem

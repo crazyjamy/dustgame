@@ -510,7 +510,7 @@ function storedStars(){const all=state.dusts.filter(d=>d.stored);return `<sectio
 function renderEmptyRoom(){
  const c=counts();
  const goal=c.total===0&&Object.keys(state.departedStars||{}).length?nextGoal(state):null;
- const action=c.away?'':c.stored?'<button class="button primary" data-open-storage>보관함에서 꺼내기 →</button>':goal?`<button class="button primary" data-next-goal ${goal.action==='birth'&&state.pending?'disabled':''}>${esc(goal.cta)}</button>`:'';
+ const action=c.away?'':c.stored?'<button class="button primary action-large" data-open-storage>보관함에서 꺼내기 →</button>':goal?`<button class="button primary" data-next-goal ${goal.action==='birth'&&state.pending?'disabled':''}>${esc(goal.cta)}</button>`:'';
  return `<section style="--room-color:${currentRoom(state).color}" class="dust-room empty-room ${placementMode?(hidePlacementStars?'placement-mode stars-hidden':'placement-mode'):'care-mode'} room-level-${state.roomLevel} room-theme-${currentRoom(state).theme}" aria-label="${c.stored?'별들이 보관함에서 쉬는 빈 은하계':'빈 은하계'}"><div class="planet-landscape" aria-hidden="true"></div><div class="room-playfield">${placementMode?'':skyButton()}${roomDecor()}${roomOrnament()}${guestButton()}${memoryDecor()}${themeDecorations()}${questGuide()}${roomGestureTools()}${adventureDoor()}${roomFairy()}${windowSpot()}${glowButton()}<div id="dailySparkleDrops" class="daily-sparkle-drops" aria-label="별들이 흘린 반짝이">${dailySparkleButtons()}</div>${action?`<div class="empty-room-message">${action}</div>`:''}<div id="dustPopup"></div></div></section>`;}
 function archiveDust(uid){const r=storeDust(state,uid);if(!r.ok)return toast(r.message);save();close();render();toast('보관함에서 쉬는 별 · '+dustName(r.dust)+' · 레벨과 이야기는 그대로예요.','storage');}
 // A direct return from the galaxy should keep the next stored star in reach.
@@ -612,7 +612,7 @@ function openFinalObservation(uid){
  ${!completed?`<details class="ui-disclosure">${disclosureSummary(tripCopy('루미의 관측 노트','Lumi’s observing note'))}<p>${esc(letter.note)}</p>${finalSources(d.id)}</details>`:''}
  <p>${esc(warning)}</p>${reason?`<p role="status">${reason}</p>`:''}
  <button class="button secondary full" data-detail="${d.id}" data-detail-uid="${uid}">${tripCopy('지금처럼 함께 지내기','Stay together for now')}</button>
- <button class="button primary full" ${completed?'data-farewell-confirm':'data-final-confirm'}="${uid}" ${reason?'disabled':''}>${completed?tripCopy('추억을 간직하고 배웅하기','Keep these memories and say farewell'):tripCopy('마지막 관측 완료하기','Complete the final observation')}</button></section>`);
+ <button class="button primary full action-large" ${completed?'data-farewell-confirm':'data-final-confirm'}="${uid}" ${reason?'disabled':''}>${completed?tripCopy('추억을 간직하고 배웅하기','Keep these memories and say farewell'):tripCopy('마지막 관측 완료하기','Complete the final observation')}</button></section>`);
 }
 function finalSources(id){return finalLetters[id].sources.map(s=>`<a class="story-source" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a>`).join(' ');}
 async function lifecycleAction(change){

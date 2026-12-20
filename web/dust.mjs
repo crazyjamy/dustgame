@@ -5001,9 +5001,21 @@ async function switchPracticeMode(next){
  const url=new URL(location.href);url.hash='dev-mode';history.replaceState(null,'',url);
  location.reload();
 }
+const DEV_SCENE_EN={storageLong:'Storage · 67 stars',storagePair:'Storage · First story',skyPlanner:'Constellations · Observation planner',bondDaily:'Bonding · Everyday memories',bondGrowth:'Bonding · Growth stage',denseLife:'Bond performance · 50 stars',growthPair:'Growth goal · merge pair',growthObserve:'Growth goal · final observation',stockEmpty:'Discovery · no material',stockGiftDone:'Discovery · no material after gift',afterShort:'Discovery · one material short',afterOrnament:'Discovery · ornament ready',afterGift:'Discovery · gifts complete',shelterStart:'Tutorial · start',shelterReady:'Tutorial · before final memory',galaxy:'Galaxy level comparison',zones:'Galaxy zones · Lv.20',guest:'Today’s visitor · Lv.30',album:'Star memories',friends:'Two stars together',studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return',returnFinal:'Expedition · fifth story',returnGift:'Expedition · gift recommendation',returnAlternate:'Expedition · choose another star'};
+// The toolbar shares the picker's English names; word-by-word fallback mixed the two languages.
+function devSceneLabel(scene){
+ const ko=dev.sceneLabel(scene);
+ if(!scene||!DEV_SCENE_EN[scene.mode])return ko;
+ const name=displayCopy(getDust(scene.star).name),mode=DEV_SCENE_EN[scene.mode];
+ let en=mode;
+ if(['detail','merge','bondGrowth'].includes(scene.mode))en=name+' Lv.'+scene.rank+' · '+mode;
+ else if(['farewell','newCard','repeatCard'].includes(scene.mode))en=name+' · '+mode;
+ else if(scene.mode==='story'){const entry=dev.storyEntries(scene.star).find(e=>e.id===scene.entry)?.name||'',whole=displayCopy(entry);en=name+' · '+(/[가-힣]/.test(whole)?entry.split(' · ').map(displayCopy).join(' · '):whole);}
+ return tripCopy(ko,en);
+}
 function devToolbar(){
  const isGalaxy=activeScene?.mode==='galaxy';
- const label=activeScene?.mode==='bondDaily'?esc(displayCopy(getDust(activeScene.star).name)+' Lv.'+activeScene.rank+' · '+tripCopy('일상과 기억','Everyday memories')):isGalaxy?tripCopy('시작 Lv.','Start Lv.')+dev.galaxySceneLevel(activeScene):activeScene?.mode==='skyEnd'?tripCopy('마지막 성장 지도 · Lv.100','Growth map · Lv.100'):activeScene?.mode==='zones'?tripCopy('은하계 공간 · Lv.20','Galaxy zones · Lv.20'):esc(dev.sceneLabel(activeScene));
+ const label=activeScene?.mode==='bondDaily'?esc(displayCopy(getDust(activeScene.star).name)+' Lv.'+activeScene.rank+' · '+tripCopy('일상과 기억','Everyday memories')):isGalaxy?tripCopy('시작 Lv.','Start Lv.')+dev.galaxySceneLevel(activeScene):activeScene?.mode==='skyEnd'?tripCopy('마지막 성장 지도 · Lv.100','Growth map · Lv.100'):activeScene?.mode==='zones'?tripCopy('은하계 공간 · Lv.20','Galaxy zones · Lv.20'):esc(devSceneLabel(activeScene));
  return `<nav class="dev-toolbar" aria-label="DEV 도구">
   <span class="dev-context"><b>DEV</b><span>${label}</span></span>
   <button type="button" data-dev-scenes>${tripCopy('장면 선택','Choose scene')}</button>
@@ -5028,8 +5040,7 @@ function openSceneMenu(){
  });
  if(!previewEnabled)return openPicker();
  const pick=activeScene||dev.normalizeScene({mode:'detail',star:'lemon'});
- const english={storageLong:'Storage · 67 stars',storagePair:'Storage · First story',skyPlanner:'Constellations · Observation planner',bondDaily:'Bonding · Everyday memories',bondGrowth:'Bonding · Growth stage',denseLife:'Bond performance · 50 stars',growthPair:'Growth goal · merge pair',growthObserve:'Growth goal · final observation',stockEmpty:'Discovery · no material',stockGiftDone:'Discovery · no material after gift',afterShort:'Discovery · one material short',afterOrnament:'Discovery · ornament ready',afterGift:'Discovery · gifts complete',shelterStart:'Tutorial · start',shelterReady:'Tutorial · before final memory',galaxy:'Galaxy level comparison',zones:'Galaxy zones · Lv.20',guest:'Today’s visitor · Lv.30',album:'Star memories',friends:'Two stars together',studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return',returnFinal:'Expedition · fifth story',returnGift:'Expedition · gift recommendation',returnAlternate:'Expedition · choose another star'};
- const modes=Object.entries(dev.sceneNames).map(([id,name])=>({id,name:tripCopy(name,english[id])}));
+ const modes=Object.entries(dev.sceneNames).map(([id,name])=>({id,name:tripCopy(name,DEV_SCENE_EN[id])}));
  openPicker(`<div class="dev-picker">
   <p>${tripCopy('확인할 장면에서 바로 시작해요. 연습 기록은 이 탭에 따로 저장돼요.','Jump to a scene. Practice progress is saved separately in this tab.')}</p>
   <section><h3>${tripCopy('두 번째 손길','Second touch')}</h3><div class="dev-shortcuts"><button class="button secondary" data-dev-touch="lemon">헬리아</button><button class="button secondary" data-dev-touch="cocoa">유로파</button></div></section>

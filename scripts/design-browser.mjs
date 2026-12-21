@@ -139,6 +139,31 @@ try {
           const button=document.querySelector('.birth-glow').getBoundingClientRect();
           return speech.height>0&&button.height>0&&(speech.bottom<=button.top||speech.top>=button.bottom);
         }),'선택한 별의 말풍선과 새 별 만나기 버튼이 겹침');
+        // QA-015: 가장 긴 Lv.5 대사(라벤더)도 별빛 창가 이름표와 새 별 만나기를 가리지 않는다.
+        const longest=createState(now);
+        longest.roomLevel=20;
+        longest.dusts[0].id='lavender';
+        longest.dusts[0].xp=8;
+        await page.addInitScript(s=>{
+          if(!sessionStorage.getItem('longest-speech-tested')){
+            localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
+            sessionStorage.setItem('longest-speech-tested','1');
+          }
+        },longest);
+        await page.goto('http://design.test/index.html');
+        await page.click('#beginPlaying');
+        await page.waitForSelector('.selected .life-bubble');
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+        const clear=await page.evaluate(()=>{
+          const r=s=>document.querySelector(s).getBoundingClientRect(),speech=r('.selected .life-bubble'),room=r('.dust-room');
+          const apart=b=>b.bottom<=speech.top||b.top>=speech.bottom||b.left>=speech.right||b.right<=speech.left;
+          return {portal:apart(r('.galaxy-portal')),glow:apart(r('.birth-glow')),inside:speech.top>=room.top&&speech.left>=0&&speech.right<=innerWidth,width:Math.round(speech.width)};
+        });
+        assert.deepEqual({...clear,width:clear.width>=150},{portal:true,glow:true,inside:true,width:true},'긴 대사 말풍선이 별빛 창가 또는 새 별 만나기를 가림 '+JSON.stringify(clear));
+        // 이후 단계는 위 state 기록(러그 보유)으로 이어진다.
+        await page.goto('http://design.test/index.html');
+        await page.click('#beginPlaying');
+        await page.waitForSelector('.selected .life-bubble');
         for(const selector of ['[data-page=storage]','#storage-tab-furniture','[data-furniture-story^=rug]','[data-design=rug]','[data-variant-choice=new]']){
           await page.locator(selector).first().click();
         }

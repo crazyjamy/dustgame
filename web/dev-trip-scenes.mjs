@@ -1,4 +1,5 @@
 // Supplementary expedition rehearsals; loaded only by the existing DEV host gate.
+import {dropDailySparkles,sparkleDay} from './daily-sparkles.mjs?v=galaxy-stories-100-20261213';
 import * as base from './dev-scenes.mjs?v=galaxy-stories-100-20261213';
 import {DUSTS} from './dust-data.mjs?v=galaxy-stories-100-20261213';
 import {getDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
@@ -26,7 +27,7 @@ export const bondDailyEntries=[
  {id:'completeMemory',ko:'성장 이야기 5편 완료 · Lv.6',en:'All five growth stories read · Lv.6'}
 ];
 export const bondDailyPhase=scene=>scene.entry==='baseline'?0:scene.entry==='thirdDay'?2:scene.entry==='ordinary'||['friendMemory','afterword','routeMemory','completeMemory'].includes(scene.entry)?1:3;
-const extra={storageLong:'보관함 · 별 67마리',storagePair:"보관함 · 첫 이야기",skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리',growthPair:'성장 목표 · 합칠 별',growthObserve:'성장 목표 · 마지막 관측',stockEmpty:'발견 완료 · 재료 소진',stockGiftDone:'발견 완료 · 선물 후 재료 소진',afterShort:'발견 완료 · 제작 재료 1개 부족',afterOrnament:'발견 완료 · 장식 제작 가능',afterGift:'발견 완료 · 오늘 선물 완료',returnFinal:'탐험 · 마지막 별자리 이야기 귀환',returnGift:'탐험 · 선물 추천 귀환',returnAlternate:'탐험 · 다른 별 선택'};
+const extra={storageLong:'보관함 · 별 67마리',storagePair:"보관함 · 첫 이야기",skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리',denseRewards:'직접 수령 · 별 50마리',growthPair:'성장 목표 · 합칠 별',growthObserve:'성장 목표 · 마지막 관측',stockEmpty:'발견 완료 · 재료 소진',stockGiftDone:'발견 완료 · 선물 후 재료 소진',afterShort:'발견 완료 · 제작 재료 1개 부족',afterOrnament:'발견 완료 · 장식 제작 가능',afterGift:'발견 완료 · 오늘 선물 완료',returnFinal:'탐험 · 마지막 별자리 이야기 귀환',returnGift:'탐험 · 선물 추천 귀환',returnAlternate:'탐험 · 다른 별 선택'};
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
  if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
@@ -88,6 +89,12 @@ export function sceneState(scene,now=Date.now()){
    }
   }
   return s;
+ }
+ if(scene.mode==='denseRewards'){
+  const room=sceneState(normalizeScene({mode:'denseLife'}),now);
+  for(const star of room.dusts){star.goldAt=now-120000;star.sparkleDropDay=sparkleDay(now)-1;}
+  dropDailySparkles(room,now);
+  return room;
  }
  if(scene.mode==='denseLife'){
   s.roomLevel=100;

@@ -13,7 +13,7 @@ assert.ok(['127.0.0.1','localhost'].includes(new URL(target).hostname));
 assert.ok(countList.every(n=>Number.isInteger(n)&&n>=2&&n<=50)&&Number.isFinite(seconds)&&seconds>0&&Number.isFinite(interval)&&interval>=10);
 const executablePath=process.env.CHROMIUM_PATH,args=process.env.CHROMIUM_ARGS?JSON.parse(process.env.CHROMIUM_ARGS):[];
 const browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{}),args});
-const dom=()=>{const room=document.querySelector('.dust-room'),modal=document.querySelector('#modal');return {dom:document.querySelectorAll('*').length,room:room?.querySelectorAll('*').length??0,stars:room?.querySelectorAll('.room-dust').length??0,modal:modal?.querySelectorAll('*').length??0,modalHidden:modal?.classList.contains('hidden'),inert:!!document.querySelector('.app-shell')?.inert,animations:room?.getAnimations({subtree:true}).filter(a=>a.playState==='running').length??0,docAnimations:document.getAnimations().filter(a=>a.playState==='running').length,careDock:room?.querySelectorAll('#dustPopup *').length??0,expressionNodes:room?.querySelectorAll('.gift-expression *,.gift-expression').length??0,liveEmotions:room?.querySelectorAll('.room-dust.live-emotion').length??0,shadowLoops:[...room?.querySelectorAll('.room-dust .dust-shadow')||[]].filter(e=>getComputedStyle(e).animationName==='shadow-breathe').length,selected:room?.querySelector('.room-dust.selected')?.dataset.dust,gold:room?.querySelectorAll('.gold-slot').length??0,drops:room?.querySelectorAll('.dense-sparkle-mark,.daily-sparkle').length??0};};
+const dom=()=>{const room=document.querySelector('.dust-room'),modal=document.querySelector('#modal');return {dom:document.querySelectorAll('*').length,room:room?.querySelectorAll('*').length??0,stars:room?.querySelectorAll('.room-dust').length??0,modal:modal?.querySelectorAll('*').length??0,modalHidden:modal?.classList.contains('hidden'),inert:!!document.querySelector('.app-shell')?.inert,animations:room?.getAnimations({subtree:true}).filter(a=>a.playState==='running').length??0,docAnimations:document.getAnimations().filter(a=>a.playState==='running').length,careDock:room?.querySelectorAll('#dustPopup *').length??0,expressionNodes:room?.querySelectorAll('.gift-expression *,.gift-expression').length??0,liveEmotions:room?.querySelectorAll('.room-dust.live-emotion').length??0,shadowLoops:[...room?.querySelectorAll('.room-dust .dust-shadow')||[]].filter(e=>getComputedStyle(e).animationName==='shadow-breathe').length,selected:room?.querySelector('.room-dust.selected')?.dataset.dust,gold:room?.querySelectorAll('.gold-slot').length??0,drops:room?.querySelectorAll('.daily-sparkle').length??0};};
 async function snap(p,client){await client.send('HeapProfiler.collectGarbage');const metrics=Object.fromEntries((await client.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value])),mem=await client.send('Memory.getDOMCounters');return {dom:await p.evaluate(dom),heapMB:+(metrics.JSHeapUsedSize/1048576).toFixed(2),nodes:mem.nodes,listeners:mem.jsEventListeners,documents:mem.documents};}
 async function sample(p,duration){return p.evaluate(async duration=>{
  const start=performance.now();let last=null,frames=[],tasks=[],running=true,raf;
@@ -26,7 +26,7 @@ async function sample(p,duration){return p.evaluate(async duration=>{
 async function cycle(p,count,index){
  const closeMs=[];
  async function waitClosed(){const start=Date.now();await p.waitForFunction(()=>document.querySelector('#modal')?.classList.contains('hidden')&&!document.querySelector('#modal').childElementCount&&!document.querySelector('.app-shell')?.inert,null,{timeout:30000});closeMs.push(Date.now()-start);}
- await p.locator('#denseDirectory').click();await p.locator('#denseDirectoryList').waitFor();
+ await p.locator('[data-page="storage"]').click();await p.locator('#denseDirectory').click();await p.locator('#denseDirectoryList').waitFor();
  const rows=p.locator('[data-dense-select]');assert.equal(await rows.count(),count);
  const target=rows.nth(index%count),uid=await target.getAttribute('data-dense-select');await target.click();
  await p.waitForFunction(uid=>document.querySelector('.room-dust.selected')?.dataset.dust===uid,uid);await waitClosed();
@@ -35,7 +35,7 @@ async function cycle(p,count,index){
  await p.getByRole('button',{name:'모은 별',exact:true}).click();await p.waitForFunction(()=>!document.querySelector('.dust-room'));
  await p.getByRole('button',{name:'별의 은하계',exact:true}).click();await p.locator('.room-dust').first().waitFor();
  // Return to the same selected UID for comparable checkpoints.
- if(uid!=='1'){await p.locator('#denseDirectory').click();await p.locator('[data-dense-select="1"]').click();await p.waitForFunction(()=>document.querySelector('.room-dust.selected')?.dataset.dust==='1');await waitClosed();}
+ if(uid!=='1'){await p.locator('[data-page="storage"]').click();await p.locator('#denseDirectory').click();await p.locator('[data-dense-select="1"]').click();await p.waitForFunction(()=>document.querySelector('.room-dust.selected')?.dataset.dust==='1');await waitClosed();}
  await p.waitForTimeout(1500);
  const d=await p.evaluate(dom);assert.equal(d.stars,count);assert.equal(d.modal,0);assert.equal(d.modalHidden,true);assert.equal(d.inert,false);assert.equal(d.selected,'1');return closeMs;
 }

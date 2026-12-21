@@ -96,14 +96,17 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
   animation:none!important;
 }
 
-/* Dense care: rewards remain visible but never intercept a star's touch. */
-:is(.dense-life,.clustered-life) .dense-gold-mark,:is(.dense-life,.clustered-life) .dense-sparkle-mark {
-  display:grid;place-items:center;position:absolute;pointer-events:none;
-  width:14px;height:14px;font-size:12px;line-height:var(--line-height-100);animation:none;
+/* The two fixed pickup points stay clear of the stars and keep their positions independently. */
+:is(.dense-life,.clustered-life) #dailySparkleDrops > button {
+  position:absolute;top:38%;translate:-50% -50%;transform:none;
+  width:var(--size-primary-touch-target);height:var(--size-primary-touch-target);min-width:var(--size-primary-touch-target);min-height:var(--size-primary-touch-target);
+  display:grid;place-items:center;padding:0;pointer-events:auto;touch-action:manipulation;
+  background:transparent;border:0;box-shadow:none;animation:none;cursor:pointer;
 }
-:is(.dense-life,.clustered-life) .dense-gold-mark { left:50%;top:50%;translate:-50% -50%;color:var(--color-currency-gold); }
-:is(.dense-life,.clustered-life) .dense-sparkle-mark { translate:-50% -50%;color:var(--color-sparkle-fill); }
-:is(.dense-life,.clustered-life) .gold-slot { animation:none; margin-top:-18px; }
+:is(.dense-life,.clustered-life) #dailySparkleDrops > .gold-bubble { left:calc(50% - 32px); }
+:is(.dense-life,.clustered-life) #dailySparkleDrops > .daily-sparkle { left:calc(50% + 32px); }
+:is(.dense-life,.clustered-life) #dailySparkleDrops > button svg { width:calc(var(--size-primary-touch-target) - var(--space-panel));height:calc(var(--size-primary-touch-target) - var(--space-panel));pointer-events:none; }
+:is(.dense-life,.clustered-life):is(.placement-mode,.dragging-dust) #dailySparkleDrops { visibility:hidden; }
 .dense-life.care-mode .room-dust:not(.positioned) {
   --dense-art: clamp(34px, min(calc(78cqw / var(--dense-cols)), calc(54cqw / var(--dense-rows))), 62px);
   width:var(--dense-art);height:var(--dense-art);
@@ -112,28 +115,13 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
   width:min(100%,44px);height:min(100%,44px);border-radius:var(--radius-button);
 }
 .dense-life.care-mode .room-dust:not(.positioned):not(.live-emotion,.rubbing,.happy) { animation:none; }
-.dust-room .room-placement .dense-directory-toggle {
-  position:relative;width:44px;min-width:44px;min-height:44px;height:44px;padding:0;
-}
-.dense-directory-toggle.has-rewards::after {
-  content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;
-  border-radius:var(--radius-circle);background:var(--color-currency-gold);pointer-events:none;
-}
-.dense-directory { display:grid;gap:12px;min-width:0; }
-#directoryTotals { color:var(--color-text-secondary);font-size:var(--text-caption); }
-.dense-directory-row { display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;padding:10px 0;align-items:center; }
-.dense-directory-row[hidden],.dense-directory-rewards .button[hidden],.dense-directory-rewards:not(:has(button:not([hidden]))) { display:none; }
-.dense-directory-name { min-width:0;overflow-wrap:anywhere; }
-.dense-directory-name .button { width:100%;justify-content:space-between;text-align:left;white-space:normal; }
-#modal .dense-directory-name small { opacity:1;flex:none;font-size:var(--text-caption);color:var(--color-text-secondary); }
-.dense-directory-rewards { display:flex;gap:8px;grid-column:1/-1; }
-.dense-directory-rewards .button { flex:1;min-width:0;white-space:normal; }
-.dense-directory .button { min-height:44px; }
-.dense-directory .directory-heart { width:44px;padding:0; }
-.directory-heart[aria-pressed="true"] .ui-icon { fill:currentColor;color:var(--color-currency-gold); }
-.directory-heart .ui-icon,.dense-directory-toggle .ui-icon { width:24px;height:24px; }
-
-/* Sparse clusters use the same stable reward markers and a small selectable silhouette. */
+.dense-directory { display:grid;gap:var(--space-action);min-width:0; }
+#denseDirectoryList { display:grid;gap:var(--space-related); }
+#denseDirectoryList .button { justify-content:space-between;text-align:left;min-height:var(--size-reading-target);white-space:normal;overflow-wrap:anywhere; }
+#denseDirectoryList .button[hidden] { display:none; }
+#denseDirectoryList small { opacity:1;flex:none;font-size:var(--text-caption);color:var(--color-text-secondary); }
+#storagePanel #denseDirectory { min-height:var(--size-reading-target); }
+/* Sparse clusters use the same pickup points and a small selectable silhouette. */
 .clustered-life.care-mode .room-dust:not(.positioned) {
  width:clamp(44px,12cqw,56px);height:clamp(44px,12cqw,56px);
 }

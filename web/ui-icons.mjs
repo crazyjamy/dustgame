@@ -31,7 +31,6 @@ function visibilityEye(hidden) {
 }
 
 const paths = {
- starList: '<path d="m8 4 1.9 4.5 4.9.5-3.7 3.3 1 4.9L8 14.7l-4.2 2.5 1-4.9L1.2 9l4.9-.5Z M16 6h6m-5 6h5m-7 6h7"/>',
  menu4: '<path data-motion="in-left" d="M8.625 7.83h6.75"/><path d="M6 12.13h12"/><path data-motion="in-right" d="M8.625 16.37h6.75"/>',
  infinity: `<g transform="translate(12 12) scale(.75)" stroke-width="2"><g data-motion="beat"><path opacity=".3" d="${infinityPath}"/><path class="infinity-trace" pathLength="100" d="${infinityPath}"/></g></g>`,
  upgrade: '<g data-motion="lift"><path d="M12 18V4m-6 6 6-6 6 6"/></g><path d="M5 21h14"/>',

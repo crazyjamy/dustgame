@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState,restore} from '../web/dust-engine.mjs';
+import {readFileSync} from 'node:fs';
+import {createState,restore,checkMix,mix,finishMix} from '../web/dust-engine.mjs';
 import {ROOM_CHAPTERS,readRoomChapter,claimRoomChapter,routeUnlocked,routeUnlockLevel} from '../web/rooms.mjs';
+import {nextGoal} from '../web/progression.mjs';
 import {english} from '../web/english.mjs';
 import {QUESTS} from '../web/adventures.mjs';
 import {roadmap} from '../web/galaxy-looks.mjs';
@@ -35,4 +37,15 @@ test('story reward descriptions match actual grants independently of automatic g
    assert.equal(steps.find(([l])=>l===gate)[1].filter(s=>s===(en?english(route.name)+' opens':route.name+' 열림')).length,1);
   }
  }
+});
+test('first tutorial growth directs initial free observation before exact recipe',()=>{
+ const s=createState(0); const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const code=source.slice(source.indexOf('function openMemoryGrowth()'),source.indexOf('function missionProgress()'));
+ const calls=[];
+ const open=Function('state','roomResidents','mergeCandidates','nextGoal','openMix','openMerge','isAway','openStorage','openSurvey','openAdventures','hasHomeSpace','openStoryRecipe','chooseStorySeat',code+';return openMemoryGrowth');
+ const act=()=>open(s,x=>x.dusts.filter(d=>!d.stored),()=>[],nextGoal,()=>calls.push('free'),()=>calls.push('merge'),()=>false,()=>calls.push('storage'),()=>{},()=>{},()=>true,()=>calls.push('recipe'),()=>{})();
+ assert.equal(nextGoal(s).action,'birth');act();assert.deepEqual(calls,['free']);assert.equal(checkMix(s,{}).cost,0);
+ const old=structuredClone(s.materials);assert.ok(mix(s,{},0,()=>0).ok);finishMix(s,1400);assert.deepEqual(s.materials,old);
+ act();assert.equal(calls.at(-1),'recipe');
+ s.dusts[0].xp=2;const g=nextGoal(s);assert.equal(g.action,'story');assert.match(g.title,/별의 첫 성장 이야기/);assert.doesNotMatch(english(g.title),/[가-힣]/);
 });

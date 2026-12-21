@@ -58,8 +58,8 @@ function episodeCard(story,index,label,buttonLabel){
     };
     const done=s=>status(state,s,day).cardReady&&!(seoulNeeds(state,s,day)?.remaining);
     const collecting=all.filter(s=>!done(s)), completed=all.filter(done);
-    const section=(title,items)=>items.length?'<section><h2>'+title+' <small>'+items.length+'</small></h2>'+recordGroup(items.map(row),'sky-archive-list','spaced','group')+'</section>':'';
-    return '<section id="skyMonthly" class="sky-archive">'+(all.length?section(copy('수집 중','Collecting'),collecting)+section(copy('수집 완료','Completed'),completed):'<p class="collection-intro">'+copy('탐험 귀환으로 이야기를 열어요. 비교 기록은 별도로 담을 수 있어요.','Expedition returns unlock stories. Comparison notes can be saved separately.')+'</p>')+'</section>';
+    const section=(title,items)=>items.length?'<section><h2 data-section-title>'+title+' <small data-card-part="meta">'+items.length+'</small></h2>'+recordGroup(items.map(row),'sky-archive-list','spaced','group')+'</section>':'';
+    return '<section id="skyMonthly" class="sky-archive">'+(all.length?section(copy('수집 중','Collecting'),collecting)+section(copy('수집 완료','Completed'),completed):'<p class="collection-intro">'+copy('탐험에서 돌아오면 별자리 이야기가 열려요.','Return from an expedition to unlock constellation stories.')+'</p>')+'</section>';
   }
   function storyFigure(s) {
     const figure=constellationFigure(s.name);

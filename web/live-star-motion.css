@@ -113,18 +113,25 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 }
 .dense-life.care-mode .room-dust:not(.positioned):not(.live-emotion,.rubbing,.happy) { animation:none; }
 .dust-room .room-placement .dense-directory-toggle {
-  width:auto;min-width:64px;min-height:44px;height:auto;padding:7px 9px;
-  font-size:var(--text-caption);white-space:nowrap;
+  position:relative;width:44px;min-width:44px;min-height:44px;height:44px;padding:0;
 }
-.dense-directory { display:grid;gap:12px; }
-.dense-directory-row { display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--color-border-subtle); }
-.dense-directory-row[hidden] { display:none; }
-.dense-directory-name { min-width:0; }
-.dense-directory-name .button { width:100%;justify-content:space-between;text-align:left; }
-.dense-directory-name small { font-size:var(--text-caption);color:var(--color-text-secondary); }
-.dense-directory-rewards { display:flex;gap:8px; }
-.dense-directory-rewards .button { flex:1;min-width:0; }
+.dense-directory-toggle.has-rewards::after {
+  content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;
+  border-radius:var(--radius-circle);background:var(--color-currency-gold);pointer-events:none;
+}
+.dense-directory { display:grid;gap:12px;min-width:0; }
+#directoryTotals { color:var(--color-text-secondary);font-size:var(--text-caption); }
+.dense-directory-row { display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;padding:10px 0;align-items:center; }
+.dense-directory-row[hidden],.dense-directory-rewards .button[hidden],.dense-directory-rewards:not(:has(button:not([hidden]))) { display:none; }
+.dense-directory-name { min-width:0;overflow-wrap:anywhere; }
+.dense-directory-name .button { width:100%;justify-content:space-between;text-align:left;white-space:normal; }
+#modal .dense-directory-name small { opacity:1;flex:none;font-size:var(--text-caption);color:var(--color-text-secondary); }
+.dense-directory-rewards { display:flex;gap:8px;grid-column:1/-1; }
+.dense-directory-rewards .button { flex:1;min-width:0;white-space:normal; }
 .dense-directory .button { min-height:44px; }
+.dense-directory .directory-heart { width:44px;padding:0; }
+.directory-heart[aria-pressed="true"] .ui-icon { fill:currentColor;color:var(--color-currency-gold); }
+.directory-heart .ui-icon,.dense-directory-toggle .ui-icon { width:24px;height:24px; }
 
 /* Sparse clusters use the same stable reward markers and a small selectable silhouette. */
 .clustered-life.care-mode .room-dust:not(.positioned) {

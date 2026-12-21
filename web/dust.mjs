@@ -2831,22 +2831,33 @@ function watchRoomSpeech(){
  speechObserver?.disconnect();
  const bubble=$('.care-mode .room-dust.selected .life-bubble'),glow=$('.care-mode .birth-glow');
  if(!bubble||!glow||typeof ResizeObserver==='undefined')return;
- speechObserver??=new ResizeObserver(()=>{
-  const el=$('.care-mode .room-dust.selected .life-bubble'),button=$('.care-mode .birth-glow');
-  if(!el||!button)return;
-  const box=el.getBoundingClientRect(),target=button.getBoundingClientRect();
-  const offset=Number(el.dataset.speechOffset)||0;
-  const top=box.top-offset,bottom=box.bottom-offset;
-  const overlaps=box.width&&box.left<target.right&&box.right>target.left&&bottom>target.top&&top<target.bottom;
-  const below=el.closest('.room-dust').dataset.speechBelow==='true';
-  const shift=!overlaps?0:below?Math.ceil(target.bottom-top+6):Math.floor(target.top-bottom-6);
-  if(shift!==offset){
-   el.dataset.speechOffset=String(shift);
-   el.style.translate=shift?'0 '+shift+'px':'';
-  }
- });
+ speechObserver??=new ResizeObserver(fitRoomSpeech);
  speechObserver.observe(bubble);
  speechObserver.observe(glow.parentElement);
+}
+// Keep the selected star's speech clear of the new-star glow (move up/down) and of the
+// starlight window (narrow the bubble so it ends before the window). The bubble ignores
+// pointer events; this only keeps the window's icon and name readable. Idempotent, so
+// re-applying the same values does not trigger another resize notification.
+function speechBoxesOverlap(a,b){return a.width>0&&b.width>0&&a.left<b.right&&a.right>b.left&&a.bottom>b.top&&a.top<b.bottom;}
+function fitRoomSpeech(){
+ const el=$('.care-mode .room-dust.selected .life-bubble'),button=$('.care-mode .birth-glow');
+ if(!el||!button)return;
+ const SPEECH_GAP=6,SPEECH_MIN_WIDTH=150;
+ el.style.translate='';el.style.left='';el.style.width='';
+ const box=el.getBoundingClientRect(),target=button.getBoundingClientRect();
+ const below=el.closest('.room-dust').dataset.speechBelow==='true';
+ const shift=!speechBoxesOverlap(box,target)?0:below?Math.ceil(target.bottom-box.top+SPEECH_GAP):Math.floor(target.top-box.bottom-SPEECH_GAP);
+ let left='',width='';
+ const portal=el.closest('.dust-room')?.querySelector('.galaxy-portal')?.getBoundingClientRect();
+ const moved={left:box.left,right:box.right,top:box.top+shift,bottom:box.bottom+shift,width:box.width};
+ if(portal&&speechBoxesOverlap(moved,portal)){
+  const toLeft=box.left+box.width/2<portal.left+portal.width/2;
+  const fit=Math.floor(toLeft?portal.left-SPEECH_GAP-box.left:box.right-portal.right-SPEECH_GAP);
+  if(fit>=SPEECH_MIN_WIDTH){width=fit+'px';left=(el.offsetLeft+(toLeft?0:box.width-fit))+'px';}
+ }
+ el.dataset.speechOffset=String(shift);
+ el.style.translate=shift?'0 '+shift+'px':'';el.style.left=left;el.style.width=width;
 }
 function lifeBubble(d,label){return `<span class="life-bubble" data-life-bubble="${d.uid}" aria-hidden="true">${esc(label)}</span>`;}
 function preferenceDetails(d,star,resident){

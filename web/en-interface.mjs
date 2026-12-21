@@ -576,6 +576,7 @@ export default [
   ["함께 자란 은하계 이야기 보기 →", "Read the story of our growing galaxy →"],
   ["요정 모아 · 골드 모두 받기", "Moa · Collect all gold"],
   ["열린 별빛 창가", "Open starlit window"],
+  ["별빛 창가로", "Back to starlit window"],
   ["별빛 창가", "Starlit window"],
   ["zzz · 함께 낮잠", "zzz · Napping together"],
   ["♪ 함께 놀아요", "♪ Playing together"],

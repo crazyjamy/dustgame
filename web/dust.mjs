@@ -340,14 +340,16 @@ document.addEventListener('keydown',e=>{
   e.stopImmediatePropagation();
  }
 },true);
+// Lumi's notebook tabs are pressed buttons (.trip-tab), so they share the tab keys here.
 document.addEventListener('keydown',event=>{
- const current=event.target.closest?.('[role="tab"]');
+ const current=event.target.closest?.('[role="tab"], .trip-tab');
  if(!current||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
- const list=current.closest('[role="tablist"]');
- const tabs=Array.from(list.querySelectorAll('[role="tab"]:not(:disabled)'));
+ const list=current.closest('[role="tablist"], nav');
+ const tabs=Array.from(list.querySelectorAll('[role="tab"]:not(:disabled), .trip-tab:not(:disabled)'));
  const index=tabs.indexOf(current);
  const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
- event.preventDefault();const target=tabs[next],id=target.id;target.click();document.getElementById(id)?.focus({preventScroll:true});
+ event.preventDefault();const target=tabs[next],id=target.id,trip=target.dataset.tripTab;target.click();
+ (id?document.getElementById(id):document.querySelector(`#modal .trip-book .trip-tab[data-trip-tab="${trip}"]`))?.focus({preventScroll:true});
 });
 function counts(){return{types:state.collectionBook.discovered.length,total:state.dusts.length,grown:state.dusts.filter(d=>stage(d.xp)===2).length,active:inRoom(state).length,stored:state.dusts.filter(d=>d.stored).length,away:Number(!!state.starTrips?.trip)+state.adventures.length+(state.deskRun?1:0)}}
 function heading(tag,title,sub){return `<section class="heading"><div><span class="kicker">${tag}</span><h1>${title}</h1><p>${sub}</p></div></section>`}

@@ -181,3 +181,7 @@
 /* A note within a reading group uses a divider, not another card. */
 #modal .archive-observation { display: grid; gap: var(--space-related); padding-block-start: var(--space-action); border-block-start: 1px solid var(--color-border-subtle); min-width: 0; }
 #modal .archive-observation h4 { margin: 0; text-align: start; color: var(--color-text-primary); }
+
+/* QA-016: keep the star name readable next to its badge (selected-star card and star detail).
+   The badge may take at most half of the row and truncates; the name keeps the rest. */
+:is(#modal .star-detail, #dustPopup) .star-identity .compact-name > b { max-inline-size: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

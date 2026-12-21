@@ -133,3 +133,8 @@ test('English text beside a bold word keeps a space where Korean attaches a part
   assert.equal(tail.data,'까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.');
  }finally{Object.assign(globalThis,old);}
 });
+
+test('completion postcard return button is fully English (QA-020)', () => {
+  assert.equal(english('별빛 창가로'), 'Back to starlit window');
+  assert.equal(english('별빛 창가'), 'Starlit window');
+});

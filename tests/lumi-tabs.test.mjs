@@ -17,3 +17,8 @@ test('return rewards are routed to discovery and legacy records remain accessibl
  assert.match(src,/if\(tripReady\)body=.*data-trip-tab="discover"/);
  assert.match(src,/calendarLead\(today\(\)\)\+expeditionLog\(\)/);
 });
+test('Lumi tabs follow the shared arrow, Home and End keys (QA-019)',()=>{
+ assert.match(src,/closest\?\.\('\[role="tab"\], \.trip-tab'\)/);
+ assert.match(src,/querySelectorAll\('\[role="tab"\]:not\(:disabled\), \.trip-tab:not\(:disabled\)'\)/);
+ assert.match(src,/#modal \.trip-book \.trip-tab\[data-trip-tab="\$\{trip\}"\]/);
+});

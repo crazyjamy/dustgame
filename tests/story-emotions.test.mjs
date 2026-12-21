@@ -19,6 +19,9 @@ test('all existing growth chapters have curated emotion and never replay on rere
  }
  assert.ok(unique.size>=15);
  assert.equal(storyEmotion('clover','growth',2,true),'fear');
+ // Anger is allowed only as a curated story beat, never in live or context pools.
+ assert.equal(storyEmotion('cookie','growth',2,true),'angry');
+ assert.equal(storyEmotion('ribbon','growth',2,true),'angry');
 });
 test('afterwords and confirmed farewell use safe first-read emotions; context pools stay positive',()=>{
  for(const d of DUSTS)for(const kind of ['favorite','route','friend','complete']){

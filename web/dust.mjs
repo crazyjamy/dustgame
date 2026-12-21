@@ -5062,7 +5062,7 @@ function openSceneMenu(){
    <div id="devRankField"></div><div id="devEntryField"></div>
    <div id="devGalaxyFields" hidden></div>
    <button id="devOpenScene" class="button primary full" type="submit">${tripCopy('장면 열기','Open scene')}</button>
-  </form><button class="button secondary" data-dev-library>${tripCopy('월간 원고와 엽서 미리보기','Preview monthly stories and postcards')}</button>
+  </form><button class="button secondary" data-dev-library>${tripCopy('별자리 원고와 엽서 미리보기','Preview constellation stories and postcards')}</button>
  </div>`,()=>{
   const form=$('#devSceneForm'),mode=$('#devSceneType'),star=$('#devSceneStar');
   const rankField=$('#devRankField'),entryField=$('#devEntryField'),galaxyFields=$('#devGalaxyFields');
@@ -5203,10 +5203,10 @@ function openPracticeFinal(){
 }
 function openPracticeLibrary(){
  if(!previewEnabled)return;
- const title=tripCopy('월간 원고와 엽서 미리보기','Monthly stories and postcards');
+ const title=tripCopy('별자리 원고와 엽서 미리보기','Constellation stories and postcards');
  storyModal('dev-library',openPracticeLibrary,title,`<div class="dev-picker">
- ${sceneField('practiceMonth',tripCopy('월간 별자리','Constellation'),practiceStories,practiceStories[0].id)}
- <button class="button secondary full" id="practiceReadMonth">${tripCopy('월간 원고 읽기','Read monthly story')}</button>
+ ${sceneField('practiceMonth',tripCopy('별자리','Constellation'),practiceStories,practiceStories[0].id)}
+ <button class="button secondary full" id="practiceReadMonth">${tripCopy('별자리 원고 읽기','Read constellation story')}</button>
  <button class="button secondary full" id="practiceMonthCard">${tripCopy('완성 엽서 보기','Preview completed postcard')}</button>
  ${sceneField('practiceSender',tripCopy('보낸 별','Sender'),DUSTS,DUSTS[0].id)}
  ${sceneField('practiceRoute',tripCopy('탐험 장소','Destination'),QUESTS,QUESTS[0].id)}

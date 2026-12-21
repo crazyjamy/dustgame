@@ -1,4 +1,5 @@
 // Supplementary expedition rehearsals; loaded only by the existing DEV host gate.
+import {dropDailySparkles,sparkleDay} from './daily-sparkles.mjs?v=public-growth35-20261215';
 import * as base from './dev-scenes.mjs?v=public-growth35-20261215';
 import {DUSTS} from './dust-data.mjs?v=public-growth35-20261215';
 import {startClock} from './economy.mjs?v=public-growth35-20261215';
@@ -25,7 +26,7 @@ export const bondDailyEntries=[
  {id:'completeMemory',ko:'성장 이야기 5편 완료 · Lv.6',en:'All five growth stories read · Lv.6'}
 ];
 export const bondDailyPhase=scene=>scene.entry==='baseline'?0:scene.entry==='thirdDay'?2:scene.entry==='ordinary'||['friendMemory','afterword','routeMemory','completeMemory'].includes(scene.entry)?1:3;
-const extra={storageLong:'보관함 · 별 67마리',storagePair:"보관함 · 첫 이야기",skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리'};
+const extra={storageLong:'보관함 · 별 67마리',storagePair:"보관함 · 첫 이야기",skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리',denseRewards:'직접 수령 · 별 50마리'};
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
  if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
@@ -87,6 +88,12 @@ export function sceneState(scene,now=Date.now()){
    }
   }
   return s;
+ }
+ if(scene.mode==='denseRewards'){
+  const room=sceneState(normalizeScene({mode:'denseLife'}),now);
+  for(const star of room.dusts){star.goldAt=now-120000;star.sparkleDropDay=sparkleDay(now)-1;}
+  dropDailySparkles(room,now);
+  return room;
  }
  if(scene.mode==='denseLife'){
   s.roomLevel=100;

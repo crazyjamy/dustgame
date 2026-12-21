@@ -2856,6 +2856,14 @@ function fitRoomSpeech(){
   const toLeft=box.left+box.width/2<portal.left+portal.width/2;
   const fit=Math.floor(toLeft?portal.left-SPEECH_GAP-box.left:box.right-portal.right-SPEECH_GAP);
   if(fit>=SPEECH_MIN_WIDTH){width=fit+'px';left=(el.offsetLeft+(toLeft?0:box.width-fit))+'px';}
+  else{
+   // QA-015 (reopened): the star sits too close to the window to narrow in place, so slide the
+   // bubble toward the room edge and end it before the window instead.
+   const room=el.closest('.dust-room').getBoundingClientRect(),edge=SPEECH_GAP*2;
+   const space=Math.floor(toLeft?portal.left-SPEECH_GAP-(room.left+edge):room.right-edge-portal.right-SPEECH_GAP);
+   const slid=Math.min(Math.floor(box.width),space);
+   if(slid>=SPEECH_MIN_WIDTH){const start=toLeft?portal.left-SPEECH_GAP-slid:portal.right+SPEECH_GAP;width=slid+'px';left=(el.offsetLeft+start-box.left)+'px';}
+  }
  }
  el.dataset.speechOffset=String(shift);
  el.style.translate=shift?'0 '+shift+'px':'';el.style.left=left;el.style.width=width;

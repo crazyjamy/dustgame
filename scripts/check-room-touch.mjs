@@ -1,0 +1,150 @@
+// Local only. Playwright supplies the web sources and a temporary DEV save.
+import {chromium} from 'playwright-core';
+import {sceneState,normalizeScene} from '../web/dev-trip-scenes.mjs';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+const browser=await chromium.launch({channel:'chrome'});
+const origin='http://127.0.0.1:18952';
+const friends=process.argv.includes('--friends');
+const screenshots=process.argv.slice(2).find(a=>!a.startsWith('--'));
+try{
+ for(const width of [390,320,1280]){
+  const still=width===320;
+  const page=await browser.newPage({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
+  if(still)await page.emulateMedia({reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',async r=>{
+   const u=new URL(r.request().url());
+   if(u.origin!==origin)return r.abort();
+   const file=new URL('../web'+(u.pathname==='/'?'/index.html':u.pathname),import.meta.url);
+   try{await r.fulfill({path:fileURLToPath(file),...(u.pathname.endsWith('.mjs')?{contentType:'text/javascript'}:{})})}
+   catch{await r.abort()}
+  });
+  const s=sceneState(normalizeScene({mode:'denseRewards'}),Date.now());
+  if(width===320&&!friends){
+   s.dusts=s.dusts.slice(0,6);
+   s.dusts[0].xp=0;
+   // The dense fixture stacks all 50 drops at one shared position.
+   s.dailySparkles.drops=s.dailySparkles.drops.slice(0,1);
+  }
+  if(width===1280)s.dusts[0].xp=10;
+  if(friends){
+   s.dusts=s.dusts.filter(d=>[1,2,3,13].includes(d.uid));
+   s.decorations=[];
+   s.dailySparkles.drops=[];
+   s.roomPositions.dust={1:{x:50,y:-20},2:{x:36,y:-20},3:{x:77,y:20},13:{x:62,y:-20}};
+   s.life.pairs=['1:2','1:13'];
+  }
+  await page.addInitScript(s=>{
+   localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
+   localStorage.setItem('tiny-dust-settings-v1',JSON.stringify({version:1,sound:false,language:'ko',introSeen:true}));
+  },s);
+  await page.goto(origin);
+  await page.waitForSelector('.room-dust.selected');
+  if(await page.locator('#modal .close:visible').count())await page.locator('#modal .close:visible').click();
+  await page.waitForTimeout(500);
+  const first=page.locator('.room-dust.selected');
+  const phase=name=>page.waitForSelector('[data-touch-phase="'+name+'"]',{timeout:5000});
+  const restored=()=>page.waitForSelector('.touch-focus',{state:'detached',timeout:6500});
+  const wallet=()=>page.evaluate(()=>{const {gold,sparkles}=JSON.parse(localStorage.getItem('tiny-dust-club-v1'));return {gold,sparkles}});
+  const before=await wallet();
+  if(friends){
+   const history=()=>page.evaluate(()=>{
+    const {life,dusts}=JSON.parse(localStorage.getItem('tiny-dust-club-v1'));
+    return [life.pairs,life.journal.map(x=>x.id),dusts.map(x=>[x.uid,x.xp])];
+   });
+   const records=await history();
+   const click=()=>first.evaluate(el=>el.click());
+   await click();
+   await phase('invite');
+   await page.locator('.touch-invite').click();
+   await restored();
+   const friend=page.locator('.neighbor-reply');
+   await friend.waitFor({timeout:2500});
+   assert.equal(await friend.getAttribute('data-dust'),'13');
+   assert.equal(await friend.locator('.gift-expression').count(),1);
+   assert.equal(await friend.locator('[id^="room-light-"]').count(),0);
+   assert.equal(await friend.evaluate(el=>el.querySelector('.dust-art').getAnimations().some(a=>a instanceof Animation&&a.effect.getTiming().duration>900)),!still);
+   if(width===390){
+    await page.waitForTimeout(350);
+    if(screenshots)await page.screenshot({path:screenshots+'/friend390.png'});
+    await page.locator('[data-dust="2"]').evaluate(el=>el.click());
+    assert.equal(await friend.count(),0);
+    await phase('invite');
+    await restored();
+    await page.waitForTimeout(900);
+   }else await page.waitForTimeout(1700);
+   assert.equal(await friend.count(),0);
+   assert.equal(await page.locator('.gift-expression').count(),0);
+   assert.deepEqual(await history(),records);
+   assert.deepEqual(await wallet(),before);
+   assert.deepEqual(errors,[]);
+   console.log(width,'one nearest friend, cleanup, records and balances PASS');
+   await page.close();
+   continue;
+  }
+  const coin=page.locator('[data-collect-gold]').first();
+  const drops=page.locator('[data-daily-sparkle]').first();
+  const amount=await coin.getAttribute('aria-label');
+  assert.ok(await coin.isVisible()&&await drops.isVisible());
+  const click=()=>first.evaluate(el=>el.click());
+  if(width===390)await first.locator('.dust-hit-area').tap({timeout:3000});
+  else await click();
+  await phase('greet');
+  await click();
+  assert.equal(await first.getAttribute('data-touch-phase'),'greet');
+  assert.equal(await page.locator('#dustPopup .dust-art').count(),0);
+  await phase('invite');
+  assert.equal(await coin.isVisible()||await drops.isVisible(),false);
+  assert.equal(await page.locator('.touch-still').count(),Number(still));
+  if(screenshots)await page.screenshot({path:screenshots+'/invite'+width+'.png'});
+  if(width===320)await page.locator('.touch-invite').tap({timeout:2000});
+  else if(width===390)await first.tap({timeout:2000});
+  else await first.press('Enter');
+  await phase('reply');
+  if(still){
+   assert.equal(await page.locator('.gift-expression').count(),0);
+   assert.equal(await first.locator('.eye-smile').first().evaluate(el=>getComputedStyle(el).opacity),'1');
+  }else assert.equal(await first.locator('.gift-expression').count(),1);
+  await restored();
+  assert.deepEqual(await wallet(),before);
+  assert.ok(await coin.isVisible()&&await drops.isVisible());
+  assert.equal(await coin.getAttribute('aria-label'),amount);
+  console.log(width,'reply and reward restoration PASS');
+  if(width===390){
+   await click();
+   await phase('invite');
+   await restored();
+   assert.equal(await page.locator('.gift-expression').count(),0);
+   await click();
+   await phase('greet');
+   await page.locator('.room-dust:not(.selected)').first().evaluate(el=>el.click());
+   await phase('invite');
+   assert.equal(await page.locator('[data-touch-phase]').count(),1);
+   const rect=await first.boundingBox();
+   await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);
+   await page.mouse.down();
+   await page.waitForSelector('.moving-item',{timeout:2000});
+   await restored();
+   await page.mouse.move(rect.x+35,rect.y+5);
+   await page.evaluate(()=>document.dispatchEvent(new PointerEvent('pointercancel',{pointerId:1,bubbles:true})));
+   await page.mouse.up();
+   assert.equal(await page.locator('.moving-item,.touch-focus,.touch-veil').count(),0);
+   assert.deepEqual(await wallet(),before);
+   await page.waitForTimeout(600);
+   console.log('timeout, switch, hold, drag cancellation PASS');
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  await coin.click({timeout:3000});
+  await page.waitForTimeout(450);
+  assert.ok((await wallet()).gold>before.gold);
+  await drops.click({timeout:3000});
+  await page.waitForTimeout(450);
+  assert.ok((await wallet()).sparkles>before.sparkles);
+  assert.deepEqual(errors,[]);
+  console.log(width,'gold and sparkle collection PASS');
+  await page.close();
+ }
+}finally{await browser.close()}

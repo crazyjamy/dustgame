@@ -10,7 +10,7 @@ const screenshots=process.argv.slice(2).find(a=>!a.startsWith('--'));
 try{
  for(const width of [390,320,1280]){
   const still=width===320;
-  const page=await browser.newPage({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
+  const page=await browser.newPage({viewport:{width,height:width===320?640:844},isMobile:width<500,hasTouch:width<500});
   if(still)await page.emulateMedia({reducedMotion:'reduce'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -38,7 +38,7 @@ try{
   }
   await page.addInitScript(s=>{
    localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
-   localStorage.setItem('tiny-dust-settings-v1',JSON.stringify({version:1,sound:false,language:'ko',introSeen:true}));
+   localStorage.setItem('tiny-dust-settings-v1',JSON.stringify({version:1,sound:false,volume:35,motionReduced:false,visualEffects:true,language:'ko',introSeen:true}));
   },s);
   await page.goto(origin);
   await page.waitForSelector('.room-dust.selected');
@@ -89,7 +89,10 @@ try{
   const amount=await coin.getAttribute('aria-label');
   assert.ok(await coin.isVisible()&&await drops.isVisible());
   const click=()=>first.evaluate(el=>el.click());
-  if(width===390)await first.locator('.dust-hit-area').tap({timeout:3000});
+  if(width===390){
+   const hit=await first.locator('.dust-hit-area').boundingBox();
+   await page.touchscreen.tap(hit.x+hit.width/2,hit.y+hit.height/2);
+  }
   else await click();
   await phase('greet');
   await click();
@@ -98,6 +101,10 @@ try{
   await phase('invite');
   assert.equal(await coin.isVisible()||await drops.isVisible(),false);
   assert.equal(await page.locator('.touch-still').count(),Number(still));
+  const hint=await page.locator('.touch-invite').boundingBox();
+  const dock=await page.locator('#dustPopup .care-dock').boundingBox();
+  assert.ok(hint.y+hint.height<=dock.y-7.5,'QA-026 invitation clears the dock');
+  assert.equal(await page.locator('.dock-caption').first().isVisible(),width>640);
   if(screenshots)await page.screenshot({path:screenshots+'/invite'+width+'.png'});
   if(width===320)await page.locator('.touch-invite').tap({timeout:2000});
   else if(width===390)await first.tap({timeout:2000});

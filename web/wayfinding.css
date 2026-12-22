@@ -1,0 +1,62 @@
+/* UX 14-5 길 찾기: 모바일 하단 메뉴와 별 선택 창 아이콘에 짧은 이름, 받을 보상 점, 좋아하는 설치물 한 줄 */
+@media (max-width: 700px) {
+  .app-shell > .navigation button { flex-direction: column; gap: var(--space-caption); }
+  .app-shell > .navigation .nav-label {
+    display: block !important;
+    font-size: var(--type-metadata);
+    line-height: var(--line-height-100);
+    white-space: nowrap;
+    word-break: keep-all;
+    text-align: center;
+  }
+  .app-shell > .navigation .nav-icon { width: var(--space-panel); height: var(--space-panel); }
+}
+/* 가장 좁은 폭에서 긴 영어 이름(Star collection)은 단어 단위로 두 줄까지 나눈다. */
+@media (max-width: 359px) {
+  .app-shell > .navigation .nav-label { white-space: normal; }
+}
+.navigation button.has-reward { position: relative; }
+.navigation button.has-reward::after {
+  content: "";
+  position: absolute;
+  top: var(--space-caption);
+  inset-inline-end: 22%;
+  width: var(--space-related);
+  height: var(--space-related);
+  border-radius: var(--radius-circle);
+  background: var(--color-reward);
+  box-shadow: 0 0 0 2px var(--color-surface-page);
+}
+#dustPopup .compact-actions .dock-labeled {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-caption);
+  min-width: var(--size-reading-target);
+  height: auto;
+  min-height: var(--size-reading-target);
+  padding-block: var(--space-caption);
+}
+#dustPopup .compact-actions .dock-caption {
+  font-size: var(--type-metadata);
+  line-height: var(--line-height-100);
+  white-space: nowrap;
+}
+#modal .star-favorite-group.has-inline-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#modal .star-favorite-group.has-inline-action > .star-link { flex: 1 1 12rem; }
+#modal .star-favorite-group .favorite-inline-action {
+  flex: 0 0 auto;
+  min-height: var(--size-reading-target);
+  margin-inline-end: var(--space-related);
+  padding-inline: var(--space-related);
+  border: 0;
+  color: var(--color-action-primary);
+  white-space: nowrap;
+}
+/* 같은 줄에 행동 링크가 있으면 줄 자체의 화살표는 숨겨 화살표를 하나만 둔다. */
+#modal .star-favorite-group.has-inline-action > .star-link > .ui-icon:last-child { display: none; }

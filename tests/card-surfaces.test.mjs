@@ -19,7 +19,7 @@ test('stored stars and profile groups have a single outer edge; embedded rows ar
  assert.match(recordGroup('<article>star</article>','storage-row-group','spaced','group'),/data-card-surface="group"/);
  assert.doesNotMatch(recordGroup('<article>record</article>'),/data-card-surface/);
  assert.match(css,/\[data-card-surface="row"\] \{[^}]*background: transparent;[^}]*border: 0;[^}]*border-radius: var\(--radius-flat\);[^}]*box-shadow: none;/s);
- assert.match(ui,/class="star-favorite-group" data-card-surface="group"/);
+ assert.ok(ui.includes(`class="star-favorite-group\${favAction?' has-inline-action':''}" data-card-surface="group"`));
  assert.match(ui,/class="star-news-group" data-card-surface="group"/);
  assert.match(ui,/class="star-link" data-card-surface="row"/);
  assert.ok(ui.includes("tone==='star-news'?'row':'card'"));

@@ -1443,7 +1443,7 @@ function detail(id,uid=null){
  const favAction=resident?(state.decorations.includes(p.favorite.id)?favoritePlacementLabel(star,p.favorite.id):state.ownedFurniture.includes(p.favorite.id)?'보관한 설치물 보기':'획득 퀘스트 보기'):'';
  const unread=star&&readableRecords(state,star).find(entry=>!entry.read);
  const story=found&&star?starStoryRow(star,unread):'';
- const favoriteSection=`<div class="star-favorite-group" data-card-surface="group">${favorite}${favAction?`<button class="text-button detail-link card-footer-action" data-card-part="footer" data-cozy-place="${star.uid}">${favAction}</button>`:''}</div>`;
+ const favoriteSection=`<div class="star-favorite-group${favAction?' has-inline-action':''}" data-card-surface="group">${favorite}${favAction?`<button class="text-button detail-link favorite-inline-action" data-card-part="action" data-cozy-place="${star.uid}">${favAction}</button>`:''}</div>`;
  const companion=remainingCompanion(state,star);
  const companionInfo=companion?`<p class="help-text" data-care-progress>${esc(companionHint(star))}</p>`:'';
  const gift=star&&level(star.xp)>=3?giftProfile(star,resident):'';
@@ -1925,13 +1925,17 @@ function renderShop(){const room=currentRoom(state),next=ROOMS[state.roomLevel];
 function renderHeader(){
  const unread=journalCards(state.life.journal.filter(e=>!e.seen)).length;
  $('#lifeUnread').textContent=unread?'+'+unread:'';
+ // UX 14-5: 받을 테마 수집 보상이 있으면 하단 '모은 별' 메뉴에 점을 단다.
+ const ready=THEMES.filter(t=>{const p=themeProgress(state,t.id);return p.complete&&!p.claimed;}).length;
+ const nav=$('nav [data-page="collection"]');
+ if(nav){nav.classList.toggle('has-reward',ready>0);nav.setAttribute('aria-label',ready?tripCopy(`모은 별 · 받을 보상 ${ready}개`,`Star collection · ${ready} ${ready===1?'reward':'rewards'} ready`):tripCopy('모은 별','Star collection'));}
 }
 
 function careDock(active){return `<section class="care-dock care-panel compact-dock" aria-labelledby="dustPopupName"><div class="compact-top"><div class="compact-profile">${dustPortrait(active,journeyComplete(active))}${starIdentity(active,'dustPopupName')}</div><div class="compact-actions">
  ${selectedIncome()}
- <button class="text-button" data-detail="${active.id}" data-detail-uid="${active.uid}" aria-label="별 상세보기" title="별 상세보기">${uiIcon('detail')}</button>
- <button class="text-button" data-store="${active.uid}" aria-label="보관하기" title="보관하기">${uiIcon('storage')}</button>
-${!remainingCompanion(state,active)||mergeCandidates(state,active.uid).length?`<button class="button primary" data-open-merge="${active.uid}" aria-label="${active.xp>=10?'최고 레벨':'별 합치기'}" title="${active.xp>=10?'최고 레벨':'별 합치기'}" ${active.xp>=10?'disabled':''}>${uiIcon(active.xp>=10?'check':'merge')}</button>`:''}
+ <button class="text-button dock-labeled" data-detail="${active.id}" data-detail-uid="${active.uid}" aria-label="별 상세보기" title="별 상세보기">${uiIcon('detail')}<span class="dock-caption" aria-hidden="true">${tripCopy('상세','Profile')}</span></button>
+ <button class="text-button dock-labeled" data-store="${active.uid}" aria-label="보관하기" title="보관하기">${uiIcon('storage')}<span class="dock-caption" aria-hidden="true">${tripCopy('보관','Store')}</span></button>
+${!remainingCompanion(state,active)||mergeCandidates(state,active.uid).length?`<button class="button primary dock-labeled" data-open-merge="${active.uid}" aria-label="${active.xp>=10?'최고 레벨':'별 합치기'}" title="${active.xp>=10?'최고 레벨':'별 합치기'}" ${active.xp>=10?'disabled':''}>${uiIcon(active.xp>=10?'check':'merge')}<span class="dock-caption" aria-hidden="true">${active.xp>=10?tripCopy('최고','Max'):tripCopy('합치기','Merge')}</span></button>`:''}
  </div></div>${hasJourney(active)?journeyCue(active):''}</section>`;}
 
 

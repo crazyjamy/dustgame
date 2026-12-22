@@ -423,6 +423,10 @@
 .dev-toolbar button,.dev-exit { color:var(--color-link); font:inherit; min-height:36px; background:transparent; border:0; padding:4px 6px; }
 body.modal-open #devHomeTools { visibility:hidden; }
 #devHomeTools { position:relative; z-index:2; }
+/* The fixed navigation covers an implicit last row. Keep the DEV picker above the room. */
+html.room-open .app-shell:has(> #devHomeTools) { grid-template-rows:auto auto minmax(0,1fr); }
+html.room-open .app-shell > #devHomeTools { grid-row:2; }
+html.room-open .app-shell > #devHomeTools + #main { grid-row:3; }
 #devHomeTools .dev-toolbar { padding-inline:8px; background:var(--color-surface-page); }
 #modal .dev-toolbar { padding-bottom:8px; margin-bottom:12px; border-bottom:1px solid var(--color-border-subtle); }
 .dev-picker,.dev-picker form,.dev-field { display:grid; gap:10px; }

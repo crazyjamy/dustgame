@@ -170,3 +170,31 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 @keyframes bond-peek {0%,100%{transform:none}50%{transform:translateY(calc(-1 * var(--bond-lift))) rotate(var(--bond-angle))}}
 @keyframes bond-bounce {0%,100%{transform:none}40%{transform:translateY(calc(-1 * var(--bond-lift))) rotate(calc(-1 * var(--bond-angle)))}70%{transform:rotate(var(--bond-angle))}}
 @keyframes bond-rest {0%,100%{transform:none}50%{transform:translateY(var(--bond-lift)) scaleY(var(--bond-squash))}}
+
+/* A single composited backdrop. The actual star keeps its UID and hit target. */
+.room-playfield.touch-focus .touch-veil {
+ position:absolute;inset:0;z-index:26;pointer-events:none;
+ background:var(--color-scrim);
+}
+.room-playfield.touch-focus:not(.touch-still) .touch-veil {backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.room-playfield.touch-focus:not(:has([data-touch-phase="prepare"])) :is(.gold-slot,.daily-sparkle-drops,.gold-bubble,.daily-sparkle) {
+ visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+.room-playfield.touch-focus .room-dust[data-touch-phase] {
+ z-index:30!important;animation-play-state:paused!important;pointer-events:auto!important;
+}
+.room-playfield.touch-focus:not(.touch-still) .room-dust[data-touch-phase] {
+ transition:translate var(--motion-star-select),scale var(--motion-star-select)!important;
+}
+.room-playfield.touch-focus .room-dust:is([data-touch-phase="greet"],[data-touch-phase="invite"],[data-touch-phase="reply"]) {
+ translate:calc(-50% + var(--touch-x)) calc(-50% + var(--touch-y))!important;scale:var(--touch-scale)!important;
+}
+.room-playfield .room-dust[data-touch-phase] :is(.life-bubble,.dust-name,.selection-aura,.dust-shadow,.character-prop){visibility:hidden!important}
+.room-playfield .room-dust[data-touch-phase="invite"] .dust-hit-area {outline:1px dashed var(--color-currency-gold);outline-offset:1px;border-radius:var(--radius-pill)}
+.room-playfield.touch-focus #dustPopup .touch-invite {
+ z-index:31;pointer-events:auto;min-height:var(--size-primary-touch-target);position:absolute;top:var(--hint-top);left:50%;translate:-50% 0;
+ font-size:var(--text-body);white-space:nowrap;color:var(--color-currency-gold);background:var(--color-glass-overlay);padding:var(--space-caption) var(--space-action);border-radius:var(--radius-pill);
+}
+.room-playfield .touch-young[data-touch-phase="reply"] .star-eye .eye-open {opacity:0!important;animation:none!important}
+.room-playfield .touch-young[data-touch-phase="reply"] .star-eye .eye-smile {opacity:1!important}
+.room-playfield .touch-young[data-touch-phase="reply"] .star-eye .eye-rest {opacity:0!important;animation:none!important}

@@ -35,6 +35,7 @@ export const DEFAULT_SPOTS=[[45,40],[22,52],[66,54],[36,62],[58,23],[15,26],[76,
 export const FURNITURE_SPOTS={rug:{x:50,y:66},plant:{x:9,y:52},lamp:{x:89,y:45},cushion:{x:80,y:84},bookshelf:{x:20,y:27},teacup:{x:28,y:78},basket:{x:84,y:60},windchime:{x:44,y:-24},hourglass:{x:76,y:40},musicbox:{x:65,y:86}};
 const residents=s=>s.dusts.filter(d=>!d.stored&&!s.adventures.some(q=>q.uid===d.uid)&&s.deskRun?.uid!==d.uid&&s.starTrips?.trip?.uid!==d.uid);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+export const friendDistance=(a,b)=>{const gap=dist(a,b);return gap<=14?gap:Infinity};
 const lookup=id=>DUSTS.find(d=>d.id===id);
 const topic=id=>{const name=lookup(id).name;return name+((name.charCodeAt(name.length-1)-44032)%28?'은':'는');};
 const neighbors=(s,d)=>residents(s).filter(x=>starZone(x)===starZone(d));
@@ -98,7 +99,7 @@ export function lifeScene(s){
    v.near=propZone(s,id)===starZone(d)&&s.decorations.includes(id)&&dist(v.spot,s.roomPositions.furniture[id]||FURNITURE_SPOTS[id])<=18;
   });
   for(const v of group){
-   const close=group.filter(x=>x!==v&&dist(v.spot,x.spot)<=14),other=close[0];
+   const close=group.filter(x=>x!==v&&Number.isFinite(friendDistance(v.spot,x.spot))),other=close[0];
    v.storyOther=close.find(x=>x.d.id!==v.d.id)?.d||null;
    const remembered=rememberedFriends.get(v.d.uid);
    v.rememberedStoryOther=remembered?.read?close.find(x=>x.d.uid===remembered.otherUid&&x.d.id===remembered.otherId)?.d||null:null;

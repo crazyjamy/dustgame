@@ -35,6 +35,20 @@ try {
       await start.waitFor({state:'hidden'});
       await page.locator('#main').waitFor();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'홈 가로 넘침');
+      await page.locator('.navigation [data-page=shop]').click();
+      const tabs=page.locator('.shop-tabs');
+      const background=()=>tabs.evaluate(el=>getComputedStyle(el).backgroundColor);
+      const transparent='rgba(0, 0, 0, 0)';
+      assert.equal(await background(),transparent,'상점 탭 기본 배경');
+      assert.ok(await tabs.evaluate(el=>el.scrollWidth<=el.clientWidth+1 &&
+        [...el.querySelectorAll('[role=tab]')].every(t=>t.getBoundingClientRect().height>=48)),'상점 탭 너비와 터치 높이');
+      await page.evaluate(()=>window.scrollTo({top:560,behavior:'instant'}));
+      await page.locator('.shop-tabs.is-pinned').waitFor();
+      assert.equal(await tabs.evaluate(el=>el.getBoundingClientRect().top),0);
+      assert.notEqual(await background(),transparent,'상단 고정 중 목록 가림');
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await page.locator('.shop-tabs:not(.is-pinned)').waitFor();
+      assert.equal(await background(),transparent,'고정 해제 후 상점 탭 배경');
       const styles=readFileSync(resolve(root,'index.html'),'utf8').match(/<link rel="stylesheet"[^>]+>/g);
       const nav=storyNavigation((ko,en)=>locale==='ko'?ko:en,null,'data-next','Star',1,2);
       await page.goto('about:blank');

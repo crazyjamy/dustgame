@@ -128,6 +128,7 @@ let collectionTab='dust',shopTab='furniture',storageTab='stars',adventureDialogO
 
 let deskScene=null;
 let furnitureFilter='all';
+let shopGalaxyOpen=false;
 let page='room',selection={group:'',rarity:'',essence:''},mixDialogOpen=false,toastTimer,happyUid=null,happyTimer,lastFocus;
 const selected=()=>state.dusts.find(d=>d.uid===state.selectedUid&&!d.stored&&!isAway(state,d.uid))||inRoom(state)[0]||null,copies=id=>state.dusts.filter(d=>d.id===id),find=(list,id)=>list.find(x=>x.id===id),systemReduced=window.matchMedia('(prefers-reduced-motion: reduce)'),reduced={get matches(){return userPrefs.motionReduced||systemReduced.matches;}};
 let dustArtSequence=0;
@@ -1849,12 +1850,14 @@ function shopGalaxyCard(room,next) {
  const target=next && currentRoom({...state,roomLevel:next.level});
  const goal=next && tripCopy(`Lv.${next.level} · 은하계 ${room.capacity}자리 → ${next.capacity}자리`,`Lv.${next.level} · Galaxy spaces: ${room.capacity} → ${next.capacity}`);
  const changes=target ? [target.name!==room.name && esc(displayCopy(target.name)),target.bonus!==room.bonus && bonus(target.bonus),target.storage>room.storage&&tripCopy('보관함 +','Storage +')+(target.storage-room.storage),...growthUnlocks(next.level,growthSteps())].filter(Boolean) : [];
- return `<section class="upgrade-card" data-card-surface="card">
+ const price=next&&(next.goldCost?roomPriceText('gold',next.goldCost):roomPriceText('sparkles',next.cost));
+ const line=[starSpaceText(room).split(' · ')[0],next?tripCopy(`Lv.${next.level} 확장 ${price}`,`Lv.${next.level} expansion ${price}`):tripCopy('최고 단계','Max level')].join(' · ');
+ // UX 14-3: 상점 첫 화면에서는 한 줄 요약만 보이고, 누르면 기존 확장 정보와 결제 버튼이 펼쳐진다.
+ return `<section class="upgrade-card shop-galaxy-fold" data-card-surface="card"><details class="shop-galaxy-disclosure" ${shopGalaxyOpen?'open':''}>
+  <summary class="shop-galaxy-line">${uiIcon('planet')}<span><b data-card-part="title">${esc(displayCopy(room.name))} <small>Lv.${room.level}</small></b><small data-card-part="meta">${line}</small></span>${uiIcon('next')}</summary>
   <div class="shop-galaxy-body">
    <header class="shop-galaxy-summary">
-    ${uiIcon('planet')}
-    <div><h2 data-card-part="title">${esc(displayCopy(room.name))} <small data-card-part="meta">Lv.${room.level}</small></h2>
-     <p data-card-part="description">${capacity}<br>${furnitureSpaceText()}</p>
+    <div><p data-card-part="description">${capacity}<br>${furnitureSpaceText()}</p>
      ${room.bonus?`<span class="effect-badge">${bonus(room.bonus)}</span>`:''}
     </div>
    </header>
@@ -1864,8 +1867,9 @@ function shopGalaxyCard(room,next) {
    </section>`:''}
   </div>
   <button type="button" class="text-button card-footer-action" data-card-part="footer" data-quest-guide="progress">${tripCopy('나리의 은하계 성장 보기','View galaxy growth with Nari')}</button>
- </section>`;
+ </details></section>`;
 }
+
 function studioCover(){
  const {owned,wear}=wardrobe(state);
  const label=state.roomLevel<styleLevel?tripCopy('은하계 Lv.10에서 열려요','Unlock at galaxy Lv.10'):tripCopy('소장 '+owned.length+' / '+looks.length,'Owned '+owned.length+' / '+looks.length);
@@ -2023,7 +2027,7 @@ document.addEventListener('dblclick',event=>{if(event.target.closest?.('.room-du
 
 function fairyShopCard(){
  if(state.fairyOwned)return '';
- return `<section class="fairy-shop-card" data-card-surface="card"><div class="fairy-portrait">${icon('fairy')}</div><div><h2 data-card-part="title">골드 모으는 요정, 모아</h2><span class="effect-badge">골드 한 번에 수령</span><p data-card-part="description">${tripCopy("태양의 작은 불꽃에서 깨어난 모아는 별들이 남긴 온기를 모아요.","Born from a tiny solar flame, Moa gathers the warmth left by your stars.")}</p></div><button class="button primary" data-card-part="action" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>반짝이 ${FAIRY_PRICE}개 · 요정 데려오기</button></section>`;
+ return `<section class="fairy-shop-card" data-card-surface="card"><div class="fairy-portrait">${icon('fairy')}</div><div><h2 data-card-part="title">골드 모으는 요정, 모아</h2><span class="effect-badge">골드 한 번에 수령</span></div><button class="button primary" data-card-part="action" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>반짝이 ${FAIRY_PRICE}개 · 요정 데려오기</button></section>`;
 }
 
 function setSpeechAnchor(el,x,y){if(el.dataset.roomItem==='dust'){el.style.setProperty('--room-x',x+'cqw');el.dataset.speechBelow=String(y<28);}}
@@ -2457,6 +2461,8 @@ function cushionUpgradePreview(id,lv){
 }
 function furnitureCard(f){
  const owned=state.ownedFurniture.includes(f.id), on=installed(state,f.id);
+ // UX 14-3: 아직 얻지 않은 설치물은 한 줄로 보여 주고, 줄을 누르면 획득 퀘스트, 오른쪽 아이콘은 이야기를 연다.
+ if(!owned){const name=esc(displayCopy(f.name));return `<article class="furniture-card furniture-card-compact" data-card-surface="row"><button type="button" class="furniture-compact-main" data-card-part="action" data-quest-guide="furniture:${f.id}" aria-label="${name} · ${tripCopy('획득 퀘스트 보기','View quest')}"><span class="furniture-compact-art" style="--furniture-color:${f.color}">${furnitureArt(f.id,1)}</span><span class="furniture-compact-copy"><b data-card-part="title">${f.name}</b><span class="effect-badge">${furnitureEffect(state,f.id)}</span></span>${uiIcon('next')}</button><button type="button" class="text-button furniture-compact-story" data-furniture-story="${f.id}:0" aria-label="${name} · ${tripCopy('이야기 보기','View stories')}" title="${tripCopy('이야기 보기','View stories')}">${uiIcon('story')}</button></article>`;}
  const lv=furnitureLevel(state,f.id), price=upgradeCost(state,f.id);
  let growth='';
  if(owned){
@@ -2466,11 +2472,11 @@ function furnitureCard(f){
     ${cushionUpgradePreview(f.id,lv)}${furnitureUpgradeRow(f.id,lv,price,`data-upgrade-furniture="${f.id}"`)}`;
  }
  return `<article class="furniture-card ${on?'placed':''}" data-card-surface="card"><h2 class="furniture-heading" data-card-part="title">${f.name}</h2>
-  <div class="furniture-picture" data-card-part="media" style="--furniture-color:${f.color}">${furnitureArt(f.id,lv||1)}${owned?`<span data-card-part="meta">${on?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span>`:''}</div>
+  <div class="furniture-picture" data-card-part="media" style="--furniture-color:${f.color}">${furnitureArt(f.id,lv)}<span data-card-part="meta">${on?'우리 은하계에 있어요':'보관 중 · 효과 쉼'} · Lv.${lv} / 10</span></div>
   <div class="furniture-info"><span class="effect-badge">${furnitureEffect(state,f.id)}</span>${growth}
-   <div class="furniture-toolbar" data-card-part="actions"><button class="button secondary ${owned?'':'action-accent'} action-compact" data-card-part="action" ${owned&&!on&&!hasFurnitureSpace(state)?'disabled':''} ${owned?`data-furniture="${f.id}"`:`data-quest-guide="furniture:${f.id}"`}>${on?'회수하기':owned?(hasFurnitureSpace(state)?'은하계에 설치':tripCopy('자리 가득 참','No free slots')):'획득 퀘스트 보기'}</button></div>
+   <div class="furniture-toolbar" data-card-part="actions"><button class="button secondary action-compact" data-card-part="action" ${!on&&!hasFurnitureSpace(state)?'disabled':''} data-furniture="${f.id}">${on?'회수하기':hasFurnitureSpace(state)?'은하계에 설치':tripCopy('자리 가득 참','No free slots')}</button></div>
   </div>
-  <button type="button" class="text-button card-footer-action furniture-story-footer" data-card-part="footer" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${owned?tripCopy('가구 상세','Furniture details'):`${uiIcon('story')}<span>${tripCopy('이야기 보기','View stories')}</span><small>${lv} / 10</small>`}</button></article>`;
+  <button type="button" class="text-button card-footer-action furniture-story-footer" data-card-part="footer" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${tripCopy('가구 상세','Furniture details')}</button></article>`;
 }
 function followShelfMove(selector){
  const button=document.querySelector('#storagePanel '+selector);
@@ -4577,6 +4583,7 @@ function refreshSkyPlanning(focus){
  if(focus)$(focus)?.focus({preventScroll:true});
 }
 document.addEventListener('toggle',e=>{if(e.target.matches?.('.sky-plan-disclosure'))skyPlanExpanded=e.target.open;},true);
+document.addEventListener('toggle',e=>{if(e.target.matches?.('.shop-galaxy-disclosure'))shopGalaxyOpen=e.target.open;},true);
 document.addEventListener('change',e=>{
  if(e.target.id==='skyPlanFilter'){skyPlanFilter=e.target.value;skyPlanExpanded=true;skyPlanLimits={seoul:5,distant:5};refreshSkyPlanning('#skyPlanFilter');}
  if(e.target.id==='skyPlanWeekend'){skyPlanWeekend=e.target.checked;

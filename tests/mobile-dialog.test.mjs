@@ -38,4 +38,6 @@ test('iOS native tab bar and web layout share one bottom offset and height',()=>
  assert.ok(bridge.includes("'max(8px, calc(env(safe-area-inset-bottom, 0px) - 13px))'"));
  assert.match(bridge,/setProperty\('--floating-nav-height', '62px'\)/);
  assert.match(bridge,/setProperty\('--floating-nav-bottom', navBottom\)/);
+ // 받을 보상 안내가 붙은 aria-label이 네이티브 탭 이름이 되지 않게 화면의 메뉴 이름을 먼저 쓴다(UX 14-5).
+ assert.match(bridge,/titles: buttons\.map\(button => button\.querySelector\('\.nav-label'\)\?\.textContent\.trim\(\) \|\|/);
 });

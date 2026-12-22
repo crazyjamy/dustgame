@@ -16,7 +16,8 @@ async function startTabBar() {
     const state = {
       visible: isVisible(),
       selected: buttons.find(button => button.classList.contains('active'))?.dataset.page ?? '',
-      titles: buttons.map(button => button.getAttribute('aria-label')?.trim() || button.textContent.trim()),
+      // 탭 이름은 화면의 메뉴 이름을 쓴다. aria-label에는 '받을 보상 N개' 같은 안내가 붙을 수 있다(UX 14-5).
+      titles: buttons.map(button => button.querySelector('.nav-label')?.textContent.trim() || button.getAttribute('aria-label')?.trim() || button.textContent.trim()),
       reduceMotion: document.documentElement.matches('.reduce-motion, .simple-effects'),
     };
     const snapshot = JSON.stringify(state);

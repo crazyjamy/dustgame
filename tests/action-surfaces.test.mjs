@@ -21,14 +21,16 @@ test('furniture shelf distinguishes upgrade, available ornament and placement',(
  assert.match(src,/text-button detail-link card-footer-action/);
 });
 
-test('shop furniture story uses a separate full-width card footer after quest action',()=>{
+test('shop furniture: unowned items are one-line rows (quest on row, stories on side icon), owned cards keep the footer (UX 14-3)',()=>{
  const src=read('dust.mjs').split('function furnitureCard(f){')[1].split('function shelfHeader')[0];
- assert.match(src,/owned\?'':'action-accent'/);
+ const compact=src.slice(src.indexOf('if(!owned)'),src.indexOf('const lv=furnitureLevel'));
+ assert.match(compact,/class="furniture-card furniture-card-compact" data-card-surface="row"/);
+ assert.match(compact,/class="furniture-compact-main" data-card-part="action" data-quest-guide="furniture:\$\{f\.id\}"/);
+ assert.match(compact,/class="text-button furniture-compact-story" data-furniture-story="\$\{f\.id\}:0"/);
+ assert.match(compact,/uiIcon\('story'\)/);
+ assert.match(compact,/tripCopy\('이야기 보기','View stories'\)/);
+ assert.doesNotMatch(compact,/\/ 10/);
  assert.ok(src.indexOf('furniture-toolbar')<src.indexOf('card-footer-action furniture-story-footer'));
- assert.match(src,/data-furniture-story=/);
- assert.match(src,/uiIcon\('story'\)/);
- assert.match(src,/tripCopy\('이야기 보기','View stories'\)/);
- assert.match(src,/<small>\$\{lv\} \/ 10<\/small>/);
  assert.doesNotMatch(src,/furniture-story-link/);
  assert.match(read('star-detail.css'),/\.text-button\.card-footer-action\s*\{/);
 });

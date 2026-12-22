@@ -1,0 +1,46 @@
+/* UX 14-3 작은 상점 정리: 확장 카드 한 줄 접기, 상점 분류 탭 고정, 미획득 설치물 한 줄 목록 */
+#main .shop-galaxy-fold { padding: 0; gap: 0; }
+#main .shop-galaxy-disclosure > summary.shop-galaxy-line {
+  display: flex; align-items: center; gap: var(--space-action);
+  min-block-size: var(--size-reading-target); padding: var(--space-action) var(--space-panel);
+  cursor: pointer; list-style: none;
+}
+#main .shop-galaxy-line::-webkit-details-marker { display: none; }
+#main .shop-galaxy-line > span { flex: 1; min-width: 0; display: grid; gap: var(--space-caption); }
+#main .shop-galaxy-line b { display: block; color: var(--color-text-primary); font-size: var(--type-item-title); font-weight: var(--type-weight-semibold); }
+#main .shop-galaxy-line b small { display: inline; margin-inline-start: var(--space-caption); }
+#main .shop-galaxy-line > .ui-icon:first-child { flex: 0 0 auto; color: var(--color-text-secondary); }
+#main .shop-galaxy-line b small, #main .shop-galaxy-line > span > small { color: var(--color-text-secondary); font-size: var(--type-metadata); font-weight: var(--type-weight-regular); }
+#main .shop-galaxy-line > .ui-icon:last-child { flex: 0 0 auto; transition: transform var(--motion-duration-short3) var(--motion-easing-standard); }
+#main .shop-galaxy-disclosure[open] > .shop-galaxy-line > .ui-icon:last-child { transform: rotate(90deg); }
+#main .shop-galaxy-disclosure > .shop-galaxy-body { padding: 0 var(--space-panel) var(--space-panel); }
+#main .shop-galaxy-fold .shop-galaxy-summary { grid-template-columns: minmax(0,1fr); }
+#main .shop-galaxy-disclosure > .card-footer-action { border-top: 1px solid var(--color-border-subtle); }
+
+#main .fairy-shop-card { padding-block: var(--space-action); }
+
+#main .shop-tabs {
+  position: sticky; top: 0; z-index: 4;
+  background: var(--color-surface-page);
+  padding-top: var(--space-related);
+}
+
+#main #shopPanel .furniture-grid { gap: var(--space-related); }
+#main #shopPanel .furniture-card-compact {
+  display: flex; align-items: center; gap: var(--space-caption);
+  padding: var(--space-caption); min-height: 0;
+  border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+}
+#main #shopPanel .furniture-compact-main {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-action);
+  min-block-size: var(--size-reading-target); padding: var(--space-related);
+  border: 0; background: none; color: inherit; text-align: start; font: inherit; cursor: pointer;
+}
+#main #shopPanel .furniture-compact-art { flex: 0 0 auto; display: grid; place-items: center; inline-size: calc(var(--size-furniture-art) * 1.4); block-size: calc(var(--size-furniture-art) * 1.4); }
+#main #shopPanel .furniture-compact-art > svg { inline-size: 100%; block-size: 100%; }
+#main #shopPanel .furniture-compact-copy { flex: 1; min-width: 0; display: grid; gap: var(--space-caption); justify-items: start; }
+#main #shopPanel .furniture-compact-copy > b { font-size: var(--type-item-title); font-weight: var(--type-weight-semibold); }
+#main #shopPanel .furniture-compact-main > .ui-icon { flex: 0 0 auto; color: var(--color-text-secondary); }
+#main #shopPanel .furniture-compact-story { flex: 0 0 auto; min-inline-size: var(--size-reading-target); min-block-size: var(--size-reading-target); display: grid; place-items: center; color: var(--color-text-secondary); }
+#main .shop-tabs [role="tab"] { word-break: keep-all; }

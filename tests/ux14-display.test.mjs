@@ -40,3 +40,24 @@ test('QA-023 안내 말풍선은 커서가 실제로 움직일 때만 띄워 창
  assert.match(src,/addEventListener\('pointermove',e=>\{\n const target=e\.target\.closest\?\.\('\[data-tooltip\]'\);/);
  assert.doesNotMatch(src,/addEventListener\('pointerover',e=>\{\n const target=e\.target\.closest\?\.\('\[data-tooltip\]'\)/);
 });
+
+test('UX 14-3 은하계 확장 카드는 한 줄 요약으로 접히고 펼친 상태는 다시 그려도 유지된다',()=>{
+ const card=block('function shopGalaxyCard(','\nfunction studioCover');
+ assert.match(card,/<details class="shop-galaxy-disclosure" \$\{shopGalaxyOpen\?'open':''\}>/);
+ assert.match(card,/<summary class="shop-galaxy-line">/);
+ assert.ok(card.indexOf('roomPaymentControls(next)')>card.indexOf('</summary>'),'결제 버튼은 펼친 영역 안');
+ assert.match(src,/let shopGalaxyOpen=false;/);
+ assert.match(src,/matches\?\.\('\.shop-galaxy-disclosure'\)\)shopGalaxyOpen=e\.target\.open/);
+});
+
+test('UX 14-3 모아 카드는 설명 문장 없이 이름·효과·영입 버튼만 둔다',()=>{
+ const card=block('function fairyShopCard(','\n}');
+ assert.doesNotMatch(card,/data-card-part="description"/);
+ assert.match(card,/id="buyFairy"/);
+});
+
+test('UX 14-3 상점 분류 탭은 스크롤해도 위에 고정되고 새 스타일은 페이지에 연결된다',()=>{
+ const css=readFileSync(new URL('../web/shop-compact.css',import.meta.url),'utf8');
+ assert.match(css,/#main \.shop-tabs \{[^}]*position: sticky;[^}]*top: 0;/s);
+ assert.match(readFileSync(new URL('../web/index.html',import.meta.url),'utf8'),/<link rel="stylesheet" href="shop-compact\.css\?v=/);
+});

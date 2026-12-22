@@ -96,15 +96,15 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
   animation:none!important;
 }
 
-/* The two fixed pickup points stay clear of the stars and keep their positions independently. */
+/* The two pickup points share one spot that placeRoomPickups() (dust.mjs) moves clear of stars, decor and controls (QA-022). */
 :is(.dense-life,.clustered-life) #dailySparkleDrops > button {
-  position:absolute;top:38%;translate:-50% -50%;transform:none;
+  position:absolute;top:var(--pickup-y,38%);translate:-50% -50%;transform:none;
   width:var(--size-primary-touch-target);height:var(--size-primary-touch-target);min-width:var(--size-primary-touch-target);min-height:var(--size-primary-touch-target);
   display:grid;place-items:center;padding:0;pointer-events:auto;touch-action:manipulation;
   background:transparent;border:0;box-shadow:none;animation:none;cursor:pointer;
 }
-:is(.dense-life,.clustered-life) #dailySparkleDrops > .gold-bubble { left:calc(50% - 32px); }
-:is(.dense-life,.clustered-life) #dailySparkleDrops > .daily-sparkle { left:calc(50% + 32px); }
+:is(.dense-life,.clustered-life) #dailySparkleDrops > .gold-bubble { left:calc(var(--pickup-x,50%) - 32px); }
+:is(.dense-life,.clustered-life) #dailySparkleDrops > .daily-sparkle { left:calc(var(--pickup-x,50%) + 32px); }
 :is(.dense-life,.clustered-life) #dailySparkleDrops > button svg { width:calc(var(--size-primary-touch-target) - var(--space-panel));height:calc(var(--size-primary-touch-target) - var(--space-panel));pointer-events:none; }
 :is(.dense-life,.clustered-life):is(.placement-mode,.dragging-dust) #dailySparkleDrops { visibility:hidden; }
 .dense-life.care-mode .room-dust:not(.positioned) {

@@ -1,4 +1,4 @@
-import {nextRoomReward} from './star-directory.mjs?v=galaxy-stories-100-20261213';
+import {nextRoomReward,pickupSpot} from './star-directory.mjs?v=galaxy-stories-100-20261213';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=galaxy-stories-100-20261213';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {relatedZonePlan,applyRelatedZonePlan} from './related-zones.mjs?v=galaxy-stories-100-20261213';
@@ -875,7 +875,7 @@ function render({resumeStorage=false}={}){stopLiveMotion();if(dustPopupUid!==nul
  }
  main.dataset.pageView=page;
  main.innerHTML=page==='explore'?renderDesk():page==='room'?renderRoom():page==='mix'?renderMix():page==='shop'?renderShop():page==='storage'?renderStorage():renderCollection();document.querySelectorAll('.navigation button').forEach(button=>{const active=button.dataset.page===page;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});tick(false);if(page==='explore')attachDesk();
- watchRoomSpeech();
+ watchRoomSpeech();placeRoomPickups();
  if(page==='room'&&!saveBlocked&&!state.seenMatureHomeNote&&roomResidents(state).some(d=>level(d.xp)>=6)){
   main.insertAdjacentHTML('beforeend','<aside class="afterword-change mature-home-note"><p>'+tripCopy('별 상세에서 다 자란 별을 가까이 볼 수 있어요.','Open a grown star’s profile for a closer look.')+'</p><button type="button" class="button secondary" data-mature-note-ok>'+tripCopy('확인','Got it')+'</button></aside>');
   main.querySelector('[data-mature-note-ok]').onclick=e=>{state.seenMatureHomeNote=true;save();e.currentTarget.closest('aside').remove();};
@@ -1963,7 +1963,7 @@ function focusRoomDust(uid,showPopup=false){
   enterSections(popup.firstElementChild);
  }
  if($('.dust-room:is(.dense-life,.clustered-life)'))syncDailySparkleButtons();
- updateGoldUI();updateLifeView();watchRoomSpeech();
+ updateGoldUI();updateLifeView();watchRoomSpeech();placeRoomPickups();
 }
 function adventureDoor(){return `<button class="adventure-keeper" id="adventureDoor" data-badge="" aria-label="은하계 요정 루미 · 탐험 관리"><span class="keeper-gate" aria-hidden="true">${icon('residents')}</span><span class="keeper-character">${icon('keeper')}</span><b>모험 관리인 루미</b><small>탐험 수첩</small><span id="adventureDoorStatus">별을 이곳으로 ↗</span></button>`;}
 function rewardAmount(symbol, label, amount, kind='material'){
@@ -2838,6 +2838,24 @@ function lifePresentation(d,scene){
  const voice=early||personal||restVoice?bondCopy(bond):'';
  const classes=[...(personal?['character-active','character-'+d.id]:[]),early?'growth-bond-active':'',early&&!bond.speech?'growth-bond-narrative':'',near?'cozy':'',pair&&!personal?'social-'+pair.kind:'',r.settled?'story-settled':'',r.keepsake?'story-traveler':'',storyText||early||restVoice||personal&&active?'story-speaking':''].filter(Boolean);
  return {classes,label:storyText?(variedStory?bondCopy(variedStory):displayCopy(storyText)):pair&&!personal?displayCopy(pair.kind==='nap'?'zzz · 함께 낮잠':'♪ 함께 놀아요'):voice};
+}
+// QA-022: the shared pickups used to sit on a fixed spot that is also the Solar Wind Detector's
+// default sky spot, so tapping the detector collected gold. Move them clear of other room
+// controls, placed decor and star hit areas (pickupSpot in star-directory.mjs).
+var pickupObserver;
+function placeRoomPickups(){
+ const layer=$('.care-mode:is(.dense-life,.clustered-life) #dailySparkleDrops');
+ if(!layer){pickupObserver?.disconnect();return;}
+ if(typeof ResizeObserver!=='undefined'){pickupObserver??=new ResizeObserver(()=>placeRoomPickups());pickupObserver.disconnect();pickupObserver.observe(layer);}
+ const box=layer.getBoundingClientRect();
+ if(!box.width||!box.height)return;
+ const blockers=[...layer.closest('.room-playfield')?.querySelectorAll('button,[role="button"],a[href],.dust-hit-area')||[]]
+  .filter(el=>!layer.contains(el)&&(el.matches('.dust-hit-area')||!el.closest('.room-dust')))
+  .map(el=>el.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
+ const size=parseFloat(getComputedStyle(layer).getPropertyValue('--size-primary-touch-target'))||48;
+ const [x,y]=pickupSpot(box,blockers,{size});
+ if(layer.style.getPropertyValue('--pickup-x')!==x+'%')layer.style.setProperty('--pickup-x',x+'%');
+ if(layer.style.getPropertyValue('--pickup-y')!==y+'%')layer.style.setProperty('--pickup-y',y+'%');
 }
 // Observe just the current speaker. Text, font and viewport changes can all
 // change the height of a bubble, even when the star stays in the same spot.

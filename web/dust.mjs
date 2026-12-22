@@ -132,7 +132,7 @@ let furnitureFilter='all';
 function syncShopTabs(){
  if(page!=='shop')return;
  const tabs=$('#main .shop-tabs');
- if(tabs)tabs.classList.toggle('is-pinned',tabs.getBoundingClientRect().top<=0);
+ if(tabs)tabs.classList.toggle('is-pinned',tabs.getBoundingClientRect().top<=(parseFloat(getComputedStyle(tabs).top)||0)+0.5);
 }
 window.addEventListener('scroll',syncShopTabs,{passive:true});
 window.addEventListener('resize',syncShopTabs);

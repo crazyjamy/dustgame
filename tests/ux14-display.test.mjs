@@ -58,16 +58,20 @@ test('UX 14-3 모아 카드는 설명 문장 없이 이름·효과·영입 버�
 
 test('UX 14-3 상점 분류 탭은 스크롤해도 위에 고정되고 새 스타일은 페이지에 연결된다',()=>{
  const css=readFileSync(new URL('../web/shop-compact.css',import.meta.url),'utf8');
- assert.match(css,/#main \.shop-tabs \{[^}]*position: sticky;[^}]*top: 0;/s);
+ assert.match(css,/#main \.shop-tabs \{[^}]*position: sticky;[^}]*top: env\(safe-area-inset-top, 0px\);/s);
+ assert.match(css,/#main \.shop-tabs\.is-pinned \{[^}]*box-shadow: 0 calc\(-1 \* env\(safe-area-inset-top, 0px\)\) 0 0 var\(--color-glass-overlay\);/s,'앱 상태 표시줄 영역도 고정 탭 배경으로 덮는다');
  assert.match(css,/#main \.shop-tabs \{[^}]*background: transparent;/);
  assert.match(css,/#main \.shop-tabs\.is-pinned \{[^}]*background: var\(--color-glass-overlay\)/);
  const pinned=[];
  let top=320;
- const ctx={page:'shop',$:()=>({getBoundingClientRect:()=>({top}),classList:{toggle:(name,value)=>pinned.push([name,value])}})};
+ let stickyTop='0px';
+ const ctx={page:'shop',getComputedStyle:()=>({top:stickyTop}),$:()=>({getBoundingClientRect:()=>({top}),classList:{toggle:(name,value)=>pinned.push([name,value])}})};
  vm.runInNewContext(block('function syncShopTabs()', 'window.addEventListener'),ctx);
  for(top of [320,0,0,18])ctx.syncShopTabs();
+ stickyTop='47px';
+ for(top of [120,47,48])ctx.syncShopTabs();
  ctx.page='room';ctx.syncShopTabs();
- assert.deepEqual(pinned,[false,true,true,false].map(value=>['is-pinned',value]));
+ assert.deepEqual(pinned,[false,true,true,false,false,true,false].map(value=>['is-pinned',value]),'앱에서는 상태 표시줄 높이만큼 내려간 자리를 고정 위치로 본다');
  assert.match(readFileSync(new URL('../web/index.html',import.meta.url),'utf8'),/<link rel="stylesheet" href="shop-compact\.css\?v=/);
 });
 

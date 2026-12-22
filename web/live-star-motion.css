@@ -169,3 +169,8 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 @keyframes bond-peek {0%,100%{transform:none}50%{transform:translateY(calc(-1 * var(--bond-lift))) rotate(var(--bond-angle))}}
 @keyframes bond-bounce {0%,100%{transform:none}40%{transform:translateY(calc(-1 * var(--bond-lift))) rotate(calc(-1 * var(--bond-angle)))}70%{transform:rotate(var(--bond-angle))}}
 @keyframes bond-rest {0%,100%{transform:none}50%{transform:translateY(var(--bond-lift)) scaleY(var(--bond-squash))}}
+/* QA-027: keep each star and its adjacent gold slot on the same drift clock. */
+.room-dust:is([data-touch-phase],.press-pending,.rubbing,:hover) + .gold-slot,
+.room-dust:has(+ .gold-slot:hover) {
+ animation-play-state:paused!important;
+}

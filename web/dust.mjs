@@ -1,3 +1,4 @@
+import {showHorizon} from './level-horizon.mjs?v=public-growth35-20261215';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=public-growth35-20261215';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=public-growth35-20261215';
 import {galaxyStory,galaxyStoryRead,readGalaxyStory,galaxyStoryProgress,galaxyStoryGroups} from './galaxy-stories.mjs?v=public-growth35-20261215';
@@ -883,6 +884,7 @@ function render({resumeStorage=false}={}){stopLiveMotion();if(dustPopupUid!==nul
   sky.dataset.look=skyKey;
   sky.innerHTML=skyKey&&skyKey!=='{}'?skyArt(wardrobe(state).wear):'';
  }
+ showHorizon(sky,page==='room'?currentRoom(state):null);
  main.dataset.pageView=page;
  main.innerHTML=page==='explore'?renderDesk():page==='room'?renderRoom():page==='mix'?renderMix():page==='shop'?renderShop():page==='storage'?renderStorage():renderCollection();document.querySelectorAll('.navigation button').forEach(button=>{const active=button.dataset.page===page;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});tick(false);if(page==='explore')attachDesk();
  watchRoomSpeech();placeRoomPickups();
@@ -1888,6 +1890,8 @@ function openStudio(group='sky',pick=null,confirm=false){
  const content=studioView(state,group,id,confirm,tripCopy);
  const bind=()=>{
   const panel=$('.gl-studio');
+  const preview=panel.querySelector('.gl-preview');
+  if(preview)showHorizon(preview,currentRoom(state));
   panel.onclick=async e=>{
    const b=e.target.closest('button');
    if(!b||b.disabled||!panel.isConnected)return;

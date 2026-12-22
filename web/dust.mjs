@@ -887,6 +887,7 @@ function render({resumeStorage=false}={}){stopLiveMotion();if(dustPopupUid!==nul
  showHorizon(sky,page==='room'?currentRoom(state):null);
  main.dataset.pageView=page;
  main.innerHTML=page==='explore'?renderDesk():page==='room'?renderRoom():page==='mix'?renderMix():page==='shop'?renderShop():page==='storage'?renderStorage():renderCollection();document.querySelectorAll('.navigation button').forEach(button=>{const active=button.dataset.page===page;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});tick(false);if(page==='explore')attachDesk();
+ if(page==='shop'&&shopTab==='furniture')showHorizon(main.querySelector('.gl-cover'),currentRoom(state));
  watchRoomSpeech();placeRoomPickups();
  if(page==='room'&&!saveBlocked&&!state.seenMatureHomeNote&&roomResidents(state).some(d=>level(d.xp)>=6)){
   main.insertAdjacentHTML('beforeend','<aside class="afterword-change mature-home-note"><p>'+tripCopy('별 상세에서 다 자란 별을 가까이 볼 수 있어요.','Open a grown star’s profile for a closer look.')+'</p><button type="button" class="button secondary" data-mature-note-ok>'+tripCopy('확인','Got it')+'</button></aside>');
@@ -1881,7 +1882,7 @@ function shopGalaxyCard(room,next) {
 function studioCover(){
  const {owned,wear}=wardrobe(state);
  const label=state.roomLevel<styleLevel?tripCopy('은하계 Lv.10에서 열려요','Unlock at galaxy Lv.10'):tripCopy('소장 '+owned.length+' / '+looks.length,'Owned '+owned.length+' / '+looks.length);
- return `<button class="gl-cover" data-card-surface="surface" data-card-part="action" type="button" data-studio>${skyArt({sky:'lilac',...wear})}<span class="gl-cover-copy"><span class="gl-cover-title" data-card-part="title">${uiIcon('planet')}<span>${tripCopy('별빛 공방','Starlight Studio')}</span></span><small data-card-part="meta">${label}</small></span><span class="gl-cover-next" aria-hidden="true">${uiIcon('next')}</span></button>`;
+ return `<button class="gl-cover" data-card-surface="surface" data-card-part="action" type="button" data-studio>${skyArt(wear)}<span class="gl-cover-copy"><span class="gl-cover-title" data-card-part="title">${uiIcon('planet')}<span>${tripCopy('별빛 공방','Starlight Studio')}</span></span><small data-card-part="meta">${label}</small></span><span class="gl-cover-next" aria-hidden="true">${uiIcon('next')}</span></button>`;
 }
 function openStudio(group='sky',pick=null,confirm=false){
  if(state.roomLevel<styleLevel){openRooms();return;}

@@ -54,17 +54,19 @@ function skyTexture(ctx,y,rad){
  }
 }
 
-function draw(canvas,room,strength){
+function draw(canvas,room,strength,cover){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
  if(!ctx)return false;
  ctx.setTransform(canvas.width/780,0,0,canvas.height/1688,0,0);
- const color=room.accent,y=1688*.57,rad=780*1.28;
+ const color=room.accent,y=1688*.57,rad=780*1.28,curve=cover?4:1;
  const rgb=color.slice(1).match(/../g).map(s=>parseInt(s,16));
  const mean=(rgb[0]+rgb[1]+rgb[2])/3;
  const tint=rgb.map(v=>Math.max(0,Math.min(255,Math.round(mean+2.1*(v-mean)))));
- ctx.fillStyle='#03050b';ctx.fillRect(0,0,780,canvas.height);
+ ctx.fillStyle='#03050b';ctx.fillRect(0,0,780,1688);
+ // 좁고 긴 상점 배너에서는 제목 오른쪽에 행성 중심을 둔다.
+ if(cover){ctx.translate(780*.37,0);ctx.scale(.72,1)}
  function glow(x,h,w,r,a,c){
-  ctx.save();ctx.translate(x,y+rad-Math.sqrt(rad**2-(x-390)**2)-h);ctx.scale(w,r);
+  ctx.save();ctx.translate(x,y+curve*(rad-Math.sqrt(rad**2-(x-390)**2))-h);ctx.scale(w,cover?r*1.5:r);
   const g=ctx.createRadialGradient(0,0,0,0,0,1);
   g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');
   ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
@@ -72,9 +74,17 @@ function draw(canvas,room,strength){
  glow(390,0,800,620,.066,[199,211,230]);
  glow(390,0,580,225,.059,[199,211,230]);
  for(const [x,h,w,r,a] of lights[room.theme])glow(x,h,w,r,a*strength,tint);
- skyTexture(ctx,y,rad);
- ctx.beginPath();ctx.arc(390,y+rad,rad,0,7);ctx.fillStyle='#05070c';ctx.fill();
- ctx.strokeStyle=color+Math.round(85*strength).toString(16).padStart(2,'0');ctx.lineWidth=1.6;ctx.stroke();
+ if(cover){
+  glow(390,0,300,200,.17*strength,tint);
+  const rand=sequence(22);
+  ctx.fillStyle='rgba(205,225,255,.46)';
+  for(let i=0;i<Math.round(canvas.width/10);i++){
+   const x=rand()*780,row=rand()*1130,size=rand()+.5;
+   ctx.beginPath();ctx.ellipse(x,row,size*780/(canvas.width*.72),size*1688/canvas.height,0,0,Math.PI*2);ctx.fill();
+  }
+ }else skyTexture(ctx,y,rad);
+ ctx.beginPath();ctx.ellipse(390,y+rad*curve,rad,rad*curve,0,0,2*Math.PI);ctx.fillStyle='#05070c';ctx.fill();
+ ctx.strokeStyle=color+Math.round(85*strength).toString(16).padStart(2,'0');ctx.lineWidth=cover?1688/canvas.height:1.6;ctx.stroke();
  return true;
 }
 
@@ -95,7 +105,7 @@ export function showHorizon(host,room){
  const scale=Math.min(2,1688/Math.max(w,h));
  canvas.height=Math.max(1,Math.round(h*scale));
  canvas.width=Math.max(1,Math.round(w*scale));
- if(!draw(canvas,room,strength))return;
+ if(!draw(canvas,room,strength,host.classList?.contains('gl-cover')))return;
  old?.remove();
  host.prepend(canvas);
 }

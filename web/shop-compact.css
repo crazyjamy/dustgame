@@ -19,20 +19,26 @@
 
 #main .fairy-shop-card { padding-block: var(--space-action); }
 
+/* 앱(viewport-fit=cover)에서는 상태 표시줄 아래에 고정한다. */
 #main .shop-tabs {
-  position: sticky; top: 0; z-index: 4;
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 4;
   background: transparent;
   padding-top: var(--space-related);
 }
 /* 목록이 탭 뒤를 지나는 동안만 글자를 가린다. */
+/* 고정 중에는 탭 위 상태 표시줄 영역도 같은 색으로 덮는다(탭 줄은 overflow로 잘리므로 그림자 사용). */
 #main .shop-tabs.is-pinned {
   background: var(--color-glass-overlay);
+  box-shadow: 0 calc(-1 * env(safe-area-inset-top, 0px)) 0 0 var(--color-glass-overlay);
+  /* 흐림이 닿지 않는 영역이라 같은 색을 불투명하게 쓴다(지원하지 않는 브라우저는 위 줄 유지). */
+  box-shadow: 0 calc(-1 * env(safe-area-inset-top, 0px)) 0 0 rgb(from var(--color-glass-overlay) r g b / 1);
   -webkit-backdrop-filter: var(--glass-backdrop);
   backdrop-filter: var(--glass-backdrop);
 }
 @media (prefers-reduced-transparency: reduce) {
   #main .shop-tabs.is-pinned {
     background: var(--color-surface-page);
+    box-shadow: 0 calc(-1 * env(safe-area-inset-top, 0px)) 0 0 var(--color-surface-page);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

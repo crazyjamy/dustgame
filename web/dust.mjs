@@ -308,7 +308,8 @@ function showTooltip(target,delay=0){
   tooltip.style.top=top+'px';
  },delay);
 }
-document.addEventListener('pointerover',e=>{
+// 창이 닫혀 커서 아래로 버튼이 나타난 경우가 아니라 실제로 커서를 움직였을 때만 안내를 띄운다(QA-023).
+document.addEventListener('pointermove',e=>{
  const target=e.target.closest?.('[data-tooltip]');
  if(target&&e.pointerType!=='touch')showTooltip(target,motionMs(getComputedStyle(target),'tooltip-hover-wait'));
 });
@@ -548,6 +549,7 @@ function journeyCue(d){
  if(open<STORIES[d.id].length)return clueNote('같은 종류의 별 두 마리를 합쳐 키워주세요.');
  return clueNote(clue.label);
 }
+function walletCount(n){return Number(n).toLocaleString(userPrefs.language);}
 function sharedRecordSummary(d){const sections=sharedRecords(state,d);return `성장 ${d.readStories.length}/5 · 엽서 ${sections[1].entries.filter(e=>e.kind==='postcard').length} · 자리 ${sections[2].entries.length} · 친구 ${sections[3].entries.length}`;}
 function sharedStoryEntrance(d){
  return `<section class="shared-story-entrance" aria-label="선택한 별의 기록"><header><h3>함께 쓴 이야기</h3></header><p>${esc(nextStoryClue(state,d).line)}</p><button class="button secondary full" data-shared-story="${d.uid}">함께 쓴 이야기 읽기</button><small>${sharedRecordSummary(d)}</small></section>`;
@@ -859,11 +861,11 @@ async function petDetail(dust){
  rememberPetReaction(state,dust.id);
  if(!await saveReward(before))return;
  sounds.play('pet');
- $('#sparkles').textContent=state.sparkles;
+ $('#sparkles').textContent=walletCount(state.sparkles);
  return result;
 }
 let pendingHomecomingSway=false;
-function render({resumeStorage=false}={}){stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();if(page==='room'&&!saveBlocked&&dropDailySparkles(state,Date.now(),d=>roomSpot(state,d)).length)save();deskScene?.dispose();deskScene=null;cancelRoomInteraction();if(page==='explore'&&!state.deskRun)page='room';document.documentElement.classList.toggle('desk-open',page==='explore');document.documentElement.classList.toggle('room-open',page==='room');const c=counts();renderHeader();$('#sparkles').textContent=state.sparkles;$('#gold').textContent=state.gold;$('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);$('#storageCount').textContent=c.stored;
+function render({resumeStorage=false}={}){stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();if(page==='room'&&!saveBlocked&&dropDailySparkles(state,Date.now(),d=>roomSpot(state,d)).length)save();deskScene?.dispose();deskScene=null;cancelRoomInteraction();if(page==='explore'&&!state.deskRun)page='room';document.documentElement.classList.toggle('desk-open',page==='explore');document.documentElement.classList.toggle('room-open',page==='room');const c=counts();renderHeader();$('#sparkles').textContent=walletCount(state.sparkles);$('#gold').textContent=walletCount(state.gold);$('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);$('#storageCount').textContent=c.stored;
  const main=$('#main');
  const previousPage=main.dataset.pageView;
  const previousTab=main.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby');
@@ -1800,9 +1802,9 @@ async function earnGold(uid=null,source=null,event){
  if(!r.ok)return toast(r.message||'아직 골드가 모이는 중이에요.');
  if(!await saveReward(before))return;
  sounds.play('gold');
- $('#gold').textContent=state.gold;
+ $('#gold').textContent=walletCount(state.gold);
  $('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);
- $('#sparkles').textContent=state.sparkles;
+ $('#sparkles').textContent=walletCount(state.sparkles);
  const rewards=[['gold',r.amount]];
  if(r.sparkles)rewards.push(['sparkle',r.sparkles]);
  const displayed=page==='room'&&showCurrencyGain(source,rewards,event);
@@ -2137,7 +2139,7 @@ function refreshFurnitureUpgrade(button){
  const selector=trip?`[data-trip-upgrade="${id}"]`:`[data-upgrade-furniture="${id}"]`;
  const dock=button.closest('#furnitureActions');
  const card=button.closest('.furniture-card');
- $('#gold').textContent=state.gold;
+ $('#gold').textContent=walletCount(state.gold);
  $('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);
  if(dock){
   const item=document.querySelector(trip?`[data-trip-item="${id}"]`:`[data-room-item="furniture"][data-room-id="${id}"]`);
@@ -3059,7 +3061,7 @@ async function earnDailySparkle(button,event){
  const result=collectDailySparkle(state,Number(button.dataset.dailySparkle));
  if(!result.ok||!await saveReward(before))return;
 
- $('#sparkles').textContent=state.sparkles;
+ $('#sparkles').textContent=walletCount(state.sparkles);
  const displayed=showCurrencyGain(button,[['sparkle',result.amount]],event);
  syncDailySparkleButtons();
  updateGoalUI();
@@ -3081,7 +3083,7 @@ async function updateDailySparkleUI(){
   if(!await saveReward(before)){syncDailySparkleButtons();return;}
  }else if(created.length||auto.changed)save();
  if(auto.amount){
-  $('#sparkles').textContent=state.sparkles;
+  $('#sparkles').textContent=walletCount(state.sparkles);
   updateGoalUI();
   toast('유리병이 반짝이 '+auto.amount+'개를 모았어요.','sparkle');
  }
@@ -3188,7 +3190,7 @@ async function claimJournalGifts(button){
  if(amount&&!await saveReward(before))return;
  button.closest('.journal-reward').remove();
  if(!amount)return;
- $('#sparkles').textContent=state.sparkles;
+ $('#sparkles').textContent=walletCount(state.sparkles);
  syncDailySparkleButtons();
  updateGoalUI();
  sounds.play('gold');

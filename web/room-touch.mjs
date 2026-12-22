@@ -69,7 +69,6 @@ export function touchRoomStar(host,d,still,hint,state){
  prompt.textContent=hint;
  prompt.onclick=reply;
  veil.setAttribute('aria-hidden','true');
- prompt.style.setProperty('--hint-top',(rect.top+rect.height/2+dy-room.top+66)+'px');
  const pickups=[...field.querySelectorAll('.daily-sparkle-drops:not([inert]),.gold-slot:not([inert])')];
  for(const item of pickups){
   item.inert=true;
@@ -81,7 +80,7 @@ export function touchRoomStar(host,d,still,hint,state){
  host.style.setProperty('--touch-x',dx+'px');
  host.style.setProperty('--touch-y',dy+'px');
  host.style.setProperty('--touch-scale',Math.min(2.6,Math.max(1,88/rect.width)));
- let timer,young;
+ let timer,young,observer;
  function after(ms,fn){
   clearTimeout(timer);
   timer=setTimeout(()=>{
@@ -99,6 +98,7 @@ export function touchRoomStar(host,d,still,hint,state){
    item.inert=false;
    if(!still&&item.childElementCount&&item.isConnected)item.animate([{opacity:0},{opacity:1}],{duration:200});
   }
+  observer?.disconnect();
   prompt.remove();
   veil.remove();
   field.classList.remove('touch-focus','touch-still');
@@ -111,6 +111,7 @@ export function touchRoomStar(host,d,still,hint,state){
  function back(){
   const answered=host.dataset.touchPhase==='reply';
   if(document.activeElement===prompt)host.focus({preventScroll:true});
+  observer?.disconnect();
   prompt.remove();
   host.dataset.touchPhase='return';
   after(still?0:340*pace,()=>{
@@ -134,12 +135,28 @@ export function touchRoomStar(host,d,still,hint,state){
  function invite(){
   host.dataset.touchPhase='invite';
   panel.parentNode.append(prompt);
+  // Measure after the dock's entrance and text wrapping have settled.
+  function placeHint(){
+   const star=host.getBoundingClientRect();
+   const center=star.top+star.height/2;
+   const height=prompt.offsetHeight;
+   const bottom=panel.getBoundingClientRect().top-8;
+   const top=field.getBoundingClientRect().top+8;
+   const y=center+66+height<=bottom?center+66:center-66-height;
+   prompt.style.setProperty('--hint-top',(Math.max(top,y)-panel.parentNode.getBoundingClientRect().top)+'px');
+  }
+  placeHint();
+  observer=new ResizeObserver(placeHint);
+  observer.observe(field);
+  observer.observe(panel);
+  observer.observe(prompt);
   host.setAttribute('aria-label',label+' · '+hint);
   after(wait,back);
  }
  function reply(){
   if(host.dataset.touchPhase!=='invite')return;
   if(document.activeElement===prompt)host.focus({preventScroll:true});
+  observer?.disconnect();
   prompt.remove();
   host.setAttribute('aria-label',label);
   perform(true);

@@ -72,3 +72,12 @@ test('UX 14-4 도감 전체 보기는 만난 별 카드 뒤에 미발견 별을 
  const css=readFileSync(new URL('../web/collection-layout.css',import.meta.url),'utf8');
  assert.match(css,/#main #dustFilterResults \.dust-tile-grid \{grid-template-columns:repeat\(auto-fill,minmax\(4\.25rem,1fr\)\)/);
 });
+
+test('UX 14-2 재방문 때 생활 수첩을 자동으로 열지 않고 토스트로 알리며 모인 반짝이를 함께 알린다',()=>{
+ const fn=block('function maybeShowReturnBook(','\n}');
+ assert.doesNotMatch(fn,/lifeBook\(\)/,'전체 화면 수첩을 열지 않는다');
+ assert.match(fn,/toast\(amount\?tripCopy\(`자리를 비운 동안 반짝이 \$\{amount\}개가 모였어요\. 생활 수첩에서 받아요\.`/);
+ assert.match(fn,/renderHeader\(\)/,'수첩 아이콘의 읽지 않음 표시를 갱신한다');
+ assert.match(fn,/state\.life\.welcome=null;\n save\(\);/,'같은 복귀 알림을 다시 띄우지 않는다');
+ assert.match(block('function lifeBook(','\n const unread'),/const gifts=returnGifts\(offline\);/,'수첩 안 수령 대상 계산은 그대로 공유한다');
+});

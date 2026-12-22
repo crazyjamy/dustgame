@@ -3153,7 +3153,14 @@ function maybeShowReturnBook(){
  if(saveBlocked||document.hidden||page!=='room'||state.pending||!entry||entry===lastShownReturn||!$('#modal').classList.contains('hidden'))return;
  lastShownReturn=entry;
  updateDailySparkleUI();
- lifeBook();
+ // UX 14-2: 재방문 때 수첩을 전체 화면으로 열지 않고 토스트로 알린다. 수첩 아이콘의 읽지 않음 표시는 수첩을 열 때까지 남는다.
+ const offline=journalCards(state.life.journal).filter(e=>e.kind==='offline');
+ const amount=returnGifts(offline).reduce((sum,d)=>sum+(d.amount||1),0);
+ // 같은 복귀 알림은 한 번만 띄운다. 기록의 읽음 처리와 수령은 수첩을 열 때 한다.
+ state.life.welcome=null;
+ save();
+ renderHeader();
+ toast(amount?tripCopy(`자리를 비운 동안 반짝이 ${amount}개가 모였어요. 생활 수첩에서 받아요.`,`${amount} ${amount===1?'sparkle':'sparkles'} gathered while you were away. Collect in the journal.`):tripCopy('자리를 비운 동안의 소식이 생활 수첩에 적혔어요.','News from while you were away is in the journal.'),amount?'sparkle':'journal');
 }
 function journalReward(entry){
  // Older wish receipts stored the credited amount in the sentence.
@@ -3218,14 +3225,17 @@ function journalDateGroups(items,renderEntry){
   }
   return groups.map(({day,items})=>`<div class="journal-date-group"><h4 class="journal-date">${esc(day)}</h4>${recordGroup(items.map(renderEntry),'life-timeline notification-group')}</div>`).join('');
  }
-function lifeBook(){
- const entries=journalCards(state.life.journal).sort((a,b)=>b.at-a.at);
- const offline=entries.filter(e=>e.kind==='offline');
- const gifts=state.dailySparkles.drops.filter(drop=>offline.some(entry=>{
+function returnGifts(offline){
+ return state.dailySparkles.drops.filter(drop=>offline.some(entry=>{
   if(drop.day>Math.floor((entry.at+9*3600000)/86400000))return false;
   const uids=entry.giftStarUids||entry.starUids;
   return uids?uids.includes(drop.uid):entry.text.includes(getDust(drop.dustId).name);
  }));
+}
+function lifeBook(){
+ const entries=journalCards(state.life.journal).sort((a,b)=>b.at-a.at);
+ const offline=entries.filter(e=>e.kind==='offline');
+ const gifts=returnGifts(offline);
  const unread=offline.filter(e=>!e.seen);
  const stories=unread.length?unread:gifts.length?offline.slice(0,1):[];
  const news=entries.filter(e=>!e.seen&&e.kind!=='offline');

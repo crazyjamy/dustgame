@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pickupSpot,PICKUP_SPOTS} from '../web/star-directory.mjs';
+import {pickupSpot,PICKUP_SPOTS,localPickupPlan,nextRoomReward} from '../web/star-directory.mjs';
 
 // QA-022: 밀집 공간의 공유 골드·반짝이 수령 버튼이 태양풍 감지기 기본 자리를 덮어,
 // 감지기 가운데를 누르면 골드를 받았다. 수령 자리는 다른 조작 대상과 겹치지 않는 후보로 옮긴다.
@@ -62,4 +62,38 @@ test('QA-027 · individual gold and its star pause together on press, touch and 
   const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
   assert.ok(src.includes('</button><span class="gold-slot '),'individual slot directly follows its star');
   assert.match(css,/\.room-dust:is\(\[data-touch-phase\],\.press-pending,\.rubbing,:hover\) \+ \.gold-slot,\s*\.room-dust:has\(\+ \.gold-slot:hover\)\s*\{\s*animation-play-state:paused!important;/);
+});
+
+test('a crowded trio does not displace an isolated star or merge its balance',()=>{
+ const area=rect(0,56,402,567);
+ const items=[[60,382],[92,378],[105,335],[338,456]].map(([x,y],i)=>({kind:'gold',x,y,uid:i+1}));
+ const blockers=items.map(({x,y})=>rect(x-22,y-22,44,44));
+ blockers.push(rect(52,413,57,72),rect(177,350,48,48),rect(139,419,125,170));
+ items.push({...items[0],kind:'sparkle'});
+ const groups=localPickupPlan(area,blockers,items);
+ const isolated=groups.find(g=>g.uids.includes(4));
+ assert.deepEqual([isolated.x,isolated.y,isolated.uids],[338,404,[4]]);
+ const pair=groups.find(g=>g.uids.length>1);
+ assert.deepEqual(pair.uids,[2,1]);
+ assert.equal(nextRoomReward(pair.uids.map(uid=>({uid})),1).uid,1);
+ assert.deepEqual(groups.filter(g=>g.kind==='gold').flatMap(g=>g.uids).sort(),[1,2,3,4]);
+ assert.deepEqual(groups.filter(g=>g.kind==='sparkle').flatMap(g=>g.uids),[1]);
+ for(const g of groups){
+  const target=rect(g.x-24,g.y-24,48,48);
+  assert.ok(target.left>=area.left&&target.right<=area.right&&target.top>=area.top&&target.bottom<=area.bottom);
+  assert.ok(!blockers.some(b=>hits(target,b)));
+  blockers.push(target);
+ }
+});
+test('ten stars with sufficient space retain separate gold controls, fully blocked rooms use the shared fallback',()=>{
+ const area=rect(0,0,1000,600);
+ const items=Array.from({length:10},(_,i)=>({x:50+i*95,y:300,kind:'gold',uid:i+1}));
+ assert.equal(localPickupPlan(area,[],items).length,10);
+ assert.equal(localPickupPlan(area,[area],items),null);
+});
+test('an obstructed corner does not force the rest of the room into one pair',()=>{
+ const items=[{kind:'gold',uid:1,x:30,y:450},{kind:'gold',uid:2,x:280,y:430}];
+ const groups=localPickupPlan(room,[rect(0,270,190,230)],items);
+ assert.equal(groups.length,2);
+ assert.equal(groups.find(g=>g.uids.includes(2)).x,280);
 });

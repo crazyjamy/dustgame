@@ -61,3 +61,14 @@ test('UX 14-3 상점 분류 탭은 스크롤해도 위에 고정되고 새 스�
  assert.match(css,/#main \.shop-tabs \{[^}]*position: sticky;[^}]*top: 0;/s);
  assert.match(readFileSync(new URL('../web/index.html',import.meta.url),'utf8'),/<link rel="stylesheet" href="shop-compact\.css\?v=/);
 });
+
+test('UX 14-4 도감 전체 보기는 만난 별 카드 뒤에 미발견 별을 번호·실루엣만 있는 작은 칸으로 모은다(기본 필터는 전체 유지)',()=>{
+ const fn=block('function renderDustFilterResults(','\nfunction renderStorage');
+ assert.match(fn,/const tile=d=>`<button class="dust-card undiscovered dust-tile" data-card-surface="muted" data-detail="\$\{d\.id\}"/);
+ const tile=fn.slice(fn.indexOf('const tile='),fn.indexOf('\n',fn.indexOf('const tile=')));
+ assert.doesNotMatch(tile,/recipeHint|<p/,'단서 문장은 칸에 넣지 않고 단서 창에서 본다');
+ assert.match(fn,/found\.map\(card\)[\s\S]*missing\.map\(tile\)/);
+ assert.match(src,/let [^;]*dustFilter='all'|dustFilter='all'/);
+ const css=readFileSync(new URL('../web/collection-layout.css',import.meta.url),'utf8');
+ assert.match(css,/#main #dustFilterResults \.dust-tile-grid \{grid-template-columns:repeat\(auto-fill,minmax\(4\.25rem,1fr\)\)/);
+});

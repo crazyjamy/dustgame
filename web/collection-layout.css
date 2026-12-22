@@ -318,3 +318,19 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
+/* UX 14-4: 만난 별은 카드, 아직 만나지 못한 별은 번호·실루엣만 있는 작은 칸 */
+#dustFilterResults .dust-grid-heading {
+ display:flex;align-items:baseline;gap:var(--space-related);
+ margin:var(--space-section) 0 var(--space-action);
+ font-size:var(--type-section-title);font-weight:var(--type-weight-semibold);
+}
+#dustFilterResults .dust-grid-heading:first-child {margin-top:0}
+#dustFilterResults .dust-grid-heading small {color:var(--color-text-secondary);font-size:var(--type-metadata);font-weight:var(--type-weight-regular)}
+#main #dustFilterResults .dust-tile-grid {grid-template-columns:repeat(auto-fill,minmax(4.25rem,1fr));gap:var(--space-related)}
+#main #dustFilterResults .dust-card.dust-tile {
+ align-items:center;justify-content:center;gap:var(--space-caption);
+ padding:var(--space-related) var(--space-caption);
+ min-block-size:var(--size-reading-target);
+}
+#main #dustFilterResults .dust-card.dust-tile .card-num {align-self:flex-start;font-size:var(--type-metadata)}
+#main #dustFilterResults .dust-card.dust-tile .dust-art {width:clamp(2.25rem,11vw,3rem);margin:0 auto}

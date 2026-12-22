@@ -27,8 +27,8 @@
 
 #main #shopPanel .furniture-grid { gap: var(--space-related); }
 #main #shopPanel .furniture-card-compact {
-  display: flex; align-items: center; gap: var(--space-caption);
-  padding: var(--space-caption); min-height: 0;
+  display: flex; align-items: center; gap: var(--space-related);
+  padding: var(--space-caption) var(--space-related) var(--space-caption) var(--space-caption); min-height: 0;
   border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card);
   background: var(--color-surface-raised);
 }
@@ -42,5 +42,20 @@
 #main #shopPanel .furniture-compact-copy { flex: 1; min-width: 0; display: grid; gap: var(--space-caption); justify-items: start; }
 #main #shopPanel .furniture-compact-copy > b { font-size: var(--type-item-title); font-weight: var(--type-weight-semibold); }
 #main #shopPanel .furniture-compact-main > .ui-icon { flex: 0 0 auto; color: var(--color-text-secondary); }
-#main #shopPanel .furniture-compact-story { flex: 0 0 auto; min-inline-size: var(--size-reading-target); min-block-size: var(--size-reading-target); display: grid; place-items: center; color: var(--color-text-secondary); }
+#main #shopPanel .furniture-compact-story {
+  flex: 0 0 var(--size-reading-target); min-inline-size: var(--size-reading-target);
+  min-block-size: var(--size-reading-target); display: grid; place-items: center;
+  padding: 0; border-radius: var(--radius-button);
+  color: var(--color-button-on-neutral); background: var(--color-button-neutral);
+}
+#main #shopPanel .furniture-compact-main { border-radius: var(--radius-button); }
+#main #shopPanel .furniture-card-compact button:focus-visible { outline: 2px solid var(--color-focus); }
+@media (hover: hover) {
+  #main #shopPanel .furniture-compact-main:hover { background: var(--color-surface-tag); }
+  #main #shopPanel .furniture-compact-story:hover { color: var(--color-text-primary); background: var(--color-button-neutral-hover); }
+}
+#main #shopPanel .furniture-compact-story:active { background: var(--color-button-neutral-pressed); }
+@media (max-width: 360px) {
+  #main #shopPanel .furniture-compact-main { gap: var(--space-related); }
+}
 #main .shop-tabs [role="tab"] { word-break: keep-all; }

@@ -28,6 +28,9 @@ test('shop furniture: unowned items are one-line rows (quest on row, stories on 
  assert.match(compact,/class="furniture-compact-main" data-card-part="action" data-quest-guide="furniture:\$\{f\.id\}"/);
  assert.match(compact,/class="text-button furniture-compact-story" data-furniture-story="\$\{f\.id\}:0"/);
  assert.match(compact,/uiIcon\('story'\)/);
+ const style=read('shop-compact.css');
+ assert.match(style,/\.furniture-card-compact \{[^}]*gap: var\(--space-related\)/);
+ assert.match(style,/\.furniture-compact-story \{[^}]*min-inline-size: var\(--size-reading-target\)[^}]*min-block-size: var\(--size-reading-target\)[^}]*background: var\(--color-button-neutral\)/);
  assert.match(compact,/tripCopy\('이야기 보기','View stories'\)/);
  assert.doesNotMatch(compact,/\/ 10/);
  assert.ok(src.indexOf('furniture-toolbar')<src.indexOf('card-footer-action furniture-story-footer'));

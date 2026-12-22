@@ -6,8 +6,7 @@ import {showHorizon} from '../web/level-horizon.mjs';
 function fixture(t){
  const ctx={
   setTransform(){},fillRect(){},save(){},restore(){},translate(){},scale(){},
-  createRadialGradient(){return {addColorStop(){}}},beginPath(){},fill(){},stroke(){},ellipse(){},
-  arc(x,y,r){this.top=y-r},
+  createRadialGradient(){return {addColorStop(){}}},beginPath(){},fill(){},stroke(){},ellipse(x,y,rx,ry){this.top=y-ry},
   getImageData(x,y,w,h){return {data:new Uint8ClampedArray(w*h*4)}},putImageData(){}
  };
  const host={clientWidth:90,clientHeight:170,
@@ -37,4 +36,17 @@ test('공방 배경에만 레벨 빛 30%를 적용하고 기본 배경과 탭 �
  host.sky=false;showHorizon(host,room);
  assert.equal(host.canvas.dataset.sky,'1-1');
  showHorizon(host,null);assert.equal(host.canvas,undefined);
+});
+
+test('상점 배너는 현재 공간의 레벨과 장착한 배경에 맞게 빛을 그린다',t=>{
+ const {host,ctx}=fixture(t);
+ host.classList={contains:name=>name==='gl-cover'};
+ host.clientWidth=549;host.clientHeight=69;
+ for(const room of [ROOMS[0],ROOMS[9],ROOMS[99]]){
+  host.sky=room.level>=10;
+  showHorizon(host,room);
+  assert.equal(host.canvas.dataset.sky,room.theme+'-'+(host.sky ? .3 : 1));
+  assert.ok(Math.abs(ctx.top/1688-.57)<1e-8);
+  assert.equal(host.canvas.width,1098);
+ }
 });

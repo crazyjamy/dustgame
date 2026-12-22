@@ -263,7 +263,8 @@ test('studio cover keeps the equipped look visible and uses only the shared titl
   const cover=Function('state','wardrobe','looks','styleLevel','skyArt','tripCopy','uiIcon',code+';return studioCover()')(s,wardrobe,looks,styleLevel,skyArt,t,id=>'<i data-icon="'+id+'"></i>');
   assert.match(cover,/gl-cover-copy.*gl-cover-title" data-card-part="title"/);
   assert.match(cover,/data-icon="planet".*data-icon="next"/);
-  assert.match(cover,/gl-lilac/);
+  assert.doesNotMatch(cover,/gl-haze/);
+  assert.match(src,/showHorizon\(main\.querySelector\('\.gl-cover'\),currentRoom\(state\)\)/);
   for(const item of looks){
    const next=scene('studio');
    assert.ok(changeLook(next,item.group,item.id,true));

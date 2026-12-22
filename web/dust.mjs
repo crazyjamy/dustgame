@@ -308,7 +308,8 @@ function showTooltip(target,delay=0){
   tooltip.style.top=top+'px';
  },delay);
 }
-document.addEventListener('pointerover',e=>{
+// 창이 닫혀 커서 아래로 버튼이 나타난 경우가 아니라 실제로 커서를 움직였을 때만 안내를 띄운다(QA-023).
+document.addEventListener('pointermove',e=>{
  const target=e.target.closest?.('[data-tooltip]');
  if(target&&e.pointerType!=='touch')showTooltip(target,motionMs(getComputedStyle(target),'tooltip-hover-wait'));
 });
@@ -548,7 +549,9 @@ function journeyCue(d){
  if(open<STORIES[d.id].length)return clueNote('같은 종류의 별 두 마리를 합쳐 키워주세요.');
  return clueNote(clue.label);
 }
-function sharedRecordSummary(d){const sections=sharedRecords(state,d);return `성장 ${d.readStories.length}/5 · 엽서 ${sections[1].entries.filter(e=>e.kind==='postcard').length} · 자리 ${sections[2].entries.length} · 친구 ${sections[3].entries.length}`;}
+function walletCount(n){return Number(n).toLocaleString(userPrefs.language);}
+// 0인 기록은 숨기고, 성장 진행만 항상 보여 준다(UX 14-1).
+function sharedRecordSummary(d){const sections=sharedRecords(state,d);const counts=[[sections[1].entries.filter(e=>e.kind==='postcard').length,'엽서','Postcards'],[sections[2].entries.length,'자리','Places'],[sections[3].entries.length,'친구','Friends']];return [tripCopy(`성장 ${d.readStories.length}/5`,`Growth: ${d.readStories.length}/5`),...counts.filter(([n])=>n>0).map(([n,ko,en])=>tripCopy(`${ko} ${n}`,`${en}: ${n}`))].join(' · ');}
 function sharedStoryEntrance(d){
  return `<section class="shared-story-entrance" aria-label="선택한 별의 기록"><header><h3>함께 쓴 이야기</h3></header><p>${esc(nextStoryClue(state,d).line)}</p><button class="button secondary full" data-shared-story="${d.uid}">함께 쓴 이야기 읽기</button><small>${sharedRecordSummary(d)}</small></section>`;
 }
@@ -859,11 +862,11 @@ async function petDetail(dust){
  rememberPetReaction(state,dust.id);
  if(!await saveReward(before))return;
  sounds.play('pet');
- $('#sparkles').textContent=state.sparkles;
+ $('#sparkles').textContent=walletCount(state.sparkles);
  return result;
 }
 let pendingHomecomingSway=false;
-function render({resumeStorage=false}={}){stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();if(page==='room'&&!saveBlocked&&dropDailySparkles(state,Date.now(),d=>roomSpot(state,d)).length)save();deskScene?.dispose();deskScene=null;cancelRoomInteraction();if(page==='explore'&&!state.deskRun)page='room';document.documentElement.classList.toggle('desk-open',page==='explore');document.documentElement.classList.toggle('room-open',page==='room');const c=counts();renderHeader();$('#sparkles').textContent=state.sparkles;$('#gold').textContent=state.gold;$('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);$('#storageCount').textContent=c.stored;
+function render({resumeStorage=false}={}){stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();if(page==='room'&&!saveBlocked&&dropDailySparkles(state,Date.now(),d=>roomSpot(state,d)).length)save();deskScene?.dispose();deskScene=null;cancelRoomInteraction();if(page==='explore'&&!state.deskRun)page='room';document.documentElement.classList.toggle('desk-open',page==='explore');document.documentElement.classList.toggle('room-open',page==='room');const c=counts();renderHeader();$('#sparkles').textContent=walletCount(state.sparkles);$('#gold').textContent=walletCount(state.gold);$('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);$('#storageCount').textContent=c.stored;
  const main=$('#main');
  const previousPage=main.dataset.pageView;
  const previousTab=main.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby');
@@ -1800,9 +1803,9 @@ async function earnGold(uid=null,source=null,event){
  if(!r.ok)return toast(r.message||'아직 골드가 모이는 중이에요.');
  if(!await saveReward(before))return;
  sounds.play('gold');
- $('#gold').textContent=state.gold;
+ $('#gold').textContent=walletCount(state.gold);
  $('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);
- $('#sparkles').textContent=state.sparkles;
+ $('#sparkles').textContent=walletCount(state.sparkles);
  const rewards=[['gold',r.amount]];
  if(r.sparkles)rewards.push(['sparkle',r.sparkles]);
  const displayed=page==='room'&&showCurrencyGain(source,rewards,event);
@@ -1906,7 +1909,7 @@ document.addEventListener('click',event=>{
  const b=event.target.closest('[data-studio]');
  if(b&&!b.disabled)openStudio();
 });
-function renderShop(){const room=currentRoom(state),next=ROOMS[state.roomLevel];return `<dl class="shop-balance" data-card-surface="card" aria-label="보유 재화"><div class="shop-currency currency-gold"><dt>${uiIcon('gold')}골드</dt><dd><b>${state.gold.toLocaleString(userPrefs.language)}</b><small data-card-part="meta">${tripCopy('은하계 확장·설치물 강화·장식 제작·별빛 공방·소행성 암석','Galaxy expansions, furniture upgrades, ornaments, Starlight Studio and asteroid rocks')}</small></dd></div><div class="shop-currency currency-sparkle"><dt>${uiIcon('sparkle')}반짝이</dt><dd><b>${state.sparkles.toLocaleString(userPrefs.language)}</b><small data-card-part="meta">${state.fairyOwned?tripCopy('재료·은하계','Materials and galaxy'):'재료·은하계·요정'}</small></dd></div></dl>${shopGalaxyCard(room,next)}${fairyShopCard()}<div class="collection-tabs shop-tabs" role="tablist" aria-label="상점 분류">${[['furniture','은하계 꾸미기'],['materials','조합 재료'],['trip','탐험 재료']].map(([id,label])=>`<button id="shop-tab-${id}" role="tab" data-shop-tab="${id}" aria-selected="${shopTab===id}" aria-controls="shopPanel" tabindex="${shopTab===id?0:-1}" class="${shopTab===id?'active':''}">${uiIcon({furniture:'shop',materials:'recipe',trip:'bag'}[id],'action-glyph')}${label}</button>`).join('')}</div><section id="shopPanel" role="tabpanel" tabindex="0" aria-labelledby="shop-tab-${shopTab}">${shopTab==='furniture'?`${studioCover()}${choiceFilters({label:'설치물 효과 필터', className:'furniture-filters', attribute:'data-furniture-filter', resultsId:'furnitureFilterResults', selected:furnitureFilter, choices:[['all','모두'],['sparkles','반짝이'],['gold','골드'],['adventure','모험']]})}<div class="furniture-grid" id="furnitureFilterResults">${renderFurnitureFilterResults()}</div>`:shopTab==='trip'?tripShop():`<p class="shop-note help-text">그룹·희귀도·정수를 하나씩 골라 원하는 별의 조합을 준비해요.</p>${[['group',GROUPS,'그룹'],['rarity',RARITIES,'희귀도'],['essence',ESSENCES,'정수']].map(([key,items,title])=>`<section class="shop-materials" data-card-surface="group"><h2 data-section-title>${title}</h2><div>${items.map(x=>{const price=materialPrice(key,x.id,state);return `<article class="material-card" data-card-surface="row">${icon(x.id)}<h3 data-card-part="title">${x.name}</h3><p data-card-part="meta">보유 ${state.materials[key][x.id]}개</p><button class="button secondary action-compact" data-card-part="action" data-buy-material="${key}:${x.id}" ${state.sparkles<price?'disabled':''}>${uiIcon('cart','action-glyph')}반짝이 ${price}개 · 재료 1개</button></article>`;}).join('')}</div></section>`).join('')}<button class="button primary full" data-page="mix">재료 조합하러 가기 →</button>`}</section>`;}
+function renderShop(){const room=currentRoom(state),next=ROOMS[state.roomLevel];return `${shopGalaxyCard(room,next)}${fairyShopCard()}<div class="collection-tabs shop-tabs" role="tablist" aria-label="상점 분류">${[['furniture','은하계 꾸미기'],['materials','조합 재료'],['trip','탐험 재료']].map(([id,label])=>`<button id="shop-tab-${id}" role="tab" data-shop-tab="${id}" aria-selected="${shopTab===id}" aria-controls="shopPanel" tabindex="${shopTab===id?0:-1}" class="${shopTab===id?'active':''}">${uiIcon({furniture:'shop',materials:'recipe',trip:'bag'}[id],'action-glyph')}${label}</button>`).join('')}</div><section id="shopPanel" role="tabpanel" tabindex="0" aria-labelledby="shop-tab-${shopTab}">${shopTab==='furniture'?`${studioCover()}${choiceFilters({label:'설치물 효과 필터', className:'furniture-filters', attribute:'data-furniture-filter', resultsId:'furnitureFilterResults', selected:furnitureFilter, choices:[['all','모두'],['sparkles','반짝이'],['gold','골드'],['adventure','모험']]})}<div class="furniture-grid" id="furnitureFilterResults">${renderFurnitureFilterResults()}</div>`:shopTab==='trip'?tripShop():`<p class="shop-note help-text">그룹·희귀도·정수를 하나씩 골라 원하는 별의 조합을 준비해요.</p>${[['group',GROUPS,'그룹'],['rarity',RARITIES,'희귀도'],['essence',ESSENCES,'정수']].map(([key,items,title])=>`<section class="shop-materials" data-card-surface="group"><h2 data-section-title>${title}</h2><div>${items.map(x=>{const price=materialPrice(key,x.id,state);return `<article class="material-card" data-card-surface="row">${icon(x.id)}<h3 data-card-part="title">${x.name}</h3><p data-card-part="meta">보유 ${state.materials[key][x.id]}개</p><button class="button secondary action-compact" data-card-part="action" data-buy-material="${key}:${x.id}" ${state.sparkles<price?'disabled':''}>${uiIcon('cart','action-glyph')}반짝이 ${price}개 · 재료 1개</button></article>`;}).join('')}</div></section>`).join('')}<button class="button primary full" data-page="mix">재료 조합하러 가기 →</button>`}</section>`;}
 
 
 function renderHeader(){
@@ -2137,7 +2140,7 @@ function refreshFurnitureUpgrade(button){
  const selector=trip?`[data-trip-upgrade="${id}"]`:`[data-upgrade-furniture="${id}"]`;
  const dock=button.closest('#furnitureActions');
  const card=button.closest('.furniture-card');
- $('#gold').textContent=state.gold;
+ $('#gold').textContent=walletCount(state.gold);
  $('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);
  if(dock){
   const item=document.querySelector(trip?`[data-trip-item="${id}"]`:`[data-room-item="furniture"][data-room-id="${id}"]`);
@@ -3059,7 +3062,7 @@ async function earnDailySparkle(button,event){
  const result=collectDailySparkle(state,Number(button.dataset.dailySparkle));
  if(!result.ok||!await saveReward(before))return;
 
- $('#sparkles').textContent=state.sparkles;
+ $('#sparkles').textContent=walletCount(state.sparkles);
  const displayed=showCurrencyGain(button,[['sparkle',result.amount]],event);
  syncDailySparkleButtons();
  updateGoalUI();
@@ -3081,7 +3084,7 @@ async function updateDailySparkleUI(){
   if(!await saveReward(before)){syncDailySparkleButtons();return;}
  }else if(created.length||auto.changed)save();
  if(auto.amount){
-  $('#sparkles').textContent=state.sparkles;
+  $('#sparkles').textContent=walletCount(state.sparkles);
   updateGoalUI();
   toast('유리병이 반짝이 '+auto.amount+'개를 모았어요.','sparkle');
  }
@@ -3188,7 +3191,7 @@ async function claimJournalGifts(button){
  if(amount&&!await saveReward(before))return;
  button.closest('.journal-reward').remove();
  if(!amount)return;
- $('#sparkles').textContent=state.sparkles;
+ $('#sparkles').textContent=walletCount(state.sparkles);
  syncDailySparkleButtons();
  updateGoalUI();
  sounds.play('gold');

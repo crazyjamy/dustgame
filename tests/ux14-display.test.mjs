@@ -47,7 +47,7 @@ test('UX 14-3 은하계 확장 카드는 한 줄 요약으로 접히고 펼친 �
  assert.match(card,/<summary class="shop-galaxy-line">/);
  assert.ok(card.indexOf('roomPaymentControls(next)')>card.indexOf('</summary>'),'결제 버튼은 펼친 영역 안');
  assert.match(src,/let shopGalaxyOpen=false;/);
- assert.match(src,/matches\?\.\('\.shop-galaxy-disclosure'\)\)shopGalaxyOpen=e\.target\.open/);
+ assert.match(src,/matches\?\.\('\.shop-galaxy-disclosure'\)\)\{shopGalaxyOpen=e\.target\.open;syncShopTabs\(\)/);
 });
 
 test('UX 14-3 모아 카드는 설명 문장 없이 이름·효과·영입 버튼만 둔다',()=>{
@@ -59,6 +59,15 @@ test('UX 14-3 모아 카드는 설명 문장 없이 이름·효과·영입 버�
 test('UX 14-3 상점 분류 탭은 스크롤해도 위에 고정되고 새 스타일은 페이지에 연결된다',()=>{
  const css=readFileSync(new URL('../web/shop-compact.css',import.meta.url),'utf8');
  assert.match(css,/#main \.shop-tabs \{[^}]*position: sticky;[^}]*top: 0;/s);
+ assert.match(css,/#main \.shop-tabs \{[^}]*background: transparent;/);
+ assert.match(css,/#main \.shop-tabs\.is-pinned \{[^}]*background: var\(--color-glass-overlay\)/);
+ const pinned=[];
+ let top=320;
+ const ctx={page:'shop',$:()=>({getBoundingClientRect:()=>({top}),classList:{toggle:(name,value)=>pinned.push([name,value])}})};
+ vm.runInNewContext(block('function syncShopTabs()', 'window.addEventListener'),ctx);
+ for(top of [320,0,0,18])ctx.syncShopTabs();
+ ctx.page='room';ctx.syncShopTabs();
+ assert.deepEqual(pinned,[false,true,true,false].map(value=>['is-pinned',value]));
  assert.match(readFileSync(new URL('../web/index.html',import.meta.url),'utf8'),/<link rel="stylesheet" href="shop-compact\.css\?v=/);
 });
 

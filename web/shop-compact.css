@@ -21,8 +21,21 @@
 
 #main .shop-tabs {
   position: sticky; top: 0; z-index: 4;
-  background: var(--color-surface-page);
+  background: transparent;
   padding-top: var(--space-related);
+}
+/* 목록이 탭 뒤를 지나는 동안만 글자를 가린다. */
+#main .shop-tabs.is-pinned {
+  background: var(--color-glass-overlay);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+}
+@media (prefers-reduced-transparency: reduce) {
+  #main .shop-tabs.is-pinned {
+    background: var(--color-surface-page);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 #main #shopPanel .furniture-grid { gap: var(--space-related); }

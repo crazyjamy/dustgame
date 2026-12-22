@@ -36,6 +36,13 @@ try {
       await page.locator('#main').waitFor();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'홈 가로 넘침');
       await page.locator('.navigation [data-page=shop]').click();
+      const cover=page.locator('.gl-cover:has(> .level-horizon)');
+      assert.ok(await cover.evaluate(el=>{
+        const card=getComputedStyle(el),edge=getComputedStyle(el,'::before');
+        const sky=getComputedStyle(el.querySelector('.level-horizon'));
+        return card.boxShadow.includes('inset') && edge.boxShadow===card.boxShadow &&
+          edge.borderRadius===card.borderRadius && Number(edge.zIndex)>Number(sky.zIndex);
+      }),'별빛 공방의 공통 테두리가 지평선 위에 표시됨');
       const tabs=page.locator('.shop-tabs');
       const background=()=>tabs.evaluate(el=>getComputedStyle(el).backgroundColor);
       const transparent='rgba(0, 0, 0, 0)';

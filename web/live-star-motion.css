@@ -180,6 +180,11 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 .room-playfield.touch-focus:not(:has([data-touch-phase="prepare"])) :is(.gold-slot,.daily-sparkle-drops,.gold-bubble,.daily-sparkle) {
  visibility:hidden!important;opacity:0!important;pointer-events:none!important;
 }
+/* QA-027: keep each star and its adjacent gold slot on the same drift clock. */
+.room-dust:is([data-touch-phase],.press-pending,.rubbing,:hover) + .gold-slot,
+.room-dust:has(+ .gold-slot:hover) {
+ animation-play-state:paused!important;
+}
 .room-playfield.touch-focus .room-dust[data-touch-phase] {
  z-index:30!important;animation-play-state:paused!important;pointer-events:auto!important;
 }

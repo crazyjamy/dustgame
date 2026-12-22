@@ -56,3 +56,10 @@ test('the room places both pickups from the chosen spot after each render',()=>{
   assert.match(body,/dust-hit-area/);
   assert.match(body,/button,\[role="button"\],a\[href\]/);
 });
+
+test('QA-027 · individual gold and its star pause together on press, touch and hover',()=>{
+  const css=readFileSync(new URL('../web/live-star-motion.css',import.meta.url),'utf8');
+  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+  assert.ok(src.includes('</button><span class="gold-slot '),'individual slot directly follows its star');
+  assert.match(css,/\.room-dust:is\(\[data-touch-phase\],\.press-pending,\.rubbing,:hover\) \+ \.gold-slot,\s*\.room-dust:has\(\+ \.gold-slot:hover\)\s*\{\s*animation-play-state:paused!important;/);
+});

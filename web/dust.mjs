@@ -129,6 +129,13 @@ let collectionTab='dust',shopTab='furniture',storageTab='stars',adventureDialogO
 
 let deskScene=null;
 let furnitureFilter='all';
+function syncShopTabs(){
+ if(page!=='shop')return;
+ const tabs=$('#main .shop-tabs');
+ if(tabs)tabs.classList.toggle('is-pinned',tabs.getBoundingClientRect().top<=0);
+}
+window.addEventListener('scroll',syncShopTabs,{passive:true});
+window.addEventListener('resize',syncShopTabs);
 let shopGalaxyOpen=false;
 let page='room',selection={group:'',rarity:'',essence:''},mixDialogOpen=false,toastTimer,happyUid=null,happyTimer,lastFocus;
 const selected=()=>state.dusts.find(d=>d.uid===state.selectedUid&&!d.stored&&!isAway(state,d.uid))||inRoom(state)[0]||null,copies=id=>state.dusts.filter(d=>d.id===id),find=(list,id)=>list.find(x=>x.id===id),systemReduced=window.matchMedia('(prefers-reduced-motion: reduce)'),reduced={get matches(){return userPrefs.motionReduced||systemReduced.matches;}};
@@ -887,6 +894,7 @@ function render({resumeStorage=false}={}){stopLiveMotion();if(dustPopupUid!==nul
  showHorizon(sky,page==='room'?currentRoom(state):null);
  main.dataset.pageView=page;
  main.innerHTML=page==='explore'?renderDesk():page==='room'?renderRoom():page==='mix'?renderMix():page==='shop'?renderShop():page==='storage'?renderStorage():renderCollection();document.querySelectorAll('.navigation button').forEach(button=>{const active=button.dataset.page===page;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});tick(false);if(page==='explore')attachDesk();
+ if(page==='shop')syncShopTabs();
  if(page==='shop'&&shopTab==='furniture')showHorizon(main.querySelector('.gl-cover'),currentRoom(state));
  watchRoomSpeech();placeRoomPickups();
  if(page==='room'&&!saveBlocked&&!state.seenMatureHomeNote&&roomResidents(state).some(d=>level(d.xp)>=6)){
@@ -4608,7 +4616,7 @@ function refreshSkyPlanning(focus){
  if(focus)$(focus)?.focus({preventScroll:true});
 }
 document.addEventListener('toggle',e=>{if(e.target.matches?.('.sky-plan-disclosure'))skyPlanExpanded=e.target.open;},true);
-document.addEventListener('toggle',e=>{if(e.target.matches?.('.shop-galaxy-disclosure'))shopGalaxyOpen=e.target.open;},true);
+document.addEventListener('toggle',e=>{if(e.target.matches?.('.shop-galaxy-disclosure')){shopGalaxyOpen=e.target.open;syncShopTabs();}},true);
 document.addEventListener('change',e=>{
  if(e.target.id==='skyPlanFilter'){skyPlanFilter=e.target.value;skyPlanExpanded=true;skyPlanLimits={seoul:5,distant:5};refreshSkyPlanning('#skyPlanFilter');}
  if(e.target.id==='skyPlanWeekend'){skyPlanWeekend=e.target.checked;

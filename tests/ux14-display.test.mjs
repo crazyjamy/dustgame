@@ -81,3 +81,16 @@ test('UX 14-2 재방문 때 생활 수첩을 자동으로 열지 않고 토스�
  assert.match(fn,/state\.life\.welcome=null;\n save\(\);/,'같은 복귀 알림을 다시 띄우지 않는다');
  assert.match(block('function lifeBook(','\n const unread'),/const gifts=returnGifts\(offline\);/,'수첩 안 수령 대상 계산은 그대로 공유한다');
 });
+
+test('UX 14-5 길 찾기: 모바일 메뉴·별 선택 창 아이콘 이름, 모은 별 보상 점, 좋아하는 설치물 줄 안의 획득 퀘스트',()=>{
+ const css=readFileSync(new URL('../web/wayfinding.css',import.meta.url),'utf8');
+ assert.match(css,/@media \(max-width: 700px\) \{\n  \.app-shell > \.navigation button/);
+ assert.match(css,/\.navigation \.nav-label \{\n    display: block !important;/);
+ assert.match(readFileSync(new URL('../web/index.html',import.meta.url),'utf8'),/wayfinding\.css\?v=ux14-5/);
+ const dock=block('function careDock(','\n}');
+ for(const c of ["tripCopy('상세','Profile')","tripCopy('보관','Store')","tripCopy('합치기','Merge')"])assert.ok(dock.includes(c),c);
+ const header=block('function renderHeader(','\n}');
+ assert.match(header,/nav\.classList\.toggle\('has-reward',ready>0\)/);
+ assert.match(src,/class="text-button detail-link favorite-inline-action" data-card-part="action" data-cozy-place/);
+ assert.doesNotMatch(src,/card-footer-action" data-card-part="footer" data-cozy-place/);
+});

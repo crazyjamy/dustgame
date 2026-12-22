@@ -417,3 +417,15 @@
 #modal .galaxy-stories details { min-inline-size: 0; }
 #modal .galaxy-stories .shared-record-row { inline-size: 100%; }
 #modal .galaxy-stories .shared-record-row > span { min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* 은하계 홈과 공방 미리보기에서 같은 지평선과 장식 농도를 쓴다. */
+.level-horizon{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.galaxy-sky:has(.level-horizon)::before,.galaxy-sky:has(.level-horizon)::after,
+.galaxy-sky:has(.level-horizon) + .app-shell .planet-landscape,
+.galaxy-sky:has(.level-horizon) + .app-shell .room-growth .rg-light{display:none}
+.level-horizon ~ .gl-art{clip-path:polygon(0 0,100% 0,100% 61.71%,90% 59.96%,80% 58.65%,70% 57.73%,60% 57.18%,50% 57%,40% 57.18%,30% 57.73%,20% 58.65%,10% 59.96%,0 61.71%)}
+.level-horizon ~ .gl-art .gl-haze{opacity:.32;mask-image:linear-gradient(transparent,currentColor 18%,currentColor 45%,transparent 79%)}
+.level-horizon ~ .gl-art .gl-eclipse{opacity:.38;transform:translate(-7%,-9%);mask-image:radial-gradient(ellipse 26% 27% at 74% 38%,currentColor 69%,transparent)}
+.level-horizon ~ .gl-art .gl-tide{opacity:.4;transform:translateY(-9%);mask-image:linear-gradient(transparent 9%,currentColor 35%,currentColor 62%,transparent 72%)}
+.level-horizon ~ .gl-art :is(.gl-sparks,.gl-edge){opacity:.54}
+.level-horizon ~ .gl-art .gl-trails{opacity:.36}

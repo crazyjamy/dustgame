@@ -1,3 +1,5 @@
+import {roomGain} from './room-star-growth.mjs?v=public-growth35-20261215';
+import {usesRoomExpression,sampleRoomExpression,roomFrames,mountRoomLight,styleRoomFace} from './room-expression.mjs?v=public-growth35-20261215';
 import {motionMs} from './motion-time.mjs?v=public-growth35-20261215';
 import {motionGate} from './star-emotion-policy.mjs?v=public-growth35-20261215';
 import {idleGiftFace,mountGiftFace,sampleGiftFace} from './gift-face-tween.mjs?v=public-growth35-20261215';
@@ -6,21 +8,40 @@ import {DUSTS} from './dust-data.mjs?v=public-growth35-20261215';
 const gate=motionGate();
 export const stopLiveMotion=()=>gate.stop();
 export const liveMotionKind=()=>gate.current?.kind;
-export function playLiveMotion(host,d,kind,emotion,reduced=false,preferred=false){
+export function playLiveMotion(host,d,kind,emotion,reduced=false,preferred=false,touch=null){
  if(!host||!d||d.xp<4||!host.isConnected)return false;
  const gaze=host.querySelector('.pet-gaze'),pose=host.querySelector('.pet-pose')||host.querySelector('.dust-art');
  if(!gaze||!pose)return false;
  const rank=1+Math.floor(d.xp/2),base=idleGiftFace(DUSTS.find(x=>x.id===d.id),rank);
- const plan=kind==='gift'?giftMotion(d.id,preferred,reduced):emotionMotion(d.id,emotion,reduced);
+ const neighbor=touch?.neighbor;
+ const eligible=()=>neighbor?host.dataset.dust===String(d.uid)&&!host.matches('.selected,.character-active,.moving-item,.press-pending'):usesRoomExpression(host,d,touch?'idle':kind,emotion);
+ const custom=eligible();
+ const plan=kind==='gift'?giftMotion(d.id,preferred,reduced):emotionMotion(d.id,emotion,reduced,custom?roomGain(rank):1);
  const wasDisabled=host.disabled;
- let raf=0,animation,renderer,timer=0,token,done=false;
- const clean=()=>{if(done)return;done=true;cancelAnimationFrame(raf);clearTimeout(timer);animation?.cancel();renderer?.reset();gaze.querySelector('.gift-expression')?.remove();host.classList.remove('live-emotion');if(kind==='gift'&&host.tagName==='BUTTON')host.disabled=wasDisabled;gate.end(token);};
+ let raf=0,animation,renderer,light,timer=0,token,done=false;
+ const clean=()=>{if(done)return;done=true;cancelAnimationFrame(raf);clearTimeout(timer);animation?.cancel();light?.remove();renderer?.reset();gaze.querySelector('.gift-expression')?.remove();host.classList.remove('live-emotion','neighbor-reply');if(kind==='gift'&&host.tagName==='BUTTON')host.disabled=wasDisabled;gate.end(token);};
  token=gate.begin(kind,clean);if(!token)return false;
- host.classList.add('live-emotion');if(kind==='gift'&&!reduced&&host.tagName==='BUTTON')host.disabled=true;
+ host.classList.add('live-emotion');if(neighbor)host.classList.add('neighbor-reply');if(kind==='gift'&&!reduced&&host.tagName==='BUTTON')host.disabled=true;
  try{renderer=mountGiftFace(gaze,base,rank);
- if(reduced||!pose.animate){renderer.draw(sampleGiftFace({...plan,duration:0},base,0));const delay=motionMs(getComputedStyle(host),'star-static-expression',1100);timer=setTimeout(clean,delay);return true;}
- animation=pose.animate(plan.frames.map(f=>({...f,easing:'cubic-bezier(.42,0,.58,1)'})),{duration:plan.duration,fill:'none'});
- const tick=()=>{if(!host.isConnected)return clean();renderer.draw(sampleGiftFace(plan,base,Number(animation.currentTime)||0));raf=requestAnimationFrame(tick);};
+ if(custom){
+  const small=gaze.ownerSVGElement.clientWidth<=34;
+  if(!neighbor&&!reduced&&pose.animate)light=mountRoomLight(gaze,emotion,d.id);
+  styleRoomFace(gaze,d.id,small,!!light);
+ }
+ if(reduced||!pose.animate){renderer.draw(neighbor?neighbor.sample(base,.48):custom?sampleRoomExpression(base,emotion,.48,d.id,rank):sampleGiftFace({...plan,duration:0},base,0));const delay=touch?.duration??motionMs(getComputedStyle(host),'star-static-expression',1100);timer=setTimeout(clean,delay);return true;}
+
+ const duration=touch?.duration??plan.duration,hold=touch?.hold??0;
+ const body=touch?.reply?emotionMotion(d.id,'happy',false,roomGain(rank)):plan;
+ const frames=neighbor?neighbor.frames:custom?roomFrames(touch?.reply?'happy':emotion,body.frames,d.id,rank):plan.frames;
+ animation=pose.animate(frames.map(f=>({...f,easing:'cubic-bezier(.42,0,.58,1)'})),{duration:duration+hold,fill:'none'});
+ const tick=()=>{
+  if(!host.isConnected||(custom&&!eligible()))return clean();
+  const elapsed=Number(animation.currentTime)||0;
+  const ms=(elapsed-Math.min(hold,Math.max(0,elapsed-duration*.69)))*plan.duration/duration;
+  const sample=neighbor?neighbor.sample(base,ms/plan.duration):custom?sampleRoomExpression(base,emotion,ms/plan.duration,d.id,rank):sampleGiftFace(plan,base,ms);
+  renderer.draw(sample);light?.draw(sample);
+  raf=requestAnimationFrame(tick);
+ };
  raf=requestAnimationFrame(tick);animation.finished.then(clean,clean);return true;
  }catch{clean();return false;}
 }

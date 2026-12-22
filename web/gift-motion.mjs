@@ -34,14 +34,14 @@ export function giftMotion(id,preferred=false,reduced=false){
  const boundaries=preferred?[180,550,1050]:[150,400,800];
  return {motion,face,normalFace,boundaries,duration,frames:[{transform:transform([0,0,0,1,1],1),offset:0},{transform:transform(a,intensity),offset:.28},{transform:transform(b,intensity),offset:.68},{transform:last,offset:1}]};
 }
-export function emotionMotion(id,emotion,reduced=false){
+export function emotionMotion(id,emotion,reduced=false,gain=1){
  if(!Object.hasOwn(emotionNames,emotion))throw Error('unknown emotion');
  const plan=giftMotion(id,true,reduced),mood=personality(id).mood.name;
  const motionByEmotion={surprise:'hop',sad:'rest',calm:'rest',shy:'peek',delight:'hop',amused:'sway',love:'lean',proud:'stretch',grateful:'nod',relief:'rest',curious:'look',awe:'stretch',confused:'look',focused:'lean',doubt:'look',anticipation:'hop',sleepy:'droop',tired:'droop',lazy:'rest',bored:' lean',yawn:'stretch',asleep:'rest',disappointed:'droop',lonely:'droop',worried:'peek',fear:'recoil',embarrassed:'peek',angry:'grumble',annoyed:'grumble',disgust:'recoil',cry:'droop'};
  const motion=emotion==='happy'?plan.motion:motionByEmotion[emotion].trim();
  const [a,b]=poses[motion];
  const energy={'조용한 관찰자':.66,'느긋한 꿈꾸미':.52,'수줍은 다정함':.72,'장난꾸러기':1.08,'호기심 수집가':.9}[mood]||.66;
- const intensity=(['sad','calm','sleepy','tired','asleep','lazy'].includes(emotion)?.55:.82)*energy;
+ const intensity=gain*(['sad','calm','sleepy','tired','asleep','lazy'].includes(emotion)?.55:.82)*energy;
  return {...plan,motion,targetFace:emotionalFace(mood,emotion),frames:[{transform:transform([0,0,0,1,1],1),offset:0},{transform:transform(a,intensity),offset:.28},{transform:transform(b,intensity),offset:.68},{transform:transform([0,0,motion==='roll'?360:0,1,1],1),offset:1}]};
 }
 export function playGiftMotion(element,id,preferred=false,reduced=false,emotion=null){

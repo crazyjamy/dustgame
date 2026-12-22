@@ -284,13 +284,16 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-caption);
   }
+  /* QA-025: icon above the label so the three tabs share one shape and keep inner space. */
   .app-shell .shop-tabs[role="tablist"] button[role="tab"] {
     display: grid;
-    grid-template-columns: auto minmax(0, max-content);
-    justify-content: center;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
     gap: var(--space-caption);
     min-width: 0;
-    padding-inline: 0;
+    padding-inline: var(--space-caption);
+    text-align: center;
     white-space: normal;
     overflow-wrap: anywhere;
   }

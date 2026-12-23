@@ -1,10 +1,10 @@
-import {hasHomeSpace} from './rooms.mjs?v=galaxy-stories-100-20261213';
-import {dustName} from './dust-character.mjs?v=galaxy-stories-100-20261213';
-import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
-import {firstSteps} from './progression.mjs?v=galaxy-stories-100-20261213';
-import {hasFurnitureSpace} from './furniture-space.mjs?v=galaxy-stories-100-20261213';
-import {uiIcon} from './ui-icons.mjs?v=galaxy-stories-100-20261213';
-import {icon,furnitureArt} from './icons.mjs?v=galaxy-stories-100-20261213';
+import {hasHomeSpace} from './rooms.mjs?v=public-growth35-20261215';
+import {dustName} from './dust-character.mjs?v=public-growth35-20261215';
+import {motionMs} from './motion-time.mjs?v=public-growth35-20261215';
+import {firstSteps} from './progression.mjs?v=public-growth35-20261215';
+import {hasFurnitureSpace} from './furniture-space.mjs?v=public-growth35-20261215';
+import {uiIcon} from './ui-icons.mjs?v=public-growth35-20261215';
+import {icon,furnitureArt} from './icons.mjs?v=public-growth35-20261215';
 
 // Derive the introductory trail from the existing save. Never grant an item here.
 export function firstJourney(s,goal,now=Date.now()){

@@ -1,7 +1,7 @@
-import {GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=galaxy-stories-100-20261213';
-import {ROOM_CHAPTERS,ROOMS} from './rooms.mjs?v=galaxy-stories-100-20261213';
-import {icon} from './icons.mjs?v=galaxy-stories-100-20261213';
-import {uiIcon} from './ui-icons.mjs?v=galaxy-stories-100-20261213';
+import {GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=public-growth35-20261215';
+import {ROOM_CHAPTERS,ROOMS} from './rooms.mjs?v=public-growth35-20261215';
+import {icon} from './icons.mjs?v=public-growth35-20261215';
+import {uiIcon} from './ui-icons.mjs?v=public-growth35-20261215';
 
 const ingredients={group:GROUPS,rarity:RARITIES,essence:ESSENCES};
 

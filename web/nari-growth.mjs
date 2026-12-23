@@ -1,14 +1,14 @@
-import {DUSTS} from './dust-data.mjs?v=galaxy-stories-100-20261213';
-import {mergeCandidates,unlockedStories} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
-import {roomResidents,isAway} from './adventures.mjs?v=galaxy-stories-100-20261213';
-import {ROOMS,hasHomeSpace} from './rooms.mjs?v=galaxy-stories-100-20261213';
-import {pendingReturns} from './star-trips.mjs?v=galaxy-stories-100-20261213';
-import {completedSpecies,farewellStatus} from './star-lifecycle.mjs?v=galaxy-stories-100-20261213';
-import {storagePair} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
-import {THEMES,materialNeeds,targetDust} from './collection-book.mjs?v=galaxy-stories-100-20261213';
-import {memoryProgress,ROOM_MEMORY} from './room-memory.mjs?v=galaxy-stories-100-20261213';
-import {FAIRY_PRICE,FURNITURE} from './economy.mjs?v=galaxy-stories-100-20261213';
-import {canUpgrade,furnitureLevel,upgradeCost} from './furniture.mjs?v=galaxy-stories-100-20261213';
+import {DUSTS} from './dust-data.mjs?v=public-growth35-20261215';
+import {mergeCandidates,unlockedStories} from './dust-engine.mjs?v=public-growth35-20261215';
+import {roomResidents,isAway} from './adventures.mjs?v=public-growth35-20261215';
+import {ROOMS,hasHomeSpace} from './rooms.mjs?v=public-growth35-20261215';
+import {pendingReturns} from './star-trips.mjs?v=public-growth35-20261215';
+import {completedSpecies,farewellStatus} from './star-lifecycle.mjs?v=public-growth35-20261215';
+import {storagePair} from './storage-pair.mjs?v=public-growth35-20261215';
+import {THEMES,materialNeeds,targetDust} from './collection-book.mjs?v=public-growth35-20261215';
+import {memoryProgress,ROOM_MEMORY} from './room-memory.mjs?v=public-growth35-20261215';
+import {FAIRY_PRICE,FURNITURE} from './economy.mjs?v=public-growth35-20261215';
+import {canUpgrade,furnitureLevel,upgradeCost} from './furniture.mjs?v=public-growth35-20261215';
 
 const unread=d=>Array.from({length:unlockedStories(d)},(_,i)=>i).find(i=>!d.readStories.includes(i));
 const goal=(action,title,description,cta,attr,progress)=>({action,title,description,cta,attr,progress});

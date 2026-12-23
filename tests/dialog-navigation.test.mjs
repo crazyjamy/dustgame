@@ -57,3 +57,15 @@ test('closing returns the history entry, while close-then-reopen keeps it',async
  assert.equal(h.stack.length,1);
  assert.deepEqual(h.log,['close','close'],'releasing the entry must not take another step');
 });
+
+// QA-029: the header is a grid whose close track is exactly 44px wide. A negative end margin
+// alone leaves the button at the start of that track, so the × icon sat 12px inside the
+// content edge while ← lined up. End-aligning the button lets the margin move it outward.
+test('the header close button is end-aligned so its icon meets the content edge',()=>{
+ const css=readFileSync(new URL('../web/galaxy-theme.css',import.meta.url),'utf8');
+ const rule=css.match(/#modal \.modal-heading > \.close \{([^}]*)\}/);
+ assert.ok(rule,'header close rule is missing');
+ assert.match(rule[1],/justify-self:\s*end/);
+ assert.match(rule[1],/margin-inline-end:\s*calc\(-1 \* var\(--space-action\)\)/);
+ assert.match(css,/#modal \.modal-heading \.story-back \{ margin-inline-start: calc\(-1 \* var\(--space-action\)\); \}/);
+});

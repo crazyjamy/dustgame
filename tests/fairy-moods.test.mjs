@@ -14,10 +14,10 @@ test('each guide has eight moods with a single face slot and distinct eye shapes
   assert.match(icon(id),/fairy-eyes/);
  }
 });
-test('only one idle guide at a time, all take turns and ready buttons stay awake',()=>{
+test('solo idle mode rotates all expressions and ready buttons stay awake',()=>{
  const d=fairyDirector(0),seen={fairy:new Set(),keeper:new Set(),nari:new Set()};
  for(let t=8000;t<8000+15*6500;t+=6500){
-  const f=d.frame(t,all,none),entries=Object.entries(f).filter(([,m])=>m!=='calm');
+  const f=d.frame(t,all,none,false),entries=Object.entries(f).filter(([,m])=>m!=='calm');
   assert.equal(entries.length,1);
   const [id,m]=entries[0];seen[id].add(m);
   assert.equal(d.frame(t+1,all,new Set([id]))[id],'joy');
@@ -180,4 +180,63 @@ test('gaze ignores missing, hidden or non-resting guides',()=>{
  gaze.follow(0,0);
  assert.equal(hidden.dataset.watching,undefined);
  gaze.clear();
+});
+
+test('Moa greets one partner on an idle turn, alternates and never chains replies',()=>{
+ const d=fairyDirector(0);
+ const draw=t=>d.frame(t,all,none);
+ draw(7999);assert.equal(d.event('fairy'),undefined);
+ draw(8000);
+ assert.equal(d.event('fairy'),'wave');
+ assert.equal(d.event('keeper'),'reply');
+ assert.equal(d.event('nari'),undefined);
+ assert.equal(d.started('keeper'),8000);
+ draw(9999);assert.equal(d.event('keeper'),'reply');
+ assert.deepEqual(draw(10000),{fairy:'calm',keeper:'calm',nari:'calm'});
+ for(let i=1;i<=6;i++){
+  draw(8000+6500*i);
+  assert.equal(d.event('nari'),i===6?'reply':undefined);
+  assert.equal(d.event('keeper'),undefined);
+ }
+});
+
+test('an exchange yields to input, new rewards, missing partners and saved actions',()=>{
+ for(const [visible,ready,enabled] of [[all,new Set(['fairy']),true],[all,new Set(['keeper']),true],
+  [new Set(['keeper','nari']),none,true],[new Set(['fairy','nari']),none,true],[all,none,false]]){
+  const d=fairyDirector(0);
+  d.frame(8000,all,none);
+  d.frame(8200,visible,ready,enabled);
+  for(const id of all)assert.equal(d.event(id),undefined);
+ }
+ const d=fairyDirector(0);
+ d.frame(8000,all,new Set(['keeper']));
+ assert.equal(d.event('nari'),'reply');
+ d.touch(8100);
+ assert.deepEqual(d.frame(8200,all,none),{fairy:'calm',keeper:'calm',nari:'calm'});
+ for(const action of ['mission','gold','return','merge']){
+  const pair=fairyDirector(0);
+  pair.frame(8000,all,none);
+  pair.signal(action,9100);pair.frame(9200,all,none);
+  assert.ok([...all].some(id=>pair.event(id)===action));
+  assert.ok([...all].every(id=>!['wave','reply'].includes(pair.event(id))));
+ }
+});
+
+test('rebuilding portraits resumes the reply timeline and clears both poses on touch',()=>{
+ const d=fairyDirector(0);
+ const make=fairy=>({dataset:{fairy},style:{setProperty(k,v){this[k]=v}},closest:()=>null,querySelector:()=>({})});
+ const icons={fairyCollect:make('fairy'),adventureDoor:make('keeper')};
+ const root={getElementById:id=>({querySelector:()=>icons[id]})};
+ updateFairies(root,d,8000);
+ const moa=icons.fairyCollect;
+ assert.equal(moa.dataset.greeting,'wave');
+ icons.adventureDoor=make('keeper');
+ updateFairies(root,d,9100);
+ assert.equal(icons.adventureDoor.style['--greeting-elapsed'],'-1100ms');
+ assert.equal(moa.style['--greeting-elapsed'],'0ms');
+ d.touch(9200);updateFairies(root,d,9200);
+ for(const svg of Object.values(icons)){
+  assert.equal(svg.dataset.greeting,undefined);
+  assert.equal(svg.dataset.resting,'');
+ }
 });

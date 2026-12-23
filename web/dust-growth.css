@@ -782,3 +782,43 @@ body.modal-open .app-shell > .navigation {
   0%, 78%, 100% { scale: 1; }
   41% { scale: var(--follow-stretch); }
 }
+
+/* One shared timeline. The reply never schedules another greeting. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting] {
+    --greeting-time: var(--motion-character-dance) var(--motion-easing-gesture) var(--greeting-elapsed) both;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting="wave"] .moa-right {
+    animation: guide-wave var(--greeting-time);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting="reply"] .fairy-pose {
+    transform-origin: 27px 35px;
+    animation: guide-nod var(--greeting-time);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting="reply"][data-fairy="nari"] .fairy-pose {
+    animation-name: guide-bounce;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting="reply"] .fairy-eyes {
+    animation: guide-open var(--greeting-time);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting="reply"] .fairy-joy {
+    display: inline;
+    animation: guide-smile var(--greeting-time);
+  }
+}
+@keyframes guide-wave {
+  0%, 54%, 100% { translate: 0 0; rotate: 0deg; }
+  15%, 36% { translate: 6.5px -3px; rotate: -104deg; scale: 1.12; }
+  25% { translate: 6px -1px; rotate: -42deg; }
+}
+@keyframes guide-nod {
+  0%, 42%, 95%, 100% { translate: 0 0; rotate: 0deg; scale: 1; }
+  65% { translate: 0 2px; rotate: -6deg; scale: 1.02 .94; }
+}
+@keyframes guide-bounce {
+  0%, 42%, 95%, 100% { translate: 0 0; rotate: 0deg; }
+  53% { translate: 0 1px; rotate: -2deg; }
+  70% { translate: 0 -3px; rotate: 5deg; }
+}
+@keyframes guide-open { 0%, 45%, 90%, 100% { opacity: 1; } 50%, 85% { opacity: 0; } }
+@keyframes guide-smile { 0%, 45%, 90%, 100% { opacity: 0; } 50%, 85% { opacity: 1; } }

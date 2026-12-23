@@ -507,3 +507,18 @@
 #modal #missionProgress .galaxy-current .ui-disclosure-summary b {
   font-size: var(--text-body);
 }
+:is(#main,#modal) .galaxy-expansion .room-payment-options small {
+  word-break: keep-all;
+  text-wrap: balance;
+}
+@media (max-width: 360px) {
+  :is(#main,#modal) [data-expansion-sky] {
+    padding: var(--space-related);
+  }
+  :is(#main,#modal) .galaxy-expansion {
+    gap: var(--space-caption);
+  }
+  :is(#main,#modal) .galaxy-expansion .room-payment {
+    padding-block-start: var(--space-related);
+  }
+}

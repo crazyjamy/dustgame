@@ -56,3 +56,15 @@ test('QA-028 reserves the original area while saving and releases it on failure'
  await assert.rejects(claim(button(2),tap,async()=>{throw Error('storage')}),/storage/);
  assert.ok(await claim(button(1),tap,ok));
 });
+test('QA-028 a sparkle that moves onto the same star’s gold cannot take the second tap',async()=>{
+ let t=0;
+ const claim=createPickupGuard(()=>t);
+ const gold=button(2,0,'collectGold');
+ gold.closest=()=>({querySelector:()=>button(2,52)});
+ await claim(gold,tap,ok);
+ t=200;
+ assert.equal(await claim(button(2),tap,ok),false);
+ assert.ok(await claim(button(2,52),{...tap,clientX:76},ok));
+ t=300;
+ assert.ok(await claim(button(2),tap,ok));
+});

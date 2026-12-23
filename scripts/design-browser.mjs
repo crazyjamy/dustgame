@@ -56,6 +56,25 @@ try {
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       await page.locator('.shop-tabs:not(.is-pinned)').waitFor();
       assert.equal(await background(),transparent,'고정 해제 후 상점 탭 배경');
+      // A root map closes to the shop. Nari unfolds the same stages in place.
+      await cover.click();
+      await page.locator('#modal #roomList').waitFor();
+      assert.equal(await page.locator('#modal :is(.mission-return,[data-story-back])').count(),0);
+      await page.locator('#modal .close').click();
+      await page.locator('#modal').waitFor({state:'hidden'});
+      await page.locator('.navigation [data-page=room]').click();
+      await page.locator('#roomQuestGuide').click();
+      await page.locator('#nari-tab-progress').click();
+      const plan=page.locator('#missionProgress .galaxy-plan');
+      await plan.locator(':scope > summary').click();
+      await plan.locator('.growth-step summary').first().click();
+      await plan.locator('.growth-levels:visible').first().waitFor();
+      assert.equal(await page.locator('#modal [data-upgrade-room]').count(),2);
+      assert.equal(await page.locator('#modal [data-open-rooms]').count(),0);
+      assert.ok(await plan.locator('summary:visible').evaluateAll(rows=>rows.length>1&&rows.every(row=>
+        row.querySelectorAll('svg').length===1&&getComputedStyle(row,'::after').content==='none'&&
+        row.getBoundingClientRect().height>=44&&row.scrollWidth<=row.clientWidth+1
+      )),'성장 단계의 화살표, 너비와 터치 높이');
       const styles=readFileSync(resolve(root,'index.html'),'utf8').match(/<link rel="stylesheet"[^>]+>/g);
       const nav=storyNavigation((ko,en)=>locale==='ko'?ko:en,null,'data-next','Star',1,2);
       await page.goto('about:blank');

@@ -22,7 +22,7 @@ test('Lv.9 to 10 unlocks the studio and preserves independent story reward',()=>
  const old=roadView(s,steps(ko),ko,true);
  assert.match(old,/별빛 공방 열림/);assert.doesNotMatch(old,/data-studio/);
  assert.ok(upgradeRoom(s,'gold',10,0).ok);
- assert.match(roadView(s,steps(ko),ko,true),/data-studio/);
+ assert.doesNotMatch(roadView(s,steps(ko),ko,true),/data-studio/);
  assert.ok(changeLook(s,'sky','tide',true));
  assert.ok(readRoomChapter(s,10));assert.ok(claimRoomChapter(s,10).ok);
  const loaded=restore(JSON.stringify(s),0);
@@ -82,12 +82,13 @@ test('reject malformed or unowned styles and unknown purchase ids',()=>{
 });
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {skyLevel} from '../web/personal-sky.mjs';
 import {styleLevel} from '../web/galaxy-looks.mjs';
 test('studio handler routes locked players to growth, never charges on preview/cancel and rolls back failed saves',async()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const panel={isConnected:true,querySelector:()=>null,closest:()=>null};
  let view='',saved=false,redirect=false;
- const ctx={state:scene('studio'),structuredClone,wardrobe,looks,styleLevel,changeLook,skyArt,studioView,tripCopy:ko,render:()=>{},toast:()=>{},
+ const ctx={roomDialogOpen:false,state:scene('studio'),structuredClone,wardrobe,looks,styleLevel,changeLook,skyArt,studioView,tripCopy:ko,render:()=>{},toast:()=>{},
   openRooms:()=>{redirect=true;},save:()=>saved,modal:(_,html,bind)=>{view=html;bind();},
   $:selector=>selector==='.gl-studio'?panel:null,document:{addEventListener(){}}};
  vm.runInNewContext(src.slice(src.indexOf('function openStudio('),src.indexOf('function renderShop(')),ctx);
@@ -215,7 +216,7 @@ test('growth map uses one group around chapter rows and common card parts for ac
  assert.match(map,/expansionCard\(r,next,steps\)/);
  assert.match(map,/room-decades" data-card-surface="group"/);
  assert.match(map,/details data-card-surface="row".*data-story-section/);
- assert.match(map,/storyRow\(\{\.\.\.header,surface:'row',icon:'next',disclosure:true/);
+ assert.match(map,/storyRow\(header\)/);
  assert.match(map,/room-chapter-body" data-card-layout="action"/);
  assert.match(map,/room-chapter-actions" data-card-part="actions"/);
  assert.match(map,/data-card-part="action" data-room-decor/);
@@ -237,21 +238,20 @@ test('growth map chapter and cost rows use flat shared tokens and keep the curre
 });
 
 
-test('full growth map prioritizes the current summary and expansion, keeping the mission return and compact layout',()=>{
+test('standalone map only uses shared header navigation when it has a parent',()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
- const map=src.slice(src.indexOf('function roomListContent'),src.indexOf('function refreshRooms'));
- assert.match(map,/room-map-summary" data-card-surface="row" data-card-layout="action"/);
- assert.match(map,/room-map-heading.*data-section-title.*room-map-level/);
- assert.match(map,/room-map-stats[\s\S]*?\$\{used\} \/ \$\{r.capacity\}[\s\S]*?\$\{placedCount\(state\)\} \/ \$\{furnitureLimit\(r.level\)\}[\s\S]*?\$\{r.storage\}/);
- assert.match(map,/\$\{away\?' · '\+tripCopy\('귀환 자리 /);
- assert.match(map,/summary\+expansion/);
- assert.match(map,/return overview\+goals/);
- assert.ok(map.includes("fromSettings?'':missionReturnButton('progress',"));
- assert.ok(src.includes("missionReturnButton('today',tripCopy('나리의 오늘로 돌아가기'"));
- const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
- assert.match(css,/\.mission-return \{[^}]*justify-content: flex-start;[^}]*min-height: var\(--size-reading-target\);[^}]*font-size: var\(--text-body\)/s);
- assert.match(css,/\.room-map-level \{[^}]*font-size: var\(--text-title\)/);
- assert.match(css,/\.room-map-stats dt \{[^}]*font-size: var\(--text-body\)/);
+ const code=src.slice(src.indexOf('function openRooms('),src.indexOf('function showExpansionResult'));
+ const opened=[];
+ const context={roomDialogOpen:false,reopenPanel:null,roomListContent:()=>'<section>Growth</section>',
+  modal:(title,body)=>opened.push(['root',body]),settingsPage:(title,body)=>opened.push(['child',body]),
+  $:()=>({classList:{add(){}}}),paintExpansion(){}};
+ vm.runInNewContext(code,context);
+ context.openRooms();
+ context.openRooms(true);
+ context.reopenPanel();
+ assert.deepEqual(opened.map(([route])=>route),['root','child','child']);
+ for(const [,body] of opened)assert.equal(body,'<div id="roomList"><section>Growth</section></div>');
+ assert.match(src,/if\(roomDialogOpen\)storyModal\('galaxy-studio'/);
 });
 
 test('studio cover keeps the equipped look visible and uses only the shared title icon',()=>{
@@ -297,7 +297,7 @@ test('focused growth map keeps only future planning rows and each actionable unl
  for(const t of [ko,en])for(let level=1;level<=100;level++){
   const state=scene('skyEnd');state.roomLevel=level;state.roomGrowth.claimed=ROOM_CHAPTERS.filter(c=>c.level<level&&c.level%20===0).map(c=>c.level);
   const before=JSON.stringify(state);
-  const values={hasUpgradeableFurniture,galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
+  const values={skyLevel,hasUpgradeableFurniture,galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
   const html=Function(...Object.keys(values),code+';return roomListContent(false)')(...Object.values(values));
   const compact=Function(...Object.keys(values),code+';return roomListContent(true)')(...Object.values(values));
   const shopSource=src.slice(src.indexOf('function shopGalaxyCard('),src.indexOf('function studioCover('));
@@ -307,6 +307,19 @@ test('focused growth map keeps only future planning rows and each actionable unl
    assert.equal((page.match(/data-upgrade-room=/g)||[]).length,level<100?2:0);
    assert.doesNotMatch(page,/undefined|NaN|Lv\.101/);
   }
+  for(const page of [html,compact]){
+   assert.equal((page.match(/data-studio/g)||[]).length,Number(level>=styleLevel));
+   assert.equal((page.match(/data-my-sky/g)||[]).length,Number(level>=skyLevel));
+   assert.equal((page.match(/data-storage-tab="furniture"/g)||[]).length,Number(level===100&&hasUpgradeableFurniture(state)));
+   assert.equal((page.match(/class="galaxy-stories"/g)||[]).length,1);
+   assert.equal((page.match(/rooms-intro galaxy-current/g)||[]).length,1);
+   assert.doesNotMatch(page,/data-open-rooms|mission-return|room-cost-details/);
+   const keys=[...page.matchAll(/data-story-section="([^"]+)"/g)].map(m=>m[1]);
+   assert.equal(new Set(keys).size,keys.length);
+   const costs=[...page.matchAll(/<th scope="row">Lv\.(\d+)<\/th>/g)].map(m=>+m[1]);
+   assert.deepEqual(costs,Array.from({length:Math.max(0,99-level)},(_,i)=>level+2+i));
+  }
+  if(level<99)assert.match(compact,/data-story-section="galaxy-plan"/);
   if(level<100){
    const card=page=>page.split('<section class="galaxy-expansion"')[1].split('</section>')[0];
    assert.equal(card(html),card(compact));
@@ -316,7 +329,7 @@ test('focused growth map keeps only future planning rows and each actionable unl
   }
   if(level===9){
    assert.equal((compact.match(t===ko?/먼 하늘 원정/g:/Distant expedition/g)||[]).length,1);
-   assert.doesNotMatch(compact,/class="gl-stop"/);
+   assert.doesNotMatch(compact.split('data-story-section="galaxy-plan"')[0],/class="gl-stop"/);
   }
   if(level>1){
    const result=Function(...Object.keys(values),code+';return expansionReceipt(currentRoom({...state,roomLevel:state.roomLevel-1}))')(...Object.values(values));
@@ -348,11 +361,11 @@ test('focused growth map keeps only future planning rows and each actionable unl
  }
 });
 
-test('growth-map cost and history disclosures use one common chevron and flat rows',()=>{
+test('growth-map history disclosures use one common chevron and flat rows',()=>{
  const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
- assert.match(css,/details:is\(\.room-cost-details,\.room-past-chapters\) \{[^}]*padding: 0;[^}]*background: transparent;/s);
- assert.match(css,/details:is\(\.room-cost-details,\.room-past-chapters\) > summary > span \{[^}]*flex: 1 1 auto;[^}]*text-align: start;/s);
- assert.match(css,/details:is\(\.room-cost-details,\.room-past-chapters\) > summary::after \{[^}]*content: none;[^}]*display: none;/s);
+ assert.match(css,/details\.room-past-chapters \{[^}]*padding: 0;[^}]*background: transparent;/s);
+ assert.match(css,/details\.room-past-chapters > summary > span \{[^}]*flex: 1 1 auto;[^}]*text-align: start;/s);
+ assert.match(css,/details\.room-past-chapters > summary::after \{[^}]*content: none;[^}]*display: none;/s);
  const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
  assert.match(html,/galaxy-looks\.css\?v=[^"]+disclosure-qa-shelter-tutorial-nari-story-inset-receipt-cover-edge"/);
 });

@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 const browser=await chromium.launch({channel:'chrome'});
 const origin='http://127.0.0.1:18952';
 import {toPlanetScreen} from '../web/room-layout.mjs';
+const thanks=process.argv.includes('--thanks');
 const arrival=process.argv.includes('--arrival');
 const floor=process.argv.includes('--floor');
 const pickups=process.argv.includes('--pickups');
@@ -27,7 +28,15 @@ try{
    catch{await r.abort()}
   });
   const s=sceneState(normalizeScene({mode:'denseRewards'}),Date.now());
-  if(arrival){
+  if(thanks){
+   if(width!==1280){
+    s.dusts=s.dusts.slice(0,2);
+    s.decorations=[];
+    s.roomPositions.dust={1:{x:32,y:-20},2:{x:68,y:-20}};
+    s.dailySparkles.drops=s.dailySparkles.drops.slice(0,2);
+    s.dusts[0].xp=width===390?0:2;
+   }
+  }else if(arrival){
    s.dusts=s.dusts.slice(0,width===1280?50:1);
    s.decorations=[];
    if(width!==1280)s.roomPositions.dust={1:{x:43,y:-18}};
@@ -84,6 +93,45 @@ try{
   const restored=()=>page.waitForSelector('.touch-focus',{state:'detached',timeout:6500});
   const wallet=()=>page.evaluate(()=>{const {gold,sparkles}=JSON.parse(localStorage.getItem('tiny-dust-club-v1'));return {gold,sparkles}});
   const before=await wallet();
+  if(thanks){
+   const reply=page.locator('.room-dust.drop-thanks');
+   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
+   const initial=await saved();
+   const collect=async uid=>{
+    const button=page.locator('[data-daily-sparkle="'+uid+'"]');
+    await button.click({timeout:4000});
+    await reply.waitFor({timeout:2000});
+    assert.equal(await reply.getAttribute('data-dust'),String(uid));
+    assert.equal(await first.getAttribute('data-dust'),'1');
+    await page.waitForTimeout(260);
+    const info=await reply.evaluate(el=>({
+     moving:el.getAnimations({subtree:true}).some(a=>!('animationName' in a)&&!('transitionProperty' in a)),
+     face:!!el.querySelector('.gift-expression'),
+     smile:getComputedStyle(el.querySelector('.eye-smile')).opacity
+    }));
+    console.log(width,uid,info);
+    assert.equal(info.moving,!still);
+    if(uid===1&&width!==1280)assert.equal(info.smile,'1');
+    else assert.ok(info.face);
+    if(screenshots)await page.screenshot({path:screenshots+'/thanks'+width+'-'+uid+'.png'});
+    await reply.waitFor({state:'detached',timeout:2000});
+    assert.equal(await page.locator('.room-dust .gift-expression').count(),0);
+   };
+   await collect(1);
+   await collect(2);
+   assert.deepEqual(await wallet(),{...before,sparkles:before.sparkles+2});
+   const after=await saved();
+   assert.deepEqual(after.dusts.map(d=>d.xp),initial.dusts.map(d=>d.xp));
+   assert.deepEqual(after.life.pairs,initial.life.pairs);
+   assert.deepEqual(after.dailySparkles.drops.map(d=>d.uid),initial.dailySparkles.drops.slice(2).map(d=>d.uid));
+   await page.reload();
+   await first.waitFor();
+   assert.equal(await reply.count(),0);
+   assert.deepEqual(await wallet(),{...before,sparkles:before.sparkles+2});
+   assert.deepEqual(errors,[]);
+   await page.close();
+   continue;
+  }
   if(arrival){
    const arrivals=()=>page.evaluate(()=>window.arrivals.map(a=>[a.effect.target.isConnected,a.effect.getTiming().duration,a.effect.getKeyframes().length]));
    const rows=await arrivals();

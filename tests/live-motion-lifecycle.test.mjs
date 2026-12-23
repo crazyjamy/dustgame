@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {playLiveMotion,stopLiveMotion,liveMotionKind} from '../web/live-star-motion.mjs';
+import {playDropThanks,playLiveMotion,stopLiveMotion,liveMotionKind} from '../web/live-star-motion.mjs';
 import {idleGiftFace,mountGiftFace} from '../web/gift-face-tween.mjs';
 import {DUSTS} from '../web/dust-data.mjs';
 import {PRIORITY,motionGate} from '../web/star-emotion-policy.mjs';
@@ -95,4 +95,21 @@ test('repeating a face leaves its SVG untouched and hidden details follow the ey
  assert.equal(original.style.opacity,'0.6');
  renderer.draw(sample);
  assert.equal(Number(original.style.opacity),0);
+});
+
+test('a young drop owner yields to touch, keeps its own face and respects the active motion',()=>{
+ const host=node('BUTTON'),d={uid:17,xp:2};
+ host.isConnected=true;
+ host.dataset={dust:'17'};
+ const motion={duration:1100};
+ try{
+  assert.equal(playDropThanks(host,{...d,uid:18},motion,false),false);
+  assert.ok(playDropThanks(host,d,motion,true));
+  assert.equal(liveMotionKind(),'idle');
+  assert.ok(host.classList.contains('drop-thanks'));
+  assert.equal(playDropThanks(host,d,motion,false),false);
+  stopLiveMotion();
+  assert.equal(host.classList.contains('drop-thanks'),false);
+  assert.equal(liveMotionKind(),undefined);
+ }finally{stopLiveMotion()}
 });

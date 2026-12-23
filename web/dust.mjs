@@ -13,7 +13,8 @@ import {storyEmotion,socialEmotion} from './story-emotions.mjs?v=galaxy-stories-
 import {createIdleRotation,quietInteraction} from './star-emotion-policy.mjs?v=galaxy-stories-100-20261213';
 import {emotionFor,eligibleEmotion} from './star-emotion-policy.mjs?v=galaxy-stories-100-20261213';
 import {touchRoomStar,cancelRoomTouch,cancelNeighbor} from './room-touch.mjs?v=galaxy-stories-100-20261213';
-import {playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs?v=galaxy-stories-100-20261213';
+import {neighborMotion} from './room-neighbor.mjs?v=galaxy-stories-100-20261213';
+import {playDropThanks,playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs?v=galaxy-stories-100-20261213';
 import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs?v=galaxy-stories-100-20261213';
 import {giftVoices,giftVoicesEn} from './star-gift-voices.mjs?v=galaxy-stories-100-20261213';
 import {variants,variantLayer,selectedVariant,applyVariant} from './ornament-variants.mjs?v=galaxy-stories-100-20261213';
@@ -3449,6 +3450,24 @@ function syncDailySparkleButtons(){
  for(const drop of drops.values())layer.insertAdjacentHTML('beforeend',dailySparkleButton(drop));
 
 }
+function thankForDrop(button,uid){
+ if(page!=='room'||document.hidden||placementMode||roomDrag||!userPrefs.visualEffects||
+    liveMotionKind()||!$('#modal').classList.contains('hidden'))return;
+ const field=button.closest('.room-playfield');
+ if(!field?.isConnected||field.classList.contains('touch-focus'))return;
+ const host=field.querySelector('.room-dust[data-dust="'+uid+'"]');
+ if(!host||host.matches('.rubbing,.happy,.press-pending,.moving-item,.live-emotion,[data-touch-phase]')||
+    host.querySelector('[data-pet-motion]'))return;
+ const d=state.dusts.find(star=>star.uid===uid);
+ if(!d||d.stored||isAway(state,uid)||starZone(d)!==currentZone(state))return;
+ const a=host.getBoundingClientRect(),b=button.getBoundingClientRect();
+ const dock=field.querySelector('.care-dock')?.getBoundingClientRect();
+ if(!a.width||!a.height||a.bottom<=0||a.top>=innerHeight||a.right<=0||a.left>=innerWidth||
+    (dock&&a.bottom>dock.top&&a.left<dock.right&&a.right>dock.left))return;
+ const direction=b.left+b.width/2>=a.left+a.width/2?1:-1;
+ const motion=neighborMotion(d,direction,!!field.closest('.dense-life'));
+ playDropThanks(host,d,motion,reduced.matches);
+}
 async function earnDailySparkle(button,event){
  if(placementMode)return;
  const before=structuredClone(state);
@@ -3457,6 +3476,8 @@ async function earnDailySparkle(button,event){
 
  $('#sparkles').textContent=walletCount(state.sparkles);
  const displayed=showCurrencyGain(button,[['sparkle',result.amount]],event);
+ // Read the original button before a shared queue switches to its next UID.
+ thankForDrop(button,result.drop.uid);
  syncDailySparkleButtons();
  updateGoalUI();
  sounds.play('gold');

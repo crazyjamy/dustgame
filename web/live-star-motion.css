@@ -230,3 +230,7 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
  translate:calc(-50% + var(--touch-from-x,0px)) calc(-50% + var(--touch-from-y,0px))!important;
  transition:none!important;
 }
+
+/* The youngest stars acknowledge a collected drop with their own smile. */
+.room-playfield .drop-thanks:not(.live-emotion) .star-eye :is(.eye-open,.eye-rest) {opacity:0!important;animation:none!important}
+.room-playfield .drop-thanks:not(.live-emotion) .star-eye .eye-smile {opacity:1!important}

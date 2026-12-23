@@ -377,7 +377,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 .nari-prize .furniture-art {stroke-width:1.6;width:48px;height:48px;flex:none;--furniture-outline:var(--color-quest-peach)}
 #modal #goalPanel .nari-prize.is-earned {background:linear-gradient(120deg,var(--color-tertiary-container),var(--color-surface-raised))}
 #modal #goalPanel .nari-prize.is-earned small:first-child {color:var(--color-quest-peach)}
-#modal #goalPanel :is(.nari-prize,[data-story-section="guide-rewards"]) .button.reward {
+#modal #goalPanel :is(.nari-prize,.nari-current-goal,[data-story-section="guide-rewards"]) .button.reward {
  --action-bg:linear-gradient(110deg,var(--color-quest-lavender),var(--color-quest-peach));
  --action-fg:var(--color-surface-inset);
  --action-hover:var(--color-quest-peach);
@@ -415,3 +415,71 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
  display:flex;align-items:center;justify-content:center;gap:var(--space-related);
  min-height:44px;color:var(--color-text-secondary);
 }
+
+/* Growth tasks share the first journey's check, current step and reward colors. */
+#goalPanel :is(.quest-path,.quest-supplies) {
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-caption);
+ margin:0;padding:0;list-style:none;text-align:center;
+}
+#goalPanel :is(.quest-path,.quest-supplies) li {
+ display:flex;flex-direction:column;align-items:center;gap:var(--space-caption);
+ font-size:var(--type-metadata);color:var(--color-text-secondary);
+ overflow-wrap:anywhere;word-break:keep-all;
+}
+.quest-path {position:relative;isolation:isolate}
+.quest-path::before {
+ content:'';position:absolute;top:13px;inset-inline:17%;height:2px;z-index:-1;background:var(--color-progress-track);
+}
+.quest-chapters {display:grid;gap:var(--space-related);color:var(--color-text-secondary);font-size:var(--type-metadata)}
+.quest-chapters > div {display:flex;align-items:center;justify-content:space-between}
+.quest-chapters b {font-variant-numeric:tabular-nums;color:var(--color-text-primary)}
+#goalPanel :is(.quest-chapters,.quest-path) span {
+ display:grid;place-items:center;border-radius:var(--radius-circle);width:28px;height:28px;
+ font-size:var(--type-metadata);background:var(--color-surface-inset);color:var(--color-text-secondary);
+}
+#goalPanel :is(.quest-path .step-done span,.quest-chapters .step-done) {
+ background:var(--color-success-surface);color:var(--color-quest-mint);
+}
+#goalPanel :is(.quest-path .step-now span,.quest-chapters .step-now) {
+ background:var(--color-quest-lavender);color:var(--color-surface-inset);font-weight:var(--type-weight-title);
+}
+#goalPanel .quest-path li.step-now {color:var(--color-text-primary);font-weight:var(--type-weight-title)}
+#goalPanel :is(.quest-chapters,.quest-path,.quest-supplies) .ui-icon {width:18px;height:18px}
+.quest-supplies li {
+ background:var(--color-surface-inset);border-radius:var(--radius-button);padding:var(--space-related) var(--space-caption);
+}
+.quest-supplies li span {position:relative;display:grid;place-items:center}
+#modal #goalPanel .quest-supplies .material-icon {width:36px;height:36px;--furniture-outline:var(--color-quest-lavender);stroke-width:1.5}
+.quest-supplies .ui-icon {position:absolute;right:-8px;bottom:0;border-radius:var(--radius-circle);background:var(--color-success-surface);color:var(--color-quest-mint)}
+.quest-supplies b {color:var(--color-text-primary)}
+#modal #goalPanel .quest-supplies small {font-size:var(--type-metadata);color:var(--color-quest-mint)}
+#modal #goalPanel .quest-supplies .needs-item small {color:var(--color-quest-peach)}
+.quest-preview {
+ display:flex;align-items:center;gap:var(--space-action);padding:var(--space-action);
+ background:linear-gradient(115deg,var(--color-tertiary-container),var(--color-surface-inset));
+ border-radius:var(--radius-button);color:var(--color-quest-peach);
+ --furniture-outline:var(--color-quest-peach);--furniture-surface:var(--color-quest-lavender);
+}
+.quest-preview > span {flex:none;display:grid;place-items:center}
+#goalPanel .quest-preview svg {width:44px;height:44px}
+#modal #goalPanel .quest-preview .furniture-art {
+ --furniture-outline:var(--color-quest-peach);--furniture-surface:var(--color-quest-lavender);stroke-width:1.6;
+}
+.quest-preview div {display:grid;gap:var(--space-caption);overflow-wrap:anywhere;word-break:keep-all}
+#modal #goalPanel .quest-preview small {font-size:var(--type-metadata)}
+.quest-preview b {color:var(--color-text-primary);font-size:var(--text-body)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.reduce-motion,.simple-effects) :is(.quest-path,.quest-chapters,.quest-supplies) [data-motion="trace"] {
+  stroke-dasharray:1;animation:draw-check var(--motion-check-complete) both;
+ }
+}
+.quest-payment {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--space-related);align-items:center}
+.quest-cost {
+ display:grid;gap:var(--space-caption);padding:var(--space-related) var(--space-caption);
+ background:var(--color-surface-inset);border-radius:var(--radius-button);
+ font-size:var(--type-metadata);color:var(--color-text-secondary);font-variant-numeric:tabular-nums;
+}
+.quest-cost :is(b,span) {display:flex;align-items:center;justify-content:center;gap:var(--space-caption);overflow-wrap:anywhere}
+.quest-cost .ui-icon {width:16px;height:16px;flex:none}
+.quest-cost.funded {background:var(--color-success-surface);color:var(--color-quest-mint)}
+.quest-medal > .furniture-art {--furniture-outline:var(--color-quest-peach);--furniture-surface:var(--color-quest-lavender)}

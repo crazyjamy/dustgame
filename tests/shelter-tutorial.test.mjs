@@ -16,7 +16,7 @@ test('tutorial is explicitly shown only in Today; growth panel never repeats it'
  assert.match(ui.shelterTutorialCard(),/튜토리얼/);
  assert.match(ui.shelterTutorialCard(),/data-memory-chapter="1"/);
  assert.doesNotMatch(ui.missionProgress(),/memory-overview|data-room-memory/);
- assert.match(part('goalPanelContent','syncGoalPanel'),/todayRewards\(rewards\)\+shelterTutorialCard\(/);
+ assert.match(part("goalPanelContent","syncGoalPanel"),/return currentGoal[\s\S]*todayRewards\(rewards\)[\s\S]*shelterTutorialCard\(/);
  assert.match(surface(state,'en').shelterTutorialCard(),/Tutorial/);
 });
 test('matching Today recommendation suppresses only the duplicate action and keeps objectives',()=>{

@@ -124,7 +124,7 @@ test('rendered Nari and empty-home buttons lead into existing free-mix, pending,
   const esc=t=>String(t),tripCopy=ko=>ko;
   const args={materialNeeds:recipeNeeds,state,nextGoal,firstSteps,remainingSpecies,esc,tripCopy,
    counts:()=>({total:state.dusts.length,stored:state.dusts.filter(d=>d.stored).length,away:state.adventures.length}),
-   readyMissionRewards:()=>({furniture:[],chapters:[],wishes:[]}),
+   disclosureSummary:t=>t,readyMissionRewards:()=>({furniture:[],chapters:[],wishes:[]}),
    storyParagraph:t=>'<p>'+t+'</p>',clueNote:t=>'<p>'+t+'</p>',
    nariPostcardSection:()=>'',todayRewards:()=>'',shelterTutorialCard:()=>'',dailyWishesContent:()=>'',storyRow:()=>'',uiIcon:()=>'',roomCostText:()=>'',ROOMS:[],
    go:next=>{destination=next;},close:()=>{},storyModal:(_key,_reopen,title,html)=>{dialog={title,html};},

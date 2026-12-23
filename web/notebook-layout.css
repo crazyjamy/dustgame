@@ -280,3 +280,32 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
   text-align: start;
   word-break: keep-all;
 }
+
+#modal .guide-content { padding-block-end: var(--space-section); }
+#modal #goalPanel .nari-current-goal {
+  display: grid;
+  gap: var(--space-action);
+  text-align: center;
+  padding: var(--space-panel);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+}
+#modal #goalPanel .current-goal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-related);
+  margin: 0;
+}
+#modal #goalPanel .current-goal-heading :is(span, svg) { display: block; width: 44px; height: 44px; }
+#modal #goalPanel .goal-card { display: grid; gap: var(--space-panel); }
+#modal #goalPanel .goal-card header :is(h4, p) { text-align: center; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+#modal #goalPanel .ui-disclosure { margin: 0; }
+#modal #goalPanel .ui-disclosure .mission-section { margin-block: var(--space-related); }
+#collectionPanel .nari-postcard, #storagePanel .nari-furniture-link { margin-block-end: var(--space-panel); }
+#modal #goalPanel > .ui-disclosure {
+  padding-inline: var(--space-panel);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+}
+#modal #goalPanel .journey-content { grid-template-columns: minmax(0, 1fr); }

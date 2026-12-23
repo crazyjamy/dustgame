@@ -601,10 +601,17 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 /* The dialog card receives initial focus; its controls show their own focus rings. */
 #modal .modal-card:focus { outline: none; }
 .modal-heading .close:focus-visible { outline-offset: -3px; }
+/* Back and close share one bare 44px control; their 20px icons line up with the content edges. */
 #modal .modal-heading .close-icon-only {
   background: none;
   border-color: transparent;
   box-shadow: none;
+}
+#modal .modal-heading .close-icon-only .ui-icon { width: 20px; height: 20px; }
+#modal .modal-heading .story-back { margin-inline-start: calc(-1 * var(--space-action)); }
+#modal .modal-heading > .close { margin-inline-end: calc(-1 * var(--space-action)); }
+@media (hover: hover) {
+  #modal .modal-heading .close-icon-only:hover { background: var(--color-surface-hover); box-shadow: none; }
 }
 #modalTitle[tabindex="-1"]:focus { outline: none; }
 .collection-clue > summary > b { font-size: var(--text-body); }
@@ -1825,11 +1832,6 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   white-space: nowrap;
 }
 .mission-entry:is(:hover, :focus-visible) { background: var(--color-surface-hover); }
-#modal .mission-return {
-  justify-self: start;
-  min-height: var(--size-reading-target);
-  margin: 0 0 6px;
-}
 
 /* Shared line icons for interface controls. */
 :root {
@@ -1863,30 +1865,4 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   justify-content: center;
   align-items: center;
   gap: 5px;
-}
-.compact-income { color: var(--color-text-secondary); }
-.compact-income > .ui-icon, .gold-ready [data-icon="gold"] {
-  color: var(--color-currency-gold);
-}
-.compact-income .ui-icon {
-  --icon-size: var(--size-icon-small);
-}
-#selectedGoldTimer:not(.gold-ready) [data-icon="gold"],
-#selectedGoldTimer.gold-ready [data-icon="clock"] {
-  display: none;
-}
-.glow-glyph {
-  --icon-size: 28px;
-}
-@media (max-width: 700px) {
-  .compact-income > .ui-icon, #goldTimerDesktop { display: none; }
-  #selectedGoldTimer .mobile-glyph {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: var(--text-label);
-    font-variant-numeric: tabular-nums;
-  }
-  .compact-dock .story-actions .text-button { gap: 2px; }
-  .compact-dock .story-actions .mobile-glyph { font-size: var(--text-caption); margin: 0; }
 }

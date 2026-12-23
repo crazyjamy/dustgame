@@ -59,7 +59,7 @@ try {
       // A root map closes to the shop. Nari unfolds the same stages in place.
       await cover.click();
       await page.locator('#modal #roomList').waitFor();
-      assert.equal(await page.locator('#modal :is(.mission-return,[data-story-back])').count(),0);
+      assert.equal(await page.locator('#modal :is([data-memory-back],[data-story-back])').count(),0);
       await page.locator('#modal .close').click();
       await page.locator('#modal').waitFor({state:'hidden'});
       await page.locator('.navigation [data-page=room]').click();

@@ -876,7 +876,6 @@ dust.css | .recorded-recipe>div>span | gap | 7px
 dust.css | .recorded-recipe>div>span | padding | 12px 5px
 dust.css | .release-version | margin-top | 18px
 dust.css | .reset | margin-top | 22px
-dust.css | .return-mix | margin | 14px auto -4px
 dust.css | .return-reward button | min-height | 32px
 dust.css | .return-reward button | min-width | 32px
 dust.css | .return-reward p | margin | 4px 0 0
@@ -1233,7 +1232,6 @@ galaxy-theme-1.css | #modal .mission-ready-notice | background | #e8cb7f12
 galaxy-theme-1.css | #modal .mission-ready-notice | border | 1px solid #e8cb7f44
 galaxy-theme-1.css | #modal .mission-ready-notice | column-gap | 12px
 galaxy-theme-1.css | #modal .mission-ready-notice | padding | 8px 14px
-galaxy-theme-1.css | #modal .mission-return | margin | 0 0 6px
 galaxy-theme-1.css | #modal .mission-section .collection-target | margin | 6px 0 0
 galaxy-theme-1.css | #modal .mission-section h3 | margin | 0 0 4px
 galaxy-theme-1.css | #modal .mission-section | margin-block-start | 20px
@@ -1263,7 +1261,7 @@ galaxy-theme-1.css | #modal .story-page-nav :is(.button, .text-button) | padding
 galaxy-theme-1.css | #modal .story-page-nav | gap | clamp(4px, 2vw, 12px)
 galaxy-theme-1.css | #modal :is(.memory-chapters, .story-chapters) | gap | 2px
 galaxy-theme-1.css | #modal :is(.memory-chapters, .story-chapters) | padding-inline-start | 10px
-galaxy-theme-1.css | #selectedGoldTimer .mobile-glyph | gap | 4px
+galaxy-theme-2.css | #selectedGoldTimer .mobile-glyph | gap | 4px
 galaxy-theme-1.css | #toast | gap | 10px
 galaxy-theme-1.css | #toast | padding | 6px 8px 6px 14px
 galaxy-theme-1.css | #toast[data-kind="check"] .toast-mark | color | #a8dfbc
@@ -1281,7 +1279,7 @@ galaxy-theme-1.css | .collection-clue .collection-target | gap | 12px
 galaxy-theme-1.css | .collection-clue .target-actions | gap | 3px
 galaxy-theme-1.css | .collection-switch button | min-height | 44px
 galaxy-theme-1.css | .collection-target .target-actions .text-button | min-height | 38px
-galaxy-theme-1.css | .compact-dock .story-actions .text-button | gap | 2px
+galaxy-theme-2.css | .compact-dock .story-actions .text-button | gap | 2px
 galaxy-theme-1.css | .compact-dock .story-actions .text-button, .compact-merge .button, .room-placement .button | gap | 5px
 galaxy-theme-1.css | .currency-gain | font-size | 14px
 galaxy-theme-1.css | .currency-gain | gap | 6px
@@ -1349,7 +1347,7 @@ galaxy-theme-2.css | #goalPanel .goal-funds | gap | 8px
 galaxy-theme-2.css | #goalPanel .goal-outcome div | gap | 4px
 galaxy-theme-2.css | #goalPanel .goal-outcome | gap | 10px
 galaxy-theme-2.css | #goalPanel .goal-outcome | padding | 12px
-galaxy-theme-2.css | #main .upgrade-card .effect-badge | margin-bottom | 6px
+galaxy-theme-3.css | #main .upgrade-card .effect-badge | margin-bottom | 6px
 galaxy-theme-2.css | #modal #missionCollection .target-actions | gap | 8px
 galaxy-theme-2.css | #modal #missionCollection .target-complete > p | font-size | 16px
 galaxy-theme-2.css | #modal #missionCollection .target-description | font-size | 14px
@@ -1666,7 +1664,6 @@ galaxy-theme-3.css | #modal .settings-dialog .settings-actions > .action-list-ro
 galaxy-theme-3.css | #modal .story-reader-footer .story-page-nav | grid-template-columns | minmax(0, 1fr) 44px minmax(0, 1fr)
 galaxy-theme-3.css | #modal .trip-book nav .trip-tab | padding-inline | 4px
 galaxy-theme-3.css | #modal .trip-book-content > .button | margin-block | 8px
-galaxy-theme-3.css | #modal .trip-book-content > .survey-back | margin | 12px 0 0
 galaxy-theme-3.css | #modal .trip-target small | gap | 4px
 galaxy-theme-3.css | #modal .trip-target span | gap | 2px
 galaxy-theme-3.css | #modal .trip-target | padding | 8px 12px
@@ -1678,7 +1675,7 @@ galaxy-theme-3.css | .desk-help | margin-block | 8px
 galaxy-theme-3.css | .desk-page .desk-objectives | gap | 4px 8px
 galaxy-theme-3.css | .final-letter-stamp | padding | 4px
 galaxy-theme-3.css | .furniture-upgrade-row | gap | 4px
-galaxy-theme-3.css | .growth-timeline .growth-step | padding-inline-start | 24px
+galaxy-theme-4.css | .growth-timeline .growth-step | padding-inline-start | 24px
 galaxy-theme-3.css | .observation-birth | gap | var(--space-related,12px)
 galaxy-theme-3.css | .ornament-preview figcaption | font-size | .875rem
 galaxy-theme-3.css | .ornament-preview | gap | .65rem

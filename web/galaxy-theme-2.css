@@ -1,4 +1,30 @@
 
+.compact-income { color: var(--color-text-secondary); }
+.compact-income > .ui-icon, .gold-ready [data-icon="gold"] {
+  color: var(--color-currency-gold);
+}
+.compact-income .ui-icon {
+  --icon-size: var(--size-icon-small);
+}
+#selectedGoldTimer:not(.gold-ready) [data-icon="gold"],
+#selectedGoldTimer.gold-ready [data-icon="clock"] {
+  display: none;
+}
+.glow-glyph {
+  --icon-size: 28px;
+}
+@media (max-width: 700px) {
+  .compact-income > .ui-icon, #goldTimerDesktop { display: none; }
+  #selectedGoldTimer .mobile-glyph {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--text-label);
+    font-variant-numeric: tabular-nums;
+  }
+  .compact-dock .story-actions .text-button { gap: 2px; }
+  .compact-dock .story-actions .mobile-glyph { font-size: var(--text-caption); margin: 0; }
+}
 
 .furniture-missions {
   margin-block-start: 8px;
@@ -1014,7 +1040,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal .star-detail .star-header-tools { display: contents; }
 #modal .star-detail .record-copy-field { flex: 0 1 8rem; max-inline-size: 100%; }
 #modal .star-detail .star-header-tools .copy-row { flex: none; gap: 2px; margin-inline-start: auto; }
-#modal .star-detail .modal-heading .close { flex: none; margin: 0; }
+#modal .star-detail .modal-heading :is(.close, .story-back) { flex: none; }
 @media (max-width: 640px) {
   :is(#modal .star-detail, #dustPopup) .star-identity h2 { font-size: var(--text-body-large); }
   #modal .star-detail .modal-heading:has(.star-header-tools) > .star-identity { flex: 1 1 92px; }
@@ -1400,82 +1426,3 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   overflow-wrap: anywhere;
 }
 #main .upgrade-card .room-capacity { color: var(--color-text-primary); }
-#main .upgrade-card .effect-badge { margin-bottom: 6px; }
-#main .upgrade-card small { display: block; }
-
-/* Use a role within the current view, independent of its HTML heading level. */
-#modal #modalTitle, #main .desk-heading h1 {
-  font-size: var(--type-view-title);
-  font-weight: var(--type-weight-bold);
-  line-height: var(--line-height-135);
-}
-#modal :is(.mission-section > h3, .related-themes > h3, .journal-section > h3, .journal-reward > h3,
-  .expedition-heading h3, .trip-heading h3, .goal-title), #main .route-postcards > h2 {
-  font-size: var(--type-section-title);
-  font-weight: var(--type-weight-title);
-  line-height: var(--line-height-145);
-}
-#main :is(.dust-card, .storage-card, .material-card, .furniture-info, .fairy-shop-card,
-  .upgrade-card, .recipe-journal-title, .theme-card-title) h2,
-#modal :is(.life-entry h4, .target-intro h4), :is(#modal,#main) .shared-record-row b {
-  font-size: var(--type-item-title);
-  font-weight: var(--type-weight-title);
-  line-height: var(--line-height-145);
-}
-#main :is(.furniture-info, .fairy-shop-card) h2 { margin: 0 0 var(--space-related); }
-#modal .life-entry h4 { margin: 0 0 var(--space-caption); }
-#modal .life-entry small, #main .catalog-meta :is(.card-num,.card-count),
-#modal .target-catalog, #modal .trip-heading small {
-  font-size: var(--type-metadata);
-  line-height: var(--line-height-150);
-}
-#modal .life-entry .journal-line, #modal .story-body {
-  font-size: var(--type-reading);
-  line-height: var(--line-height-175);
-}
-
-/* Use the same lightness for a narrative across the diary and story readers. */
-#modal .modal-card :is(.life-entry .journal-line, p.story-body) {
-  color: var(--color-text-reading);
-}
-#modal .life-dialog .journal-section > h3 { margin-bottom: var(--space-related); }
-#main .furniture-info .furniture-toolbar {
-  margin-top: var(--space-action);
-  gap: var(--space-related);
-}
-#main .furniture-info .furniture-toolbar > button {
-  min-height: var(--size-reading-target);
-}
-#modal .first-day-actions, #modal .trip-return-actions { gap: var(--space-related); }
-#modal .star-detail :is(.preference-detail, .shared-story-entrance) {
-  margin-block: var(--space-section);
-  padding: var(--space-panel);
-}
-
-/* The track, fill and numerical value are visible even at low progress. */
-:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress {
-  display: block;
-  width: 100%;
-  height: 6px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  -webkit-appearance: none;
-  appearance: none;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-progress-track);
-  color: var(--color-progress-fill);
-}
-:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress::-webkit-progress-bar {
-  background: var(--color-progress-track);
-}
-:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress::-webkit-progress-value {
-  background: var(--color-progress-fill);
-}
-:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress::-moz-progress-bar {
-  background: var(--color-progress-fill);
-}
-
-.life-dialog .life-entry .journal-reward { display:grid; gap:var(--space-related); margin:var(--space-related) 0 0; padding:0; background:transparent; }

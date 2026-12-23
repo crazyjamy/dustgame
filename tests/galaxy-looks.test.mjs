@@ -89,7 +89,7 @@ test('studio handler routes locked players to growth, never charges on preview/c
  const panel={isConnected:true,querySelector:()=>null,closest:()=>null};
  let view='',saved=false,redirect=false;
  const ctx={roomDialogOpen:false,state:scene('studio'),structuredClone,wardrobe,looks,styleLevel,changeLook,skyArt,studioView,tripCopy:ko,render:()=>{},toast:()=>{},
-  openRooms:()=>{redirect=true;},save:()=>saved,modal:(_,html,bind)=>{view=html;bind();},
+  openRooms:()=>{redirect=true;},save:()=>saved,storyModal:(_key,_reopen,_title,html,bind)=>{view=html;bind();},
   $:selector=>selector==='.gl-studio'?panel:null,document:{addEventListener(){}}};
  vm.runInNewContext(src.slice(src.indexOf('function openStudio('),src.indexOf('function renderShop(')),ctx);
  const click=(dataset,cancel=false)=>panel.onclick({target:{closest:()=>({dataset,hasAttribute:name=>cancel&&name==='data-look-cancel'})}});
@@ -238,20 +238,19 @@ test('growth map chapter and cost rows use flat shared tokens and keep the curre
 });
 
 
-test('standalone map only uses shared header navigation when it has a parent',()=>{
+test('growth map and studio leave the back control to the shared parent stack',()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const code=src.slice(src.indexOf('function openRooms('),src.indexOf('function showExpansionResult'));
  const opened=[];
  const context={roomDialogOpen:false,reopenPanel:null,roomListContent:()=>'<section>Growth</section>',
-  modal:(title,body)=>opened.push(['root',body]),settingsPage:(title,body)=>opened.push(['child',body]),
+  settingsPage:(title,body)=>opened.push(body),
   $:()=>({classList:{add(){}}}),paintExpansion(){}};
  vm.runInNewContext(code,context);
  context.openRooms();
- context.openRooms(true);
  context.reopenPanel();
- assert.deepEqual(opened.map(([route])=>route),['root','child','child']);
- for(const [,body] of opened)assert.equal(body,'<div id="roomList"><section>Growth</section></div>');
- assert.match(src,/if\(roomDialogOpen\)storyModal\('galaxy-studio'/);
+ assert.equal(opened.length,2);
+ for(const body of opened)assert.equal(body,'<div id="roomList"><section>Growth</section></div>');
+ assert.match(src,/\}else storyModal\('galaxy-studio'/);
 });
 
 test('studio cover keeps the equipped look visible and uses only the shared title icon',()=>{

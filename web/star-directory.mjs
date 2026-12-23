@@ -149,8 +149,28 @@ export function dockSeat(box,panel,home,blockers){
  return null;
 }
 
+// A crowded automatic seat may put a reward above the whole conversation.
+// Search outward for the nearest clear row, keeping the saved home untouched.
+export function rewardSeat(box,home,blockers,speech){
+ const clear=(x,y,w,h)=>x-w>=box.left&&x+w<=box.right&&y-h>=box.top&&y+h<=box.bottom&&
+  !blockers.some(b=>b!==home&&b!==speech&&x+w>b.left&&x-w<b.right&&y+h>b.top&&y-h<b.bottom);
+
+ let best,score=Infinity;
+ for(let dy=0;dy<=Math.min(216,home.cy-box.top-80);dy+=8){
+  if(dy*dy>=score)break;
+  const y=home.cy-dy;
+  for(let dx=-144;dx<=144;dx+=4){
+   const distance=dx*dx+dy*dy,x=home.cx+dx;
+   if(distance>=score||!clear(x,y,home.hw+3,home.hh+3)||!clear(x,y-52,54,26))continue;
+   best={x,y};
+   score=distance;
+  }
+ }
+ return best;
+}
+
 // A shared pickup can change owner or be replaced while the finger stays put.
-// Only completed claims reserve their old hit area. Ignore, never replay, a repeat.
+// Reserve through the save. A failed claim immediately releases its hit area.
 export function createPickupGuard(now=()=>performance.now()){
  const interval=300;
  let recent=[];
@@ -159,11 +179,21 @@ export function createPickupGuard(now=()=>performance.now()){
   const {left,top,right,bottom}=button.getBoundingClientRect();
   const x=event.detail?event.clientX:(left+right)/2;
   const y=event.detail?event.clientY:(top+bottom)/2;
-  const time=now();
+  // A click can be queued while the main thread is busy. Older WebKit
+  // timestamps may use an epoch clock instead of performance.now().
+  const current=now();
+  const time=event.detail&&event.timeStamp>0&&event.timeStamp<=current?event.timeStamp:current;
   recent=recent.filter(r=>time<r.until);
-  if(recent.some(r=>r.uid!==uid&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom))return false;
-  if(!await collect())return false;
-  recent.push({uid,left,top,right,bottom,until:now()+interval});
-  return true;
+  if(recent.some(r=>(r.pending||r.uid!==uid)&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom))return false;
+  const area={uid,left,top,right,bottom,pending:true,until:Infinity};
+  recent.push(area);
+  try{
+   if(!await collect())return false;
+   area.until=now()+interval;
+   area.pending=false;
+   return true;
+  }finally{
+   if(area.pending)recent=recent.filter(r=>r!==area);
+  }
  };
 }

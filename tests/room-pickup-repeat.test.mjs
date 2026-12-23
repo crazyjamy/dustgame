@@ -36,3 +36,23 @@ test('QA-028 failed saves do not lock the area and a moved button uses the actua
  assert.equal(await claim(button(3,20),{...tap,clientX:46},ok),false);
  assert.ok(await claim(button(3,20),{...tap,clientX:54},ok));
 });
+
+test('QA-028 uses event time when a quick second click waits behind a busy frame',async()=>{
+ let t=100;
+ const claim=createPickupGuard(()=>t);
+ await claim(button(2),{...tap,timeStamp:95},ok);
+ t=650;
+ assert.equal(await claim(button(1),{...tap,timeStamp:245},ok),false);
+ assert.ok(await claim(button(1),{...tap,timeStamp:405},ok));
+});
+test('QA-028 reserves the original area while saving and releases it on failure',async()=>{
+ const claim=createPickupGuard(()=>100);
+ let finish;
+ const pending=claim(button(2),tap,()=>new Promise(resolve=>{finish=resolve}));
+ assert.equal(await claim(button(1),tap,ok),false);
+ assert.ok(await claim(button(3,52),{...tap,clientX:76},ok));
+ finish(false);
+ await pending;
+ await assert.rejects(claim(button(2),tap,async()=>{throw Error('storage')}),/storage/);
+ assert.ok(await claim(button(1),tap,ok));
+});

@@ -31,44 +31,100 @@ export function localPickupPlan(box,blockers,items,size=48){
  const fits=(x,y)=>x-half>=box.left&&x+half<=box.right&&y-half>=box.top&&y+half<=box.bottom&&
   !used.some(b=>x+half+3>b.left&&x-half-3<b.right&&y+half+3>b.top&&y-half-3<b.bottom);
  const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
- const offsets=[[0,-1],[-1,-1],[1,-1],[-1,0],[1,0],[0,1],[-1,1],[1,1]];
- const place=(item,x,y)=>{
+ // Use a star's base position, not a snapshot partway through its drift.
+ // For controls on the same slot only their relative positions matter.
+ function target(item,ox,oy){
+  const x=item.x+ox,y=item.y+oy,drift=item.drift||0;
+  const area={left:x-half+Math.min(0,drift),right:x+half+Math.max(0,drift),
+   top:y-half-(drift?9:0),bottom:y+half+(drift?9:0)};
+  if(area.left<box.left||area.right>box.right||area.top<box.top||area.bottom>box.bottom)return;
+  if(used.some(b=>{
+   if(b.uid===item.uid&&b.cx!==undefined)return x+half+2>b.cx-b.hw&&x-half-2<b.cx+b.hw&&y+half+2>b.cy-b.hh&&y-half-2<b.cy+b.hh;
+   return area.right+2>b.left&&area.left-2<b.right&&area.bottom+2>b.top&&area.top-2<b.bottom;
+  }))return;
+  return {x,y,area};
+ }
+ function attach(item,{x,y,area}){
+  groups.push({kind:item.kind,x,y,anchor:item,uids:[item.uid],attached:true});
+  used.push({...area,uid:item.uid,cx:x,cy:y,hw:half,hh:half});
+ }
+ const pending=[];
+ const pairs=new Map();
+ for(const item of items){
+  if(!pairs.has(item.uid))pairs.set(item.uid,{});
+  pairs.get(item.uid)[item.kind]=item;
+ }
+ for(const {gold,sparkle} of pairs.values()){
+  if(gold&&sparkle){
+   const tryPair=(left,right,y)=>{
+    const a=target(gold,left,y);
+    if(!a)return false;
+    const b=target(sparkle,right,y);
+    if(!b)return false;
+    attach(gold,a);attach(sparkle,b);
+    return true;
+   };
+   // Straddle the birth glow instead of jumping above the speech bubble.
+   if(tryPair(-step/2,step/2,-step)||tryPair(-step,step,-step)||
+      tryPair(-step,step,-step*.75)||tryPair(-step,step,-step/2))continue;
+   const search=(start,end,range)=>{
+    for(let row=start;row<=end;row++){
+     for(let i=0;i<=range*2;i++){
+      const shift=i%2?-(i+1)/2:i/2;
+      if(tryPair((shift-2)*step/4,(shift+2)*step/4,-row*step/4))return true;
+     }
+    }
+    return false;
+   };
+   // Prefer a nearby pair to a distant row above a panel or fixture.
+   const found=search(4,6,4)||tryPair(-step,step,-step/4)||tryPair(-step,step,0)||
+    (gold.selected&&(search(0,6,8)||search(-4,-1,6)||search(7,10,8)||
+      (box.width>=420&&search(0,10,16))||search(11,Math.ceil(box.height/(step/4)),8)));
+   if(found)continue;
+  }
+  for(const item of [gold,sparkle]){
+   if(!item)continue;
+   const sign=item.kind==='gold'?-1:1;
+   const side=sign*step/2;
+   const offsets=gold&&sparkle
+    ?[[side,-step],[2*side,-step],[2*side,0],[0,-step],[-side,-step],[-2*side,0]]
+    :[[0,-step],[side,-step],[-side,-step],[2*side,0],[-2*side,0]];
+   let best;
+   for(const [x,y] of offsets)if((best=target(item,x,y)))break;
+   if(best)attach(item,best);else pending.push(item);
+  }
+ }
+ // Never stack controls. If local space runs out, keep a named queue per
+ // currency. Its first UID is the only one a tap can collect.
+ for(const item of pending){
+  const same=groups.filter(g=>g.kind===item.kind);
+  const closest=same.sort((a,b)=>near(a,item)-near(b,item))[0];
+  if(closest&&near(closest,item)<=step*1.5&&!item.selected){
+   closest.uids.push(item.uid);continue;
+  }
+  let best=null,distance=Infinity;
+  for(let i=-6;i<=6;i++)for(let j=-6;j<=1;j++){
+   const r=i*i+j*j;
+   if(r>36||r>=distance)continue;
+   const x=item.x+i*step/4,y=item.y+j*step/4;
+   if(fits(x,y)){best={x,y};distance=r}
+  }
+  if(!best&&closest&&!item.selected&&(pairs.size>2||near(closest,item)<step*3)){closest.uids.push(item.uid);continue}
+  if(!best){
+   for(let y=box.top+half;y<=box.bottom-half;y+=step/4){
+    for(let x=box.left+half;x<=box.right-half;x+=step/4){
+     const r=Math.hypot(x-item.x,y-item.y);
+     if(r<distance&&fits(x,y)){best={x,y};distance=r}
+    }
+   }
+   if(!best){
+    if(!closest)return null;
+    closest.uids.unshift(item.uid);continue;
+   }
+  }
+  const {x,y}=best;
   groups.push({kind:item.kind,x,y,anchor:item,uids:[item.uid]});
   used.push({left:x-half,right:x+half,top:y-half,bottom:y+half});
- };
- // Reserve the preferred positions before trying either side of crowded stars.
- let pending=items;
- for(const [dx,dy] of offsets){
-  pending=pending.filter(item=>{
-   const sign=item.kind==='gold'?1:-1;
-   const x=item.x+dx*step*sign,y=item.y+dy*step*sign;
-   if(!fits(x,y))return true;
-   place(item,x,y);
-   return false;
-  });
- }
- if(!pending.length)return groups;
- // Try smaller lateral adjustments when a wall or an installation blocks
- // the regular grid. Group only rewards of the same kind in this neighborhood.
- for(const item of pending){
-  const closest=groups.filter(g=>g.kind===item.kind&&near(g.anchor,item)<=step*1.5&&near(g,item)<=step*2)
-   .sort((a,b)=>near(a,item)-near(b,item))[0];
-  if(closest){closest.uids.push(item.uid);continue;}
-  let best=null,distance=Infinity;
-  for(let i=-10;i<=10;i++)for(let j=-10;j<=10;j++){
-   const r=i*i+j*j;
-   if(r>100||r>=distance)continue;
-   const x=item.x+i*step/4,y=item.y+j*step/4;
-   if(fits(x,y)){best={x,y};distance=r;}
-  }
-  // A single blocked star must not move every other pickup. Try remaining
-  // safe sky positions for this reward before using the room-wide fallback.
-  if(!best){
-   best=PICKUP_SPOTS.map(([u,v])=>({x:box.left+box.width*u/100,y:box.top+box.height*v/100}))
-    .filter(p=>fits(p.x,p.y)).sort((a,b)=>near(a,item)-near(b,item))[0];
-   if(!best)return null;
-  }
-  place(item,best.x,best.y);
  }
  return groups;
 }

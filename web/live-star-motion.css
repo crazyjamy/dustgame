@@ -97,15 +97,30 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 }
 
 /* The two pickup points share one spot that placeRoomPickups() (dust.mjs) moves clear of stars, decor and controls (QA-022). */
-:is(.dense-life,.clustered-life) #dailySparkleDrops > button {
+.dust-room.care-mode .gold-slot { margin:0; }
+.care-mode .gold-slot > [data-pickup-key],
+.care-mode #dailySparkleDrops > button {
   position:absolute;top:var(--pickup-y,38%);translate:-50% -50%;transform:none;
   width:var(--size-primary-touch-target);height:var(--size-primary-touch-target);min-width:var(--size-primary-touch-target);min-height:var(--size-primary-touch-target);
   display:grid;place-items:center;padding:0;pointer-events:auto;touch-action:manipulation;
   background:transparent;border:0;box-shadow:none;animation:none;cursor:pointer;
 }
-:is(.dense-life,.clustered-life) #dailySparkleDrops > .gold-bubble { left:calc(var(--pickup-x,50%) - 32px); }
-:is(.dense-life,.clustered-life) #dailySparkleDrops > .daily-sparkle { left:calc(var(--pickup-x,50%) + 32px); }
-:is(.dense-life,.clustered-life) #dailySparkleDrops > button svg { width:calc(var(--size-primary-touch-target) - var(--space-panel));height:calc(var(--size-primary-touch-target) - var(--space-panel));pointer-events:none; }
+.care-mode #dailySparkleDrops > .gold-bubble { left:calc(var(--pickup-x,50%) - 32px); }
+.care-mode #dailySparkleDrops > .daily-sparkle { left:calc(var(--pickup-x,50%) + 32px); }
+.care-mode [data-pickup-key][data-owner]::after {
+ content:attr(data-owner);position:absolute;bottom:0;left:50%;translate:-50% 0;
+ background:var(--color-scrim);color:var(--color-text-primary);border-radius:var(--radius-pill);
+ font-size:var(--text-caption);line-height:var(--line-height-130);padding:0 var(--space-caption);max-width:44px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;
+}
+.care-mode [data-pickup-key][data-owner] svg {margin-bottom:var(--space-related)}
+.care-mode [data-pickup-key].paired-owner[data-owner]::after {left:calc(50% + 26px);max-width:88px}
+.care-mode .paired-icon[data-owner]::after {display:none}
+.app-shell .care-mode .room-dust.pickup-space.selected:not([data-speech-below="true"]) .life-bubble:not(:empty) {
+ bottom:calc(50% + 88px);
+}
+.care-mode .gold-slot > [data-pickup-key] svg,
+.care-mode #dailySparkleDrops > button svg { width:calc(var(--size-primary-touch-target) - var(--space-panel));height:calc(var(--size-primary-touch-target) - var(--space-panel));pointer-events:none; }
 :is(.dense-life,.clustered-life):is(.placement-mode,.dragging-dust) #dailySparkleDrops { visibility:hidden; }
 .dense-life.care-mode .room-dust:not(.positioned) {
   --dense-art: clamp(34px, min(calc(78cqw / var(--dense-cols)), calc(54cqw / var(--dense-rows))), 62px);

@@ -374,7 +374,7 @@ function roomSelectionRisk(visible,scene){
  const spots=visible.map(d=>toPlanetScreen(scene.get(d.uid).spot));
  return spots.some((a,i)=>spots.slice(i+1).some(b=>Math.abs(a.x-b.x)<14&&Math.abs(a.y-b.y)<7));
 }
-function renderRoom(){if(!selected())return renderEmptyRoom();const active=selected(),visible=roomResidents(state).filter(d=>starZone(d)===currentZone(state)),scene=lifeScene(state),clustered=visible.length<=9&&roomSelectionRisk(visible,scene);return `<section class="dust-room ${clustered?'clustered-life':''} ${visible.length>9?'dense-life':''} ${placementMode?(hidePlacementStars?'placement-mode stars-hidden':'placement-mode'):'care-mode'} room-level-${state.roomLevel} room-theme-${currentRoom(state).theme}" style="--room-color:${currentRoom(state).color};--tier-accent:${currentRoom(state).accent};--room-growth:${currentRoom(state).detail};--room-floor:${2+currentRoom(state).detail}px;--dense-cols:${Math.ceil(Math.sqrt(visible.length*1.25))};--dense-rows:${Math.ceil(visible.length/Math.max(1,Math.ceil(Math.sqrt(visible.length*1.25))))}" aria-label="별이 머무는 곳 · 나의 은하계"><div class="planet-landscape" aria-hidden="true"></div><div class="room-playfield">${placementMode?'':skyButton()}${roomDecor()}${roomOrnament()}${guestButton()}${memoryDecor()}${themeDecorations()}${questGuide(scene)}${roomGestureTools()}${adventureDoor()}${roomFairy()}${windowSpot()}${glowButton()}<div id="dailySparkleDrops" class="daily-sparkle-drops" aria-label="${visible.length>9||clustered?tripCopy('골드와 반짝이','Gold and sparkles'):'별들이 흘린 반짝이'}">${dailySparkleButtons(visible.length>9||clustered)}</div><div class="merge-drop-status" id="mergeDropStatus" role="status" aria-live="polite"></div><span class="room-speck s1">✦</span><span class="room-speck s2">·</span><span class="room-speck s3">✧</span><span class="room-speck s4">·</span>${visible.map((v,i)=>{const saved=state.roomPositions.dust[v.uid],spot=toPlanetScreen(scene.get(v.uid)?.spot||roomSpot(state,v,i)),p=[spot.x,spot.y],life=lifePresentation(v,scene.get(v.uid));return `<button class="room-dust ${life.classes.join(' ')} ${saved?'positioned':''} ${v.uid===active.uid?'selected':''}  ${v.uid===happyUid?'happy':''}" data-dust="${v.uid}" data-room-item="dust" data-room-id="${v.uid}" aria-pressed="${v.uid===active.uid}" aria-expanded="${v.uid===dustPopupUid&&!placementMode}" aria-controls="dustPopup" aria-label="${esc(dustName(v))} ${growthName(level(v.xp))} 선택" data-speech-below="${p[1]<28}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px;--color:${getDust(v.id).color}"><span class="dust-hit-area" aria-hidden="true"></span><span class="selection-aura" aria-hidden="true"></span><span class="dust-lift"${level(v.xp)>=6?' style="scale:.75"':''}>${characterArt(v,journeyComplete(v))}</span>${lifeBubble(v,life.label)}<span class="dust-shadow"></span><span class="dust-name">${esc(dustName(v))}</span><span class="hearts" aria-hidden="true">♡</span></button><span class="gold-slot ${saved?'positioned':''}" data-gold-slot="${v.uid}" data-speech-below="${p[1]<28}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px"></span>`}).join('')}<div id="dustPopup">${!placementMode&&dustPopupUid===active.uid?careDock(active):''}</div></div></section>`}
+function renderRoom(){if(!selected())return renderEmptyRoom();const active=selected(),visible=roomResidents(state).filter(d=>starZone(d)===currentZone(state)),scene=lifeScene(state),clustered=visible.length<=9&&roomSelectionRisk(visible,scene);return `<section class="dust-room ${clustered?'clustered-life':''} ${visible.length>9?'dense-life':''} ${placementMode?(hidePlacementStars?'placement-mode stars-hidden':'placement-mode'):'care-mode'} room-level-${state.roomLevel} room-theme-${currentRoom(state).theme}" style="--room-color:${currentRoom(state).color};--tier-accent:${currentRoom(state).accent};--room-growth:${currentRoom(state).detail};--room-floor:${2+currentRoom(state).detail}px;--dense-cols:${Math.ceil(Math.sqrt(visible.length*1.25))};--dense-rows:${Math.ceil(visible.length/Math.max(1,Math.ceil(Math.sqrt(visible.length*1.25))))}" aria-label="별이 머무는 곳 · 나의 은하계"><div class="planet-landscape" aria-hidden="true"></div><div class="room-playfield">${placementMode?'':skyButton()}${roomDecor()}${roomOrnament()}${guestButton()}${memoryDecor()}${themeDecorations()}${questGuide(scene)}${roomGestureTools()}${adventureDoor()}${roomFairy()}${windowSpot()}${glowButton()}<div id="dailySparkleDrops" class="daily-sparkle-drops" aria-label="${tripCopy('골드와 반짝이','Gold and sparkles')}">${dailySparkleButtons(!placementMode)}</div><div class="merge-drop-status" id="mergeDropStatus" role="status" aria-live="polite"></div><span class="room-speck s1">✦</span><span class="room-speck s2">·</span><span class="room-speck s3">✧</span><span class="room-speck s4">·</span>${visible.map((v,i)=>{const saved=state.roomPositions.dust[v.uid],spot=toPlanetScreen(scene.get(v.uid)?.spot||roomSpot(state,v,i)),p=[spot.x,spot.y],life=lifePresentation(v,scene.get(v.uid));return `<button class="room-dust ${life.classes.join(' ')} ${saved?'positioned':''} ${v.uid===active.uid?'selected':''}  ${v.uid===happyUid?'happy':''}" data-dust="${v.uid}" data-room-item="dust" data-room-id="${v.uid}" aria-pressed="${v.uid===active.uid}" aria-expanded="${v.uid===dustPopupUid&&!placementMode}" aria-controls="dustPopup" aria-label="${esc(dustName(v))} ${growthName(level(v.xp))} 선택" data-speech-below="${p[1]<28}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px;--color:${getDust(v.id).color}"><span class="dust-hit-area" aria-hidden="true"></span><span class="selection-aura" aria-hidden="true"></span><span class="dust-lift"${level(v.xp)>=6?' style="scale:.75"':''}>${characterArt(v,journeyComplete(v))}</span>${lifeBubble(v,life.label)}<span class="dust-shadow"></span><span class="dust-name">${esc(dustName(v))}</span><span class="hearts" aria-hidden="true">♡</span></button><span class="gold-slot ${saved?'positioned':''}" data-gold-slot="${v.uid}" data-speech-below="${p[1]<28}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px"></span>`}).join('')}<div id="dustPopup">${!placementMode&&dustPopupUid===active.uid?careDock(active):''}</div></div></section>`}
 function glowButton(){
  if(!remainingSpecies(state).length)return `<button class="birth-glow" data-page="collection">${uiIcon("collection")}<small>${tripCopy("별 도감","Star catalog")}</small></button>`;
  const hasSpace=hasHomeSpace(state);
@@ -1738,7 +1738,7 @@ function selectedIncome(){
 function updateGoldUI(){
  const slots=document.querySelectorAll('[data-gold-slot]');
  const fairy=$('#fairyCollect'),timer=$('#selectedGoldTimer');
- const shared=$('.care-mode:is(.dense-life,.clustered-life) #dailySparkleDrops');
+ const shared=$('.care-mode #dailySparkleDrops');
  if(!slots.length&&!fairy&&!timer&&!shared)return;
  const now=Date.now(), ready=new Map();
  for(const d of state.dusts){
@@ -1976,7 +1976,7 @@ document.addEventListener('click',event=>{
  if(!event.target.closest('#dustPopup, .room-dust'))hideDustPopup();
 },true);
 function focusRoomDust(uid,showPopup=false,direct=false){
- const touch=()=>{if(direct&&!placementMode)touchRoomStar($('.room-dust.selected'),selected(),reduced.matches||!userPrefs.visualEffects,tripCopy('한 번 더 톡','Tap again'),state);};
+ const touch=()=>{if(direct&&!placementMode)touchRoomStar($('.room-dust.selected'),selected(),reduced.matches||!userPrefs.visualEffects,tripCopy('한 번 더 톡','Tap again'),state,placeRoomPickups);};
  if(showPopup&&!placementMode&&uid===dustPopupUid&&uid===state.selectedUid&&$('#dustPopupName'))return touch();
  cancelRoomTouch();
  if(!selectDust(state,uid))return;
@@ -2430,7 +2430,8 @@ function syncRoomPickups(layer,ready){
 }
 function paintPickups(layer,layout,ready,gold,drops){
  const byKind={gold:new Map(gold.map(d=>[d.uid,d])),sparkle:new Map(drops.map(d=>[d.uid,d]))};
- const previous=new Map([...layer.children].map(el=>[el.dataset.pickupKey,el]));
+ const previous=new Map([...layer.closest('.room-playfield').querySelectorAll('[data-pickup-key]')].map(el=>[el.dataset.pickupKey,el]));
+ let prior;
  for(const group of layout.groups){
   const isGold=group.kind==='gold';
   const entries=group.uids.map(uid=>byKind[group.kind].get(uid)).filter(Boolean);
@@ -2445,6 +2446,17 @@ function paintPickups(layer,layout,ready,gold,drops){
    button.dataset.pickupKey=key;
   }
   previous.delete(key);
+  const parent=group.slot||layer;
+  if(button.parentNode!==parent)parent.append(button);
+  const owner=isGold?d:state.dusts.find(star=>star.uid===d.uid);
+  const name=group.named?(owner?dustName(owner):displayCopy(getDust(d.dustId).name)):'';
+  const pair=name&&!isGold&&prior?.group.named&&prior.uid===d.uid&&prior.group.y===group.y&&Math.abs(group.x-prior.group.x-52)<.01;
+  if(prior)prior.button.classList.toggle('paired-owner',!!pair);
+  button.classList.toggle('paired-icon',!!pair);
+  prior=isGold?{button,uid:d.uid,group}:null;
+  if(name){
+   if(button.dataset.owner!==name)button.dataset.owner=name;
+  }else if(button.hasAttribute('data-owner'))delete button.dataset.owner;
   if(group.left!==undefined){
    if(button.style.left!==group.left)button.style.left=group.left;
    if(button.style.top!==group.top)button.style.top=group.top;
@@ -2456,6 +2468,7 @@ function paintPickups(layer,layout,ready,gold,drops){
    if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label);
   }
  }
+ if(prior)prior.button.classList.remove('paired-owner');
  for(const button of previous.values())button.remove();
 }
 let directoryScroll=0;
@@ -2990,9 +3003,10 @@ function lifePresentation(d,scene){
 // controls, placed decor and star hit areas (pickupSpot in star-directory.mjs).
 var pickupObserver;
 function placeRoomPickups(){
- const layer=$('.care-mode:is(.dense-life,.clustered-life) #dailySparkleDrops');
+ const layer=$('.care-mode #dailySparkleDrops');
  if(!layer){pickupObserver?.disconnect();return;}
  const field=layer.closest('.room-playfield');
+ if(!field)return;
  if(!pickupLayouts.has(layer)&&typeof ResizeObserver!=='undefined'){
   pickupObserver?.disconnect();
   pickupObserver=new ResizeObserver(()=>{
@@ -3000,27 +3014,36 @@ function placeRoomPickups(){
   });
   pickupObserver.observe(layer);
  }
+ const speaker=field.querySelector('.room-dust.selected');
+ if(speaker){
+  const d=selected();
+  const hasReward=d&&(goldProduction(state,d,Date.now()).cycles>0||visibleDrops(state).some(drop=>drop.uid===d.uid));
+  speaker.classList.toggle('pickup-space',!!hasReward);
+  fitRoomSpeech();
+ }
  const box=layer.getBoundingClientRect();
  if(!box.width||!box.height)return;
  const anchors=new Map();
- const blockers=[...field.querySelectorAll('button,[role="button"],a[href],.dust-hit-area,.care-dock')]
-  .filter(el=>!layer.contains(el)&&!el.closest('.touch-invite')&&(el.matches('.dust-hit-area')||!el.closest('.room-dust')))
+ const fixed=!!layer.closest('.dense-life,.clustered-life');
+ const blockers=[...field.querySelectorAll('button,[role="button"],a[href],.dust-hit-area,.care-dock,.room-dust.selected .life-bubble')]
+  .filter(el=>!layer.contains(el)&&!el.closest('.gold-slot,.touch-invite')&&(el.matches('.dust-hit-area,.life-bubble')||!el.closest('.room-dust')))
   .map(el=>{
    const r=el.getBoundingClientRect();
    if(el.matches('.dust-hit-area')){
     const host=el.closest('.room-dust');
-    // During a greeting the star is enlarged at the center. Its slot stays at home.
-    if(host.hasAttribute('data-touch-phase')){
-     const slot=host.nextElementSibling;
-     const home={x:box.left+box.width*parseFloat(slot.style.left)/100,y:box.top+box.height*parseFloat(slot.style.top)/100};
-     anchors.set(Number(host.dataset.dust),home);
-     return {left:home.x-22,right:home.x+22,top:home.y-22,bottom:home.y+22,width:44,height:44};
-    }
-    anchors.set(Number(host.dataset.dust),{x:r.left+r.width/2,y:r.top+r.height/2});
+    // Measure the untransformed home, including the complete drift envelope.
+    const slot=host.nextElementSibling;
+    const x=box.left+box.width*parseFloat(slot.style.left)/100;
+    const y=box.top+box.height*parseFloat(slot.style.top)/100;
+    const drift=fixed||host.classList.contains('positioned')?0:parseFloat(slot.style.getPropertyValue('--drift'))||0;
+    const uid=Number(host.dataset.dust),hw=el.offsetWidth/2,hh=el.offsetHeight/2;
+    anchors.set(uid,{x,y,drift,slot:fixed?null:slot});
+    return {uid,cx:x,cy:y,hw,hh,left:x-hw+Math.min(0,drift),right:x+hw+Math.max(0,drift),
+     top:y-hh-(drift?9:0),bottom:y+hh+(drift?9:0),width:hw*2,height:hh*2};
    }
    return r;
   }).filter(r=>r.width>0&&r.height>0);
- const size=layer.querySelector('button')?.offsetWidth||48;
+ const size=48;
  const ready=new Map(),gold=[],drops=visibleDrops(state),now=Date.now();
  for(const d of roomResidents(state)){
   if(starZone(d)!==currentZone(state))continue;
@@ -3032,17 +3055,22 @@ function placeRoomPickups(){
   const anchor=anchors.get(drop.uid)||{x:box.left+drop.x*box.width/100,y:box.top+toPlanetScreen(drop).y*box.height/100};
   items.push({kind:'sparkle',uid:drop.uid,...anchor});
  }
+ for(const item of items)item.selected=item.uid===state.selectedUid;
+ items.sort((a,b)=>Number(b.selected)-Number(a.selected));
  let groups=localPickupPlan(box,blockers,items,size);
  if(groups){
   for(const group of groups){
-   group.left=(group.x-box.left)+'px';
-   group.top=(group.y-box.top)+'px';
+   const {anchor}=group;
+   group.slot=group.attached&&anchor.slot;
+   group.named=group.uids.length>1||Math.hypot(group.x-anchor.x,group.y-anchor.y)>82;
+   group.left=group.slot?'calc(50% + '+(group.x-anchor.x)+'px)':(group.x-box.left)+'px';
+   group.top=group.slot?'calc(50% + '+(group.y-anchor.y)+'px)':(group.y-box.top)+'px';
   }
  }else{
   const [x,y]=pickupSpot(box,blockers,{size});
   layer.style.setProperty('--pickup-x',x+'%');
   layer.style.setProperty('--pickup-y',y+'%');
-  groups=[{kind:'gold',uids:gold.map(d=>d.uid)},{kind:'sparkle',uids:drops.map(d=>d.uid)}];
+  groups=[{kind:'gold',named:true,uids:gold.map(d=>d.uid)},{kind:'sparkle',named:true,uids:drops.map(d=>d.uid)}];
  }
  const layout={groups,gold:new Set(gold.map(d=>d.uid)),sparkle:new Set(drops.map(d=>d.uid))};
  pickupLayouts.set(layer,layout);
@@ -3232,7 +3260,7 @@ function syncDailySparkleButtons(){
  const layer=$('#dailySparkleDrops');
  if(!layer)return;
  const visible=visibleDrops(state);
- if(layer.closest('.care-mode:is(.dense-life,.clustered-life)')){updateGoldUI();return;}
+ if(layer.closest('.care-mode')){updateGoldUI();return;}
  const drops=new Map(visible.map(drop=>[String(drop.uid),drop]));
  // Keep the existing nodes and their animation state while the drops are available.
  for(const button of layer.querySelectorAll('[data-daily-sparkle]')){

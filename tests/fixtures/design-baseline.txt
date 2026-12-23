@@ -1702,14 +1702,13 @@ live-star-motion.css | .related-mode-choice .button | min-height | 44px
 live-star-motion.css | .related-mode-choice | gap | 8px
 live-star-motion.css | :is(.dense-life,.clustered-life) .dense-gold-mark,:is(.dense-life,.clustered-life) .dense-sparkle-mark | font-size | 12px
 live-star-motion.css | :is(.dense-life,.clustered-life) .gold-slot | margin-top | -18px
-mobile-dialog.css | #modal[data-presentation="page"] :is(.trip-book-dialog .trip-book-content, .quest-guide-dialog [role="tabpanel"]:not([hidden])):not(#postcardKindPanel) | padding-block-end | calc(var(--space-panel) + var(--space-section) + env(safe-area-inset-bottom, 0px))
+mobile-dialog.css | #modal[data-presentation="page"] .trip-book-dialog .trip-book-content | padding-block-end | calc(var(--space-panel) + var(--space-section) + env(safe-area-inset-bottom, 0px))
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-body | padding-block-end | calc(var(--space-section) + env(safe-area-inset-bottom, 0px))
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-body | padding-inline-end | max(var(--space-dialog), env(safe-area-inset-right, 0px))
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-body | padding-inline-start | max(var(--space-dialog), env(safe-area-inset-left, 0px))
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-heading | padding-block-start | calc(var(--space-action) + env(safe-area-inset-top, 0px))
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-heading | padding-inline-end | max(var(--space-dialog), env(safe-area-inset-right, 0px))
 mobile-dialog.css | #modal[data-presentation="page"] > .modal-card > .modal-heading | padding-inline-start | max(var(--space-dialog), env(safe-area-inset-left, 0px))
-mobile-dialog.css | #modal[data-presentation="page"] > .modal-card:is(.furniture-mission-dialog, .furniture-quest-dialog) > .modal-body | padding-block-end | calc(var(--space-section) + env(safe-area-inset-bottom, 0px))
 monthly-sky.css | #devHomeTools .dev-toolbar | padding-inline | 8px
 monthly-sky.css | #modal .dev-toolbar | margin-bottom | 12px
 monthly-sky.css | #modal .dev-toolbar | padding-bottom | 8px

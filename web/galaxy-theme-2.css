@@ -1166,17 +1166,15 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   max-width: var(--reading-dialog-width, 500px);
   height: min(700px, 100%);
 }
-#modal :is(.quest-guide-dialog, .trip-book-dialog) > .modal-body {
+#modal .trip-book-dialog > .modal-body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
   scrollbar-gutter: auto;
 }
-.quest-guide-dialog .modal-body > :not([role="tabpanel"]) { flex: none; }
 .trip-book-dialog .trip-book { display: flex; flex-direction: column; row-gap: 0; flex: 1; min-height: 0; }
 .trip-book-dialog .trip-book > nav, .trip-book-dialog .modal-body > :not(.trip-book) { flex: none; }
-.trip-book-dialog .trip-book-content,
-.quest-guide-dialog [role="tabpanel"]:not([hidden]) {
+.trip-book-dialog .trip-book-content {
   padding-block-start: var(--space-panel);
   flex: 1 1 0;
   min-height: 0;

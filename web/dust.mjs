@@ -2892,8 +2892,8 @@ function openGalaxyStory(n){
  const c=story.chapter,claimed=c&&state.roomGrowth.claimed.includes(n);
  const cover=`<div class="shared-reader-context galaxy-story-context"><span>Lv.${n} · ${esc(displayCopy(story.room.name))}</span></div>`
   +(c?`<div class="galaxy-story-art" aria-hidden="true">${ornamentArt(n)}</div>`:'');
- const reward=c?`<p data-card-part="description">${tripCopy("이야기 보상","Story reward")} · ${esc(displayCopy(c.reward))}</p>${n===70?'<p>조합 단서 · 반짝 그룹 + 희귀 재료 + 별가루 8개. 작은 별의 온기를 따라가 보세요.</p>':''}<button class="button reward full" data-room-reward="${n}" ${claimed?'disabled':''}>${claimed?'✓ 보상 받음':'이야기 보상 받고 장식 놓기'}</button>`:'';
- const tutorial=n===1?`<button class="button secondary full" data-room-memory>${state.roomMemory.claimed?tripCopy('작은 쉼터의 기억 다시 읽기','Read shelter memories again'):tripCopy('튜토리얼 · 작은 쉼터의 기억','Tutorial · Memories of the little shelter')}</button>`:'';
+ const reward=c?`<p data-card-part="description">${tripCopy("이야기 보상","Story reward")} · ${esc(displayCopy(c.reward))}</p>${n===70?'<p>조합 단서 · 반짝 그룹 + 희귀 재료 + 별가루 8개. 작은 별의 온기를 따라가 보세요.</p>':''}<button data-card-part="action" class="button reward full" data-room-reward="${n}" ${claimed?'disabled':''}>${claimed?'✓ 보상 받음':'이야기 보상 받고 장식 놓기'}</button>`:'';
+ const tutorial=n===1?`<button data-card-part="action" class="button secondary full" data-room-memory>${state.roomMemory.claimed?tripCopy('작은 쉼터의 기억 다시 읽기','Read shelter memories again'):tripCopy('튜토리얼 · 작은 쉼터의 기억','Tutorial · Memories of the little shelter')}</button>`:'';
  const body=c?(fieldPage(roomPage(n),firstRead)||storyParagraph(c.body,firstRead,'story-body')):storyParagraph(story.enBody?tripCopy(story.body,story.enBody):story.body,firstRead,'story-body');
  storyModal('room-chapter',()=>openGalaxyStory(n),galaxyStoryTitle(story),cover+body+reward+tutorial+nav,null,{
   key:'settings:은하계 성장 지도',

@@ -110,3 +110,13 @@ test('Nari and the map share one episode list with separate unread and claim sta
   assert.doesNotMatch(render(compact),/galaxy-shortcuts|data-story-reward-ready/);
  }
 });
+
+test('galaxy reader reward and first memory use the shared minimum action target',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const reader=source.slice(source.indexOf('function openGalaxyStory('),source.indexOf("storyModal('room-chapter'",source.indexOf('function openGalaxyStory(')));
+ for(const hook of ['data-room-reward','data-room-memory']){
+  const button=reader.match(new RegExp('<button[^>]*'+hook+'[^>]*>'))?.[0];
+  assert.ok(button?.includes('data-card-part="action"'),hook);
+ }
+});

@@ -1,5 +1,6 @@
 // Run from the game root. Extract the comparison commit's web/ to a temporary folder first.
 // node scripts/check-room-density.mjs perf /tmp/solar334base/web
+// node scripts/check-room-density.mjs flow [reference-web-directory]
 // node scripts/check-room-density.mjs matrix
 // node scripts/check-room-density.mjs soak
 // node scripts/check-room-density.mjs trace   (click-only control)
@@ -11,7 +12,7 @@ import {resolve,sep} from 'node:path';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const [mode,base]=process.argv.slice(2);
-assert.ok(['perf','matrix','soak','trace'].includes(mode));
+assert.ok(['perf','matrix','soak','trace','flow'].includes(mode));
 if(mode==='perf')assert.ok(base,'Pass the extracted reference web directory');
 const browser=await chromium.launch({channel:'chrome'});
 const origin='http://127.0.0.1:18952';
@@ -41,6 +42,32 @@ async function open(n,width,lang,setting,old=false){
  s.roomPositions.dust[1]={x:50,y:-30};
  s.roomPositions.dust[2]={x:37,y:-30};
  s.life.pairs=['1:2'];
+ if(mode==='flow'){
+  s.dailySparkles.drops=[];
+  s.dusts.forEach(d=>d.sparkleDropDay=-1);
+  await page.addInitScript(()=>{
+   const animate=Element.prototype.animate;
+   const drops=[];
+   const active=()=>drops.filter(a=>a.playState==='running'&&a.effect.target.isConnected).length;
+   Element.prototype.animate=function(frames,options){
+    const animation=animate.call(this,frames,options);
+    if(options?.id==='daily-drop'){
+     drops.push(animation);
+     if(drops.length===1)window.flow=new Promise(resolve=>setTimeout(resolve,180)).then(async()=>{
+      const before=money(),falling=active(),frames=framesFor(1600);
+      const collect=await hit('[data-daily-sparkle="1"]',true);
+      const overlap=active(),owner=q('.drop-thanks')?.dataset.dust;
+      await new Promise(r=>setTimeout(r,160));
+      const touch=await hit('.room-dust.selected',true);
+      const focus=!!q('.touch-focus'),stale=!!q('.drop-thanks');
+      const flights=document.querySelectorAll('.currency-flight').length;
+      return {before,falling,overlap,owner,focus,stale,flights,ms:[collect,touch].map(Math.round),frames:await frames};
+     });
+    }
+    return animation;
+   };
+  });
+ }
  await page.addInitScript(({s,lang,setting})=>{
   localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
   localStorage.setItem('tiny-dust-settings-v1',JSON.stringify({version:1,sound:false,volume:35,motionReduced:setting==='reduced',visualEffects:setting!=='off',language:lang,introSeen:true}));
@@ -103,6 +130,28 @@ async function leave(page){
 }
 try{
  console.log(JSON.stringify({mode,browser:browser.version()}));
+ if(mode==='flow'){
+  for(const n of [9,24,50])for(const old of base?(n===24?[false,true]:[true,false]):[false]){
+   const {page,errors}=await open(n,390,'ko','normal',old);
+   const {frames,...result}=await page.evaluate(()=>window.flow);
+   await page.waitForSelector('.touch-invite',{timeout:4000});
+   await page.evaluate(()=>hit('.touch-invite',true));
+   await page.waitForSelector('.touch-focus',{state:'detached',timeout:5000});
+   const after=await page.evaluate(()=>money());
+   const left=await leave(page);
+   console.log(JSON.stringify({n,old,...result,active:stats(frames),after,left}));
+   if(!old){
+    assert.ok(result.falling>0&&result.falling<=(n===9?3:n===24?2:1));
+    assert.equal(result.overlap,0);
+    assert.equal(result.flights,0);
+   }
+   assert.equal(result.owner,'1');
+   assert.ok(result.focus&&!result.stale);
+   assert.deepEqual(after,[result.before[0],result.before[1]+1]);
+   assert.deepEqual(errors,[]);
+   await page.close();
+  }
+ }
  if(mode==='perf'){
   for(const n of [9,24,50])for(const old of n===24?[false,true]:[true,false]){
    const {page,errors}=await open(n,390,'ko','normal',old);

@@ -139,7 +139,7 @@ try{
    assert.deepEqual(errors,[]);
    if(still)assert.equal(rows.length,0);
    else{
-    assert.ok(rows.length>0&&rows.length<=3);
+    assert.equal(rows.length,1);
     assert.ok(rows.every(([connected,duration])=>connected&&duration===700));
     if(width===390){
      assert.equal(rows[0][2],5);

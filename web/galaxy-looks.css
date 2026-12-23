@@ -80,12 +80,7 @@
 #modal .gl-chapter .gl-stop{padding-block:var(--space-caption)}
 #modal .gl-stop b{color:var(--color-text-secondary);font-size:var(--type-metadata);font-variant-numeric:tabular-nums;white-space:nowrap}
 #modal .gl-goals{display:grid;gap:var(--space-caption);color:var(--color-text-reading);word-break:keep-all;overflow-wrap:anywhere}
-#modal .gl-road [data-studio]{border-radius:var(--radius-flat);width:100%;min-height:var(--size-reading-target);margin:0}
 @media(min-width:430px){.gl-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
-
-#modal #roomList .room-unclaimed{display:block;text-align:start;margin-block:var(--space-panel);padding-block:0}
-#modal #roomList .room-unclaimed>b{display:block;padding-block:var(--space-action);font-size:var(--type-item-title)}
-#modal #missionProgress .room-unclaimed{background:transparent;border-radius:var(--radius-flat);padding-inline:0}
 
 /* The map owns one group surface. Its chapter headers and bodies share the same inset. */
 #modal #roomList .rooms-intro {
@@ -216,77 +211,6 @@
   gap: var(--space-panel);
 }
 #modal #roomList:not([data-compact]) > * { margin: 0; min-width: 0; }
-#modal #roomList:not([data-compact]) .room-map-summary {
-  display: grid;
-  gap: var(--space-action);
-  padding: 0 0 var(--space-panel);
-  border-block-end: 1px solid var(--color-border-subtle);
-  color: var(--color-text-reading);
-  font-size: var(--text-body);
-}
-#modal .room-map-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-related);
-}
-#modal .room-map-heading > div { min-width: 0; }
-#modal .room-map-heading [data-card-part="meta"] { color: var(--color-text-secondary); }
-#modal .room-map-heading h3 {
-  margin: 0;
-  color: var(--color-text-primary);
-}
-#modal .room-map-level {
-  color: var(--color-action-primary);
-  font-size: var(--text-title);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-#modal .room-map-level small {
-  font-size: var(--text-body);
-  color: var(--color-text-secondary);
-  font-weight: var(--type-weight-regular);
-}
-#modal .room-map-stats {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: var(--space-related);
-  margin: 0;
-}
-#modal .room-map-stats > div { min-width: 0; }
-#modal .room-map-stats > div + div {
-  border-inline-start: 1px solid var(--color-border-subtle);
-  padding-inline-start: var(--space-related);
-}
-#modal .room-map-stats dt {
-  font-size: var(--text-body);
-  color: var(--color-text-secondary);
-  overflow-wrap: anywhere;
-}
-#modal .room-map-stats dd {
-  margin: var(--space-caption) 0 0;
-  color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
-}
-#modal .room-map-notes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-related);
-}
-
-#modal #roomList:not([data-compact]) .gl-road .gl-stop b {
-  font-size: var(--text-body);
-  color: var(--color-text-primary);
-}
-#modal #roomList:not([data-compact]) .gl-road .gl-goals {
-  gap: var(--space-related);
-  line-height: var(--line-height-160);
-}
-#modal #roomList:not([data-compact]) .gl-road .gl-stop {
-  grid-template-columns: 5ch minmax(0,1fr);
-  gap: var(--space-related);
-}
 
 /* Current expansion is actionable; later milestones and optional planning costs
    share the chapter surface without repeating completed/current rows. */
@@ -311,28 +235,28 @@
   padding-block-start: 0;
   border-block-start: 0;
 }
-#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) {
+#modal #roomList .room-decades details.room-past-chapters {
   min-inline-size: 0;
   padding: 0;
   background: transparent;
   border-block-start: 1px solid var(--color-border-subtle);
 }
-#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) > summary {
+#modal #roomList .room-decades details.room-past-chapters > summary {
   padding-inline: 0;
   font-size: var(--text-body);
   text-align: start;
 }
-#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) > summary > span {
+#modal #roomList .room-decades details.room-past-chapters > summary > span {
   flex: 1 1 auto;
   color: inherit;
   text-align: start;
 }
 /* Reuse the shared disclosure icon; suppress the older chapter pseudo-chevron. */
-#modal #roomList .room-decades details:is(.room-cost-details,.room-past-chapters) > summary::after {
+#modal #roomList .room-decades details.room-past-chapters > summary::after {
   content: none;
   display: none;
 }
-#modal #roomList .room-cost-details .growth-levels {
+#modal #roomList .room-chapter-body .growth-levels {
   margin: 0;
 }
 
@@ -466,7 +390,7 @@
   color: var(--color-action-primary);
   font-size: var(--text-body);
 }
-#modal #missionProgress .galaxy-current .ui-disclosure-summary > span {
+#modal #roomList .galaxy-current .ui-disclosure-summary > span {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -502,7 +426,7 @@
 #modal #roomList:not([data-compact]) .galaxy-expansion {
   padding-inline: 0;
 }
-#modal #missionProgress .galaxy-current .ui-disclosure-summary b {
+#modal #roomList .galaxy-current .ui-disclosure-summary b {
   font-size: var(--text-body);
 }
 :is(#main,#modal) .galaxy-expansion .room-payment-options small {
@@ -532,3 +456,42 @@
     padding-inline: var(--space-action);
   }
 }
+
+/* Shared rows in the inline plan and the standalone map. */
+#modal #roomList[data-compact] > details.galaxy-plan {
+  background: transparent;
+  padding: 0 var(--space-panel);
+  margin: 0;
+  border-block-start: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-flat);
+}
+#modal #roomList .galaxy-plan > .ui-disclosure-summary {
+  padding-inline: 0;
+  min-height: var(--size-reading-target);
+}
+#modal #roomList .room-decades .chapter-list-row b {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#modal #roomList .room-map-final {
+  padding: var(--space-panel);
+  margin: 0;
+  text-align: start;
+}
+#modal #roomList .galaxy-links .chapter-list-row {
+  width: 100%;
+  min-height: var(--size-reading-target);
+}
+#modal #roomList .galaxy-links { border-block-start: 1px solid var(--color-border-subtle); }
+#modal #roomList:has(.galaxy-archive[open]) [data-growth-result] [data-room-story] { display: none; }
+
+#modal #roomList .galaxy-plan .room-decades {
+  margin: 0;
+  padding: 0;
+}
+#modal #roomList .galaxy-plan > .ui-disclosure-summary > span {
+  text-align: start;
+  word-break: keep-all;
+}
+#modal #roomList .galaxy-plan > .ui-disclosure-summary::after { content: none; }
+#modal #roomList .galaxy-plan > summary > .ui-icon { color: var(--color-action-primary); }

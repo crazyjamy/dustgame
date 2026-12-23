@@ -118,9 +118,8 @@ export function roadView(s,steps,t,compact){
  const label=next.length?status+' · Lv.'+s.roomLevel+' / '+limit:status+' · Lv.100';
  const meter=collectionProgress(label,s.roomLevel,limit,'var(--color-progress-fill)');
  const rows=next.slice(0,compact?1:2).map(([l,items])=>stepView(l,items));
- const link=s.roomLevel>=styleLevel?`<button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" data-studio>${t('별빛 공방 열기','Open Starlight Studio')}</button>`:'';
  // Nari already supplies the group surface. Only the full map needs its own.
- return recordGroup([`<div class="gl-meter" data-card-layout="related">${meter}</div>`,...rows,link],'gl-road','divided',compact?'':'group');
+ return recordGroup([`<div class="gl-meter" data-card-layout="related">${meter}</div>`,...rows],'gl-road','divided',compact?'':'group');
 }
 export function chapterGoals(steps,lo,hi){
  return recordGroup(steps.filter(([l])=>l>=lo&&l<=hi).map(([l,items])=>stepView(l,items)),'gl-chapter','spaced');

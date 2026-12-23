@@ -175,7 +175,9 @@ export function createPickupGuard(now=()=>performance.now()){
  const interval=300;
  let recent=[];
  return async function claim(button,event,collect){
-  const uid=button.dataset.collectGold||button.dataset.dailySparkle;
+  const gold=button.dataset.collectGold;
+  const uid=gold||button.dataset.dailySparkle;
+  const contains=(r,x,y)=>x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom;
   const {left,top,right,bottom}=button.getBoundingClientRect();
   const x=event.detail?event.clientX:(left+right)/2;
   const y=event.detail?event.clientY:(top+bottom)/2;
@@ -184,8 +186,13 @@ export function createPickupGuard(now=()=>performance.now()){
   const current=now();
   const time=event.detail&&event.timeStamp>0&&event.timeStamp<=current?event.timeStamp:current;
   recent=recent.filter(r=>time<r.until);
-  if(recent.some(r=>(r.pending||r.uid!==uid)&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom))return false;
-  const area={uid,left,top,right,bottom,pending:true,until:Infinity};
+  if(recent.some(r=>contains(r,x,y)&&(r.pending||r.uid!==uid||
+    (event.detail&&r.gold!==!!gold&&r.other&&!contains(r.other,x,y)))))return false;
+  // Preserve direct collection of both currencies. Only protect a second
+  // currency if it moved under the tap while the first one was collected.
+  const attr=gold?'data-daily-sparkle':'data-collect-gold';
+  const other=button.closest?.('.room-playfield')?.querySelector('['+attr+'="'+uid+'"]')?.getBoundingClientRect();
+  const area={uid,gold:!!gold,other,left,top,right,bottom,pending:true,until:Infinity};
   recent.push(area);
   try{
    if(!await collect())return false;

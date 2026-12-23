@@ -1,7 +1,7 @@
-import {fairyDirector,updateFairies} from './fairy-moods.mjs?v=public-growth35-20261215';
 import {growthView} from './nari-progress.mjs?v=public-growth35-20261215';
 import {growthGoals} from './nari-growth.mjs?v=public-growth35-20261215';
 import {firstJourney,journeyCard,celebrateQuest,timeLeft} from './nari-journey.mjs?v=public-growth35-20261215';
+import {fairyDirector,updateFairies,startFairyGaze} from './fairy-moods.mjs?v=public-growth35-20261215';
 import {showHorizon} from './level-horizon.mjs?v=public-growth35-20261215';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=public-growth35-20261215';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=public-growth35-20261215';
@@ -2177,11 +2177,16 @@ function restoreDragAnchor(d){setSpeechAnchor(d.el,parseFloat(d.initialLeft),par
 function clearMergeDrop(){document.querySelectorAll('.merge-eligible,.merge-target').forEach(el=>el.classList.remove('merge-eligible','merge-target'));const status=$('#mergeDropStatus');if(status){status.textContent='';status.classList.remove('show');}}
 function mergeTargetUnder(d,point=null){if(d.el.dataset.roomItem!=='dust')return null;const body=d.el.querySelector('.dust-body>path');if(!body)return null;const box=body.getBoundingClientRect();const targets=mergeCandidates(state,Number(d.el.dataset.roomId)).map(x=>{const el=document.querySelector(`.room-dust[data-dust="${x.uid}"]`),shape=el?.querySelector('.dust-body>path');return shape?{uid:x.uid,el,rect:shape.getBoundingClientRect()}:null;}).filter(Boolean);return pickMergeDropTarget(point||d.dropPoint||{x:box.left+box.width/2,y:box.top+box.height/2},targets);}
 function updateMergeDrop(d){if(d.el.dataset.roomItem!=='dust')return;const target=mergeTargetUnder(d);document.querySelectorAll('.merge-target').forEach(el=>el.classList.toggle('merge-target',el===target?.el));if(target)target.el.classList.add('merge-target');const status=$('#mergeDropStatus');if(!status)return;const dust=state.dusts.find(x=>x.uid===target?.uid);const moving=state.dusts.find(x=>x.uid===Number(d.el.dataset.roomId));const text=dust&&moving?`놓으면 ${dustName(dust)} Lv.${mergeResultLevel(dust,moving)} · 이 자리에서 자라요`:'같은 종류의 빛나는 친구 위에 놓아주세요';if(status.textContent!==text)status.textContent=text;status.classList.add('show');}
-function cleanRoomDrag(d){clearTimeout(d.timer);clearMergeDrop();d.el.classList.remove('move-ready','moving-item','press-pending');$('#adventureDoor')?.classList.remove('drop-ready');$('.dust-room')?.classList.remove('dragging-dust','dragging-furniture');try{if(d.el.hasPointerCapture(d.pointerId))d.el.releasePointerCapture(d.pointerId);}catch{}moveReady=null;}
+function cleanRoomDrag(d){d.gaze?.clear();clearTimeout(d.timer);clearMergeDrop();d.el.classList.remove('move-ready','moving-item','press-pending');$('#adventureDoor')?.classList.remove('drop-ready');$('.dust-room')?.classList.remove('dragging-dust','dragging-furniture');try{if(d.el.hasPointerCapture(d.pointerId))d.el.releasePointerCapture(d.pointerId);}catch{}moveReady=null;}
 function cancelRoomInteraction(){const d=roomDrag;if(!d)return;roomDrag=null;if(d.active)restoreDragAnchor(d);cleanRoomDrag(d);}
 function activateRoomDrag(d){
  if(roomDrag!==d||!d.el.isConnected)return;
  d.gesture=placementMode||d.gesture.phase==='moving'?d.gesture:armGesture(d.gesture,performance.now(),d.holdMs);if(d.gesture.phase!=='moving')return;
+ if(!placementMode&&d.el.dataset.roomItem==='dust'&&!reduced.matches&&userPrefs.visualEffects){
+  // A pointer press cancels idle expressions before their next scheduled tick.
+  updateFairies(document,guides,Date.now());
+  d.gaze=startFairyGaze(document);
+ }
  const temporary=rewardSpeech.has(d.el)?d.el.getBoundingClientRect():null;
  hideDustPopup();d.active=true;moveReady=d.el;d.el.classList.remove('press-pending','rubbing');d.el.classList.add('move-ready','moving-item');
  const box=temporary||d.el.getBoundingClientRect(),room=d.playfield.getBoundingClientRect();d.offsetX=box.x+box.width/2-d.x;d.offsetY=box.y+box.height/2-d.y;d.el.style.animation='none';setItemAnchor(d.el,(box.x+box.width/2-room.x)/room.width*100,(box.y+box.height/2-room.y)/room.height*100);
@@ -2205,6 +2210,7 @@ document.addEventListener('pointermove',event=>{
  if(!shouldPlace(d.gesture))return;
  const room=d.playfield.getBoundingClientRect(),box=d.el.getBoundingClientRect(),padX=(box.width/2+8)/room.width*100,padY=(box.height/2+12)/room.height*100;
  const x=Math.max(padX,Math.min(100-padX,(event.clientX+d.offsetX-room.x)/room.width*100)),y=Math.max(padY,Math.min(100-padY,(event.clientY+d.offsetY-room.y)/room.height*100));
+ d.gaze?.follow(room.x+room.width*x/100,room.y+room.height*y/100);
  setItemAnchor(d.el,x,y);d.dropPoint={x:event.clientX,y:event.clientY};updateMergeDrop(d);const keeper=$('#adventureDoor');if(keeper&&d.el.dataset.roomItem==='dust')keeper.classList.toggle('drop-ready',overAdventureKeeper(keeper,event,event.clientX+d.offsetX,event.clientY+d.offsetY));
 },true);
 function overAdventureKeeper(keeper,event,x,y){

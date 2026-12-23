@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pickupSpot,PICKUP_SPOTS,localPickupPlan,nextRoomReward} from '../web/star-directory.mjs';
+import {pickupSpot,PICKUP_SPOTS,dockSeat,localPickupPlan,nextRoomReward} from '../web/star-directory.mjs';
 
 // QA-022: 밀집 공간의 공유 골드·반짝이 수령 버튼이 태양풍 감지기 기본 자리를 덮어,
 // 감지기 가운데를 누르면 골드를 받았다. 수령 자리는 다른 조작 대상과 겹치지 않는 후보로 옮긴다.
@@ -119,4 +119,18 @@ test('QA-028 preserves both rewards for all 50 residents and prioritizes the sel
   assert.ok(!occupied.some(b=>hits(area,b)));
   occupied.push(area);
  }
+});
+test('QA-028 dock moves only a covered star, leaving room for a reward pair',()=>{
+ const home=rect(200,400,44,44),dock=rect(12,320,296,165);
+ const original={...home};
+ assert.equal(dockSeat(room,null,home,[]),null);
+ assert.equal(dockSeat(room,dock,rect(100,180,44,44),[]),null);
+ assert.deepEqual(dockSeat(room,dock,home,[dock,home]),{x:160,y:268,side:false});
+ assert.deepEqual(home,original);
+ assert.equal(dockSeat(room,dock,home,[room]),null);
+});
+test('QA-028 a narrow opening can hold both rewards beside the star',()=>{
+ const dock=rect(12,320,296,165);
+ const seat=dockSeat(room,dock,rect(200,400,44,44),[rect(0,0,320,160),rect(0,220,320,100)]);
+ assert.ok(seat.side&&seat.y>=187&&seat.y<=193);
 });

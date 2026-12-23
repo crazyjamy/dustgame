@@ -218,3 +218,16 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 .room-playfield .touch-young[data-touch-phase="reply"] .star-eye .eye-open {opacity:0!important;animation:none!important}
 .room-playfield .touch-young[data-touch-phase="reply"] .star-eye .eye-smile {opacity:1!important}
 .room-playfield .touch-young[data-touch-phase="reply"] .star-eye .eye-rest {opacity:0!important;animation:none!important}
+
+/* The original star and its reward slot share a temporary position. */
+.care-mode .room-dust[data-dock-seat]:not(.moving-item),
+.care-mode .room-dust[data-dock-seat]:not(.moving-item) + .gold-slot {
+ left:var(--seat-x)!important;top:var(--seat-y)!important;animation:none!important;
+}
+.app-shell .care-mode .room-dust.selected[data-dock-seat="side"] .life-bubble:not(:empty) {
+ bottom:calc(50% + 42px)!important;
+}
+.room-playfield.touch-focus:not(.touch-still) .room-dust[data-dock-seat][data-touch-phase="prepare"] {
+ translate:calc(-50% + var(--touch-from-x,0px)) calc(-50% + var(--touch-from-y,0px))!important;
+ transition:none!important;
+}

@@ -1,5 +1,5 @@
 import {showHorizon} from './level-horizon.mjs?v=galaxy-stories-100-20261213';
-import {nextRoomReward,pickupSpot,localPickupPlan} from './star-directory.mjs?v=galaxy-stories-100-20261213';
+import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat} from './star-directory.mjs?v=galaxy-stories-100-20261213';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=galaxy-stories-100-20261213';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {relatedZonePlan,applyRelatedZonePlan} from './related-zones.mjs?v=galaxy-stories-100-20261213';
@@ -1976,7 +1976,8 @@ document.addEventListener('click',event=>{
  if(!event.target.closest('#dustPopup, .room-dust'))hideDustPopup();
 },true);
 function focusRoomDust(uid,showPopup=false,direct=false){
- const touch=()=>{if(direct&&!placementMode)touchRoomStar($('.room-dust.selected'),selected(),reduced.matches||!userPrefs.visualEffects,tripCopy('한 번 더 톡','Tap again'),state,placeRoomPickups);};
+ const origin=direct&&document.querySelector(`[data-dust="${uid}"]`)?.getBoundingClientRect();
+ const touch=()=>{if(direct&&!placementMode)touchRoomStar($('.room-dust.selected'),selected(),reduced.matches||!userPrefs.visualEffects,tripCopy('한 번 더 톡','Tap again'),state,placeRoomPickups,origin);};
  if(showPopup&&!placementMode&&uid===dustPopupUid&&uid===state.selectedUid&&$('#dustPopupName'))return touch();
  cancelRoomTouch();
  if(!selectDust(state,uid))return;
@@ -3024,10 +3025,18 @@ function lifePresentation(d,scene){
 // QA-022: the shared pickups used to sit on a fixed spot that is also the Solar Wind Detector's
 // default sky spot, so tapping the detector collected gold. Move them clear of other room
 // controls, placed decor and star hit areas (pickupSpot in star-directory.mjs).
-var pickupObserver;
+var pickupObserver,observedDock;
+function clearDockSeat(host){
+ delete host.dataset.dockSeat;
+ for(const el of [host,host.nextElementSibling]){
+  el.style.removeProperty('--seat-x');
+  el.style.removeProperty('--seat-y');
+ }
+ setSpeechAnchor(host,parseFloat(host.style.left),parseFloat(host.style.top));
+}
 function placeRoomPickups(){
  const layer=$('.care-mode #dailySparkleDrops');
- if(!layer){pickupObserver?.disconnect();return;}
+ if(!layer){pickupObserver?.disconnect();observedDock=null;return;}
  const field=layer.closest('.room-playfield');
  if(!field)return;
  if(!pickupLayouts.has(layer)&&typeof ResizeObserver!=='undefined'){
@@ -3036,22 +3045,34 @@ function placeRoomPickups(){
    if(layer.isConnected)placeRoomPickups();
   });
   pickupObserver.observe(layer);
+  observedDock=null;
  }
  const speaker=field.querySelector('.room-dust.selected');
+ const panel=field.querySelector('#dustPopup .care-dock:not(#furnitureActions)');
+ if(pickupObserver&&panel!==observedDock){
+  if(observedDock)pickupObserver.unobserve(observedDock);
+  observedDock=panel;
+  if(panel)pickupObserver.observe(panel);
+ }
+ for(const old of field.querySelectorAll('[data-dock-seat]')){
+  if(old!==speaker||!panel||!dustPopupUid)clearDockSeat(old);
+ }
  if(speaker){
   const d=selected();
   const hasReward=d&&(goldProduction(state,d,Date.now()).cycles>0||visibleDrops(state).some(drop=>drop.uid===d.uid));
   speaker.classList.toggle('pickup-space',!!hasReward);
-  fitRoomSpeech();
+  if(!panel||!dustPopupUid)fitRoomSpeech();
  }
  const box=layer.getBoundingClientRect();
  if(!box.width||!box.height)return;
  const anchors=new Map();
  const fixed=!!layer.closest('.dense-life,.clustered-life');
+ let speechRect;
  const blockers=[...field.querySelectorAll('button,[role="button"],a[href],.dust-hit-area,.care-dock,.room-dust.selected .life-bubble')]
   .filter(el=>!layer.contains(el)&&!el.closest('.gold-slot,.touch-invite')&&(el.matches('.dust-hit-area,.life-bubble')||!el.closest('.room-dust')))
   .map(el=>{
    const r=el.getBoundingClientRect();
+   if(el.matches('.life-bubble'))speechRect=r;
    if(el.matches('.dust-hit-area')){
     const host=el.closest('.room-dust');
     // Measure the untransformed home, including the complete drift envelope.
@@ -3066,6 +3087,25 @@ function placeRoomPickups(){
    }
    return r;
   }).filter(r=>r.width>0&&r.height>0);
+ if(panel&&speaker&&dustPopupUid&&!speaker.classList.contains('moving-item')){
+  const uid=Number(speaker.dataset.dust),home=blockers.find(b=>b.uid===uid);
+  const bubble=speaker.querySelector('.life-bubble');
+  const seat=home&&dockSeat(box,panel.getBoundingClientRect(),home,blockers.filter(b=>b!==speechRect));
+  if(seat){
+   const {x,y}=seat;
+   speaker.dataset.dockSeat=seat.side?'side':'above';
+   for(const el of [speaker,speaker.nextElementSibling]){
+    el.style.setProperty('--seat-x',(x-box.left)+'px');
+    el.style.setProperty('--seat-y',(y-box.top)+'px');
+   }
+   setSpeechAnchor(speaker,(x-box.left)*100/box.width,50);
+   Object.assign(anchors.get(uid),{x,y,drift:0});
+   Object.assign(home,{cx:x,cy:y,left:x-home.hw,right:x+home.hw,top:y-home.hh,bottom:y+home.hh});
+  }else if(speaker.hasAttribute('data-dock-seat'))clearDockSeat(speaker);
+  fitRoomSpeech();
+  const index=blockers.indexOf(speechRect);
+  if(bubble&&index>=0)blockers[index]=bubble.getBoundingClientRect();
+ }
  const size=48;
  const ready=new Map(),gold=[],drops=visibleDrops(state),now=Date.now();
  for(const d of roomResidents(state)){

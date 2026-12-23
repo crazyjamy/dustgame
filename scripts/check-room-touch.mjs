@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 const browser=await chromium.launch({channel:'chrome'});
 const origin='http://127.0.0.1:18952';
 import {toPlanetScreen} from '../web/room-layout.mjs';
+const arrival=process.argv.includes('--arrival');
 const floor=process.argv.includes('--floor');
 const pickups=process.argv.includes('--pickups');
 const resize=process.argv.includes('--resize');
@@ -26,7 +27,25 @@ try{
    catch{await r.abort()}
   });
   const s=sceneState(normalizeScene({mode:'denseRewards'}),Date.now());
-  if(floor){
+  if(arrival){
+   s.dusts=s.dusts.slice(0,width===1280?50:1);
+   s.decorations=[];
+   if(width!==1280)s.roomPositions.dust={1:{x:43,y:-18}};
+   s.dailySparkles.drops=[];
+   s.dusts.forEach(d=>d.sparkleDropDay=-1);
+   await page.addInitScript(()=>{
+    window.arrivals=[];
+    const animate=Element.prototype.animate;
+    Element.prototype.animate=function(frames,opts){
+     const a=animate.call(this,frames,opts);
+     if(opts?.id==='daily-drop'){
+      a.pause();
+      window.arrivals.push(a);
+     }
+     return a;
+    };
+   });
+  }else if(floor){
    s.dusts=s.dusts.slice(0,1);
    s.decorations=[];
    s.roomPositions.dust={1:{x:43,y:-18}};
@@ -65,6 +84,49 @@ try{
   const restored=()=>page.waitForSelector('.touch-focus',{state:'detached',timeout:6500});
   const wallet=()=>page.evaluate(()=>{const {gold,sparkles}=JSON.parse(localStorage.getItem('tiny-dust-club-v1'));return {gold,sparkles}});
   const before=await wallet();
+  if(arrival){
+   const arrivals=()=>page.evaluate(()=>window.arrivals.map(a=>[a.effect.target.isConnected,a.effect.getTiming().duration,a.effect.getKeyframes().length]));
+   const rows=await arrivals();
+   console.log(width,rows,errors);
+   assert.deepEqual(errors,[]);
+   if(still)assert.equal(rows.length,0);
+   else{
+    assert.ok(rows.length>0&&rows.length<=3);
+    assert.ok(rows.every(([connected,duration])=>connected&&duration===700));
+    if(width===390){
+     assert.equal(rows[0][2],5);
+     const button=page.locator('[data-daily-sparkle="1"]');
+     const box=await button.boundingBox();
+     for(const ms of [0,196,469,700]){
+      await page.evaluate(ms=>window.arrivals[0].currentTime=ms,ms);
+      assert.deepEqual(await button.boundingBox(),box);
+      if(screenshots)await page.screenshot({path:screenshots+'/drop'+ms+'.png'});
+     }
+    }
+    await page.evaluate(()=>window.arrivals.forEach(a=>a.finish()));
+   }
+   await page.reload();
+   await first.waitFor();
+   await page.waitForTimeout(400);
+   assert.deepEqual(await arrivals(),[]);
+   assert.deepEqual(await wallet(),before);
+   if(width===390){
+    await page.evaluate(()=>{
+     const key='tiny-dust-club-v1',prefs='tiny-dust-settings-v1';
+     const state=JSON.parse(localStorage.getItem(key));
+     state.dailySparkles.drops=[];
+     state.dusts[0].sparkleDropDay=-1;
+     localStorage.setItem(key,JSON.stringify(state));
+     localStorage.setItem(prefs,JSON.stringify({...JSON.parse(localStorage.getItem(prefs)),visualEffects:false}));
+    });
+    await page.reload();
+    await page.waitForSelector('[data-daily-sparkle="1"]');
+    assert.deepEqual(await arrivals(),[]);
+   }
+   assert.deepEqual(errors,[]);
+   await page.close();
+   continue;
+  }
   if(floor){
    const button=page.locator('[data-daily-sparkle="1"]');
    const point=toPlanetScreen(s.dailySparkles.drops[0]);

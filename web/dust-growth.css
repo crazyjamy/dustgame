@@ -826,6 +826,9 @@ body.modal-open .app-shell > .navigation {
 /* One morning or night pose replaces a solo idle turn. Keep the badge fixed. */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .dust-room [data-routine] {
+    /* The plume and spark can rise above the portrait during a stretch. */
+    overflow: visible;
+    pointer-events: none;
     --routine-time: var(--motion-fairy-float) var(--motion-easing-gesture) var(--routine-elapsed) both;
     --stretch-angle: -4deg;
     --reach-width: 7.5px;

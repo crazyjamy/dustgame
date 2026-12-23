@@ -822,3 +822,62 @@ body.modal-open .app-shell > .navigation {
 }
 @keyframes guide-open { 0%, 45%, 90%, 100% { opacity: 1; } 50%, 85% { opacity: 0; } }
 @keyframes guide-smile { 0%, 45%, 90%, 100% { opacity: 0; } 50%, 85% { opacity: 1; } }
+
+/* One morning or night pose replaces a solo idle turn. Keep the badge fixed. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-routine] {
+    --routine-time: var(--motion-fairy-float) var(--motion-easing-gesture) var(--routine-elapsed) both;
+    --stretch-angle: -4deg;
+    --reach-width: 7.5px;
+    --cover-height: -5px;
+  }
+  .dust-room [data-routine][data-fairy="keeper"] { --stretch-angle: 3deg; --reach-width: 4.5px; }
+  .dust-room [data-routine][data-fairy="nari"] { --stretch-angle: 5deg; --reach-width: 5px; --cover-height: -8px; }
+  .dust-room [data-routine] .fairy-pose { transform-origin: 26px 38px; }
+  .dust-room [data-routine="stretch"] .fairy-pose { animation: guide-stretch var(--routine-time); }
+  .dust-room [data-routine="stretch"] :is(.moa-left,.lumi-left,.nari-left) {
+    --reach: -1;
+    animation: guide-reach var(--routine-time);
+  }
+  .dust-room [data-routine="stretch"] :is(.moa-right,.lumi-right,.nari-right) {
+    --reach: 1;
+    animation: guide-reach var(--routine-time);
+  }
+  .dust-room [data-routine="stretch"] :is(.lumi-left,.lumi-right,.nari-left,.nari-right) {
+    transform: rotate(calc(var(--reach) * -38deg));
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .dust-room [data-routine="yawn"] .fairy-pose { animation: guide-yawn var(--routine-time); }
+  .dust-room [data-routine="yawn"] .fairy-expression ellipse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: guide-mouth var(--routine-time);
+  }
+  .dust-room [data-routine="yawn"] :is(.moa-right,.lumi-right,.nari-right) {
+    animation: guide-cover var(--routine-time);
+  }
+}
+@keyframes guide-stretch {
+  0%, 100% { scale: 1; rotate: 0deg; translate: 0 0; }
+  14% { scale: 1.02 .96; translate: 0 1px; }
+  46%, 58% { scale: .98 1.055; rotate: var(--stretch-angle); translate: 0 -2px; }
+  85% { scale: 1.015 .99; translate: 0 .5px; }
+}
+@keyframes guide-reach {
+  0%, 12%, 94%, 100% { translate: 0 0; rotate: 0deg; }
+  42%, 57% { translate: calc(var(--reach) * var(--reach-width)) -4px; rotate: calc(var(--reach) * -64deg); }
+}
+@keyframes guide-yawn {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  39% { translate: 0 -2px; rotate: calc(-.55 * var(--lean)); }
+  76% { translate: 0 1.8px; rotate: calc(.4 * var(--lean)); }
+}
+@keyframes guide-mouth {
+  0%, 100% { scale: 1 .55; }
+  41%, 53% { scale: 1.55 1.55; }
+}
+@keyframes guide-cover {
+  0%, 12%, 90%, 100% { translate: 0 0; }
+  40%, 56% { translate: -3px var(--cover-height); }
+}

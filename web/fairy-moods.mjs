@@ -10,12 +10,22 @@ const idle={
  keeper:['eager','bored','surprise','sleep','shy'],
  nari:['shy','surprise','bored','eager','sleep']
 };
-export function fairyDirector(now){
+// Only the choice of pose uses local time. All intervals use elapsed time.
+export function fairyRoutine(hour){
+ if(hour>=6&&hour<10)return 'stretch';
+ if(hour>=21||hour<6)return 'yawn';
+}
+export function fairyDirector(now,localHour){
  const ids=Object.keys(idle),pending=new Map(),active=new Map(),turns={fairy:0,keeper:0,nari:0};
- let next=now+8000,cursor=0,nextGreeting=0,preferred='keeper';
+ let next=now+8000,cursor=0,nextRoutine=0,nextGreeting=0,preferred='keeper';
  function touch(t){
   next=t+8000;
-  for(const [id,item] of active)if(item.idle)active.delete(id);
+  let interrupted=false;
+  for(const [id,item] of active)if(item.idle){
+   active.delete(id);
+   interrupted=true;
+  }
+  return interrupted;
  }
  function signal(event,t){
   touch(t);
@@ -25,15 +35,15 @@ export function fairyDirector(now){
    pending.set(id,{event,mood,expiry:t+120000});
   }
  }
- function frame(t,visible,ready,allowGreeting=true){
+ function frame(t,visible,ready,allowMotion=true){
   const available=id=>visible.has(id)&&!ready.has(id);
   // A new badge or a missing partner cancels both halves of the same exchange.
   const partner=active.get('fairy')?.partner;
-  if(partner&&(!allowGreeting||!available('fairy')||!available(partner))){
+  if(partner&&(!allowMotion||!available('fairy')||!available(partner))){
    active.delete('fairy');
    active.delete(partner);
   }
-  for(const [id,item] of active)if(t>=item.until||!visible.has(id)||(item.idle&&ready.has(id)))active.delete(id);
+  for(const [id,item] of active)if(t>=item.until||!visible.has(id)||(item.idle&&(ready.has(id)||(!allowMotion&&item.event))))active.delete(id);
   for(const [id,item] of pending){
    pending.delete(id);
    if(t>item.expiry||!visible.has(id))continue;
@@ -45,7 +55,7 @@ export function fairyDirector(now){
    for(let n=0;n<ids.length;n++){
     const id=ids[cursor++%ids.length];
     if(!available(id))continue;
-    if(id==='fairy'&&allowGreeting&&t>=nextGreeting){
+    if(id==='fairy'&&allowMotion&&t>=nextGreeting){
      const partner=[preferred,preferred==='keeper'?'nari':'keeper'].find(available);
      if(partner){
       const timing={idle:true,started:t,until:t+2000};
@@ -53,6 +63,14 @@ export function fairyDirector(now){
       active.set(partner,{...timing,event:'reply',mood:'calm'});
       preferred=partner==='keeper'?'nari':'keeper';
       nextGreeting=t+32000;
+      break;
+     }
+    }
+    if(allowMotion&&localHour&&t>=nextRoutine){
+     const event=fairyRoutine(localHour());
+     if(event){
+      active.set(id,{event,mood:event==='stretch'?'joy':'sleep',idle:true,started:t,until:t+3000});
+      nextRoutine=t+45000;
       break;
      }
     }
@@ -91,7 +109,7 @@ export function showMood(svg,mood){
  svg.dataset.mood=mood;
 }
 
-export function updateFairies(root,director,t,allowGreeting=true){
+export function updateFairies(root,director,t,allowMotion=true){
  const icons=['fairyCollect','adventureDoor','roomQuestGuide'].map(id=>root.getElementById(id)?.querySelector('svg[data-fairy]')).filter(Boolean);
  const ready=new Set(),visible=new Set();
  for(const svg of icons){
@@ -99,10 +117,16 @@ export function updateFairies(root,director,t,allowGreeting=true){
   visible.add(svg.dataset.fairy);
   if(button?.dataset.badge||button?.classList.contains('has-reward'))ready.add(svg.dataset.fairy);
  }
- const frame=director.frame(t,visible,ready,allowGreeting);
+ const frame=director.frame(t,visible,ready,allowMotion);
  for(const svg of icons){
   const id=svg.dataset.fairy,mood=frame[id];
   const event=director.event(id);
+  if(event==='stretch'||event==='yawn'){
+   if(svg.dataset.routine!==event){
+    svg.style.setProperty('--routine-elapsed',(director.started(id)-t)+'ms');
+    svg.dataset.routine=event;
+   }
+  }else if(svg.dataset.routine!==undefined)delete svg.dataset.routine;
   if(event==='wave'||event==='reply'){
    if(svg.dataset.greeting!==event){
     svg.style.setProperty('--greeting-elapsed',(director.started(id)-t)+'ms');

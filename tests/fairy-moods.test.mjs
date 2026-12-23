@@ -240,3 +240,68 @@ test('rebuilding portraits resumes the reply timeline and clears both poses on t
   assert.equal(svg.dataset.resting,'');
  }
 });
+
+test('local morning and night replace only an eligible solo turn, including midnight',()=>{
+ for(const [hour,expected] of [[0,'yawn'],[5,'yawn'],[6,'stretch'],[9,'stretch'],[10,undefined],[20,undefined],[21,'yawn'],[23,'yawn']]){
+  for(const id of all){
+   const d=fairyDirector(0,()=>hour),solo=new Set([id]);
+   d.frame(7999,solo,none);assert.equal(d.event(id),undefined);
+   d.frame(8000,solo,none);assert.equal(d.event(id),expected);
+   d.frame(10999,solo,none);assert.equal(d.event(id),expected);
+   d.frame(11000,solo,none);assert.equal(d.event(id),undefined);
+  }
+ }
+});
+
+test('greeting first, then one timed pose across the room despite time changes and resumes',()=>{
+ let hour=23;
+ const d=fairyDirector(0,()=>hour);
+ d.frame(8000,all,none);
+ assert.equal(d.event('fairy'),'wave');
+ d.frame(14500,all,none);
+ assert.equal(d.event('keeper'),'yawn');
+ hour=0;d.frame(15000,all,none);
+ assert.equal(d.started('keeper'),14500);
+ assert.ok(d.touch(15100));
+ for(const t of [16000,24000,32000,40000,48000]){
+  hour=7;
+  d.touch(t);d.frame(t+8000,all,none);
+  for(const id of all)assert.ok(!['yawn','stretch'].includes(d.event(id)));
+ }
+ d.frame(63000,all,none);
+ assert.equal([...all].filter(id=>d.event(id)==='stretch').length,1);
+});
+
+test('badges, reduced effects and expedition returns override the night routine',()=>{
+ const only=new Set(['keeper']);
+ const d=fairyDirector(0,()=>22);
+ assert.equal(d.frame(8000,only,only).keeper,'joy');
+ assert.equal(d.event('keeper'),undefined);
+ d.frame(14500,only,none,false);
+ assert.equal(d.event('keeper'),undefined);
+ d.frame(21000,only,none);
+ assert.equal(d.event('keeper'),'yawn');
+ assert.equal(d.frame(21400,only,only).keeper,'joy');
+ assert.equal(d.event('keeper'),undefined);
+ d.frame(68000,only,none);
+ assert.equal(d.event('keeper'),'yawn');
+ d.signal('return',68100);
+ assert.equal(d.frame(68200,only,none).keeper,'joy');
+ assert.equal(d.event('keeper'),'return');
+ assert.equal(d.frame(71000,only,none).keeper,'calm');
+});
+
+test('rebuilt routine resumes from elapsed time and touching a star restores gaze immediately',()=>{
+ const d=fairyDirector(0,()=>7);
+ const make=()=>({dataset:{fairy:'fairy'},style:{setProperty(k,v){this[k]=v}},closest:()=>null,querySelector:()=>({})});
+ let svg=make();
+ const root={getElementById:id=>id==='fairyCollect'?{querySelector:()=>svg}:null};
+ updateFairies(root,d,8000);
+ assert.equal(svg.dataset.routine,'stretch');
+ assert.equal(svg.dataset.resting,undefined);
+ svg=make();updateFairies(root,d,9500);
+ assert.equal(svg.style['--routine-elapsed'],'-1500ms');
+ d.touch(9600);updateFairies(root,d,9600,false);
+ assert.equal(svg.dataset.routine,undefined);
+ assert.equal(svg.dataset.resting,'');
+});

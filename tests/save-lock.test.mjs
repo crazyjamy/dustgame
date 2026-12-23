@@ -34,7 +34,7 @@ function fixture(fairyOwned=false){
   const ctx={
    KEY:'game',state:JSON.parse(raw),lastGameSnapshot:raw,saveConflict:false,committing:false,
    saveBlocked:false,previewEnabled:false,placementMode:false,saveLocation:'local',page:'room',
-   structuredClone,walletCount:n=>Number(n).toLocaleString('ko'),collectGold,collectDailySparkle,tripCopy:k=>k,toast:()=>{},
+   performance,structuredClone,walletCount:n=>Number(n).toLocaleString('ko'),collectGold,collectDailySparkle,tripCopy:k=>k,toast:()=>{},
    syncCollection(){},syncRoomMemory(){},syncDailySparkleButtons(){},updateGoldUI(){},updateGoalUI(){},
    thankForDrop(button,uid){ctx.thanks=uid;},
    collectAllGold,guides:{signal(event){(ctx.events??=[]).push(event);}},

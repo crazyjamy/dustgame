@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 const browser=await chromium.launch({channel:'chrome'});
 const origin='http://127.0.0.1:18952';
 import {toPlanetScreen} from '../web/room-layout.mjs';
+const seat=process.argv.includes('--seat');
 const thanks=process.argv.includes('--thanks');
 const arrival=process.argv.includes('--arrival');
 const floor=process.argv.includes('--floor');
@@ -15,7 +16,7 @@ const friends=process.argv.includes('--friends');
 const screenshots=process.argv.slice(2).find(a=>!a.startsWith('--'));
 try{
  for(const width of [390,320,1280]){
-  const still=width===320;
+  const still=width===320&&!seat;
   const page=await browser.newPage({viewport:{width,height:width===320?640:844},isMobile:width<500,hasTouch:width<500});
   if(still)await page.emulateMedia({reducedMotion:'reduce'});
   const errors=[];
@@ -28,7 +29,11 @@ try{
    catch{await r.abort()}
   });
   const s=sceneState(normalizeScene({mode:'denseRewards'}),Date.now());
-  if(thanks){
+  if(seat){
+   s.decorations=[];
+   s.roomPositions.dust[1]={x:46,y:80};
+   s.dailySparkles.drops=s.dailySparkles.drops.slice(0,1);
+  }else if(thanks){
    if(width!==1280){
     s.dusts=s.dusts.slice(0,2);
     s.decorations=[];
@@ -93,6 +98,27 @@ try{
   const restored=()=>page.waitForSelector('.touch-focus',{state:'detached',timeout:6500});
   const wallet=()=>page.evaluate(()=>{const {gold,sparkles}=JSON.parse(localStorage.getItem('tiny-dust-club-v1'));return {gold,sparkles}});
   const before=await wallet();
+  if(seat){
+   const result=await first.evaluate(host=>{
+    const center=()=>{const r=host.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]};
+    const start=center();
+    host.click();
+    const prep=center();
+    return {start,prep,seat:host.dataset.dockSeat,phase:host.dataset.touchPhase};
+   });
+   console.log(width,result);
+   assert.ok(result.seat&&result.phase==='prepare');
+   assert.ok(Math.hypot(...result.start.map((n,i)=>n-result.prep[i]))<3);
+   await phase('invite');
+   const star=await first.boundingBox(),dock=await page.locator('.care-dock').boundingBox();
+   assert.ok(star.y+star.height<dock.y);
+   await page.keyboard.press('Escape');
+   await restored();
+   assert.deepEqual(await wallet(),before);
+   assert.deepEqual(errors,[]);
+   await page.close();
+   continue;
+  }
   if(thanks){
    const reply=page.locator('.room-dust.drop-thanks');
    const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));

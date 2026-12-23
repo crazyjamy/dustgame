@@ -52,7 +52,7 @@ test('the room places both pickups from the chosen spot after each render',()=>{
   const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
   assert.match(src,/function placeRoomPickups\(production=null\)/);
   assert.match(src,/watchRoomSpeech\(\);placeRoomPickups\(\);/);
-  assert.match(src,/watchRoomSpeech\(\);updateGoldUI\(true\);touch\(\);/);
+  assert.match(src,/watchRoomSpeech\(\);\s*const seatOrigin=updateGoldUI\(true\);\s*touch\(seatOrigin\);/);
   const body=src.slice(src.indexOf('function placeRoomPickups('),src.indexOf('// Observe just the current speaker.'));
   assert.match(body,/dust-hit-area/);
   assert.match(body,/button,\[role="button"\],a\[href\]/);

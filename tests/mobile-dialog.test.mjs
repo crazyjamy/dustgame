@@ -16,18 +16,12 @@ test('shared modal chooses page or compact on each open including confirmations 
  for(const marker of ['.merge-confirm','.merge-complete','.star-greeting','.returned-dust','.desk-return-seal','.trip-return','.observation-birth','#confirmReset','#applyImport','#nicknameForm','[data-final-confirm]']) assert.ok(source.includes(marker));
  assert.equal((source.match(/\{compact:true\}/g)||[]).length,2);
 });
-
-test('standalone Nari furniture pages can scroll their modal body and clear the bottom inset',()=>{
+test('Nari uses the page body with safe area padding and Lumi keeps its tab scroller',()=>{
  const css=read('mobile-dialog.css');
- const pages=':is(.furniture-mission-dialog, .furniture-quest-dialog) > .modal-body';
- const rules=css.split(pages).slice(1).map(rule=>rule.slice(0,rule.indexOf('}')));
- assert.ok(rules.some(rule=>rule.includes('overflow-y: auto')));
- assert.ok(rules.some(rule=>rule.includes('var(--space-section) + env(safe-area-inset-bottom, 0px)')));
-});
-test('Nari and Lumi notebooks scroll their tab panel to the bottom edge on mobile',()=>{
- const css=read('mobile-dialog.css');
- assert.match(css,/\.modal-card:is\(\.quest-guide-dialog, \.trip-book-dialog\) > \.modal-body\s*\{\s*padding-block-end: 0;/);
- assert.match(css,/:is\(\.trip-book-dialog \.trip-book-content, \.quest-guide-dialog \[role="tabpanel"\]:not\(\[hidden\]\)\):not\(#postcardKindPanel\)\s*\{\s*padding-block-end: calc\(var\(--space-panel\) \+ var\(--space-section\) \+ env\(safe-area-inset-bottom, 0px\)\);/);
+ assert.match(css,/\.quest-guide-dialog > \.modal-body\s*\{[^}]*overflow-y: auto;/);
+ assert.doesNotMatch(css,/\.quest-guide-dialog \[role="tabpanel"\]/);
+ assert.match(css,/\.modal-card\.trip-book-dialog > \.modal-body\s*\{\s*padding-block-end: 0;/);
+ assert.match(css,/\.trip-book-dialog \.trip-book-content\s*\{\s*padding-block-end: calc\(var\(--space-panel\) \+ var\(--space-section\) \+ env\(safe-area-inset-bottom, 0px\)\);/);
 });
 test('iOS native tab bar and web layout share one bottom offset and height',()=>{
  const swift=readFileSync(new URL('../ios/App/App/GameTabBar.swift',import.meta.url),'utf8');
@@ -40,4 +34,13 @@ test('iOS native tab bar and web layout share one bottom offset and height',()=>
  assert.match(bridge,/setProperty\('--floating-nav-bottom', navBottom\)/);
  // 받을 보상 안내가 붙은 aria-label이 네이티브 탭 이름이 되지 않게 화면의 메뉴 이름을 먼저 쓴다(UX 14-5).
  assert.match(bridge,/titles: buttons\.map\(button => button\.querySelector\('\.nav-label'\)\?\.textContent\.trim\(\) \|\|/);
+});
+
+test('standalone Nari furniture pages can scroll their modal body and clear the bottom inset',()=>{
+ const css=read('mobile-dialog.css');
+ const source=read('dust.mjs');
+ for(const page of ['furniture-mission-dialog','furniture-quest-dialog']){
+  assert.ok(source.includes(`classList.add('quest-guide-dialog','${page}')`));
+ }
+ assert.match(css,/\.modal-card > \.modal-body\s*\{[^}]*padding-block-end: calc\(var\(--space-section\) \+ env\(safe-area-inset-bottom, 0px\)\)/);
 });

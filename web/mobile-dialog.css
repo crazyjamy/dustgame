@@ -28,13 +28,13 @@
     padding-block-end: calc(var(--space-section) + env(safe-area-inset-bottom, 0px));
     scrollbar-gutter: auto;
   }
-  /* Nari's and Lumi's notebooks scroll inside their tab panel, so the bottom
+  /* Lumi's notebook scrolls inside its tab panel, so the bottom
      inset moves into that scroller: content runs under the home indicator and
      still ends at the same resting position when scrolled to the end. */
-  #modal[data-presentation="page"] > .modal-card:is(.quest-guide-dialog, .trip-book-dialog) > .modal-body {
+  #modal[data-presentation="page"] > .modal-card.trip-book-dialog > .modal-body {
     padding-block-end: 0;
   }
-  #modal[data-presentation="page"] :is(.trip-book-dialog .trip-book-content, .quest-guide-dialog [role="tabpanel"]:not([hidden])):not(#postcardKindPanel) {
+  #modal[data-presentation="page"] .trip-book-dialog .trip-book-content {
     padding-block-end: calc(var(--space-panel) + var(--space-section) + env(safe-area-inset-bottom, 0px));
   }
   /* Reader actions stay reachable without changing their DOM ownership or
@@ -52,15 +52,11 @@
   }
 }
 
-/* Standalone furniture requirements have no inner tab panel to scroll. */
-#modal[data-presentation="page"] > :is(.furniture-mission-dialog, .furniture-quest-dialog) > .modal-body {
+/* Nari, clues, expansion and furniture use the shared page scroller. */
+#modal[data-presentation="page"] > .quest-guide-dialog > .modal-body {
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-}
-@media (max-width: 767px) {
-  #modal[data-presentation="page"] > .modal-card:is(.furniture-mission-dialog, .furniture-quest-dialog) > .modal-body {
-    padding-block-end: calc(var(--space-section) + env(safe-area-inset-bottom, 0px));
-  }
 }
 
 /* Reading and navigation surfaces share a stable desktop height; compact

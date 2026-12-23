@@ -3362,8 +3362,8 @@ function wishRow({d,w}){
 }
 function dailyWishesContent(wishes){
  const ordered=[...wishes].sort((a,b)=>Number(b.w.ready&&!b.w.done)-Number(a.w.ready&&!a.w.done));
- return `<section class="mission-section nari-wishes" data-card-surface="group" id="dailyWishes" tabindex="-1">
-  <h3 data-card-part="title">${tripCopy('별의 부탁','Star wishes')}</h3>
+ return `<section class="mission-section nari-wishes" id="dailyWishes" tabindex="-1">
+
   ${ordered.length?renderProgressCards(ordered,entry=>entry.w.done,wishRow,taskRowGroup):`<p data-card-part="description">${tripCopy('지금은 남은 부탁이 없어요.','No wishes left right now.')}</p>`}
   <small data-card-part="meta">한국 시간 자정에 바뀌어요.</small></section>`;
 }
@@ -3979,6 +3979,7 @@ function goalPanelContent(){
   hint=roomCostText(choice);
   cta=tripCopy('은하계 확장 보기','View expansion');
  }else if(goal.action==='birth'){
+  title=tripCopy('새 별을 만나볼까요?','Meet a new star');
   hint=tripCopy('재료를 비워 두면 랜덤한 별이 태어나요.','Leave the ingredients empty for a random star.');
  }else if(goal.action==='merge'){
   hint=tripCopy('합칠 두 별을 먼저 확인해요.','Check the pair before merging.');
@@ -3986,11 +3987,17 @@ function goalPanelContent(){
  const alreadyReward=goal.action==='rug'&&rewards.furniture.some(q=>q.f.id==='rug')||goal.action==='room-chapter'&&rewards.chapters.some(c=>c.level===goal.chapter);
  const claim=alreadyReward?(goal.action==='rug'?'data-claim-furniture="rug"':`data-room-reward="${goal.chapter}"`):'';
  const button=alreadyReward?tripCopy('보상 받기','Claim reward'):cta;
+ const meter=(label,value,total)=>total?`<span class="guide-meter"><progress aria-label="${esc(label)}" value="${value}" max="${total}"></progress><small>${value}/${total}</small></span>`:'';
  const currentGoal=`<section class="nari-current-goal" data-card-surface="card">
- <h3 class="current-goal-heading" data-card-part="title"><span aria-hidden="true">${icon('nari')}</span>${tripCopy('지금 할 일','Next step')}</h3>
- <div class="journey-content goal-card"><header><h4 data-section-title class="goal-title">${esc(title)}</h4>${storyParagraph(hint,true)}</header>
- <div class="journey-action"><button data-card-part="action" class="button primary full" ${claim||(short?'data-guide-pet':'data-next-goal')} ${waiting?'disabled':''}>${esc(button)}</button></div></div></section>`;
- const fold=(id,label,body)=>body?`<details class="ui-disclosure" data-story-section="guide-${id}">${disclosureSummary(label)}${body}</details>`:'';
+ <div class="guide-intro"><header><span class="guide-kicker">${tripCopy('지금 할 일','Next step')}</span>
+ <h3 data-section-title class="goal-title" data-card-part="title">${esc(title)}</h3></header>
+ <span class="guide-fairy" aria-hidden="true">${icon('nari')}</span></div>
+ ${storyParagraph(hint,true)}
+ ${pet?meter(tripCopy('반짝이','Sparkles'),state.sparkles,choice?.cost??goal.cost):''}
+ <button data-card-part="action" class="button primary full" ${claim||(short?'data-guide-pet':'data-next-goal')} ${waiting?'disabled':''}>${esc(button)}</button></section>`;
+ const fold=(id,glyph,label,body,value,total)=>body?`<details class="ui-disclosure" data-story-section="guide-${id}">
+ <summary class="ui-disclosure-summary"><span class="guide-symbol">${uiIcon(glyph)}</span>
+ <span class="guide-status"><b>${esc(label)}</b>${meter(label,value,total)}</span>${uiIcon('next')}</summary>${body}</details>`:'';
  if(alreadyReward){
   if(goal.action==='rug')rewards.furniture=rewards.furniture.filter(q=>q.f.id!=='rug');
   else rewards.chapters=rewards.chapters.filter(c=>c.level!==goal.chapter);
@@ -3999,9 +4006,9 @@ function goalPanelContent(){
  const wishes=rewards.wishes.filter(({w})=>!w.ready||w.done);
  const count=wishes.filter(({w})=>!w.done).length;
  return currentGoal+
-  fold('rewards',tripCopy(`받을 보상 ${rewards.count}개`,`Ready to claim · ${rewards.count}`),todayRewards(rewards))+
-  fold('wishes',tripCopy(`오늘 남은 부탁 ${count}개`,`Wishes left today · ${count}`),dailyWishesContent(wishes))+
-  fold('memory',tripCopy('작은 쉼터의 기억','Shelter memories'),shelterTutorialCard(alreadyReward?null:goal));
+  fold('rewards','sparkle',tripCopy(`받을 보상 ${rewards.count}개`,`Ready to claim · ${rewards.count}`),todayRewards(rewards))+
+  fold('wishes','heart',tripCopy('오늘의 부탁','Today’s wishes'),dailyWishesContent(wishes),rewards.wishes.length-count,rewards.wishes.length)+
+  fold('memory','story',tripCopy('작은 쉼터의 기억','Shelter memories'),shelterTutorialCard(alreadyReward?null:goal),memoryProgress(state).pieces,3);
 }
 function syncGoalPanel(panel){
  nextGoalDeadline=goalDeadline(Date.now());
@@ -4163,8 +4170,8 @@ function shelterTutorialCard(goal=null){
   const sameGoal=!memory.canRead&&goal&&(memory.next===1&&['birth','merge','duplicate','match-stored','match-survey'].includes(goal.action)||memory.next===2&&state.roomLevel<3&&goal.action==='room'||memory.next===3&&goal.action==='adventure');
   if(!sameGoal)nextAction=`<button type="button" class="memory-action" data-card-part="action" ${target}><span class="memory-action-copy"><small>${tripCopy('다음 할 일','Next step')}</small><b>${esc(action)}</b></span>${uiIcon('next')}</button>`;
  }
- return `<section class="shelter-memory-card mission-section" data-card-surface="card" aria-label="${tripCopy('튜토리얼','Tutorial')}"><button type="button" class="mission-entry memory-overview" data-card-part="action" data-room-memory>
-  ${uiIcon('story')}<span class="memory-action-copy"><small data-card-part="meta">${tripCopy('튜토리얼','Tutorial')}</small><b data-card-part="title">${tripCopy('작은 쉼터의 기억','Memories of the little shelter')}</b></span><small data-card-part="meta">${tripCopy(`기억 ${memory.pieces}/3`,`Memories ${memory.pieces}/3`)}</small>
+ return `<section class="shelter-memory-card mission-section" aria-label="${tripCopy('튜토리얼','Tutorial')}"><button type="button" class="mission-entry memory-overview" data-card-part="action" data-room-memory>
+  <span class="memory-action-copy"><b data-card-part="title">${tripCopy('튜토리얼 이야기 보기','View tutorial stories')}</b></span>
   ${uiIcon('next')}</button>${nextAction}
   <div class="memory-conditions" role="list" aria-label="${tripCopy('기억 복원 미션','Memory restoration missions')}">${checklist}</div>
  </section>`;

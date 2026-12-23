@@ -556,3 +556,15 @@
     padding-block-start: var(--space-related);
   }
 }
+#modal .galaxy-stories .chapter-list-row :is(b,small) {
+  word-break: keep-all;
+  text-wrap: balance;
+}
+@media (max-width: 360px) {
+  #modal .galaxy-stories .growth-timeline {
+    padding-inline: var(--space-related);
+  }
+  #modal .galaxy-stories .growth-step .chapter-list-row {
+    padding-inline: var(--space-action);
+  }
+}

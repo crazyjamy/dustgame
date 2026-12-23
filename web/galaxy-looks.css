@@ -214,7 +214,7 @@
 
 /* Current expansion is actionable; later milestones and optional planning costs
    share the chapter surface without repeating completed/current rows. */
-:is(#main,#modal) .galaxy-expansion .room-next-unlocks {
+:is(#main,#modal) :is(.galaxy-expansion,.growth-summary) .room-next-unlocks {
   display: grid;
   gap: var(--space-caption);
   margin: 0;
@@ -281,7 +281,7 @@
   padding-block-start: var(--space-action);
   border-block-start: 1px solid var(--color-border-subtle);
 }
-#modal #roomList[data-compact] :is(.galaxy-story-heading, [data-growth-result] > :is(h3,p)) {
+#modal #roomList[data-compact] :is(.galaxy-story-heading, .growth-summary) {
   padding-inline: var(--space-panel);
 }
 #modal .galaxy-stories .galaxy-shortcuts:has(+ .galaxy-archive[open]) { display: none; }
@@ -352,7 +352,7 @@
   padding-inline: var(--space-panel);
   padding-block-end: var(--space-panel);
 }
-:is(#main,#modal) [data-expansion-sky] {
+:is(#main,#modal) :is([data-expansion-sky],[data-growth-sky]) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -360,11 +360,11 @@
   padding: var(--space-action) var(--space-panel);
   background: var(--color-surface-inset);
 }
-[data-expansion-sky] .level-horizon {
+:is([data-expansion-sky],[data-growth-sky]) .level-horizon {
   z-index: -1;
   mask-image: linear-gradient(to right,transparent, var(--color-glass-overlay));
 }
-:is(#main,#modal) [data-expansion-sky] h3 {
+:is(#main,#modal) :is([data-expansion-sky],[data-growth-sky]) h3 {
   margin: 0;
   color: var(--color-text-primary);
   font-size: var(--type-item-title);
@@ -380,13 +380,13 @@
   font-weight: var(--type-weight-semibold);
   color: var(--color-text-primary);
 }
-:is(#main,#modal) .galaxy-expansion details.ui-disclosure,
+:is(#main,#modal) :is(.galaxy-expansion,.growth-summary) details.ui-disclosure,
 :is(#main,#modal) details.galaxy-current {
   background: transparent;
   padding: 0;
   margin-block: 0;
 }
-:is(#main,#modal) .galaxy-expansion .ui-disclosure-summary {
+:is(#main,#modal) :is(.galaxy-expansion,.growth-summary) .ui-disclosure-summary {
   color: var(--color-action-primary);
   font-size: var(--text-body);
 }
@@ -434,7 +434,7 @@
   text-wrap: balance;
 }
 @media (max-width: 360px) {
-  :is(#main,#modal) [data-expansion-sky] {
+  :is(#main,#modal) :is([data-expansion-sky],[data-growth-sky]) {
     padding: var(--space-related);
   }
   :is(#main,#modal) .galaxy-expansion {
@@ -495,3 +495,32 @@
 }
 #modal #roomList .galaxy-plan > .ui-disclosure-summary::after { content: none; }
 #modal #roomList .galaxy-plan > summary > .ui-icon { color: var(--color-action-primary); }
+
+:is(#main,#modal) .growth-summary {
+  display: grid;
+  gap: var(--space-related);
+  text-align: start;
+}
+:is(#main,#modal) [data-growth-sky] small {
+  color: var(--color-action-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion,.simple-effects) [data-growth-sky] .level-horizon {
+    animation: growth-sunrise var(--motion-duration-extra-long3) var(--motion-easing-emphasized-decelerate);
+  }
+}
+@keyframes growth-sunrise {
+  from { opacity: 0; transform: translateY(35%); }
+  60% { filter: brightness(1.8); }
+}
+/* 확장 직후에는 도달한 하늘만 강조한다. */
+:is(#main,#modal) [data-growth-result] + .galaxy-expansion [data-expansion-sky] {
+  background: transparent;
+  border-radius: var(--radius-flat);
+  border-block-start: 1px solid var(--color-border-subtle);
+  padding: var(--space-panel) 0 0;
+}
+[data-growth-result] + .galaxy-expansion .level-horizon { display: none; }
+#main .shop-galaxy-body [data-growth-result] [data-room-story] {
+  padding-inline: 0;
+}

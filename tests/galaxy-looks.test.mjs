@@ -301,7 +301,10 @@ test('focused growth map keeps only future planning rows and each actionable unl
    const result=Function(...Object.keys(values),code+';return expansionReceipt(currentRoom({...state,roomLevel:state.roomLevel-1}))')(...Object.values(values));
    assert.equal((result.match(/data-room-story=/g)||[]).length,1);
    assert.ok(result.includes(`data-room-story="${level}"`));
-   assert.doesNotMatch(result,/data-upgrade-room|undefined|NaN|Lv.101/);
+   assert.equal((result.match(/data-growth-sky/g)||[]).length,1);
+   assert.ok(result.includes(`Lv.${level-1} → Lv.${level}`));
+   assert.equal(result.includes(t===ko?'마지막 은하계 도착':'Final galaxy reached'),level===100);
+   assert.doesNotMatch(result,/data-room-reward|data-upgrade-room|undefined|NaN|Lv.101/);
    if(level===10){
     assert.match(result,t===ko?/공간 2 열림/:/Zone 2 opens/);
     assert.match(result,t===ko?/별빛 공방 열림/:/Starlight Studio opens/);

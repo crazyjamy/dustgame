@@ -2669,8 +2669,25 @@ function expansionReceipt(previous){
  delta(tripCopy('가구 자리','Furniture slots'),furnitureLimit(previous.level),furnitureLimit(n));
  delta(tripCopy('보관함','Storage'),previous.storage,room.storage);
  if(room.bonus>previous.bonus)gains.push(tripCopy('골드 보상','Gold bonus')+' '+previous.bonus+'% → '+room.bonus+'%');
- const link=storyRow({surface:'row',title:galaxyStoryTitle(galaxyStory(n)),label:tripCopy('새 이야기 읽기','Read new story'),action:`data-room-story="${n}"`,unread:true});
- return `<section data-growth-result data-card-surface="row" data-card-layout="related" role="status"><h3 data-card-part="title">Lv.${n} · ${tripCopy('확장 완료','Expansion complete')}</h3>${features.length?`<p data-card-part="description">${features.join(' · ')}</p>`:''}${gains.length?`<p data-card-part="meta">${gains.join(' · ')}</p>`:''}${link}</section>`;
+ const story=galaxyStory(n);
+ const label=story.chapter?tripCopy('새 이야기 읽고 보상 받기','Read new story to claim reward'):tripCopy('새 이야기 읽기','Read new story');
+ const link=storyRow({surface:'row',title:galaxyStoryTitle(story),label,action:`data-room-story="${n}"`,unread:true});
+ const title=n===100?tripCopy('마지막 은하계 도착','Final galaxy reached'):tripCopy('확장 완료','Expansion complete');
+ const unlocks=features.length>1?`<details class="ui-disclosure">
+  ${disclosureSummary(tripCopy('새로 열린 항목 '+features.length+'개',features.length+' new unlocks'))}
+  <ul class="room-next-unlocks">${features.map(item=>`<li>${item}</li>`).join('')}</ul>
+ </details>`:features.length?`<p data-card-part="description">${features[0]}</p>`:'';
+ return `<section data-growth-result data-card-surface="row" data-card-layout="related" tabindex="-1" aria-labelledby="growth-title">
+  <div class="growth-summary">
+   <header data-growth-sky role="status">
+    <small data-card-part="meta">${title}</small>
+    <h3 id="growth-title" data-card-part="title">Lv.${previous.level} → Lv.${n}</h3>
+   </header>
+   ${gains.length?`<div class="expansion-gains" data-card-part="description">${gains.map(item=>`<span>${item}</span>`).join('')}</div>`:''}
+   ${unlocks}
+  </div>
+  ${link}
+ </section>`;
 }
 function currentGalaxyDetails(r,shop=false){
  const {used,free,away}=starSpaceCounts(r);
@@ -2809,14 +2826,20 @@ function showExpansionResult(previous){
  const anchor=roomDialogOpen?$('#roomList .rooms-intro'):$('.shop-galaxy-body');
  if(!anchor)return;
  anchor.insertAdjacentHTML(roomDialogOpen?'afterend':'afterbegin',expansionReceipt(previous));
- const result=$('[data-growth-result]');
- const duplicate=$('#roomList [data-galaxy-next-story]');
+ const root=roomDialogOpen?$('#roomList'):anchor;
+ const result=root.querySelector('[data-growth-result]');
+ root.querySelector('.room-map-final')?.remove();
+ const archive=root.querySelector('.galaxy-archive');
+ if(archive)archive.open=false;
+ const duplicate=root.querySelector('[data-galaxy-next-story]');
  if(duplicate?.dataset.roomStory===String(state.roomLevel)){
   const shortcuts=duplicate.closest('.galaxy-shortcuts');
   duplicate.remove();
   if(!shortcuts.childElementCount)shortcuts.remove();
  }
- result.scrollIntoView({block:'center'});
+ showHorizon(result.querySelector('[data-growth-sky]'),currentRoom(state));
+ result.focus({preventScroll:true});
+ result.scrollIntoView({block:'center',behavior:'instant'});
  return true;
 }
 function refreshRooms(){

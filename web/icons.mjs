@@ -64,14 +64,19 @@ const materialShapes = {
  moonstone: `<path d="m7 29 6-10 19-4 12 9-2 12-22 4-12-4Z" fill="#707784" fill-opacity=".75"/><path d="m8 29 13 4 21-7m-21 7-1 7"/><path d="m18 22 2-1m7-1 2 1m3 6 2-1m-9-1 1-1" stroke="#cad2d9"/>`,
 };
 
-// Shared fairy portraits: original rounded silhouettes, soft star-like shading.
+// Shared fairy portraits: shared facial expressions and individual silhouettes.
 const FAIRIES = {
   keeper: {color:'#b9dcf5', light:'#f4fbff', shade:'#887ad1',
     body:'M32 6C19 3 8 14 8 27C8 40 20 47 32 42C39 39 43 32 41 27C40 24 37 29 32 25C23 19 25 10 32 6Z',
     eyes:[19,27,30]},
-  fairy: {color:'#f6ca79', light:'#fff7db', shade:'#d89253',
-    body:'M26 4C34 10 30 18 37 15C45 24 47 32 42 39C36 48 16 49 10 39C4 29 12 20 18 15C17 22 23 23 25 16C27 11 28 7 26 4Z',
-    eyes:[21,31,31]},
+  fairy: {color:'#ffcd58', light:'#fff9ce', shade:'#dd782c',
+    body:'M10 37C18 30 10 13 27 13S36 30 44 37Q48 42 40 43Q27 46 14 43Q6 42 10 37Z',
+    detail:`<circle cx="27" cy="44" r="5" fill="#ffac39"/>
+      <path fill="#ff9040" d="M27 17Q18 14 23 7L25 10Q29 6 28 1Q40 12 27 17Z"/>
+      <path fill="#fff29a" d="M27 16Q24 14 29 9Q32 14 27 16Z"/>`,
+    trim:`<path d="M12 38Q27 42 42 38" stroke="#fff4ae" stroke-width="3" stroke-linecap="round"/>
+      <path d="M27 13L30 18L27 23L24 18Z" fill="#fffcee"/>`,
+    eyes:[21,33,28]},
   nari: {color:'#d0bdf0', light:'#fff4ff', shade:'#9578ce',
     body:'M30 5C35 3 38 9 34 12C27 17 40 20 43 29C47 41 37 46 30 43C26 48 17 46 14 41C6 41 5 32 10 25C15 17 25 15 25 9Q26 5 30 5Z',
     eyes:[20,30,29]}
@@ -84,10 +89,15 @@ export function fairyArt(id,cls=''){
  const [left,right,y]=f.eyes;
  return `<svg class="material-icon fairy-art ${cls}" data-fairy="${id}" viewBox="0 0 56 52" fill="none" stroke="none" aria-hidden="true">
  <defs><radialGradient id="${key}" cx="32%" cy="23%" r="84%"><stop stop-color="${f.light}"/><stop offset=".55" stop-color="${f.color}"/><stop offset="1" stop-color="${f.shade}"/></radialGradient><linearGradient id="${key}-wing" x2="0" y2="1"><stop stop-color="${f.light}" stop-opacity=".85"/><stop offset="1" stop-color="${f.shade}" stop-opacity=".38"/></linearGradient></defs>
- <g class="fairy-wings" fill="url(#${key}-wing)"><path class="mission-wing mission-wing-left" d="M15 25C3 9 0 19 5 30Q9 35 15 31Z"/><path class="mission-wing mission-wing-right" d="M39 25C51 9 54 19 49 30Q45 35 39 31Z"/></g>
- <path d="${f.body}" fill="url(#${key})"/>
- <g fill="#554467"><ellipse cx="${left}" cy="${y}" rx="1.6" ry="2.2"/><ellipse cx="${right}" cy="${y}" rx="1.6" ry="2.2"/></g>
- <path d="M${(left+right)/2-2} ${y+4}q2 2 4 0" stroke="#554467" stroke-width=".9" stroke-linecap="round"/>
+ <g class="fairy-pose"><g class="fairy-wings" fill="url(#${key}-wing)"><path class="mission-wing mission-wing-left" d="M15 25C3 9 0 19 5 30Q9 35 15 31Z"/><path class="mission-wing mission-wing-right" d="M39 25C51 9 54 19 49 30Q45 35 39 31Z"/></g>
+ ${f.detail||''}<path d="${f.body}" fill="url(#${key})"/>
+ ${f.trim||''}
+ <g class="fairy-eyes" fill="#554467"><ellipse cx="${left}" cy="${y}" rx="1.6" ry="2.2"/><ellipse cx="${right}" cy="${y}" rx="1.6" ry="2.2"/></g>
+ <g class="fairy-joy" display="none">
+  <path d="M${left-2} ${y+1}q2 -4 4 0M${right-2} ${y+1}q2 -4 4 0" fill="none" stroke="#554467" stroke-width="1.8" stroke-linecap="round"/>
+  <g fill="#ff807c" opacity=".72"><ellipse cx="${left-2}" cy="${y+4}" rx="2.6" ry="1.5"/><ellipse cx="${right+2}" cy="${y+4}" rx="2.6" ry="1.5"/></g>
+ </g>
+ <path d="M${(left+right)/2-2} ${y+4}q2 2 4 0" stroke="#554467" stroke-width="1.2" stroke-linecap="round"/></g>
  </svg>`;
 }
 

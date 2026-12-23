@@ -18,9 +18,10 @@ test('fairies share shaded portrait renderer with distinct shapes and unique gra
  assert.match(source,/function missionFairyArt\(\)\{return icon\('nari'\);\}/);
 });
 
-test('Moa solar flame differs from star silhouette and welcome guide keeps optional exits',()=>{
+test('Moa flame-topped bell differs from star silhouette and welcome guide keeps optional exits',()=>{
  const moa=icon('fairy');
- assert.match(moa,/M26 4C34 10 30 18 37 15/);
+ assert.match(moa,/M10 37C18 30 10 13 27 13/);
+ assert.match(moa,/M27 17Q18 14 23 7/);
  assert.match(moa,/data-fairy="fairy"/);
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const guide=source.slice(source.indexOf('function quickStart('),source.indexOf('function recoveryNotice('));
@@ -49,4 +50,18 @@ test('welcome copy separates sparkle care from merging and names the English rep
  assert.doesNotMatch(source,/body.querySelector\('\[data-quick-start\] b'\).textContent=welcomeGuideLabel\(\)/);
  assert.match(source,/tripCopy\('게임 사용법','Welcome guide'\)/);
  assert.match(source,/'자세한 게임 설명','id="guide"'/);
+});
+
+test('home fairies keep reward expressions when movement is reduced',()=>{
+ const css=readFileSync(new URL('../web/dust-growth.css',import.meta.url),'utf8');
+ for(const id of ['keeper','fairy','nari']){
+  const art=icon(id);
+  assert.match(art,/class="fairy-eyes"/);
+  assert.match(art,/class="fairy-joy" display="none"/);
+ }
+ const reactions=css.slice(css.indexOf('.dust-room :is(.room-fairy[data-badge='));
+ const [faces,motion]=reactions.split('@media (prefers-reduced-motion: no-preference)');
+ assert.match(faces,/room-fairy.*adventure-keeper.*quest-guide\.has-reward.*fairy-joy.*display: inline/);
+ assert.match(motion,/html:not\(\.reduce-motion, .simple-effects\).*fairy-pose/);
+ for(const name of ['moa-ring','lumi-welcome','nari-nod'])assert.ok(motion.includes('@keyframes '+name));
 });

@@ -97,6 +97,10 @@ export function updateFairies(root,director,t){
     svg.dataset.homecoming=String(start);
    }
   }
+  // Joy can be a persistent badge or a one-shot return. Only the former can idle.
+  const resting=!director.event(id)&&(mood==='calm'||mood==='joy');
+  if(resting&&svg.dataset.resting===undefined)svg.dataset.resting='';
+  if(!resting&&svg.dataset.resting!==undefined)delete svg.dataset.resting;
   showMood(svg,mood);
  }
 }

@@ -77,7 +77,7 @@ export function fairyArt(id,cls=''){
  const key='fairy-'+id+'-'+(++fairySerial),fill='url(#'+key+')',glow='url(#'+key+'-light)';
  const ring=front=>`<g class="nari-ring"><g transform="rotate(-14 28 22)">
   <path d="M3 22A25 9 0 0 ${front?0:1} 53 22" fill="none" stroke="url(#${key}-ring)" stroke-width="3.1"/>
-  ${front?'<circle cx="13" cy="29.2" r="1.5" fill="#ffd881"/><path fill="#fff6c8" d="M43 25L44 28L47 29L44 30L43 33L42 30L39 29L42 28Z"/>':''}
+  ${front?'<circle cx="13" cy="29.2" r="1.5" fill="#ffd881"/><path class="nari-gem" fill="#fff6c8" d="M43 25L44 28L47 29L44 30L43 33L42 30L39 29L42 28Z"/>':''}
  </g></g>`;
  const silhouette=moon?
   'M31 4C18 1 6 10 6 22C6 34 18 41 30 37C37 35 42 29 42 22C33 26 23 14 31 4Z':

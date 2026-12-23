@@ -12,7 +12,7 @@ const idle={
 };
 export function fairyDirector(now){
  const ids=Object.keys(idle),pending=new Map(),active=new Map(),turns={fairy:0,keeper:0,nari:0};
- let next=now+8000,cursor=0;
+ let next=now+8000,cursor=0,nextGreeting=0,preferred='keeper';
  function touch(t){
   next=t+8000;
   for(const [id,item] of active)if(item.idle)active.delete(id);
@@ -25,7 +25,14 @@ export function fairyDirector(now){
    pending.set(id,{event,mood,expiry:t+120000});
   }
  }
- function frame(t,visible,ready){
+ function frame(t,visible,ready,allowGreeting=true){
+  const available=id=>visible.has(id)&&!ready.has(id);
+  // A new badge or a missing partner cancels both halves of the same exchange.
+  const partner=active.get('fairy')?.partner;
+  if(partner&&(!allowGreeting||!available('fairy')||!available(partner))){
+   active.delete('fairy');
+   active.delete(partner);
+  }
   for(const [id,item] of active)if(t>=item.until||!visible.has(id)||(item.idle&&ready.has(id)))active.delete(id);
   for(const [id,item] of pending){
    pending.delete(id);
@@ -37,7 +44,18 @@ export function fairyDirector(now){
    next=t+6500;
    for(let n=0;n<ids.length;n++){
     const id=ids[cursor++%ids.length];
-    if(!visible.has(id)||ready.has(id))continue;
+    if(!available(id))continue;
+    if(id==='fairy'&&allowGreeting&&t>=nextGreeting){
+     const partner=[preferred,preferred==='keeper'?'nari':'keeper'].find(available);
+     if(partner){
+      const timing={idle:true,started:t,until:t+2000};
+      active.set(id,{...timing,event:'wave',mood:'eager',partner});
+      active.set(partner,{...timing,event:'reply',mood:'calm'});
+      preferred=partner==='keeper'?'nari':'keeper';
+      nextGreeting=t+32000;
+      break;
+     }
+    }
     active.set(id,{mood:idle[id][turns[id]++%idle[id].length],until:t+3300,idle:true});
     break;
    }
@@ -73,7 +91,7 @@ export function showMood(svg,mood){
  svg.dataset.mood=mood;
 }
 
-export function updateFairies(root,director,t){
+export function updateFairies(root,director,t,allowGreeting=true){
  const icons=['fairyCollect','adventureDoor','roomQuestGuide'].map(id=>root.getElementById(id)?.querySelector('svg[data-fairy]')).filter(Boolean);
  const ready=new Set(),visible=new Set();
  for(const svg of icons){
@@ -81,9 +99,16 @@ export function updateFairies(root,director,t){
   visible.add(svg.dataset.fairy);
   if(button?.dataset.badge||button?.classList.contains('has-reward'))ready.add(svg.dataset.fairy);
  }
- const frame=director.frame(t,visible,ready);
+ const frame=director.frame(t,visible,ready,allowGreeting);
  for(const svg of icons){
   const id=svg.dataset.fairy,mood=frame[id];
+  const event=director.event(id);
+  if(event==='wave'||event==='reply'){
+   if(svg.dataset.greeting!==event){
+    svg.style.setProperty('--greeting-elapsed',(director.started(id)-t)+'ms');
+    svg.dataset.greeting=event;
+   }
+  }else if(svg.dataset.greeting!==undefined)delete svg.dataset.greeting;
   if(id==='fairy'&&mood==='proud'&&svg.dataset.mood!==mood){
    svg.style.setProperty('--moa-elapsed',(director.started(id)-t)+'ms');
   }

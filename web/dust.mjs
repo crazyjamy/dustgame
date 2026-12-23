@@ -136,7 +136,11 @@ let dustFilter='all',postcardKind='adventure',postcardRoute='all',postcardShowMi
 let roomDialogOpen=false,lifeLastTick=0,hidePlacementStars=false,placementMode=false;
 const guides=fairyDirector(Date.now());
 if(offlineReturn)guides.signal('welcome',Date.now());
-for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>guides.touch(Date.now()),{capture:true,passive:true});
+for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>{
+ const now=Date.now(),greeting=guides.event('fairy')==='wave';
+ guides.touch(now);
+ if(greeting)updateFairies(document,guides,now,false);
+},{capture:true,passive:true});
 let nextIdleEmotion=Date.now()+12000,pendingEmotionReturn=null,idleSerial=0;
 const idleRotation=createIdleRotation();
 let collectionTab='dust',shopTab='furniture',storageTab='stars',adventureDialogOpen=false;
@@ -1572,7 +1576,7 @@ function tick(finish=true){
  if(clock){if(seconds){clock.textContent=seconds+'초 뒤 돌아와요';clock.previousElementSibling.value=clock.previousElementSibling.max-seconds;}else openTrips('discover');}}
  if(finish&&!document.hidden){
   tickLife();maybeShowReturnBook();
-  if(page==='room'&&!placementMode&&!roomDrag&&$('#modal').classList.contains('hidden'))updateFairies(document,guides,Date.now());
+  if(page==='room'&&!placementMode&&!roomDrag&&$('#modal').classList.contains('hidden'))updateFairies(document,guides,Date.now(),!reduced.matches&&userPrefs.visualEffects);
  }
  if(!finish||page==='explore'||!state.pending)return;
  const result=finishMix(state);
@@ -2184,7 +2188,7 @@ function activateRoomDrag(d){
  d.gesture=placementMode||d.gesture.phase==='moving'?d.gesture:armGesture(d.gesture,performance.now(),d.holdMs);if(d.gesture.phase!=='moving')return;
  if(!placementMode&&d.el.dataset.roomItem==='dust'&&!reduced.matches&&userPrefs.visualEffects){
   // A pointer press cancels idle expressions before their next scheduled tick.
-  updateFairies(document,guides,Date.now());
+  updateFairies(document,guides,Date.now(),!reduced.matches&&userPrefs.visualEffects);
   d.gaze=startFairyGaze(document);
  }
  const temporary=rewardSpeech.has(d.el)?d.el.getBoundingClientRect():null;

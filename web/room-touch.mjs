@@ -65,14 +65,16 @@ export function touchRoomStar(host,d,still,hint,state,onReturn,origin){
  function layout(){
   if(!panel.isConnected||!host.isConnected||!host.matches('.selected'))return cancel();
   const box=field.getBoundingClientRect(),dock=panel.getBoundingClientRect().top;
+  const left=host.offsetLeft,top=host.offsetTop,width=host.offsetWidth;
+  const height=prompt.isConnected?prompt.offsetHeight:0;
+  const parentTop=prompt.isConnected?panel.parentNode.getBoundingClientRect().top:0;
   const center=Math.max(box.top+82,Math.min(box.top+box.height/2,dock-96));
-  host.style.setProperty('--touch-x',(box.width/2-host.offsetLeft-driftX)+'px');
-  host.style.setProperty('--touch-y',(center-box.top-host.offsetTop-driftY)+'px');
-  host.style.setProperty('--touch-scale',Math.min(2.6,Math.max(1,88/host.offsetWidth)));
+  host.style.setProperty('--touch-x',(box.width/2-left-driftX)+'px');
+  host.style.setProperty('--touch-y',(center-box.top-top-driftY)+'px');
+  host.style.setProperty('--touch-scale',Math.min(2.6,Math.max(1,88/width)));
   if(!prompt.isConnected)return;
-  const height=prompt.offsetHeight;
   const y=center+66+height<=dock-8?center+66:center-66-height;
-  prompt.style.setProperty('--hint-top',(Math.max(box.top+8,y)-panel.parentNode.getBoundingClientRect().top)+'px');
+  prompt.style.setProperty('--hint-top',(Math.max(box.top+8,y)-parentTop)+'px');
  }
  const label=host.getAttribute('aria-label');
  const veil=document.createElement('div');
@@ -83,6 +85,9 @@ export function touchRoomStar(host,d,still,hint,state,onReturn,origin){
  prompt.textContent=hint;
  prompt.onclick=reply;
  veil.setAttribute('aria-hidden','true');
+ // Read the initial position before changing the overlay or pickup layers.
+ // ResizeObserver keeps the same calculation for later viewport changes.
+ layout();
  const pickups=[...field.querySelectorAll('.daily-sparkle-drops:not([inert]),.gold-slot:not([inert])')];
  for(const item of pickups){
   item.inert=true;
@@ -168,7 +173,6 @@ export function touchRoomStar(host,d,still,hint,state,onReturn,origin){
  }
  host.classList.toggle('touch-young',rank<3);
  current={host,cancel,reply};
- layout();
  observer.observe(field);
  observer.observe(panel);
  host.dataset.touchPhase='prepare';

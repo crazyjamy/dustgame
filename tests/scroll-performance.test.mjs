@@ -71,12 +71,25 @@ test('gold UI skips absent controls but still sums all stars for Moa',()=>{
 });
 
 test('room selection paints a single final pickup layout and normal ticks reuse it',()=>{
- const layer={},calls=[];
+ const layer={},calls=[],origin={left:12,top:24};
  const ctx={document:{querySelectorAll:()=>[]},$:id=>id==='.care-mode #dailySparkleDrops'?layer:null,
   state:{dusts:[{uid:1}]},goldProduction:()=>({cycles:1,amount:12}),
-  placeRoomPickups:ready=>calls.push(['place',ready.get(1)]),syncRoomPickups:(el,ready)=>calls.push(['sync',ready.get(1)])};
+  placeRoomPickups:ready=>{calls.push(['place',ready.get(1)]);return origin},syncRoomPickups:(el,ready)=>calls.push(['sync',ready.get(1)])};
  vm.runInNewContext(block('function updateGoldUI(', 'function showCurrencyGain('),ctx);
- ctx.updateGoldUI(true);
- ctx.updateGoldUI();
+ assert.equal(ctx.updateGoldUI(true),origin);
+ assert.equal(ctx.updateGoldUI(),undefined);
  assert.deepEqual(calls,[['place',12],['sync',12]]);
+});
+
+test('settling rewards cancels tracked effects only, without querying the layout tree',()=>{
+ const layer={},field={querySelector:()=>layer},events=[];
+ const dropAnimations=new WeakMap([[layer,new Set([{cancel:()=>events.push('drop')}])]]);
+ const roomFlights=new Map([[{remove:()=>events.push('remove')},{cancel:()=>events.push('flight')}]]);
+ const ctx={dropAnimations,roomFlights};
+ vm.runInNewContext(block('function settleRoomRewards(', 'function showCurrencyGain('),ctx);
+ ctx.settleRoomRewards(field);
+ ctx.settleRoomRewards(field);
+ assert.deepEqual(events,['drop','flight','remove']);
+ assert.equal(dropAnimations.has(layer),false);
+ assert.equal(roomFlights.size,0);
 });

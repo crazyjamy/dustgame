@@ -100,6 +100,7 @@ let lastGameSnapshot=null,saveConflict=false,committing=false;
 
 const pickupLayouts=new WeakMap(),rewardSpeech=new WeakMap();
 const claimRoomPickup=createPickupGuard();
+const dropAnimations=new WeakMap(),roomFlights=new Map();
 let state,activeScene=null,saveBlocked=false,damagedRaw=null,migrationBackupFailed=false;
 try {
  const raw=gameStorage().getItem(KEY);
@@ -1774,9 +1775,10 @@ function updateGoldUI(reposition=false){
   const production=goldProduction(state,d,now);
   if(!production.paused&&production.cycles>0)ready.set(d.uid,production.amount);
  }
+ let seatOrigin;
  if(shared){
   // Selecting a star changes the dock geometry. Paint only the final layout.
-  if(reposition)placeRoomPickups(ready);
+  if(reposition)seatOrigin=placeRoomPickups(ready);
   else syncRoomPickups(shared,ready);
  }
  else slots.forEach(el=>{
@@ -1812,18 +1814,20 @@ function updateGoldUI(reposition=false){
   const button=timer.closest('button'),accessible=p.cycles?`${p.amount} 골드 받기 가능 · 골드 안내`:`${seconds}초 뒤 골드 · 골드 안내`;
   if(button.getAttribute('aria-label')!==accessible)button.setAttribute('aria-label',accessible);
  }
+ return seatOrigin;
 }
 // Leave the accessible amount and actual pickup targets in place. Only the
 // decorative icon animations yield to the next action.
 function settleRoomRewards(field){
  const layer=field.querySelector('#dailySparkleDrops');
- for(const a of layer?.getAnimations?.({subtree:true})??[]){
-  if(a.id==='daily-drop')a.cancel();
- }
- for(const token of document.querySelectorAll('.currency-flight[data-room-flight]')){
-  for(const a of token.getAnimations())a.cancel();
+ // getAnimations() forces a style update for the whole room during selection.
+ for(const animation of dropAnimations.get(layer)??[])animation.cancel();
+ dropAnimations.delete(layer);
+ for(const [token,animation] of roomFlights){
+  animation.cancel();
   token.remove();
  }
+ roomFlights.clear();
 }
 function showCurrencyGain(source,rewards,event){
  const from=source?.getBoundingClientRect();
@@ -1867,7 +1871,6 @@ function flyCurrency(source,kind,x,y){
  const dx=to.left+to.width/2-x,dy=to.top+to.height/2-y;
  const token=document.createElement('span');
  token.className='currency-flight currency-flight-'+kind;
- if(source.closest('.room-playfield'))token.dataset.roomFlight='';
  token.setAttribute('aria-hidden','true');
  token.style.left=x+'px';
  token.style.top=y+'px';
@@ -1882,7 +1885,9 @@ function flyCurrency(source,kind,x,y){
    {transform:`translate(${dx*.68}px, ${dy*.63-12}px) scale(.9)`,opacity:1,offset:.72},
    {transform:`translate(${dx}px, ${dy}px) scale(.4)`,opacity:0,offset:1},
  ],{duration:motionMs(timing,'currency-flight'),delay:kind==='sparkle'&&!isDrop?motionMs(timing,'duration-short2'):0,easing:timing.getPropertyValue('--motion-easing-currency-flight').trim()});
- flight.finished.then(()=>token.remove(),()=>token.remove());
+ if(source.closest('.room-playfield'))roomFlights.set(token,flight);
+ const remove=()=>{roomFlights.delete(token);token.remove()};
+ flight.finished.then(remove,remove);
 }
 async function earnGold(uid=null,source=null,event){
  const before=structuredClone(state);
@@ -2032,13 +2037,17 @@ document.addEventListener('click',event=>{
  if(!event.target.closest('#dustPopup, .room-dust'))hideDustPopup();
 },true);
 function focusRoomDust(uid,showPopup=false,direct=false){
- const origin=direct&&document.querySelector(`[data-dust="${uid}"]`)?.getBoundingClientRect();
- const touch=()=>{
+ // Grid stars have fixed homes. Measure one only if the dock actually
+ // displaces it, in the same layout pass as the other blockers.
+ const tapped=direct&&document.querySelector(`[data-dust="${uid}"]`);
+ const fixed=tapped&&tapped.closest('.dense-life')&&!tapped.matches('[data-dock-seat],[data-touch-phase],.moving-item');
+ const origin=tapped&&!fixed?tapped.getBoundingClientRect():null;
+ const touch=seatOrigin=>{
   if(!direct||placementMode)return;
   const host=$('.room-dust.selected');
   if(!host)return;
   settleRoomRewards(host.closest('.room-playfield'));
-  touchRoomStar(host,selected(),reduced.matches||!userPrefs.visualEffects,tripCopy('한 번 더 톡','Tap again'),state,placeRoomPickups,origin);
+  touchRoomStar(host,selected(),reduced.matches||!userPrefs.visualEffects,tripCopy('한 번 더 톡','Tap again'),state,placeRoomPickups,origin??seatOrigin);
  };
  if(showPopup&&!placementMode&&uid===dustPopupUid&&uid===state.selectedUid&&$('#dustPopupName'))return touch();
  cancelRoomTouch();
@@ -2066,7 +2075,9 @@ function focusRoomDust(uid,showPopup=false,direct=false){
   enterSurface(popup.firstElementChild);
   enterSections(popup.firstElementChild);
  }
- updateLifeView();watchRoomSpeech();updateGoldUI(true);touch();
+ updateLifeView();watchRoomSpeech();
+ const seatOrigin=updateGoldUI(true);
+ touch(seatOrigin);
 }
 function adventureDoor(){return `<button class="adventure-keeper" id="adventureDoor" data-badge="" aria-label="은하계 요정 루미 · 탐험 관리"><span class="keeper-gate" aria-hidden="true">${icon('residents')}</span><span class="keeper-character">${icon('keeper')}</span><b>모험 관리인 루미</b><small>탐험 수첩</small><span id="adventureDoorStatus">별을 이곳으로 ↗</span></button>`;}
 function rewardAmount(symbol, label, amount, kind='material'){
@@ -3153,11 +3164,13 @@ function placeRoomPickups(production=null){
   Object.assign(anchors.get(uid),{x,y,drift:0});
   Object.assign(home,{cx:x,cy:y,left:x-home.hw,right:x+home.hw,top:y-home.hh,bottom:y+home.hh});
  }
+ let seatOrigin;
  if(panel&&speaker&&dustPopupUid&&!speaker.classList.contains('moving-item')){
   const uid=Number(speaker.dataset.dust),home=blockers.find(b=>b.uid===uid);
   const bubble=speaker.querySelector('.life-bubble');
   const seat=home&&dockSeat(box,panel.getBoundingClientRect(),home,blockers.filter(b=>b!==speechRect));
   if(seat){
+   if(production&&!speaker.hasAttribute('data-dock-seat'))seatOrigin=speaker.getBoundingClientRect();
    moveSpeaker(home,seat);
   }else if(speaker.hasAttribute('data-dock-seat'))clearDockSeat(speaker);
   fitRoomSpeech();
@@ -3213,6 +3226,7 @@ function placeRoomPickups(production=null){
  const layout={groups,gold:new Set(gold.map(d=>d.uid)),sparkle:new Set(drops.map(d=>d.uid))};
  pickupLayouts.set(layer,layout);
  paintPickups(layer,layout,ready,gold,drops);
+ return seatOrigin;
 }
 // Observe just the current speaker. Text, font and viewport changes can all
 // change the height of a bubble, even when the star stays in the same spot.
@@ -3466,7 +3480,12 @@ function playSparkleArrival(created){
    {transform:pose(0,0,1.12),offset:.52,easing:settle},
   ];
   frames.push({transform:pose(0,0,1),opacity:1});
-  svg.animate(frames,{id:'daily-drop',duration,delay:index*motionMs(timing,'duration-short1'),fill:'backwards'});
+  const animation=svg.animate(frames,{id:'daily-drop',duration,delay:index*motionMs(timing,'duration-short1'),fill:'backwards'});
+  if(!dropAnimations.has(layer))dropAnimations.set(layer,new Set());
+  const active=dropAnimations.get(layer);
+  active.add(animation);
+  const release=()=>active.delete(animation);
+  animation.finished.then(release,release);
  }
 }
 function syncDailySparkleButtons(){

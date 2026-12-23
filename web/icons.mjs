@@ -75,10 +75,10 @@ export function fairyArt(id,cls=''){
  if(!Object.hasOwn(FAIRIES,id))return '';
  const {light,color,shade,x,y}=FAIRIES[id], moon=id==='keeper';
  const key='fairy-'+id+'-'+(++fairySerial),fill='url(#'+key+')',glow='url(#'+key+'-light)';
- const ring=front=>`<g class="nari-ring"><g transform="rotate(-14 28 22)">
+ const ring=front=>`<g class="nari-ring"><g class="guide-follow"><g transform="rotate(-14 28 22)">
   <path d="M3 22A25 9 0 0 ${front?0:1} 53 22" fill="none" stroke="url(#${key}-ring)" stroke-width="3.1"/>
   ${front?'<circle cx="13" cy="29.2" r="1.5" fill="#ffd881"/><path class="nari-gem" fill="#fff6c8" d="M43 25L44 28L47 29L44 30L43 33L42 30L39 29L42 28Z"/>':''}
- </g></g>`;
+ </g></g></g>`;
  const silhouette=moon?
   'M31 4C18 1 6 10 6 22C6 34 18 41 30 37C37 35 42 29 42 22C33 26 23 14 31 4Z':
   'M10 21a18 17 0 1 0 36 0a18 17 0 1 0 -36 0Z';
@@ -96,7 +96,7 @@ export function fairyArt(id,cls=''){
   <linearGradient id="${key}-ring" x2="1" y2="0"><stop stop-color="#ad97ff"/><stop offset=".45" stop-color="#fff3ce"/><stop offset="1" stop-color="#ffc4eb"/></linearGradient>
  </defs>
  <g class="fairy-pose"><g class="fairy-attitude">
-  ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><path d="M16 34C3 38 -3 19 3 21Q11 23 16 34Z"/><path d="M32 26C59 3 55 34 32 34Z"/></g>`:ring(false)}
+  ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><g class="guide-follow"><path d="M16 34C3 38 -3 19 3 21Q11 23 16 34Z"/><path d="M32 26C59 3 55 34 32 34Z"/></g></g>`:ring(false)}
   <g fill="${fill}">
    <ellipse cx="${x-3}" cy="46" rx="2.7" ry="4"/><ellipse cx="${x+4}" cy="45" rx="2.65" ry="3.8"/>
    <ellipse cx="${x}" cy="40" rx="8" ry="6.6"/>
@@ -152,13 +152,13 @@ function cometMoa(key,cls){
    <ellipse cx="28" cy="45" rx="2.7" ry="3.9" transform="rotate(-26 28 45)"/>
    <path d="M15 39Q15 33 22 32C31 32 36 44 26 46Q15 48 15 39Z" fill="url(#${key})"/>
   </g>
-  <g class="moa-tail" stroke="#ffdc8c" stroke-width=".25" fill="url(#${key}-plume)">
+  <g class="moa-tail" stroke="#ffdc8c" stroke-width=".25" fill="url(#${key}-plume)"><g class="guide-follow">
    <path d="M21 14C24 10 34 13 29 8C26 4 32 2 38 4S49 8 50 3C52 13 41 10 39 13S35 22 29 24Z"/>
    <path d="M28 17C42 21 41 7 50 13Q52 15 51 17C47 12 46 20 41 22Q34 26 30 26Z"/>
    <path d="M26 13Q37 12 31 7Q34 4 42 7Q34 6 36 10Q37 14 26 16Z" fill="#ffc976" stroke="none"/>
    <ellipse class="moa-spark" cx="43" cy="2.2" rx="1.45" ry="1.05" fill="${jelly}"/>
    <circle class="moa-spark" cx="54" cy="12" r=".85" fill="#fff6ad" stroke="none"/>
-  </g>
+  </g></g>
   <ellipse cx="22" cy="23.5" rx="17.4" ry="14.8" fill="url(#${key})" stroke="#ffe7a2" stroke-width=".25"/>
   <ellipse cx="22" cy="23.5" rx="17.4" ry="14.8" fill="${glow}"/>
   <path d="M8 20Q14 10 28 12C20 13 22 18 12 19Q17 16 17 15Z" fill="#ffca69" opacity=".65"/>

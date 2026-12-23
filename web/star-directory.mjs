@@ -148,3 +148,22 @@ export function dockSeat(box,panel,home,blockers){
  }
  return null;
 }
+
+// A shared pickup can change owner or be replaced while the finger stays put.
+// Only completed claims reserve their old hit area. Ignore, never replay, a repeat.
+export function createPickupGuard(now=()=>performance.now()){
+ const interval=300;
+ let recent=[];
+ return async function claim(button,event,collect){
+  const uid=button.dataset.collectGold||button.dataset.dailySparkle;
+  const {left,top,right,bottom}=button.getBoundingClientRect();
+  const x=event.detail?event.clientX:(left+right)/2;
+  const y=event.detail?event.clientY:(top+bottom)/2;
+  const time=now();
+  recent=recent.filter(r=>time<r.until);
+  if(recent.some(r=>r.uid!==uid&&x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom))return false;
+  if(!await collect())return false;
+  recent.push({uid,left,top,right,bottom,until:now()+interval});
+  return true;
+ };
+}

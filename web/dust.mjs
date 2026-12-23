@@ -71,7 +71,7 @@ import{DEFAULT_DECOR,placeBeside,moveRoomItem,insideKeeper,toPlanetScreen,fromPl
 import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}from'./adventures.mjs?v=public-growth35-20261215';
 import{icon,collectibleGoldArt,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=public-growth35-20261215';
 import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=public-growth35-20261215';
-import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat} from './star-directory.mjs?v=public-growth35-20261215';
+import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat,createPickupGuard} from './star-directory.mjs?v=public-growth35-20261215';
 import {touchRoomStar,cancelRoomTouch,cancelNeighbor} from './room-touch.mjs?v=public-growth35-20261215';
 import {roomBud} from './room-star-growth.mjs?v=public-growth35-20261215';
 
@@ -97,6 +97,7 @@ import {withSaveLock} from './save-lock.mjs?v=public-growth35-20261215';
 let lastGameSnapshot=null,saveConflict=false,committing=false;
 
 const pickupLayouts=new WeakMap();
+const claimRoomPickup=createPickupGuard();
 let state,activeScene=null,saveBlocked=false,damagedRaw=null,migrationBackupFailed=false;
 try {
  const raw=gameStorage().getItem(KEY);
@@ -1850,7 +1851,7 @@ function flyCurrency(source,kind,x,y){
 async function earnGold(uid=null,source=null,event){
  const before=structuredClone(state);
  const r=uid===null?collectAllGold(state):collectGold(state,uid);
- if(!r.ok)return toast(r.message||'아직 골드가 모이는 중이에요.');
+ if(!r.ok){toast(r.message||'아직 골드가 모이는 중이에요.');return false;}
  if(!await saveReward(before))return;
  sounds.play('gold');
  $('#gold').textContent=walletCount(state.gold);
@@ -1866,6 +1867,7 @@ async function earnGold(uid=null,source=null,event){
  else if(!displayed){
   toast('작은 보답, '+r.amount+' 골드'+(r.sparkles?'와 반짝이 '+r.sparkles+'개':'')+'를 받았어요.','gold');
  }
+ return true;
 }
 function renderFurnitureFilterResults(){
  return FURNITURE.filter(item=>!state.ownedFurniture.includes(item.id)&&(furnitureFilter==='all'||furnitureCategory(item.id)===furnitureFilter))
@@ -3358,6 +3360,7 @@ async function earnDailySparkle(button,event){
  updateGoalUI();
  sounds.play('gold');
  if(!displayed)toast('별이 남긴 작은 빛, 반짝이 +'+result.amount,'sparkle');
+ return true;
 }
 async function updateDailySparkleUI(){
  if(committing||saveConflict)return;

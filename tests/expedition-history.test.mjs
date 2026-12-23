@@ -43,7 +43,7 @@ test('four record conditions, next unread episode and final removal use actual r
  const state=createState(now);
  const lead=source.slice(source.indexOf('function calendarLead('),source.indexOf('function renderObservingNotebook'));
  const start=source.indexOf("}else if(tab==='discover'){",source.indexOf('function openTrips('));
- const body=source.slice(start+"}else if(tab==='discover'){".length,source.indexOf('\n }\n modal(',start));
+ const body=source.slice(start+"}else if(tab==='discover'){".length,source.indexOf('\n }\n const panel=',start));
  const ctx={state,today:()=>day,activeStory,collectedChapters,unreadStories,storyRow,tripCopy:ko=>ko,displayCopy:x=>x,Date,ready:0,tripReady:false,now,body:'',legacyTravelers:()=>'',expeditionLog:()=>'<section>탐험 일지</section>'};
  vm.createContext(ctx);vm.runInContext(lead,ctx);
  function render(ready){ctx.ready=ready;ctx.tripReady=!!ready;ctx.body='<section>귀환 보상 카드</section>';vm.runInContext('{'+body+'}',ctx);return [...ctx.body.matchAll(/받을 수 있는 보상|새로 열린 이야기|탐험 일지/g)].map(m=>m[0]);}

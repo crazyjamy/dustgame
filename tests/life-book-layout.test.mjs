@@ -14,7 +14,7 @@ test('return journal puts pending gifts before the story and keeps history separ
  let html,ids;
  const ctx={state,notificationRow,recordGroup,tripCopy:k=>k,userPrefs:{language:'ko'},DUSTS:[],
    esc:String,displayCopy:String,getDust:()=>({name:'솔라'}),uiIcon:()=>'',journalCards:x=>x,
-   groupJournalHistory,modal:(_,body)=>html=body,acknowledgeLifeBook:x=>ids=[...x]};
+   groupJournalHistory,storyModal:(_key,_reopen,_title,body)=>html=body,acknowledgeLifeBook:x=>ids=[...x]};
  vm.runInNewContext(ui.slice(ui.indexOf('function journalReward('),ui.indexOf('function lifeDate('))+';lifeBook()',ctx);
  assert.match(html,/data-journal-sparkle="\[\[1,1\]\]">반짝이 2개 받기[\s\S]*별이 쉬었어요/);
  assert.equal(html.split('별이 쉬었어요.').length-1,1);
@@ -39,7 +39,7 @@ test('read through new entries in place and acknowledge only displayed cards',()
  const state={life:{journal},dailySparkles:{drops:[]}};
  let html;
  const ctx={state,notificationRow,recordGroup,tripCopy:(_,en)=>en,userPrefs:{language:'en'},DUSTS:[],
-  esc:String,uiIcon:()=>'',journalCards:x=>x,groupJournalHistory,modal:(_,body)=>html=body,
+  esc:String,uiIcon:()=>'',journalCards:x=>x,groupJournalHistory,storyModal:(_key,_reopen,_title,body)=>html=body,
   acknowledgeLifeBook:ids=>journal.forEach(e=>{if(ids.includes(e.id))e.seen=true;})};
  vm.runInNewContext(ui.slice(ui.indexOf('function journalReward('),ui.indexOf('function lifeDate(')),ctx);
  ctx.lifeBook();

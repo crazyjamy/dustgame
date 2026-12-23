@@ -210,33 +210,6 @@
 
 /* Full growth map: retain the shared page dialog, expose the current values
    and next actionable expansion before the longer unlock roadmap. */
-#modal .modal-body > .mission-return {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-related);
-  width: fit-content;
-  max-width: 100%;
-  min-height: var(--size-reading-target);
-  margin: 0 0 var(--space-related);
-  padding: 0;
-  color: var(--color-link);
-  font-size: var(--text-body);
-  font-weight: var(--type-weight-semibold);
-  text-align: start;
-  line-height: var(--line-height-150);
-}
-#modal .modal-body > .mission-return .ui-icon {
-  width: var(--size-icon-default);
-  height: var(--size-icon-default);
-}
-#modal .modal-body > .mission-return:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: var(--space-caption);
-}
-@media (hover: hover) {
-  #modal .modal-body > .mission-return:hover { color: var(--color-text-primary); }
-}
 #modal #roomList:not([data-compact]) {
   display: grid;
   grid-template-columns: minmax(0,1fr);

@@ -1,4 +1,83 @@
 
+#main .upgrade-card .effect-badge { margin-bottom: 6px; }
+#main .upgrade-card small { display: block; }
+
+/* Use a role within the current view, independent of its HTML heading level. */
+#modal #modalTitle, #main .desk-heading h1 {
+  font-size: var(--type-view-title);
+  font-weight: var(--type-weight-bold);
+  line-height: var(--line-height-135);
+}
+#modal :is(.mission-section > h3, .related-themes > h3, .journal-section > h3, .journal-reward > h3,
+  .expedition-heading h3, .trip-heading h3, .goal-title), #main .route-postcards > h2 {
+  font-size: var(--type-section-title);
+  font-weight: var(--type-weight-title);
+  line-height: var(--line-height-145);
+}
+#main :is(.dust-card, .storage-card, .material-card, .furniture-info, .fairy-shop-card,
+  .upgrade-card, .recipe-journal-title, .theme-card-title) h2,
+#modal :is(.life-entry h4, .target-intro h4), :is(#modal,#main) .shared-record-row b {
+  font-size: var(--type-item-title);
+  font-weight: var(--type-weight-title);
+  line-height: var(--line-height-145);
+}
+#main :is(.furniture-info, .fairy-shop-card) h2 { margin: 0 0 var(--space-related); }
+#modal .life-entry h4 { margin: 0 0 var(--space-caption); }
+#modal .life-entry small, #main .catalog-meta :is(.card-num,.card-count),
+#modal .target-catalog, #modal .trip-heading small {
+  font-size: var(--type-metadata);
+  line-height: var(--line-height-150);
+}
+#modal .life-entry .journal-line, #modal .story-body {
+  font-size: var(--type-reading);
+  line-height: var(--line-height-175);
+}
+
+/* Use the same lightness for a narrative across the diary and story readers. */
+#modal .modal-card :is(.life-entry .journal-line, p.story-body) {
+  color: var(--color-text-reading);
+}
+#modal .life-dialog .journal-section > h3 { margin-bottom: var(--space-related); }
+#main .furniture-info .furniture-toolbar {
+  margin-top: var(--space-action);
+  gap: var(--space-related);
+}
+#main .furniture-info .furniture-toolbar > button {
+  min-height: var(--size-reading-target);
+}
+#modal .first-day-actions, #modal .trip-return-actions { gap: var(--space-related); }
+#modal .star-detail :is(.preference-detail, .shared-story-entrance) {
+  margin-block: var(--space-section);
+  padding: var(--space-panel);
+}
+
+/* The track, fill and numerical value are visible even at low progress. */
+:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-progress-track);
+  color: var(--color-progress-fill);
+}
+:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress::-webkit-progress-bar {
+  background: var(--color-progress-track);
+}
+:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress::-webkit-progress-value {
+  background: var(--color-progress-fill);
+}
+:is(#main,#modal) :is(.goal-funds, .trip-return-progress, .room-payment) progress::-moz-progress-bar {
+  background: var(--color-progress-fill);
+}
+
+.life-dialog .life-entry .journal-reward { display:grid; gap:var(--space-related); margin:var(--space-related) 0 0; padding:0; background:transparent; }
 
 /* Small internal navigation actions share one trailing chevron. */
 :is(#main,#modal) .text-button.detail-link {
@@ -405,7 +484,6 @@ input, textarea, select {
 #modal .desk-entry .survey-field { display:grid; gap:var(--space-related,8px); min-width:0; }
 #modal .desk-entry .desk-entry-body { gap:12px; }
 #modal .desk-entry .desk-entry-body .detail-link { margin:0; }
-#modal .trip-book-content > .survey-back { margin:12px 0 0; }
 #modal .expedition-entry > .desk-history { margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
 #modal .desk-history article { overflow-wrap:anywhere; }
 .desk-heading > div { min-width:0; overflow-wrap:anywhere; }
@@ -1016,7 +1094,6 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 
 #modal .modal-heading.story-heading { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; }
 #modal .story-heading .story-back { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:var(--radius-circle); color:inherit; background:transparent; }
-.story-back .ui-icon { width:20px; height:20px; }
 
 #modal .modal-card .reader-navigation.story-page-nav {
   display: grid;
@@ -1517,110 +1594,4 @@ html.reduce-motion :is(.app-shell, .galaxy-sky) { transition: none; }
   font-size: var(--text-label);
   color: var(--color-link);
   cursor: pointer;
-}
-
-#storagePanel .inventory-shelf-card details + details { margin-top: 0; }
-#storagePanel .inventory-shelf-card details[open] { padding-bottom: var(--space-action); }
-#storagePanel .inventory-shelf-card details .button { margin-top: var(--space-related); }
-#storagePanel .inventory-shelf-card:has(> .card-footer-action) { padding-bottom: 0; }
-#storagePanel .inventory-shelf-card > .text-button.card-footer-action {
-  max-width: none;
-  max-inline-size: none;
-  align-self: stretch;
-  width: auto;
-  margin-inline: calc(-1 * var(--space-panel));
-}
-
-
-:is(#main,#modal) .growth-timeline {
-  border-inline-start: 0;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: var(--space-action);
-}
-.growth-timeline .growth-step {
-  position: relative;
-  padding-inline-start: 24px;
-  --step-color: var(--color-text-secondary);
-}
-.growth-timeline .growth-step.is-open { --step-color: var(--color-action-primary); }
-.growth-timeline .growth-step::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 3px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 10px;
-  height: 10px;
-  box-sizing: border-box;
-  border: 2px solid var(--step-color);
-  border-radius: var(--radius-circle);
-  z-index: 1;
-  background: var(--color-surface-panel);
-  pointer-events: none;
-}
-.growth-timeline .is-open::before { background: var(--step-color); }
-.growth-timeline .growth-step:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  inset-inline-start: 7px;
-  top: 50%;
-  height: auto;
-  bottom: calc(-1 * var(--space-action));
-  width: 2px;
-  background: var(--color-border-subtle);
-  pointer-events: none;
-}
-.growth-timeline .is-open:has(+ .is-open)::after { background: var(--color-action-primary); }
-.growth-timeline + .shared-record-row { margin-top: var(--space-action); }
-
-.growth-timeline > .growth-step { min-width: 0; }
-.growth-timeline > .growth-step:not(:first-child) { --incoming-line: var(--color-border-subtle); }
-.growth-timeline > .is-open + .is-open { --incoming-line: var(--color-action-primary); }
-.growth-timeline > .growth-step {
-  background-image: linear-gradient(var(--incoming-line, transparent), var(--incoming-line, transparent));
-  background-size: 2px 50%;
-  background-position: 7px top;
-  background-repeat: no-repeat;
-}
-.growth-timeline > .growth-step > button { width: 100%; }
-
-:is(#main,#modal) .growth-step .chapter-list-row { margin: 0; }
-#modal .rooms-dialog .room-decades details:has(> .chapter-list-row) { padding-inline: 0; }
-#modal .room-decades details > .chapter-list-row {
-  min-height: 64px;
-  padding: var(--space-action) var(--space-panel);
-}
-#modal .room-decades details > .chapter-list-row > span { display: grid; text-align: start; }
-#modal .room-decades details > .chapter-list-row::after { display: none; }
-#modal .room-decades details > .chapter-list-row ~ * { margin-inline: var(--space-panel); max-width: calc(100% - 2 * var(--space-panel)); }
-#modal .room-decades details > summary.chapter-list-row > span {
-  margin: 0;
-  background: transparent;
-  padding: 0;
-}
-
-:is(#main,#modal) .growth-step .shared-record-row.chapter-list-row,
-:is(#main,#modal) .shared-record-row.chapter-list-row {
-  padding: var(--space-action) var(--space-panel);
-}
-:is(#main,#modal) .chapter-list-row {
-  border: 0;
-  border-radius: var(--radius-field);
-  background: var(--color-surface-raised);
-  overflow-wrap: anywhere;
-}
-.chapter-list-row + .chapter-list-row { margin-top: var(--space-action); }
-.chapter-list-row > span { gap: var(--space-caption); }
-:is(#main,#modal) .chapter-list-row.is-unread { background: var(--color-reward-surface); }
-:is(#main,#modal) .chapter-list-row.is-locked { background: var(--color-surface-disabled); }
-
-/* Action size is independent of the existing primary, secondary and reward colors. */
-:is(#main,#modal) .button.action-large {
-  min-block-size: var(--size-action-large);
-  padding-block: var(--space-related);
-  font-size: var(--text-body);
-  border-radius: var(--radius-button);
 }

@@ -40,7 +40,6 @@
 #modal .gift-choice:has(:checked) { background: var(--color-surface-inset); }
 #modal .star-gift-form .gift-choice:has(:disabled) { opacity: 1; color: var(--color-text-secondary); }
 #modal .gift-choice:has(:focus-visible) { outline-offset: -2px; }
-#modal .star-gift-form #giftBack { justify-self: center; min-height: var(--size-reading-target); }
 #modal .star-gift-form #giftWarning:empty { margin: 0; height: 0; position: absolute; }
 
 #modal .ornament-picker {

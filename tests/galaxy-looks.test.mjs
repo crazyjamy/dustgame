@@ -88,7 +88,7 @@ test('studio handler routes locked players to growth, never charges on preview/c
  const panel={isConnected:true,querySelector:()=>null,closest:()=>null};
  let view='',saved=false,redirect=false;
  const ctx={state:scene('studio'),structuredClone,wardrobe,looks,styleLevel,changeLook,skyArt,studioView,tripCopy:ko,render:()=>{},toast:()=>{},
-  openRooms:()=>{redirect=true;},save:()=>saved,modal:(_,html,bind)=>{view=html;bind();},
+  openRooms:()=>{redirect=true;},save:()=>saved,storyModal:(_key,_reopen,_title,html,bind)=>{view=html;bind();},
   $:selector=>selector==='.gl-studio'?panel:null,document:{addEventListener(){}}};
  vm.runInNewContext(src.slice(src.indexOf('function openStudio('),src.indexOf('function renderShop(')),ctx);
  const click=(dataset,cancel=false)=>panel.onclick({target:{closest:()=>({dataset,hasAttribute:name=>cancel&&name==='data-look-cancel'})}});
@@ -237,7 +237,7 @@ test('growth map chapter and cost rows use flat shared tokens and keep the curre
 });
 
 
-test('full growth map prioritizes the current summary and expansion, keeping the mission return and compact layout',()=>{
+test('full growth map prioritizes the current summary and expansion, leaving the back control to the header and keeping the compact layout',()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const map=src.slice(src.indexOf('function roomListContent'),src.indexOf('function refreshRooms'));
  assert.match(map,/room-map-summary" data-card-surface="row" data-card-layout="action"/);
@@ -247,10 +247,9 @@ test('full growth map prioritizes the current summary and expansion, keeping the
  assert.match(map,/summary\+\(compact\?goals\+expansion:expansion\+finalStatus\+furnitureLink\+mapActions\)/);
  assert.match(map,/다음 확장 · Lv\./);
  assert.match(map,/roomExpansionChanges\(r,next,steps\)/);
- assert.ok(map.includes("fromSettings?'':missionReturnButton('progress',"));
- assert.ok(src.includes("missionReturnButton('today',tripCopy('나리의 오늘로 돌아가기'"));
+ assert.match(map,/settingsPage\('은하계 성장 지도'/);
+ assert.doesNotMatch(src,/missionReturnButton/);
  const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
- assert.match(css,/\.mission-return \{[^}]*justify-content: flex-start;[^}]*min-height: var\(--size-reading-target\);[^}]*font-size: var\(--text-body\)/s);
  assert.match(css,/\.room-map-level \{[^}]*font-size: var\(--text-title\)/);
  assert.match(css,/\.room-map-stats dt \{[^}]*font-size: var\(--text-body\)/);
 });

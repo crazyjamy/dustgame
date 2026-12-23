@@ -134,7 +134,6 @@ test('English text beside a bold word keeps a space where Korean attaches a part
  }finally{Object.assign(globalThis,old);}
 });
 
-test('completion postcard return button is fully English (QA-020)', () => {
-  assert.equal(english('별빛 창가로'), 'Back to starlit window');
+test('starlit window name is fully English (QA-020)', () => {
   assert.equal(english('별빛 창가'), 'Starlit window');
 });

@@ -305,7 +305,6 @@ dust.css | .recipe-drawer>p | margin | 8px 0 13px
 dust.css | .recipe-drawer .recipes | gap | 7px
 dust.css | .recipe-drawer .recipe | padding | 6px 8px
 dust.css | .recipe-drawer .recipe | gap | 5px
-dust.css | .return-mix | margin | 14px auto -4px
 dust.css | .birth-glow>small | padding | 3px 6px
 dust.css | .mix-dialog | padding | 26px 17px
 dust.css | .mix-dialog>h2 | margin | 13px 0 10px
@@ -1331,10 +1330,9 @@ galaxy-theme-1.css | #modal .mission-section .collection-target | margin | 6px 0
 galaxy-theme-1.css | #modal .mission-progress | gap | 4px
 galaxy-theme-1.css | .mission-entry | gap | 8px
 galaxy-theme-1.css | .mission-entry | padding | 8px 4px
-galaxy-theme-1.css | #modal .mission-return | margin | 0 0 6px
 galaxy-theme-1.css | .compact-dock .story-actions .text-button, .compact-merge .button, .room-placement .button | gap | 5px
-galaxy-theme-1.css | #selectedGoldTimer .mobile-glyph | gap | 4px
-galaxy-theme-1.css | .compact-dock .story-actions .text-button | gap | 2px
+galaxy-theme-2.css | #selectedGoldTimer .mobile-glyph | gap | 4px
+galaxy-theme-2.css | .compact-dock .story-actions .text-button | gap | 2px
 galaxy-theme-2.css | .furniture-missions | margin-block-start | 8px
 galaxy-theme-2.css | #modal .furniture-missions .daily-wish | gap | 8px
 galaxy-theme-2.css | #modal .furniture-missions .daily-wish p | margin | 2px 0 0
@@ -1625,7 +1623,7 @@ galaxy-theme-2.css | #modal .theme-clue-link | gap | 10px
 galaxy-theme-2.css | #modal .related-themes .text-button | min-height | 44px
 galaxy-theme-2.css | .dust-card .catalog-meta | gap | .5rem
 galaxy-theme-2.css | :is(#main, #modal, #dustPopup) .effect-badge | padding | 4px 9px
-galaxy-theme-2.css | #main .upgrade-card .effect-badge | margin-bottom | 6px
+galaxy-theme-3.css | #main .upgrade-card .effect-badge | margin-bottom | 6px
 galaxy-theme-3.css | #main .furniture-card > .furniture-heading | padding | 16px 20px 0
 galaxy-theme-3.css | #modal .quest-guide-dialog #furnitureMissions .daily-wish | gap | var(--space-related) 12px
 galaxy-theme-3.css | #modal .quest-guide-dialog #furnitureMissions .daily-wish | padding | 12px
@@ -1643,7 +1641,6 @@ galaxy-theme-3.css | #collectionPanel .lumi-place > header, #collectionPanel .lu
 galaxy-theme-3.css | #modal .trip-book-content > .button | margin-block | 8px
 galaxy-theme-3.css | #modal .desk-entry .survey-field | gap | var(--space-related,8px)
 galaxy-theme-3.css | #modal .desk-entry .desk-entry-body | gap | 12px
-galaxy-theme-3.css | #modal .trip-book-content > .survey-back | margin | 12px 0 0
 galaxy-theme-3.css | .desk-help | margin-block | 8px
 galaxy-theme-3.css | .desk-help summary | min-height | 44px
 galaxy-theme-3.css | .desk-help .desk-input-note | margin-block | 0 8px
@@ -1686,7 +1683,7 @@ galaxy-theme-3.css | #modal .final-letter-face | padding | 22px 20px
 galaxy-theme-3.css | #modal .final-letter-face h3 | padding-inline-end | 52px
 galaxy-theme-3.css | .final-letter-stamp | padding | 4px
 galaxy-theme-3.css | .observation-birth | gap | var(--space-related,12px)
-galaxy-theme-3.css | .growth-timeline .growth-step | padding-inline-start | 24px
+galaxy-theme-4.css | .growth-timeline .growth-step | padding-inline-start | 24px
 galaxy-theme-4.css | .sky-notebook > .detail-link | min-height | 44px
 galaxy-theme-4.css | .ui-disclosure-summary > .ui-icon | width | 20px
 galaxy-theme-4.css | .ui-disclosure-summary > .ui-icon | height | 20px

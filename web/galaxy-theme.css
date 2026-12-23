@@ -601,10 +601,17 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 /* The dialog card receives initial focus; its controls show their own focus rings. */
 #modal .modal-card:focus { outline: none; }
 .modal-heading .close:focus-visible { outline-offset: -3px; }
+/* Back and close share one bare 44px control; their 20px icons line up with the content edges. */
 #modal .modal-heading .close-icon-only {
   background: none;
   border-color: transparent;
   box-shadow: none;
+}
+#modal .modal-heading .close-icon-only .ui-icon { width: 20px; height: 20px; }
+#modal .modal-heading .story-back { margin-inline-start: calc(-1 * var(--space-action)); }
+#modal .modal-heading > .close { margin-inline-end: calc(-1 * var(--space-action)); }
+@media (hover: hover) {
+  #modal .modal-heading .close-icon-only:hover { background: var(--color-surface-hover); box-shadow: none; }
 }
 #modalTitle[tabindex="-1"]:focus { outline: none; }
 .collection-clue > summary > b { font-size: var(--text-body); }
@@ -1825,11 +1832,6 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   white-space: nowrap;
 }
 .mission-entry:is(:hover, :focus-visible) { background: var(--color-surface-hover); }
-#modal .mission-return {
-  justify-self: start;
-  min-height: var(--size-reading-target);
-  margin: 0 0 6px;
-}
 
 /* Shared line icons for interface controls. */
 :root {
@@ -2905,7 +2907,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal .star-detail .star-header-tools { display: contents; }
 #modal .star-detail .record-copy-field { flex: 0 1 8rem; max-inline-size: 100%; }
 #modal .star-detail .star-header-tools .copy-row { flex: none; gap: 2px; margin-inline-start: auto; }
-#modal .star-detail .modal-heading .close { flex: none; margin: 0; }
+#modal .star-detail .modal-heading :is(.close, .story-back) { flex: none; }
 @media (max-width: 640px) {
   :is(#modal .star-detail, #dustPopup) .star-identity h2 { font-size: var(--text-body-large); }
   #modal .star-detail .modal-heading:has(.star-header-tools) > .star-identity { flex: 1 1 92px; }
@@ -3776,7 +3778,6 @@ input, textarea, select {
 #modal .desk-entry .survey-field { display:grid; gap:var(--space-related,8px); min-width:0; }
 #modal .desk-entry .desk-entry-body { gap:12px; }
 #modal .desk-entry .desk-entry-body .detail-link { margin:0; }
-#modal .trip-book-content > .survey-back { margin:12px 0 0; }
 #modal .expedition-entry > .desk-history { margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
 #modal .desk-history article { overflow-wrap:anywhere; }
 .desk-heading > div { min-width:0; overflow-wrap:anywhere; }
@@ -4387,7 +4388,6 @@ html:not(.simple-effects) .star-record-card.has-foil:is(.foil-active, :focus-wit
 
 #modal .modal-heading.story-heading { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; }
 #modal .story-heading .story-back { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:var(--radius-circle); color:inherit; background:transparent; }
-.story-back .ui-icon { width:20px; height:20px; }
 
 #modal .modal-card .reader-navigation.story-page-nav {
   display: grid;

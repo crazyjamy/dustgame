@@ -59,7 +59,7 @@ test('Nari furniture requirements are accessible without a persistent tab',()=>{
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  assert.match(source,/const keys=\['today','growth','progress'\]/);
  assert.match(source,/return openFurnitureQuest\(focusSection.split/);
- assert.match(source,/function openFurnitureMissions[\s\S]*?missionReturnButton\('today'/);
+ assert.match(source,/function openFurnitureMissions\(\)\{[\s\S]*?storyModal\('furniture-missions'/);
  const detail=source.slice(source.indexOf("function openFurnitureQuest("),source.indexOf("function furnitureMissionRow("));
  assert.match(detail,/furnitureQuest\(state,id\)/);
  assert.match(detail,/storyModal\(/);

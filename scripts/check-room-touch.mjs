@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 const browser=await chromium.launch({channel:'chrome'});
 const origin='http://127.0.0.1:18952';
+const pickups=process.argv.includes('--pickups');
 const resize=process.argv.includes('--resize');
 const friends=process.argv.includes('--friends');
 const screenshots=process.argv.slice(2).find(a=>!a.startsWith('--'));
@@ -23,7 +24,11 @@ try{
    catch{await r.abort()}
   });
   const s=sceneState(normalizeScene({mode:'denseRewards'}),Date.now());
-  if(width===320&&!friends){
+  if(pickups){
+   s.dusts=s.dusts.slice(0,9);
+   s.dailySparkles.drops=[];
+   s.dusts.forEach(d=>d.sparkleDropDay=-1);
+  }else if(width===320&&!friends){
    s.dusts=s.dusts.slice(0,6);
    s.dusts[0].xp=0;
    // The dense fixture stacks all 50 drops at one shared position.
@@ -50,6 +55,29 @@ try{
   const restored=()=>page.waitForSelector('.touch-focus',{state:'detached',timeout:6500});
   const wallet=()=>page.evaluate(()=>{const {gold,sparkles}=JSON.parse(localStorage.getItem('tiny-dust-club-v1'));return {gold,sparkles}});
   const before=await wallet();
+  if(pickups){
+   const report=await first.evaluate(el=>{
+    const star=el.querySelector('.dust-hit-area').getBoundingClientRect();
+    const bubble=el.querySelector('.life-bubble')?.getBoundingClientRect();
+    const conflicts=bubble&&bubble.width?[...document.querySelectorAll('.room-dust:not(.selected) .dust-hit-area,.birth-glow,.galaxy-portal')].filter(other=>{
+     const b=other.getBoundingClientRect();
+     return b.left<bubble.right&&b.right>bubble.left&&b.top<bubble.bottom&&b.bottom>bubble.top;
+    }).map(other=>[other.className,other.parentNode.dataset.dust]):[];
+    const points=['data-collect-gold','data-daily-sparkle'].map(attr=>{
+     const button=document.querySelector('['+attr+'="'+el.dataset.dust+'"]');
+     const r=button.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+     return {hit:button.contains(document.elementFromPoint(x,y)),distance:Math.round(Math.hypot(x-star.x-star.width/2,y-star.y-star.height/2))};
+    });
+    return {points,conflicts};
+   });
+   if(screenshots)await page.screenshot({path:screenshots+"/pickup"+width+".png"});
+   console.log(width,JSON.stringify(report));
+   assert.ok(report.points.every(p=>p.hit&&p.distance<=82));
+   assert.equal(report.conflicts.length,0);
+   assert.deepEqual(errors,[]);
+   await page.close();
+   continue;
+  }
   if(friends){
    const history=()=>page.evaluate(()=>{
     const {life,dusts}=JSON.parse(localStorage.getItem('tiny-dust-club-v1'));

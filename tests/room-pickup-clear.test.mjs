@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pickupSpot,PICKUP_SPOTS,dockSeat,localPickupPlan,nextRoomReward} from '../web/star-directory.mjs';
+import {pickupSpot,PICKUP_SPOTS,dockSeat,rewardSeat,localPickupPlan,nextRoomReward} from '../web/star-directory.mjs';
 
 // QA-022: 밀집 공간의 공유 골드·반짝이 수령 버튼이 태양풍 감지기 기본 자리를 덮어,
 // 감지기 가운데를 누르면 골드를 받았다. 수령 자리는 다른 조작 대상과 겹치지 않는 후보로 옮긴다.
@@ -133,4 +133,18 @@ test('QA-028 a narrow opening can hold both rewards beside the star',()=>{
  const dock=rect(12,320,296,165);
  const seat=dockSeat(room,dock,rect(200,400,44,44),[rect(0,0,320,160),rect(0,220,320,100)]);
  assert.ok(seat.side&&seat.y>=187&&seat.y<=193);
+});
+
+test('QA-028 temporary reward seating reserves two 48px controls and preserves the home',()=>{
+ const home={cx:160,cy:420,hw:22,hh:22,...rect(160,420,44,44)};
+ const fixture={left:80,right:240,top:350,bottom:480};
+ const speech={left:0,right:320,top:200,bottom:350};
+ const before={...home};
+ const seat=rewardSeat(room,home,[fixture,home,speech],speech);
+ assert.ok(seat&&seat.y+home.hh<fixture.top);
+ const items=['gold','sparkle'].map(kind=>({...seat,uid:1,selected:true,kind}));
+ const groups=localPickupPlan(room,[fixture,rect(seat.x,seat.y,44,44)],items);
+ assert.deepEqual(groups.map(g=>[g.x-seat.x,g.y-seat.y]),[[-26,-52],[26,-52]]);
+ assert.deepEqual(home,before);
+ assert.equal(rewardSeat(room,home,[room]),undefined);
 });

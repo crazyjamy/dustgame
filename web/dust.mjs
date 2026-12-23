@@ -1,5 +1,5 @@
 import {showHorizon} from './level-horizon.mjs?v=galaxy-stories-100-20261213';
-import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat,createPickupGuard} from './star-directory.mjs?v=galaxy-stories-100-20261213';
+import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat,rewardSeat,createPickupGuard} from './star-directory.mjs?v=galaxy-stories-100-20261213';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=galaxy-stories-100-20261213';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {relatedZonePlan,applyRelatedZonePlan} from './related-zones.mjs?v=galaxy-stories-100-20261213';
@@ -96,7 +96,7 @@ function gameStorage(){return previewEnabled?sessionStorage:localStorage;}
 import {withSaveLock} from './save-lock.mjs?v=galaxy-stories-100-20261213';
 let lastGameSnapshot=null,saveConflict=false,committing=false;
 
-const pickupLayouts=new WeakMap();
+const pickupLayouts=new WeakMap(),rewardSpeech=new WeakMap();
 const claimRoomPickup=createPickupGuard();
 let state,activeScene=null,saveBlocked=false,damagedRaw=null,migrationBackupFailed=false;
 try {
@@ -2094,8 +2094,9 @@ function cancelRoomInteraction(){const d=roomDrag;if(!d)return;roomDrag=null;if(
 function activateRoomDrag(d){
  if(roomDrag!==d||!d.el.isConnected)return;
  d.gesture=placementMode||d.gesture.phase==='moving'?d.gesture:armGesture(d.gesture,performance.now(),d.holdMs);if(d.gesture.phase!=='moving')return;
+ const temporary=rewardSpeech.has(d.el)?d.el.getBoundingClientRect():null;
  hideDustPopup();d.active=true;moveReady=d.el;d.el.classList.remove('press-pending','rubbing');d.el.classList.add('move-ready','moving-item');
- const box=d.el.getBoundingClientRect(),room=d.playfield.getBoundingClientRect();d.offsetX=box.x+box.width/2-d.x;d.offsetY=box.y+box.height/2-d.y;d.el.style.animation='none';setItemAnchor(d.el,(box.x+box.width/2-room.x)/room.width*100,(box.y+box.height/2-room.y)/room.height*100);
+ const box=temporary||d.el.getBoundingClientRect(),room=d.playfield.getBoundingClientRect();d.offsetX=box.x+box.width/2-d.x;d.offsetY=box.y+box.height/2-d.y;d.el.style.animation='none';setItemAnchor(d.el,(box.x+box.width/2-room.x)/room.width*100,(box.y+box.height/2-room.y)/room.height*100);
  d.room.classList.add(d.el.dataset.roomItem==='dust'?'dragging-dust':'dragging-furniture');if(d.el.dataset.roomItem==='dust'){for(const x of mergeCandidates(state,Number(d.el.dataset.roomId)))document.querySelector(`.room-dust[data-dust="${x.uid}"]`)?.classList.add('merge-eligible');updateMergeDrop(d);}try{d.el.setPointerCapture(d.pointerId);}catch{}if(!placementMode)navigator.vibrate?.(15);
 }
 document.addEventListener('pointerdown',event=>{
@@ -3041,6 +3042,7 @@ function lifePresentation(d,scene){
 // controls, placed decor and star hit areas (pickupSpot in star-directory.mjs).
 var pickupObserver,observedDock;
 function clearDockSeat(host){
+ rewardSpeech.delete(host);
  delete host.dataset.dockSeat;
  for(const el of [host,host.nextElementSibling]){
   el.style.removeProperty('--seat-x');
@@ -3069,7 +3071,7 @@ function placeRoomPickups(){
   if(panel)pickupObserver.observe(panel);
  }
  for(const old of field.querySelectorAll('[data-dock-seat]')){
-  if(old!==speaker||!panel||!dustPopupUid)clearDockSeat(old);
+  if(old!==speaker||!panel||!dustPopupUid||rewardSpeech.has(old))clearDockSeat(old);
  }
  if(speaker){
   const d=selected();
@@ -3101,20 +3103,24 @@ function placeRoomPickups(){
    }
    return r;
   }).filter(r=>r.width>0&&r.height>0);
+ function moveSpeaker(home,seat){
+  const uid=home.uid;
+  const {x,y}=seat;
+  speaker.dataset.dockSeat=seat.side?'side':'above';
+  for(const el of [speaker,speaker.nextElementSibling]){
+   el.style.setProperty('--seat-x',(x-box.left)+'px');
+   el.style.setProperty('--seat-y',(y-box.top)+'px');
+  }
+  setSpeechAnchor(speaker,(x-box.left)*100/box.width,50);
+  Object.assign(anchors.get(uid),{x,y,drift:0});
+  Object.assign(home,{cx:x,cy:y,left:x-home.hw,right:x+home.hw,top:y-home.hh,bottom:y+home.hh});
+ }
  if(panel&&speaker&&dustPopupUid&&!speaker.classList.contains('moving-item')){
   const uid=Number(speaker.dataset.dust),home=blockers.find(b=>b.uid===uid);
   const bubble=speaker.querySelector('.life-bubble');
   const seat=home&&dockSeat(box,panel.getBoundingClientRect(),home,blockers.filter(b=>b!==speechRect));
   if(seat){
-   const {x,y}=seat;
-   speaker.dataset.dockSeat=seat.side?'side':'above';
-   for(const el of [speaker,speaker.nextElementSibling]){
-    el.style.setProperty('--seat-x',(x-box.left)+'px');
-    el.style.setProperty('--seat-y',(y-box.top)+'px');
-   }
-   setSpeechAnchor(speaker,(x-box.left)*100/box.width,50);
-   Object.assign(anchors.get(uid),{x,y,drift:0});
-   Object.assign(home,{cx:x,cy:y,left:x-home.hw,right:x+home.hw,top:y-home.hh,bottom:y+home.hh});
+   moveSpeaker(home,seat);
   }else if(speaker.hasAttribute('data-dock-seat'))clearDockSeat(speaker);
   fitRoomSpeech();
   const index=blockers.indexOf(speechRect);
@@ -3135,6 +3141,22 @@ function placeRoomPickups(){
  for(const item of items)item.selected=item.uid===state.selectedUid;
  items.sort((a,b)=>Number(b.selected)-Number(a.selected));
  let groups=localPickupPlan(box,blockers,items,size);
+ // Keep manual positions and open-panel seating intact. Only retry when
+ // the selected star would otherwise have a distant, named pickup.
+ if(!placementMode&&!panel&&speaker&&!speaker.matches('.positioned,.moving-item,[data-touch-phase]')&&
+    groups?.some(g=>g.anchor.selected&&Math.hypot(g.x-g.anchor.x,g.y-g.anchor.y)>100)){
+  const uid=Number(speaker.dataset.dust),home=blockers.find(b=>b.uid===uid);
+  const seat=home&&rewardSeat(box,home,blockers,speechRect);
+  if(seat){
+   moveSpeaker(home,seat);
+   rewardSpeech.set(speaker,{box,obstacles:blockers.filter(b=>b!==speechRect&&b!==home)});
+   fitRoomSpeech();
+   const index=blockers.indexOf(speechRect);
+   if(index>=0)blockers[index]=speaker.querySelector('.life-bubble').getBoundingClientRect();
+   for(const item of items)if(item.uid===uid)Object.assign(item,anchors.get(uid));
+   groups=localPickupPlan(box,blockers,items,size);
+  }
+ }
  if(groups){
   for(const group of groups){
    const {anchor}=group;
@@ -3172,6 +3194,7 @@ function speechBoxesOverlap(a,b){return a.width>0&&b.width>0&&a.left<b.right&&a.
 function fitRoomSpeech(){
  const el=$('.care-mode .room-dust.selected .life-bubble'),button=$('.care-mode .birth-glow');
  if(!el||!button)return;
+ const auto=rewardSpeech.get(el.closest('.room-dust'));
  const SPEECH_GAP=6,SPEECH_MIN_WIDTH=150;
  el.style.translate='';el.style.left='';el.style.width='';
  const box=el.getBoundingClientRect(),target=button.getBoundingClientRect();
@@ -3195,6 +3218,34 @@ function fitRoomSpeech(){
  }
  el.dataset.speechOffset=String(shift);
  el.style.translate=shift?'0 '+shift+'px':'';el.style.left=left;el.style.width=width;
+ if(auto&&box.width){
+  // Try a narrower line beside a neighbouring star before moving the
+  // message up. Keep the new-star glow and galaxy window readable.
+  const rect=el.getBoundingClientRect();
+  const stars=auto.obstacles.filter(b=>b.uid);
+  if(!stars.some(b=>speechBoxesOverlap(rect,b)))return;
+  const {box:room,obstacles}=auto;
+  const right=room.right-12,leftEdge=room.left+12;
+  const start=stars.reduce((x,b)=>speechBoxesOverlap(rect,b)&&b.cx<rect.left+rect.width/2?Math.max(x,b.right+6):x,rect.left);
+  if(start>rect.left&&right-start>=SPEECH_MIN_WIDTH){
+   el.style.left=(el.offsetLeft+start-rect.left)+'px';
+   el.style.width=Math.floor(right-start)+'px';
+  }
+  const fitted=el.getBoundingClientRect();
+  const glow={left:target.left,right:target.right,width:target.width,top:target.top-SPEECH_GAP,bottom:target.bottom};
+  const limits=[[...obstacles,glow],[...stars,glow,portal].filter(Boolean)];
+  for(const avoid of limits){
+   for(let y=rect.bottom-fitted.height+4;y>=room.top;y-=1){
+    const top=fitted.top+Math.floor(y-fitted.top);
+    const next={left:fitted.left,right:fitted.right,top,bottom:top+fitted.height,width:fitted.width};
+    if(avoid.some(b=>speechBoxesOverlap(next,b)))continue;
+    const offset=shift+Math.floor(y-fitted.top);
+    el.dataset.speechOffset=String(offset);
+    el.style.translate='0 '+offset+'px';
+    return;
+   }
+  }
+ }
 }
 function lifeBubble(d,label){return `<span class="life-bubble" data-life-bubble="${d.uid}" aria-hidden="true">${esc(label)}</span>`;}
 function preferenceDetails(d,star,resident){

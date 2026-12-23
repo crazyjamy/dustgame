@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createState} from '../web/dust-engine.mjs';
+import {growthGoals} from '../web/nari-growth.mjs';
+import {growthView} from '../web/nari-progress.mjs';
+import {nextGoal} from '../web/progression.mjs';
+import {readRoomChapter,claimRoomChapter,ROOMS} from '../web/rooms.mjs';
+import {claimFurnitureQuest} from '../web/furniture-quests.mjs';
+import {readRoomMemory} from '../web/room-memory.mjs';
+import {THEMES,claimTheme} from '../web/collection-book.mjs';
+
+const ko=k=>k,identity=x=>x;
+const art={mobile:()=>'<mobile/>',ornament:n=>'art-'+n,furniture:identity,theme:identity};
+const options=s=>growthGoals(s,nextGoal(s),ko,identity);
+function view(s,action){
+ const goal=options(s).find(g=>g.action===action);
+ assert.ok(goal,action);
+ return growthView(s,goal,ko,identity,identity,art);
+}
+function player(){
+ const s=createState();
+ s.roomLevel=10;s.adventureCount=1;s.fairyOwned=true;
+ s.dusts[0].xp=2;s.dusts[0].readStories=[0];
+ assert.ok(claimFurnitureQuest(s,'rug').ok);
+ return s;
+}
+
+test('Only a read, unclaimed chapter previews the claim step and the corresponding ornament',()=>{
+ const s=player();
+ const first=view(s,'room-chapter');
+ assert.match(first.prize,/art-10.*햇살 정수 3개/);
+ assert.equal(first.path.match(/step-done/g).length,1);
+ readRoomChapter(s,10);
+ const ready=view(s,'room-chapter');
+ assert.equal(ready.path.match(/step-done/g).length,2);
+ assert.ok(claimRoomChapter(s,10).ok);
+ assert.ok(!options(s).some(g=>g.action==='room-chapter'));
+});
+test('A missing supply does not mark later available ingredients as missing',()=>{
+ const s=player();
+ s.collectionBook.target='soot';
+ const needs=options(s).find(g=>g.action==='clue').needs;
+ needs.forEach(({key,id,need},i)=>s.materials[key][id]=i===1?0:need);
+ const before=structuredClone(s);
+ const clue=view(s,'clue');
+ assert.match(clue.path,/has-item[\s\S]*needs-item[\s\S]*has-item/);
+ assert.match(clue.hint,/더 필요해요/);
+ assert.deepEqual(s,before);
+});
+test('Shelter progress counts the final chapter separately from the three pieces',()=>{
+ const s=player();
+ s.gold=100;
+ assert.match(view(s,'upgrade').prize,/100골드/);
+ s.furnitureLevels.rug=2;
+ for(let i=0;i<4;i++)readRoomMemory(s,i);
+ const last=view(s,'memory');
+ assert.match(last.path,/4\/5/);
+ assert.match(last.cta,/마지막/);
+ assert.match(last.prize,/귀가의 별모빌/);
+ assert.equal(s.roomMemory.claimed,false);
+ assert.ok(readRoomMemory(s,4).reward);
+ assert.ok(!options(s).some(g=>g.action==='memory'));
+});
+test('Theme previews reflect the actual reward and disappear after claiming',()=>{
+ const s=player(),theme=THEMES[0];
+ s.collectionBook.discovered=theme.members.slice(0,-1);
+ assert.match(view(s,'theme').prize,/테마 완성 보상/);
+ s.collectionBook.discovered.push(theme.members.at(-1));
+ assert.match(view(s,'theme-ready').prize,/다섯 친구 액자/);
+ assert.ok(claimTheme(s,theme.id).ok);
+ assert.ok(!options(s).some(g=>g.theme?.id===theme.id));
+});
+test('Expansion previews check both alternatives independently without spending either',()=>{
+ const s=player(),next=ROOMS[s.roomLevel];
+ for(const [gold,sparkles,n] of [[0,0,0],[next.goldCost,0,1],[0,next.cost,1],[next.goldCost,next.cost,2]]){
+  Object.assign(s,{gold,sparkles});
+  const cost=view(s,'room');
+  assert.equal(cost.path.match(/ funded/g)?.length??0,n);
+  assert.match(cost.path,/또는/);
+  assert.deepEqual([s.gold,s.sparkles],[gold,sparkles]);
+ }
+});
+
+test('Out-of-order story reads put the check on the chapter actually read',()=>{
+ const s=player();
+ s.collectionBook.target=s.dusts[0].id;
+ Object.assign(s.dusts[0],{xp:6,readStories:[0,2]});
+ const story=view(s,'read');
+ assert.match(story.path,/step-done[\s\S]*step-now">2<\/span><span class="step-done/);
+});

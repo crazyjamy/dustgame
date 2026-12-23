@@ -43,7 +43,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   if(!d)return;
   const name=copy(DUSTS.find(info=>info.id===d.id).name);
   if(ready)return goal('farewell',t(name+'의 마지막 관측',name+' · Final observation'),t('별 상세에서 배웅 조건을 확인해요.','Review the farewell in star details.'),t('별 상세보기','View star'),'data-detail="'+d.id+'" data-detail-uid="'+d.uid+'"');
-  if(story)return goal('read',t(name+'의 새 이야기',name+' · New story'),t('열린 이야기 중 아직 읽지 않은 편이 있어요.','A new chapter is ready to read.'),t('이야기 읽기','Read story'),'data-chapter="'+d.uid+':'+unread(d)+'"',[d.readStories.length,5]);
+  if(story)return {...goal('read',t(name+'의 새 이야기',name+' · New story'),t('열린 이야기 중 아직 읽지 않은 편이 있어요.','A new chapter is ready to read.'),t('이야기 읽기','Read story'),'data-chapter="'+d.uid+':'+unread(d)+'"',[d.readStories.length,5]),readIndices:d.readStories,nextIndex:unread(d)};
   return goal('pair',t(name+' 두 마리 합치기','Merge two '+name+' stars'),t('합치기 전에 남길 별을 확인해요.','Choose which star to keep before merging.'),t('합칠 두 별 확인하기','Review the pair'),'data-open-merge="'+d.uid+'"');
  }
  if(selected){
@@ -61,6 +61,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
     complete?t('함께한 기록을 펼쳐 봐요.','Revisit your memories.'):!hasHomeSpace(s)?t('별 자리가 가득 찼어요. 단서를 보고 자리를 준비해요.','Your galaxy is full. Check the clues and make room.'):have===needs.length?t('조합에 필요한 재료가 모두 있어요.','All ingredients are ready.'):t('부족한 재료와 얻는 방법을 확인해요.','Check which ingredients you still need.'),
     complete?t('기록 보기','View memories'):t('별 단서 보기','View star clues'),
     complete?'data-final-archive="'+selected.id+'"':'data-quest-guide="collection"');
+   if(!complete)Object.assign(task,{needs,full:!hasHomeSpace(s)});
   }
   add({...task,chosen:true});
  }
@@ -80,7 +81,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   const f=FURNITURE.find(f=>canUpgrade(s,furnitureLevel(s,f.id))&&upgradeCost(s,f.id)<=s.gold);
   if(f){
    const name=copy(f.name),cost=upgradeCost(s,f.id);
-   add(goal('upgrade',t(name+' Lv.2 강화하기','Upgrade '+name+' to Lv.2'),t('골드 '+cost+'개로 쉼터의 기억 조각을 열어요.','Unlock a shelter memory piece for '+cost+' gold.'),t('강화 효과 보기','Preview upgrade'),'data-nari-upgrade="'+f.id+'"'));
+   add({...goal('upgrade',t(name+' Lv.2 강화하기','Upgrade '+name+' to Lv.2'),t('골드 '+cost+'개로 쉼터의 기억 조각을 열어요.','Unlock a shelter memory piece for '+cost+' gold.'),t('강화 효과 보기','Preview upgrade'),'data-nari-upgrade="'+f.id+'"'),item:f.id,price:cost});
   }
  }
  if(!storedPair||storedPair.stage==='offer')add(starTask(residents));
@@ -89,7 +90,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   if(book.claimed.includes(theme.id))continue;
   const total=theme.members.length,found=theme.members.filter(id=>book.discovered.includes(id)).length;
   if(found<total-1)continue;
-  add(goal(found===total?'theme-ready':'theme',copy(theme.name),found===total?t('테마 보상을 받을 수 있어요.','Your theme reward is ready.'):t('한 종류만 더 발견하면 테마가 완성돼요.','Discover one more species to finish this theme.'),t('테마 보기','View theme'),'data-open-theme="'+theme.id+'"',[found,total]));
+  add({...goal(found===total?'theme-ready':'theme',copy(theme.name),found===total?t('테마 보상을 받을 수 있어요.','Your theme reward is ready.'):t('한 종류만 더 발견하면 테마가 완성돼요.','Discover one more species to finish this theme.'),t('테마 보기','View theme'),'data-open-theme="'+theme.id+'"',[found,total]),theme});
  }
  if(base.id==='fairy')add(base);
  const discovery=!selected&&!s.pending&&hasHomeSpace(s)&&targetDust(s);

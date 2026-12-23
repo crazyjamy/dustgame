@@ -52,6 +52,7 @@ try{
   await click('#beginPlaying');
   await click('#roomQuestGuide');
   await check('chosen');
+  assert.equal(await card.locator('.quest-supplies li').count(),3);
   await click('.nari-current-goal [data-quest-guide=collection]');
   await page.locator('#missionCollection').waitFor();
   await click('#modal .close');
@@ -59,6 +60,7 @@ try{
   await click('[data-nari-next]');
   if(width===390)await click('[data-nari-next]');
   await check('upgrade');
+  assert.equal(await card.locator('.step-done').count(),2);
   await click('[data-nari-upgrade=rug]');
   const upgrade=page.locator('#storagePanel [data-upgrade-furniture=rug]');
   await upgrade.waitFor();
@@ -67,6 +69,8 @@ try{
   const confirm=width===375;
   if(confirm){
    await upgrade.click();
+   await page.locator('.quest-receipt').waitFor();
+   assert.match(await page.locator('.quest-receipt').innerText(),/쉼터의 기억 조각/);
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).furnitureLevels.rug===2);
   }
   await page.reload();
@@ -80,8 +84,16 @@ try{
   if(confirm){
    await click('[data-nari-next]');
    await check('memory');
+   assert.equal(await card.locator('.quest-chapters .step-done').count(),2);
    await click('.nari-current-goal [data-memory-chapter="3"]');
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).roomMemory.read.includes(2));
+  }
+  if(!confirm){
+   await click('[data-nari-next]');
+   if(width===390)await click('[data-nari-next]');
+   await click('[data-nari-next]');
+   await check('expansion');
+   assert.equal(await card.locator('.quest-cost').count(),2);
   }
   assert.deepEqual(errors,[]);
   console.log('OK',width,locale);

@@ -1,0 +1,100 @@
+import {GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=galaxy-stories-100-20261213';
+import {ROOM_CHAPTERS,ROOMS} from './rooms.mjs?v=galaxy-stories-100-20261213';
+import {icon} from './icons.mjs?v=galaxy-stories-100-20261213';
+import {uiIcon} from './ui-icons.mjs?v=galaxy-stories-100-20261213';
+
+const ingredients={group:GROUPS,rarity:RARITIES,essence:ESSENCES};
+
+// Named checkpoints are sequential. Ingredient availability is independent.
+function checkpoints(labels,done,t,esc){
+ const steps=labels.map((label,i)=>{
+  const state=i<done?'done':i===done?'now':'later';
+  const mark=i<done?uiIcon('check'):i+1;
+  const status=i<done?t('완료','Done'):i===done?t('지금','Now'):t('다음','Later');
+  return `<li class="step-${state}" ${i===done?'aria-current="step"':''} aria-label="${esc(label)} · ${status}"><span>${mark}</span>${esc(label)}</li>`;
+ });
+ return `<ol class="quest-path">${steps.join('')}</ol>`;
+}
+
+function supplies(needs,copy,esc){
+ const items=needs.map(n=>{
+  const name=copy(ingredients[n.key].find(item=>item.id===n.id).name);
+  const status=Math.min(n.have,n.need)+'/'+n.need;
+  return `<li class="${n.missing?'needs-item':'has-item'}">
+   <span>${icon(n.id)}${n.missing?'':uiIcon('check')}</span>
+   <b>${esc(name)}</b><small>${status}</small></li>`;
+ });
+ return `<ul class="quest-supplies">${items.join('')}</ul>`;
+}
+
+function chapters(goal,t){
+ const [read,total]=goal.progress;
+ const caption=t('읽은 이야기','Chapters read');
+ const dots=Array.from({length:total},(_,i)=>{
+  const done=goal.readIndices?goal.readIndices.includes(i):i<read;
+  const active=i===(goal.nextIndex??read);
+  return `<span class="${done?'step-done':active?'step-now':''}">${done?uiIcon('check'):i+1}</span>`;
+ });
+ return `<div class="quest-chapters"><div>${caption} <b>${read}/${total}</b></div><div aria-hidden="true">${dots.join('')}</div></div>`;
+}
+
+export function growthView(state,goal,t,copy,esc,art){
+ const view={};
+ const prize=(image,label,name)=>`<div class="quest-preview"><span aria-hidden="true">${image}</span><div><small>${label}</small><b>${esc(name)}</b></div></div>`;
+ if(goal.needs){
+  view.path=supplies(goal.needs,copy,esc);
+  const missing=goal.needs.find(n=>n.missing);
+  if(!goal.full&&missing){
+   const name=copy(ingredients[missing.key].find(item=>item.id===missing.id).name);
+   view.hint=t(name+' '+missing.missing+'개가 더 필요해요.','You need '+missing.missing+' more · '+name);
+  }
+ }else if(goal.action==='room-chapter'){
+  const chapter=ROOM_CHAPTERS.find(c=>c.level===goal.chapter);
+  const ready=state.roomGrowth.read.includes(chapter.level);
+  view.title=copy(chapter.title);
+  view.kicker=ready?t('이야기 완료','Story complete'):t('은하계 성장 이야기','Galaxy story');
+  view.path=checkpoints(['Lv.'+chapter.level,t('읽기','Read'),t('수령','Claim')],ready?2:1,t,esc);
+  view.hint='';
+  view.cta=t('이야기 읽기','Read story');
+  view.prize=prize(art.ornament(chapter.level),ready?t('받을 보상','Ready to claim'):t('이야기 보상','Story reward'),copy(chapter.reward));
+ }else if(goal.action==='upgrade'){
+  view.path=checkpoints([t('설치물 보유','Owned'),t('비용 준비','Gold ready'),t('강화','Upgrade')],2,t,esc);
+  view.hint='';
+  view.prize=prize(art.furniture(goal.item),t('강화 비용 · '+goal.price+'골드','Upgrade · '+goal.price+' gold'),t('쉼터의 기억 조각 해금','Unlock a shelter memory piece'));
+ }else if(goal.action==='memory'||goal.action==='read'){
+  view.path=chapters(goal,t);
+  view.hideMeter=true;
+  if(goal.action==='memory'){
+   view.prize=prize(art.mobile(),t('다섯 편을 읽으면','After all five chapters'),t('귀가의 별모빌','Homecoming Star Mobile'));
+   if(goal.progress[0]===4)view.cta=t('마지막 이야기 읽기','Read final chapter');
+  }
+ }else if(goal.theme){
+  const ready=goal.action==='theme-ready';
+  view.prize=prize(art.theme(goal.theme.id),ready?t('받을 보상','Ready to claim'):t('테마 완성 보상','Theme reward'),copy(goal.theme.reward));
+  if(ready){
+   view.kicker=t('모두 발견했어요','All stars found');
+   view.hint='';
+   view.cta=t('도감에서 보상 보기','View reward in catalog');
+  }
+ }else if(goal.action==='room'&&goal.currency==='choice'){
+  const next=ROOMS[state.roomLevel];
+  view.title=goal.title;
+  const cost=(symbol,label,have,need)=>{
+   const ready=have>=need;
+   return `<div class="quest-cost${ready?' funded':''}"><b>${uiIcon(symbol)}${label}</b>
+    <span>${ready?uiIcon('check'):''}${Math.min(need,have)}/${need}</span></div>`;
+  };
+  view.path=`<div class="quest-payment">${cost('gold',t('골드','Gold'),state.gold,next.goldCost)}
+   <small>${t('또는','or')}</small>${cost('sparkle',t('반짝이','Sparkles'),state.sparkles,next.cost)}</div>`;
+  view.hideMeter=true;
+  view.hint=state.gold>=next.goldCost||state.sparkles>=next.cost
+   ?t('둘 중 하나로 별 자리 두 칸을 열어요.','Use either currency to add two spaces.')
+   :t('골드를 모으거나 별을 쓰다듬어 반짝이를 얻어요.','Collect gold or pet a star for sparkles.');
+ }else if(goal.action==='return'){
+  view.path=checkpoints([t('출발','Sent'),t('귀환','Returned'),t('보상 받기','Claim')],2,t,esc);
+  view.hint='';
+ }else if(goal.action==='pair'){
+  view.path=checkpoints([t('짝 찾기','Pair found'),t('두 별 확인','Review'),t('합치기','Merge')],1,t,esc);
+ }
+ return view;
+}

@@ -37,6 +37,7 @@ try{
    await page.touchscreen.tap(metrics.x,metrics.y);
    await page.waitForTimeout(450);
    assert.ok(await page.locator('#goalPanel').isVisible());
+   assert.equal(await page.locator('#toast.show').count(),0);
   }
   await page.close();
  }

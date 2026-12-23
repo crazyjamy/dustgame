@@ -261,7 +261,7 @@ async function saveReward(before){
  return false;
 }
 const toastCard=$('#toast'),toastClose=$('#toastDismiss');
-let toastReturnFocus=null,toastRevision=0;
+let toastReturnFocus=null,toastRevision=0,welcomeToastRevision=null;
 function dismissToast(){
  clearTimeout(toastTimer);
  toastCard.classList.remove('show');
@@ -3639,6 +3639,7 @@ function maybeShowReturnBook(){
  save();
  renderHeader();
  toast(amount?tripCopy(`자리를 비운 동안 반짝이 ${amount}개가 모였어요. 생활 수첩에서 받아요.`,`${amount} ${amount===1?'sparkle':'sparkles'} gathered while you were away. Collect in the journal.`):tripCopy('자리를 비운 동안의 소식이 생활 수첩에 적혔어요.','News from while you were away is in the journal.'),amount?'sparkle':'journal');
+ welcomeToastRevision=toastRevision;
 }
 function journalReward(entry){
  // Older wish receipts stored the credited amount in the sentence.
@@ -3884,6 +3885,8 @@ function questGuide(scene){
  ${missionFairyArt()}<span>별빛 임무지기 나리</span>${count?`<i class="quest-reward-count" aria-hidden="true">${count}</i>`: ''}</button>`;
 }
 function openQuestGuide(focusSection){
+ // Only retire the room's welcome notice. A later error or reward still owns its toast.
+ if(welcomeToastRevision===toastRevision&&toastCard.classList.contains('show'))dismissToast();
  if(focusSection?.startsWith('furniture:'))return openFurnitureQuest(focusSection.split(':')[1]);
  if(focusSection==='furniture'||focusSection==='quests-all')return openFurnitureMissions();
  const focusWishes=focusSection?.startsWith('wishes')||false;

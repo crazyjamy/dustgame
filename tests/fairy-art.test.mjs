@@ -9,8 +9,11 @@ test('fairies share shaded portrait renderer with distinct shapes and unique gra
  for(let i=0;i<ids.length;i++){
   assert.ok(art[i].includes('data-fairy="'+ids[i]+'"'));
   assert.match(art[i],/<radialGradient/);
-  assert.match(art[i],ids[i]==='fairy'?/moa-tail/:/fairy-wings/);
-  assert.doesNotMatch(art[i],/mission-page|translate\(/);
+  assert.match(art[i],[/lumi-wings/,/moa-tail/,/nari-ring/][i]);
+  assert.doesNotMatch(art[i],/mission-page/);
+  assert.match(art[i],/stroke-width="\.25"/);
+  const refs=[...art[i].matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
+  for(const [,ref] of art[i].matchAll(/url\(#([^)]+)\)/g))assert.ok(refs.includes(ref));
   assert.notEqual(art[i],icon(ids[i]));
  }
  assert.equal(new Set(art.map(x=>x.match(/<radialGradient id="([^"]+)/)[1])).size,3);
@@ -73,4 +76,12 @@ test('Moa only dozes while waiting for gold and keeps her pose without motion',(
  for(const part of ['left','right','star'])assert.ok(css.includes('.room-fairy[data-badge="◉"] .moa-'+part));
  assert.match(css,/\.room-fairy:disabled \.moa-rest\s*\{[^}]*animation: moa-doze/);
  assert.match(css,/\.room-fairy:disabled \.fairy-eyes\s*\{[^}]*animation: moa-eyelids/);
+});
+
+test('guides keep individual motion and shared ring timing',()=>{
+ const css=readFileSync(new URL('../web/dust-growth.css',import.meta.url),'utf8');
+ assert.equal(icon('nari').match(/class="nari-ring"/g).length,2);
+ for(const name of ['moa-drift','lumi-breathe','nari-orbit'])assert.match(css,new RegExp('animation: '+name+' '));
+ assert.match(css,/\.moa-left,\.moa-right,\.moa-star\)\s*\{\s*transition: translate/);
+ assert.doesNotMatch(icon('fairy'),/stroke-width="\.(65|7|8)"/);
 });

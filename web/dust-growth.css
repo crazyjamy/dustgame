@@ -366,32 +366,60 @@ body.modal-open .app-shell > .navigation {
   html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide > svg {
     animation: nari-listen var(--motion-character-notes-slow) var(--motion-easing-gesture) infinite;
   }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character {
+    animation: lumi-drift var(--motion-blink) var(--motion-easing-gesture) infinite;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .lumi-wings {
+    transform-origin: 26px 30px;
+    animation: lumi-breathe var(--motion-fairy-float-slow) var(--motion-easing-gesture) infinite;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .nari-ring {
+    transform-origin: 28px 22px;
+    animation: nari-orbit var(--motion-blink) var(--motion-easing-gesture) infinite;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .room-fairy > .comet-moa {
+    animation: moa-drift var(--motion-character-notes-slow) var(--motion-easing-gesture) infinite;
+  }
+  html:not(.reduce-motion, .simple-effects) .room-fairy :is(.moa-left,.moa-right,.moa-star) {
+    transition: translate var(--motion-duration-long1) var(--motion-easing-gesture),
+                rotate var(--motion-duration-long1) var(--motion-easing-gesture),
+                scale var(--motion-duration-long1) var(--motion-easing-gesture);
+  }
   .room-fairy { --fairy-response: moa-hop; }
   .adventure-keeper { --fairy-response: lumi-welcome; }
   .quest-guide { --fairy-response: nari-nod; }
   html:not(.reduce-motion, .simple-effects) .dust-room :is(.room-fairy[data-badge="◉"], .adventure-keeper[data-badge]:not([data-badge=""]), .quest-guide.has-reward) .fairy-pose {
     transform-origin: 27px 24px;
-    animation: var(--fairy-response) var(--motion-duration-extra-long2) var(--motion-easing-gesture);
+    animation: var(--fairy-response) var(--motion-duration-extra-long4) var(--motion-easing-gesture);
   }
 }
 @keyframes fairy-blink { 0%, 46%, 50%, 100% { scale: 1; } 48% { scale: 1 .08; } }
-@keyframes nari-listen { 50% { translate: 0 -2px; rotate: 4deg; } }
+@keyframes nari-listen { 50% { translate: 0 -1.6px; rotate: 1.5deg; } }
+@keyframes nari-orbit { 50% { rotate: 4deg; } }
+@keyframes lumi-drift { 50% { translate: 0 -2.5px; rotate: 2deg; } }
+@keyframes lumi-breathe { 50% { scale: .93 1.04; } }
+@keyframes moa-drift { 50% { translate: 0 -2px; rotate: -1.5deg; } }
 @keyframes moa-hop {
-  24%, 69% { translate: 0 -3px; rotate: 5deg; }
-  46% { translate: 0 1px; scale: 1.04 .93; }
+  12% { translate: 0 .6px; scale: 1.02 .97; }
+  35% { translate: 0 -3px; rotate: 2deg; scale: .99 1.02; }
+  56% { translate: 0 .5px; scale: 1.02 .98; }
+  74% { translate: 0 -1.3px; rotate: -.8deg; }
 }
-@keyframes lumi-welcome { 30% { translate: 0 -4px; rotate: 8deg; } 65% { translate: 0 2px; rotate: -4deg; } }
-@keyframes nari-nod { 25%, 70% { translate: 0 3px; scale: 1 .9; } 48% { translate: 0 -1px; scale: 1; } }
+@keyframes lumi-welcome { 39% { translate: 0 -2.8px; rotate: 5deg; } 75% { translate: 0 .4px; rotate: -1deg; } }
+@keyframes nari-nod { 28% { translate: 0 1.8px; scale: 1.015 .96; } 51% { translate: 0 -.4px; } 72% { translate: 0 .8px; scale: 1.01 .98; } }
 
 /* Leave room for the gold badge without shifting the button. */
 .dust-room .room-fairy > .comet-moa { position: relative; left: -4px; }
-.room-fairy[data-badge="◉"] .moa-left { translate: -5px -4px; rotate: 74deg; transform-origin: 16px 38px; }
-.room-fairy[data-badge="◉"] .moa-right { translate: 6px -4px; rotate: -74deg; transform-origin: 26px 38px; }
-.room-fairy[data-badge="◉"] .moa-star { transform-origin: 20.5px 37.5px; scale: 1.2; }
+.room-fairy .moa-left { transform-origin: 16px 38px; }
+.room-fairy .moa-right { transform-origin: 26px 38px; }
+.room-fairy .moa-star { transform-origin: 20.5px 37.5px; }
+.room-fairy[data-badge="◉"] .moa-left { translate: -3px -2px; rotate: 34deg; }
+.room-fairy[data-badge="◉"] .moa-right { translate: 3px -2px; rotate: -34deg; }
+.room-fairy[data-badge="◉"] .moa-star { scale: 1.12; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .room-fairy .moa-tail {
     transform-origin: 30px 17px;
-    animation: moa-trail var(--motion-fairy-float-slow) var(--motion-easing-gesture) infinite;
+    animation: moa-trail var(--motion-character-notes-slow) var(--motion-duration-medium4) var(--motion-easing-gesture) infinite;
   }
   html:not(.reduce-motion, .simple-effects) .room-fairy[data-badge="◉"] .moa-star {
     animation: moa-shine var(--motion-fairy-float) var(--motion-easing-gesture) infinite;
@@ -407,9 +435,9 @@ body.modal-open .app-shell > .navigation {
     animation: moa-sleep var(--motion-dust-drift) var(--motion-easing-gesture) infinite;
   }
 }
-@keyframes moa-trail { 50% { rotate: 8deg; scale: .96 .92; } }
-@keyframes moa-shine { 50% { rotate: 18deg; scale: .95; } }
-@keyframes moa-doze { 0%, 54%, 77%, 100% { scale: 1; rotate: 0deg; } 65% { scale: 1.05 .83; rotate: -5deg; } }
+@keyframes moa-trail { 50% { rotate: 5deg; scale: .99 .97; } }
+@keyframes moa-shine { 50% { rotate: 9deg; opacity: .83; } }
+@keyframes moa-doze { 0%, 54%, 77%, 100% { scale: 1; rotate: 0deg; } 65% { scale: 1.025 .92; rotate: -3deg; } }
 @keyframes moa-eyelids {
   0%, 17%, 19%, 41%, 43%, 56%, 73%, 91%, 93%, 100% { scale: 1; }
   18%, 42%, 92% { scale: 1 .12; }

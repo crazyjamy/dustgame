@@ -887,7 +887,10 @@ async function petDetail(dust){
  return result;
 }
 let pendingHomecomingSway=false;
-function render({resumeStorage=false}={}){cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();if(page==='room'&&!saveBlocked&&dropDailySparkles(state,Date.now(),d=>roomSpot(state,d)).length)save();deskScene?.dispose();deskScene=null;cancelRoomInteraction();if(page==='explore'&&!state.deskRun)page='room';document.documentElement.classList.toggle('desk-open',page==='explore');document.documentElement.classList.toggle('room-open',page==='room');const c=counts();renderHeader();$('#sparkles').textContent=walletCount(state.sparkles);$('#gold').textContent=walletCount(state.gold);$('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);$('#storageCount').textContent=c.stored;
+function render({resumeStorage=false}={}){cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();
+ const newDrops=page==='room'&&!saveBlocked?dropDailySparkles(state,Date.now(),d=>roomSpot(state,d)):[];
+ if(newDrops.length)save();
+ deskScene?.dispose();deskScene=null;cancelRoomInteraction();if(page==='explore'&&!state.deskRun)page='room';document.documentElement.classList.toggle('desk-open',page==='explore');document.documentElement.classList.toggle('room-open',page==='room');const c=counts();renderHeader();$('#sparkles').textContent=walletCount(state.sparkles);$('#gold').textContent=walletCount(state.gold);$('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);$('#storageCount').textContent=c.stored;
  const main=$('#main');
  const previousPage=main.dataset.pageView;
  const previousTab=main.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby');
@@ -904,6 +907,7 @@ function render({resumeStorage=false}={}){cancelRoomTouch();stopLiveMotion();if(
  if(page==='shop'&&shopTab==='furniture')showHorizon(main.querySelector('.gl-cover'),currentRoom(state));
  if(page==='shop'&&shopGalaxyOpen)paintExpansion(main);
  watchRoomSpeech();placeRoomPickups();
+ playSparkleArrival(newDrops);
  if(page==='room'&&!saveBlocked&&!state.seenMatureHomeNote&&roomResidents(state).some(d=>level(d.xp)>=6)){
   main.insertAdjacentHTML('beforeend','<aside class="afterword-change mature-home-note"><p>'+tripCopy('별 상세에서 다 자란 별을 가까이 볼 수 있어요.','Open a grown star’s profile for a closer look.')+'</p><button type="button" class="button secondary" data-mature-note-ok>'+tripCopy('확인','Got it')+'</button></aside>');
   main.querySelector('[data-mature-note-ok]').onclick=e=>{state.seenMatureHomeNote=true;save();e.currentTarget.closest('aside').remove();};
@@ -3378,6 +3382,47 @@ function dailySparkleButton(d,shared=false){const name=displayCopy(getDust(d.dus
 function dailySparkleButtons(shared=false){
  return shared?'':visibleDrops(state).map(d=>dailySparkleButton(d)).join('');
 }
+// Only the creation event can start an arrival. Repainting a shared button,
+// changing zones or restoring a save must never replay it.
+function playSparkleArrival(created){
+ if(!created.length||document.hidden||placementMode||roomDrag||dustPopupUid!=null||
+    reduced.matches||!userPrefs.visualEffects||!$('#modal').classList.contains('hidden'))return;
+ const layer=$('.care-mode #dailySparkleDrops'),field=layer?.closest('.room-playfield');
+ if(!field||field.classList.contains('touch-focus'))return;
+ const timing=getComputedStyle(layer),duration=motionMs(timing,'daily-sparkle-arrive');
+ if(!duration)return;
+ const fresh=new Set(created.map(d=>String(d.uid)));
+ const buttons=[...layer.querySelectorAll('[data-daily-sparkle]')].filter(b=>fresh.has(b.dataset.dailySparkle));
+ const selectedId=String(state.selectedUid);
+ buttons.sort((a,b)=>Number(b.dataset.dailySparkle===selectedId)-Number(a.dataset.dailySparkle===selectedId));
+ // Animate the icon alone. The 48px target and its owner label stay on the floor.
+ for(const [index,button] of buttons.slice(0,3).entries()){
+  const svg=button.querySelector('svg');
+  const star=field.querySelector('.room-dust[data-dust="'+button.dataset.dailySparkle+'"] .dust-hit-area');
+  if(!star||!svg?.animate)continue;
+  const a=star.getBoundingClientRect(),b=svg.getBoundingClientRect();
+  if(!a.width||!b.width)continue;
+  const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2;
+  // A distant queue or an uphill detour would send the light through other stars.
+  const fall=dy<-26&&Math.hypot(dx,dy)<=110;
+  // Keep the crest of the arc outside the face, even for a vertical drop.
+  const side=dx>0?-1:1;
+  const cheek=Math.min(16,a.width*.32);
+  const pose=(x,y,k)=>'translate('+x+'px,'+y+'px) scale('+k+')';
+  const settle=timing.getPropertyValue('--motion-easing-settle').trim();
+  const frames=fall?[
+   {transform:pose(dx+side*cheek,dy+cheek,.38),opacity:.28,easing:'ease-out'},
+   {transform:pose(dx+side*(cheek+10),dy+cheek-4,.78),opacity:1,offset:.28,easing:'ease-in'},
+   {transform:pose(0,0,1.14),offset:.67,easing:settle},
+   {transform:pose(0,-3,.94),offset:.82,easing:'ease-in-out'},
+  ]:[
+   {transform:pose(0,0,.75),opacity:.55,easing:settle},
+   {transform:pose(0,0,1.12),offset:.52,easing:settle},
+  ];
+  frames.push({transform:pose(0,0,1),opacity:1});
+  svg.animate(frames,{id:'daily-drop',duration,delay:index*motionMs(timing,'duration-short1'),fill:'backwards'});
+ }
+}
 function syncDailySparkleButtons(){
  const layer=$('#dailySparkleDrops');
  if(!layer)return;
@@ -3425,6 +3470,7 @@ async function updateDailySparkleUI(){
   toast('유리병이 반짝이 '+auto.amount+'개를 모았어요.','sparkle');
  }
  if(created.length||auto.amount)syncDailySparkleButtons();
+ if(!auto.amount)playSparkleArrival(created);
 }
 
 function tickStarEmotion(){

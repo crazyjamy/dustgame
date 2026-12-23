@@ -67,9 +67,46 @@ test('short growth records reuse compact reader context and native disclosures',
  const {readFileSync}=await import('node:fs');
  const js=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
- assert.match(js,/const cover=c\?[^\n]+shared-reader-context galaxy-story-context/);
+ assert.match(js,/const cover=[^\n]+shared-reader-context galaxy-story-context/);
  assert.match(js,/if\(focusKey\?\.\[0\]==='roomStory'[^\n]+requestAnimationFrame/);
  assert.match(css,/\.galaxy-stories\[data-card-surface="card"\] \{ padding: var\(--space-panel\)/);
- assert.match(css,/\.galaxy-stories > :is\(h3,p\) \{ margin: 0; text-align: start;/);
+ assert.match(css,/\.galaxy-story-heading h3 \{ margin: 0;/);
  assert.match(css,/\.galaxy-stories details\[open\] > summary.chapter-list-row > \.ui-icon \{ transform: rotate\(90deg\)/);
+});
+
+test('Nari and the map share one episode list with separate unread and claim states',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {storyRow,storyStep,recordGroup,disclosureSummary}=await import('../web/story-timeline.mjs');
+ const {english}=await import('../web/english.mjs');
+ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const code=source.slice(source.indexOf('function galaxyStoryTitle('),source.indexOf('function roomListContent('));
+ for(const compact of [false,true])for(const en of [false,true]){
+  const state=createState(0);
+  state.roomLevel=20;
+  const context={state,ROOM_CHAPTERS,galaxyStory,galaxyStoryGroups,galaxyStoryProgress,galaxyStoryRead,
+   storyRow,storyStep,recordGroup,disclosureSummary,displayCopy:en?english:x=>x,tripCopy:(ko,eng)=>en?eng:ko};
+  const render=Function(...Object.keys(context),code+';return galaxyStoryRows')(...Object.values(context));
+  const summary=()=>render(compact).split('<details class="ui-disclosure galaxy-archive"')[0];
+  for(let n=1;n<=20;n++)if(n!==10&&n!==20)readGalaxyStory(state,n);
+  assert.match(summary(),/data-room-story="10" data-galaxy-next-story/);
+  assert.doesNotMatch(summary(),/data-story-reward-ready/);
+  readGalaxyStory(state,10);
+  assert.match(summary(),/data-room-story="20" data-galaxy-next-story/);
+  assert.match(summary(),/data-room-story="10" data-story-reward-ready/);
+  assert.doesNotMatch(summary(),/galaxy-rewards/);
+  readGalaxyStory(state,20);
+  const before=structuredClone(state);
+  const html=render(compact);
+  assert.deepEqual(state,before);
+  assert.match(summary(),/galaxy-rewards/);
+  assert.equal(summary().match(/data-story-reward-ready/g).length,2);
+  assert.doesNotMatch(html,/data-room-reward=|data-galaxy-next-story|data-room-story="21"/);
+  assert.equal(html.match(/class="growth-step is-open"/g).length,20);
+  if(en)assert.doesNotMatch(html,/[가-힣]/);
+  assert.ok(claimRoomChapter(state,10).ok);
+  assert.doesNotMatch(summary(),/galaxy-rewards|data-room-story="10"/);
+  assert.match(render(compact),en?/Reward claimed/:/보상 받음/);
+  assert.ok(claimRoomChapter(state,20).ok);
+  assert.doesNotMatch(render(compact),/galaxy-shortcuts|data-story-reward-ready/);
+ }
 });

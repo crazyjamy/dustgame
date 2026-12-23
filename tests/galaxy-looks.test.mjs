@@ -331,7 +331,9 @@ test('focused growth map keeps only future planning rows and each actionable unl
   }
   const planning=[...html.matchAll(/<th scope="row">Lv\.(\d+)<\/th>/g)].map(m=>Number(m[1]));
   assert.deepEqual(planning,Array.from({length:Math.max(0,99-level)},(_,i)=>level+2+i));
-  assert.equal((html.match(/data-room-story="\d+"/g)||[]).length,level+1);
+  const archive=html.split('data-story-section="galaxy-stories">')[1].split('</section>')[0];
+  assert.deepEqual([...archive.matchAll(/data-room-story="(\d+)"/g)].map(m=>Number(m[1])),Array.from({length:level},(_,i)=>i+1));
+  assert.equal((archive.match(/class="growth-timeline"/g)||[]).length,Math.ceil(level/10));
   assert.equal((html.match(/data-galaxy-next-story/g)||[]).length,1);
   assert.match(html,/data-story-section="galaxy-stories">/);
   assert.doesNotMatch(html,/class="gl-road"|room-cost-details" open|room-past-chapters" open|Lv\.101/);

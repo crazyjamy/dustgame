@@ -26,7 +26,7 @@ export function fairyDirector(now){
   for(const [id,item] of pending){
    pending.delete(id);
    if(t>item.expiry||!visible.has(id))continue;
-   active.set(id,{mood:item.mood,until:t+2700});
+   active.set(id,{mood:item.mood,started:t,until:t+2700});
    next=t+8000;
   }
   if(t>=next&&!active.size){
@@ -40,7 +40,8 @@ export function fairyDirector(now){
   }
   return Object.fromEntries([...visible].map(id=>[id,active.get(id)?.mood||(ready.has(id)?'joy':'calm')]));
  }
- return {signal,touch,frame};
+ // A rebuilt room should resume the one-shot gesture rather than replay it.
+ return {signal,touch,frame,started:id=>active.get(id)?.started};
 }
 
 // Face coordinates are relative to the centre of the eyes.
@@ -77,5 +78,11 @@ export function updateFairies(root,director,t){
   if(button?.dataset.badge||button?.classList.contains('has-reward'))ready.add(svg.dataset.fairy);
  }
  const frame=director.frame(t,visible,ready);
- for(const svg of icons)showMood(svg,frame[svg.dataset.fairy]);
+ for(const svg of icons){
+  const id=svg.dataset.fairy,mood=frame[id];
+  if(id==='fairy'&&mood==='proud'&&svg.dataset.mood!==mood){
+   svg.style.setProperty('--moa-elapsed',(director.started(id)-t)+'ms');
+  }
+  showMood(svg,mood);
+ }
 }

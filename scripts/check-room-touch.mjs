@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 const browser=await chromium.launch({channel:'chrome'});
 const origin='http://127.0.0.1:18952';
+import {toPlanetScreen} from '../web/room-layout.mjs';
+const floor=process.argv.includes('--floor');
 const pickups=process.argv.includes('--pickups');
 const resize=process.argv.includes('--resize');
 const friends=process.argv.includes('--friends');
@@ -24,7 +26,13 @@ try{
    catch{await r.abort()}
   });
   const s=sceneState(normalizeScene({mode:'denseRewards'}),Date.now());
-  if(pickups){
+  if(floor){
+   s.dusts=s.dusts.slice(0,1);
+   s.decorations=[];
+   s.roomPositions.dust={1:{x:43,y:-18}};
+   s.dailySparkles.drops=s.dailySparkles.drops.slice(0,1);
+   Object.assign(s.dailySparkles.drops[0],{x:27,y:50});
+  }else if(pickups){
    s.dusts=s.dusts.slice(0,9);
    s.dailySparkles.drops=[];
    s.dusts.forEach(d=>d.sparkleDropDay=-1);
@@ -43,6 +51,8 @@ try{
    s.life.pairs=['1:2','1:13'];
   }
   await page.addInitScript(s=>{
+   if(sessionStorage.seeded)return;
+   sessionStorage.seeded='yes';
    localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
    localStorage.setItem('tiny-dust-settings-v1',JSON.stringify({version:1,sound:false,volume:35,motionReduced:false,visualEffects:true,language:'ko',introSeen:true}));
   },s);
@@ -55,6 +65,42 @@ try{
   const restored=()=>page.waitForSelector('.touch-focus',{state:'detached',timeout:6500});
   const wallet=()=>page.evaluate(()=>{const {gold,sparkles}=JSON.parse(localStorage.getItem('tiny-dust-club-v1'));return {gold,sparkles}});
   const before=await wallet();
+  if(floor){
+   const button=page.locator('[data-daily-sparkle="1"]');
+   const point=toPlanetScreen(s.dailySparkles.drops[0]);
+   const inspect=async()=>{
+    const r=await button.evaluate((b,p)=>{
+     const a=b.parentElement.getBoundingClientRect(),c=b.getBoundingClientRect();
+     const x=c.x+c.width/2,y=c.y+c.height/2;
+     return {x,y,id:b.parentElement.id,hit:b.contains(document.elementFromPoint(x,y)),
+      error:Math.hypot(x-a.x-p.x*a.width/100,y-a.y-p.y*a.height/100)};
+    },point);
+    console.log(width,r);
+    assert.equal(r.id,'dailySparkleDrops');
+    assert.ok(r.hit&&r.error<2);
+    return r;
+   };
+   const start=await inspect(),home=await first.boundingBox();
+   await page.evaluate(()=>{
+    const key='tiny-dust-club-v1',state=JSON.parse(localStorage.getItem(key));
+    state.roomPositions.dust[1]={x:69,y:-18};
+    localStorage.setItem(key,JSON.stringify(state));
+   });
+   await page.reload();
+   await first.waitFor();
+   await page.waitForTimeout(500);
+   assert.ok(Math.abs((await first.boundingBox()).x-home.x)>35);
+   assert.deepEqual(await inspect(),start);
+   await button.click();
+   await page.waitForTimeout(650);
+   assert.deepEqual(await wallet(),{...before,sparkles:before.sparkles+1});
+   await page.reload();
+   await first.waitFor();
+   assert.equal(await button.count(),0);
+   assert.deepEqual(errors,[]);
+   await page.close();
+   continue;
+  }
   if(pickups){
    const report=await first.evaluate(el=>{
     const star=el.querySelector('.dust-hit-area').getBoundingClientRect();
@@ -66,13 +112,13 @@ try{
     const points=['data-collect-gold','data-daily-sparkle'].map(attr=>{
      const button=document.querySelector('['+attr+'="'+el.dataset.dust+'"]');
      const r=button.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
-     return {hit:button.contains(document.elementFromPoint(x,y)),distance:Math.round(Math.hypot(x-star.x-star.width/2,y-star.y-star.height/2))};
+     return {floor:button.parentElement.id==='dailySparkleDrops',hit:button.contains(document.elementFromPoint(x,y)),distance:Math.round(Math.hypot(x-star.x-star.width/2,y-star.y-star.height/2))};
     });
     return {points,conflicts};
    });
    if(screenshots)await page.screenshot({path:screenshots+"/pickup"+width+".png"});
    console.log(width,JSON.stringify(report));
-   assert.ok(report.points.every(p=>p.hit&&p.distance<=82));
+   assert.ok(report.points.every(p=>p.hit)&&report.points[0].distance<=82&&report.points[1].floor);
    assert.equal(report.conflicts.length,0);
    assert.deepEqual(errors,[]);
    await page.close();

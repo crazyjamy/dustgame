@@ -97,12 +97,18 @@ test('an obstructed corner does not force the rest of the room into one pair',()
  assert.equal(groups.length,2);
  assert.equal(groups.find(g=>g.uids.includes(2)).x,280);
 });
-test('QA-028 keeps the two rewards above their owner and reserves their full drift',()=>{
- const items=['gold','sparkle'].map(kind=>({x:160,y:250,drift:14,uid:2,kind,selected:true}));
- const positions=blockers=>localPickupPlan(room,blockers,items).map(g=>[g.kind,g.x,g.y]);
- assert.deepEqual(positions([]),[['gold',134,198],['sparkle',186,198]]);
- // The control is clear at rest, but its right edge would slide under this object.
- assert.notDeepEqual(positions([rect(218,175,10,45)]),positions([]));
+test('QA-028 only gold drifts with the star, even when a drop has the same UID',()=>{
+ const drop={kind:'sparkle',uid:2,x:70,y:385};
+ const gold={kind:'gold',uid:2,x:160,y:250,drift:14,selected:true};
+ const positions=(items,blocks=[])=>localPickupPlan(room,blocks,items).map(g=>[g.kind,g.x,g.y,!!g.attached]);
+ const floor=['sparkle',70,385,false];
+ assert.deepEqual(positions([gold,drop]),[floor,['gold',160,198,true]]);
+ assert.deepEqual(positions([{...gold,x:200},drop]),[floor,['gold',200,198,true]]);
+ assert.deepEqual(positions([drop]),[floor]);
+ assert.notDeepEqual(positions([gold,drop],[rect(190,175,10,45)]),positions([gold,drop]));
+ const blocked=positions([drop],[rect(46,361,48,48)])[0];
+ assert.ok(Math.hypot(blocked[1]-70,blocked[2]-385)<=65);
+ assert.deepEqual(positions([drop]),[floor]);
 });
 test('QA-028 preserves both rewards for all 50 residents and prioritizes the selected owner',()=>{
  const ids=Array.from({length:50},(_,i)=>i+1);
@@ -135,16 +141,16 @@ test('QA-028 a narrow opening can hold both rewards beside the star',()=>{
  assert.ok(seat.side&&seat.y>=187&&seat.y<=193);
 });
 
-test('QA-028 temporary reward seating reserves two 48px controls and preserves the home',()=>{
+test('QA-028 temporary reward seating reserves a gold control and preserves the home',()=>{
  const home={cx:160,cy:420,hw:22,hh:22,...rect(160,420,44,44)};
  const fixture={left:80,right:240,top:350,bottom:480};
  const speech={left:0,right:320,top:200,bottom:350};
  const before={...home};
  const seat=rewardSeat(room,home,[fixture,home,speech],speech);
  assert.ok(seat&&seat.y+home.hh<fixture.top);
- const items=['gold','sparkle'].map(kind=>({...seat,uid:1,selected:true,kind}));
+ const items=[{...seat,uid:1,selected:true,kind:'gold'}];
  const groups=localPickupPlan(room,[fixture,rect(seat.x,seat.y,44,44)],items);
- assert.deepEqual(groups.map(g=>[g.x-seat.x,g.y-seat.y]),[[-26,-52],[26,-52]]);
+ assert.deepEqual(groups.map(g=>[g.x-seat.x,g.y-seat.y]),[[0,-52]]);
  assert.deepEqual(home,before);
  assert.equal(rewardSeat(room,home,[room]),undefined);
 });

@@ -98,7 +98,8 @@ test('UX 14-2 재방문 때 생활 수첩을 자동으로 열지 않고 토스�
 test('UX 14-5 길 찾기: 모바일 하단 메뉴는 아이콘만, 별 선택 창 아이콘 이름, 모은 별 보상 점, 좋아하는 설치물 줄 안의 획득 퀘스트',()=>{
  const css=readFileSync(new URL('../web/wayfinding.css',import.meta.url),'utf8');
  assert.doesNotMatch(css,/nav-label/,'모바일 하단 메뉴는 아이콘만 쓴다(담당자 결정)');
- assert.match(readFileSync(new URL('../web/index.html',import.meta.url),'utf8'),/wayfinding\.css\?v=ux14-5b/);
+ assert.match(readFileSync(new URL('../web/index.html',import.meta.url),'utf8'),/wayfinding\.css\?v=ux14-5c/);
+ assert.match(css,/@media \(max-width: 640px\)\s*\{\s*#dustPopup \.compact-actions \.dock-caption \{ display: none;/);
  const dock=block('function careDock(','\n}');
  for(const c of ["tripCopy('상세','Profile')","tripCopy('보관','Store')","tripCopy('합치기','Merge')"])assert.ok(dock.includes(c),c);
  const header=block('function renderHeader(','\n}');

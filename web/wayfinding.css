@@ -1,4 +1,4 @@
-/* UX 14-5 길 찾기: 별 선택 창 아이콘에 짧은 이름, 받을 보상 점, 좋아하는 설치물 한 줄.
+/* UX 14-5 길 찾기: PC 별 선택 창 아이콘에 짧은 이름, 받을 보상 점, 좋아하는 설치물 한 줄.
    모바일 하단 메뉴는 아이콘만 쓴다(2026-12-22 프로젝트 담당자 결정, 이름은 aria-label로 읽는다). */
 .navigation button.has-reward { position: relative; }
 .navigation button.has-reward::after {
@@ -27,6 +27,9 @@
   font-size: var(--type-metadata);
   line-height: var(--line-height-100);
   white-space: nowrap;
+}
+@media (max-width: 640px) {
+  #dustPopup .compact-actions .dock-caption { display: none; }
 }
 #modal .star-favorite-group.has-inline-action {
   display: flex;

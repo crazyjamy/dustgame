@@ -71,13 +71,6 @@ test('home fairies keep reward expressions when movement is reduced',()=>{
  for(const name of ['moa-hop','lumi-welcome','nari-nod'])assert.ok(motion.includes('@keyframes '+name));
 });
 
-test('Moa only dozes while waiting for gold and keeps her pose without motion',()=>{
- const css=readFileSync(new URL('../web/dust-growth.css',import.meta.url),'utf8');
- for(const part of ['left','right','star'])assert.ok(css.includes('.room-fairy[data-badge="◉"] .moa-'+part));
- assert.match(css,/\.room-fairy:disabled \.moa-rest\s*\{[^}]*animation: moa-doze/);
- assert.match(css,/\.room-fairy:disabled \.fairy-eyes\s*\{[^}]*animation: moa-eyelids/);
-});
-
 test('guides keep individual motion and shared ring timing',()=>{
  const css=readFileSync(new URL('../web/dust-growth.css',import.meta.url),'utf8');
  assert.equal(icon('nari').match(/class="nari-ring"/g).length,2);

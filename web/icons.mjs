@@ -92,7 +92,7 @@ export function fairyArt(id,cls=''){
   </radialGradient>
   <linearGradient id="${key}-ring" x2="1" y2="0"><stop stop-color="#ad97ff"/><stop offset=".45" stop-color="#fff3ce"/><stop offset="1" stop-color="#ffc4eb"/></linearGradient>
  </defs>
- <g class="fairy-pose">
+ <g class="fairy-pose"><g class="fairy-attitude">
   ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><path d="M16 34C0 37 -3 11 12 23Z"/><path d="M32 26C59 3 55 34 32 34Z"/></g>`:ring(false)}
   <g fill="${fill}">
    <ellipse cx="${x-3}" cy="46" rx="2.7" ry="4"/><ellipse cx="${x+4}" cy="45" rx="2.65" ry="3.8"/>
@@ -105,20 +105,20 @@ export function fairyArt(id,cls=''){
   ${moon?'<path class="lumi-star" d="M37 7L38.5 12L43 13.5L38.5 15L37 20L35.5 15L31 13.5L35.5 12Z"/><circle cx="44" cy="7" r=".9"/>':'<path d="M35 7L36 10L39 11L36 12L35 15L34 12L31 11L34 10Z"/>'}</g>
   <g transform="translate(${x} ${y})">
    <g fill="#ff7494" opacity=".64"><ellipse cx="-10" cy="4" rx="3" ry="1.7"/><ellipse cx="10" cy="4" rx="3" ry="1.7"/></g>
-   <g class="fairy-eyes" fill="#301d4d">
+   <g class="fairy-base"><g class="fairy-eyes" fill="#301d4d">
     <ellipse cx="-6" rx="2.1" ry="3.45"/><ellipse cx="6" rx="2.1" ry="3.45"/>
     <g fill="white"><circle cx="-6.5" cy="-1.3" r=".92"/><circle cx="5.5" cy="-1.3" r=".92"/></g>
    </g>
    <g class="fairy-joy" display="none"><path d="M-9 0Q-6 -5.5 -3 0M3 0Q6 -5.5 9 0" stroke="#38214e" stroke-linecap="round" stroke-width="2"/></g>
    <path d="M-2.3 3Q0 4 2.3 3C2.3 7 -2.3 7 -2.3 3" fill="#502148"/>
-   <path d="M-1.4 5.3Q0 4.3 1.4 5.3Q0 6.5 -1.4 5.3" fill="#ff799c"/>
+   <path d="M-1.4 5.3Q0 4.3 1.4 5.3Q0 6.5 -1.4 5.3" fill="#ff799c"/></g><g class="fairy-expression"></g>
   </g>
   ${moon?'':ring(true)}
   <g fill="${fill}" stroke="${light}" stroke-width=".25">
    <ellipse cx="${x-7}" cy="38" rx="3" ry="4.4" transform="rotate(38 ${x-7} 38)"/>
    <ellipse cx="${x+7}" cy="38" rx="3" ry="4.4" transform="rotate(-38 ${x+7} 38)"/>
   </g>
- </g></svg>`;
+ </g></g></svg>`;
 }
 
 // Moa's hands, plume and face move independently of the collection button.
@@ -139,7 +139,7 @@ function cometMoa(key,cls){
    <stop stop-color="#fff492"/><stop offset=".22" stop-color="#ff9760"/><stop offset=".51" stop-color="#9d406d"/><stop offset=".77" stop-color="#67316d"/><stop offset="1" stop-color="#ff9e69"/>
   </linearGradient>
  </defs>
- <g class="fairy-pose"><g class="moa-rest">
+ <g class="fairy-pose"><g class="fairy-attitude"><g class="moa-rest">
   <g stroke="#ffe7a3" stroke-width=".25" fill="${jelly}">
    <ellipse cx="20" cy="46" rx="2.8" ry="4.1" transform="rotate(-20 20 46)"/>
    <ellipse cx="28" cy="45" rx="2.7" ry="3.9" transform="rotate(-26 28 45)"/>
@@ -158,20 +158,19 @@ function cometMoa(key,cls){
   <ellipse cx="14" cy="13.4" rx="4.2" ry="1.2" transform="rotate(-26 14 13.4)" fill="#fff9d5"/>
   <g fill="#fffac1"><circle cx="8" cy="19" r=".8"/><circle cx="24" cy="14" r=".56"/><circle cx="34" cy="16" r=".5"/><path d="M30 14L30.6 16.4L33 17L30.6 17.5L30 20L29.4 17.5L27 17L29.4 16.4Z"/></g>
   <g fill="#ff5367" opacity=".56"><ellipse cx="10" cy="29" rx="3" ry="1.7"/><ellipse cx="31" cy="29" rx="3" ry="1.7"/></g>
-  <path class="moa-sleep" opacity="0" d="M11.5 25q2.5 2 5 0M24 25q2.5 2 5 0" stroke="#501738" stroke-width="1.5" stroke-linecap="round"/>
-  <g class="fairy-eyes" fill="#431937">
+  <g class="fairy-base"><g class="fairy-eyes" fill="#431937">
    <ellipse cx="14" cy="25" rx="2.2" ry="3.6"/><ellipse cx="26.5" cy="25" rx="2.2" ry="3.6"/>
    <g fill="white"><circle cx="13.4" cy="23.7" r=".92"/><circle cx="25.9" cy="23.7" r=".92"/></g>
   </g>
   <g class="fairy-joy" display="none"><path d="M11 25Q14 19 17 25M23.5 25Q26.5 19 29.5 25" stroke="#501738" stroke-linecap="round" stroke-width="2"/></g>
   <path d="M18 28Q20 29 22.5 28C22.5 32 18 32 18 28" fill="#6b203e"/>
-  <path d="M19 30.4Q20 29.4 21.6 30.4Q20 32 19 30.4" fill="#fa7085"/>
+  <path d="M19 30.4Q20 29.4 21.6 30.4Q20 32 19 30.4" fill="#fa7085"/></g><g class="fairy-expression" transform="translate(20.25 25)"></g>
   <g class="moa-star"><path d="M20.5 33L22 36L25 37.5L22 39L20.5 42L19 39L16 37.5L19 36Z" fill="#fffce0" stroke="#ffcc55" stroke-width=".45"/></g>
   <g fill="${jelly}" stroke="#fff1a1" stroke-width=".25">
    <path class="moa-left" d="M17 40C11 43 10 37 15 35Q20 33 17 40Z"/>
    <path class="moa-right" d="M25 40C31 44 32 38 26 35Q21 33 25 40Z"/>
   </g>
- </g></g></svg>`;
+ </g></g></g></svg>`;
 }
 
 // Collectible room gold: separate from compact wallet and shop icons.

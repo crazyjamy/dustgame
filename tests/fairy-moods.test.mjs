@@ -88,3 +88,26 @@ test('Lumi distinguishes a saved return from the identical ready smile, resumes 
  draw(127001);
  assert.equal(svg.dataset.homecoming,undefined);
 });
+
+test('breathing continues on ready badges but yields to a gesture and returns after it',()=>{
+ const director=fairyDirector(0);
+ const make=id=>({dataset:{fairy:id},style:{setProperty(){}},querySelector:()=>({}),
+  closest:()=>({dataset:{badge:id==='nari'?'':'1'},classList:{contains:()=>false}})});
+ const icons={fairyCollect:make('fairy'),adventureDoor:make('keeper'),roomQuestGuide:make('nari')};
+ const root={getElementById:id=>({querySelector:()=>icons[id]})};
+ const resting=t=>{
+  updateFairies(root,director,t);
+  return Object.values(icons).map(svg=>'resting' in svg.dataset);
+ };
+ assert.deepEqual(resting(0),[true,true,true]);
+ director.signal('return',100);
+ assert.deepEqual(resting(110),[true,false,true]);
+ assert.deepEqual(resting(2810),[true,true,true]);
+ director.signal('gold',3000);
+ assert.deepEqual(resting(3100),[false,true,true]);
+ assert.deepEqual(resting(11100),[true,true,false]);
+ director.touch(11200);
+ assert.deepEqual(resting(11200),[true,true,true]);
+ director.signal('mission',11300);
+ assert.deepEqual(resting(11300),[true,true,false]);
+});

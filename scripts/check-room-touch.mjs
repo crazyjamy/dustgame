@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 const browser=await chromium.launch({channel:'chrome'});
 const origin='http://127.0.0.1:18952';
+const resize=process.argv.includes('--resize');
 const friends=process.argv.includes('--friends');
 const screenshots=process.argv.slice(2).find(a=>!a.startsWith('--'));
 try{
@@ -97,12 +98,27 @@ try{
   }
   else await click();
   await phase('greet');
+  if(resize){
+   await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
+   assert.equal(await first.getAttribute('data-touch-phase'),'greet');
+   await page.setViewportSize({width,height:610});
+  }
   await click();
   assert.equal(await first.getAttribute('data-touch-phase'),'greet');
   assert.equal(await page.locator('#dustPopup .dust-art').count(),0);
   await phase('invite');
   assert.equal(await coin.isVisible()||await drops.isVisible(),false);
   assert.equal(await page.locator('.touch-still').count(),Number(still));
+  if(resize){
+   await page.setViewportSize({width:width+12,height:700});
+   await page.waitForTimeout(480);
+   assert.equal(await page.locator('.touch-veil').count(),1);
+   const star=await first.boundingBox(),field=await page.locator('.room-playfield').boundingBox();
+   const panel=await page.locator('#dustPopup .care-dock').boundingBox();
+   assert.ok(Math.abs(star.x+star.width/2-field.x-field.width/2)<3,'center X');
+   const y=Math.max(field.y+82,Math.min(field.y+field.height/2,panel.y-96));
+   assert.ok(Math.abs(star.y+star.height/2-y)<3,'center Y');
+  }
   const hint=await page.locator('.touch-invite').boundingBox();
   const dock=await page.locator('#dustPopup .care-dock').boundingBox();
   assert.ok(hint.y+hint.height<=dock.y-7.5,'QA-026 invitation clears the dock');
@@ -112,6 +128,11 @@ try{
   else if(width===390)await first.tap({timeout:2000});
   else await first.press('Enter');
   await phase('reply');
+  if(resize){
+   await page.setViewportSize({width,height:width===320?640:844});
+   await page.waitForTimeout(150);
+   assert.equal(await first.getAttribute('data-touch-phase'),'reply');
+  }
   if(still){
    assert.equal(await page.locator('.gift-expression').count(),0);
    assert.equal(await first.locator('.eye-smile').first().evaluate(el=>getComputedStyle(el).opacity),'1');
@@ -121,6 +142,24 @@ try{
   assert.ok(await coin.isVisible()&&await drops.isVisible());
   assert.equal(await coin.getAttribute('aria-label'),amount);
   console.log(width,'reply and reward restoration PASS');
+  if(resize&&width===390){
+   for(const event of ['pagehide','visibilitychange']){
+    await click();
+    await phase('invite');
+    await page.evaluate(event=>{
+     if(event==='pagehide')window.dispatchEvent(new PageTransitionEvent(event,{persisted:true}));
+     else{
+      Object.defineProperty(document,'hidden',{configurable:true,value:true});
+      document.dispatchEvent(new Event(event));
+      delete document.hidden;
+      document.dispatchEvent(new Event(event));
+     }
+    },event);
+    assert.equal(await page.locator('.touch-veil,.touch-focus,.touch-invite,[data-touch-phase],.gold-slot[inert],.daily-sparkle-drops[inert]').count(),0);
+    assert.deepEqual(await wallet(),before);
+   }
+   console.log('resize, pagehide and visibility cleanup PASS');
+  }
   if(width===390){
    await click();
    await phase('invite');

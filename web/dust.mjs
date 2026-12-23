@@ -3421,7 +3421,8 @@ document.addEventListener('scroll',quietStarInput,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelRoomTouch();stopLiveMotion();}});
 document.addEventListener('click',e=>{if(e.target.closest('.pet-portrait')&&liveMotionKind()!=='gift'){stopLiveMotion();nextIdleEmotion=Math.max(nextIdleEmotion,Date.now()+12000);}},true);
 systemReduced.addEventListener('change',()=>{cancelRoomTouch();stopLiveMotion()});
-window.addEventListener('resize',cancelRoomTouch);
+window.addEventListener('resize',cancelNeighbor);
+window.addEventListener('pagehide',()=>{cancelRoomTouch();stopLiveMotion()});
 function tickLife(){tickStarEmotion();const now=Date.now();if(now-lifeLastTick<2000)return;lifeLastTick=now;const scene=lifeScene(state);const events=observeLife(state,now,scene);if(events.length)save();if(!roomDrag?.active&&!$('#modal:not(.hidden) .quest-guide-dialog')){updateLifeView(scene,now);updateDailySparkleUI();}}
 function acknowledgeLifeBook(ids){
  readLife(state,ids);

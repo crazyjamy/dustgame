@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fairyDirector,moods,showMood} from '../web/fairy-moods.mjs';
+import {icon} from '../web/icons.mjs';
+const all=new Set(['fairy','keeper','nari']),none=new Set();
+test('each guide has eight moods with a single face slot and distinct eye shapes',()=>{
+ for(const id of all){
+  assert.equal(icon(id).match(/class="fairy-expression"/g).length,1);
+  const slot={},svg={dataset:{fairy:id},querySelector:()=>slot};
+  const faces=new Set();
+  for(const mood of moods){showMood(svg,mood);if(slot.innerHTML)faces.add(slot.innerHTML)}
+  assert.equal(faces.size,6);
+  assert.match(icon(id),/fairy-joy/);
+  assert.match(icon(id),/fairy-eyes/);
+ }
+});
+test('only one idle guide at a time, all take turns and ready buttons stay awake',()=>{
+ const d=fairyDirector(0),seen={fairy:new Set(),keeper:new Set(),nari:new Set()};
+ for(let t=8000;t<8000+15*6500;t+=6500){
+  const f=d.frame(t,all,none),entries=Object.entries(f).filter(([,m])=>m!=='calm');
+  assert.equal(entries.length,1);
+  const [id,m]=entries[0];seen[id].add(m);
+  assert.equal(d.frame(t+1,all,new Set([id]))[id],'joy');
+ }
+ for(const set of Object.values(seen))assert.equal(set.size,5);
+ const solo=fairyDirector(0);
+ assert.equal(solo.frame(8000,all,new Set(['keeper','nari'])).fairy,'bored');
+ solo.touch(8050);
+ assert.equal(solo.frame(8100,all,none).fairy,'calm');
+ assert.deepEqual(solo.frame(22000,all,all),{fairy:'joy',keeper:'joy',nari:'joy'});
+});
+test('returning, merging and successful rewards wait for home, expire and restore readiness',()=>{
+ const d=fairyDirector(0);
+ d.signal('welcome',0);
+ assert.deepEqual(d.frame(10000,all,none),{fairy:'eager',keeper:'joy',nari:'shy'});
+ d.signal('merge',12000);
+ assert.deepEqual(d.frame(20000,all,none),{fairy:'surprise',keeper:'eager',nari:'proud'});
+ for(const event of ['gold','return','mission'])d.signal(event,21000);
+ assert.deepEqual(d.frame(22000,all,all),{fairy:'proud',keeper:'proud',nari:'proud'});
+ assert.equal(d.frame(25000,all,all).fairy,'joy');
+ d.signal('gold',30000);
+ assert.equal(d.frame(160000,all,all).fairy,'joy');
+});

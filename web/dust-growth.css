@@ -419,24 +419,51 @@ body.modal-open .app-shell > .navigation {
   html:not(.reduce-motion, .simple-effects) .room-fairy[data-badge="◉"] .moa-star {
     animation: moa-shine var(--motion-fairy-float) var(--motion-easing-gesture) infinite;
   }
-  html:not(.reduce-motion, .simple-effects) .room-fairy:disabled .moa-rest {
-    transform-origin: 22px 46px;
-    animation: moa-doze var(--motion-dust-drift) var(--motion-easing-gesture) infinite;
-  }
-  html:not(.reduce-motion, .simple-effects) .dust-room .room-fairy:disabled .fairy-eyes {
-    animation: moa-eyelids var(--motion-dust-drift) var(--motion-easing-gesture) infinite;
-  }
-  html:not(.reduce-motion, .simple-effects) .room-fairy:disabled .moa-sleep {
-    animation: moa-sleep var(--motion-dust-drift) var(--motion-easing-gesture) infinite;
-  }
 }
 @keyframes moa-trail { 50% { rotate: 5deg; scale: .99 .97; } }
 @keyframes moa-shine { 50% { rotate: 9deg; opacity: .83; } }
-@keyframes moa-doze { 0%, 54%, 77%, 100% { scale: 1; rotate: 0deg; } 65% { scale: 1.025 .92; rotate: -3deg; } }
-@keyframes moa-eyelids {
-  0%, 17%, 19%, 41%, 43%, 56%, 73%, 91%, 93%, 100% { scale: 1; }
-  18%, 42%, 92% { scale: 1 .12; }
-  56%, 73% { opacity: 1; }
-  58%, 71% { scale: 1 .12; opacity: 0; }
+
+/* Temporary expressions never change the button, reward badge or hit area. */
+.dust-room [data-mood]:not([data-mood="calm"],[data-mood="joy"]) .fairy-base { display: none; }
+.dust-room [data-mood="joy"] .fairy-joy { display: inline; }
+.dust-room [data-mood="joy"] .fairy-eyes { display: none; }
+.fairy-attitude { transform-origin: 26px 35px; }
+[data-fairy="fairy"] { --lean: -6deg; --lift: -2px; }
+[data-fairy="keeper"] { --lean: 5deg; --lift: -1px; }
+[data-fairy="nari"] { --lean: -9deg; --lift: -1.5px; }
+[data-mood="proud"] .fairy-attitude { translate: 0 var(--lift); scale: 1.025; }
+[data-mood="shy"] .fairy-attitude { rotate: var(--lean); translate: 0 1px; }
+[data-mood="shy"] .moa-star { translate: 0 -6px; }
+[data-mood="shy"] .moa-left,[data-mood="shy"] .moa-right { translate: 0 -5px; }
+[data-mood="shy"] .nari-ring { translate: 0 -5px; }
+[data-mood="shy"] .lumi-wings { transform: scaleX(.78); }
+[data-mood="sleep"] .fairy-attitude { scale: 1.02 .92; rotate: var(--lean); translate: 0 2px; }
+[data-mood="sleep"][data-fairy="keeper"] .fairy-attitude { rotate: -15deg; }
+[data-mood="sleep"] .nari-ring { translate: 0 2px; }
+[data-mood="bored"] .fairy-attitude { rotate: var(--lean); }
+[data-mood="surprise"] .fairy-attitude { scale: .97 1.04; }
+[data-mood="eager"] .fairy-attitude { translate: 0 var(--lift); rotate: calc(var(--lean) * -.45); }
+[data-mood="surprise"] .lumi-wings { transform: scaleX(1.06); }
+[data-mood="surprise"] .nari-ring { transform: rotate(-9deg); }
+.lumi-wings,.nari-ring { transform-origin: 28px 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .dust-room :is(.fairy-attitude,.nari-ring,.lumi-wings) {
+    transition: transform var(--motion-duration-long1) var(--motion-easing-gesture),
+                translate var(--motion-duration-long1) var(--motion-easing-gesture),
+                rotate var(--motion-duration-long1) var(--motion-easing-gesture),
+                scale var(--motion-duration-long1) var(--motion-easing-gesture);
+  }
+  html:not(.reduce-motion, .simple-effects) [data-mood="bored"] .moa-star { animation: fairy-play var(--motion-fairy-float) var(--motion-easing-gesture); }
+  html:not(.reduce-motion, .simple-effects) [data-mood="bored"] .nari-ring { animation: fairy-rock var(--motion-fairy-float) var(--motion-easing-gesture); }
+  html:not(.reduce-motion, .simple-effects) [data-mood="bored"] .lumi-star { animation: fairy-scan var(--motion-fairy-float) var(--motion-easing-gesture); }
+  html:not(.reduce-motion, .simple-effects) [data-mood="surprise"] .fairy-attitude { animation: fairy-startle var(--motion-duration-extra-long2) var(--motion-easing-gesture); }
 }
-@keyframes moa-sleep { 0%, 56%, 73%, 100% { opacity: 0; } 58%, 71% { opacity: 1; } }
+@keyframes fairy-play { 35% { translate: -2px -2px; rotate: -20deg; } 70% { translate: 2px -1px; rotate: 20deg; } }
+@keyframes fairy-rock { 36% { transform: rotate(9deg); } 70% { transform: rotate(-5deg); } }
+@keyframes fairy-scan { 50% { translate: 2px -2px; opacity: .65; } }
+@keyframes fairy-startle { 35% { translate: 0 -2.5px; rotate: var(--lean); } 75% { translate: 0 .5px; } }
+[data-mood="proud"] .lumi-wings { transform: scaleX(.9); }
+[data-mood="proud"] .nari-ring { transform: rotate(6deg); }
+[data-mood="proud"] .moa-star { translate: 0 -1px; scale: 1.18; }
+[data-mood="eager"] .lumi-wings { transform: scaleX(1.055); }
+[data-mood="eager"] .moa-star { translate: 0 -1px; rotate: 15deg; }

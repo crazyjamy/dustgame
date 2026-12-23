@@ -6,7 +6,7 @@ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
 const part=(a,b)=>source.slice(source.indexOf('function '+a+'('),source.indexOf('function '+b+'('));
 function render(goal,rewards={},state={}){
  const ctx={state,readyMissionRewards:()=>({count:0,furniture:[],chapters:[],wishes:[],...rewards}),
- nextGoal:()=>goal,esc:t=>t,tripCopy:t=>t,uiIcon:()=>"",icon:()=>'',storyParagraph:t=>t,firstJourney:()=>null,memoryProgress:()=>({pieces:0}),
+ nextGoal:()=>goal,esc:t=>t,tripCopy:t=>t,uiIcon:()=>"",icon:()=>'',storyParagraph:t=>t,firstJourney:()=>null,growthGoals:()=>[],displayCopy:t=>t,memoryProgress:()=>({pieces:0}),
  taskRowGroup:rows=>rows.join(''),wishRow:()=>'<button data-claim-wish></button>',
  dailyWishesContent:rows=>'remaining:'+rows.length,shelterTutorialCard:()=>'',sparkleTask:()=>({cta:'별 쓰다듬기'}),
  ROOMS:[{cost:30,goldCost:100}],roomCostText:()=> 'cost'};

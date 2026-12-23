@@ -411,3 +411,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
  html:not(.reduce-motion,.simple-effects) .nari-track.is-earned .guide-fairy {animation:nari-joy var(--motion-merge-arrive) var(--motion-easing-settle)}
 }
 @keyframes nari-joy {50%{transform:translateY(-8%) rotate(8deg)}}
+#modal #goalPanel [data-nari-next] {
+ display:flex;align-items:center;justify-content:center;gap:var(--space-related);
+ min-height:44px;color:var(--color-text-secondary);
+}

@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createState} from '../web/dust-engine.mjs';
+import {nextGoal} from '../web/progression.mjs';
+import {growthGoals} from '../web/nari-growth.mjs';
+import {claimFurnitureQuest} from '../web/furniture-quests.mjs';
+import {readRoomMemory} from '../web/room-memory.mjs';
+import {ROOM_CHAPTERS} from '../web/rooms.mjs';
+import {THEMES} from '../web/collection-book.mjs';
+
+const now=Date.now();
+function player(){
+ const s=createState(now);
+ Object.assign(s,{adventureCount:1,roomLevel:3,gold:100,fairyOwned:true});
+ Object.assign(s.dusts[0],{xp:2,readStories:[0]});
+ claimFurnitureQuest(s,'rug',now);
+ readRoomMemory(s,0);
+ readRoomMemory(s,1);
+ return s;
+}
+const options=s=>growthGoals(s,nextGoal(s,now),k=>k,k=>k,now);
+const actions=s=>options(s).map(g=>g.action);
+test('Manual clues survive all 100 galaxy levels without spending or writing to the save',()=>{
+ const s=player();
+ s.collectionBook.target='soot';
+ for(let level=1;level<=100;level++){
+  s.roomLevel=level;
+  s.roomGrowth.claimed=ROOM_CHAPTERS.filter(c=>c.level<=level).map(c=>c.level);
+  s.roomGrowth.read=[...s.roomGrowth.claimed];
+  const before=structuredClone(s);
+  assert.equal(actions(s)[0],'clue');
+  assert.equal(actions(s).includes('room'),level<100);
+  assert.deepEqual(s,before);
+ }
+});
+test('A ready return or a read chapter reward precedes the manual clue, unread chapters follow it',()=>{
+ const s=player();
+ s.roomLevel=50;
+ s.collectionBook.target='soot';
+ assert.deepEqual(actions(s).slice(0,2),['clue','room-chapter']);
+ s.roomGrowth.read=[10];
+ assert.deepEqual(actions(s).slice(0,2),['room-chapter','clue']);
+ s.starTrips={trip:{uid:1,end:now}};
+ assert.equal(actions(s)[0],'return');
+});
+test('The selected star leads to its actual story, merge preview or resting place',()=>{
+ const s=player(),star=s.dusts[0];
+ s.collectionBook.target=star.id;
+ star.xp=4;
+ assert.equal(options(s)[0].attr,'data-chapter="1:1"');
+ star.readStories.push(1);
+ s.dusts.push({...star,uid:2});
+ assert.equal(actions(s)[0],'pair');
+ s.dusts[1].stored=true;
+ assert.equal(actions(s)[0],'storage');
+ s.dusts[1].stored=false;
+ s.starTrips={trip:{uid:2,end:now+6000}};
+ assert.equal(actions(s)[0],'away');
+});
+test('Only an affordable regular upgrade can unlock the missing shelter piece',()=>{
+ const s=player();
+ assert.equal(options(s)[0].attr,'data-nari-upgrade="rug"');
+ s.gold=99;
+ assert.ok(!actions(s).includes('upgrade'));
+ s.gold=100;s.roomLevel=2;
+ assert.ok(!actions(s).includes('upgrade'));
+ s.roomLevel=3;s.furnitureLevels.rug=2;
+ assert.equal(actions(s)[0],'memory');
+ assert.ok(!actions(s).includes('upgrade'));
+});
+test('First trip, empty room and a full room keep their own recovery paths',()=>{
+ const s=player();
+ s.adventureCount=0;
+ assert.deepEqual(actions(s),[]);
+ s.adventureCount=1;s.roomLevel=1;
+ s.dusts.push({...s.dusts[0],id:'soot',uid:2});
+ assert.equal(actions(s)[0],'room');
+ assert.ok(!actions(s).includes('discover'));
+ s.dusts.forEach(d=>d.stored=true);
+ assert.equal(actions(s)[0],'storage');
+ s.dusts=[];
+ assert.deepEqual(actions(s),[]);
+});
+test('Theme and discovery suggestions track unclaimed rewards and pending births',()=>{
+ const s=player(),theme=THEMES[0];
+ s.collectionBook.discovered=theme.members.slice(1);
+ assert.ok(actions(s).includes('theme'));
+ s.collectionBook.discovered.push(theme.members[0]);
+ assert.ok(actions(s).includes('theme-ready'));
+ s.collectionBook.claimed.push(theme.id);
+ assert.ok(!actions(s).includes('theme-ready'));
+ assert.ok(actions(s).includes('discover'));
+ s.pending={id:'soot'};
+ assert.ok(!actions(s).includes('discover'));
+});
+test('Moa and expansion are re-evaluated against the current balance',()=>{
+ const s=player();
+ s.roomLevel=2;s.fairyOwned=false;s.sparkles=80;
+ assert.equal(actions(s)[0],'shop');
+ assert.ok(actions(s).includes('room'));
+ s.sparkles=0;
+ assert.equal(options(s)[0].missing,80);
+ s.fairyOwned=true;
+ assert.ok(!actions(s).includes('shop'));
+});

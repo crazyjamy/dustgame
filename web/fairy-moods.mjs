@@ -3,7 +3,7 @@ export const moods=['calm','joy','eager','surprise','shy','sleep','bored','proud
 const reactions={
  welcome:{fairy:'eager',keeper:'joy',nari:'shy'},
  merge:{fairy:'surprise',keeper:'eager',nari:'proud'},
- gold:{fairy:'proud'},return:{keeper:'proud'},mission:{nari:'proud'}
+ gold:{fairy:'proud'},return:{keeper:'joy'},mission:{nari:'proud'}
 };
 const idle={
  fairy:['bored','shy','eager','sleep','surprise'],
@@ -19,14 +19,18 @@ export function fairyDirector(now){
  }
  function signal(event,t){
   touch(t);
-  for(const [id,mood] of Object.entries(reactions[event]))pending.set(id,{mood,expiry:t+120000});
+  for(const [id,mood] of Object.entries(reactions[event])){
+   const last=pending.get(id);
+   if(event==='welcome'&&last?.event==='return'&&last.expiry>=t)continue;
+   pending.set(id,{event,mood,expiry:t+120000});
+  }
  }
  function frame(t,visible,ready){
   for(const [id,item] of active)if(t>=item.until||!visible.has(id)||(item.idle&&ready.has(id)))active.delete(id);
   for(const [id,item] of pending){
    pending.delete(id);
    if(t>item.expiry||!visible.has(id))continue;
-   active.set(id,{mood:item.mood,started:t,until:t+2700});
+   active.set(id,{event:item.event,mood:item.mood,started:t,until:t+2700});
    next=t+8000;
   }
   if(t>=next&&!active.size){
@@ -41,7 +45,7 @@ export function fairyDirector(now){
   return Object.fromEntries([...visible].map(id=>[id,active.get(id)?.mood||(ready.has(id)?'joy':'calm')]));
  }
  // A rebuilt room should resume the one-shot gesture rather than replay it.
- return {signal,touch,frame,started:id=>active.get(id)?.started};
+ return {signal,touch,frame,started:id=>active.get(id)?.started,event:id=>active.get(id)?.event};
 }
 
 // Face coordinates are relative to the centre of the eyes.
@@ -82,6 +86,16 @@ export function updateFairies(root,director,t){
   const id=svg.dataset.fairy,mood=frame[id];
   if(id==='fairy'&&mood==='proud'&&svg.dataset.mood!==mood){
    svg.style.setProperty('--moa-elapsed',(director.started(id)-t)+'ms');
+  }
+  if(id==='keeper'){
+   // A badge and a welcome also use joy, but only returns get this gesture.
+   const start=director.event(id)==='return'?director.started(id):undefined;
+   if(start===undefined){
+    if(svg.dataset.homecoming!==undefined)delete svg.dataset.homecoming;
+   }else if(svg.dataset.homecoming!==String(start)){
+    svg.style.setProperty('--lumi-elapsed',(start-t)+'ms');
+    svg.dataset.homecoming=String(start);
+   }
   }
   showMood(svg,mood);
  }

@@ -78,3 +78,15 @@ test('guides keep individual motion and shared ring timing',()=>{
  assert.match(css,/\.moa-left,\.moa-right,\.moa-star\)\s*\{\s*transition: translate/);
  assert.doesNotMatch(icon('fairy'),/stroke-width="\.(65|7|8)"/);
 });
+
+test('follow-through stays inside each joint, including both halves of the orbit',()=>{
+ const css=readFileSync(new URL('../web/dust-growth.css',import.meta.url),'utf8');
+ for(const [id,part,count,pivot] of [
+  ['fairy','moa-tail',1,'30px 17px'],['keeper','lumi-wings',1,'26px 30px'],['nari','nari-ring',2,'28px 22px']
+ ]){
+  const joint=new RegExp('<g class="'+part+'"[^>]*><g class="guide-follow">','g');
+  assert.equal(icon(id).match(joint)?.length,count);
+  assert.ok(css.includes('.'+part+' > .guide-follow {\n    transform-origin: '+pivot));
+ }
+ assert.match(css,/html:not\(\.reduce-motion, \.simple-effects\) \.dust-room \[data-resting\] \.guide-follow/);
+});

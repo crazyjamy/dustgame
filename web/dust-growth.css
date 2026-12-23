@@ -747,3 +747,38 @@ body.modal-open .app-shell > .navigation {
 
 /* The moving star's speech can cover the guide or the drop target. */
 .dust-room.dragging-dust .room-dust.moving-item .life-bubble { visibility: hidden; }
+
+/* Cancel the body's 450ms turn locally, then replay it more slowly at the joint.
+   Both angles settle together even when the player reverses or releases. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-resting] .guide-follow {
+    rotate: calc(-1 * var(--look-tilt, 0deg));
+    transform: rotate(var(--look-tilt, 0deg));
+    transition: rotate var(--motion-duration-long1) var(--motion-easing-gesture),
+                transform var(--follow-time) var(--motion-easing-gesture);
+    animation: guide-settle var(--rest-period) var(--motion-easing-gesture)
+               calc(var(--follow-lag) - .5 * var(--look-offset)) infinite;
+  }
+  .moa-tail > .guide-follow {
+    transform-origin: 30px 17px;
+    --follow-time: var(--motion-duration-extra-long1);
+    --follow-lag: var(--motion-duration-short3);
+    --follow-stretch: 1.025 1.045;
+  }
+  .lumi-wings > .guide-follow {
+    transform-origin: 26px 30px;
+    --follow-time: var(--motion-duration-long4);
+    --follow-lag: var(--motion-duration-short2);
+    --follow-stretch: 1.012 1.06;
+  }
+  .nari-ring > .guide-follow {
+    transform-origin: 28px 22px;
+    --follow-time: var(--motion-duration-extra-long2);
+    --follow-lag: var(--motion-duration-short4);
+    --follow-stretch: 1 1.08;
+  }
+}
+@keyframes guide-settle {
+  0%, 78%, 100% { scale: 1; }
+  41% { scale: var(--follow-stretch); }
+}

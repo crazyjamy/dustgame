@@ -64,33 +64,61 @@ const materialShapes = {
  moonstone: `<path d="m7 29 6-10 19-4 12 9-2 12-22 4-12-4Z" fill="#707784" fill-opacity=".75"/><path d="m8 29 13 4 21-7m-21 7-1 7"/><path d="m18 22 2-1m7-1 2 1m3 6 2-1m-9-1 1-1" stroke="#cad2d9"/>`,
 };
 
-// Shared fairy portraits: shared facial expressions and individual silhouettes.
+// The guides share glassy highlights, a warm rim and the same facial proportions.
 const FAIRIES = {
-  keeper: {color:'#b9dcf5', light:'#f4fbff', shade:'#887ad1',
-    body:'M32 6C19 3 8 14 8 27C8 40 20 47 32 42C39 39 43 32 41 27C40 24 37 29 32 25C23 19 25 10 32 6Z',
-    eyes:[19,27,30]},
-  nari: {color:'#d0bdf0', light:'#fff4ff', shade:'#9578ce',
-    body:'M30 5C35 3 38 9 34 12C27 17 40 20 43 29C47 41 37 46 30 43C26 48 17 46 14 41C6 41 5 32 10 25C15 17 25 15 25 9Q26 5 30 5Z',
-    eyes:[20,30,29]}
+ keeper: {light:'#efffff',color:'#77ddff',shade:'#5551a5',x:23,y:25},
+ nari: {light:'#fff2ff',color:'#e4a6fc',shade:'#693d9f',x:28,y:19}
 };
 let fairySerial=0;
 export function fairyArt(id,cls=''){
  if(id==='fairy')return cometMoa('fairy-fairy-'+(++fairySerial),cls);
- const f=FAIRIES[id];
- if(!f)return '';
- const key='fairy-'+id+'-'+(++fairySerial);
- const [left,right,y]=f.eyes;
+ if(!Object.hasOwn(FAIRIES,id))return '';
+ const {light,color,shade,x,y}=FAIRIES[id], moon=id==='keeper';
+ const key='fairy-'+id+'-'+(++fairySerial),fill='url(#'+key+')',glow='url(#'+key+'-light)';
+ const ring=front=>`<g class="nari-ring"><g transform="rotate(-14 28 22)">
+  <path d="M3 22A25 9 0 0 ${front?0:1} 53 22" fill="none" stroke="url(#${key}-ring)" stroke-width="3.1"/>
+  ${front?'<circle cx="13" cy="29.2" r="1.5" fill="#ffd881"/><path fill="#fff6c8" d="M43 25L44 28L47 29L44 30L43 33L42 30L39 29L42 28Z"/>':''}
+ </g></g>`;
+ const silhouette=moon?
+  'M31 4C18 1 6 10 6 22C6 34 18 41 30 37C37 35 42 29 42 22C33 26 23 14 31 4Z':
+  'M10 21a18 17 0 1 0 36 0a18 17 0 1 0 -36 0Z';
  return `<svg class="material-icon fairy-art ${cls}" data-fairy="${id}" viewBox="0 0 56 52" fill="none" stroke="none" aria-hidden="true">
- <defs><radialGradient id="${key}" cx="32%" cy="23%" r="84%"><stop stop-color="${f.light}"/><stop offset=".55" stop-color="${f.color}"/><stop offset="1" stop-color="${f.shade}"/></radialGradient><linearGradient id="${key}-wing" x2="0" y2="1"><stop stop-color="${f.light}" stop-opacity=".85"/><stop offset="1" stop-color="${f.shade}" stop-opacity=".38"/></linearGradient></defs>
- <g class="fairy-pose"><g class="fairy-wings" fill="url(#${key}-wing)"><path class="mission-wing mission-wing-left" d="M15 25C3 9 0 19 5 30Q9 35 15 31Z"/><path class="mission-wing mission-wing-right" d="M39 25C51 9 54 19 49 30Q45 35 39 31Z"/></g>
- <path d="${f.body}" fill="url(#${key})"/>
- <g class="fairy-eyes" fill="#554467"><ellipse cx="${left}" cy="${y}" rx="1.6" ry="2.2"/><ellipse cx="${right}" cy="${y}" rx="1.6" ry="2.2"/></g>
- <g class="fairy-joy" display="none">
-  <path d="M${left-2} ${y+1}q2 -4 4 0M${right-2} ${y+1}q2 -4 4 0" fill="none" stroke="#554467" stroke-width="1.8" stroke-linecap="round"/>
-  <g fill="#ff807c" opacity=".72"><ellipse cx="${left-2}" cy="${y+4}" rx="2.6" ry="1.5"/><ellipse cx="${right+2}" cy="${y+4}" rx="2.6" ry="1.5"/></g>
- </g>
- <path d="M${(left+right)/2-2} ${y+4}q2 2 4 0" stroke="#554467" stroke-width="1.2" stroke-linecap="round"/></g>
- </svg>`;
+ <defs>
+  <radialGradient id="${key}" cx="54%" cy="43%" r="59%">
+   <stop stop-color="${shade}"/><stop offset=".43" stop-color="${shade}"/><stop offset=".79" stop-color="${color}"/><stop offset="1" stop-color="${light}"/>
+  </radialGradient>
+  <radialGradient id="${key}-light" cx="45%" cy="76%" r="66%">
+   <stop stop-color="${light}"/><stop offset=".45" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="${key}-ring" x2="1" y2="0"><stop stop-color="#ad97ff"/><stop offset=".45" stop-color="#fff3ce"/><stop offset="1" stop-color="#ffc4eb"/></linearGradient>
+ </defs>
+ <g class="fairy-pose">
+  ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><path d="M16 34C0 37 -3 11 12 23Z"/><path d="M32 26C59 3 55 34 32 34Z"/></g>`:ring(false)}
+  <g fill="${fill}">
+   <ellipse cx="${x-3}" cy="46" rx="2.7" ry="4"/><ellipse cx="${x+4}" cy="45" rx="2.65" ry="3.8"/>
+   <ellipse cx="${x}" cy="40" rx="8" ry="6.6"/>
+  </g>
+  <path d="${silhouette}" fill="${fill}" stroke="${light}" stroke-width=".25"/>
+  <path d="${silhouette}" fill="${glow}"/>
+  <ellipse cx="${x-8}" cy="10" rx="4.3" ry="1.3" transform="rotate(-30 ${x-8} 10)" fill="#fff" opacity=".9"/>
+  <g fill="#fffbd5"><circle cx="${x-12}" cy="15" r=".75"/><circle cx="${x+1}" cy="9" r=".5"/>
+  ${moon?'<path class="lumi-star" d="M37 7L38.5 12L43 13.5L38.5 15L37 20L35.5 15L31 13.5L35.5 12Z"/><circle cx="44" cy="7" r=".9"/>':'<path d="M35 7L36 10L39 11L36 12L35 15L34 12L31 11L34 10Z"/>'}</g>
+  <g transform="translate(${x} ${y})">
+   <g fill="#ff7494" opacity=".64"><ellipse cx="-10" cy="4" rx="3" ry="1.7"/><ellipse cx="10" cy="4" rx="3" ry="1.7"/></g>
+   <g class="fairy-eyes" fill="#301d4d">
+    <ellipse cx="-6" rx="2.1" ry="3.45"/><ellipse cx="6" rx="2.1" ry="3.45"/>
+    <g fill="white"><circle cx="-6.5" cy="-1.3" r=".92"/><circle cx="5.5" cy="-1.3" r=".92"/></g>
+   </g>
+   <g class="fairy-joy" display="none"><path d="M-9 0Q-6 -5.5 -3 0M3 0Q6 -5.5 9 0" stroke="#38214e" stroke-linecap="round" stroke-width="2"/></g>
+   <path d="M-2.3 3Q0 4 2.3 3C2.3 7 -2.3 7 -2.3 3" fill="#502148"/>
+   <path d="M-1.4 5.3Q0 4.3 1.4 5.3Q0 6.5 -1.4 5.3" fill="#ff799c"/>
+  </g>
+  ${moon?'':ring(true)}
+  <g fill="${fill}" stroke="${light}" stroke-width=".25">
+   <ellipse cx="${x-7}" cy="38" rx="3" ry="4.4" transform="rotate(38 ${x-7} 38)"/>
+   <ellipse cx="${x+7}" cy="38" rx="3" ry="4.4" transform="rotate(-38 ${x+7} 38)"/>
+  </g>
+ </g></svg>`;
 }
 
 // Moa's hands, plume and face move independently of the collection button.
@@ -112,19 +140,19 @@ function cometMoa(key,cls){
   </linearGradient>
  </defs>
  <g class="fairy-pose"><g class="moa-rest">
-  <g stroke="#ffe7a3" stroke-width=".65" fill="${jelly}">
+  <g stroke="#ffe7a3" stroke-width=".25" fill="${jelly}">
    <ellipse cx="20" cy="46" rx="2.8" ry="4.1" transform="rotate(-20 20 46)"/>
    <ellipse cx="28" cy="45" rx="2.7" ry="3.9" transform="rotate(-26 28 45)"/>
    <path d="M15 39Q15 33 22 32C31 32 36 44 26 46Q15 48 15 39Z" fill="url(#${key})"/>
   </g>
-  <g class="moa-tail" stroke="#ffdc8c" stroke-width=".8" fill="url(#${key}-plume)">
+  <g class="moa-tail" stroke="#ffdc8c" stroke-width=".25" fill="url(#${key}-plume)">
    <path d="M21 14C24 10 34 13 29 8C26 4 32 2 38 4S49 8 50 3C52 13 41 10 39 13S35 22 29 24Z"/>
    <path d="M28 17C42 21 41 7 50 13Q52 15 51 17C47 12 46 20 41 22Q34 26 30 26Z"/>
    <path d="M26 13Q37 12 31 7Q34 4 42 7Q34 6 36 10Q37 14 26 16Z" fill="#ffc976" stroke="none"/>
    <ellipse cx="43" cy="2.2" rx="1.45" ry="1.05" fill="${jelly}"/>
    <circle cx="54" cy="12" r=".85" fill="#fff6ad" stroke="none"/>
   </g>
-  <ellipse cx="22" cy="23.5" rx="17.4" ry="14.8" fill="url(#${key})" stroke="#ffe7a2" stroke-width=".7"/>
+  <ellipse cx="22" cy="23.5" rx="17.4" ry="14.8" fill="url(#${key})" stroke="#ffe7a2" stroke-width=".25"/>
   <ellipse cx="22" cy="23.5" rx="17.4" ry="14.8" fill="${glow}"/>
   <path d="M8 20Q14 10 28 12C20 13 22 18 12 19Q17 16 17 15Z" fill="#ffca69" opacity=".65"/>
   <ellipse cx="14" cy="13.4" rx="4.2" ry="1.2" transform="rotate(-26 14 13.4)" fill="#fff9d5"/>
@@ -138,8 +166,8 @@ function cometMoa(key,cls){
   <g class="fairy-joy" display="none"><path d="M11 25Q14 19 17 25M23.5 25Q26.5 19 29.5 25" stroke="#501738" stroke-linecap="round" stroke-width="2"/></g>
   <path d="M18 28Q20 29 22.5 28C22.5 32 18 32 18 28" fill="#6b203e"/>
   <path d="M19 30.4Q20 29.4 21.6 30.4Q20 32 19 30.4" fill="#fa7085"/>
-  <g class="moa-star"><path d="M20.5 33L22 36L25 37.5L22 39L20.5 42L19 39L16 37.5L19 36Z" fill="#fffce0" stroke="#ffcc55" stroke-width="1"/></g>
-  <g fill="${jelly}" stroke="#fff1a1" stroke-width=".65">
+  <g class="moa-star"><path d="M20.5 33L22 36L25 37.5L22 39L20.5 42L19 39L16 37.5L19 36Z" fill="#fffce0" stroke="#ffcc55" stroke-width=".45"/></g>
+  <g fill="${jelly}" stroke="#fff1a1" stroke-width=".25">
    <path class="moa-left" d="M17 40C11 43 10 37 15 35Q20 33 17 40Z"/>
    <path class="moa-right" d="M25 40C31 44 32 38 26 35Q21 33 25 40Z"/>
   </g>

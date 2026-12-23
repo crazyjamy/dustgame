@@ -65,6 +65,7 @@
   --motion-easing-nav-drop: cubic-bezier(.33,.12,.24,1);
   --motion-easing-step-end: step-end;
   --motion-europa-lean: var(--motion-duration-long4);
+  --motion-nari-celebrate: 2700ms;
   --motion-lumi-return: 2700ms;
   --motion-moa-collect: 2700ms;
   --motion-moa-breath: 3700ms;

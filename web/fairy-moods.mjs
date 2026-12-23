@@ -97,6 +97,16 @@ export function updateFairies(root,director,t){
     svg.dataset.homecoming=String(start);
    }
   }
+  if(id==='nari'){
+   // Merge and mission share the proud face. Only a saved mission gets applause.
+   const start=director.event(id)==='mission'?director.started(id):undefined;
+   if(start===undefined){
+    if(svg.dataset.celebrating!==undefined)delete svg.dataset.celebrating;
+   }else if(svg.dataset.celebrating!==String(start)){
+    svg.style.setProperty('--nari-elapsed',(start-t)+'ms');
+    svg.dataset.celebrating=String(start);
+   }
+  }
   // Joy can be a persistent badge or a one-shot return. Only the former can idle.
   const resting=!director.event(id)&&(mood==='calm'||mood==='joy');
   if(resting&&svg.dataset.resting===undefined)svg.dataset.resting='';

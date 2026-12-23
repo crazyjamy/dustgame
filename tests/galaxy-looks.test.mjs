@@ -267,7 +267,20 @@ test('focused growth map keeps only future planning rows and each actionable unl
   const html=Function(...Object.keys(values),code+';return roomListContent(false)')(...Object.values(values));
   const compact=Function(...Object.keys(values),code+';return roomListContent(true)')(...Object.values(values));
   const shopSource=src.slice(src.indexOf('function shopGalaxyCard('),src.indexOf('function studioCover('));
-  const shop=Function(...Object.keys(values),'shopGalaxyOpen',code+shopSource+';return shopGalaxyCard(currentRoom(state),ROOMS[state.roomLevel])')(...Object.values(values),true);
+  const renderShop=Function(...Object.keys(values),'shopGalaxyOpen',code+shopSource+';return shopGalaxyCard(currentRoom(state),ROOMS[state.roomLevel])');
+  const shop=renderShop(...Object.values(values),true);
+  if(level===9){
+   const next=ROOMS[level];
+   for(const gold of [next.goldCost-1,next.goldCost])for(const sparkles of [next.cost-1,next.cost]){
+    const view=renderShop(...Object.values({...values,state:{...state,gold,sparkles}}),false);
+    const summary=view.split('</summary>')[0];
+    const onlySparkles=gold<next.goldCost&&sparkles>=next.cost;
+    assert.equal(summary.includes(t===ko?'반짝이 2,400개':'2,400 sparkles'),onlySparkles);
+    assert.equal(summary.includes(t===ko?'9,720골드':'9,720 gold'),!onlySparkles);
+    assert.equal((view.match(/data-upgrade-room=/g)||[]).length,2);
+   }
+  }
+  if(level===100)assert.doesNotMatch(shop,/shop-galaxy-price/);
   for(const page of [html,compact,shop]){
    assert.equal((page.match(/data-expansion-sky/g)||[]).length,level<100?1:0);
    assert.equal((page.match(/data-upgrade-room=/g)||[]).length,level<100?2:0);

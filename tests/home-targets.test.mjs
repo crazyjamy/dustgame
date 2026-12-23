@@ -26,3 +26,8 @@ test('furniture expands only its hit area around the existing center',()=>{
   assert.match(hit,/translate: -50% -50%/);
   for(const axis of ['width','height'])assert.ok(hit.includes(axis+': max(100%, var(--size-reading-target))'));
 });
+test('on mobile the return toast clears the full Nari target and spacing while the room is open',()=>{
+  const mobile=css.slice(css.indexOf('@media (max-width: 700px)'));
+  assert.match(mobile,/:root\.room-open,\s*\.room-playfield\s*\{[^}]*--quest-guide-height:/);
+  assert.match(mobile,/body:not\(\.modal-open\):has\(#roomQuestGuide\) #toast\s*\{\s*inset-inline-end: calc\(var\(--quest-guide-inset\) \+ var\(--quest-guide-height\) \+ var\(--space-related\)\)/);
+});

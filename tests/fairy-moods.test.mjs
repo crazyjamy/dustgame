@@ -36,7 +36,7 @@ test('returning, merging and successful rewards wait for home, expire and restor
  d.signal('merge',12000);
  assert.deepEqual(d.frame(20000,all,none),{fairy:'surprise',keeper:'eager',nari:'proud'});
  for(const event of ['gold','return','mission'])d.signal(event,21000);
- assert.deepEqual(d.frame(22000,all,all),{fairy:'proud',keeper:'proud',nari:'proud'});
+ assert.deepEqual(d.frame(22000,all,all),{fairy:'proud',keeper:'joy',nari:'proud'});
  assert.equal(d.frame(25000,all,all).fairy,'joy');
  d.signal('gold',30000);
  assert.equal(d.frame(160000,all,all).fairy,'joy');
@@ -59,4 +59,32 @@ test('collect-all resumes on a rebuilt Moa without restarting or affecting the o
  updateFairies(root,director,2900);
  assert.equal(svg.dataset.mood,'calm');
  assert.equal(director.started('fairy'),undefined);
+});
+
+test('Lumi distinguishes a saved return from the identical ready smile, resumes and expires',()=>{
+ const director=fairyDirector(0);
+ const make=()=>({dataset:{fairy:'keeper'},style:{setProperty(k,v){this[k]=v;}},
+  closest:()=>({dataset:{badge:'1'}}),querySelector:()=>({})});
+ let svg=make();
+ const root={getElementById:id=>id==='adventureDoor'?{querySelector:()=>svg}:null};
+ const draw=t=>updateFairies(root,director,t);
+ draw(1);
+ assert.equal(svg.dataset.mood,'joy');
+ assert.equal(svg.dataset.homecoming,undefined);
+ director.signal('return',100);
+ director.signal('welcome',200);
+ draw(4000);
+ assert.equal(svg.dataset.homecoming,'4000');
+ assert.equal(svg.style['--lumi-elapsed'],'0ms');
+ draw(4200);
+ assert.equal(svg.style['--lumi-elapsed'],'0ms');
+ svg=make();
+ draw(5200);
+ assert.equal(svg.style['--lumi-elapsed'],'-1200ms');
+ draw(6700);
+ assert.equal(svg.dataset.homecoming,undefined);
+ assert.equal(svg.dataset.mood,'joy');
+ director.signal('return',7000);
+ draw(127001);
+ assert.equal(svg.dataset.homecoming,undefined);
 });

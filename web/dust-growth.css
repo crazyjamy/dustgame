@@ -521,3 +521,74 @@ body.modal-open .app-shell > .navigation {
   55% { translate: 2px -2px; opacity: 0; }
   60% { translate: -3px 2px; opacity: 0; }
 }
+
+/* A saved return plays once after the report closes. Leave the door and count in place. */
+.keeper-character [data-fairy="keeper"] :is(.lumi-left,.lumi-right) { stroke: none; }
+.keeper-character [data-homecoming] .lumi-light { stop-color: #acf0ff; }
+.keeper-character [data-homecoming] .lumi-left { translate: 4.3px -2.5px; }
+.keeper-character [data-homecoming] .lumi-right { translate: -4.3px -2.5px; }
+.keeper-character [data-homecoming] .lumi-wings {
+  transform-origin: 23px 34px;
+  scale: 1.1 1.16;
+}
+.keeper-character [data-homecoming] .lumi-star { transform-origin: 37px 13.5px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-homecoming] {
+    --lumi-response: var(--motion-lumi-return) var(--motion-easing-gesture) var(--lumi-elapsed) both;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-homecoming] .fairy-attitude {
+    animation: lumi-rise var(--lumi-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-homecoming] .lumi-wings {
+    animation: lumi-open var(--lumi-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-homecoming] .lumi-left {
+    animation: lumi-left var(--lumi-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-homecoming] .lumi-right {
+    animation: lumi-right var(--lumi-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-homecoming] .lumi-light {
+    animation: lumi-moonlight var(--lumi-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-homecoming] .lumi-star {
+    animation: lumi-beacon var(--lumi-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-homecoming] .lumi-dust {
+    animation: lumi-dust var(--lumi-response);
+  }
+}
+@keyframes lumi-rise {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  12% { translate: 0 1px; }
+  36% { translate: 0 -2.2px; rotate: -5deg; }
+  65% { translate: 0 -1px; rotate: -2deg; }
+}
+@keyframes lumi-open {
+  0%, 100% { scale: 1; }
+  13% { scale: .94 .87; }
+  32% { scale: 1.16 1.26; }
+  51% { scale: 1.04 1.02; }
+  67% { scale: 1.08 1.16; }
+}
+@keyframes lumi-left {
+  0%, 9%, 94%, 100% { translate: 0 0; }
+  30%, 69% { translate: 4.3px -2.5px; }
+}
+@keyframes lumi-right {
+  0%, 13%, 98%, 100% { translate: 0 0; }
+  35%, 73% { translate: -4.3px -2.5px; }
+}
+@keyframes lumi-moonlight {
+  0%, 100% { stop-color: #77ddff; }
+  30%, 65% { stop-color: #acf0ff; }
+}
+@keyframes lumi-beacon {
+  0%, 12%, 69%, 100% { translate: 0 0; rotate: 0deg; scale: 1; }
+  35% { translate: .8px -1.8px; rotate: 16deg; scale: 1.23 1.32; }
+}
+@keyframes lumi-dust {
+  0%, 28%, 100% { translate: 0 0; opacity: 1; }
+  58% { translate: 6px -4px; opacity: 0; }
+  65% { translate: -3px 2px; opacity: 0; }
+}

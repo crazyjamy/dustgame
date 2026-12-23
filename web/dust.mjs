@@ -4192,6 +4192,9 @@ function shelterTutorialCard(goal=null){
 }
 function greetReturningStar(star){
  if(star)guides.signal('return',Date.now());
+ prepareHomecoming(star);
+}
+function prepareHomecoming(star){
  if(star)pendingEmotionReturn={uid:star.uid,until:Date.now()+120000};
  if(!star||!state.roomMemory?.placed)return;
  pendingHomecomingSway=true;
@@ -5451,7 +5454,8 @@ document.addEventListener('click',async e=>{
   const selectedObservation=Boolean(j.trip.seoulObservation);
   const chosenTrip=!!j.trip.chosen;
   const collected=collectTrip(state);if(!collected)return;
-  greetReturningStar(traveler);
+  // Include the letter in the save, but wait for success before signaling Lumi.
+  prepareHomecoming(traveler);
   const letter=state.life.postcards.length>previous?state.life.postcards[0]:null;
   const day=today(), sender=traveler?dustName(traveler):'별';
   // 지정 탐험은 별자리 달력과 월간 별빛을 채우지 않는다.
@@ -5498,6 +5502,7 @@ document.addEventListener('click',async e=>{
    </section>`);
   };
   if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}
+  if(traveler)guides.signal('return',Date.now());
   render();
   if(letter){
    modal('새 엽서가 도착했어요',`${postcardPaper(letter,true)}<button class="button primary full" data-close-modal>${tripCopy('귀환 결과 보기','View return results')}</button>`,undefined,{compact:true});

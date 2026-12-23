@@ -85,15 +85,18 @@ export function fairyArt(id,cls=''){
  return `<svg class="material-icon fairy-art ${cls}" data-fairy="${id}" viewBox="0 0 56 52" fill="none" stroke="none" aria-hidden="true">
  <defs>
   <radialGradient id="${key}" cx="54%" cy="43%" r="59%">
-   <stop stop-color="${shade}"/><stop offset=".43" stop-color="${shade}"/><stop offset=".79" stop-color="${color}"/><stop offset="1" stop-color="${light}"/>
+   <stop stop-color="${shade}"/><stop offset=".43" stop-color="${shade}"/><stop offset=".79" stop-color="${color}"${moon?' class="lumi-light"':''}/><stop offset="1" stop-color="${light}"/>
   </radialGradient>
   <radialGradient id="${key}-light" cx="45%" cy="76%" r="66%">
-   <stop stop-color="${light}"/><stop offset=".45" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/>
+   <stop stop-color="${light}"/><stop offset=".45" stop-color="${color}"${moon?' class="lumi-light"':''}/><stop offset="1" stop-color="${color}" stop-opacity="0"/>
   </radialGradient>
+  ${moon?`<radialGradient id="${key}-hands" cx="33%" cy="18%" r="90%">
+   <stop stop-color="#f7ffff"/><stop offset=".4" stop-color="#88e5ff"/><stop offset="1" stop-color="#6f82de"/>
+  </radialGradient>`:''}
   <linearGradient id="${key}-ring" x2="1" y2="0"><stop stop-color="#ad97ff"/><stop offset=".45" stop-color="#fff3ce"/><stop offset="1" stop-color="#ffc4eb"/></linearGradient>
  </defs>
  <g class="fairy-pose"><g class="fairy-attitude">
-  ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><path d="M16 34C0 37 -3 11 12 23Z"/><path d="M32 26C59 3 55 34 32 34Z"/></g>`:ring(false)}
+  ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><path d="M16 34C3 38 -3 19 3 21Q11 23 16 34Z"/><path d="M32 26C59 3 55 34 32 34Z"/></g>`:ring(false)}
   <g fill="${fill}">
    <ellipse cx="${x-3}" cy="46" rx="2.7" ry="4"/><ellipse cx="${x+4}" cy="45" rx="2.65" ry="3.8"/>
    <ellipse cx="${x}" cy="40" rx="8" ry="6.6"/>
@@ -102,7 +105,7 @@ export function fairyArt(id,cls=''){
   <path d="${silhouette}" fill="${glow}"/>
   <ellipse cx="${x-8}" cy="10" rx="4.3" ry="1.3" transform="rotate(-30 ${x-8} 10)" fill="#fff" opacity=".9"/>
   <g fill="#fffbd5"><circle cx="${x-12}" cy="15" r=".75"/><circle cx="${x+1}" cy="9" r=".5"/>
-  ${moon?'<path class="lumi-star" d="M37 7L38.5 12L43 13.5L38.5 15L37 20L35.5 15L31 13.5L35.5 12Z"/><circle cx="44" cy="7" r=".9"/>':'<path d="M35 7L36 10L39 11L36 12L35 15L34 12L31 11L34 10Z"/>'}</g>
+  ${moon?'<path class="lumi-star" d="M37 7L38.5 12L43 13.5L38.5 15L37 20L35.5 15L31 13.5L35.5 12Z"/><circle class="lumi-dust" cx="44" cy="7" r=".9"/>':'<path d="M35 7L36 10L39 11L36 12L35 15L34 12L31 11L34 10Z"/>'}</g>
   <g transform="translate(${x} ${y})">
    <g fill="#ff7494" opacity=".64"><ellipse cx="-10" cy="4" rx="3" ry="1.7"/><ellipse cx="10" cy="4" rx="3" ry="1.7"/></g>
    <g class="fairy-base"><g class="fairy-eyes" fill="#301d4d">
@@ -114,9 +117,9 @@ export function fairyArt(id,cls=''){
    <path d="M-1.4 5.3Q0 4.3 1.4 5.3Q0 6.5 -1.4 5.3" fill="#ff799c"/></g><g class="fairy-expression"></g>
   </g>
   ${moon?'':ring(true)}
-  <g fill="${fill}" stroke="${light}" stroke-width=".25">
-   <ellipse cx="${x-7}" cy="38" rx="3" ry="4.4" transform="rotate(38 ${x-7} 38)"/>
-   <ellipse cx="${x+7}" cy="38" rx="3" ry="4.4" transform="rotate(-38 ${x+7} 38)"/>
+  <g fill="${moon?'url(#'+key+'-hands)':fill}" stroke="${light}" stroke-width=".25">
+   <ellipse ${moon?'class="lumi-left" ':''}cx="${x-7}" cy="38" rx="3" ry="4.4" transform="rotate(38 ${x-7} 38)"/>
+   <ellipse ${moon?'class="lumi-right" ':''}cx="${x+7}" cy="38" rx="3" ry="4.4" transform="rotate(-38 ${x+7} 38)"/>
   </g>
  </g></g></svg>`;
 }

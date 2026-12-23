@@ -105,7 +105,7 @@ export function showHorizon(host,room){
  const scale=Math.min(2,1688/Math.max(w,h));
  canvas.height=Math.max(1,Math.round(h*scale));
  canvas.width=Math.max(1,Math.round(w*scale));
- if(!draw(canvas,room,strength,host.classList?.contains('gl-cover')))return;
+ if(!draw(canvas,room,strength,host.classList?.contains('gl-cover')||host.hasAttribute?.('data-expansion-sky')))return;
  old?.remove();
  host.prepend(canvas);
 }

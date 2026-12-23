@@ -274,23 +274,7 @@
   justify-content: space-between;
   gap: var(--space-related);
 }
-#modal #roomList:not([data-compact]) .room-level-next h3 { margin: 0; }
-#modal #roomList:not([data-compact]) .room-map-expansion-spaces {
-  margin: 0;
-  color: var(--color-text-reading);
-}
-#modal #roomList:not([data-compact]) .room-payment > span {
-  font-size: var(--text-body);
-  color: var(--color-text-reading);
-}
-#modal #roomList:not([data-compact]) .room-payment-options > .button {
-  min-height: var(--size-reading-target);
-  padding: var(--space-action) var(--space-related);
-}
-#modal #roomList:not([data-compact]) .room-payment-options > .button span {
-  font-size: var(--type-item-title);
-  font-weight: var(--type-weight-title);
-}
+
 #modal #roomList:not([data-compact]) .gl-road .gl-stop b {
   font-size: var(--text-body);
   color: var(--color-text-primary);
@@ -306,12 +290,7 @@
 
 /* Current expansion is actionable; later milestones and optional planning costs
    share the chapter surface without repeating completed/current rows. */
-#modal #roomList:not([data-compact]) .room-map-expansion-spaces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-caption) var(--space-action);
-}
-#modal #roomList .room-next-unlocks {
+:is(#main,#modal) .galaxy-expansion .room-next-unlocks {
   display: grid;
   gap: var(--space-caption);
   margin: 0;
@@ -400,3 +379,95 @@
 .level-horizon ~ .gl-art .gl-tide{opacity:.4;transform:translateY(-9%);mask-image:linear-gradient(transparent 9%,currentColor 35%,currentColor 62%,transparent 72%)}
 .level-horizon ~ .gl-art :is(.gl-sparks,.gl-edge){opacity:.54}
 .level-horizon ~ .gl-art .gl-trails{opacity:.36}
+
+/* One next-level preview for the shop, Nari and the growth map. */
+:is(#main,#modal) .galaxy-expansion {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: var(--space-related);
+  padding: 0;
+  text-align: start;
+  min-inline-size: 0;
+}
+#modal #roomList .galaxy-expansion {
+  margin: var(--space-action) 0;
+  padding-inline: var(--space-panel);
+  padding-block-end: var(--space-panel);
+}
+:is(#main,#modal) [data-expansion-sky] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  padding: var(--space-action) var(--space-panel);
+  background: var(--color-surface-inset);
+}
+[data-expansion-sky] .level-horizon {
+  z-index: -1;
+  mask-image: linear-gradient(to right,transparent, var(--color-glass-overlay));
+}
+:is(#main,#modal) [data-expansion-sky] h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--type-item-title);
+}
+:is(#main,#modal) .expansion-gains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-caption) var(--space-related);
+  font-size: var(--type-metadata);
+  color: var(--color-text-secondary);
+}
+.expansion-gains span:first-child {
+  font-weight: var(--type-weight-semibold);
+  color: var(--color-text-primary);
+}
+:is(#main,#modal) .galaxy-expansion details.ui-disclosure,
+:is(#main,#modal) details.galaxy-current {
+  background: transparent;
+  padding: 0;
+  margin-block: 0;
+}
+:is(#main,#modal) .galaxy-expansion .ui-disclosure-summary {
+  color: var(--color-action-primary);
+  font-size: var(--text-body);
+}
+#modal #missionProgress .galaxy-current .ui-disclosure-summary > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: var(--space-caption);
+}
+
+:is(#main,#modal) .galaxy-expansion .room-payment {
+  border-block-start: 1px solid var(--color-border-subtle);
+  padding-block-start: var(--space-action);
+}
+:is(#main,#modal) .galaxy-expansion .room-payment-options {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+:is(#main,#modal) .galaxy-expansion .room-payment-options > .button {
+  grid-template-columns: minmax(0,1fr);
+  padding-inline: var(--space-caption);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:is(#main,#modal) .galaxy-expansion .room-payment-options :is(span,small) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:is(#main,#modal) .galaxy-expansion .room-payment-options > .button:not(:disabled) small {
+  color: var(--color-text-reading);
+  opacity: 1;
+}
+#modal #roomList:not([data-compact]) .galaxy-expansion {
+  padding-inline: 0;
+}
+#modal #missionProgress .galaxy-current .ui-disclosure-summary b {
+  font-size: var(--text-body);
+}

@@ -50,9 +50,10 @@ test('the room places both pickups from the chosen spot after each render',()=>{
   assert.match(css,/#dailySparkleDrops > \.gold-bubble \{ left:calc\(var\(--pickup-x,50%\) - 32px\); \}/);
   assert.match(css,/#dailySparkleDrops > \.daily-sparkle \{ left:calc\(var\(--pickup-x,50%\) \+ 32px\); \}/);
   const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
-  assert.match(src,/function placeRoomPickups\(\)/);
-  assert.equal(src.match(/watchRoomSpeech\(\);placeRoomPickups\(\);/g).length,2);
-  const body=src.slice(src.indexOf('function placeRoomPickups()'),src.indexOf('// Observe just the current speaker.'));
+  assert.match(src,/function placeRoomPickups\(production=null\)/);
+  assert.match(src,/watchRoomSpeech\(\);placeRoomPickups\(\);/);
+  assert.match(src,/watchRoomSpeech\(\);updateGoldUI\(true\);touch\(\);/);
+  const body=src.slice(src.indexOf('function placeRoomPickups('),src.indexOf('// Observe just the current speaker.'));
   assert.match(body,/dust-hit-area/);
   assert.match(body,/button,\[role="button"\],a\[href\]/);
 });

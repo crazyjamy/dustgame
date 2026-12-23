@@ -57,7 +57,7 @@ test('gold UI skips absent controls but still sums all stars for Moa',()=>{
  const attrs=new Map(),status={get textContent(){return text},set textContent(v){text=v;writes++;}};
  const ctx={document:{querySelectorAll:()=>[]},$:id=>id==='#fairyCollect'?fairy:id==='#fairyStatus'?status:null,
   state:{dusts:[{uid:1},{uid:2}]},goldProduction:()=>{calls++;return {cycles:1,amount}}};
- vm.runInNewContext(block('function updateGoldUI()', 'function showCurrencyGain('),ctx);
+ vm.runInNewContext(block('function updateGoldUI(', 'function showCurrencyGain('),ctx);
  ctx.updateGoldUI();
  assert.equal(calls,0);
  fairy={dataset:{},getAttribute(k){return attrs.get(k)??null},setAttribute(k,v){attrs.set(k,v);writes++;}};
@@ -68,4 +68,15 @@ test('gold UI skips absent controls but still sums all stars for Moa',()=>{
  ctx.updateGoldUI();
  assert.equal(calls,4);assert.equal(writes,2,'unchanged text and accessibility label are not rewritten');
  amount=5;ctx.updateGoldUI();assert.equal(fairy.title,'10 골드 모두 받기');assert.equal(text,'10 골드 모두 받기');assert.equal(writes,4);
+});
+
+test('room selection paints a single final pickup layout and normal ticks reuse it',()=>{
+ const layer={},calls=[];
+ const ctx={document:{querySelectorAll:()=>[]},$:id=>id==='.care-mode #dailySparkleDrops'?layer:null,
+  state:{dusts:[{uid:1}]},goldProduction:()=>({cycles:1,amount:12}),
+  placeRoomPickups:ready=>calls.push(['place',ready.get(1)]),syncRoomPickups:(el,ready)=>calls.push(['sync',ready.get(1)])};
+ vm.runInNewContext(block('function updateGoldUI(', 'function showCurrencyGain('),ctx);
+ ctx.updateGoldUI(true);
+ ctx.updateGoldUI();
+ assert.deepEqual(calls,[['place',12],['sync',12]]);
 });

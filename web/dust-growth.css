@@ -227,6 +227,7 @@ body.modal-open .app-shell > .navigation {
 @media (max-width: 700px) {
   .room-open .dust-room,
   .room-open .topbar { touch-action: pinch-zoom; }
+  :root.room-open,
   .room-playfield {
     --room-guide-art-size: 52px;
     --quest-guide-height: calc(var(--room-guide-art-size) + 4px);
@@ -236,6 +237,10 @@ body.modal-open .app-shell > .navigation {
     bottom: max(15%, calc(var(--quest-guide-height) + var(--quest-guide-inset) + 8px));
   }
   .quest-guide > span { display: none; }
+  /* The mobile guide is square. Keep the toast and its close target clear of it. */
+  .room-open body:not(.modal-open):has(#roomQuestGuide) #toast {
+    inset-inline-end: calc(var(--quest-guide-inset) + var(--quest-guide-height) + var(--space-related));
+  }
 }
 .brand-dust {
   background: url('./favicon.svg?v=round-dust') center / contain no-repeat;

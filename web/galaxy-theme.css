@@ -609,7 +609,9 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
 }
 #modal .modal-heading .close-icon-only .ui-icon { width: 20px; height: 20px; }
 #modal .modal-heading .story-back { margin-inline-start: calc(-1 * var(--space-action)); }
-#modal .modal-heading > .close { margin-inline-end: calc(-1 * var(--space-action)); }
+/* The heading is a grid with a fixed 44px close track: end-align the button so the negative
+   margin moves it outward and the 20px icon meets the content edge (QA-029). */
+#modal .modal-heading > .close { justify-self: end; margin-inline-end: calc(-1 * var(--space-action)); }
 @media (hover: hover) {
   #modal .modal-heading .close-icon-only:hover { background: var(--color-surface-hover); box-shadow: none; }
 }

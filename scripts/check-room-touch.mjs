@@ -84,7 +84,9 @@ try{
    await page.close();
    continue;
   }
-  const coin=page.locator('[data-collect-gold]').first();
+  // The dock can reorder groups. Compare the same star across the reply.
+  const uid=await first.getAttribute('data-dust');
+  const coin=page.locator('[data-collect-gold="'+uid+'"]');
   const drops=page.locator('[data-daily-sparkle]').first();
   const amount=await coin.getAttribute('aria-label');
   assert.ok(await coin.isVisible()&&await drops.isVisible());
@@ -144,7 +146,8 @@ try{
   }
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
-  await coin.click({timeout:3000});
+  const currentUid=await first.getAttribute('data-dust');
+  await page.locator('[data-collect-gold="'+currentUid+'"]').click({timeout:3000});
   await page.waitForTimeout(450);
   assert.ok((await wallet()).gold>before.gold);
   await drops.click({timeout:3000});

@@ -45,7 +45,7 @@ export function cancelRoomTouch(){
  cancelNeighbor();
  current?.cancel();
 }
-export function touchRoomStar(host,d,still,hint,state){
+export function touchRoomStar(host,d,still,hint,state,onReturn){
  if(!host||!d||host.dataset.dust!==String(d.uid))return;
  if(current?.host===host){current.reply();return}
  cancelRoomTouch();
@@ -116,6 +116,7 @@ export function touchRoomStar(host,d,still,hint,state){
   host.dataset.touchPhase='return';
   after(still?0:340*pace,()=>{
    cancel();
+   onReturn?.();
    if(answered)afterReply(state,host,d,still);
   });
  }

@@ -74,8 +74,8 @@ test('a crowded trio does not displace an isolated star or merge its balance',()
  const isolated=groups.find(g=>g.uids.includes(4));
  assert.deepEqual([isolated.x,isolated.y,isolated.uids],[338,404,[4]]);
  const pair=groups.find(g=>g.uids.length>1);
- assert.deepEqual(pair.uids,[2,1]);
- assert.equal(nextRoomReward(pair.uids.map(uid=>({uid})),1).uid,1);
+ assert.deepEqual([...pair.uids].sort(),[1,2]);
+ for(const selected of [1,2])assert.equal(nextRoomReward(pair.uids.map(uid=>({uid})),selected).uid,selected);
  assert.deepEqual(groups.filter(g=>g.kind==='gold').flatMap(g=>g.uids).sort(),[1,2,3,4]);
  assert.deepEqual(groups.filter(g=>g.kind==='sparkle').flatMap(g=>g.uids),[1]);
  for(const g of groups){
@@ -96,4 +96,27 @@ test('an obstructed corner does not force the rest of the room into one pair',()
  const groups=localPickupPlan(room,[rect(0,270,190,230)],items);
  assert.equal(groups.length,2);
  assert.equal(groups.find(g=>g.uids.includes(2)).x,280);
+});
+test('QA-028 keeps the two rewards above their owner and reserves their full drift',()=>{
+ const items=['gold','sparkle'].map(kind=>({x:160,y:250,drift:14,uid:2,kind,selected:true}));
+ const positions=blockers=>localPickupPlan(room,blockers,items).map(g=>[g.kind,g.x,g.y]);
+ assert.deepEqual(positions([]),[['gold',134,198],['sparkle',186,198]]);
+ // The control is clear at rest, but its right edge would slide under this object.
+ assert.notDeepEqual(positions([rect(218,175,10,45)]),positions([]));
+});
+test('QA-028 preserves both rewards for all 50 residents and prioritizes the selected owner',()=>{
+ const ids=Array.from({length:50},(_,i)=>i+1);
+ const items=ids.flatMap(uid=>['gold','sparkle'].map(kind=>({uid,x:160,y:250,kind,selected:uid===1})));
+ const groups=localPickupPlan(room,[rect(136,226,48,48)],items);
+ for(const kind of ['gold','sparkle']){
+  const same=groups.filter(g=>g.kind===kind);
+  assert.equal(same[0].uids[0],1);
+  assert.deepEqual(same.flatMap(g=>g.uids).sort((a,b)=>a-b),ids);
+ }
+ const occupied=[];
+ for(const {x,y} of groups){
+  const area=rect(x-24,y-24,48,48);
+  assert.ok(!occupied.some(b=>hits(area,b)));
+  occupied.push(area);
+ }
 });

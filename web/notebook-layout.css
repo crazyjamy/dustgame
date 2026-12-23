@@ -483,3 +483,21 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 .quest-cost .ui-icon {width:16px;height:16px;flex:none}
 .quest-cost.funded {background:var(--color-success-surface);color:var(--color-quest-mint)}
 .quest-medal > .furniture-art {--furniture-outline:var(--color-quest-peach);--furniture-surface:var(--color-quest-lavender)}
+
+/* Keep the next action above the checklist and retain completed steps on demand. */
+#modal #goalPanel .nari-track > ol {
+ border-top:1px solid var(--color-progress-track);
+ padding-top:var(--space-action);
+}
+#modal #goalPanel .journey-history {margin:0;padding:0}
+#modal #goalPanel :is(.journey-history summary,.journey-later) {
+ display:flex;align-items:center;gap:var(--space-related);min-height:var(--size-reading-target);
+ color:var(--color-text-secondary);font-size:var(--text-body);cursor:pointer;
+}
+#modal #goalPanel .journey-later {justify-content:center;margin:0}
+#modal #goalPanel .journey-history summary {list-style:none}
+.journey-history summary::-webkit-details-marker {display:none}
+.journey-history summary .ui-icon:first-child {color:var(--color-quest-mint)}
+.journey-history summary .ui-icon:last-child {margin-inline-start:auto}
+.journey-history[open] summary .ui-icon:last-child {transform:rotate(90deg)}
+#modal #goalPanel .journey-history ol {margin-top:var(--space-related)}

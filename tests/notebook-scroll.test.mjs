@@ -24,3 +24,11 @@ test('expedition records keep a stable viewport and pagination restores the inne
  assert.ok(handler.includes("querySelectorAll('.notification-row')[displayed]"));
  assert.ok(handler.includes('focus({preventScroll:true})'));
 });
+
+test('focused Nari tabs cannot collapse under a press on the story archive',()=>{
+ const visible=scrollTabState({anchor:0,hidden:false},18,{focused:true});
+ assert.deepEqual(visible,{anchor:18,hidden:false});
+ assert.equal(scrollTabState(visible,18).hidden,false);
+ assert.equal(scrollTabState(visible,34).hidden,true);
+ assert.equal(scrollTabState({anchor:34,hidden:true},35,{focused:true,engaged:false}).hidden,false);
+});

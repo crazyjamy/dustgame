@@ -1,7 +1,9 @@
 // Shared mobile notebook behavior. Keep scroll direction separate from rendering.
-export function scrollTabState(previous, top, {max, threshold = 12, engaged = true} = {}) {
+export function scrollTabState(previous, top, {max, threshold = 12, engaged = true, focused = false} = {}) {
   const y = Math.max(0, Math.min(top, max ?? Infinity));
   if (y <= 0) return {anchor: 0, hidden: false};
+  // A focused tab stays visible in CSS. Do not queue a collapse on pointer-down blur.
+  if (focused) return {anchor: y, hidden: false};
   if (!engaged) return {anchor: y, hidden: previous.hidden};
   const delta = y - previous.anchor;
   if (Math.abs(delta) < threshold) return previous;
@@ -72,7 +74,7 @@ export function installNotebookTabs(modal) {
     }
     // Ignore opposite layout-induced scroll changes while a gesture is settling.
     const delta = y-state.anchor;
-    state = scrollTabState(state,y,{max,engaged: !direction || Math.sign(delta) === direction});
+    state = scrollTabState(state,y,{max,focused:nav.contains(document.activeElement),engaged: !direction || Math.sign(delta) === direction});
     nav.classList.toggle('notebook-tabs-hidden',state.hidden);
   }, {capture:true,passive:true});
   modal.addEventListener('keydown', () => { direction = 0; reveal(); });

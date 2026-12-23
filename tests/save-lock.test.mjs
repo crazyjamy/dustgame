@@ -35,6 +35,7 @@ function fixture(){
    saveBlocked:false,previewEnabled:false,placementMode:false,saveLocation:'local',page:'room',
    structuredClone,walletCount:n=>Number(n).toLocaleString('ko'),collectGold,collectDailySparkle,tripCopy:k=>k,toast:()=>{},
    syncCollection(){},syncRoomMemory(){},syncDailySparkleButtons(){},updateGoldUI(){},updateGoalUI(){},
+   thankForDrop(button,uid){ctx.thanks=uid;},
    sounds:{play(){ctx.sound=true;}},showCurrencyGain(){ctx.animation=true;return true;},
    $:k=>ui[k]??={setAttribute(){}},ui,
    withSaveLock:(k,fn)=>withSaveLock(k,fn,env),
@@ -52,7 +53,7 @@ test('competing rewards recheck the latest snapshot inside the lock before showi
  const {tab,read}=fixture(),a=tab(),b=tab(),start=read();
  await Promise.all([a.earnGold(1),b.earnDailySparkle(button)]);
  assert.ok(read().gold>start.gold);
- assert.equal(b.saveConflict,true);assert.equal(b.animation,undefined);
+ assert.equal(b.saveConflict,true);assert.equal(b.animation,undefined);assert.equal(b.thanks,undefined);
  assert.deepEqual(b.state,start);
  await tab().earnDailySparkle(button);
  assert.equal(read().sparkles,start.sparkles+1);
@@ -76,10 +77,11 @@ for(const name of ['gold','drop','journal'])test(name+' rolls back on quota fail
  assert.equal(t.committing,true);assert.equal(await t.save(),false);
  await first;
  assert.deepEqual(t.state,start);assert.deepEqual(read(),start);
- assert.equal(removed,false);assert.equal(t.sound,undefined);assert.equal(t.animation,undefined);
+ assert.equal(removed,false);assert.equal(t.sound,undefined);assert.equal(t.animation,undefined);assert.equal(t.thanks,undefined);
  assert.equal(t.ui['#sparkles'],undefined);assert.equal(t.ui['#gold'],undefined);
  t.fail=false;await run();
  if(name==='gold')assert.ok(read().gold>start.gold);
  else assert.equal(read().sparkles,start.sparkles+1);
+ assert.equal(t.thanks,name==='drop'?1:undefined);
  assert.equal(t.sound,true);assert.equal(removed,name==='journal');
 });

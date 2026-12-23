@@ -344,3 +344,70 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 .guide-meter progress::-webkit-progress-value { background: var(--color-progress-fill); }
 .guide-meter progress::-moz-progress-bar { background: var(--color-progress-fill); }
 #modal #goalPanel .ui-disclosure .memory-overview { display: flex; justify-content: space-between; }
+
+/* Nari's introductory story, real rewards and first trip. */
+#modal #goalPanel :is(.nari-track,.nari-prize) {
+ display:grid; gap:var(--space-action); padding:var(--space-panel); margin:0;
+ border-radius:var(--radius-card); text-align:start; min-width:0;
+ background:var(--color-surface-raised);
+}
+#modal #goalPanel .nari-track {
+ background:radial-gradient(ellipse at 86% 10%,color-mix(in srgb,var(--color-quest-lavender) 20%,transparent),transparent 50%),var(--color-surface-raised);
+}
+#modal #goalPanel .nari-track .guide-intro { grid-template-columns:minmax(0,1fr) 23%; }
+#modal #goalPanel .nari-track :is(p,ol,button),#modal #goalPanel .nari-prize button { margin:0; }
+#modal #goalPanel .nari-track p {color:var(--color-text-secondary);text-align:start;word-break:keep-all}
+.track-meter { display:flex; gap:var(--space-caption); }
+.track-meter i {flex:1;height:6px;background:var(--color-progress-track);border-radius:var(--radius-pill)}
+.track-meter .filled {background:var(--color-primary-fixed)}
+.is-earned .track-meter .filled {background:var(--color-quest-peach)}
+.nari-track ol {display:grid;gap:var(--space-related);padding:0;list-style:none}
+.nari-track li {display:flex;align-items:center;gap:var(--space-action);position:relative;color:var(--color-text-secondary);font-size:var(--text-body);line-height:var(--line-height-145)}
+.nari-track li > span {width:24px;height:24px;display:grid;place-items:center;flex:none;border-radius:var(--radius-circle);background:var(--color-surface-inset);font-size:var(--type-metadata)}
+.nari-track li:not(:last-child)::after {content:'';position:absolute;left:12px;top:calc(50% + 12px);height:var(--space-related);border-inline-start:2px dotted var(--color-progress-track)}
+.nari-track li.is-done::after {border-inline-start-style:solid;border-color:var(--color-quest-mint)}
+.nari-track li.is-done > span {color:var(--color-quest-mint);background:var(--color-success-surface)}
+.nari-track li .ui-icon {width:16px;height:16px}
+.nari-track li.is-next {color:var(--color-text-primary);font-weight:var(--type-weight-title)}
+.nari-track li.is-next > span {background:var(--color-action-primary);color:var(--color-text-primary)}
+.nari-track li small {margin-inline-start:auto;color:var(--color-primary-fixed);font-size:var(--type-metadata)}
+.nari-prize > div {display:flex;gap:var(--space-action);align-items:center}
+.nari-prize > div > div {display:grid;gap:var(--space-caption)}
+.nari-prize small {font-size:var(--type-metadata);color:var(--color-text-secondary)}
+.nari-prize .furniture-art {stroke-width:1.6;width:48px;height:48px;flex:none;--furniture-outline:var(--color-quest-peach)}
+#modal #goalPanel .nari-prize.is-earned {background:linear-gradient(120deg,var(--color-tertiary-container),var(--color-surface-raised))}
+#modal #goalPanel .nari-prize.is-earned small:first-child {color:var(--color-quest-peach)}
+#modal #goalPanel :is(.nari-prize,[data-story-section="guide-rewards"]) .button.reward {
+ --action-bg:linear-gradient(110deg,var(--color-quest-lavender),var(--color-quest-peach));
+ --action-fg:var(--color-surface-inset);
+ --action-hover:var(--color-quest-peach);
+ --action-pressed:var(--color-quest-lavender);
+}
+#modal #goalPanel [data-story-section="guide-rewards"][open] {padding-block-end:var(--space-panel)}
+#modal #goalPanel [data-story-section="guide-rewards"] .nari-row {row-gap:var(--space-action)}
+.quest-receipt {
+ position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;padding:var(--space-panel);gap:var(--space-related);isolation:isolate;
+ background:color-mix(in srgb,var(--color-surface-inset) 86%,transparent);backdrop-filter:blur(4px);
+}
+.quest-medal {position:relative;display:grid;place-items:center;width:min(148px,36vh);aspect-ratio:1;margin-block-end:var(--space-section);
+ color:var(--color-quest-peach);--furniture-outline:var(--color-quest-peach);--furniture-surface:color-mix(in srgb,var(--color-quest-lavender) 35%,transparent);
+ border-radius:var(--radius-circle);border:1px solid var(--color-quest-lavender)}
+.quest-medal::before {content:'';position:absolute;inset:-48%;border-radius:var(--radius-circle);
+ background:radial-gradient(circle,color-mix(in srgb,var(--color-quest-peach) 28%,transparent),transparent 65%),repeating-conic-gradient(color-mix(in srgb,var(--color-quest-lavender) 20%,transparent),transparent 12deg,transparent 22deg);
+ mask-image:radial-gradient(closest-side,var(--color-text-primary),transparent)}
+.quest-medal > svg {width:72%;height:72%;stroke-width:1.3;position:relative}
+.quest-medal > svg.furniture-art {stroke:var(--color-quest-peach);stroke-width:1.8}
+.quest-medal > :is(i,span){position:absolute;opacity:0}
+.quest-medal span svg {width:22px;height:22px;fill:currentColor}
+.quest-medal i {width:14px;height:14px;background:var(--color-quest-lavender);clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%)}
+.quest-medal i:nth-child(even){background:var(--color-quest-peach);width:9px;height:9px}
+.quest-caption {display:flex;align-items:center;gap:var(--space-related);color:var(--color-tertiary)}
+.quest-caption svg {width:20px;height:20px}
+.quest-receipt strong {color:var(--color-text-primary);font-size:var(--type-view-title)}
+.quest-result {color:var(--color-text-secondary);font-size:var(--text-body)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.reduce-motion,.simple-effects) :is(.nari-track .is-done:last-of-type,.nari-track .is-done:has(+ .is-next),.quest-caption) [data-motion="trace"] {stroke-dasharray:1;animation:draw-check var(--motion-check-complete) both}
+ html:not(.reduce-motion,.simple-effects) .nari-track.is-earned .guide-fairy {animation:nari-joy var(--motion-merge-arrive) var(--motion-easing-settle)}
+}
+@keyframes nari-joy {50%{transform:translateY(-8%) rotate(8deg)}}

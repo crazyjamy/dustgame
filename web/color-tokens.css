@@ -1,6 +1,9 @@
 /* UI palette and semantic roles. Star, furniture and map artwork have their own colors. */
 :root {
   color-scheme: dark;
+  --color-quest-lavender: #ad9bd6;
+  --color-quest-peach: #d6aa98;
+  --color-quest-mint: #85d9be;
 
   --type-weight-regular: 400;
   --type-weight-medium: 500;

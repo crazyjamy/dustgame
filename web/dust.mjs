@@ -2460,7 +2460,6 @@ function syncRoomPickups(layer,ready){
 function paintPickups(layer,layout,ready,gold,drops){
  const byKind={gold:new Map(gold.map(d=>[d.uid,d])),sparkle:new Map(drops.map(d=>[d.uid,d]))};
  const previous=new Map([...layer.closest('.room-playfield').querySelectorAll('[data-pickup-key]')].map(el=>[el.dataset.pickupKey,el]));
- let prior;
  for(const group of layout.groups){
   const isGold=group.kind==='gold';
   const entries=group.uids.map(uid=>byKind[group.kind].get(uid)).filter(Boolean);
@@ -2479,10 +2478,6 @@ function paintPickups(layer,layout,ready,gold,drops){
   if(button.parentNode!==parent)parent.append(button);
   const owner=isGold?d:state.dusts.find(star=>star.uid===d.uid);
   const name=group.named?(owner?dustName(owner):displayCopy(getDust(d.dustId).name)):'';
-  const pair=name&&!isGold&&prior?.group.named&&prior.uid===d.uid&&prior.group.y===group.y&&Math.abs(group.x-prior.group.x-52)<.01;
-  if(prior)prior.button.classList.toggle('paired-owner',!!pair);
-  button.classList.toggle('paired-icon',!!pair);
-  prior=isGold?{button,uid:d.uid,group}:null;
   if(name){
    if(button.dataset.owner!==name)button.dataset.owner=name;
   }else if(button.hasAttribute('data-owner'))delete button.dataset.owner;
@@ -2497,7 +2492,6 @@ function paintPickups(layer,layout,ready,gold,drops){
    if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label);
   }
  }
- if(prior)prior.button.classList.remove('paired-owner');
  for(const button of previous.values())button.remove();
 }
 let directoryScroll=0;
@@ -3083,7 +3077,7 @@ function placeRoomPickups(){
  }
  if(speaker){
   const d=selected();
-  const hasReward=d&&(goldProduction(state,d,Date.now()).cycles>0||visibleDrops(state).some(drop=>drop.uid===d.uid));
+  const hasReward=d&&goldProduction(state,d,Date.now()).cycles>0;
   speaker.classList.toggle('pickup-space',!!hasReward);
   if(!panel||!dustPopupUid)fitRoomSpeech();
  }
@@ -3143,10 +3137,10 @@ function placeRoomPickups(){
  }
  const items=gold.map(d=>({kind:'gold',uid:d.uid,...anchors.get(d.uid)}));
  for(const drop of drops){
-  const anchor=anchors.get(drop.uid)||{x:box.left+drop.x*box.width/100,y:box.top+toPlanetScreen(drop).y*box.height/100};
-  items.push({kind:'sparkle',uid:drop.uid,...anchor});
+  const point=toPlanetScreen(drop);
+  items.push({kind:'sparkle',uid:drop.uid,x:box.left+point.x*box.width/100,y:box.top+point.y*box.height/100});
  }
- for(const item of items)item.selected=item.uid===state.selectedUid;
+ for(const item of items)item.selected=item.kind==='gold'&&item.uid===state.selectedUid;
  items.sort((a,b)=>Number(b.selected)-Number(a.selected));
  let groups=localPickupPlan(box,blockers,items,size);
  // Keep manual positions and open-panel seating intact. Only retry when
@@ -3161,7 +3155,7 @@ function placeRoomPickups(){
    fitRoomSpeech();
    const index=blockers.indexOf(speechRect);
    if(index>=0)blockers[index]=speaker.querySelector('.life-bubble').getBoundingClientRect();
-   for(const item of items)if(item.uid===uid)Object.assign(item,anchors.get(uid));
+   for(const item of items)if(item.kind==='gold'&&item.uid===uid)Object.assign(item,anchors.get(uid));
    groups=localPickupPlan(box,blockers,items,size);
   }
  }

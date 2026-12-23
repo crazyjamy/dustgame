@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {playLiveMotion,stopLiveMotion,liveMotionKind} from '../web/live-star-motion.mjs';
+import {idleGiftFace,mountGiftFace} from '../web/gift-face-tween.mjs';
 import {DUSTS} from '../web/dust-data.mjs';
 import {PRIORITY,motionGate} from '../web/star-emotion-policy.mjs';
 
@@ -21,6 +22,7 @@ function node(tag='g'){
  const classes=new Set(),attrs={},n={tagName:tag,children:[],style:{opacity:''},attrs,
   classList:{contains:k=>classes.has(k),add:k=>classes.add(k),remove:k=>classes.delete(k)},
   append(c){c.parent=this;this.children.push(c)},remove(){this.parent.children=this.parent.children.filter(c=>c!==this)},
+  getAttribute(k){return attrs[k]??null},
   setAttribute(k,v){attrs[k]=String(v);if(k==='class')classes.add(v)},
   querySelector(s){return this.children.find(c=>c.classList.contains(s.slice(1)))||null},
   ownerDocument:{createElementNS:(_,t)=>node(t)}};
@@ -55,4 +57,42 @@ test('real live renderer restores face opacity and button state on finish, inter
   x=make();assert.ok(playLiveMotion(x.host,d,'gift',null,true));assert.equal(x.host.disabled,false);stopLiveMotion();clean(x);
   assert.equal(pending.size,0);assert.equal(liveMotionKind(),undefined);
  }finally{stopLiveMotion();Object.assign(globalThis,initial);}
+});
+
+test('repeating a face leaves its SVG untouched and hidden details follow the eyes when revealed',()=>{
+ const gaze=node(),original=node(),face=idleGiftFace(DUSTS[0],5);
+ original.style.opacity='0.6';
+ gaze.append(original);
+ const renderer=mountGiftFace(gaze,face,5);
+ const layer=gaze.querySelector('.gift-expression');
+ let writes=0;
+ function watch(el){
+  const set=el.setAttribute;
+  el.setAttribute=(k,v)=>{writes++;set(k,v)};
+  el.children.forEach(watch);
+ }
+ watch(layer);
+ const sample={face:{...face,shine:0,brow:0},opacity:1};
+ renderer.draw(sample);
+ writes=0;
+ renderer.draw(sample);
+ assert.equal(writes,0);
+ const eye=sample.face.eyes[0],shine=layer.children[4],brow=layer.children[5];
+ eye[0]+=2;
+ renderer.draw(sample);
+ assert.equal(shine.attrs.opacity,'0');
+ assert.equal(brow.attrs.opacity,'0');
+ sample.face.shine=.8;
+ sample.face.brow=-.5;
+ renderer.draw(sample);
+ assert.equal(shine.children[0].attrs.cx,String(eye[0]-1));
+ assert.ok(brow.attrs.d.startsWith('M'+(eye[0]-3)+' '));
+ assert.equal(brow.attrs.opacity,'0.5');
+ writes=0;
+ renderer.draw(sample);
+ assert.equal(writes,0);
+ renderer.reset();
+ assert.equal(original.style.opacity,'0.6');
+ renderer.draw(sample);
+ assert.equal(Number(original.style.opacity),0);
 });

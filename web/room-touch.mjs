@@ -45,7 +45,7 @@ export function cancelRoomTouch(){
  cancelNeighbor();
  current?.cancel();
 }
-export function touchRoomStar(host,d,still,hint,state,onReturn){
+export function touchRoomStar(host,d,still,hint,state,onReturn,origin){
  if(!host||!d||host.dataset.dust!==String(d.uid))return;
  if(current?.host===host){current.reply();return}
  cancelRoomTouch();
@@ -77,6 +77,11 @@ export function touchRoomStar(host,d,still,hint,state,onReturn){
  field.append(veil);
  field.classList.toggle('touch-still',still);
  field.classList.add('touch-focus');
+ // The dock can change the return position. Start at the point actually tapped.
+ if(origin&&!still&&host.hasAttribute('data-dock-seat')){
+  host.style.setProperty('--touch-from-x',(origin.left+origin.width/2-rect.left-rect.width/2)+'px');
+  host.style.setProperty('--touch-from-y',(origin.top+origin.height/2-rect.top-rect.height/2)+'px');
+ }
  host.style.setProperty('--touch-x',dx+'px');
  host.style.setProperty('--touch-y',dy+'px');
  host.style.setProperty('--touch-scale',Math.min(2.6,Math.max(1,88/rect.width)));
@@ -106,7 +111,7 @@ export function touchRoomStar(host,d,still,hint,state,onReturn){
   host.classList.remove('touch-young');
 
   host.setAttribute('aria-label',label);
-  for(const key of ['x','y','scale'])host.style.removeProperty('--touch-'+key);
+  for(const key of ['x','y','scale','from-x','from-y'])host.style.removeProperty('--touch-'+key);
  }
  function back(){
   const answered=host.dataset.touchPhase==='reply';

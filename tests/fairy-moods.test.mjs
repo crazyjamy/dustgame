@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fairyDirector,moods,showMood} from '../web/fairy-moods.mjs';
+import {fairyDirector,moods,showMood,updateFairies} from '../web/fairy-moods.mjs';
 import {icon} from '../web/icons.mjs';
 const all=new Set(['fairy','keeper','nari']),none=new Set();
 test('each guide has eight moods with a single face slot and distinct eye shapes',()=>{
@@ -40,4 +40,23 @@ test('returning, merging and successful rewards wait for home, expire and restor
  assert.equal(d.frame(25000,all,all).fairy,'joy');
  d.signal('gold',30000);
  assert.equal(d.frame(160000,all,all).fairy,'joy');
+});
+
+test('collect-all resumes on a rebuilt Moa without restarting or affecting the other guides',()=>{
+ const director=fairyDirector(0);
+ const make=()=>({dataset:{fairy:'fairy'},style:{setProperty(k,v){this[k]=v;}},closest:()=>null,querySelector:()=>({})});
+ let svg=make();
+ const root={getElementById:id=>id==='fairyCollect'?{querySelector:()=>svg}:null};
+ director.signal('gold',20);
+ updateFairies(root,director,200);
+ assert.equal(svg.style['--moa-elapsed'],'0ms');
+ updateFairies(root,director,500);
+ assert.equal(svg.style['--moa-elapsed'],'0ms');
+ svg=make();
+ updateFairies(root,director,1000);
+ assert.equal(svg.dataset.mood,'proud');
+ assert.equal(svg.style['--moa-elapsed'],'-800ms');
+ updateFairies(root,director,2900);
+ assert.equal(svg.dataset.mood,'calm');
+ assert.equal(director.started('fairy'),undefined);
 });

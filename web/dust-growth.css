@@ -467,3 +467,57 @@ body.modal-open .app-shell > .navigation {
 [data-mood="proud"] .moa-star { translate: 0 -1px; scale: 1.18; }
 [data-mood="eager"] .lumi-wings { transform: scaleX(1.055); }
 [data-mood="eager"] .moa-star { translate: 0 -1px; rotate: 15deg; }
+
+/* Moa's saved collect-all response. Keep the badge and the hit target stationary. */
+.room-fairy .comet-moa[data-mood="proud"] .moa-freckles { display: inline; }
+.room-fairy .comet-moa[data-mood="proud"] .moa-warm { stop-color: var(--moa-gold); }
+.room-fairy .comet-moa[data-mood="proud"] .moa-left { translate: -3px 1px; rotate: 42deg; }
+.room-fairy .comet-moa[data-mood="proud"] .moa-right { translate: 3px 1px; rotate: -42deg; }
+.room-fairy .moa-glint { transform-origin: 30px 17px; }
+.room-fairy .moa-rest { transform-origin: 22px 43px; }
+.dust-room .room-fairy .comet-moa :is(.moa-left,.moa-right,.moa-tail) { stroke: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] {
+    --moa-response: var(--motion-moa-collect) var(--motion-easing-gesture) var(--moa-elapsed) both;
+  }
+  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] .moa-warm {
+    stop-color: var(--moa-base);
+    animation: moa-gold var(--moa-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] .moa-rest {
+    animation: moa-proud var(--moa-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] .moa-glint {
+    animation: moa-glint var(--moa-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] .moa-star {
+    animation: moa-heart var(--moa-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] .moa-spark {
+    animation: moa-spark var(--moa-response);
+  }
+}
+@keyframes moa-gold {
+  8% { stop-color: var(--moa-base); }
+  34%, 64% { stop-color: var(--moa-gold); }
+}
+@keyframes moa-proud {
+  0%, 8%, 93%, 100% { scale: 1; rotate: 0deg; }
+  16% { scale: 1.03 .95; }
+  39% { scale: 1.025 1.055; rotate: -4deg; }
+  55% { scale: 1.01 1.035; rotate: 2deg; }
+}
+@keyframes moa-glint {
+  0%, 34%, 78%, 100% { translate: 0 0; rotate: 0deg; scale: 1; }
+  53% { translate: 1px -1.5px; rotate: 18deg; scale: 1.4 1.55; }
+}
+@keyframes moa-heart {
+  0%, 24%, 87%, 100% { scale: 1; rotate: 0deg; }
+  46% { scale: 1.36; rotate: -10deg; }
+  62% { scale: 1.1; rotate: 4deg; }
+}
+@keyframes moa-spark {
+  0%, 20%, 90%, 100% { translate: 0 0; opacity: 1; }
+  55% { translate: 2px -2px; opacity: 0; }
+  60% { translate: -3px 2px; opacity: 0; }
+}

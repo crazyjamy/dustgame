@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {withSaveLock} from '../web/save-lock.mjs';
 import {snapshotChanged} from '../web/save-files.mjs';
 import {createState} from '../web/dust-engine.mjs';
-import {collectGold} from '../web/economy.mjs';
+import {collectGold,collectAllGold} from '../web/economy.mjs';
 import {collectDailySparkle,dropDailySparkles} from '../web/daily-sparkles.mjs';
 
 const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
@@ -17,8 +17,9 @@ const handlers=[
  block('async function claimJournalGifts(', 'function journalDateGroups')
 ].join('\n');
 
-function fixture(){
+function fixture(fairyOwned=false){
  const state=createState(Date.now()-120000);
+ state.fairyOwned=fairyOwned;
  state.dusts[0].sparkleDropDay--;
  dropDailySparkles(state);
  let raw=JSON.stringify(state),queue=Promise.resolve();
@@ -36,6 +37,7 @@ function fixture(){
    structuredClone,walletCount:n=>Number(n).toLocaleString('ko'),collectGold,collectDailySparkle,tripCopy:k=>k,toast:()=>{},
    syncCollection(){},syncRoomMemory(){},syncDailySparkleButtons(){},updateGoldUI(){},updateGoalUI(){},
    thankForDrop(button,uid){ctx.thanks=uid;},
+   collectAllGold,guides:{signal(event){(ctx.events??=[]).push(event);}},
    sounds:{play(){ctx.sound=true;}},showCurrencyGain(){ctx.animation=true;return true;},
    $:k=>ui[k]??={setAttribute(){}},ui,
    withSaveLock:(k,fn)=>withSaveLock(k,fn,env),
@@ -84,4 +86,24 @@ for(const name of ['gold','drop','journal'])test(name+' rolls back on quota fail
  else assert.equal(read().sparkles,start.sparkles+1);
  assert.equal(t.thanks,name==='drop'?1:undefined);
  assert.equal(t.sound,true);assert.equal(removed,name==='journal');
+});
+
+test('Moa responds once to a saved batch, never to singles, empty batches or failed writes',async()=>{
+ const {tab,read}=fixture(true);
+ const failed=tab(),before=read();
+ failed.fail=true;
+ await failed.earnGold();
+ assert.equal(failed.events,undefined);
+ assert.deepEqual(read(),before);
+ const t=tab();
+ await t.earnGold();
+ assert.deepEqual(t.events,['gold']);
+ const saved=read();
+ assert.ok(saved.gold>before.gold);
+ await t.earnGold();
+ assert.deepEqual(t.events,['gold']);
+ assert.deepEqual(read(),saved);
+ const single=fixture(true).tab();
+ await single.earnGold(1);
+ assert.equal(single.events,undefined);
 });

@@ -1840,6 +1840,12 @@ function showCurrencyGain(source,rewards,event){
  gain.setAttribute('role','status');
  gain.style.left=x+'px';
  gain.style.top=y+'px';
+ // Keep the receipt clear of Moa's face. Coins still fly from the tap.
+ if(source.id==='fairyCollect'){
+  gain.style.left=(from.left-8)+'px';
+  gain.style.top=(from.top+from.height/2)+'px';
+  gain.style.translate='-100% -50%';
+ }
  for(const [kind,amount] of rewards){
   const number=document.createElement('b');
   number.className='currency-'+kind;

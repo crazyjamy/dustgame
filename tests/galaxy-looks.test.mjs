@@ -211,8 +211,8 @@ test('reject invalid zone names and forged equipment on import',()=>{
 test('growth map uses one group around chapter rows and common card parts for actions',()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const map=src.slice(src.indexOf('function roomListContent'),src.indexOf('function openRooms'));
- assert.match(map,/rooms-intro" data-card-surface="row" data-card-part="meta"/);
- assert.match(map,/room-level-next" data-card-layout="related".*data-card-part="title"/);
+ assert.match(map,/currentGalaxyDetails\(r\)/);
+ assert.match(map,/expansionCard\(r,next,steps\)/);
  assert.match(map,/room-decades" data-card-surface="group"/);
  assert.match(map,/details data-card-surface="row".*data-story-section/);
  assert.match(map,/storyRow\(\{\.\.\.header,surface:'row',icon:'next',disclosure:true/);
@@ -244,9 +244,8 @@ test('full growth map prioritizes the current summary and expansion, keeping the
  assert.match(map,/room-map-heading.*data-section-title.*room-map-level/);
  assert.match(map,/room-map-stats[\s\S]*?\$\{used\} \/ \$\{r.capacity\}[\s\S]*?\$\{placedCount\(state\)\} \/ \$\{furnitureLimit\(r.level\)\}[\s\S]*?\$\{r.storage\}/);
  assert.match(map,/\$\{away\?' · '\+tripCopy\('귀환 자리 /);
- assert.match(map,/summary\+\(compact\?goals\+expansion:expansion\+finalStatus\+furnitureLink\+mapActions\)/);
- assert.match(map,/다음 확장 · Lv\./);
- assert.match(map,/roomExpansionChanges\(r,next,steps\)/);
+ assert.match(map,/summary\+expansion/);
+ assert.match(map,/return overview\+goals/);
  assert.ok(map.includes("fromSettings?'':missionReturnButton('progress',"));
  assert.ok(src.includes("missionReturnButton('today',tripCopy('나리의 오늘로 돌아가기'"));
  const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
@@ -300,6 +299,25 @@ test('focused growth map keeps only future planning rows and each actionable unl
   const before=JSON.stringify(state);
   const values={hasUpgradeableFurniture,galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
   const html=Function(...Object.keys(values),code+';return roomListContent(false)')(...Object.values(values));
+  const compact=Function(...Object.keys(values),code+';return roomListContent(true)')(...Object.values(values));
+  const shopSource=src.slice(src.indexOf('function shopGalaxyCard('),src.indexOf('function studioCover('));
+  const shop=Function(...Object.keys(values),'shopGalaxyOpen',code+shopSource+';return shopGalaxyCard(currentRoom(state),ROOMS[state.roomLevel])')(...Object.values(values),true);
+  for(const page of [html,compact,shop]){
+   assert.equal((page.match(/data-expansion-sky/g)||[]).length,level<100?1:0);
+   assert.equal((page.match(/data-upgrade-room=/g)||[]).length,level<100?2:0);
+   assert.doesNotMatch(page,/undefined|NaN|Lv\.101/);
+  }
+  if(level<100){
+   const card=page=>page.split('<section class="galaxy-expansion"')[1].split('</section>')[0];
+   assert.equal(card(html),card(compact));
+   assert.equal(card(html),card(shop));
+   assert.ok(compact.indexOf('data-upgrade-room')<compact.indexOf('class="galaxy-stories"'));
+   assert.ok(compact.includes('data-target-level="'+(level+1)+'"'));
+  }
+  if(level===9){
+   assert.equal((compact.match(t===ko?/먼 하늘 원정/g:/Distant expedition/g)||[]).length,1);
+   assert.doesNotMatch(compact,/class="gl-stop"/);
+  }
   if(level>1){
    const result=Function(...Object.keys(values),code+';return expansionReceipt(currentRoom({...state,roomLevel:state.roomLevel-1}))')(...Object.values(values));
    assert.equal((result.match(/data-room-story=/g)||[]).length,1);

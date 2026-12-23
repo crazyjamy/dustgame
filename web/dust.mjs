@@ -1763,9 +1763,6 @@ document.addEventListener('click',async e=>{if(Date.now()<suppressRoomClickUntil
   panel.querySelector('summary')?.focus({preventScroll:true});
   panel.scrollIntoView({block:'center',behavior:'instant'});
  }
-}else if(b.hasAttribute('data-show-thanks')){
- const rewards=$('[data-story-section=guide-rewards]');
- if(rewards){rewards.open=true;rewards.querySelector('[data-claim-wish]')?.focus();}
 }else if(b.dataset.claimWish){const before=structuredClone(state);const r=claimWish(state,Number(b.dataset.claimWish));if(r.ok){if(!await saveReward(before))return;refreshDailyWishes(Number(b.dataset.claimWish));celebrateQuest(uiIcon('sparkle'),tripCopy('별의 고마움','A star’s thanks'),tripCopy(`반짝이 +${r.amount}`,`+${r.amount} sparkles`),tripCopy(`보유 반짝이 ${before.sparkles} → ${state.sparkles}`,`Sparkles ${before.sparkles} → ${state.sparkles}`),r.amount);}else{updateGoalUI();toast(r.message);}}else if(b.dataset.placeWish)placeForWish(Number(b.dataset.placeWish));else if(b.hasAttribute('data-open-rooms')){openRooms();}else if(b.dataset.roomStory)readFromStoryRow(b,()=>roomStory(Number(b.dataset.roomStory)-1));else if(b.dataset.claimFurniture)receiveFurniture(b.dataset.claimFurniture);else if(b.dataset.upgradeFurniture){const snapshot=structuredClone(state),r=upgradeFurniture(state,b.dataset.upgradeFurniture);if(!r.ok)return toast(r.message);if(!await save(true)){state=snapshot;return toast(tripCopy('저장하지 못했어요.','Could not save.'));}refreshFurnitureUpgrade(b);
  if(!snapshot.roomMemory.unlocked.includes(2)&&state.roomMemory.unlocked.includes(2)){
   celebrateQuest(furnitureArt(b.dataset.upgradeFurniture,r.level),tripCopy('강화 완료','Upgrade complete'),displayCopy(FURNITURE.find(f=>f.id===b.dataset.upgradeFurniture).name)+' Lv.'+r.level,tripCopy('쉼터의 기억 조각을 열었어요','Shelter memory piece unlocked'));
@@ -3391,12 +3388,10 @@ function wishRow({d,w}){
  }
  return `<article class="daily-wish nari-row${w.done?' progress-complete':''}${w.ready&&!w.done?' needs-review':''}"><span class="nari-art" data-card-part="media" aria-hidden="true">${dustPortrait(d)}</span><div><b data-card-part="title">${esc(dustName(d))}</b><p data-card-part="description">“${esc(wishText)}”</p>${installationLink?action:''}</div>${installationLink?'':action}</article>`;
 }
-function dailyWishesContent(wishes,readyCount=0){
- const ordered=[...wishes].sort((a,b)=>Number(b.w.ready&&!b.w.done)-Number(a.w.ready&&!a.w.done));
+function dailyWishesContent(wishes){
+ if(!wishes.length)return '';
  return `<section class="mission-section nari-wishes" id="dailyWishes" tabindex="-1">
-
-  ${readyCount?`<button type="button" class="text-button detail-link" data-show-thanks>${tripCopy('받을 보상에서 고마움 받기','Find thanks in ready rewards')}${uiIcon('next')}</button>`:''}
-  ${ordered.length?renderProgressCards(ordered,entry=>entry.w.done,wishRow,taskRowGroup):readyCount?'':`<p data-card-part="description">${tripCopy('지금은 남은 부탁이 없어요.','No wishes left right now.')}</p>`}
+  ${renderProgressCards(wishes,entry=>entry.w.done,wishRow,taskRowGroup)}
   <small data-card-part="meta">한국 시간 자정에 바뀌어요.</small></section>`;
 }
 function refreshDailyWishes(uid){
@@ -3876,9 +3871,9 @@ function readyMissionRewards(scene=lifeScene(state),now=Date.now()){
 function todayRewards({furniture,chapters,thanks=[]}){
  const count=furniture.length+chapters.length+thanks.length;
  if(!count)return '';
- const items=furniture.map(({f,condition})=>`<article class="daily-wish nari-row needs-review"><span class="nari-art" data-card-part="media" aria-hidden="true">${furnitureArt(f.id)}</span><div><b data-card-part="title">${f.name}</b><p data-card-part="description">${condition}</p></div><button data-card-part="action" class="button reward action-compact" data-claim-furniture="${f.id}">${hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store')}</button></article>`);
+ const items=thanks.map(wishRow);
+ items.push(...furniture.map(({f,condition})=>`<article class="daily-wish nari-row needs-review"><span class="nari-art" data-card-part="media" aria-hidden="true">${furnitureArt(f.id)}</span><div><b data-card-part="title">${f.name}</b><p data-card-part="description">${condition}</p></div><button data-card-part="action" class="button reward action-compact" data-claim-furniture="${f.id}">${hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store')}</button></article>`));
  for(const c of chapters)items.push(`<article class="daily-wish nari-row needs-review"><span class="nari-art" data-card-part="media" aria-hidden="true">${ornamentArt(c.level)}</span><div><b data-card-part="title">${c.title}</b><p data-card-part="description">${esc(displayCopy(c.reward))}</p></div><button data-card-part="action" class="button reward action-compact" data-room-reward="${c.level}">${tripCopy('보상 받기','Claim reward')}</button></article>`);
- items.push(...thanks.map(wishRow));
  return taskRowGroup(items);
 }
 function missionFairyArt(){return icon('nari');}
@@ -3917,8 +3912,11 @@ function openQuestGuide(focusSection){
  }
  if(active==='today')syncGoalPanel($('#goalPanel'));
  if(focusWishes){
-  $('#dailyWishes').closest('details').open=true;
-  $('#dailyWishes').focus();
+  const target=$('#dailyWishes')||$('#goalPanel [data-claim-wish]');
+  if(target){
+   target.closest('details').open=true;
+   target.focus();
+  }
  }
  if(focusSection==='collection')$('#missionCollection').focus();
 }
@@ -4042,9 +4040,9 @@ function goalPanelContent(){
  ${view.prize||''}
  <button data-card-part="action" class="button ${alreadyReward?'reward':'primary'} full" ${claim||(pet?'data-guide-pet':goal.attr||'data-next-goal')} ${waiting?'disabled':''}>${esc(button)}</button>
  ${other?`<button class="text-button detail-link" data-nari-next="${other.action}">${tripCopy('다른 일 보기','Another task')}</button>`:''}</section>`;
- const fold=(id,glyph,label,body,value,total)=>body?`<details class="ui-disclosure" data-story-section="guide-${id}">
+ const fold=(id,glyph,label,body,value,total,note='')=>body?`<details class="ui-disclosure" data-story-section="guide-${id}">
  <summary class="ui-disclosure-summary"><span class="guide-symbol">${uiIcon(glyph)}</span>
- <span class="guide-status"><b>${esc(label)}</b>${meter(label,value,total)}</span>${uiIcon('next')}</summary>${body}</details>`:'';
+ <span class="guide-status"><b>${esc(label)}</b>${note?`<small>${esc(note)}</small>`:''}${meter(label,value,total)}</span>${uiIcon('next')}</summary>${body}</details>`:'';
  if(alreadyReward){
   if(ringClaim)rewards.furniture=rewards.furniture.filter(q=>q.f.id!=='rug');
   else rewards.chapters=rewards.chapters.filter(c=>c.level!==goal.chapter);
@@ -4053,10 +4051,14 @@ function goalPanelContent(){
  const wishes=rewards.wishes.filter(({w})=>!w.ready||w.done);
  const claimed=wishes.filter(({w})=>w.done).length;
  const readyCount=rewards.wishes.length-wishes.length;
- const wishTitle=readyCount?tripCopy(`오늘의 부탁 · ${readyCount}건 받기`,`Wishes · ${readyCount} ready`):tripCopy('오늘의 부탁','Today’s wishes');
+ const onlyThanks=readyCount>0&&readyCount===rewards.count;
+ const rewardNote=readyCount&&!onlyThanks?tripCopy(`고마움 ${readyCount}건 포함`,`Includes ${readyCount} from wishes`):'';
+ const rewardTitle=onlyThanks?tripCopy(`받을 고마움 ${readyCount}건`,`Wish rewards · ${readyCount}`):
+  tripCopy(`받을 보상 ${rewards.count}개`,`Ready to claim · ${rewards.count}`);
+ const wishTitle=tripCopy('오늘의 부탁','Today’s wishes');
  return currentGoal+
-  fold('rewards','sparkle',tripCopy(`받을 보상 ${rewards.count}개`,`Ready to claim · ${rewards.count}`),todayRewards(rewards))+
-  fold('wishes','heart',wishTitle,dailyWishesContent(wishes,readyCount),claimed,rewards.wishes.length)+
+  fold('rewards',onlyThanks?'heart':'sparkle',rewardTitle,todayRewards(rewards),null,null,rewardNote)+
+  fold('wishes','heart',wishTitle,dailyWishesContent(wishes),claimed,rewards.wishes.length)+
   fold('memory','story',tripCopy('쉼터의 기억 조각','Shelter memory pieces'),shelterTutorialCard(alreadyReward?null:goal),memoryProgress(state).pieces,3);
 }
 function syncGoalPanel(panel){

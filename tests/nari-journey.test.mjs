@@ -80,3 +80,13 @@ test('Keep recovery actions for empty galaxies and stored stars',()=>{
  s.dusts=[];
  assert.equal(stage(s),null);
 });
+
+test('First action precedes the checklist and completed steps remain available on demand',()=>{
+ const start=render(createState(now));
+ assert.match(start,/data-next-goal[\s\S]*<ol>[\s\S]*aria-current="step"/);
+ const claim=render(story());
+ assert.match(claim,/<details class="journey-history" data-story-section="guide-complete">/);
+ assert.equal(claim.match(/class="is-done"/g).length,4);
+ assert.equal(claim.match(/data-claim-furniture/g).length,1);
+ assert.doesNotMatch(claim,/첫 이야기를 읽었어요!/);
+});

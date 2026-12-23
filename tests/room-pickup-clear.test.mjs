@@ -155,3 +155,16 @@ test('QA-028 temporary reward seating reserves a gold control and preserves the 
  assert.deepEqual(home,before);
  assert.equal(rewardSeat(room,home,[room]),undefined);
 });
+
+test('QA-028 dense panel keeps the temporary pair clear of the floor drop and saved home',()=>{
+ const home={uid:2,cx:80,cy:350,hw:17,hh:17,...rect(63,333,34,34)};
+ const dock=rect(12,408,296,92),floor={kind:'sparkle',x:50,y:285};
+ const obstacles=[home,dock,rect(101,285,42,45)];
+ const before=structuredClone([obstacles,floor]);
+ const seat=rewardSeat(room,home,obstacles,null,[floor]);
+ assert.ok(seat);
+ const items=[{...seat,uid:2,selected:true,kind:'gold'},{...floor,uid:1}];
+ const groups=localPickupPlan(room,[...obstacles.slice(1),rect(seat.x-17,seat.y-17,34,34)],items);
+ assert.deepEqual(groups.map(g=>[g.kind,g.x,g.y]),[['sparkle',50,285],['gold',seat.x,seat.y-52]]);
+ assert.deepEqual([obstacles,floor],before);
+});

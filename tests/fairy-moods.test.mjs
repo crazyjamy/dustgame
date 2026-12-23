@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fairyDirector,moods,showMood,updateFairies} from '../web/fairy-moods.mjs';
+import {fairyDirector,moods,showMood,updateFairies,startFairyGaze} from '../web/fairy-moods.mjs';
 import {icon} from '../web/icons.mjs';
 const all=new Set(['fairy','keeper','nari']),none=new Set();
 test('each guide has eight moods with a single face slot and distinct eye shapes',()=>{
@@ -139,4 +139,45 @@ test('Nari claps only for the latest saved mission, not a merge or a pending rew
  director.signal('mission',6000);
  draw(126001);
  assert.equal(svg.dataset.celebrating,undefined);
+});
+
+test('a dragged star attracts one resting fairy without oscillating at the boundary',()=>{
+ let reads=0;
+ function guide(id,x,y){
+  const props=new Map();
+  return {dataset:{fairy:id},props,
+   style:{setProperty:(key,value)=>props.set(key,value),removeProperty:key=>props.delete(key)},
+   getBoundingClientRect(){reads++;return {left:x-25,top:y-25,width:50,height:50};}};
+ }
+ const moa=guide('fairy',200,300),nari=guide('nari',200,400),lumi=guide('keeper',200,50);
+ const buttons={fairyCollect:moa,roomQuestGuide:nari,adventureDoor:lumi};
+ const gaze=startFairyGaze({getElementById:id=>({querySelector:s=>s==='svg[data-resting]'?buttons[id]:null})});
+ function watch(x,y,expected){
+  gaze.follow(x,y);
+  assert.deepEqual(Object.values(buttons).filter(g=>'watching' in g.dataset).map(g=>g.dataset.fairy),expected);
+ }
+ watch(10,300,[]);
+ watch(140,280,['fairy']);
+ assert.ok(parseFloat(moa.props.get('--look-x'))<0);
+ for(let i=0;i<60;i++)watch(155,350+(i%2?3:-3),['fairy']);
+ watch(155,380,['nari']);
+ assert.equal(moa.props.size,0);
+ watch(155,347,['nari']);
+ watch(260,65,['keeper']);
+ assert.ok(parseFloat(lumi.props.get('--look-tilt'))>0);
+ watch(200,50,['keeper']);
+ assert.equal(lumi.props.get('--look-x'),'0.00px');
+ gaze.clear();
+ gaze.clear();
+ assert.ok(Object.values(buttons).every(g=>!g.props.size&&!('watching' in g.dataset)));
+ assert.equal(reads,3);
+});
+test('gaze ignores missing, hidden or non-resting guides',()=>{
+ const hidden={dataset:{fairy:'keeper'},getBoundingClientRect:()=>({width:0,height:0})};
+ const gaze=startFairyGaze({getElementById:id=>id==='fairyCollect'?null:{
+  querySelector:s=>id==='adventureDoor'||!s.includes('data-resting')?hidden:null
+ }});
+ gaze.follow(0,0);
+ assert.equal(hidden.dataset.watching,undefined);
+ gaze.clear();
 });

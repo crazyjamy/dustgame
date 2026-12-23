@@ -723,3 +723,22 @@ body.modal-open .app-shell > .navigation {
 }
 @keyframes nari-smile { 0%, 52%, 85%, 100% { opacity: 1; } 56%, 81% { opacity: 0; } }
 @keyframes nari-wink { 0%, 52%, 85%, 100% { opacity: 0; } 56%, 81% { opacity: 1; } }
+
+/* Keep the idle blink, but let the dragged star guide the open eyes. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-resting] .fairy-eyes {
+    transition: translate var(--motion-duration-short3) var(--motion-easing-gesture);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-resting][data-watching] .fairy-base {
+    animation-play-state: paused;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-resting][data-watching] .fairy-eyes {
+    translate: var(--look-x) var(--look-y);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-resting][data-watching] .fairy-attitude {
+    rotate: var(--look-tilt);
+  }
+}
+
+/* The moving star's speech can cover the guide or the drop target. */
+.dust-room.dragging-dust .room-dust.moving-item .life-bubble { visibility: hidden; }

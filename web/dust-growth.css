@@ -361,7 +361,7 @@ body.modal-open .app-shell > .navigation {
   html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide > svg {
     animation: nari-listen var(--motion-character-notes-slow) var(--motion-easing-gesture) infinite;
   }
-  .room-fairy { --fairy-response: moa-ring; }
+  .room-fairy { --fairy-response: moa-hop; }
   .adventure-keeper { --fairy-response: lumi-welcome; }
   .quest-guide { --fairy-response: nari-nod; }
   html:not(.reduce-motion, .simple-effects) .dust-room :is(.room-fairy[data-badge="◉"], .adventure-keeper[data-badge]:not([data-badge=""]), .quest-guide.has-reward) .fairy-pose {
@@ -371,6 +371,44 @@ body.modal-open .app-shell > .navigation {
 }
 @keyframes fairy-blink { 0%, 46%, 50%, 100% { scale: 1; } 48% { scale: 1 .08; } }
 @keyframes nari-listen { 50% { translate: 0 -2px; rotate: 4deg; } }
-@keyframes moa-ring { 20% { rotate: 13deg; } 45% { rotate: -11deg; } 70% { rotate: 6deg; } }
+@keyframes moa-hop {
+  24%, 69% { translate: 0 -3px; rotate: 5deg; }
+  46% { translate: 0 1px; scale: 1.04 .93; }
+}
 @keyframes lumi-welcome { 30% { translate: 0 -4px; rotate: 8deg; } 65% { translate: 0 2px; rotate: -4deg; } }
 @keyframes nari-nod { 25%, 70% { translate: 0 3px; scale: 1 .9; } 48% { translate: 0 -1px; scale: 1; } }
+
+/* Leave room for the gold badge without shifting the button. */
+.dust-room .room-fairy > .comet-moa { position: relative; left: -4px; }
+.room-fairy[data-badge="◉"] .moa-left { translate: -5px -4px; rotate: 74deg; transform-origin: 16px 38px; }
+.room-fairy[data-badge="◉"] .moa-right { translate: 6px -4px; rotate: -74deg; transform-origin: 26px 38px; }
+.room-fairy[data-badge="◉"] .moa-star { transform-origin: 20.5px 37.5px; scale: 1.2; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .room-fairy .moa-tail {
+    transform-origin: 30px 17px;
+    animation: moa-trail var(--motion-fairy-float-slow) var(--motion-easing-gesture) infinite;
+  }
+  html:not(.reduce-motion, .simple-effects) .room-fairy[data-badge="◉"] .moa-star {
+    animation: moa-shine var(--motion-fairy-float) var(--motion-easing-gesture) infinite;
+  }
+  html:not(.reduce-motion, .simple-effects) .room-fairy:disabled .moa-rest {
+    transform-origin: 22px 46px;
+    animation: moa-doze var(--motion-dust-drift) var(--motion-easing-gesture) infinite;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .room-fairy:disabled .fairy-eyes {
+    animation: moa-eyelids var(--motion-dust-drift) var(--motion-easing-gesture) infinite;
+  }
+  html:not(.reduce-motion, .simple-effects) .room-fairy:disabled .moa-sleep {
+    animation: moa-sleep var(--motion-dust-drift) var(--motion-easing-gesture) infinite;
+  }
+}
+@keyframes moa-trail { 50% { rotate: 8deg; scale: .96 .92; } }
+@keyframes moa-shine { 50% { rotate: 18deg; scale: .95; } }
+@keyframes moa-doze { 0%, 54%, 77%, 100% { scale: 1; rotate: 0deg; } 65% { scale: 1.05 .83; rotate: -5deg; } }
+@keyframes moa-eyelids {
+  0%, 17%, 19%, 41%, 43%, 56%, 73%, 91%, 93%, 100% { scale: 1; }
+  18%, 42%, 92% { scale: 1 .12; }
+  56%, 73% { opacity: 1; }
+  58%, 71% { scale: 1 .12; opacity: 0; }
+}
+@keyframes moa-sleep { 0%, 56%, 73%, 100% { opacity: 0; } 58%, 71% { opacity: 1; } }

@@ -69,20 +69,13 @@ const FAIRIES = {
   keeper: {color:'#b9dcf5', light:'#f4fbff', shade:'#887ad1',
     body:'M32 6C19 3 8 14 8 27C8 40 20 47 32 42C39 39 43 32 41 27C40 24 37 29 32 25C23 19 25 10 32 6Z',
     eyes:[19,27,30]},
-  fairy: {color:'#ffcd58', light:'#fff9ce', shade:'#dd782c',
-    body:'M10 37C18 30 10 13 27 13S36 30 44 37Q48 42 40 43Q27 46 14 43Q6 42 10 37Z',
-    detail:`<circle cx="27" cy="44" r="5" fill="#ffac39"/>
-      <path fill="#ff9040" d="M27 17Q18 14 23 7L25 10Q29 6 28 1Q40 12 27 17Z"/>
-      <path fill="#fff29a" d="M27 16Q24 14 29 9Q32 14 27 16Z"/>`,
-    trim:`<path d="M12 38Q27 42 42 38" stroke="#fff4ae" stroke-width="3" stroke-linecap="round"/>
-      <path d="M27 13L30 18L27 23L24 18Z" fill="#fffcee"/>`,
-    eyes:[21,33,28]},
   nari: {color:'#d0bdf0', light:'#fff4ff', shade:'#9578ce',
     body:'M30 5C35 3 38 9 34 12C27 17 40 20 43 29C47 41 37 46 30 43C26 48 17 46 14 41C6 41 5 32 10 25C15 17 25 15 25 9Q26 5 30 5Z',
     eyes:[20,30,29]}
 };
 let fairySerial=0;
 export function fairyArt(id,cls=''){
+ if(id==='fairy')return cometMoa('fairy-fairy-'+(++fairySerial),cls);
  const f=FAIRIES[id];
  if(!f)return '';
  const key='fairy-'+id+'-'+(++fairySerial);
@@ -90,8 +83,7 @@ export function fairyArt(id,cls=''){
  return `<svg class="material-icon fairy-art ${cls}" data-fairy="${id}" viewBox="0 0 56 52" fill="none" stroke="none" aria-hidden="true">
  <defs><radialGradient id="${key}" cx="32%" cy="23%" r="84%"><stop stop-color="${f.light}"/><stop offset=".55" stop-color="${f.color}"/><stop offset="1" stop-color="${f.shade}"/></radialGradient><linearGradient id="${key}-wing" x2="0" y2="1"><stop stop-color="${f.light}" stop-opacity=".85"/><stop offset="1" stop-color="${f.shade}" stop-opacity=".38"/></linearGradient></defs>
  <g class="fairy-pose"><g class="fairy-wings" fill="url(#${key}-wing)"><path class="mission-wing mission-wing-left" d="M15 25C3 9 0 19 5 30Q9 35 15 31Z"/><path class="mission-wing mission-wing-right" d="M39 25C51 9 54 19 49 30Q45 35 39 31Z"/></g>
- ${f.detail||''}<path d="${f.body}" fill="url(#${key})"/>
- ${f.trim||''}
+ <path d="${f.body}" fill="url(#${key})"/>
  <g class="fairy-eyes" fill="#554467"><ellipse cx="${left}" cy="${y}" rx="1.6" ry="2.2"/><ellipse cx="${right}" cy="${y}" rx="1.6" ry="2.2"/></g>
  <g class="fairy-joy" display="none">
   <path d="M${left-2} ${y+1}q2 -4 4 0M${right-2} ${y+1}q2 -4 4 0" fill="none" stroke="#554467" stroke-width="1.8" stroke-linecap="round"/>
@@ -99,6 +91,59 @@ export function fairyArt(id,cls=''){
  </g>
  <path d="M${(left+right)/2-2} ${y+4}q2 2 4 0" stroke="#554467" stroke-width="1.2" stroke-linecap="round"/></g>
  </svg>`;
+}
+
+// Moa's hands, plume and face move independently of the collection button.
+function cometMoa(key,cls){
+ const glow='url(#'+key+'-glow)', jelly='url(#'+key+'-jelly)';
+ return `<svg class="material-icon fairy-art comet-moa ${cls}" data-fairy="fairy" viewBox="0 0 56 52" fill="none" stroke="none" aria-hidden="true">
+ <defs>
+  <radialGradient id="${key}" cx="54%" cy="47%" r="57%">
+   <stop stop-color="#693667"/><stop offset=".44" stop-color="#ad476b"/><stop offset=".76" stop-color="#ff8163"/><stop offset=".92" stop-color="#ffc262"/><stop offset="1" stop-color="#fff1ac"/>
+  </radialGradient>
+  <radialGradient id="${key}-glow" cx="45%" cy="87%" r="72%">
+   <stop stop-color="#fff5ad"/><stop offset=".38" stop-color="#ffbb6b"/><stop offset=".72" stop-color="#ff7c73" stop-opacity=".62"/><stop offset="1" stop-color="#f2799d" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="${key}-jelly" x2=".8" y2="1">
+   <stop stop-color="#fff7c0"/><stop offset=".32" stop-color="#ffb755"/><stop offset=".67" stop-color="#f17375"/><stop offset="1" stop-color="#ffe59a"/>
+  </linearGradient>
+  <linearGradient id="${key}-plume" x2=".2" y2="1">
+   <stop stop-color="#fff492"/><stop offset=".22" stop-color="#ff9760"/><stop offset=".51" stop-color="#9d406d"/><stop offset=".77" stop-color="#67316d"/><stop offset="1" stop-color="#ff9e69"/>
+  </linearGradient>
+ </defs>
+ <g class="fairy-pose"><g class="moa-rest">
+  <g stroke="#ffe7a3" stroke-width=".65" fill="${jelly}">
+   <ellipse cx="20" cy="46" rx="2.8" ry="4.1" transform="rotate(-20 20 46)"/>
+   <ellipse cx="28" cy="45" rx="2.7" ry="3.9" transform="rotate(-26 28 45)"/>
+   <path d="M15 39Q15 33 22 32C31 32 36 44 26 46Q15 48 15 39Z" fill="url(#${key})"/>
+  </g>
+  <g class="moa-tail" stroke="#ffdc8c" stroke-width=".8" fill="url(#${key}-plume)">
+   <path d="M21 14C24 10 34 13 29 8C26 4 32 2 38 4S49 8 50 3C52 13 41 10 39 13S35 22 29 24Z"/>
+   <path d="M28 17C42 21 41 7 50 13Q52 15 51 17C47 12 46 20 41 22Q34 26 30 26Z"/>
+   <path d="M26 13Q37 12 31 7Q34 4 42 7Q34 6 36 10Q37 14 26 16Z" fill="#ffc976" stroke="none"/>
+   <ellipse cx="43" cy="2.2" rx="1.45" ry="1.05" fill="${jelly}"/>
+   <circle cx="54" cy="12" r=".85" fill="#fff6ad" stroke="none"/>
+  </g>
+  <ellipse cx="22" cy="23.5" rx="17.4" ry="14.8" fill="url(#${key})" stroke="#ffe7a2" stroke-width=".7"/>
+  <ellipse cx="22" cy="23.5" rx="17.4" ry="14.8" fill="${glow}"/>
+  <path d="M8 20Q14 10 28 12C20 13 22 18 12 19Q17 16 17 15Z" fill="#ffca69" opacity=".65"/>
+  <ellipse cx="14" cy="13.4" rx="4.2" ry="1.2" transform="rotate(-26 14 13.4)" fill="#fff9d5"/>
+  <g fill="#fffac1"><circle cx="8" cy="19" r=".8"/><circle cx="24" cy="14" r=".56"/><circle cx="34" cy="16" r=".5"/><path d="M30 14L30.6 16.4L33 17L30.6 17.5L30 20L29.4 17.5L27 17L29.4 16.4Z"/></g>
+  <g fill="#ff5367" opacity=".56"><ellipse cx="10" cy="29" rx="3" ry="1.7"/><ellipse cx="31" cy="29" rx="3" ry="1.7"/></g>
+  <path class="moa-sleep" opacity="0" d="M11.5 25q2.5 2 5 0M24 25q2.5 2 5 0" stroke="#501738" stroke-width="1.5" stroke-linecap="round"/>
+  <g class="fairy-eyes" fill="#431937">
+   <ellipse cx="14" cy="25" rx="2.2" ry="3.6"/><ellipse cx="26.5" cy="25" rx="2.2" ry="3.6"/>
+   <g fill="white"><circle cx="13.4" cy="23.7" r=".92"/><circle cx="25.9" cy="23.7" r=".92"/></g>
+  </g>
+  <g class="fairy-joy" display="none"><path d="M11 25Q14 19 17 25M23.5 25Q26.5 19 29.5 25" stroke="#501738" stroke-linecap="round" stroke-width="2"/></g>
+  <path d="M18 28Q20 29 22.5 28C22.5 32 18 32 18 28" fill="#6b203e"/>
+  <path d="M19 30.4Q20 29.4 21.6 30.4Q20 32 19 30.4" fill="#fa7085"/>
+  <g class="moa-star"><path d="M20.5 33L22 36L25 37.5L22 39L20.5 42L19 39L16 37.5L19 36Z" fill="#fffce0" stroke="#ffcc55" stroke-width="1"/></g>
+  <g fill="${jelly}" stroke="#fff1a1" stroke-width=".65">
+   <path class="moa-left" d="M17 40C11 43 10 37 15 35Q20 33 17 40Z"/>
+   <path class="moa-right" d="M25 40C31 44 32 38 26 35Q21 33 25 40Z"/>
+  </g>
+ </g></g></svg>`;
 }
 
 // Collectible room gold: separate from compact wallet and shop icons.
@@ -116,7 +161,7 @@ export function collectibleGoldArt(){
 }
 
 export function icon(id,cls=''){
- if (Object.hasOwn(FAIRIES,id)) return fairyArt(id,cls);
+ if (id==='fairy'||Object.hasOwn(FAIRIES,id)) return fairyArt(id,cls);
  const material = materialShapes[id];
  const art = material || shapes[id] || materialShapes.dream;
  const stroke = material ? outlineColor : '#716281';

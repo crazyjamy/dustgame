@@ -528,6 +528,7 @@ body.modal-open .app-shell > .navigation {
 }
 
 /* A saved return plays once after the report closes. Leave the door and count in place. */
+.keeper-character [data-fairy="keeper"] { overflow: visible; pointer-events: none; }
 .keeper-character [data-fairy="keeper"] :is(.lumi-left,.lumi-right) { stroke: none; }
 .keeper-character [data-homecoming] .lumi-light { stop-color: #acf0ff; }
 .keeper-character [data-homecoming] .lumi-left { translate: 4.3px -2.5px; }

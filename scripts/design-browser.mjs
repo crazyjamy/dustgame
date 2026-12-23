@@ -63,8 +63,9 @@ try {
       await page.locator('#modal .close').click();
       await page.locator('#modal').waitFor({state:'hidden'});
       await page.locator('.navigation [data-page=room]').click();
-      await page.locator('#roomQuestGuide').click();
-      await page.locator('#nari-tab-progress').click();
+      await page.locator('.navigation [data-page=shop]').click();
+      if(!await page.locator('.shop-galaxy-disclosure[open]').count())await page.locator('.shop-galaxy-line').click();
+      await page.locator('[data-quest-guide=progress]').click();
       const plan=page.locator('#missionProgress .galaxy-plan');
       await plan.locator(':scope > summary').click();
       await plan.locator('.growth-step summary').first().click();

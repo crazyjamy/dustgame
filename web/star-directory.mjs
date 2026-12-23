@@ -126,9 +126,13 @@ export function dockSeat(box,panel,home,blockers){
 
 // A crowded automatic seat may put a reward above the whole conversation.
 // Search outward for the nearest clear spot, keeping the saved home untouched.
-export function rewardSeat(box,home,blockers,speech){
+export function rewardSeat(box,home,blockers,speech,groups=[]){
+ const drops=groups.filter(g=>g.kind==='sparkle');
+ const obstacles=drops.length?blockers.concat(drops.map(({x,y})=>({
+  left:x-24,right:x+24,top:y-24,bottom:y+24
+ }))):blockers;
  const clear=(x,y,w,h)=>x-w>=box.left&&x+w<=box.right&&y-h>=box.top&&y+h<=box.bottom&&
-  !blockers.some(b=>b!==home&&b!==speech&&x+w>b.left&&x-w<b.right&&y+h>b.top&&y-h<b.bottom);
+  !obstacles.some(b=>b!==home&&b!==speech&&x+w>b.left&&x-w<b.right&&y+h>b.top&&y-h<b.bottom);
 
  let best,score=Infinity;
  for(let dy=0;dy<=Math.min(216,home.cy-box.top-80);dy+=8){

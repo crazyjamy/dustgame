@@ -3142,7 +3142,9 @@ function placeRoomPickups(production=null){
    }
    return r;
   }).filter(r=>r.width>0&&r.height>0);
+ let seatOrigin;
  function moveSpeaker(home,seat){
+  if(production&&!speaker.hasAttribute('data-dock-seat'))seatOrigin=speaker.getBoundingClientRect();
   const uid=home.uid;
   const {x,y}=seat;
   speaker.dataset.dockSeat=seat.side?'side':'above';
@@ -3154,13 +3156,11 @@ function placeRoomPickups(production=null){
   Object.assign(anchors.get(uid),{x,y,drift:0});
   Object.assign(home,{cx:x,cy:y,left:x-home.hw,right:x+home.hw,top:y-home.hh,bottom:y+home.hh});
  }
- let seatOrigin;
  if(panel&&speaker&&dustPopupUid&&!speaker.classList.contains('moving-item')){
   const uid=Number(speaker.dataset.dust),home=blockers.find(b=>b.uid===uid);
   const bubble=speaker.querySelector('.life-bubble');
   const seat=home&&dockSeat(box,panel.getBoundingClientRect(),home,blockers.filter(b=>b!==speechRect));
   if(seat){
-   if(production&&!speaker.hasAttribute('data-dock-seat'))seatOrigin=speaker.getBoundingClientRect();
    moveSpeaker(home,seat);
   }else if(speaker.hasAttribute('data-dock-seat'))clearDockSeat(speaker);
   fitRoomSpeech();
@@ -3183,12 +3183,13 @@ function placeRoomPickups(production=null){
  for(const item of items)item.selected=item.kind==='gold'&&item.uid===state.selectedUid;
  items.sort((a,b)=>Number(b.selected)-Number(a.selected));
  let groups=localPickupPlan(box,blockers,items,size);
- // Keep manual positions and open-panel seating intact. Only retry when
- // the selected star would otherwise have a distant, named pickup.
- if(!placementMode&&!panel&&speaker&&!speaker.matches('.positioned,.moving-item,[data-touch-phase]')&&
+ // Keep a covered star's dock seat and the player's own placement. If
+ // the panel leaves the star visible but separates it from its gold,
+ // look for a temporary pair of spots around the existing floor drops.
+ if(!placementMode&&speaker&&!speaker.matches('.positioned,.moving-item,[data-touch-phase],[data-dock-seat]')&&
     groups?.some(g=>g.anchor.selected&&Math.hypot(g.x-g.anchor.x,g.y-g.anchor.y)>100)){
   const uid=Number(speaker.dataset.dust),home=blockers.find(b=>b.uid===uid);
-  const seat=home&&rewardSeat(box,home,blockers,speechRect);
+  const seat=home&&rewardSeat(box,home,blockers,speechRect,groups);
   if(seat){
    moveSpeaker(home,seat);
    rewardSpeech.set(speaker,{box,obstacles:blockers.filter(b=>b!==speechRect&&b!==home)});

@@ -339,20 +339,54 @@
 /* Growth story archive: a single surface with flat, shared record rows. */
 #modal .galaxy-stories { display: grid; gap: var(--space-panel); min-inline-size: 0; }
 #modal .galaxy-stories[data-card-surface="card"] { padding: var(--space-panel); }
-#modal .galaxy-stories > :is(h3,p) { margin: 0; text-align: start; }
-/* Compact stories share the progress card. Inset the copy; rows and footer own their hit areas. */
+#modal .galaxy-story-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-caption) var(--space-related);
+  justify-content: space-between;
+  text-align: start;
+}
+#modal .galaxy-story-heading h3 { margin: 0; }
+#modal .galaxy-story-heading span {
+  color: var(--color-text-secondary);
+  font-size: var(--type-metadata);
+}
 #modal #roomList[data-compact] .galaxy-stories {
   gap: 0;
   padding-block-start: var(--space-action);
+  border-block-start: 1px solid var(--color-border-subtle);
 }
-#modal #roomList[data-compact] :is(.galaxy-stories, [data-growth-result]) > :is(h3,p) {
+#modal #roomList[data-compact] :is(.galaxy-story-heading, [data-growth-result] > :is(h3,p)) {
   padding-inline: var(--space-panel);
 }
-#modal #roomList[data-compact] .galaxy-stories > p {
-  padding-block: var(--space-caption) var(--space-related);
+#modal .galaxy-stories .galaxy-shortcuts:has(+ .galaxy-archive[open]) { display: none; }
+#modal .galaxy-stories :is(.galaxy-rewards,.galaxy-archive) {
+  background: transparent;
+  padding: 0;
+  margin: 0;
 }
-/* The expanded group already offers the recommended story as a list row. */
-#modal .galaxy-stories > [data-galaxy-next-story]:has(+ details[open] > details[data-first-unread-group][open]) { display: none; }
+#modal #roomList .galaxy-stories .ui-disclosure-summary {
+  padding-inline: var(--space-panel);
+  color: var(--color-action-primary);
+}
+#modal #roomList .galaxy-stories .galaxy-rewards > summary,
+#modal .galaxy-stories [data-story-reward-ready] small { color: var(--color-reward); }
+#modal #roomList .galaxy-stories .galaxy-rewards .ui-disclosure-summary,
+#modal #roomList .galaxy-stories[data-card-surface="card"] .galaxy-archive > .ui-disclosure-summary {
+  padding-inline: 0;
+}
+#modal .galaxy-stories .growth-timeline {
+  padding: var(--space-related) var(--space-panel);
+  gap: var(--space-related);
+}
+#modal .galaxy-story-art {
+  display: grid;
+  place-items: center;
+  color: var(--color-reward);
+  padding-block: var(--space-action);
+}
+#modal .galaxy-story-art svg { width: var(--size-cover-min); height: var(--size-cover-min); }
 #modal .galaxy-stories details[open] > summary.chapter-list-row > .ui-icon { transform: rotate(90deg); }
 #modal .galaxy-stories details > summary.chapter-list-row::after { content: none; }
 #modal .galaxy-stories details { min-inline-size: 0; }

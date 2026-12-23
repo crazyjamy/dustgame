@@ -54,6 +54,13 @@ export function giftShapePath([x,y,w,h,b]){
  const k=.55228475, l=x-w,r=x+w, mid=y+b, tangent=b*.20;
  return `M${f(l)} ${f(y)} C${f(l)} ${f(y-k*h+tangent)} ${f(x-k*w)} ${f(mid-h)} ${f(x)} ${f(mid-h)} C${f(x+k*w)} ${f(mid-h)} ${f(r)} ${f(y-k*h+tangent)} ${f(r)} ${f(y)} C${f(r)} ${f(y+k*h+tangent)} ${f(x+k*w)} ${f(mid+h)} ${f(x)} ${f(mid+h)} C${f(x-k*w)} ${f(mid+h)} ${f(l)} ${f(y+k*h+tangent)} ${f(l)} ${f(y)} Z`;
 }
+// These SVG nodes belong to the temporary expression. Reading an attribute
+// needs no computed style or geometry and keeps repeated poses write-free.
+export function updateMotionAttribute(node,key,value){
+ const text=String(value);
+ if(node.getAttribute(key)!==text)node.setAttribute(key,text);
+}
+
 export function mountGiftFace(gaze,base,rank){
  const ns='http://www.w3.org/2000/svg',original=[...gaze.children].filter(el=>!el.classList.contains('reaction-mouth'));
  const make=(tag,attrs,parent)=>{const node=gaze.ownerDocument.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);parent.append(node);return node;};
@@ -66,16 +73,37 @@ export function mountGiftFace(gaze,base,rank){
  const brows=[41,59].map(x=>make('path',{fill:'none',stroke:'#352743','stroke-width':'1.1','stroke-linecap':'round',opacity:0},layer));
  const tear=make('path',{d:'M63 50 Q67 55 65 57 Q62 59 61 56 Q60 54 63 50Z',fill:'#78bce9',opacity:0},layer);
  const glints=[40,58].map(x=>make('circle',{cx:x,cy:45.5,r:.9},shine));
+ let lastOpacity;
  function draw(sample){
-  const s=sample.face;
-  left.setAttribute('d',giftShapePath(s.eyes[0]));right.setAttribute('d',giftShapePath(s.eyes[1]));
-  mouthNode.setAttribute('d',rank===1?'':giftShapePath(s.mouth));
-  blush.setAttribute('opacity',s.blush);shine.setAttribute('opacity',s.shine);
- for(let i=0;i<2;i++){const [x,y]=s.eyes[i];glints[i].setAttribute('cx',x-1);glints[i].setAttribute('cy',y-1.5);}
-  const b=s.brow||0;for(let i=0;i<2;i++){const [x,y]=s.eyes[i],sign=i===0?1:-1; brows[i].setAttribute('d',`M${x-3} ${y-6-sign*b*2} L${x+3} ${y-6+sign*b*2}`);brows[i].setAttribute('opacity',Math.min(1,Math.abs(b)));}tear.setAttribute('opacity',s.tear||0);
-  layer.setAttribute('opacity',sample.opacity);for(let i=0;i<original.length;i++){const opacity=originalOpacity[i];original[i].style.opacity=(opacity===''?1:Number(opacity))*(1-sample.opacity);}
+  const s=sample.face,b=s.brow||0;
+  for(let i=0;i<2;i++){
+   const eye=s.eyes[i], [x,y]=eye, sign=i===0?1:-1;
+   updateMotionAttribute(i===0?left:right,'d',giftShapePath(eye));
+   if(s.shine){
+    updateMotionAttribute(glints[i],'cx',x-1);
+    updateMotionAttribute(glints[i],'cy',y-1.5);
+   }
+   if(b)updateMotionAttribute(brows[i],'d',`M${x-3} ${y-6-sign*b*2} L${x+3} ${y-6+sign*b*2}`);
+   updateMotionAttribute(brows[i],'opacity',Math.min(1,Math.abs(b)));
+  }
+  updateMotionAttribute(mouthNode,'d',rank===1?'':giftShapePath(s.mouth));
+  updateMotionAttribute(blush,'opacity',s.blush);
+  updateMotionAttribute(shine,'opacity',s.shine);
+  updateMotionAttribute(tear,'opacity',s.tear||0);
+  if(lastOpacity!==sample.opacity){
+   lastOpacity=sample.opacity;
+   updateMotionAttribute(layer,'opacity',sample.opacity);
+   for(let i=0;i<original.length;i++){
+    const opacity=originalOpacity[i];
+    original[i].style.opacity=(opacity===''?1:Number(opacity))*(1-sample.opacity);
+   }
+  }
  }
- function reset(){layer.setAttribute('opacity',0);for(let i=0;i<original.length;i++)original[i].style.opacity=originalOpacity[i];}
+ function reset(){
+  lastOpacity=undefined;
+  updateMotionAttribute(layer,'opacity',0);
+  for(let i=0;i<original.length;i++)original[i].style.opacity=originalOpacity[i];
+ }
  draw({face:base,opacity:0});reset();
  return {draw,reset};
 }

@@ -1,6 +1,6 @@
 import {growthProfiles,roomGain} from './room-star-growth.mjs?v=galaxy-stories-100-20261213';
 // Selected Lv.3–6 room stars only. The existing gate owns playback, timing and cancellation.
-import {blendGiftFace} from './gift-face-tween.mjs?v=galaxy-stories-100-20261213';
+import {blendGiftFace,updateMotionAttribute} from './gift-face-tween.mjs?v=galaxy-stories-100-20261213';
 
 // Eye spacing, proportions and mouth width are relative to the shared expression.
 // Positive timing bias leads the common beat. Both ends stay at 0 and 1.
@@ -153,16 +153,16 @@ export function mountRoomLight(gaze,emotion,star='crumb'){
  body.before(defs,halo);shape.after(surface);
  return {
   draw(s){
-   surface.setAttribute('opacity',s.opacity);
-   wash.setAttribute('fill-opacity',s.tint*(emotion==='sad' ? .32:.22));
-   wash.setAttribute('stroke-opacity',star==='dew'?0:type==='윤곽'?s.tint*.58+s.rim*.32:s.rim*.46);
+   updateMotionAttribute(surface,'opacity',s.opacity);
+   updateMotionAttribute(wash,'fill-opacity',s.tint*(emotion==='sad' ? .32:.22));
+   updateMotionAttribute(wash,'stroke-opacity',star==='dew'?0:type==='윤곽'?s.tint*.58+s.rim*.32:s.rim*.46);
    const accent=Math.max(s.core,s.rim*.65);
-   spots.setAttribute('opacity',accent*(dark||star==='pink' ? .52:.78));
-   if(type==='맥동'&&star!=='pink')spots.firstChild.setAttribute('rx',23+12*accent);
-   if(type==='물결')spots.firstChild.setAttribute('cx',32+24*s.phase);
-   if(star==='mint')spots.firstChild.setAttribute('cy',22+24*s.phase);
-   halo.setAttribute('opacity',s.halo*.65);
-   halo.setAttribute('r',54+14*s.halo);
+   updateMotionAttribute(spots,'opacity',accent*(dark||star==='pink' ? .52:.78));
+   if(type==='맥동'&&star!=='pink')updateMotionAttribute(spots.firstChild,'rx',23+12*accent);
+   if(type==='물결')updateMotionAttribute(spots.firstChild,'cx',32+24*s.phase);
+   if(star==='mint')updateMotionAttribute(spots.firstChild,'cy',22+24*s.phase);
+   updateMotionAttribute(halo,'opacity',s.halo*.65);
+   updateMotionAttribute(halo,'r',54+14*s.halo);
   },
   remove(){for(const el of [halo,defs,surface])el.remove()}
  };

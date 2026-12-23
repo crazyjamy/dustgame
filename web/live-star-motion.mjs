@@ -21,10 +21,12 @@ export function playLiveMotion(host,d,kind,emotion,reduced=false,preferred=false
  let raf=0,animation,renderer,light,timer=0,token,done=false;
  const clean=()=>{if(done)return;done=true;cancelAnimationFrame(raf);clearTimeout(timer);animation?.cancel();light?.remove();renderer?.reset();gaze.querySelector('.gift-expression')?.remove();host.classList.remove('live-emotion','neighbor-reply');if(kind==='gift'&&host.tagName==='BUTTON')host.disabled=wasDisabled;gate.end(token);};
  token=gate.begin(kind,clean);if(!token)return false;
+ try{
+ // Read the art size before mounting the temporary SVG paths.
+ const small=custom&&gaze.ownerSVGElement.clientWidth<=34;
  host.classList.add('live-emotion');if(neighbor)host.classList.add('neighbor-reply');if(kind==='gift'&&!reduced&&host.tagName==='BUTTON')host.disabled=true;
- try{renderer=mountGiftFace(gaze,base,rank);
+ renderer=mountGiftFace(gaze,base,rank);
  if(custom){
-  const small=gaze.ownerSVGElement.clientWidth<=34;
   if(!neighbor&&!reduced&&pose.animate)light=mountRoomLight(gaze,emotion,d.id);
   styleRoomFace(gaze,d.id,small,!!light);
  }
@@ -34,10 +36,16 @@ export function playLiveMotion(host,d,kind,emotion,reduced=false,preferred=false
  const body=touch?.reply?emotionMotion(d.id,'happy',false,roomGain(rank)):plan;
  const frames=neighbor?neighbor.frames:custom?roomFrames(touch?.reply?'happy':emotion,body.frames,d.id,rank):plan.frames;
  animation=pose.animate(frames.map(f=>({...f,easing:'cubic-bezier(.42,0,.58,1)'})),{duration:duration+hold,fill:'none'});
+ let lastTime;
  const tick=()=>{
   if(!host.isConnected||(custom&&!eligible()))return clean();
   const elapsed=Number(animation.currentTime)||0;
-  const ms=(elapsed-Math.min(hold,Math.max(0,elapsed-duration*.69)))*plan.duration/duration;
+  const pause=duration*.69;
+  const time=elapsed<=pause?elapsed:Math.max(pause,elapsed-hold);
+  // Keep checking cancellation while the reply holds its expression.
+  if(time===lastTime){raf=requestAnimationFrame(tick);return}
+  lastTime=time;
+  const ms=time*plan.duration/duration;
   const sample=neighbor?neighbor.sample(base,ms/plan.duration):custom?sampleRoomExpression(base,emotion,ms/plan.duration,d.id,rank):sampleGiftFace(plan,base,ms);
   renderer.draw(sample);light?.draw(sample);
   raf=requestAnimationFrame(tick);

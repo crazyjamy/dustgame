@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pickupSpot,PICKUP_SPOTS} from '../web/star-directory.mjs';
+import {dockSeat} from '../web/dock-seat.mjs';
 
 // QA-022: 밀집 공간의 공유 골드·반짝이 수령 버튼이 태양풍 감지기 기본 자리를 덮어,
 // 감지기 가운데를 누르면 골드를 받았다. 수령 자리는 다른 조작 대상과 겹치지 않는 후보로 옮긴다.
@@ -62,4 +63,31 @@ test('QA-027 · individual gold and its star pause together on press, touch and 
   const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
   assert.ok(src.includes('</button><span class="gold-slot '),'individual slot directly follows its star');
   assert.match(css,/\.room-dust:is\(\[data-touch-phase\],\.press-pending,\.rubbing,:hover\) \+ \.gold-slot,\s*\.room-dust:has\(\+ \.gold-slot:hover\)\s*\{\s*animation-play-state:paused!important;/);
+});
+
+// QA-028 (3-40, 공개판 이식): 좁은 화면에서 선택 창이 선택한 별·골드·말풍선을 가렸다.
+// 창이 열린 동안 가려진 별만 창 위 빈자리로 잠시 옮기고 저장 위치는 바꾸지 않는다.
+test('QA-028 dock moves only a covered star, leaving room for a reward pair',()=>{
+ const home=rect(200,400,44,44),dock=rect(12,320,296,165);
+ const original={...home};
+ assert.equal(dockSeat(room,null,home,[]),null);
+ assert.equal(dockSeat(room,dock,rect(100,180,44,44),[]),null);
+ assert.deepEqual(dockSeat(room,dock,home,[dock,home]),{x:160,y:268,side:false});
+ assert.deepEqual(home,original);
+ assert.equal(dockSeat(room,dock,home,[room]),null);
+});
+test('QA-028 a narrow opening can hold both rewards beside the star',()=>{
+ const dock=rect(12,320,296,165);
+ const seat=dockSeat(room,dock,rect(200,400,44,44),[rect(0,0,320,160),rect(0,220,320,100)]);
+ assert.ok(seat.side&&seat.y>=187&&seat.y<=193);
+});
+test('QA-028 public seat is display-only and released with the panel',()=>{
+ const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../web/live-star-motion.css',import.meta.url),'utf8');
+ const fn=src.slice(src.indexOf('function placeDockSeat('),src.indexOf('// Observe just the current speaker.'));
+ assert.ok(fn.length>0);
+ assert.doesNotMatch(fn,/save\(|state\.(dusts|positions|roomLayout)/,'임시 위치는 저장하지 않는다');
+ assert.match(fn,/dustPopupUid===null/);
+ assert.match(src,/dustPopupUid=null;\n placeDockSeat\(\);/,'창을 닫으면 임시 위치를 해제한다');
+ assert.match(css,/\.room-dust\[data-dock-seat\]:not\(\.moving-item\) \+ \.gold-slot/,'골드도 별과 함께 옮긴다');
 });

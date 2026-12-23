@@ -72,6 +72,7 @@ import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}fr
 import{icon,collectibleGoldArt,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=public-growth35-20261215';
 import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=public-growth35-20261215';
 import {nextRoomReward,pickupSpot} from './star-directory.mjs?v=public-growth35-20261215';
+import {dockSeat} from './dock-seat.mjs?v=public-growth35-20261215';
 
 bindIconFeedback();
 for (const placeholder of document.querySelectorAll('[data-ui-icon]')) {
@@ -897,7 +898,7 @@ function render({resumeStorage=false}={}){stopLiveMotion();if(dustPopupUid!==nul
  if(page==='shop')syncShopTabs();
  if(page==='shop'&&shopTab==='furniture')showHorizon(main.querySelector('.gl-cover'),currentRoom(state));
  if(page==='shop'&&shopGalaxyOpen)paintExpansion(main);
- watchRoomSpeech();placeRoomPickups();
+ watchRoomSpeech();placeRoomPickups();placeDockSeat();
  if(page==='room'&&!saveBlocked&&!state.seenMatureHomeNote&&roomResidents(state).some(d=>level(d.xp)>=6)){
   main.insertAdjacentHTML('beforeend','<aside class="afterword-change mature-home-note"><p>'+tripCopy('별 상세에서 다 자란 별을 가까이 볼 수 있어요.','Open a grown star’s profile for a closer look.')+'</p><button type="button" class="button secondary" data-mature-note-ok>'+tripCopy('확인','Got it')+'</button></aside>');
   main.querySelector('[data-mature-note-ok]').onclick=e=>{state.seenMatureHomeNote=true;save();e.currentTarget.closest('aside').remove();};
@@ -1975,6 +1976,7 @@ function hideDustPopup(restoreFocus=false){
  const uid=dustPopupUid;
  if(uid===null){clearFurnitureActions();return;}
  dustPopupUid=null;
+ placeDockSeat();
  const card=$('#dustPopup > .care-dock');
  if(card)exitSurface(card,()=>card.remove());
  const dust=document.querySelector(`[data-dust="${uid}"]`);
@@ -2012,7 +2014,7 @@ function focusRoomDust(uid,showPopup=false){
   enterSections(popup.firstElementChild);
  }
  if($('.dust-room:is(.dense-life,.clustered-life)'))syncDailySparkleButtons();
- updateGoldUI();updateLifeView();watchRoomSpeech();placeRoomPickups();
+ updateGoldUI();updateLifeView();watchRoomSpeech();placeRoomPickups();placeDockSeat();
 }
 function adventureDoor(){return `<button class="adventure-keeper" id="adventureDoor" data-badge="" aria-label="은하계 요정 루미 · 탐험 관리"><span class="keeper-gate" aria-hidden="true">${icon('residents')}</span><span class="keeper-character">${icon('keeper')}</span><b>모험 관리인 루미</b><small>탐험 수첩</small><span id="adventureDoorStatus">별을 이곳으로 ↗</span></button>`;}
 function rewardAmount(symbol, label, amount, kind='material'){
@@ -2084,8 +2086,10 @@ function cancelRoomInteraction(){const d=roomDrag;if(!d)return;roomDrag=null;if(
 function activateRoomDrag(d){
  if(roomDrag!==d||!d.el.isConnected)return;
  d.gesture=placementMode||d.gesture.phase==='moving'?d.gesture:armGesture(d.gesture,performance.now(),d.holdMs);if(d.gesture.phase!=='moving')return;
+ // QA-028: measure before closing the panel releases a temporary dock seat, so the star stays under the finger.
+ const box=d.el.getBoundingClientRect();
  hideDustPopup();d.active=true;moveReady=d.el;d.el.classList.remove('press-pending','rubbing');d.el.classList.add('move-ready','moving-item');
- const box=d.el.getBoundingClientRect(),room=d.playfield.getBoundingClientRect();d.offsetX=box.x+box.width/2-d.x;d.offsetY=box.y+box.height/2-d.y;d.el.style.animation='none';setItemAnchor(d.el,(box.x+box.width/2-room.x)/room.width*100,(box.y+box.height/2-room.y)/room.height*100);
+ const room=d.playfield.getBoundingClientRect();d.offsetX=box.x+box.width/2-d.x;d.offsetY=box.y+box.height/2-d.y;d.el.style.animation='none';setItemAnchor(d.el,(box.x+box.width/2-room.x)/room.width*100,(box.y+box.height/2-room.y)/room.height*100);
  d.room.classList.add(d.el.dataset.roomItem==='dust'?'dragging-dust':'dragging-furniture');if(d.el.dataset.roomItem==='dust'){for(const x of mergeCandidates(state,Number(d.el.dataset.roomId)))document.querySelector(`.room-dust[data-dust="${x.uid}"]`)?.classList.add('merge-eligible');updateMergeDrop(d);}try{d.el.setPointerCapture(d.pointerId);}catch{}if(!placementMode)navigator.vibrate?.(15);
 }
 document.addEventListener('pointerdown',event=>{
@@ -2998,6 +3002,56 @@ function placeRoomPickups(){
  const [x,y]=pickupSpot(box,blockers,{size});
  if(layer.style.getPropertyValue('--pickup-x')!==x+'%')layer.style.setProperty('--pickup-x',x+'%');
  if(layer.style.getPropertyValue('--pickup-y')!==y+'%')layer.style.setProperty('--pickup-y',y+'%');
+}
+// QA-028 (3-40, public port): on narrow screens the care panel can cover the selected star,
+// its gold and its speech. While the panel is open, show that star (and its gold slot) in a
+// clear spot above the panel. Display only: the saved position and rewards are unchanged.
+// Declared with var and no initializer: the first render can run before this line.
+var dockSeatObserver,dockSeatWatched;
+function clearDockSeat(host){
+ delete host.dataset.dockSeat;
+ const gold=host.nextElementSibling?.matches('.gold-slot')?host.nextElementSibling:null;
+ for(const el of [host,gold])if(el){el.style.removeProperty('--seat-x');el.style.removeProperty('--seat-y');}
+ setSpeechAnchor(host,parseFloat(host.style.left),parseFloat(host.style.top));
+}
+function watchDockSeat(targets){
+ if(typeof ResizeObserver==='undefined')return;
+ const prev=dockSeatWatched||[];
+ if(targets.length===prev.length&&targets.every((t,i)=>t===prev[i]))return;
+ dockSeatObserver??=new ResizeObserver(()=>requestAnimationFrame(placeDockSeat));
+ dockSeatObserver.disconnect();dockSeatWatched=targets;
+ for(const t of targets)dockSeatObserver.observe(t);
+}
+function placeDockSeat(){
+ const field=$('.care-mode .room-playfield');
+ const speaker=field?.querySelector('.room-dust.selected');
+ const panel=field?.querySelector('#dustPopup > .care-dock');
+ for(const old of document.querySelectorAll('.room-dust[data-dock-seat]'))if(old!==speaker||!panel||dustPopupUid===null)clearDockSeat(old);
+ if(!field||!speaker||!panel||dustPopupUid===null||speaker.classList.contains('moving-item')){watchDockSeat(field&&panel?[field,panel]:[]);return;}
+ watchDockSeat([field,panel]);
+ const box=field.getBoundingClientRect();
+ if(!box.width||!box.height)return;
+ // Measure the saved home, not the drifting or already seated star.
+ const hit=speaker.querySelector('.dust-hit-area')?.getBoundingClientRect();
+ const hw=(hit?.width||44)/2,hh=(hit?.height||44)/2;
+ const cx=box.left+box.width*parseFloat(speaker.style.left)/100,cy=box.top+box.height*parseFloat(speaker.style.top)/100;
+ const home={left:cx-hw,right:cx+hw,top:cy-hh,bottom:cy+hh};
+ const gold=speaker.nextElementSibling?.matches('.gold-slot')?speaker.nextElementSibling:null;
+ const blockers=[...field.querySelectorAll('button,[role="button"],a[href],.dust-hit-area,.care-dock')]
+  .filter(el=>!speaker.contains(el)&&!gold?.contains(el)&&(el.matches('.dust-hit-area')||!el.closest('.room-dust')))
+  .map(el=>{
+   const r=el.getBoundingClientRect();
+   // Other stars drift sideways; keep their whole drift envelope clear.
+   return el.matches('.dust-hit-area')?{left:r.left-22,right:r.right+22,top:r.top,bottom:r.bottom}:r;
+  }).filter(r=>r.right>r.left&&r.bottom>r.top);
+ const seat=dockSeat(box,panel.getBoundingClientRect(),home,blockers);
+ if(seat){
+  const x=(seat.x-box.left)+'px',y=(seat.y-box.top)+'px',kind=seat.side?'side':'above';
+  if(speaker.dataset.dockSeat!==kind)speaker.dataset.dockSeat=kind;
+  for(const el of [speaker,gold])if(el&&(el.style.getPropertyValue('--seat-x')!==x||el.style.getPropertyValue('--seat-y')!==y)){el.style.setProperty('--seat-x',x);el.style.setProperty('--seat-y',y);}
+  setSpeechAnchor(speaker,(seat.x-box.left)*100/box.width,50);
+ }else if(speaker.hasAttribute('data-dock-seat'))clearDockSeat(speaker);
+ fitRoomSpeech();
 }
 // Observe just the current speaker. Text, font and viewport changes can all
 // change the height of a bubble, even when the star stays in the same spot.

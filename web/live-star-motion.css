@@ -174,3 +174,13 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 .room-dust:has(+ .gold-slot:hover) {
  animation-play-state:paused!important;
 }
+
+/* QA-028 (3-40): the care panel covers the selected star, so the star and its gold slot share a
+   temporary seat above the panel while it is open (placeDockSeat in dust.mjs). */
+.care-mode .room-dust[data-dock-seat]:not(.moving-item),
+.care-mode .room-dust[data-dock-seat]:not(.moving-item) + .gold-slot {
+ left:var(--seat-x)!important;top:var(--seat-y)!important;animation:none!important;
+}
+.app-shell .care-mode .room-dust.selected[data-dock-seat="side"] .life-bubble:not(:empty) {
+ bottom:calc(50% + 42px)!important;
+}

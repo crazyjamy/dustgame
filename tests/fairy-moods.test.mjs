@@ -111,3 +111,32 @@ test('breathing continues on ready badges but yields to a gesture and returns af
  director.signal('mission',11300);
  assert.deepEqual(resting(11300),[true,true,false]);
 });
+
+test('Nari claps only for the latest saved mission, not a merge or a pending reward',()=>{
+ const director=fairyDirector(0);
+ const make=()=>({dataset:{fairy:'nari'},style:{setProperty(k,v){this[k]=v;}},
+  closest:()=>({dataset:{},classList:{contains:()=>true}}),querySelector:()=>({})});
+ let svg=make();
+ const root={getElementById:id=>id==='roomQuestGuide'?{querySelector:()=>svg}:null};
+ const draw=t=>updateFairies(root,director,t);
+ draw(0);
+ assert.equal(svg.dataset.mood,'joy');
+ director.signal('merge',10);
+ draw(20);
+ assert.equal(svg.dataset.mood,'proud');
+ assert.equal(svg.dataset.celebrating,undefined);
+ director.signal('mission',100);
+ director.signal('mission',400);
+ draw(3000);
+ assert.equal(svg.dataset.celebrating,'3000');
+ assert.equal(svg.style['--nari-elapsed'],'0ms');
+ svg=make();
+ draw(4000);
+ assert.equal(svg.style['--nari-elapsed'],'-1000ms');
+ draw(5700);
+ assert.equal(svg.dataset.celebrating,undefined);
+ assert.equal(svg.dataset.mood,'joy');
+ director.signal('mission',6000);
+ draw(126001);
+ assert.equal(svg.dataset.celebrating,undefined);
+});

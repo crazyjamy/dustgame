@@ -116,10 +116,14 @@ export function fairyArt(id,cls=''){
    <path d="M-2.3 3Q0 4 2.3 3C2.3 7 -2.3 7 -2.3 3" fill="#502148"/>
    <path d="M-1.4 5.3Q0 4.3 1.4 5.3Q0 6.5 -1.4 5.3" fill="#ff799c"/></g><g class="fairy-expression"></g>
   </g>
-  ${moon?'':ring(true)}
+  ${moon?'':`<g class="nari-wink" display="none" transform="translate(28 19)">
+   <ellipse cx="-6" rx="2.35" ry="3" fill="#301d4d"/>
+   <circle cx="-6.55" cy="-1" r=".95" fill="#fff"/>
+   <path d="M8 -2L3.6 0 8.6 1.3M-2.6 3Q0 6.3 2.7 2.5" stroke="#301d4d" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>`+ring(true)}
   <g fill="${moon?'url(#'+key+'-hands)':fill}" stroke="${light}" stroke-width=".25">
-   <ellipse ${moon?'class="lumi-left" ':''}cx="${x-7}" cy="38" rx="3" ry="4.4" transform="rotate(38 ${x-7} 38)"/>
-   <ellipse ${moon?'class="lumi-right" ':''}cx="${x+7}" cy="38" rx="3" ry="4.4" transform="rotate(-38 ${x+7} 38)"/>
+   <ellipse ${moon?'class="lumi-left" ':'class="nari-left" '}cx="${x-7}" cy="38" rx="3" ry="4.4" transform="rotate(38 ${x-7} 38)"/>
+   <ellipse ${moon?'class="lumi-right" ':'class="nari-right" '}cx="${x+7}" cy="38" rx="3" ry="4.4" transform="rotate(-38 ${x+7} 38)"/>
   </g>
  </g></g></svg>`;
 }

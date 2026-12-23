@@ -683,3 +683,48 @@ body.modal-open .app-shell > .navigation {
   45% { translate: -6px 1.4px; rotate: -34deg; }
   62% { translate: -3.5px 1px; rotate: -14deg; }
 }
+
+/* Nari celebrates the saved mission after returning to the room. */
+.quest-guide [data-celebrating] .fairy-expression { display: none; }
+.quest-guide [data-celebrating] .nari-wink { display: inline; }
+.quest-guide [data-celebrating] .nari-left { --clap-x: 3.5px; }
+.quest-guide [data-celebrating] .nari-right { --clap-x: -3.5px; }
+.quest-guide [data-celebrating] :is(.nari-left,.nari-right) {
+  translate: var(--clap-x) -2px;
+  stroke: none;
+}
+.quest-guide [data-celebrating] .nari-gem {
+  transform-origin: 43px 29px;
+  scale: 1.18;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide [data-celebrating] {
+    --nari-response: var(--motion-nari-celebrate) var(--motion-easing-gesture) var(--nari-elapsed) both;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide [data-celebrating] :is(.nari-left,.nari-right) {
+    animation: nari-clap var(--nari-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide [data-celebrating] .nari-gem {
+    animation: nari-flash var(--nari-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide [data-celebrating] .fairy-expression {
+    display: inline;
+    animation: nari-smile var(--nari-response);
+    animation-timing-function: var(--motion-easing-step-end);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide [data-celebrating] .nari-wink {
+    animation: nari-wink var(--nari-response);
+    animation-timing-function: var(--motion-easing-step-end);
+  }
+}
+@keyframes nari-clap {
+  0%, 94%, 100% { translate: 0 0; }
+  14%, 40%, 67% { translate: calc(-.45 * var(--clap-x)) -1px; }
+  28%, 54% { translate: var(--clap-x) -2px; }
+}
+@keyframes nari-flash {
+  0%, 22%, 44%, 76%, 100% { scale: 1; rotate: 0deg; }
+  32%, 58% { scale: 1.42; rotate: 22deg; }
+}
+@keyframes nari-smile { 0%, 52%, 85%, 100% { opacity: 1; } 56%, 81% { opacity: 0; } }
+@keyframes nari-wink { 0%, 52%, 85%, 100% { opacity: 0; } 56%, 81% { opacity: 1; } }

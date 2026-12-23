@@ -13,6 +13,9 @@
 #main .shop-galaxy-line b small, #main .shop-galaxy-line > span > small { color: var(--color-text-secondary); font-size: var(--type-metadata); font-weight: var(--type-weight-regular); }
 #main .shop-galaxy-line > .ui-icon:last-child { flex: 0 0 auto; transition: transform var(--motion-duration-short3) var(--motion-easing-standard); }
 #main .shop-galaxy-disclosure[open] > .shop-galaxy-line > .ui-icon:last-child { transform: rotate(90deg); }
+#main .shop-galaxy-line > span > small { display: flex; flex-wrap: wrap; column-gap: var(--space-related); }
+#main .shop-galaxy-price { word-break: keep-all; }
+#main .shop-galaxy-disclosure[open] > .shop-galaxy-line .shop-galaxy-price { display: none; }
 #main .shop-galaxy-disclosure > .shop-galaxy-body { padding: 0 var(--space-panel) var(--space-panel); }
 #main .shop-galaxy-fold .shop-galaxy-summary { grid-template-columns: minmax(0,1fr); }
 #main .shop-galaxy-disclosure > .card-footer-action { border-top: 1px solid var(--color-border-subtle); }

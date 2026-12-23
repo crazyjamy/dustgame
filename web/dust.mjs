@@ -1894,8 +1894,12 @@ function starSpaceCounts(room){
  return {used,free,away};
 }
 function shopGalaxyCard(room,next) {
- const price=next&&(next.goldCost?roomPriceText('gold',next.goldCost):roomPriceText('sparkles',next.cost));
- const line=[starSpaceText(room).split(' · ')[0],next?tripCopy(`Lv.${next.level} 확장 ${price}`,`Lv.${next.level} expansion ${price}`):tripCopy('최고 단계','Max level')].join(' · ');
+ let line=starSpaceText(room).split(' · ')[0];
+ if(next){
+  const useSparkles=!next.goldCost||(state.gold<next.goldCost&&state.sparkles>=next.cost);
+  const price=useSparkles?roomPriceText('sparkles',next.cost):roomPriceText('gold',next.goldCost);
+  line+=`<span class="shop-galaxy-price">${tripCopy(`Lv.${next.level} 확장 ${price}`,`Lv.${next.level} expansion ${price}`)}</span>`;
+ }else line+=' · '+tripCopy('최고 단계','Max level');
  // UX 14-3: 상점 첫 화면에서는 한 줄 요약만 보이고, 누르면 기존 확장 정보와 결제 버튼이 펼쳐진다.
  return `<section class="upgrade-card shop-galaxy-fold" data-card-surface="card"><details class="shop-galaxy-disclosure" ${shopGalaxyOpen?'open':''}>
   <summary class="shop-galaxy-line">${uiIcon('planet')}<span><b data-card-part="title">${esc(displayCopy(room.name))} <small>Lv.${room.level}</small></b><small data-card-part="meta">${line}</small></span>${uiIcon('next')}</summary>

@@ -98,3 +98,12 @@ test('room guides drift independently of gestures without a ground shadow',()=>{
   assert.doesNotMatch(art,/guide-ground/);
  }
 });
+
+test('Moa keeps one continuous crest and pivots the feet outside their resting angles',()=>{
+ const art=icon('fairy');
+ assert.match(art,/<path class="moa-crown" id="([^"]+)"[^>]+>[\s\S]*?<use href="#\1"/);
+ assert.equal((art.match(/class="moa-spark"/g)||[]).length,2);
+ for(const side of ['left','right']){
+  assert.ok(art.includes('<g class="moa-foot-'+side+'"><ellipse '));
+ }
+});

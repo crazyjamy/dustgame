@@ -31,6 +31,13 @@ test('QA-015 동작 켬: 말풍선 위치는 별이 쉬는 자리에서 재고, 
  assert.match(fit,/const rect=driftPath\(el\.getBoundingClientRect\(\),drift\);/);
  // 범위 전체를 피할 수 없으면 최소 폭 말풍선을 방 가장자리에 둔다(말풍선이 커지지는 않는다).
  assert.match(fit,/const narrow=Math\.min\(SPEECH_MIN_WIDTH,Math\.floor\(box\.width-span\)\);/);
+ // 그래도 남는 겹침은 창가 옆에서 말하는 동안 그 별의 흔들림 폭을 남는 공간만큼 줄여 없앤다(금화 자리도 함께).
+ assert.match(fit,/const sway=Math\.max\(0,Math\.min\(span,space-narrow\)\)/);
+ assert.match(fit,/if\(star\.dataset\.speechDrift\)\{for\(const n of \[star,slot\]\)n\?\.style\.setProperty\('--drift',star\.dataset\.speechDrift\)/);
+ // 움직임 끝에서도 말풍선이 화면(방) 밖으로 나가지 않는다.
+ assert.match(fit,/const over=now\.right-\(room\.right-SPEECH_GAP\),under=room\.left\+SPEECH_GAP-now\.left;/);
+ // 가장자리 쪽으로 옮기면 창가를 가릴 때는 옮기지 않고 그쪽 흔들림만 줄인다.
+ assert.match(fit,/if\(portal&&speechBoxesOverlap\(moved,portal\)&&side>=Math\.abs\(move\)\)\{/);
  // 숨은 말풍선(폭 0)은 움직임 폭을 더하지 않아 폭 0으로 접히지 않는다.
  assert.match(fit,/function driftPath\(r,d\)\{[^}]*if\(!r\.width\)return r;/);
  assert.match(fit,/if\(span&&narrow>0&&space>=narrow\)/);

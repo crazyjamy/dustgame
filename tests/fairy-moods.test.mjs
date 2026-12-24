@@ -338,3 +338,38 @@ test('a growth reaction resumes on redraw and never starts a mission clap',()=>{
  updateFairies(root,d,1500,false);assert.equal(svg.dataset.growth,undefined);
  updateFairies(root,d,3200);assert.equal(svg.dataset.resting,'');
 });
+
+test('first discovery settles once, resumes after redraw and keeps a static face with motion off',()=>{
+ const d=fairyDirector(0,null,()=>true);
+ const make=()=>({dataset:{fairy:'keeper'},closest:()=>null,querySelector:()=>({}),style:{setProperty(){}}});
+ let svg=make();
+ const root={getElementById:id=>id==='adventureDoor'?{querySelector:()=>svg}:null};
+ d.signal('discovery',10);d.signal('welcome',20);
+ updateFairies(root,d,500);
+ assert.equal(svg.dataset.mood,'surprise');
+ assert.equal(svg.dataset.familiar,undefined);
+ svg=make();updateFairies(root,d,1600);
+ assert.equal(svg.dataset.mood,'eager');
+ updateFairies(root,d,1700,false);
+ assert.equal(svg.dataset.mood,'surprise');
+ updateFairies(root,d,3200);
+ assert.equal(svg.dataset.mood,'calm');
+});
+
+test('saved results preserve reward timing and take priority over shared reactions',()=>{
+ for(const [result,expected] of [['find','eager'],['complete','proud'],[undefined,'joy']]){
+  const d=fairyDirector(0);
+  d.signal('return',10,result);d.signal('discovery',20);
+  assert.deepEqual(d.frame(250,all,none),{fairy:'eager',keeper:expected,nari:'shy'});
+  assert.equal(d.event('keeper'),'return');
+  d.touch(300);assert.equal(d.event('fairy'),undefined);
+  assert.equal(d.frame(2950,all,none).keeper,'calm');
+ }
+ for(const [result,expected] of [['wish','shy'],['theme','eager'],[undefined,'proud']]){
+  const d=fairyDirector(0);
+  d.signal('mission',10,result);d.signal('welcome',20);
+  assert.equal(d.frame(250,all,all).nari,expected);
+  assert.equal(d.event('nari'),'mission');
+  assert.equal(d.frame(2950,all,none).nari,'calm');
+ }
+});

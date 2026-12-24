@@ -1156,3 +1156,84 @@ body.modal-open .app-shell > .navigation {
 }
 @keyframes nari-card-eyes { 0%, 12%, 82%, 100% { opacity: 1; } 20%, 74% { opacity: 0; } }
 @keyframes nari-card-smile { 0%, 12%, 82%, 100% { opacity: 0; } 20%, 74% { opacity: 1; } }
+
+/* Star encounters. Keep the hit targets and reward badges stationary. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion,.simple-effects) .dust-room [data-resting][data-near-star] {
+    --near-time: var(--motion-duration-medium4) var(--motion-easing-gesture) both;
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room [data-resting][data-near-star] :is(.moa-left,.moa-right) {
+    animation: moa-reach-star var(--near-time);
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room [data-resting][data-near-star] .lumi-wings {
+    animation: lumi-shelter var(--near-time);
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room [data-resting][data-near-star] .nari-gem {
+    animation: nari-guide-light var(--near-time);
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room [data-growth] {
+    --growth-time: var(--motion-guide-welcome) var(--motion-easing-gesture) var(--growth-elapsed) both;
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room [data-growth] .moa-rest {
+    animation: moa-marvel var(--growth-time);
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room [data-growth] :is(.moa-left,.moa-right) {
+    animation: moa-cheeks var(--growth-time);
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room [data-growth] .lumi-wings {
+    animation: lumi-flourish var(--growth-time);
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room [data-growth][data-fairy="keeper"] .fairy-pose {
+    transform-origin: 23px 36px;
+    animation: lumi-leap var(--growth-time);
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room [data-growth][data-fairy="nari"] .guide-head {
+    animation: nari-acknowledge var(--growth-time);
+  }
+  html:not(.reduce-motion,.simple-effects) .dust-room [data-growth] .nari-gem {
+    transform-origin: 43px 29px;
+    animation: nari-trace var(--growth-time);
+  }
+}
+@keyframes moa-reach-star {
+  to { translate: calc(var(--look-x) * 1.25) calc(var(--look-y) - 2px); rotate: var(--look-tilt); }
+}
+@keyframes lumi-shelter {
+  62% { scale: 1.12 1.22; }
+  to { scale: 1.07 1.13; }
+}
+@keyframes nari-guide-light {
+  to { translate: calc(var(--look-x) * 2) var(--look-y); scale: 1.32; rotate: 18deg; }
+}
+@keyframes moa-marvel {
+  10% { scale: 1.04 .95; }
+  24% { translate: 0 -2.5px; rotate: -4deg; }
+  48% { translate: 0 -.6px; rotate: 3deg; }
+  75% { rotate: -1deg; }
+}
+@keyframes moa-cheeks {
+  0%, 6%, 92%, 100% { translate: 0 0; }
+  23%, 55% { translate: calc(-1.5 * var(--hold-x)) -6px; rotate: calc(-1 * var(--hold-angle)); }
+}
+@keyframes lumi-flourish {
+  0%, 16%, 88%, 100% { scale: 1; }
+  23%, 46% { scale: .94 .83; }
+  31%, 57% { scale: 1.14 1.24; }
+}
+@keyframes lumi-leap {
+  0%, 15%, 92%, 100% { translate: 0 0; rotate: 0deg; }
+  24% { translate: 0 1px; }
+  37% { translate: 0 -3.5px; rotate: 7deg; }
+  51% { translate: 0 .6px; rotate: -3deg; }
+  62% { translate: 0 -1.6px; rotate: 2deg; }
+}
+@keyframes nari-acknowledge {
+  0%, 37%, 96%, 100% { translate: 0 0; rotate: 0deg; }
+  55% { translate: 0 1.3px; rotate: 4deg; }
+  71% { translate: 0 -.7px; rotate: -2deg; }
+}
+@keyframes nari-trace {
+  0%, 29%, 95%, 100% { translate: 0 0; scale: 1; rotate: 0deg; }
+  58% { translate: -9px 2px; scale: 1.4; rotate: -48deg; }
+  73% { translate: -5px 1.5px; scale: 1.15; rotate: -25deg; }
+}

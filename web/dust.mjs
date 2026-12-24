@@ -2,7 +2,7 @@ import {rememberFairyVisit,familiarFairy} from './fairy-visits.mjs?v=public-grow
 import {growthView} from './nari-progress.mjs?v=public-growth35-20261215';
 import {growthGoals} from './nari-growth.mjs?v=public-growth35-20261215';
 import {firstJourney,journeyCard,celebrateQuest,timeLeft} from './nari-journey.mjs?v=public-growth35-20261215';
-import {fairyDirector,updateFairies,startFairyGaze,panelFairy} from './fairy-moods.mjs?v=public-growth35-20261215';
+import {fairyDirector,updateFairies,startFairyGaze,panelFairy,showMood,shopMoaMood} from './fairy-moods.mjs?v=public-growth35-20261215';
 import {showHorizon} from './level-horizon.mjs?v=public-growth35-20261215';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=public-growth35-20261215';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=public-growth35-20261215';
@@ -920,7 +920,19 @@ function render({resumeStorage=false}={}){cancelRoomTouch();stopLiveMotion();if(
  showHorizon(sky,page==='room'?currentRoom(state):null);
  main.dataset.pageView=page;
  main.innerHTML=page==='explore'?renderDesk():page==='room'?renderRoom():page==='mix'?renderMix():page==='shop'?renderShop():page==='storage'?renderStorage():renderCollection();document.querySelectorAll('.navigation button').forEach(button=>{const active=button.dataset.page===page;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});tick(false);if(page==='explore')attachDesk();
- if(page==='shop')syncShopTabs();
+ if(page==='shop'){
+  syncShopTabs();
+  const portrait=main.querySelector('.fairy-portrait');
+  if(portrait){
+   const entering=previousPage!=='shop';
+   if(entering){shopEntered=performance.now();shopHello=-Infinity;}
+   portrait.querySelector('svg').dataset.panelFairy=entering?'intro':'rest';
+   const greet=()=>{shopHello=performance.now();updateShopMoa();};
+   portrait.addEventListener('pointerenter',greet);
+   $('#buyFairy').addEventListener('focus',greet);
+   updateShopMoa();
+  }
+ }
  if(page==='shop'&&shopTab==='furniture')showHorizon(main.querySelector('.gl-cover'),currentRoom(state));
  if(page==='shop'&&shopGalaxyOpen)paintExpansion(main);
  watchRoomSpeech();placeRoomPickups();
@@ -1582,6 +1594,7 @@ function tick(finish=true){
  if(clock){if(seconds){clock.textContent=seconds+'초 뒤 돌아와요';clock.previousElementSibling.value=clock.previousElementSibling.max-seconds;}else openTrips('discover');}}
  if(finish&&!document.hidden){
   tickLife();maybeShowReturnBook();
+  if(page==='shop'&&!state.fairyOwned)updateShopMoa();
   if(page==='room'&&!placementMode&&!roomDrag&&$('#modal').classList.contains('hidden'))updateFairies(document,guides,performance.now(),!reduced.matches&&userPrefs.visualEffects);
  }
  if(!finish||page==='explore'||!state.pending)return;
@@ -2183,6 +2196,13 @@ async function receiveAdventure(uid){const before=structuredClone(state);const r
 document.addEventListener('dblclick',event=>{if(event.target.closest?.('.room-dust'))event.preventDefault();});
 
 
+let shopEntered=0,shopHello=-Infinity;
+function updateShopMoa(){
+ const svg=$('.fairy-portrait .comet-moa');
+ if(!svg)return;
+ const now=performance.now();
+ showMood(svg,shopMoaMood(now-shopEntered,now-shopHello,!reduced.matches&&userPrefs.visualEffects));
+}
 function fairyShopCard(){
  if(state.fairyOwned)return '';
  return `<section class="fairy-shop-card" data-card-surface="card"><div class="fairy-portrait">${icon('fairy')}</div><div><h2 data-card-part="title">골드 모으는 요정, 모아</h2><span class="effect-badge">골드 한 번에 수령</span></div><button class="button primary" data-card-part="action" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>반짝이 ${FAIRY_PRICE}개 · 요정 데려오기</button></section>`;

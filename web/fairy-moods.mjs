@@ -139,6 +139,18 @@ export function showMood(svg,mood,beaming=false){
  svg.dataset.mood=mood;
 }
 
+// Keep shop expressions separate from collection and reward reactions.
+export function shopMoaMood(elapsed,sinceHello,motion){
+ if(!motion)return 'joy';
+ if(sinceHello<1500)return 'shy';
+ if(elapsed<1800)return 'eager';
+ if(elapsed<3300)return 'joy';
+ const phase=(elapsed-3300)%18000;
+ if(phase>=4800&&phase<6600)return 'proud';
+ if(phase>=12400&&phase<14000)return 'shy';
+ return 'calm';
+}
+
 export function updateFairies(root,director,t,allowMotion=true){
  const icons=['fairyCollect','adventureDoor','roomQuestGuide'].map(id=>root.getElementById(id)?.querySelector('svg[data-fairy]')).filter(Boolean);
  const ready=new Set(),visible=new Set();

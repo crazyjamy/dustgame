@@ -1313,3 +1313,14 @@ body:has(> .quest-receipt) #modal .return-guide :is(.fairy-pose,.lumi-wings) {
   0%, 100% { opacity: .17; transform: translateX(-.65px) scaleX(.85); }
   50% { opacity: .35; transform: translateX(.65px); }
 }
+
+/* Use the panel greeting instead of floating the entire shop icon twice. */
+.fairy-shop-card .fairy-portrait > .comet-moa { animation: none; }
+.fairy-portrait .moa-star { transform-origin: 20.5px 37.5px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion,.simple-effects) .fairy-portrait :is(.fairy-attitude,.moa-star,.moa-left,.moa-right) {
+    transition: translate var(--motion-duration-long1) var(--motion-easing-gesture),
+                rotate var(--motion-duration-long1) var(--motion-easing-gesture),
+                scale var(--motion-duration-long1) var(--motion-easing-gesture);
+  }
+}

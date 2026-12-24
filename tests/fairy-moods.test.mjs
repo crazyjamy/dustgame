@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fairyDirector,moods,panelFairy,showMood,updateFairies,startFairyGaze} from '../web/fairy-moods.mjs';
+import {shopMoaMood,fairyDirector,moods,panelFairy,showMood,updateFairies,startFairyGaze} from '../web/fairy-moods.mjs';
 import {icon} from '../web/icons.mjs';
 const all=new Set(['fairy','keeper','nari']),none=new Set();
 test('each guide has eight moods with a single face slot and distinct eye shapes',()=>{
@@ -386,4 +386,12 @@ test('panel portraits share result faces without consuming the queued room event
   assert.equal(art.dataset.panelFairy,'rest');
   assert.equal(d.event(id),event);
  }
+});
+
+test('shop Moa greets once, rests between poses and responds briefly to visitors',()=>{
+ const at=t=>shopMoaMood(t,Infinity,true);
+ assert.deepEqual([0,2000,3600,8500,11000,16000,22000].map(at),['eager','joy','calm','proud','calm','shy','calm']);
+ assert.equal(shopMoaMood(4000,200,true),'shy');
+ assert.equal(shopMoaMood(5500,1700,true),'calm');
+ for(const t of [0,5000,16000])assert.equal(shopMoaMood(t,0,false),'joy');
 });

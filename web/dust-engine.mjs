@@ -1,3 +1,4 @@
+import {restoreFairyVisits} from './fairy-visits.mjs?v=public-growth35-20261215';
 import {setStarZone,currentZone,starZone,viewZone,rememberDropZone} from './galaxy-zones.mjs?v=public-growth35-20261215';
 import {validateLooks} from './galaxy-looks.mjs?v=public-growth35-20261215';
 import {syncReceiver} from './receiver.mjs?v=public-growth35-20261215';
@@ -28,6 +29,7 @@ export function restore(raw,now=Date.now(),{allowEmpty=false}={}){const s=JSON.p
  if(s.expeditionHistory!==undefined)s.expeditionHistory=expeditionHistory(s);
  restoreOtherSkyNotes(s);restoreSeoulObservations(s);
  if(s.starGifts!==undefined)initStarGifts(s);validateVariants(s);
+ restoreFairyVisits(s);
  initFinalObservations(s);
  updatePostcardTitles(s.life);
  return s;

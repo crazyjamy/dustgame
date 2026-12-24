@@ -1,3 +1,4 @@
+import {rememberFairyVisit} from '../web/fairy-visits.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -34,7 +35,7 @@ function fixture(fairyOwned=false){
   const ctx={
    KEY:'game',state:JSON.parse(raw),lastGameSnapshot:raw,saveConflict:false,committing:false,
    saveBlocked:false,previewEnabled:false,placementMode:false,saveLocation:'local',page:'room',
-   performance,structuredClone,walletCount:n=>Number(n).toLocaleString('ko'),collectGold,collectDailySparkle,tripCopy:k=>k,toast:()=>{},
+   rememberFairyVisit,performance,structuredClone,walletCount:n=>Number(n).toLocaleString('ko'),collectGold,collectDailySparkle,tripCopy:k=>k,toast:()=>{},
    syncCollection(){},syncRoomMemory(){},syncDailySparkleButtons(){},updateGoldUI(){},updateGoalUI(){},
    thankForDrop(button,uid){ctx.thanks=uid;},
    collectAllGold,guides:{signal(event){(ctx.events??=[]).push(event);}},
@@ -94,16 +95,19 @@ test('Moa responds once to a saved batch, never to singles, empty batches or fai
  failed.fail=true;
  await failed.earnGold();
  assert.equal(failed.events,undefined);
+ assert.equal(failed.state.fairyVisits,undefined);
  assert.deepEqual(read(),before);
  const t=tab();
  await t.earnGold();
  assert.deepEqual(t.events,['gold']);
  const saved=read();
  assert.ok(saved.gold>before.gold);
+ assert.equal(saved.fairyVisits.fairy.count,1);
  await t.earnGold();
  assert.deepEqual(t.events,['gold']);
  assert.deepEqual(read(),saved);
  const single=fixture(true).tab();
  await single.earnGold(1);
  assert.equal(single.events,undefined);
+ assert.equal(single.state.fairyVisits,undefined);
 });

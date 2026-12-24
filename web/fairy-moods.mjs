@@ -15,7 +15,7 @@ export function fairyRoutine(hour){
  if(hour>=6&&hour<10)return 'stretch';
  if(hour>=21||hour<6)return 'yawn';
 }
-export function fairyDirector(now,localHour){
+export function fairyDirector(now,localHour,familiar=()=>false){
  const ids=Object.keys(idle),pending=new Map(),active=new Map(),turns={fairy:0,keeper:0,nari:0};
  let next=now+8000,cursor=0,nextRoutine=0,nextGreeting=0,preferred='keeper';
  function touch(t){
@@ -47,7 +47,8 @@ export function fairyDirector(now,localHour){
   for(const [id,item] of pending){
    pending.delete(id);
    if(t>item.expiry||!visible.has(id))continue;
-   active.set(id,{event:item.event,mood:item.mood,started:t,until:t+2700});
+   const warm=item.event!=='merge'&&familiar(id);
+   active.set(id,{event:item.event,mood:item.mood,warm,started:t,until:t+2700});
    next=t+8000;
   }
   if(t>=next&&!active.size){
@@ -81,7 +82,7 @@ export function fairyDirector(now,localHour){
   return Object.fromEntries([...visible].map(id=>[id,active.get(id)?.mood||(ready.has(id)?'joy':'calm')]));
  }
  // A rebuilt room should resume the one-shot gesture rather than replay it.
- return {signal,touch,frame,started:id=>active.get(id)?.started,event:id=>active.get(id)?.event};
+ return {signal,touch,frame,warm:id=>active.get(id)?.warm,started:id=>active.get(id)?.started,event:id=>active.get(id)?.event};
 }
 
 // Face coordinates are relative to the centre of the eyes.
@@ -92,6 +93,11 @@ function expression(id,mood){
  (spark?`<path d="M${x} -3l.65 1.7 1.55 .55-1.55 .55L${x} 1.5l-.65 -1.7-1.55 -.55 1.55 -.55Z" fill="#fffac2"/>`:`<circle cx="${x-.5}" cy="-.7" r=".76" fill="white"/>`)).join('');
  const smile=path('M-2 3Q0 5.6 2 3',1.25);
  const closed=path('M-8.6 0q2.6 2.4 5.2 0M3.4 0q2.6 2.4 5.2 0');
+ if(mood==='beaming'){
+  const eyes=moa?path('M-9 0Q-6 -5.4 -3 0M3 0Q6 -5.4 9 0',2.1):lumi?closed:open(2.55,3.4,true);
+  const mouth=lumi?smile:'<path d="M-2.7 2.7Q0 4.3 2.7 2.7C2.7 8 -2.7 8 -2.7 2.7" fill="#561c49"/><ellipse cy="5.7" rx="1.4" ry=".72" fill="#ff869b"/>';
+  return eyes+mouth+[-10,10].map(x=>`<ellipse cx="${x}" cy="3.7" rx="3.1" ry="1.7" fill="#ff6388" opacity=".6"/>`).join('');
+ }
  switch(mood){
   case 'eager':return open(2.7,3.8,true)+`<path d="M-2.1 3Q0 4 2.1 3Q0 8 -2.1 3" fill="${ink}"/>`;
   case 'surprise':return open(moa?3.2:2.65,lumi?3.5:3.1)+`<ellipse cy="4" rx="1.4" ry="1.7" fill="${ink}"/>`;
@@ -102,10 +108,12 @@ function expression(id,mood){
   default:return '';
  }
 }
-export function showMood(svg,mood){
- if(svg.dataset.mood===mood)return;
+export function showMood(svg,mood,beaming=false){
+ if(svg.dataset.mood===mood&&('beaming' in svg.dataset)===beaming)return;
+ if(beaming)svg.dataset.beaming='';
+ else delete svg.dataset.beaming;
  const face=svg.querySelector('.fairy-expression');
- face.innerHTML=expression(svg.dataset.fairy,mood);
+ face.innerHTML=expression(svg.dataset.fairy,beaming?'beaming':mood);
  svg.dataset.mood=mood;
 }
 
@@ -160,7 +168,15 @@ export function updateFairies(root,director,t,allowMotion=true){
   const resting=!director.event(id)&&(mood==='calm'||mood==='joy');
   if(resting&&svg.dataset.resting===undefined)svg.dataset.resting='';
   if(!resting&&svg.dataset.resting!==undefined)delete svg.dataset.resting;
-  showMood(svg,mood);
+  // Keep the existing reward timing, especially Nari's second clap and wink.
+  const warm=allowMotion&&director.warm(id);
+  const elapsed=warm?t-director.started(id):0;
+  if(warm&&svg.dataset.familiar!==event){
+   svg.style.setProperty('--familiar-elapsed',-elapsed+'ms');
+   svg.dataset.familiar=event;
+  }else if(!warm&&svg.dataset.familiar!==undefined)delete svg.dataset.familiar;
+  const beaming=event==='mission'?elapsed>=2230:elapsed>=640&&elapsed<2300;
+  showMood(svg,mood,beaming);
  }
 }
 

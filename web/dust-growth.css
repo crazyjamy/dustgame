@@ -388,7 +388,7 @@ body.modal-open .app-shell > .navigation {
   .room-fairy { --fairy-response: moa-hop; }
   .adventure-keeper { --fairy-response: lumi-welcome; }
   .quest-guide { --fairy-response: nari-nod; }
-  html:not(.reduce-motion, .simple-effects) .dust-room :is(.room-fairy[data-badge="◉"], .adventure-keeper[data-badge]:not([data-badge=""]), .quest-guide.has-reward) .fairy-pose {
+  html:not(.reduce-motion, .simple-effects) .dust-room :where(.room-fairy[data-badge="◉"], .adventure-keeper[data-badge]:not([data-badge=""]), .quest-guide.has-reward) .fairy-pose {
     transform-origin: 27px 24px;
     animation: var(--fairy-response) var(--motion-duration-extra-long4) var(--motion-easing-gesture);
   }
@@ -883,4 +883,54 @@ body.modal-open .app-shell > .navigation {
 @keyframes guide-cover {
   0%, 12%, 90%, 100% { translate: 0 0; }
   40%, 56% { translate: -3px var(--cover-height); }
+}
+
+/* A familiar guide keeps the same reward and the original 2.7s timeline. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar] {
+    --familiar-time: var(--motion-guide-welcome) var(--motion-easing-gesture) var(--familiar-elapsed) both;
+    overflow: visible;
+    pointer-events: none;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar] .fairy-pose { transform-origin: 26px 38px; }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar][data-beaming] .fairy-base { display: none; }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar][data-fairy="fairy"] .fairy-pose { animation: moa-hello var(--familiar-time); }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar="gold"] { --wave-start: 3px 1px; --wave-angle: -42deg; }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar][data-fairy="fairy"] .moa-right { animation: moa-wave var(--familiar-time); }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar][data-fairy="keeper"] .fairy-pose { animation: lumi-hello var(--familiar-time); }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar="welcome"] .lumi-left { animation: lumi-left var(--familiar-time); }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar="welcome"] .lumi-right { animation: lumi-right var(--familiar-time); }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar="welcome"] .lumi-star {
+    transform-origin: 37px 13.5px;
+    animation: lumi-beacon var(--familiar-time);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar][data-fairy="nari"] .fairy-pose { animation: nari-hello var(--familiar-time); }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-familiar="welcome"] .nari-ring { animation: nari-lower var(--familiar-time); }
+}
+@keyframes moa-hello {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: 0 1px; rotate: -2deg; }
+  50% { translate: 0 -3px; rotate: -5deg; }
+  75% { translate: 0 -1px; rotate: 3deg; }
+}
+@keyframes moa-wave {
+  0%, 16%, 84%, 100% { translate: var(--wave-start, 0 0); rotate: var(--wave-angle, 0deg); }
+  33%, 67% { translate: 7px -3px; rotate: -106deg; }
+  50% { translate: 6px -1px; rotate: -46deg; }
+}
+@keyframes lumi-hello {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: 0 -1px; rotate: -3deg; }
+  50% { translate: 0 2px; rotate: -9deg; }
+  75% { translate: 0 -1px; rotate: -4deg; }
+}
+@keyframes nari-hello {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: 0 1px; rotate: -3deg; }
+  50% { translate: 0 -3px; rotate: 6deg; }
+  75% { translate: 0 2px; rotate: 3deg; }
+}
+@keyframes nari-lower {
+  0%, 100% { translate: 0 -5px; }
+  27%, 84% { translate: 0 1px; }
 }

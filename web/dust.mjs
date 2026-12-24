@@ -3964,7 +3964,11 @@ function openQuestGuide(focusSection){
   $('.modal-card').classList.add('rooms-dialog');
   paintExpansion($('#roomList'));
  }
- if(active==='today')syncGoalPanel($('#goalPanel'));
+ if(active==='today'){
+  const panel=$('#goalPanel');
+  panel.dataset.introAt=String(performance.now());
+  syncGoalPanel(panel);
+ }
  if(focusWishes){
   const target=$('#dailyWishes')||$('#goalPanel [data-claim-wish]');
   if(target){
@@ -4128,6 +4132,8 @@ function updateGoalUI(){
  const html=goalPanelContent();
  if(html===goalHTML)return;
  const expanded=[...panel.querySelectorAll('details[open][data-story-section]')].map(el=>el.dataset.storySection);
+ // A refreshed recommendation replaces the SVG. Resume the same greeting and breath.
+ panel.style.setProperty('--guide-offset',(Number(panel.dataset.introAt)-performance.now())+'ms');
  panel.innerHTML=goalHTML=html;
  for(const el of panel.querySelectorAll('details[data-story-section]'))if(expanded.includes(el.dataset.storySection))el.open=true;
  storyEffects.refresh();

@@ -107,3 +107,14 @@ test('Moa keeps one continuous crest and pivots the feet outside their resting a
   assert.ok(art.includes('<g class="moa-foot-'+side+'"><ellipse '));
  }
 });
+
+test('Lumi and Nari tilt their faces independently of the wings, orbit and limbs',()=>{
+ for(const id of ['keeper','nari']){
+  const art=icon(id),[back,head]=art.split('<g class="guide-head">');
+  assert.ok(head.includes('class="fairy-expression"'));
+  assert.ok(back.includes('class="guide-torso"'));
+  assert.equal(back.match(/class="guide-foot-/g)?.length,2);
+  assert.ok(back.includes(id==='keeper'?'class="lumi-wings"':'class="nari-ring"'));
+  if(id==='nari')assert.ok(head.indexOf('class="nari-wink"')<head.indexOf('class="nari-ring"'));
+ }
+});

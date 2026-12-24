@@ -22,19 +22,34 @@ await Promise.all([[375,'ko','normal'],[1280,'en','normal'],[320,'ko','reduce'],
   const art=button.querySelector('.fairy-art');
   const lift=art.querySelector('.guide-lift');
   const motions=lift.getAnimations();
+  const parts=art.getAnimations({subtree:true});
+  const torso=art.querySelector('.guide-torso');
+  const jointNames=parts.map(a=>a.animationName).filter(name=>/^(lumi-(peek|flutter|kick)|nari-(glance|ponder|reach))$/.test(name));
+  let attached=true;
   const center=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]};
   const sample=t=>{
-   for(const a of motions){a.pause();a.currentTime=t}
+   for(const a of parts){a.pause();a.currentTime=t}
+   if(torso){
+    const r=torso.getBoundingClientRect();
+    for(const el of art.querySelectorAll('.guide-foot-left,.guide-foot-right,.guide-head>path:first-child')){
+     const b=el.getBoundingClientRect();
+     attached&&=b.top<r.bottom && b.bottom>r.top && b.right>r.left && b.left<r.right;
+    }
+   }
    const m=lift.getCTM(),v=art.getCTM();
    const pt=new DOMPoint(28,26).matrixTransform(v.inverse().multiply(m));
    return [pt.x-28,pt.y-26,...center(button)];
   };
   const frames=Array.from({length:41},(_,i)=>sample(i*250));
   const range=frames[0].map((_,i)=>Math.max(...frames.map(f=>f[i]))-Math.min(...frames.map(f=>f[i])));
-  return {id,ground:!!art.querySelector('.guide-ground'),cycles:motions.map(a=>a.effect.getTiming().duration),range};
+  return {id,jointNames,attached,ground:!!art.querySelector('.guide-ground'),cycles:motions.map(a=>a.effect.getTiming().duration),range};
  }),ids);
  const still=mode==='reduce'||mode==='simple';
- for(const {id,ground,cycles,range} of results){
+ for(const {id,jointNames,attached,ground,cycles,range} of results){
+  assert.ok(attached,id);
+  const expected=id==='#adventureDoor'?['lumi-peek','lumi-flutter','lumi-kick','lumi-kick']:
+   id==='#roomQuestGuide'?['nari-ponder','nari-glance','nari-reach']:[];
+  assert.deepEqual(jointNames.sort(),still?[]:expected.sort());
   assert.equal(ground,false);
   assert.deepEqual(range.slice(2),[0,0]);
   if(still){assert.deepEqual(cycles,[]);assert.deepEqual(range,[0,0,0,0])}

@@ -408,7 +408,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 .quest-result {color:var(--color-text-secondary);font-size:var(--text-body)}
 @media(prefers-reduced-motion:no-preference){
  html:not(.reduce-motion,.simple-effects) :is(.nari-track .is-done:last-of-type,.nari-track .is-done:has(+ .is-next),.quest-caption) [data-motion="trace"] {stroke-dasharray:1;animation:draw-check var(--motion-check-complete) both}
- html:not(.reduce-motion,.simple-effects) .nari-track.is-earned .guide-fairy {animation:nari-joy var(--motion-merge-arrive) var(--motion-easing-settle)}
+ html:not(.reduce-motion,.simple-effects) .nari-track.is-earned .guide-fairy svg {animation:nari-joy var(--motion-merge-arrive) var(--motion-easing-settle)}
 }
 @keyframes nari-joy {50%{transform:translateY(-8%) rotate(8deg)}}
 #modal #goalPanel [data-nari-next] {

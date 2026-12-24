@@ -936,6 +936,16 @@ body.modal-open .app-shell > .navigation {
 }
 
 /* Nari's Today card. Keep the frame, title and controls still. */
+#goalPanel .guide-fairy { position: relative; }
+#goalPanel .guide-fairy::before {
+  content: "";
+  position: absolute;
+  inset: 94% 20% -8%;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, var(--color-shadow) 15%, transparent),
+              radial-gradient(ellipse closest-side, var(--color-shadow) 30%, transparent);
+}
+#goalPanel .guide-fairy svg { position: relative; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) #modal:not(.hidden) #goalPanel .guide-fairy {
     --nari-intro: var(--motion-nari-intro) var(--motion-easing-gesture) var(--guide-offset, 0ms);
@@ -946,6 +956,9 @@ body.modal-open .app-shell > .navigation {
   #goalPanel .guide-fairy .fairy-attitude {
     transform-origin: 28px 40px;
     animation: guide-breath var(--motion-nari-breath) var(--nari-drift);
+  }
+  #goalPanel .guide-fairy::before {
+    animation: nari-card-shadow var(--motion-nari-float) var(--nari-drift);
   }
   #goalPanel .guide-fairy .fairy-pose {
     transform-origin: 28px 36px;
@@ -979,6 +992,11 @@ body.modal-open .app-shell > .navigation {
   0%, 100% { translate: 0 0; rotate: 0deg; }
   41% { translate: 0 -1.5px; rotate: -2.2deg; }
   76% { translate: 0 -.3px; rotate: 1deg; }
+}
+@keyframes nari-card-shadow {
+  0%, 100% { opacity: 1; scale: 1; }
+  41% { opacity: .68; scale: .84; }
+  76% { opacity: .94; scale: .97; }
 }
 @keyframes nari-card-wave {
   0%, 12%, 86%, 100% { translate: 0 0; }

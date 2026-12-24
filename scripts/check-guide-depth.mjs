@@ -20,26 +20,27 @@ await Promise.all([[375,'ko','normal'],[1280,'en','normal'],[320,'ko','reduce'],
  const results=await p.evaluate(ids=>ids.map(id=>{
   const button=document.querySelector(id);
   const art=button.querySelector('.fairy-art');
-  const ground=art.querySelector('.guide-ground');
   const lift=art.querySelector('.guide-lift');
-  const [shade]=ground.getAnimations(),[body]=lift.getAnimations();
+  const motions=lift.getAnimations();
   const center=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]};
-  const sample=f=>{
-   for(const a of [shade,body])if(a){a.pause();a.currentTime=f*a.effect.getTiming().duration}
-   return {anchor:center(ground),button:center(button),y:center(lift)[1],opacity:+getComputedStyle(ground).opacity};
+  const sample=t=>{
+   for(const a of motions){a.pause();a.currentTime=t}
+   const m=lift.getCTM(),v=art.getCTM();
+   const pt=new DOMPoint(28,26).matrixTransform(v.inverse().multiply(m));
+   return [pt.x-28,pt.y-26,...center(button)];
   };
-  return {id,visible:getComputedStyle(ground).display,pointer:getComputedStyle(ground).pointerEvents,
-   cycles:[shade,body].map(a=>a?.effect.getTiming().duration||0),low:sample(0),high:sample(id==='#roomQuestGuide'?.29:.5)};
+  const frames=Array.from({length:41},(_,i)=>sample(i*250));
+  const range=frames[0].map((_,i)=>Math.max(...frames.map(f=>f[i]))-Math.min(...frames.map(f=>f[i])));
+  return {id,ground:!!art.querySelector('.guide-ground'),cycles:motions.map(a=>a.effect.getTiming().duration),range};
  }),ids);
  const still=mode==='reduce'||mode==='simple';
- for(const {id,visible,pointer,cycles,low,high} of results){
-  assert.equal(visible,'inline');assert.equal(pointer,'none');
-  assert.deepEqual(low.button,high.button);
-  assert.ok(low.anchor.every((v,i)=>Math.abs(v-high.anchor[i])<.1),id);
-  if(still){assert.deepEqual(cycles,[0,0]);assert.deepEqual(low,high)}
+ for(const {id,ground,cycles,range} of results){
+  assert.equal(ground,false);
+  assert.deepEqual(range.slice(2),[0,0]);
+  if(still){assert.deepEqual(cycles,[]);assert.deepEqual(range,[0,0,0,0])}
   else{
-   assert.ok(cycles[0]>0 && cycles[0]===cycles[1],id);
-   assert.ok(high.y<low.y && high.opacity<low.opacity,id);
+   assert.equal(cycles.length,2);assert.notEqual(cycles[0],cycles[1]);
+   assert.ok(range[0]>4 && range[0]<8 && range[1]>3 && range[1]<6,JSON.stringify({id,range}));
   }
  }
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+width+'.png'});

@@ -355,17 +355,12 @@ body.modal-open .app-shell > .navigation {
 /* Follow the home badges so portraits elsewhere keep their resting face. */
 .dust-room :is(.room-fairy[data-badge="◉"], .adventure-keeper[data-badge]:not([data-badge=""]), .quest-guide.has-reward) .fairy-joy { display: inline; }
 .dust-room :is(.room-fairy[data-badge="◉"], .adventure-keeper[data-badge]:not([data-badge=""]), .quest-guide.has-reward) .fairy-eyes { display: none; }
-/* Stage 7: keep the footprint and the hit target still. */
+/* Drift inside the art without moving the button or its badge. */
 .dust-room :is(.room-fairy, .keeper-character, .quest-guide) > .fairy-art {
   overflow: visible;
   animation: none;
 }
 .dust-room .adventure-keeper .keeper-character { animation: none; }
-.dust-room :is(.room-fairy, .keeper-character, .quest-guide) .guide-ground {
-  display: inline;
-  transform-box: fill-box;
-  transform-origin: center;
-}
 .dust-room .guide-lift { transform-origin: 28px 26px; }
 .dust-room .room-fairy { --lift-cycle: var(--motion-character-notes-slow); }
 .dust-room .keeper-character { --lift-cycle: var(--motion-blink); }
@@ -376,13 +371,10 @@ body.modal-open .app-shell > .navigation {
 .dust-room .quest-guide:not(.has-reward) > .fairy-art {
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-quest-lavender) 34%, transparent));
 }
-@keyframes guide-ground-fade {
-  50% { opacity: .66; scale: .82 .86; }
-}
-@keyframes nari-ground-fade {
-  29% { opacity: .68; scale: .84; }
-  53% { opacity: .86; scale: .93; }
-  71% { opacity: .79; scale: .89; }
+/* Separate periods keep horizontal turns out of step with the rise and fall. */
+@keyframes guide-sway {
+  0%, 100% { transform: translateX(var(--left-edge)); }
+  50% { transform: translateX(var(--right-edge)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .dust-room .fairy-eyes {
@@ -392,17 +384,17 @@ body.modal-open .app-shell > .navigation {
   }
   html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character .fairy-eyes { animation-delay: calc(-1 * var(--motion-fairy-float)); }
   html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide .fairy-eyes { animation-delay: calc(-1 * var(--motion-fairy-wings)); }
-  html:not(.reduce-motion, .simple-effects) .dust-room .guide-ground {
-    animation: guide-ground-fade var(--lift-cycle) var(--motion-easing-gesture) infinite;
-  }
-  html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide .guide-ground {
-    animation-name: nari-ground-fade;
-  }
   html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide .guide-lift {
-    animation: nari-listen var(--lift-cycle) var(--motion-easing-gesture) infinite;
+    --left-edge: -3px;
+    --right-edge: 2px;
+    animation: nari-listen var(--lift-cycle) var(--motion-easing-gesture) infinite,
+               guide-sway calc(2 * var(--motion-character-notes-slow)) var(--motion-easing-gesture) calc(-1 * var(--motion-blink)) infinite;
   }
   html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character .guide-lift {
-    animation: lumi-drift var(--lift-cycle) var(--motion-easing-gesture) infinite;
+    --left-edge: -4px;
+    --right-edge: 3px;
+    animation: lumi-drift var(--lift-cycle) var(--motion-easing-gesture) infinite,
+               guide-sway calc(2 * var(--motion-dust-float)) var(--motion-easing-gesture) calc(-1 * var(--motion-fairy-glance)) infinite;
   }
   html:not(.reduce-motion, .simple-effects) .dust-room .lumi-wings {
     transform-origin: 26px 30px;
@@ -413,7 +405,10 @@ body.modal-open .app-shell > .navigation {
     animation: nari-orbit var(--motion-blink) var(--motion-easing-gesture) infinite;
   }
   html:not(.reduce-motion, .simple-effects) .dust-room .room-fairy .guide-lift {
-    animation: moa-drift var(--lift-cycle) var(--motion-easing-gesture) infinite;
+    --left-edge: -3px;
+    --right-edge: 4px;
+    animation: moa-drift var(--lift-cycle) var(--motion-easing-gesture) infinite,
+               guide-sway calc(2 * var(--motion-nari-float)) var(--motion-easing-gesture) calc(-1 * var(--motion-character-notes)) infinite;
   }
   html:not(.reduce-motion, .simple-effects) .room-fairy :is(.moa-left,.moa-right,.moa-star) {
     transition: translate var(--motion-duration-long1) var(--motion-easing-gesture),
@@ -430,19 +425,26 @@ body.modal-open .app-shell > .navigation {
 }
 @keyframes fairy-blink { 0%, 46%, 50%, 100% { scale: 1; } 48% { scale: 1 .08; } }
 @keyframes nari-listen {
-  29% { translate: -.7px -2.1px; rotate: -2deg; }
-  53% { translate: 0 -.9px; rotate: 1deg; }
-  71% { translate: .5px -1.4px; rotate: 1.5deg; }
+  0%, 100% { translate: 0 1px; rotate: 1.4deg; }
+  46% { translate: 0 -3px; rotate: -2deg; }
 }
 @keyframes nari-orbit { 50% { rotate: 4deg; } }
-@keyframes lumi-drift { 50% { translate: 0 -2.5px; rotate: 2deg; } }
+@keyframes lumi-drift {
+  0%, 100% { translate: 0 1px; rotate: -2deg; }
+  32% { translate: 0 -4px; rotate: 3deg; }
+  59% { translate: 0 -.5px; rotate: -1deg; }
+  75% { translate: 0 -2px; rotate: 1deg; }
+}
 @keyframes lumi-breathe {
   19% { scale: 1.03 1.16; }
   38% { scale: .96 .91; }
   54% { scale: 1.02 1.09; }
   83% { scale: .98 .96; }
 }
-@keyframes moa-drift { 50% { translate: 0 -2px; rotate: -1.5deg; } }
+@keyframes moa-drift {
+  0%, 100% { translate: 0 1px; rotate: 1.5deg; }
+  54% { translate: 0 -3.5px; rotate: -2.5deg; }
+}
 @keyframes moa-hop {
   12% { translate: 0 .6px; scale: 1.02 .97; }
   35% { translate: 0 -3px; rotate: 2deg; scale: .99 1.02; }
@@ -971,16 +973,6 @@ body.modal-open .app-shell > .navigation {
 }
 
 /* Nari's Today card. Keep the frame, title and controls still. */
-#goalPanel .guide-fairy { position: relative; }
-#goalPanel .guide-fairy::before {
-  content: "";
-  position: absolute;
-  inset: 94% 20% -8%;
-  pointer-events: none;
-  background: radial-gradient(ellipse closest-side, var(--color-shadow) 15%, transparent),
-              radial-gradient(ellipse closest-side, var(--color-shadow) 30%, transparent);
-}
-#goalPanel .guide-fairy svg { position: relative; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) #modal:not(.hidden) #goalPanel .guide-fairy {
     --nari-intro: var(--motion-nari-intro) var(--motion-easing-gesture) var(--guide-offset, 0ms);
@@ -992,12 +984,10 @@ body.modal-open .app-shell > .navigation {
     transform-origin: 28px 40px;
     animation: guide-breath var(--motion-nari-breath) var(--nari-drift);
   }
-  #goalPanel .guide-fairy::before {
-    animation: nari-card-shadow var(--motion-nari-float) var(--nari-drift);
-  }
   #goalPanel .guide-fairy .fairy-pose {
     transform-origin: 28px 36px;
-    animation: nari-card-float var(--motion-nari-float) var(--nari-drift);
+    animation: nari-card-float var(--motion-nari-float) var(--nari-drift),
+               nari-card-sway calc(2 * var(--motion-blink)) var(--nari-drift);
   }
   #goalPanel .guide-fairy .fairy-eyes {
     transform-box: fill-box;
@@ -1023,15 +1013,14 @@ body.modal-open .app-shell > .navigation {
   }
   #goalPanel .is-earned .guide-fairy .nari-right { animation: none; }
 }
+@keyframes nari-card-sway {
+  0%, 100% { transform: translateX(1.6px); }
+  50% { transform: translateX(-1.6px); }
+}
 @keyframes nari-card-float {
   0%, 100% { translate: 0 0; rotate: 0deg; }
-  41% { translate: 0 -1.5px; rotate: -2.2deg; }
+  41% { translate: 0 -2.4px; rotate: -2.2deg; }
   76% { translate: 0 -.3px; rotate: 1deg; }
-}
-@keyframes nari-card-shadow {
-  0%, 100% { opacity: 1; scale: 1; }
-  41% { opacity: .68; scale: .84; }
-  76% { opacity: .94; scale: .97; }
 }
 @keyframes nari-card-wave {
   0%, 12%, 86%, 100% { translate: 0 0; }

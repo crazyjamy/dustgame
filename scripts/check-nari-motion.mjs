@@ -38,7 +38,7 @@ try{
    const q=sel=>el.querySelector(sel);
    const rect=node=>{const {x,y,width,height}=node.getBoundingClientRect();return [x,y,width,height]};
    const shade=getComputedStyle(el,'::before');
-   return {shadow:[shade.backgroundImage,shade.pointerEvents,+shade.opacity,shade.scale],layout:[el,el.parentElement.querySelector('h3'),el.closest('#goalPanel').querySelector('button')].map(rect),
+   return {shadow:shade.content,sway:getComputedStyle(q('.fairy-pose')).transform,layout:[el,el.parentElement.querySelector('h3'),el.closest('#goalPanel').querySelector('button')].map(rect),
     rings:[...el.querySelectorAll('.nari-ring')].map(r=>getComputedStyle(r).rotate),
     smile:getComputedStyle(q('.fairy-joy')).display==='none'?0:+getComputedStyle(q('.fairy-joy')).opacity,
     names:el.getAnimations({subtree:true}).map(a=>a.animationName).filter(Boolean)};
@@ -60,12 +60,11 @@ try{
   await p.waitForTimeout(1250);
   const end=await snapshot();
   assert.deepEqual(start.layout,end.layout);
-  assert.match(start.shadow[0],/radial-gradient/);
-  assert.equal(start.shadow[1],'none');
+  assert.equal(start.shadow,'none');
   if(animated){
-   assert.ok(start.names.includes('nari-card-shadow'));
-   assert.ok(start.shadow[2]>end.shadow[2] && +start.shadow[3]>+end.shadow[3]);
-  }else assert.deepEqual(end.shadow.slice(2),[1,'none']);
+   assert.ok(start.names.includes('nari-card-sway'));
+   assert.notEqual(start.sway,end.sway);
+  }else assert.equal(start.sway,'none');
   assert.equal(end.smile,0);
   assert.equal(end.rings[0],end.rings[1]);
   if(animated)assert.notEqual(start.rings[0],end.rings[0]);
@@ -77,7 +76,7 @@ try{
   await p.click('#modal .close');
   await p.locator('#modal.hidden').waitFor({state:'attached'});
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({width,height,locale,mode,portrait:start.layout[0],shade:[start.shadow.slice(2),end.shadow.slice(2)],ring:[start.rings,end.rings],stable:true}));
+  console.log(JSON.stringify({width,height,locale,mode,portrait:start.layout[0],sway:[start.sway,end.sway],ring:[start.rings,end.rings],stable:true}));
   await p.close();
  }
 }finally{await browser.close()}

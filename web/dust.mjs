@@ -3306,6 +3306,8 @@ function speechDrift(star){
  return {dx:m.m41,dy:m.m42,lo:Math.min(0,drift),hi:Math.max(0,drift),v:SPEECH_DRIFT_Y};
 }
 function driftPath(r,d){
+ // A hidden bubble (width 0) stays empty, so it is never fitted (or collapsed) while hidden.
+ if(!r.width)return r;
  return {left:r.left-d.dx+d.lo,right:r.right-d.dx+d.hi,top:r.top-d.dy-d.v,bottom:r.bottom-d.dy+d.v,width:r.width+d.hi-d.lo,height:r.height+2*d.v};
 }
 function fitRoomSpeech(){
@@ -3337,7 +3339,7 @@ function fitRoomSpeech(){
     // Too close even for that: the narrowest bubble at the room edge. It may touch the gap at the
     // far end of the drift, but overlaps less than a bubble fitted to the resting place.
     const narrow=Math.min(SPEECH_MIN_WIDTH,Math.floor(box.width-span));
-    if(span&&space>=narrow){const start=toLeft?room.left+edge:room.right-edge-narrow-span;width=narrow+'px';left=(el.offsetLeft+start-box.left)+'px';}
+    if(span&&narrow>0&&space>=narrow){const start=toLeft?room.left+edge:room.right-edge-narrow-span;width=narrow+'px';left=(el.offsetLeft+start-box.left)+'px';}
    }
   }
  }

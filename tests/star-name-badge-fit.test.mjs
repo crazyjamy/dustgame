@@ -31,6 +31,9 @@ test('QA-015 동작 켬: 말풍선 위치는 별이 쉬는 자리에서 재고, 
  assert.match(fit,/const rect=driftPath\(el\.getBoundingClientRect\(\),drift\);/);
  // 범위 전체를 피할 수 없으면 최소 폭 말풍선을 방 가장자리에 둔다(말풍선이 커지지는 않는다).
  assert.match(fit,/const narrow=Math\.min\(SPEECH_MIN_WIDTH,Math\.floor\(box\.width-span\)\);/);
+ // 숨은 말풍선(폭 0)은 움직임 폭을 더하지 않아 폭 0으로 접히지 않는다.
+ assert.match(fit,/function driftPath\(r,d\)\{[^}]*if\(!r\.width\)return r;/);
+ assert.match(fit,/if\(span&&narrow>0&&space>=narrow\)/);
  // 첫 화면보다 늦게 초기화되는 최상위 상수를 쓰지 않는다.
  assert.doesNotMatch(src,/^const SPEECH_DRIFT_Y/m);
 });

@@ -35,7 +35,7 @@ for(const [width,locale,mode] of [[375,'ko',1],[390,'en',9],[360,'ko',24],[320,'
   const near=await p.evaluate(()=>[...document.querySelectorAll('[data-near-star]')].map(el=>[el.dataset.fairy,el.getAnimations({subtree:true}).map(a=>a.animationName)]));
   assert.deepEqual(near.map(x=>x[0]),[id]);
   assert(near[0][1].includes(anim),anim);
-  if(process.env.SHOTS&&width===375)await p.screenshot({path:process.env.SHOTS'/near-'+id+'.png'});
+  if(process.env.SHOTS&&width===375)await p.screenshot({path:process.env.SHOTS+'/near-'+id+'.png'});
  }
  await touch('touchMove',moa[0]-75,moa[1]);
  await p.waitForTimeout(450);

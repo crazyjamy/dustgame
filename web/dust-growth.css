@@ -934,3 +934,56 @@ body.modal-open .app-shell > .navigation {
   0%, 100% { translate: 0 -5px; }
   27%, 84% { translate: 0 1px; }
 }
+
+/* Nari's Today card. Keep the frame, title and controls still. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) #modal:not(.hidden) #goalPanel .guide-fairy {
+    --nari-intro: var(--motion-nari-intro) var(--motion-easing-gesture) var(--guide-offset, 0ms);
+    --nari-drift: var(--motion-easing-gesture) var(--guide-offset, 0ms) infinite;
+  }
+  #goalPanel .guide-fairy svg { overflow: visible; pointer-events: none; }
+  #goalPanel .guide-fairy :is(.nari-left,.nari-right) { stroke: none; }
+  #goalPanel .guide-fairy .fairy-attitude {
+    transform-origin: 28px 40px;
+    animation: guide-breath var(--motion-nari-breath) var(--nari-drift);
+  }
+  #goalPanel .guide-fairy .fairy-pose {
+    transform-origin: 28px 36px;
+    animation: nari-card-float var(--motion-nari-float) var(--nari-drift);
+  }
+  #goalPanel .guide-fairy .fairy-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fairy-blink var(--motion-blink) var(--nari-drift), nari-card-eyes var(--nari-intro);
+  }
+  html:not(.reduce-motion, .simple-effects) #modal:not(.hidden) #goalPanel .guide-fairy .fairy-joy {
+    display: inline;
+    opacity: 0;
+    animation: nari-card-smile var(--nari-intro);
+  }
+  #goalPanel .guide-fairy .nari-ring {
+    transform-origin: 28px 22px;
+    animation: nari-orbit var(--motion-blink) var(--nari-drift);
+  }
+  #goalPanel .guide-fairy .nari-gem {
+    transform-origin: 43px 29px;
+    animation: nari-roll var(--motion-blink) var(--nari-drift);
+  }
+  /* The earned journey already has its own bounce. */
+  #goalPanel .guide-intro .guide-fairy .nari-right {
+    animation: nari-card-wave var(--nari-intro);
+  }
+  #goalPanel .is-earned .guide-fairy .nari-right { animation: none; }
+}
+@keyframes nari-card-float {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  41% { translate: 0 -1.5px; rotate: -2.2deg; }
+  76% { translate: 0 -.3px; rotate: 1deg; }
+}
+@keyframes nari-card-wave {
+  0%, 12%, 86%, 100% { translate: 0 0; }
+  36%, 64% { translate: 3.5px -5px; }
+  50% { translate: 4.5px -2px; }
+}
+@keyframes nari-card-eyes { 0%, 12%, 82%, 100% { opacity: 1; } 20%, 74% { opacity: 0; } }
+@keyframes nari-card-smile { 0%, 12%, 82%, 100% { opacity: 0; } 20%, 74% { opacity: 1; } }

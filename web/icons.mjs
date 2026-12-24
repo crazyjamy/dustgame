@@ -66,9 +66,12 @@ const materialShapes = {
 
 // The guides share glassy highlights, a warm rim and the same facial proportions.
 const FAIRIES = {
- keeper: {light:'#efffff',color:'#77ddff',shade:'#5551a5',x:23,y:25},
- nari: {light:'#fff2ff',color:'#e4a6fc',shade:'#693d9f',x:28,y:19}
+ keeper: {light:'#efffff',color:'#a2dcef',shade:'#8286b6',x:23,y:25},
+ nari: {light:'#fff2ff',color:'#ddbfef',shade:'#997cb7',x:28,y:19}
 };
+function foreheadLight(x,y,angle){
+ return `<g transform="translate(${x} ${y}) rotate(${angle})"><ellipse class="fairy-sheen" rx="3.1" ry=".9" fill="#fff" opacity=".26"/></g>`;
+}
 let fairySerial=0;
 export function fairyArt(id,cls=''){
  if(id==='fairy')return cometMoa('fairy-fairy-'+(++fairySerial),cls);
@@ -91,9 +94,9 @@ export function fairyArt(id,cls=''){
    <stop stop-color="${light}"/><stop offset=".45" stop-color="${color}"${moon?' class="lumi-light"':''}/><stop offset="1" stop-color="${color}" stop-opacity="0"/>
   </radialGradient>
   ${moon?`<radialGradient id="${key}-hands" cx="33%" cy="18%" r="90%">
-   <stop stop-color="#f7ffff"/><stop offset=".4" stop-color="#88e5ff"/><stop offset="1" stop-color="#6f82de"/>
+   <stop stop-color="#f7ffff"/><stop offset=".4" stop-color="#b1e3ef"/><stop offset="1" stop-color="#929fd0"/>
   </radialGradient>`:''}
-  <linearGradient id="${key}-ring" x2="1" y2="0"><stop stop-color="#ad97ff"/><stop offset=".45" stop-color="#fff3ce"/><stop offset="1" stop-color="#ffc4eb"/></linearGradient>
+  <linearGradient id="${key}-ring" x2="1" y2="0"><stop stop-color="#b6a8e3"/><stop offset=".45" stop-color="#fff3ce"/><stop offset="1" stop-color="#eec5de"/></linearGradient>
  </defs>
  <g class="guide-lift"><g class="fairy-pose"><g class="fairy-attitude">
   ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><g class="guide-follow"><path d="M16 34C3 38 -3 19 3 21Q11 23 16 34Z"/><path d="M32 26C59 3 55 34 32 34Z"/></g></g>`:ring(false)}
@@ -104,11 +107,11 @@ export function fairyArt(id,cls=''){
   <g class="guide-head">
   <path d="${silhouette}" fill="${fill}" stroke="${light}" stroke-width=".25"/>
   <path d="${silhouette}" fill="${glow}"/>
-  <ellipse cx="${x-8}" cy="10" rx="4.3" ry="1.3" transform="rotate(-30 ${x-8} 10)" fill="#fff" opacity=".9"/>
-  <g fill="#fffbd5"><circle cx="${x-12}" cy="15" r=".75"/><circle cx="${x+1}" cy="9" r=".5"/>
+  ${foreheadLight(x-8,10,-30)}
+  <g fill="#fffbd5" opacity=".74"><circle cx="${x-12}" cy="15" r=".75"/><circle cx="${x+1}" cy="9" r=".5"/>
   ${moon?'<path class="lumi-star" d="M37 7L38.5 12L43 13.5L38.5 15L37 20L35.5 15L31 13.5L35.5 12Z"/><circle class="lumi-dust" cx="44" cy="7" r=".9"/>':'<path d="M35 7L36 10L39 11L36 12L35 15L34 12L31 11L34 10Z"/>'}</g>
   <g transform="translate(${x} ${y})">
-   <g fill="#ff7494" opacity=".64"><ellipse cx="-10" cy="4" rx="3" ry="1.7"/><ellipse cx="10" cy="4" rx="3" ry="1.7"/></g>
+   <g fill="#ef839f" opacity=".42"><ellipse cx="-10" cy="4" rx="3" ry="1.7"/><ellipse cx="10" cy="4" rx="3" ry="1.7"/></g>
    <g class="fairy-base"><g class="fairy-eyes" fill="#301d4d">
     <ellipse cx="-6" rx="2.1" ry="3.45"/><ellipse cx="6" rx="2.1" ry="3.45"/>
     <g fill="white"><circle cx="-6.5" cy="-1.3" r=".92"/><circle cx="5.5" cy="-1.3" r=".92"/></g>
@@ -137,23 +140,23 @@ function cometMoa(key,cls){
  return `<svg class="material-icon fairy-art comet-moa ${cls}" data-fairy="fairy" viewBox="0 0 56 52" fill="none" stroke="none" aria-hidden="true">
  <defs>
   <radialGradient id="${key}" cx="54%" cy="47%" r="57%">
-   <stop stop-color="#693667"/><stop offset=".44" stop-color="#ad476b" class="moa-warm" style="--moa-base:#ad476b;--moa-gold:#ca704d"/><stop offset=".76" stop-color="#ff8163" class="moa-warm" style="--moa-base:#ff8163;--moa-gold:#ffb447"/><stop offset=".92" stop-color="#ffc262"/><stop offset="1" stop-color="#fff1ac"/>
+   <stop stop-color="#956784"/><stop offset=".44" stop-color="#c37b89" class="moa-warm" style="--moa-base:#c37b89;--moa-gold:#ca704d"/><stop offset=".76" stop-color="#f6a084" class="moa-warm" style="--moa-base:#f6a084;--moa-gold:#ffb447"/><stop offset=".92" stop-color="#ffc262"/><stop offset="1" stop-color="#fff1ac"/>
   </radialGradient>
   <linearGradient id="${key}-jelly" x2=".8" y2="1">
-   <stop stop-color="#fff7c0"/><stop offset=".32" stop-color="#ffb755"/><stop offset=".67" stop-color="#f17375" class="moa-warm" style="--moa-base:#f17375;--moa-gold:#ffac51"/><stop offset="1" stop-color="#ffe59a"/>
+   <stop stop-color="#fff7c0"/><stop offset=".32" stop-color="#f8c685"/><stop offset=".67" stop-color="#e99491" class="moa-warm" style="--moa-base:#e99491;--moa-gold:#ffac51"/><stop offset="1" stop-color="#ffe59a"/>
   </linearGradient>
   <linearGradient id="${key}-crown-light" gradientUnits="userSpaceOnUse" x1="0" y1="-3" x2="0" y2="38">
-   <stop stop-color="#ffec97"/><stop offset=".11" stop-color="#ffac5d"/>
-   <stop offset=".22" stop-color="#ac4869"/><stop offset=".38" stop-color="#6f3363"/>
-   <stop offset=".59" stop-color="#ae4d71" class="moa-warm" style="--moa-base:#ae4d71;--moa-gold:#ca704d"/>
-   <stop offset=".86" stop-color="#ff9460"/><stop offset="1" stop-color="#ffdb83"/>
+   <stop stop-color="#ffe7ae"/><stop offset=".11" stop-color="#f6bc84"/>
+   <stop offset=".22" stop-color="#c77f8d"/><stop offset=".38" stop-color="#996685"/>
+   <stop offset=".59" stop-color="#c48192" class="moa-warm" style="--moa-base:#c48192;--moa-gold:#ca704d"/>
+   <stop offset=".86" stop-color="#f6a882"/><stop offset="1" stop-color="#f8daa1"/>
   </linearGradient>
   <linearGradient id="${key}-crown-edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="19">
    <stop stop-color="#fff8c0"/><stop offset=".6" stop-color="#ffbe72"/><stop offset="1" stop-color="#ff9954" stop-opacity="0"/>
   </linearGradient>
   <radialGradient id="${key}-face-light" gradientUnits="userSpaceOnUse" cx="20" cy="34" r="23">
-   <stop stop-color="#fff7a6"/><stop offset=".48" stop-color="#ffb06c" stop-opacity=".91"/>
-   <stop offset=".82" stop-color="#ff8777" stop-opacity=".54"/><stop offset="1" stop-color="#ff7e70" stop-opacity="0"/>
+   <stop stop-color="#fff7a6"/><stop offset=".48" stop-color="#f6bf91" stop-opacity=".91"/>
+   <stop offset=".82" stop-color="#efa198" stop-opacity=".54"/><stop offset="1" stop-color="#efa198" stop-opacity="0"/>
   </radialGradient>
  </defs>
  <g class="guide-lift"><g class="fairy-pose"><g class="fairy-attitude"><g class="moa-rest">
@@ -173,9 +176,9 @@ function cometMoa(key,cls){
     <circle class="moa-spark" cx="50" cy="-.5" r=".56" fill="#ffe89a"/>
    </g></g>
    <path d="M5 23Q7 9 23 9Q15 11 12 16Z" fill="#ffba69" opacity=".55"/>
-   <ellipse cx="14" cy="13.4" rx="4.5" ry="1.45" transform="rotate(-26 14 13.4)" fill="#fff9d5"/>
-  <g fill="#fffac1"><circle cx="8" cy="19" r=".8"/><circle cx="24" cy="14" r=".56"/><circle cx="34" cy="16" r=".5"/><path class="moa-glint" d="M30 14L30.6 16.4L33 17L30.6 17.5L30 20L29.4 17.5L27 17L29.4 16.4Z"/></g>
-  <g fill="#ff5367" opacity=".56"><ellipse cx="10" cy="29" rx="3" ry="1.7"/><ellipse cx="31" cy="29" rx="3" ry="1.7"/></g>
+   ${foreheadLight(14,13.4,-26)}
+  <g fill="#fffac1" opacity=".74"><circle cx="8" cy="19" r=".8"/><circle cx="24" cy="14" r=".56"/><circle cx="34" cy="16" r=".5"/><path class="moa-glint" d="M30 14L30.6 16.4L33 17L30.6 17.5L30 20L29.4 17.5L27 17L29.4 16.4Z"/></g>
+  <g fill="#ed7881" opacity=".38"><ellipse cx="10" cy="29" rx="3" ry="1.7"/><ellipse cx="31" cy="29" rx="3" ry="1.7"/></g>
   <g class="moa-freckles" fill="#fff2b2" display="none">
    <circle cx="9" cy="28.6" r=".58"/><circle cx="11" cy="29.3" r=".5"/>
    <circle cx="30" cy="29.3" r=".5"/><circle cx="32" cy="28.6" r=".58"/>

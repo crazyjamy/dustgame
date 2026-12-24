@@ -118,3 +118,13 @@ test('Lumi and Nari tilt their faces independently of the wings, orbit and limbs
   if(id==='nari')assert.ok(head.indexOf('class="nari-wink"')<head.indexOf('class="nari-ring"'));
  }
 });
+
+test('each fairy has one subdued reflection with motion only when effects are enabled',()=>{
+ for(const id of ['keeper','fairy','nari']){
+  const art=icon(id);
+  assert.equal(art.match(/class="fairy-sheen"/g)?.length,1);
+  assert.match(art,/class="fairy-sheen"[^>]*opacity="\.26"/);
+ }
+ const css=readFileSync(new URL('../web/dust-growth.css',import.meta.url),'utf8');
+ assert.match(css,/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*html:not\(\.reduce-motion, \.simple-effects\) \.fairy-art \.fairy-sheen/);
+});

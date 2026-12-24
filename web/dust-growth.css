@@ -1300,3 +1300,16 @@ body:has(> .quest-receipt) #modal .return-guide :is(.fairy-pose,.lumi-wings) {
   animation-play-state: paused;
 }
 [data-panel-fairy][data-mood="shy"] .nari-ring { translate: 0 -1px; }
+
+/* Slide the reflection along the forehead's local tilt. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .fairy-art .fairy-sheen {
+    animation: fairy-sheen calc(2 * var(--sheen-cycle, var(--motion-fairy-float))) var(--motion-easing-gesture) infinite;
+  }
+  .fairy-art[data-fairy="keeper"] { --sheen-cycle: var(--motion-fairy-float-slow); }
+  .fairy-art[data-fairy="nari"] { --sheen-cycle: var(--motion-nari-float); }
+}
+@keyframes fairy-sheen {
+  0%, 100% { opacity: .17; transform: translateX(-.65px) scaleX(.85); }
+  50% { opacity: .35; transform: translateX(.65px); }
+}

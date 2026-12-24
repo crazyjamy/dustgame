@@ -1245,3 +1245,58 @@ body.modal-open .app-shell > .navigation {
 }
 :is(.simple-effects,.reduce-motion) .quest-guide [data-celebrating]:is([data-mood="shy"],[data-mood="eager"]) .nari-wink { display: none; }
 :is(.simple-effects,.reduce-motion) .quest-guide [data-celebrating]:is([data-mood="shy"],[data-mood="eager"]) .fairy-expression { display: inline; }
+
+/* Popup portraits use their own pose. Only the SVG interior moves. */
+[data-panel-fairy] { pointer-events: none; overflow: visible; }
+[data-panel-fairy]:not([data-mood="joy"],[data-mood="calm"]) .fairy-base,
+[data-panel-fairy][data-mood="joy"] .fairy-eyes { display: none; }
+[data-panel-fairy][data-mood="joy"] .fairy-joy { display: inline; }
+#modal .star-greeting { position: relative; }
+#modal .discovery-guide:not([data-panel-fairy]) { display: none; }
+#modal .star-greeting .discovery-guide {
+  position: absolute;
+  inset-inline-end: 0;
+  top: min(72px,12svh);
+  translate: 0 -50%;
+  width: clamp(0px,calc(50% - min(72px,12svh) - 4px),56px);
+  height: auto;
+}
+#modal .trip-return .trip-heading > div { min-width: 0; overflow-wrap: anywhere; }
+#modal .trip-return .return-guide {
+  margin-inline-start: auto;
+  flex: none;
+  width: min(18%,52px);
+  height: auto;
+}
+.quest-medal .receipt-guide {
+  position: absolute;
+  inset-inline-start: 100%;
+  bottom: 0;
+  width: min(42%,16vw);
+  pointer-events: none;
+}
+.receipt-guide svg { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion,.simple-effects) [data-panel-fairy] {
+    --panel-loop: var(--motion-easing-gesture) infinite;
+  }
+  html:not(.reduce-motion,.simple-effects) [data-panel-fairy="intro"] {
+    --panel-hello: var(--motion-nari-intro) var(--motion-easing-gesture);
+  }
+  [data-panel-fairy][data-fairy="fairy"] { --panel-cycle: var(--motion-moa-breath); }
+  [data-panel-fairy][data-fairy="keeper"] { --panel-cycle: var(--motion-lumi-breath); }
+  [data-panel-fairy] .fairy-pose {
+    transform-origin: 26px 36px;
+    animation: nari-card-float var(--panel-cycle,var(--motion-nari-float)) var(--panel-loop);
+  }
+  [data-panel-fairy] .moa-crown { animation: moa-flicker var(--motion-moa-breath) var(--panel-loop); }
+  [data-panel-fairy] .moa-right { transform-origin: 26px 38px; animation: moa-wave var(--panel-hello); }
+  [data-panel-fairy] .lumi-wings { animation: lumi-flutter var(--panel-hello); }
+  [data-panel-fairy] .nari-ring { animation: nari-orbit var(--motion-blink) var(--panel-loop); }
+  [data-panel-fairy] .nari-right { animation: nari-card-wave var(--panel-hello); }
+}
+/* The first-trip medal can cover the whole return card until dismissal. */
+body:has(> .quest-receipt) #modal .return-guide :is(.fairy-pose,.lumi-wings) {
+  animation-play-state: paused;
+}
+[data-panel-fairy][data-mood="shy"] .nari-ring { translate: 0 -1px; }

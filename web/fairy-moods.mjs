@@ -12,6 +12,16 @@ const resultFaces={
  mission:{wish:'shy',theme:'eager'}
 };
 const reward=e=>e==='gold'||e==='return'||e==='mission';
+// Panels use the same faces without consuming a queued room reaction.
+function reactionMood(event,id,result){
+ return resultFaces[event]?.[result]??reactions[event][id];
+}
+export function panelFairy(svg,event,result,seen){
+ const id=svg.dataset.fairy;
+ showMood(svg,reactionMood(event,id,result));
+ svg.dataset.panelFairy=seen?.has(id)?'rest':'intro';
+ seen?.add(id);
+}
 const idle={
  fairy:['bored','shy','eager','sleep','surprise'],
  keeper:['eager','bored','surprise','sleep','shy'],
@@ -36,8 +46,8 @@ export function fairyDirector(now,localHour,familiar=()=>false){
  }
  function signal(event,t,result){
   touch(t);
-  for(const [id,base] of Object.entries(reactions[event])){
-   const last=pending.get(id),mood=resultFaces[event]?.[result]??base;
+  for(const id of Object.keys(reactions[event])){
+   const last=pending.get(id),mood=reactionMood(event,id,result);
    // Shared reactions yield to individual rewards.
    if(!reward(event)){
     const current=active.get(id);

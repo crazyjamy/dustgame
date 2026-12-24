@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fairyDirector,moods,showMood,updateFairies,startFairyGaze} from '../web/fairy-moods.mjs';
+import {fairyDirector,moods,panelFairy,showMood,updateFairies,startFairyGaze} from '../web/fairy-moods.mjs';
 import {icon} from '../web/icons.mjs';
 const all=new Set(['fairy','keeper','nari']),none=new Set();
 test('each guide has eight moods with a single face slot and distinct eye shapes',()=>{
@@ -371,5 +371,19 @@ test('saved results preserve reward timing and take priority over shared reactio
   assert.equal(d.frame(250,all,all).nari,expected);
   assert.equal(d.event('nari'),'mission');
   assert.equal(d.frame(2950,all,none).nari,'calm');
+ }
+});
+
+test('panel portraits share result faces without consuming the queued room event',()=>{
+ const seen=new Set(),d=fairyDirector(0);
+ for(const [id,event,result] of [['keeper','return','find'],['fairy','discovery'],['nari','mission','wish']]){
+  const art={dataset:{fairy:id},querySelector:()=>({})};
+  d.signal(event,0,result);
+  panelFairy(art,event,result,seen);
+  assert.equal(art.dataset.panelFairy,'intro');
+  assert.equal(art.dataset.mood,d.frame(500,all,none)[id]);
+  panelFairy(art,'welcome',undefined,seen);
+  assert.equal(art.dataset.panelFairy,'rest');
+  assert.equal(d.event(id),event);
  }
 });

@@ -305,3 +305,36 @@ test('rebuilt routine resumes from elapsed time and touching a star restores gaz
  assert.equal(svg.dataset.routine,undefined);
  assert.equal(svg.dataset.resting,'');
 });
+
+test('a close encounter has a smaller range than gaze and clears on cancellation',()=>{
+ const svg={dataset:{fairy:'fairy'},style:{setProperty(){},removeProperty(){}},
+  getBoundingClientRect:()=>({left:75,top:75,width:50,height:50})};
+ const g=startFairyGaze({getElementById:id=>id==='fairyCollect'?{querySelector:()=>svg}:null});
+ g.follow(0,100);
+ assert.equal(svg.dataset.watching,'');assert.equal(svg.dataset.nearStar,undefined);
+ g.follow(35,100);assert.equal(svg.dataset.nearStar,'');
+ g.follow(25,100);assert.equal(svg.dataset.nearStar,'');
+ g.follow(10,100);assert.equal(svg.dataset.nearStar,undefined);
+ g.follow(100,100);g.clear();assert.equal(svg.dataset.nearStar,undefined);
+});
+
+test('growth yields to queued and active rewards, and touch stops only the growth gesture',()=>{
+ const d=fairyDirector(0);
+ d.signal('gold',1);d.frame(2,all,none);
+ d.signal('mission',3);d.signal('merge',4);d.frame(5,all,none);
+ assert.deepEqual([...all].map(id=>d.event(id)),['gold','merge','mission']);
+ assert.ok(d.touch(20));
+ assert.deepEqual([...all].map(id=>d.event(id)),['gold',undefined,'mission']);
+});
+
+test('a growth reaction resumes on redraw and never starts a mission clap',()=>{
+ const make=()=>({dataset:{fairy:'nari'},closest:()=>null,querySelector:()=>({}),style:{setProperty(k,v){this[k]=v}}});
+ let svg=make();
+ const root={getElementById:id=>id==='roomQuestGuide'?{querySelector:()=>svg}:null};
+ const d=fairyDirector(0);
+ d.signal('merge',50);updateFairies(root,d,500);
+ assert.equal(svg.dataset.growth,'500');assert.equal(svg.dataset.celebrating,undefined);
+ svg=make();updateFairies(root,d,1350);assert.equal(svg.style['--growth-elapsed'],'-850ms');
+ updateFairies(root,d,1500,false);assert.equal(svg.dataset.growth,undefined);
+ updateFairies(root,d,3200);assert.equal(svg.dataset.resting,'');
+});

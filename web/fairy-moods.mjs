@@ -21,7 +21,7 @@ export function fairyDirector(now,localHour,familiar=()=>false){
  function touch(t){
   next=t+8000;
   let interrupted=false;
-  for(const [id,item] of active)if(item.idle){
+  for(const [id,item] of active)if(item.idle||item.event==='merge'){
    active.delete(id);
    interrupted=true;
   }
@@ -31,6 +31,12 @@ export function fairyDirector(now,localHour,familiar=()=>false){
   touch(t);
   for(const [id,mood] of Object.entries(reactions[event])){
    const last=pending.get(id);
+   // A merge must not replace a reward already playing or waiting for the room.
+   if(event==='merge'){
+    const current=active.get(id);
+    const reward=e=>e==='gold'||e==='return'||e==='mission';
+    if((reward(last?.event)&&last.expiry>=t)||(reward(current?.event)&&current.until>t))continue;
+   }
    if(event==='welcome'&&last?.event==='return'&&last.expiry>=t)continue;
    pending.set(id,{event,mood,expiry:t+120000});
   }
@@ -129,6 +135,13 @@ export function updateFairies(root,director,t,allowMotion=true){
  for(const svg of icons){
   const id=svg.dataset.fairy,mood=frame[id];
   const event=director.event(id);
+  if(event==='merge'&&allowMotion){
+   const start=director.started(id);
+   if(svg.dataset.growth!==String(start)){
+    svg.style.setProperty('--growth-elapsed',(start-t)+'ms');
+    svg.dataset.growth=String(start);
+   }
+  }else if(svg.dataset.growth!==undefined)delete svg.dataset.growth;
   if(event==='stretch'||event==='yawn'){
    if(svg.dataset.routine!==event){
     svg.style.setProperty('--routine-elapsed',(director.started(id)-t)+'ms');
@@ -191,13 +204,14 @@ export function startFairyGaze(root){
   if(!width||!height)continue;
   const kind=svg.dataset.fairy;
   guides.push({svg,kind,x:left+width/2,y:top+height/2,
-   range:width*(kind==='nari'?2.15:3),margin:width*.32});
+   range:width*(kind==='nari'?2.15:3),near:width*1.35,margin:width*.32});
  }
  let current;
  function clear(){
   if(!current)return;
   const {svg}=current;
   delete svg.dataset.watching;
+  delete svg.dataset.nearStar;
   for(const key of ['--look-x','--look-y','--look-tilt'])svg.style.removeProperty(key);
   current=null;
  }
@@ -218,7 +232,12 @@ export function startFairyGaze(root){
   }
   if(!current)return;
   const {svg,kind}=current,dx=x-current.x,dy=y-current.y;
-  const length=Math.max(24,Math.hypot(dx,dy));
+  const distance=Math.hypot(dx,dy);
+  // A wider exit radius prevents jitter at the edge of the greeting.
+  if(svg.dataset.nearStar===undefined){
+   if(distance<=current.near)svg.dataset.nearStar='';
+  }else if(distance>current.near+current.margin)delete svg.dataset.nearStar;
+  const length=Math.max(24,distance);
   const reach=kind==='fairy'?2:1.5;
   svg.style.setProperty('--look-x',(reach*dx/length).toFixed(2)+'px');
   svg.style.setProperty('--look-y',(1.15*dy/length).toFixed(2)+'px');

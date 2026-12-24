@@ -2,9 +2,16 @@
 export const moods=['calm','joy','eager','surprise','shy','sleep','bored','proud'];
 const reactions={
  welcome:{fairy:'eager',keeper:'joy',nari:'shy'},
+ discovery:{fairy:'eager',keeper:'surprise',nari:'shy'},
  merge:{fairy:'surprise',keeper:'eager',nari:'proud'},
  gold:{fairy:'proud'},return:{keeper:'joy'},mission:{nari:'proud'}
 };
+const discoverySmile={fairy:'joy',keeper:'eager',nari:'joy'};
+const resultFaces={
+ return:{find:'eager',complete:'proud'},
+ mission:{wish:'shy',theme:'eager'}
+};
+const reward=e=>e==='gold'||e==='return'||e==='mission';
 const idle={
  fairy:['bored','shy','eager','sleep','surprise'],
  keeper:['eager','bored','surprise','sleep','shy'],
@@ -21,23 +28,22 @@ export function fairyDirector(now,localHour,familiar=()=>false){
  function touch(t){
   next=t+8000;
   let interrupted=false;
-  for(const [id,item] of active)if(item.idle||item.event==='merge'){
+  for(const [id,item] of active)if(item.idle||item.event==='merge'||item.event==='discovery'){
    active.delete(id);
    interrupted=true;
   }
   return interrupted;
  }
- function signal(event,t){
+ function signal(event,t,result){
   touch(t);
-  for(const [id,mood] of Object.entries(reactions[event])){
-   const last=pending.get(id);
-   // A merge must not replace a reward already playing or waiting for the room.
-   if(event==='merge'){
+  for(const [id,base] of Object.entries(reactions[event])){
+   const last=pending.get(id),mood=resultFaces[event]?.[result]??base;
+   // Shared reactions yield to individual rewards.
+   if(!reward(event)){
     const current=active.get(id);
-    const reward=e=>e==='gold'||e==='return'||e==='mission';
+    if(event==='welcome'&&last?.event==='discovery'&&last.expiry>=t)continue;
     if((reward(last?.event)&&last.expiry>=t)||(reward(current?.event)&&current.until>t))continue;
    }
-   if(event==='welcome'&&last?.event==='return'&&last.expiry>=t)continue;
    pending.set(id,{event,mood,expiry:t+120000});
   }
  }
@@ -53,7 +59,7 @@ export function fairyDirector(now,localHour,familiar=()=>false){
   for(const [id,item] of pending){
    pending.delete(id);
    if(t>item.expiry||!visible.has(id))continue;
-   const warm=item.event!=='merge'&&familiar(id);
+   const warm=item.event!=='merge'&&item.event!=='discovery'&&familiar(id);
    active.set(id,{event:item.event,mood:item.mood,warm,started:t,until:t+2700});
    next=t+8000;
   }
@@ -189,7 +195,9 @@ export function updateFairies(root,director,t,allowMotion=true){
    svg.dataset.familiar=event;
   }else if(!warm&&svg.dataset.familiar!==undefined)delete svg.dataset.familiar;
   const beaming=event==='mission'?elapsed>=2230:elapsed>=640&&elapsed<2300;
-  showMood(svg,mood,beaming);
+  // Keep the initial face for static effects. Use the same clock after a redraw.
+  const settled=event==='discovery'&&allowMotion&&t-director.started(id)>=1050;
+  showMood(svg,settled?discoverySmile[id]:mood,beaming);
  }
 }
 

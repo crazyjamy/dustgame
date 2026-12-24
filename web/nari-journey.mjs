@@ -1,3 +1,4 @@
+import {panelFairy} from './fairy-moods.mjs?v=public-growth35-20261215';
 import {hasHomeSpace} from './rooms.mjs?v=public-growth35-20261215';
 import {dustName} from './dust-character.mjs?v=public-growth35-20261215';
 import {motionMs} from './motion-time.mjs?v=public-growth35-20261215';
@@ -74,7 +75,7 @@ export function timeLeft(end,now,t){
 }
 
 // Called only after the existing reward transaction has committed.
-export function celebrateQuest(art,label,title,detail,sparkles=0){
+export function celebrateQuest(art,label,title,detail,sparkles=0,mission){
  document.querySelector('.quest-receipt')?.remove();
  const layer=document.createElement('div');
  layer.className='quest-receipt';
@@ -83,6 +84,13 @@ export function celebrateQuest(art,label,title,detail,sparkles=0){
  layer.querySelector('.quest-caption span').textContent=label;
  layer.querySelector('strong').textContent=title;
  layer.querySelector('.quest-result').textContent=detail;
+ if(mission){
+  const guide=document.createElement('div');
+  guide.className='receipt-guide';
+  guide.innerHTML=icon('nari');
+  panelFairy(guide.firstElementChild,'mission',mission);
+  layer.querySelector('.quest-medal').append(guide);
+ }
  document.body.append(layer);
  const remove=()=>layer.remove();
  layer.addEventListener('click',remove,{once:true});

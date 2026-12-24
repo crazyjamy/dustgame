@@ -7,9 +7,9 @@ import {moveRoomItem} from '../web/room-layout.mjs';
 import {defaultPreferences,PREFS_KEY} from '../web/player-settings.mjs';
 
 const browser=await chromium.launch({channel:'chrome'});
-async function check(kind,reduced=false){
- const width=reduced?320:375;
- const page=await browser.newPage({viewport:{width,height:812},locale:'ko',reducedMotion:reduced?'reduce':'no-preference'});
+async function check(kind,width){
+ const locale=width>=390?'en':'ko',simple=width===390,reduced=width===320||simple;
+ const page=await browser.newPage({viewport:{width,height:width===320?568:812},locale,reducedMotion:width===320?'reduce':'no-preference'});
  page.setDefaultTimeout(7000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -27,7 +27,7 @@ async function check(kind,reduced=false){
   s.dusts.push({...star,uid:2});s.nextUid=3;
   assert(depart(s,s.dusts[1],1,'moon',()=>0,Date.now()-3600000,0));
   assert.equal(s.starTrips.trip.q,0);
- }else{
+ }else if(kind!=='intro'){
   assert(mix(s,{},Date.now(),()=>kind==='repeat'?0:.75).ok);
   assert.equal(s.pending.id===star.id,kind==='repeat');
 
@@ -38,16 +38,51 @@ async function check(kind,reduced=false){
    localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
    localStorage.setItem(key,JSON.stringify(prefs));
   }
- },[s,PREFS_KEY,{...defaultPreferences(),language:'ko'}]);
+ },[s,PREFS_KEY,{...defaultPreferences(),language:locale,visualEffects:!simple}]);
  if(!process.argv[2])await page.route('**/*',r=>{
   const u=new URL(r.request().url());
   return u.hostname==='localhost'?r.fulfill({path:'web'+u.pathname,...u.pathname.endsWith('.mjs')?{contentType:'text/javascript'}:{}}):r.abort();
  });
  await page.goto(process.argv[2]||'http://localhost/index.html');
+ if(kind==='intro'){
+  for(let i=0;i<3;i++)await page.click('#firstDayContinue');
+  const portraits=page.locator('[data-first-day-page]:not([hidden]) [data-panel-fairy]');
+  await page.waitForTimeout(420);
+  assert.deepEqual(await portraits.evaluateAll(nodes=>nodes.map(n=>n.dataset.mood)),['shy','joy','eager']);
+  const names=()=>portraits.evaluateAll(nodes=>nodes.flatMap(n=>n.getAnimations({subtree:true}).map(a=>a.animationName)));
+  for(const name of ['nari-card-wave','lumi-flutter','moa-wave'])assert.equal((await names()).includes(name),!reduced,name);
+  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/intro-'+width+'.png'});
+  await page.click('#firstDayContinue');await page.click('#firstDayBack');
+  assert.deepEqual(await portraits.evaluateAll(nodes=>nodes.map(n=>n.dataset.panelFairy)),['rest','rest','rest']);
+  assert(!(await names()).includes('moa-wave'));
+  await page.click('#beginPlaying');
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log(kind,width,'PASS');
+  return;
+ }
  await page.click('#beginPlaying');
  const close=()=>page.click('#modal .modal-heading .close');
  const shot=async name=>{
-  if(process.env.SHOTS&&!reduced)await page.screenshot({path:process.env.SHOTS+'/'+name+'.png'});
+  if(process.env.SHOTS&&width===375)await page.screenshot({path:process.env.SHOTS+'/'+name+'.png'});
+ };
+ const panel=async (selector,mood,gesture)=>{
+  const art=page.locator(selector);
+  await art.waitFor();
+  await page.waitForTimeout(450);
+  const info=await art.evaluate(el=>{
+   const r=el.getBoundingClientRect(),container=el.closest('.quest-receipt,.modal-body');
+   const blocked=[...container.querySelectorAll('button,h3,p,.dust-art,.quest-caption')].some(node=>{
+    const b=node.getBoundingClientRect();
+    return b.width&&b.height&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top;
+   });
+   return {mood:el.dataset.mood,inside:r.width>20&&r.left>=0&&r.right<=innerWidth&&!blocked,
+    names:el.getAnimations({subtree:true}).map(a=>a.animationName)};
+  });
+  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+kind+'-'+width+'.png'});
+  assert.equal(info.mood,mood);
+  assert(info.inside,kind+' '+width);
+  assert.equal(info.names.includes(gesture),!reduced,gesture);
  };
  const mood=(id,m)=>page.locator('.dust-room [data-fairy='+id+'][data-mood='+m+']').waitFor();
  if(kind==='wish'){
@@ -55,6 +90,7 @@ async function check(kind,reduced=false){
   if(!await page.locator('[data-claim-wish]').first().isVisible())await page.click('[data-story-section=guide-rewards] summary');
   await page.click('[data-claim-wish]');
   await page.waitForFunction(()=>Object.keys(JSON.parse(localStorage.getItem('tiny-dust-club-v1')).life.requests).length>0);
+  await panel('.receipt-guide svg','shy','nari-card-wave');
   await close();
   await mood('nari','shy');
   await page.locator('[data-celebrating] .fairy-expression').waitFor();
@@ -62,6 +98,8 @@ async function check(kind,reduced=false){
  }else if(kind==='trip'){
   await page.click('#adventureDoor');await page.click('[data-trip-collect]');
   await page.locator('.trip-return').waitFor();
+  await page.locator('.quest-receipt').waitFor({state:'detached'});
+  await panel('.return-guide','eager','lumi-flutter');
   await close();
   await mood('keeper','eager');
   assert.equal(await page.locator('[data-homecoming]').count(),1);
@@ -78,6 +116,8 @@ async function check(kind,reduced=false){
    };
   });
   await page.waitForSelector('#welcome');
+  if(kind==='discovery')await panel('.discovery-guide','eager','moa-wave');
+  else assert.equal(await page.locator('.discovery-guide:visible').count(),0);
   if(kind==='failed')assert(await page.evaluate(()=>window.saveFailed));
   await close();
   if(kind==='repeat'||kind==='failed'){
@@ -97,7 +137,8 @@ async function check(kind,reduced=false){
  await page.close();
 }
 try{
- for(const kind of ['discovery','trip','wish','repeat','failed']){
-  await Promise.all([check(kind),check(kind,true)]);
+ for(const kind of ['trip','wish','intro','discovery','repeat','failed']){
+  const widths=['repeat','failed'].includes(kind)?[375,320]:[375,320,390,1280];
+  await Promise.all(widths.map(width=>check(kind,width)));
  }
 }finally{await browser.close()}

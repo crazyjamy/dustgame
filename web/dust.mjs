@@ -3265,13 +3265,30 @@ function watchRoomSpeech(){
 // pointer events; this only keeps the window's icon and name readable. Idempotent, so
 // re-applying the same values does not trigger another resize notification.
 function speechBoxesOverlap(a,b){return a.width>0&&b.width>0&&a.left<b.right&&a.right>b.left&&a.bottom>b.top&&a.top<b.bottom;}
+// QA-015 (motion): the speaking star keeps drifting (dust-drift: x from 0 to --drift, y ±8px).
+// Measure the bubble at the star's resting place and keep its whole drift path clear, so the fit
+// does not depend on the moment it ran. Stars without the animation (reduced motion, moved by
+// hand, dense rooms) have no drift path and keep the old result. Constants stay inside the
+// function: a top-level const here is not initialised yet at the first render.
+function speechDrift(star){
+ const SPEECH_DRIFT_Y=8;
+ const style=getComputedStyle(star);
+ if(style.animationName==='none')return {dx:0,dy:0,lo:0,hi:0,v:0};
+ const m=style.transform&&style.transform!=='none'?new DOMMatrixReadOnly(style.transform):{m41:0,m42:0};
+ const drift=parseFloat(star.style.getPropertyValue('--drift'))||0;
+ return {dx:m.m41,dy:m.m42,lo:Math.min(0,drift),hi:Math.max(0,drift),v:SPEECH_DRIFT_Y};
+}
+function driftPath(r,d){
+ return {left:r.left-d.dx+d.lo,right:r.right-d.dx+d.hi,top:r.top-d.dy-d.v,bottom:r.bottom-d.dy+d.v,width:r.width+d.hi-d.lo,height:r.height+2*d.v};
+}
 function fitRoomSpeech(){
  const el=$('.care-mode .room-dust.selected .life-bubble'),button=$('.care-mode .birth-glow');
  if(!el||!button)return;
- const auto=rewardSpeech.get(el.closest('.room-dust'));
+ const star=el.closest('.room-dust'),auto=rewardSpeech.get(star);
  const SPEECH_GAP=6,SPEECH_MIN_WIDTH=150;
  el.style.translate='';el.style.left='';el.style.width='';
- const box=el.getBoundingClientRect(),target=button.getBoundingClientRect();
+ const drift=speechDrift(star),span=drift.hi-drift.lo;
+ const box=driftPath(el.getBoundingClientRect(),drift),target=button.getBoundingClientRect();
  const below=el.closest('.room-dust').dataset.speechBelow==='true';
  const shift=!speechBoxesOverlap(box,target)?0:below?Math.ceil(target.bottom-box.top+SPEECH_GAP):Math.floor(target.top-box.bottom-SPEECH_GAP);
  let left='',width='';
@@ -3279,15 +3296,22 @@ function fitRoomSpeech(){
  const moved={left:box.left,right:box.right,top:box.top+shift,bottom:box.bottom+shift,width:box.width};
  if(portal&&speechBoxesOverlap(moved,portal)){
   const toLeft=box.left+box.width/2<portal.left+portal.width/2;
+  // box is the drift path; the bubble itself is span narrower than fit and slid.
   const fit=Math.floor(toLeft?portal.left-SPEECH_GAP-box.left:box.right-portal.right-SPEECH_GAP);
-  if(fit>=SPEECH_MIN_WIDTH){width=fit+'px';left=(el.offsetLeft+(toLeft?0:box.width-fit))+'px';}
+  if(fit-span>=SPEECH_MIN_WIDTH){width=(fit-span)+'px';left=(el.offsetLeft+(toLeft?0:box.width-fit))+'px';}
   else{
    // QA-015 (reopened): the star sits too close to the window to narrow in place, so slide the
    // bubble toward the room edge and end it before the window instead.
    const room=el.closest('.dust-room').getBoundingClientRect(),edge=SPEECH_GAP*2;
    const space=Math.floor(toLeft?portal.left-SPEECH_GAP-(room.left+edge):room.right-edge-portal.right-SPEECH_GAP);
    const slid=Math.min(Math.floor(box.width),space);
-   if(slid>=SPEECH_MIN_WIDTH){const start=toLeft?portal.left-SPEECH_GAP-slid:portal.right+SPEECH_GAP;width=slid+'px';left=(el.offsetLeft+start-box.left)+'px';}
+   if(slid-span>=SPEECH_MIN_WIDTH){const start=toLeft?portal.left-SPEECH_GAP-slid:portal.right+SPEECH_GAP;width=(slid-span)+'px';left=(el.offsetLeft+start-box.left)+'px';}
+   else{
+    // Too close even for that: the narrowest bubble at the room edge. It may touch the gap at the
+    // far end of the drift, but overlaps less than a bubble fitted to the resting place.
+    const narrow=Math.min(SPEECH_MIN_WIDTH,Math.floor(box.width-span));
+    if(span&&space>=narrow){const start=toLeft?room.left+edge:room.right-edge-narrow-span;width=narrow+'px';left=(el.offsetLeft+start-box.left)+'px';}
+   }
   }
  }
  el.dataset.speechOffset=String(shift);
@@ -3295,17 +3319,17 @@ function fitRoomSpeech(){
  if(auto&&box.width){
   // Try a narrower line beside a neighbouring star before moving the
   // message up. Keep the new-star glow and galaxy window readable.
-  const rect=el.getBoundingClientRect();
+  const rect=driftPath(el.getBoundingClientRect(),drift);
   const stars=auto.obstacles.filter(b=>b.uid);
   if(!stars.some(b=>speechBoxesOverlap(rect,b)))return;
   const {box:room,obstacles}=auto;
   const right=room.right-12,leftEdge=room.left+12;
   const start=stars.reduce((x,b)=>speechBoxesOverlap(rect,b)&&b.cx<rect.left+rect.width/2?Math.max(x,b.right+6):x,rect.left);
-  if(start>rect.left&&right-start>=SPEECH_MIN_WIDTH){
+  if(start>rect.left&&right-start-span>=SPEECH_MIN_WIDTH){
    el.style.left=(el.offsetLeft+start-rect.left)+'px';
-   el.style.width=Math.floor(right-start)+'px';
+   el.style.width=Math.floor(right-start-span)+'px';
   }
-  const fitted=el.getBoundingClientRect();
+  const fitted=driftPath(el.getBoundingClientRect(),drift);
   const glow={left:target.left,right:target.right,width:target.width,top:target.top-SPEECH_GAP,bottom:target.bottom};
   const limits=[[...obstacles,glow],[...stars,glow,portal].filter(Boolean)];
   for(const avoid of limits){

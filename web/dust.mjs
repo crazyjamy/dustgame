@@ -3288,6 +3288,9 @@ function fitRoomSpeech(){
  if(!el||!button)return;
  const star=el.closest('.room-dust'),auto=rewardSpeech.get(star);
  const SPEECH_GAP=6,SPEECH_MIN_WIDTH=150;
+ // Undo an earlier narrowed sway (see below) before measuring again.
+ const slot=star.nextElementSibling?.matches('.gold-slot')?star.nextElementSibling:null;
+ if(star.dataset.speechDrift){for(const n of [star,slot])n?.style.setProperty('--drift',star.dataset.speechDrift);delete star.dataset.speechDrift;}
  el.style.translate='';el.style.left='';el.style.width='';
  const drift=speechDrift(star),span=drift.hi-drift.lo;
  const box=driftPath(el.getBoundingClientRect(),drift),target=button.getBoundingClientRect();
@@ -3309,15 +3312,36 @@ function fitRoomSpeech(){
    const slid=Math.min(Math.floor(box.width),space);
    if(slid-span>=SPEECH_MIN_WIDTH){const start=toLeft?portal.left-SPEECH_GAP-slid:portal.right+SPEECH_GAP;width=(slid-span)+'px';left=(el.offsetLeft+start-box.left)+'px';}
    else{
-    // Too close even for that: the narrowest bubble at the room edge. It may touch the gap at the
-    // far end of the drift, but overlaps less than a bubble fitted to the resting place.
+    // Too close even for that: the narrowest bubble at the room edge, and while it talks beside
+    // the window this star sways only as far as the space allows (the gold slot follows it).
     const narrow=Math.min(SPEECH_MIN_WIDTH,Math.floor(box.width-span));
-    if(span&&narrow>0&&space>=narrow){const start=toLeft?room.left+edge:room.right-edge-narrow-span;width=narrow+'px';left=(el.offsetLeft+start-box.left)+'px';}
+    if(span&&narrow>0&&space>=narrow){
+     const sway=Math.max(0,Math.min(span,space-narrow)),next=Math.sign(drift.lo||drift.hi)*sway;
+     if(sway<span){star.dataset.speechDrift=star.style.getPropertyValue('--drift');for(const n of [star,slot])n?.style.setProperty('--drift',next+'px');}
+     const start=toLeft?room.left+edge:room.right-edge-narrow-sway;
+     width=narrow+'px';left=(el.offsetLeft+start-Math.min(0,next)-(box.left-drift.lo))+'px';
+    }
    }
   }
  }
  el.dataset.speechOffset=String(shift);
  el.style.translate=shift?'0 '+shift+'px':'';el.style.left=left;el.style.width=width;
+ if(span){
+  // Keep the bubble on screen at both ends of the drift (it used to leave by up to 4px).
+  const room=el.closest('.dust-room').getBoundingClientRect(),sway=speechDrift(star),now=driftPath(el.getBoundingClientRect(),sway);
+  const over=now.right-(room.right-SPEECH_GAP),under=room.left+SPEECH_GAP-now.left;
+  const move=over>0&&under<0?-Math.min(over,-under):under>0&&over<0?Math.min(under,-over):0;
+  if(move){
+   const moved={left:now.left+move,right:now.right+move,top:now.top,bottom:now.bottom,width:now.width};
+   const side=move<0?sway.hi:-sway.lo;
+   if(portal&&speechBoxesOverlap(moved,portal)&&side>=Math.abs(move)){
+    // Moving would cover the window: sway less toward that edge instead.
+    if(!star.dataset.speechDrift)star.dataset.speechDrift=star.style.getPropertyValue('--drift');
+    const next=Math.sign(sway.lo||sway.hi)*(side-Math.abs(move));
+    for(const n of [star,slot])n?.style.setProperty('--drift',next+'px');
+   }else el.style.left=(el.offsetLeft+move)+'px';
+  }
+ }
  if(auto&&box.width){
   // Try a narrower line beside a neighbouring star before moving the
   // message up. Keep the new-star glow and galaxy window readable.

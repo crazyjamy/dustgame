@@ -98,9 +98,10 @@ export function fairyArt(id,cls=''){
  <g class="guide-lift"><g class="fairy-pose"><g class="fairy-attitude">
   ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><g class="guide-follow"><path d="M16 34C3 38 -3 19 3 21Q11 23 16 34Z"/><path d="M32 26C59 3 55 34 32 34Z"/></g></g>`:ring(false)}
   <g fill="${fill}">
-   <ellipse cx="${x-3}" cy="46" rx="2.7" ry="4"/><ellipse cx="${x+4}" cy="45" rx="2.65" ry="3.8"/>
-   <ellipse cx="${x}" cy="40" rx="8" ry="6.6"/>
+   <ellipse class="guide-foot-left" cx="${x-3}" cy="46" rx="2.7" ry="4"/><ellipse class="guide-foot-right" cx="${x+4}" cy="45" rx="2.65" ry="3.8"/>
+   <ellipse class="guide-torso" cx="${x}" cy="40" rx="8" ry="6.6"/>
   </g>
+  <g class="guide-head">
   <path d="${silhouette}" fill="${fill}" stroke="${light}" stroke-width=".25"/>
   <path d="${silhouette}" fill="${glow}"/>
   <ellipse cx="${x-8}" cy="10" rx="4.3" ry="1.3" transform="rotate(-30 ${x-8} 10)" fill="#fff" opacity=".9"/>
@@ -120,7 +121,9 @@ export function fairyArt(id,cls=''){
    <ellipse cx="-6" rx="2.35" ry="3" fill="#301d4d"/>
    <circle cx="-6.55" cy="-1" r=".95" fill="#fff"/>
    <path d="M8 -2L3.6 0 8.6 1.3M-2.6 3Q0 6.3 2.7 2.5" stroke="#301d4d" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>`+ring(true)}
+  </g>`}
+  </g>
+  ${moon?'':ring(true)}
   <g fill="${moon?'url(#'+key+'-hands)':fill}" stroke="${light}" stroke-width=".25">
    <ellipse ${moon?'class="lumi-left" ':'class="nari-left" '}cx="${x-7}" cy="38" rx="3" ry="4.4" transform="rotate(38 ${x-7} 38)"/>
    <ellipse ${moon?'class="lumi-right" ':'class="nari-right" '}cx="${x+7}" cy="38" rx="3" ry="4.4" transform="rotate(-38 ${x+7} 38)"/>

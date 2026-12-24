@@ -807,6 +807,92 @@ body.modal-open .app-shell > .navigation {
 @keyframes nari-smile { 0%, 52%, 85%, 100% { opacity: 1; } 56%, 81% { opacity: 0; } }
 @keyframes nari-wink { 0%, 52%, 85%, 100% { opacity: 0; } 56%, 81% { opacity: 1; } }
 
+/* Room only. The head can tilt without moving the orbit, wing joints or target. */
+.dust-room .keeper-character .guide-head { transform-origin: 23px 34px; }
+.dust-room .quest-guide .guide-head { transform-origin: 28px 35px; }
+.dust-room .keeper-character .guide-foot-left { transform-origin: 20px 43px; }
+.dust-room .keeper-character .guide-foot-right { transform-origin: 27px 42px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-resting] {
+    --lumi-hop: var(--motion-blink) var(--motion-easing-gesture) infinite;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-resting] .guide-head {
+    animation: lumi-peek var(--lumi-hop);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-resting] .lumi-wings {
+    animation: lumi-flutter var(--lumi-hop);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-resting] :is(.guide-foot-left,.guide-foot-right) {
+    animation: lumi-kick var(--lumi-hop);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-resting] .guide-foot-right {
+    animation-delay: var(--motion-duration-short4);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .keeper-character [data-homecoming] .guide-head {
+    animation: lumi-cheer var(--lumi-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide [data-resting] :is(.guide-head,.fairy-base,.nari-right) {
+    animation: nari-ponder var(--motion-blink) var(--motion-easing-gesture) infinite;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide [data-resting] .fairy-base {
+    animation-name: nari-glance;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide [data-resting] .nari-right {
+    animation-name: nari-reach;
+    stroke: none;
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room .quest-guide [data-celebrating] .guide-head {
+    animation: nari-bow var(--nari-response);
+  }
+  html:not(.reduce-motion, .simple-effects) .dust-room [data-resting][data-watching] :is(.guide-head,.fairy-base,.nari-right) {
+    animation-play-state: paused;
+  }
+}
+@keyframes lumi-peek {
+  12% { rotate: -2deg; }
+  34% { rotate: 5deg; translate: 0 -.65px; }
+  54% { rotate: -2.5deg; }
+  76% { rotate: 1deg; }
+}
+@keyframes lumi-flutter {
+  0%, 46%, 86%, 100% { scale: 1; }
+  9%, 23%, 61% { scale: .96 .86; }
+  16%, 31% { scale: 1.09 1.18; }
+  72% { scale: 1.04 1.09; }
+}
+@keyframes lumi-kick {
+  0%, 8%, 52%, 90%, 100% { rotate: 0deg; translate: 0 0; }
+  21%, 68% { rotate: 14deg; translate: 0 -.65px; }
+  36%, 78% { rotate: -11deg; translate: 0 .55px; }
+}
+@keyframes lumi-cheer {
+  13% { rotate: 3deg; translate: 0 .85px; }
+  36% { rotate: -5deg; translate: 0 -.7px; }
+  59% { rotate: 3deg; }
+  76% { rotate: -1.5deg; }
+}
+/* The eyes lead the hand as the gem moves inwards at 45%. */
+@keyframes nari-glance {
+  0%, 14%, 72%, 100% { translate: 0 0; }
+  27% { translate: 1.45px .65px; }
+  48%, 57% { translate: .9px 1.15px; }
+}
+@keyframes nari-ponder {
+  0%, 20%, 82%, 100% { rotate: 0deg; }
+  43%, 55% { rotate: 4deg; }
+  72% { rotate: -1deg; }
+}
+@keyframes nari-reach {
+  0%, 29%, 77%, 100% { translate: 0 0; }
+  48%, 58% { translate: 1.45px -3.4px; }
+}
+@keyframes nari-bow {
+  19%, 42% { translate: 0 -.55px; }
+  29%, 55% { translate: 0 .65px; }
+  69% { rotate: 4deg; }
+  85% { rotate: -1deg; }
+}
+
 /* Keep the idle blink, but let the dragged star guide the open eyes. */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion, .simple-effects) .dust-room [data-resting] .fairy-eyes {

@@ -90,3 +90,12 @@ test('follow-through stays inside each joint, including both halves of the orbit
  }
  assert.match(css,/html:not\(\.reduce-motion, \.simple-effects\) \.dust-room \[data-resting\] \.guide-follow/);
 });
+
+test('room guides keep the ground separate from the floating pose',()=>{
+ for(const id of ['fairy','keeper','nari']){
+  const art=icon(id);
+  assert.match(art,/<g class="guide-ground" display="none" pointer-events="none">/);
+  assert.match(art,/<\/g>\s*<g class="guide-lift"><g class="fairy-pose">/);
+  assert.equal((art.match(/class="guide-ground"/g)||[]).length,1);
+ }
+});

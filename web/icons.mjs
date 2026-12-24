@@ -69,6 +69,18 @@ const FAIRIES = {
  keeper: {light:'#efffff',color:'#77ddff',shade:'#5551a5',x:23,y:25},
  nari: {light:'#fff2ff',color:'#e4a6fc',shade:'#693d9f',x:28,y:19}
 };
+// Keep the pool of light outside the moving pose. Only room guides reveal it.
+function guideGround(key,x,tint){
+ return `<g class="guide-ground" display="none" pointer-events="none">
+  <defs><radialGradient id="${key}-ground">
+   <stop stop-color="${tint}" stop-opacity=".36"/>
+   <stop offset=".56" stop-color="${tint}" stop-opacity=".14"/>
+   <stop offset="1" stop-color="${tint}" stop-opacity="0"/>
+  </radialGradient></defs>
+  <ellipse cx="${x}" cy="54" rx="19" ry="4.4" fill="url(#${key}-ground)"/>
+  <ellipse cx="${x}" cy="54" rx="9" ry="1.45" fill="#080a0d" opacity=".52"/>
+ </g>`;
+}
 let fairySerial=0;
 export function fairyArt(id,cls=''){
  if(id==='fairy')return cometMoa('fairy-fairy-'+(++fairySerial),cls);
@@ -95,7 +107,8 @@ export function fairyArt(id,cls=''){
   </radialGradient>`:''}
   <linearGradient id="${key}-ring" x2="1" y2="0"><stop stop-color="#ad97ff"/><stop offset=".45" stop-color="#fff3ce"/><stop offset="1" stop-color="#ffc4eb"/></linearGradient>
  </defs>
- <g class="fairy-pose"><g class="fairy-attitude">
+ ${guideGround(key,x,color)}
+ <g class="guide-lift"><g class="fairy-pose"><g class="fairy-attitude">
   ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><g class="guide-follow"><path d="M16 34C3 38 -3 19 3 21Q11 23 16 34Z"/><path d="M32 26C59 3 55 34 32 34Z"/></g></g>`:ring(false)}
   <g fill="${fill}">
    <ellipse cx="${x-3}" cy="46" rx="2.7" ry="4"/><ellipse cx="${x+4}" cy="45" rx="2.65" ry="3.8"/>
@@ -125,7 +138,7 @@ export function fairyArt(id,cls=''){
    <ellipse ${moon?'class="lumi-left" ':'class="nari-left" '}cx="${x-7}" cy="38" rx="3" ry="4.4" transform="rotate(38 ${x-7} 38)"/>
    <ellipse ${moon?'class="lumi-right" ':'class="nari-right" '}cx="${x+7}" cy="38" rx="3" ry="4.4" transform="rotate(-38 ${x+7} 38)"/>
   </g>
- </g></g></svg>`;
+ </g></g></g></svg>`;
 }
 
 // Moa's hands, plume and face move independently of the collection button.
@@ -146,7 +159,8 @@ function cometMoa(key,cls){
    <stop stop-color="#fff492"/><stop offset=".22" stop-color="#ff9760" class="moa-warm" style="--moa-base:#ff9760;--moa-gold:#ffc05c"/><stop offset=".51" stop-color="#9d406d"/><stop offset=".77" stop-color="#67316d"/><stop offset="1" stop-color="#ff9e69"/>
   </linearGradient>
  </defs>
- <g class="fairy-pose"><g class="fairy-attitude"><g class="moa-rest">
+ ${guideGround(key,21,'#ffac78')}
+ <g class="guide-lift"><g class="fairy-pose"><g class="fairy-attitude"><g class="moa-rest">
   <g stroke="#ffe7a3" stroke-width=".25" fill="${jelly}">
    <ellipse cx="20" cy="46" rx="2.8" ry="4.1" transform="rotate(-20 20 46)"/>
    <ellipse cx="28" cy="45" rx="2.7" ry="3.9" transform="rotate(-26 28 45)"/>
@@ -181,7 +195,7 @@ function cometMoa(key,cls){
    <path class="moa-left" d="M17 40C11 43 10 37 15 35Q20 33 17 40Z"/>
    <path class="moa-right" d="M25 40C31 44 32 38 26 35Q21 33 25 40Z"/>
   </g>
- </g></g></g></svg>`;
+ </g></g></g></g></svg>`;
 }
 
 // Collectible room gold: separate from compact wallet and shop icons.

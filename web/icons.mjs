@@ -69,18 +69,6 @@ const FAIRIES = {
  keeper: {light:'#efffff',color:'#77ddff',shade:'#5551a5',x:23,y:25},
  nari: {light:'#fff2ff',color:'#e4a6fc',shade:'#693d9f',x:28,y:19}
 };
-// Keep the pool of light outside the moving pose. Only room guides reveal it.
-function guideGround(key,x,tint){
- return `<g class="guide-ground" display="none" pointer-events="none">
-  <defs><radialGradient id="${key}-ground">
-   <stop stop-color="${tint}" stop-opacity=".36"/>
-   <stop offset=".56" stop-color="${tint}" stop-opacity=".14"/>
-   <stop offset="1" stop-color="${tint}" stop-opacity="0"/>
-  </radialGradient></defs>
-  <ellipse cx="${x}" cy="54" rx="19" ry="4.4" fill="url(#${key}-ground)"/>
-  <ellipse cx="${x}" cy="54" rx="9" ry="1.45" fill="#080a0d" opacity=".52"/>
- </g>`;
-}
 let fairySerial=0;
 export function fairyArt(id,cls=''){
  if(id==='fairy')return cometMoa('fairy-fairy-'+(++fairySerial),cls);
@@ -107,7 +95,6 @@ export function fairyArt(id,cls=''){
   </radialGradient>`:''}
   <linearGradient id="${key}-ring" x2="1" y2="0"><stop stop-color="#ad97ff"/><stop offset=".45" stop-color="#fff3ce"/><stop offset="1" stop-color="#ffc4eb"/></linearGradient>
  </defs>
- ${guideGround(key,x,color)}
  <g class="guide-lift"><g class="fairy-pose"><g class="fairy-attitude">
   ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><g class="guide-follow"><path d="M16 34C3 38 -3 19 3 21Q11 23 16 34Z"/><path d="M32 26C59 3 55 34 32 34Z"/></g></g>`:ring(false)}
   <g fill="${fill}">
@@ -159,7 +146,6 @@ function cometMoa(key,cls){
    <stop stop-color="#fff492"/><stop offset=".22" stop-color="#ff9760" class="moa-warm" style="--moa-base:#ff9760;--moa-gold:#ffc05c"/><stop offset=".51" stop-color="#9d406d"/><stop offset=".77" stop-color="#67316d"/><stop offset="1" stop-color="#ff9e69"/>
   </linearGradient>
  </defs>
- ${guideGround(key,21,'#ffac78')}
  <g class="guide-lift"><g class="fairy-pose"><g class="fairy-attitude"><g class="moa-rest">
   <g stroke="#ffe7a3" stroke-width=".25" fill="${jelly}">
    <ellipse cx="20" cy="46" rx="2.8" ry="4.1" transform="rotate(-20 20 46)"/>

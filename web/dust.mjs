@@ -5384,7 +5384,7 @@ function destinationCards(j){
    <div class="theme-progress"><b>${esc(displayCopy(d.material))} · ${crafted?tripCopy('보유 '+j.stock[i]+'개','Owned '+j.stock[i]):tripCopy('보유 '+j.stock[i]+' / 필요 '+recipeQuantity,'Owned '+j.stock[i]+' / Required '+recipeQuantity)}</b></div>
    ${crafted?(missing.length?`<p data-card-part="meta">${tripCopy('남은 탐험 이야기 '+missing.length+'개',missing.length+' expedition stories left')}</p>`:''):`<div class="material-stamps" aria-hidden="true">${Array.from({length:recipeQuantity},(_,slot)=>slot<j.stock[i]?`<span class="filled">${icon(d.materialArt)}</span>`:'<span></span>').join('')}</div>`}
    ${ready||canPrepare?`<div class="theme-prize design-expedition">
-   ${ready?`<button type="button" class="button reward full" data-card-part="action" data-trip-craft="${i}">${hasFurnitureSpace(state)?tripCopy('제작하고 놓기','Craft and place'):tripCopy('제작 후 보관','Craft and store')}</button>`:''}
+   ${ready?`<button type="button" class="button primary full" data-card-part="action" data-trip-craft="${i}">${hasFurnitureSpace(state)?tripCopy('제작하고 놓기','Craft and place'):tripCopy('제작 후 보관','Craft and store')}</button>`:''}
    ${canPrepare?`<button type="button" class="button primary full" data-card-part="action" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))}</button>`:''}
    </div>`: !done&&!j.trip&&!roomResidents(state).some(p=>canSendTo(p,d))?`<p data-card-part="description">${destinationCondition(d)}</p>`:''}</article>`;
   (done?completedCards:activeCards).push(card);

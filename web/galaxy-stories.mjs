@@ -16,7 +16,7 @@ const records = {
  ],
  "4": [
   "조용한 밤의 온기",
-  "나리는 새 가구 자리에 따뜻한 빛을 그려 놓았어요. 열 제어 모듈을 만나게 된다면 친구들이 어떤 밤을 보내게 될지, 솔라는 조용히 상상했어요.",
+  "나리는 새 설치물 자리에 따뜻한 빛을 그려 놓았어요. 열 제어 모듈을 만나게 된다면 친구들이 어떤 밤을 보내게 될지, 솔라는 조용히 상상했어요.",
   "Warmth in the Quiet Night",
   "Nari drew a warm glow where new furniture could stand. Sola quietly imagined the nights their friends might enjoy if they found a thermal control module."
  ],
@@ -28,7 +28,7 @@ const records = {
  ],
  "6": [
   "조금 더 넓어진 세상",
-  "루미는 궤도 기록 장치의 이름 옆에 아직 만나지 못한 별들의 자리를 그렸어요. 솔라는 새 가구 자리를 살피며 언젠가 그곳에 관측의 기억을 놓을 수 있겠다고 생각했어요.",
+  "루미는 궤도 기록 장치의 이름 옆에 아직 만나지 못한 별들의 자리를 그렸어요. 솔라는 새 설치물 자리를 살피며 언젠가 그곳에 관측의 기억을 놓을 수 있겠다고 생각했어요.",
   "A Slightly Wider World",
   "Beside the orbit recorder's name Lumi drew places for stars they had yet to meet. Sola looked at the new furniture slot and imagined one day keeping a memory of observation there."
  ],
@@ -40,7 +40,7 @@ const records = {
  ],
  "8": [
   "작은 별들의 약속",
-  "루미는 태양풍 감지기를 만나려면 여행의 기록을 차근차근 모으자고 했어요. 솔라는 새로 마련된 가구 자리의 빛을 바라봤어요. 돌아오는 친구가 언제든 편안히 쉬도록 하자는 것이 별들의 약속이 되었어요.",
+  "루미는 태양풍 감지기를 만나려면 여행의 기록을 차근차근 모으자고 했어요. 솔라는 새로 마련된 설치물 자리의 빛을 바라봤어요. 돌아오는 친구가 언제든 편안히 쉬도록 하자는 것이 별들의 약속이 되었어요.",
   "A Promise Among Little Stars",
   "Lumi suggested collecting travel records step by step to find a solar wind detector. Sola gazed at the light in the new furniture space. The stars promised that returning friends could always rest comfortably."
  ],
@@ -76,7 +76,7 @@ const records = {
  ],
  "15": [
   "우리에게 맞는 빛",
-  "나리는 새로 생긴 가구 자리와 더 깊게 가꿀 수 있게 된 설치물들을 살펴봤어요. 루미는 펄서 시계의 그림을 펼쳐 두고, 친구들이 언제 쉬고 언제 떠나고 싶은지 물었어요. 솔라는 서로 다른 대답을 지우지 않았지요. 이곳에는 하나의 정답 대신 여러 취향이 머물기로 했어요.",
+  "나리는 새로 생긴 설치물 자리와 더 깊게 가꿀 수 있게 된 설치물들을 살펴봤어요. 루미는 펄서 시계의 그림을 펼쳐 두고, 친구들이 언제 쉬고 언제 떠나고 싶은지 물었어요. 솔라는 서로 다른 대답을 지우지 않았지요. 이곳에는 하나의 정답 대신 여러 취향이 머물기로 했어요.",
   "Light That Suits Us",
   "Nari looked over the new furniture space and furnishings that could be improved further. Lumi unfolded a drawing of a pulsar clock and asked when everyone liked to rest and depart. Sola kept all their different answers. Many tastes would live here, rather than one right answer."
  ],
@@ -130,7 +130,7 @@ const records = {
  ],
  "25": [
   "길 끝에서 시작하는 이야기",
-  "루미가 재진입 열 차폐판의 그림을 지도에 덧붙였어요. 나리는 귀환 보상을 여섯 번 모으면 만날 수 있는 장비라며 천천히 여행을 이어가자고 했지요. 솔라는 넓어진 별 자리와 새 가구 자리를 둘러보며, 더 가꿀 수 있게 된 장비의 풍경을 상상했어요. 쉼터의 지도가 넓어진 만큼 서로의 여행을 기다릴 여유도 커졌어요.",
+  "루미가 재진입 열 차폐판의 그림을 지도에 덧붙였어요. 나리는 귀환 보상을 여섯 번 모으면 만날 수 있는 장비라며 천천히 여행을 이어가자고 했지요. 솔라는 넓어진 별 자리와 새 설치물 자리를 둘러보며, 더 가꿀 수 있게 된 장비의 풍경을 상상했어요. 쉼터의 지도가 넓어진 만큼 서로의 여행을 기다릴 여유도 커졌어요.",
   "A Story Beginning at the Journey's End",
   "Lumi added a drawing of a reentry heat shield to the map. Nari said it could be earned after collecting six return rewards, and suggested traveling at a gentle pace. Sola looked at the expanded star and furniture spaces and imagined the furnishings they could improve further. A wider shelter map also meant more room to wait for one another."
  ],
@@ -184,7 +184,7 @@ const records = {
  ],
  "35": [
   "손님에게 내어 준 한 칸",
-  "나리는 새로 생긴 가구 자리에 무엇을 두면 좋을지 물었어요. 루미는 태양 관측기의 그림을 펼치고, 더 깊게 가꿀 수 있게 된 장비도 소개했지요. 솔라는 손님이 찾아온다면 함께 빛을 바라볼 수 있는 풍경을 상상했어요. 누군가를 기다리는 자리에는 정해진 이름이 없어도 괜찮았어요.",
+  "나리는 새로 생긴 설치물 자리에 무엇을 두면 좋을지 물었어요. 루미는 태양 관측기의 그림을 펼치고, 더 깊게 가꿀 수 있게 된 장비도 소개했지요. 솔라는 손님이 찾아온다면 함께 빛을 바라볼 수 있는 풍경을 상상했어요. 누군가를 기다리는 자리에는 정해진 이름이 없어도 괜찮았어요.",
   "A Space for a Guest",
   "Nari asked what might suit the new furniture space. Lumi unfolded a drawing of a solar observatory and introduced equipment that could be improved further. Sola imagined sharing the light with a visiting friend. A spot waiting for someone did not need a fixed name."
  ],
@@ -238,7 +238,7 @@ const records = {
  ],
  "45": [
   "자라는 친구의 속도",
-  "루미의 지도에는 멀어진 곳을 가늠할 눈금이 있었어요. 나리는 새 가구 자리에도 마음에 드는 것을 천천히 골라 놓자고 했지요. 어떤 별은 더 오래 쉬고, 어떤 별은 먼 곳을 궁금해했어요. 눈금은 길을 찾는 표시일 뿐, 서로의 속도를 재촉하는 숫자는 아니었어요.",
+  "루미의 지도에는 멀어진 곳을 가늠할 눈금이 있었어요. 나리는 새 설치물 자리에도 마음에 드는 것을 천천히 골라 놓자고 했지요. 어떤 별은 더 오래 쉬고, 어떤 별은 먼 곳을 궁금해했어요. 눈금은 길을 찾는 표시일 뿐, 서로의 속도를 재촉하는 숫자는 아니었어요.",
   "A Growing Friend's Pace",
   "Lumi's map had marks for estimating distance. Nari suggested choosing something they loved for the new furniture spot at their own pace. Some stars wanted to rest longer, and others wondered about distant places. The scale helped find paths; it was not a number to hurry anyone along."
  ],
@@ -292,7 +292,7 @@ const records = {
  ],
  "55": [
   "종이 위의 별무늬",
-  "루미는 별들이 그린 점들을 종이 위에서 이어 보자고 했어요. 실제 하늘과 우리가 상상한 그림은 서로 다른 기록이니까요. 나리는 새 가구 자리도 좋아하는 모습으로 꾸밀 수 있다고 말했지요. 솔라는 완성되지 않은 그림 옆에 다음 관측을 위한 여백을 남겼어요.",
+  "루미는 별들이 그린 점들을 종이 위에서 이어 보자고 했어요. 실제 하늘과 우리가 상상한 그림은 서로 다른 기록이니까요. 나리는 새 설치물 자리도 좋아하는 모습으로 꾸밀 수 있다고 말했지요. 솔라는 완성되지 않은 그림 옆에 다음 관측을 위한 여백을 남겼어요.",
   "Star Patterns on Paper",
   "Lumi suggested connecting the dots drawn by the stars. The actual sky and their imagined pictures were different records. Nari said they could decorate the new furniture spot however they liked. Sola left a margin for the next observation beside the unfinished drawing."
  ],
@@ -346,7 +346,7 @@ const records = {
  ],
  "65": [
   "종이 사이의 새 자리",
-  "루미가 지난 관측 노트와 새로 쓸 종이를 나란히 펼쳤어요. 나리는 넓어진 가구 자리도 아직 무엇을 놓을지 정하지 않아도 좋다고 했지요. 솔라는 오래된 문장을 다시 읽다가 예전과 조금 다른 마음을 발견했어요. 새로운 기억이 찾아올 여백을 한 장 남겨 두었어요.",
+  "루미가 지난 관측 노트와 새로 쓸 종이를 나란히 펼쳤어요. 나리는 넓어진 설치물 자리도 아직 무엇을 놓을지 정하지 않아도 좋다고 했지요. 솔라는 오래된 문장을 다시 읽다가 예전과 조금 다른 마음을 발견했어요. 새로운 기억이 찾아올 여백을 한 장 남겨 두었어요.",
   "A New Place Between Pages",
   "Lumi laid old observation notes beside fresh paper. Nari said there was no hurry to fill the expanded furniture space. Rereading an old sentence, Sola found a feeling a little different from before. They left a page for new memories."
  ],
@@ -400,7 +400,7 @@ const records = {
  ],
  "75": [
   "멀리 있어도 이어지는 곳",
-  "루미는 먼 길을 떠올리며 지도에 귀환의 표시를 남겼어요. 나리는 새 가구 자리를 여행의 기념으로 꾸미거나 조용하게 비워 두어도 좋다고 했지요. 솔라는 떠나는 친구와 머무르는 친구의 선택이 모두 소중하다고 생각했어요. 서로 다른 길도 같은 집과 이어질 수 있었어요.",
+  "루미는 먼 길을 떠올리며 지도에 귀환의 표시를 남겼어요. 나리는 새 설치물 자리를 여행의 기념으로 꾸미거나 조용하게 비워 두어도 좋다고 했지요. 솔라는 떠나는 친구와 머무르는 친구의 선택이 모두 소중하다고 생각했어요. 서로 다른 길도 같은 집과 이어질 수 있었어요.",
   "Connected Even from Far Away",
   "Thinking of distant routes, Lumi marked the way home. Nari said the new furniture space could hold a travel keepsake or remain quietly empty. Sola valued the choices of travelers and those who stayed. Different paths could still lead to one home."
  ],

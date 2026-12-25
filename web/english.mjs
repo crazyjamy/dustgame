@@ -140,14 +140,13 @@ Lv.2~6에서 이야기가 한 편씩 열려요.|One story chapter unlocks at eac
 아직 모르는 별|Unknown star
 별 도감 필터|Filter stars
 보유 별|Stars
-보유 가구|Furniture
 보관함 분류|Storage categories
 보관한 별|Stored stars
 꺼내면 이어서 키울 수 있어요.|Bring a star back to continue raising it.
 아직 쉬고 있는 별이 없어요.|No stars are resting here yet.
 별의 은하계에서 ‘보관하기’를 눌러보세요.|Select a star in your galaxy and choose Store.
 별의 은하계로 →|Go to galaxy →
-아직 획득한 가구가 없어요.|You haven’t collected any furniture yet.
+아직 획득한 설치물이 없어요.|You haven’t collected any furniture yet.
 설치물 강화|Furniture upgrades
 재료·은하계·요정|Materials, galaxy and fairies
 지금 우리 은하계|Your galaxy

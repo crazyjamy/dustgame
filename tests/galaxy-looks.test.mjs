@@ -321,7 +321,7 @@ test('focused growth map keeps only future planning rows and each actionable unl
    if(level===10){
     assert.match(result,t===ko?/공간 2 열림/:/Zone 2 opens/);
     assert.match(result,t===ko?/별빛 공방 열림/:/Starlight Studio opens/);
-    assert.match(result,t===ko?/가구 자리 \+1/:/Furniture slots \+1/);
+    assert.match(result,t===ko?/설치물 자리 \+1/:/Furniture slots \+1/);
    }
   }
   const planning=[...html.matchAll(/<th scope="row">Lv\.(\d+)<\/th>/g)].map(m=>Number(m[1]));
@@ -338,7 +338,7 @@ test('focused growth map keeps only future planning rows and each actionable unl
   assert.equal(html.includes('data-my-sky'),level>=90);
   const goalLevels=[...html.matchAll(/class="gl-stop" data-card-layout="action"><b data-card-part="meta">Lv\.(\d+)<\/b>/g)].map(m=>Number(m[1]));
   assert.deepEqual(goalLevels,steps(t).filter(([l])=>l>level+1).map(([l])=>l));
-  if(level===3){assert.match(html,t===ko?/별 자리 6 → 8/:/Star spaces 6 → 8/);assert.match(html,t===ko?/가구 자리 3 → 4/:/Furniture slots 3 → 4/);assert.doesNotMatch(html,/Lv\.2<\/b>|Lv\.3<\/b>/);}
+  if(level===3){assert.match(html,t===ko?/별 자리 6 → 8/:/Star spaces 6 → 8/);assert.match(html,t===ko?/설치물 자리 3 → 4/:/Furniture slots 3 → 4/);assert.doesNotMatch(html,/Lv\.2<\/b>|Lv\.3<\/b>/);}
   assert.equal(JSON.stringify(state),before);
  }
 });

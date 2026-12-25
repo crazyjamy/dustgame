@@ -107,8 +107,8 @@ export function roadmap({chapters,furniture,gates,upgrades,limit,t,translate,rou
   if(zoneCount(c.level)>zoneCount(c.level-1))add(c.level,t('공간 '+zoneCount(c.level)+' 열림','Zone '+zoneCount(c.level)+' opens'));
  }
  for(const f of furniture)add(gates[f.id],translate(f.name)+t(' 획득 임무',' quest'));
- upgrades.forEach((level,i)=>{if(i>=2)add(level,t('가구 강화 Lv.','Furniture upgrades Lv.')+i);});
- for(let level=2;level<=100;level++)if(limit(level)>limit(level-1))add(level,t('가구 자리 +1','+1 furniture slot'));
+ upgrades.forEach((level,i)=>{if(i>=2)add(level,t('설치물 강화 Lv.','Furniture upgrades Lv.')+i);});
+ for(let level=2;level<=100;level++)if(limit(level)>limit(level-1))add(level,t('설치물 자리 +1','+1 furniture slot'));
  return [...levels].sort(([a],[b])=>a-b);
 }
 export function roadView(s,steps,t,compact){

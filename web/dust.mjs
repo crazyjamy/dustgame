@@ -1626,7 +1626,7 @@ function welcomeNewStar({dust,isNew,mode}){
   });
 }
 
-function guide(){settingsPage(tripCopy('자세한 게임 설명','Detailed game guide'),`<div class="guide-list"><p><b>◌ + ◌ 별 합치기</b>같은 종류의 별을 길게 눌러 다른 친구 위에 놓으면 합쳐져요.<br>빛나는 테두리와 ‘놓으면 레벨업’ 표시를 확인하세요. 겹쳐 놓은 대상의 별명·자리를 유지해요.<br>별을 선택한 뒤 ‘별 합치기’에서 함께할 친구와 결과를 확인해요.<br>${tripCopy('쓰다듬으면 반짝이를 받아요. 한 종류의 마지막 관측을 완료하면, 곁에 남은 같은 종류의 일반 별은 쓰다듬기와 탐험으로도 자라요.','Pet stars to gather sparkles. After completing a species’ final observation, its other ordinary stars also grow through petting and expeditions.')}</p><p><b>♡ 별의 취향과 작은 부탁</b>좋아하는 설치물 가까이에 놓으면 특별한 반응을 보여요.<br>설치물을 Lv.3까지 키우고 곁에 두면 작은 추억이 열려요.<br>${tripCopy('부탁은 한국 시간으로 매일 바뀌어요. 들어준 뒤 나리의 ‘받을 보상’에서 반짝이를 받으세요.','Wishes change daily at midnight in Korea. Claim your sparkles in Nari’s rewards after helping a star.')}</p><p><b>▤ 생활 수첩</b>랜덤 탐험을 다녀온 별이 가끔 엽서를 보내요.<br>${tripCopy('받은 엽서는 모은 별의 ‘추억 앨범’에서 다시 볼 수 있어요.','Find your postcards in Collection → Memories.')}<br>친구들을 가까이 두면 첫 만남도 기록돼요.<br>접속하지 않은 동안의 기록은 배치와 취향으로 엮은 작은 이야기예요.</p><p><b>↔ 별과 설치물 옮기기</b>몸이나 설치물을 잠깐(약 0.7초) 가만히 누른 뒤 테두리가 나타나면 끌어주세요.<br>원하는 곳에 놓으면 위치가 저장돼요.<br>가만히 누르다 손을 떼면 이동은 취소돼요.<br>‘배치하기’에서는 기다리지 않고 끌 수 있어요.<br>키보드는 선택 후 Alt + 방향키로 옮길 수 있어요.</p><p><b>◉ 별이 모아주는 골드</b>별마다 기본 20~46초에 한 번 골드가 준비돼요.<br>머리 위 골드를 눌러 받아요.<br>상점에서 요정 모아를 데려오면 은하계에 찾아와요.<br>은하계의 모아를 누르거나 상점에서 한 번에 받을 수 있어요.<br>접속 중이든 쉬는 중이든, 별마다 최대 30분의 완성된 생산분을 보관해요.<br>가득 차면 생산이 멈추고, 받아야 다시 모여요.<br>보관함·모험 중에는 생산이 멈추며 이미 모인 골드는 유지돼요.<br>자세한 수치는 ‘성장과 골드 안내’에서 확인할 수 있어요.</p><p><b>⌂ 은하계와 설치물</b>${tripCopy('은하계를 넓히면 별이 머물 자리가 두 곳 늘어요. 모든 확장은 골드 또는 반짝이 중 하나를 골라 써요.','Each expansion adds two spaces for stars. Choose either gold or sparkles at every level.')}<br>${tripCopy('상점의 은하계 확장 메뉴에서 다음 레벨과 이야기 보상을 확인해요.','See the next level and story rewards under galaxy expansion in the shop.')}<br>${tripCopy('임무와 제작 가구는 빈 가구 자리에 놓여요. 자리가 가득 차면 보관함으로 가요. 별 자리는 따로 세요.','Quest and crafted furniture fills free furniture slots, then goes to storage. Star spaces are separate.')}<br>설치물은 Lv.10까지 자라고 단계마다 이야기가 열려요.<br>넣어둔 설치물은 효과가 멈추고 다시 무료로 놓을 수 있어요.<br>작은 상점에서 소행성 암석 조각은 골드로, 감람석 결정과 달 현무암은 반짝이로 사요.</p><p><b>✧ 반짝이 쓰기</b>쓰다듬어서 모은 반짝이는 재료 구매, 은하계 확장, 요정 구매에 써요.</p><p><b>▤ 레벨마다 열리는 이야기</b>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요.<br>Lv.2부터 Lv.6까지 한 편씩, 총 5편을 읽을 수 있어요.</p><p><b>◌ 잠시 보관하기</b>은하계에서 별을 선택한 뒤 ‘보관하기’를 누르세요.<br>하단 ‘보관함’에서 꺼내면 레벨과 이야기가 이어져요.</p><p><b>♡ 살짝 쓰다듬기</b>별 상세에서 별을 문지르면 반짝이를 받아요. 별을 끌면 위치를 옮겨요.</p><p><b>+ 새로운 별 만나기</b>은하계의 빛나는 곳을 눌러 팝업을 열어요.<br>세 재료를 조합하면 정해진 별, 모두 비우면 랜덤한 별이 태어나요.<br>같은 별이 와도 각각 따로 자라요.</p><p><b>⚑ 작은 모험</b>루미를 누르거나 별을 루미에게 끌어놓으면 탐험 수첩이 열려요.<br>‘랜덤 탐험’을 고른 뒤 ‘탐험 보내기’를 눌러요. 목적지를 직접 골랐다면 ‘탐험 시작’을 눌러요.<br>루미를 다시 누르면 모험 소식과 돌아온 선물을 확인해요.<br>떠난 별은 귀환 예정 시각부터 골드를 다시 모아요. 돌보기와 보관은 보상을 받은 뒤에 열려요.<br>창을 닫아도 모험은 계속되고 보상은 한 번만 받을 수 있어요.</p></div><button class="button primary full" id="guideDone">별 보러 가기</button>`,()=>{$('.modal-card').classList.add('settings-dialog','settings-detail-dialog');$('#guideDone').onclick=close;})}
+function guide(){settingsPage(tripCopy('자세한 게임 설명','Detailed game guide'),`<div class="guide-list"><p><b>◌ + ◌ 별 합치기</b>같은 종류의 별을 길게 눌러 다른 친구 위에 놓으면 합쳐져요.<br>빛나는 테두리와 ‘놓으면 레벨업’ 표시를 확인하세요. 겹쳐 놓은 대상의 별명·자리를 유지해요.<br>별을 선택한 뒤 ‘별 합치기’에서 함께할 친구와 결과를 확인해요.<br>${tripCopy('쓰다듬으면 반짝이를 받아요. 한 종류의 마지막 관측을 완료하면, 곁에 남은 같은 종류의 일반 별은 쓰다듬기와 탐험으로도 자라요.','Pet stars to gather sparkles. After completing a species’ final observation, its other ordinary stars also grow through petting and expeditions.')}</p><p><b>♡ 별의 취향과 작은 부탁</b>좋아하는 설치물 가까이에 놓으면 특별한 반응을 보여요.<br>설치물을 Lv.3까지 키우고 곁에 두면 작은 추억이 열려요.<br>${tripCopy('부탁은 한국 시간으로 매일 바뀌어요. 들어준 뒤 나리의 ‘받을 보상’에서 반짝이를 받으세요.','Wishes change daily at midnight in Korea. Claim your sparkles in Nari’s rewards after helping a star.')}</p><p><b>▤ 생활 수첩</b>랜덤 탐험을 다녀온 별이 가끔 엽서를 보내요.<br>${tripCopy('받은 엽서는 모은 별의 ‘추억 앨범’에서 다시 볼 수 있어요.','Find your postcards in Collection → Memories.')}<br>친구들을 가까이 두면 첫 만남도 기록돼요.<br>접속하지 않은 동안의 기록은 배치와 취향으로 엮은 작은 이야기예요.</p><p><b>↔ 별과 설치물 옮기기</b>몸이나 설치물을 잠깐(약 0.7초) 가만히 누른 뒤 테두리가 나타나면 끌어주세요.<br>원하는 곳에 놓으면 위치가 저장돼요.<br>가만히 누르다 손을 떼면 이동은 취소돼요.<br>‘배치하기’에서는 기다리지 않고 끌 수 있어요.<br>키보드는 선택 후 Alt + 방향키로 옮길 수 있어요.</p><p><b>◉ 별이 모아주는 골드</b>별마다 기본 20~46초에 한 번 골드가 준비돼요.<br>머리 위 골드를 눌러 받아요.<br>상점에서 요정 모아를 데려오면 은하계에 찾아와요.<br>은하계의 모아를 누르거나 상점에서 한 번에 받을 수 있어요.<br>접속 중이든 쉬는 중이든, 별마다 최대 30분의 완성된 생산분을 보관해요.<br>가득 차면 생산이 멈추고, 받아야 다시 모여요.<br>보관함·모험 중에는 생산이 멈추며 이미 모인 골드는 유지돼요.<br>자세한 수치는 ‘성장과 골드 안내’에서 확인할 수 있어요.</p><p><b>⌂ 은하계와 설치물</b>${tripCopy('은하계를 넓히면 별이 머물 자리가 두 곳 늘어요. 모든 확장은 골드 또는 반짝이 중 하나를 골라 써요.','Each expansion adds two spaces for stars. Choose either gold or sparkles at every level.')}<br>${tripCopy('상점의 은하계 확장 메뉴에서 다음 레벨과 이야기 보상을 확인해요.','See the next level and story rewards under galaxy expansion in the shop.')}<br>${tripCopy('임무와 제작 설치물은 빈 설치물 자리에 놓여요. 자리가 가득 차면 보관함으로 가요. 별 자리는 따로 세요.','Quest and crafted furniture fills free furniture slots, then goes to storage. Star spaces are separate.')}<br>설치물은 Lv.10까지 자라고 단계마다 이야기가 열려요.<br>넣어둔 설치물은 효과가 멈추고 다시 무료로 놓을 수 있어요.<br>작은 상점에서 소행성 암석 조각은 골드로, 감람석 결정과 달 현무암은 반짝이로 사요.</p><p><b>✧ 반짝이 쓰기</b>쓰다듬어서 모은 반짝이는 재료 구매, 은하계 확장, 요정 구매에 써요.</p><p><b>▤ 레벨마다 열리는 이야기</b>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요.<br>Lv.2부터 Lv.6까지 한 편씩, 총 5편을 읽을 수 있어요.</p><p><b>◌ 잠시 보관하기</b>은하계에서 별을 선택한 뒤 ‘보관하기’를 누르세요.<br>하단 ‘보관함’에서 꺼내면 레벨과 이야기가 이어져요.</p><p><b>♡ 살짝 쓰다듬기</b>별 상세에서 별을 문지르면 반짝이를 받아요. 별을 끌면 위치를 옮겨요.</p><p><b>+ 새로운 별 만나기</b>은하계의 빛나는 곳을 눌러 팝업을 열어요.<br>세 재료를 조합하면 정해진 별, 모두 비우면 랜덤한 별이 태어나요.<br>같은 별이 와도 각각 따로 자라요.</p><p><b>⚑ 작은 모험</b>루미를 누르거나 별을 루미에게 끌어놓으면 탐험 수첩이 열려요.<br>‘랜덤 탐험’을 고른 뒤 ‘탐험 보내기’를 눌러요. 목적지를 직접 골랐다면 ‘탐험 시작’을 눌러요.<br>루미를 다시 누르면 모험 소식과 돌아온 선물을 확인해요.<br>떠난 별은 귀환 예정 시각부터 골드를 다시 모아요. 돌보기와 보관은 보상을 받은 뒤에 열려요.<br>창을 닫아도 모험은 계속되고 보상은 한 번만 받을 수 있어요.</p></div><button class="button primary full" id="guideDone">별 보러 가기</button>`,()=>{$('.modal-card').classList.add('settings-dialog','settings-detail-dialog');$('#guideDone').onclick=close;})}
 function settingsSwitch(id,label,description,checked){
  return `<label class="setting-switch"><span><span id="${id}Label">${label}</span>${description?`<small data-card-part="meta" id="${id}Description">${description}</small>`:''}</span><span class="switch-control"><input id="${id}" type="checkbox" role="switch" aria-labelledby="${id}Label" ${description?`aria-describedby="${id}Description"`:''} ${checked?'checked':''}><span class="switch-track" aria-hidden="true"></span></span></label>`;
 }
@@ -1654,7 +1654,7 @@ function openFurnitureEffects(){
   <p data-card-part="description">${goldRules()}</p>
   <p data-card-part="description">${tripCopy('첫 교감 보너스는 별마다 한국 시간 자정에 초기화돼요. 이후에도 쓰다듬을 때마다 반짝이 1개를 받아요.','First-pet bonuses reset per star at midnight in Korea. Each later pet still gives one sparkle.')}</p>
   <p data-card-part="description">${tripCopy('오늘 첫 골드 수령과 첫 시간제 탐험 귀환은 한국 시간 0시에 초기화돼요. 첫 수령 당시 설치 중이어야 보너스를 받아요.','The first gold claim and first timed expedition return reset at midnight in Korea. The respective furniture must be displayed when you claim the first reward.')}</p>
-  <p data-card-part="description">${tripCopy('합치기·골드 수령·귀환의 반짝이 효과는 조건이 맞으면 함께 더해져요. 제작 가구는 해당 목적지에만 적용되고, 장식은 효과를 바꾸지 않아요.','Merge, gold claim and return sparkle bonuses add together when eligible. Crafted furniture only affects its matching destination; ornaments do not change rewards.')}</p>
+  <p data-card-part="description">${tripCopy('합치기·골드 수령·귀환의 반짝이 효과는 조건이 맞으면 함께 더해져요. 제작 설치물은 해당 목적지에만 적용되고, 장식은 효과를 바꾸지 않아요.','Merge, gold claim and return sparkle bonuses add together when eligible. Crafted furniture only affects its matching destination; ornaments do not change rewards.')}</p>
  </div>`,()=>{
   $('.modal-card').classList.add('settings-dialog','settings-detail-dialog');
  });
@@ -1972,17 +1972,17 @@ async function earnGold(uid=null,source=null,event){
 }
 function renderFurnitureFilterResults(){
  return FURNITURE.filter(item=>!state.ownedFurniture.includes(item.id)&&(furnitureFilter==='all'||furnitureCategory(item.id)===furnitureFilter))
-  .map(furnitureCard).join('')||'<p>이 분류의 가구를 모두 얻었어요.</p>';
+  .map(furnitureCard).join('')||'<p>이 분류의 설치물을 모두 얻었어요.</p>';
 }
 function furnitureSpaceText(){
  const used=placedCount(state),limit=furnitureLimit(state.roomLevel),next=nextFurnitureLevel(state);
- const count=tripCopy('가구 자리 ','Furniture slots ')+used+' / '+limit;
+ const count=tripCopy('설치물 자리 ','Furniture slots ')+used+' / '+limit;
  const hint=used>limit?tripCopy('기존 배치는 유지돼요. 한도 아래로 회수하면 다시 놓을 수 있어요.','Existing furniture stays. Store items until below the limit to place more.'):
-  used===limit?tripCopy('회수하면 자리가 생겨요. 새 가구는 보관돼요.','Store an item to free a slot. New furniture goes to storage.'):'';
+  used===limit?tripCopy('회수하면 자리가 생겨요. 새 설치물은 보관돼요.','Store an item to free a slot. New furniture goes to storage.'):'';
  return [count,next&&tripCopy('Lv.'+next+'에 1자리 추가','+1 at Lv.'+next),hint].filter(Boolean).join(' · ');
 }
 function fullFurnitureNotice(){
- toast(tripCopy('가구 자리가 가득 찼어요. 다른 가구를 회수해 주세요.','No free furniture slots. Store some furniture first.'));
+ toast(tripCopy('설치물 자리가 가득 찼어요. 다른 설치물을 회수해 주세요.','No free furniture slots. Store some furniture first.'));
 }
 function starSpaceText(room){
  const {used,free,away}=starSpaceCounts(room);
@@ -2463,7 +2463,7 @@ function spreadSummary(stars){
    &&starZone(positions[i])!==propZone(preview,id);
  }).length;
  if(!separated)return '';
- return `<p data-card-part="description">${tripCopy('지금 같은 공간에 있는 별 '+separated+'마리가 좋아하는 가구와 떨어져요.',
+ return `<p data-card-part="description">${tripCopy('지금 같은 공간에 있는 별 '+separated+'마리가 좋아하는 설치물과 떨어져요.',
   separated===1?'One star will be separated from its favorite furniture.':separated+' stars will be separated from their favorite furniture.')}</p>`;
 }
 function openZones(){
@@ -2472,17 +2472,17 @@ function openZones(){
  const stars=roomResidents(state),props=placedProps(state);
  const rows=Array.from({length:count},(_,z)=>{
   const n=stars.filter(d=>starZone(d)===z).length,f=props.filter(id=>propZone(state,id)===z).length;
-  const label=t('별 '+n+' · 가구 '+f,n+(n===1?' star':' stars')+' · '+f+(f===1?' furnishing':' furnishings'));
+  const label=t('별 '+n+' · 설치물 '+f,n+(n===1?' star':' stars')+' · '+f+(f===1?' furnishing':' furnishings'));
   return storyRow({title:zoneTitle(state,z,t)+(z===active?t(' · 현재',' · Here'):''),label,action:`translate="no" data-visit-zone="${z}"`,icon:z===active?'check':'next'});
  });
  const local=stars.some(d=>starZone(d)===active)||props.some(id=>propZone(state,id)===active);
- const summary=t('별 자리 '+homeCount(state)+' / '+roomCapacity(state)+' · 가구 자리 '+props.length+' / '+furnitureLimit(state.roomLevel),'Star slots '+homeCount(state)+' / '+roomCapacity(state)+' · Furniture slots '+props.length+' / '+furnitureLimit(state.roomLevel));
+ const summary=t('별 자리 '+homeCount(state)+' / '+roomCapacity(state)+' · 설치물 자리 '+props.length+' / '+furnitureLimit(state.roomLevel),'Star slots '+homeCount(state)+' / '+roomCapacity(state)+' · Furniture slots '+props.length+' / '+furnitureLimit(state.roomLevel));
  const body=`<section class="zone-panel"><h3 data-card-part="title">${summary}</h3>
- <p data-card-part="description" class="help-text">${t('자리와 생산 효과는 은하계 전체가 공유해요. 친구나 좋아하는 가구는 같은 공간에 가까이 놓아 주세요.','Slots and production are shared. Keep friends and favorite furniture close in the same zone.')}</p>
+ <p data-card-part="description" class="help-text">${t('자리와 생산 효과는 은하계 전체가 공유해요. 친구나 좋아하는 설치물은 같은 공간에 가까이 놓아 주세요.','Slots and production are shared. Keep friends and favorite furniture close in the same zone.')}</p>
  <div class="zone-actions" data-card-part="actions"><button data-card-part="action" class="button secondary" data-rename-zone>${t('이름 변경','Rename')}</button><button data-card-part="action" class="button secondary" data-studio>${t('현재 공간 꾸미기','Style this zone')}</button></div>
  ${mySkyEntry()}
  ${recordGroup(rows,'','divided','group')}
- ${local?`<button data-card-part="action" class="button primary full" data-transfer-zone>${t('별·가구 옮기기','Move stars and furniture')}</button>`:''}
+ ${local?`<button data-card-part="action" class="button primary full" data-transfer-zone>${t('별·설치물 옮기기','Move stars and furniture')}</button>`:''}
  ${stars.filter(d=>starZone(d)===active).length>9&&relatedZonePlan(state)?`<button data-card-part="action" class="button secondary full" data-related-zone>${t('친구·취향을 고려해 나누기','Arrange around friends and favorites')}</button>`:''}
  ${stars.length+props.length>1?`<button data-card-part="action" class="text-button detail-link" data-arrange-zone>${t('고르게 나누기','Spread out evenly')}</button>`:''}</section>`;
  storyModal('zones',openZones,t('은하계 공간','Galaxy zones'),body,()=>{
@@ -2497,7 +2497,7 @@ function openZones(){
   if(move)move.onclick=openZoneMove;
   const related=panel.querySelector('[data-related-zone]');if(related)related.onclick=()=>openRelatedZones();
   const auto=panel.querySelector('[data-arrange-zone]');
-  if(auto)auto.onclick=()=>storyModal('zone-spread',openZones,t('고르게 나누기','Spread out evenly'),`<section class="zone-panel"><p>${t('별 '+stars.length+'마리와 가구 '+props.length+'개를 '+count+'개 공간에 순서대로 나눠요. 직접 정한 위치는 유지되지만 친구나 선호 가구와 떨어질 수 있어요. 탐험 중인 별과 보관한 별은 그대로예요.','Spread '+stars.length+(stars.length===1?' star':' stars')+' and '+props.length+(props.length===1?' furnishing':' furnishings')+' across '+count+' zones. Custom positions stay, but friends and favorite furniture may be separated. Traveling and stored stars stay where they are.')}</p>${spreadSummary(stars)}<button data-card-part="action" class="button primary full" data-spread>${t('나누고 공간 1 보기','Apply and view Zone 1')}</button><button data-card-part="action" class="button secondary full" data-cancel-spread>${t('취소','Cancel')}</button></section>`,()=>{
+  if(auto)auto.onclick=()=>storyModal('zone-spread',openZones,t('고르게 나누기','Spread out evenly'),`<section class="zone-panel"><p>${t('별 '+stars.length+'마리와 설치물 '+props.length+'개를 '+count+'개 공간에 순서대로 나눠요. 직접 정한 위치는 유지되지만 친구나 선호 설치물과 떨어질 수 있어요. 탐험 중인 별과 보관한 별은 그대로예요.','Spread '+stars.length+(stars.length===1?' star':' stars')+' and '+props.length+(props.length===1?' furnishing':' furnishings')+' across '+count+' zones. Custom positions stay, but friends and favorite furniture may be separated. Traveling and stored stars stay where they are.')}</p>${spreadSummary(stars)}<button data-card-part="action" class="button primary full" data-spread>${t('나누고 공간 1 보기','Apply and view Zone 1')}</button><button data-card-part="action" class="button secondary full" data-cancel-spread>${t('취소','Cancel')}</button></section>`,()=>{
    $('[data-cancel-spread]').onclick=stepBack;
    $('[data-spread]').onclick=()=>changeZones(()=>distributeZones(state,roomResidents(state)));
   });
@@ -2507,7 +2507,7 @@ function openRelatedZones(mode='friends'){
  const t=tripCopy,plan=relatedZonePlan(state,mode);
  if(!plan)return openZones();
  const metric=(ko,en,n,total,near)=>`<div class="shared-record-row"><span><b>${t(ko,en)}</b><small>${t('같은 공간 '+n+' / '+total+' · 실제 근처 '+near,'Same zone '+n+' / '+total+' · Nearby '+near)}</small></span></div>`;
- storyModal('related-zones',()=>openRelatedZones(mode),t('친구·취향을 고려한 배치','Arrange around friends and favorites'),`<section class="zone-panel"><p>${t('현재 공간과 비어 있는 공간만 사용해요. 직접 정한 위치는 그대로 유지해요. 친구 우선에서는 자동 위치도 가까운 거리로 정해 저장하며, 확인 후에만 이동해요.','Use this zone and empty zones only. Custom positions stay. Friends first also saves suggested positions for automatically placed stars; nothing moves until confirmed.')}</p><div class="related-mode-choice" role="group" aria-label="${t('배치 기준','Arrangement priority')}">${['friends','favorites'].map(m=>`<button type="button" class="button ${mode===m?'primary':'secondary'}" data-related-mode="${m}" aria-pressed="${mode===m}">${m==='friends'?t('친구 우선','Friends first'):t('취향 우선','Favorites first')}</button>`).join('')}</div>${recordGroup([metric('선호 설치물','Favorite furniture',plan.favoriteTogether,plan.favoriteBefore,plan.favoriteNear),metric('현재 친구','Current friends',plan.pairsTogether,plan.pairsBefore,plan.pairsNear),...(plan.rememberedBefore?[metric('기록된 친구','Remembered friends',plan.rememberedTogether,plan.rememberedBefore,plan.rememberedNear)]:[])],'','divided','group')}<p class="help-text">${t('같은 공간에서도 거리가 멀면 바로 교감하지 않을 수 있어요.','Friends in the same zone may be too far apart to interact.')}</p>${recordGroup(plan.assignments.map(g=>`<div class="shared-record-row"><span><b>${esc(zoneTitle(state,g.zone,t))}</b><small>${t('별 '+g.uids.length+' · 선호 가구 '+g.props.length,g.uids.length+' stars · '+g.props.length+' favorite furnishings')}</small></span></div>`),'','divided','group')}<button class="button primary full" data-apply-related>${t('이 배치 적용','Apply arrangement')}</button><button class="button secondary full" data-cancel-related>${t('취소','Cancel')}</button></section>`,()=>{
+ storyModal('related-zones',()=>openRelatedZones(mode),t('친구·취향을 고려한 배치','Arrange around friends and favorites'),`<section class="zone-panel"><p>${t('현재 공간과 비어 있는 공간만 사용해요. 직접 정한 위치는 그대로 유지해요. 친구 우선에서는 자동 위치도 가까운 거리로 정해 저장하며, 확인 후에만 이동해요.','Use this zone and empty zones only. Custom positions stay. Friends first also saves suggested positions for automatically placed stars; nothing moves until confirmed.')}</p><div class="related-mode-choice" role="group" aria-label="${t('배치 기준','Arrangement priority')}">${['friends','favorites'].map(m=>`<button type="button" class="button ${mode===m?'primary':'secondary'}" data-related-mode="${m}" aria-pressed="${mode===m}">${m==='friends'?t('친구 우선','Friends first'):t('취향 우선','Favorites first')}</button>`).join('')}</div>${recordGroup([metric('선호 설치물','Favorite furniture',plan.favoriteTogether,plan.favoriteBefore,plan.favoriteNear),metric('현재 친구','Current friends',plan.pairsTogether,plan.pairsBefore,plan.pairsNear),...(plan.rememberedBefore?[metric('기록된 친구','Remembered friends',plan.rememberedTogether,plan.rememberedBefore,plan.rememberedNear)]:[])],'','divided','group')}<p class="help-text">${t('같은 공간에서도 거리가 멀면 바로 교감하지 않을 수 있어요.','Friends in the same zone may be too far apart to interact.')}</p>${recordGroup(plan.assignments.map(g=>`<div class="shared-record-row"><span><b>${esc(zoneTitle(state,g.zone,t))}</b><small>${t('별 '+g.uids.length+' · 선호 설치물 '+g.props.length,g.uids.length+' stars · '+g.props.length+' favorite furnishings')}</small></span></div>`),'','divided','group')}<button class="button primary full" data-apply-related>${t('이 배치 적용','Apply arrangement')}</button><button class="button secondary full" data-cancel-related>${t('취소','Cancel')}</button></section>`,()=>{
   for(const b of document.querySelectorAll('[data-related-mode]'))b.onclick=()=>openRelatedZones(b.dataset.relatedMode);
   $('[data-apply-related]').onclick=()=>{
    const latest=relatedZonePlan(state,mode);
@@ -2538,7 +2538,7 @@ function openZoneMove(){
   const favorite=personality(d.id).favorite;
   const location=propZone(state,favorite.id);
   const hint=state.decorations.includes(favorite.id)
-   ?t('좋아하는 가구 · ','Favorite · ')+displayCopy(favorite.name)+(location===z?'':' · '+zoneLabel(location,t)):'';
+   ?t('좋아하는 설치물 · ','Favorite · ')+displayCopy(favorite.name)+(location===z?'':' · '+zoneLabel(location,t)):'';
   return row('star-'+d.uid,displayCopy(dustName(d))+' · Lv.'+level(d.xp)+' #'+d.uid,dustPortrait(d),hint);
  });
  const props=placedProps(state).filter(id=>propZone(state,id)===z).map(id=>{
@@ -2546,7 +2546,7 @@ function openZoneMove(){
   return row(id,displayCopy(trip?destinations[i].furniture:find(FURNITURE,id).name),trip?tripFurnitureArt(i,journal(state).levels[i]):furnitureArt(id,furnitureLevel(state,id)));
  });
  const heading=t('옮길 공간','Destination');
- storyModal('zone-move',openZoneMove,t('별·가구 옮기기','Move stars and furniture'),`<section class="zone-panel zone-move">
+ storyModal('zone-move',openZoneMove,t('별·설치물 옮기기','Move stars and furniture'),`<section class="zone-panel zone-move">
  <label class="zone-select"><span>${heading}</span><select id="zoneDestination" translate="no">${choices.map(i=>`<option value="${i}">${esc(zoneTitle(state,i,t))}</option>`).join('')}</select></label>
  <h3 translate="no">${esc(zoneTitle(state,z,t))}</h3>
  <div class="zone-items" role="group" aria-label="${t('옮길 항목','Items to move')}">${recordGroup([...props,...stars],'','divided','group')}</div>
@@ -2700,7 +2700,7 @@ function furnitureCard(f){
   <div class="furniture-info"><span class="effect-badge">${furnitureEffect(state,f.id)}</span>${growth}
    <div class="furniture-toolbar" data-card-part="actions"><button class="button secondary action-compact" data-card-part="action" ${!on&&!hasFurnitureSpace(state)?'disabled':''} data-furniture="${f.id}">${on?'회수하기':hasFurnitureSpace(state)?'은하계에 설치':tripCopy('자리 가득 참','No free slots')}</button></div>
   </div>
-  <button type="button" class="text-button card-footer-action furniture-story-footer" data-card-part="footer" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${tripCopy('가구 상세','Furniture details')}</button></article>`;
+  <button type="button" class="text-button card-footer-action furniture-story-footer" data-card-part="footer" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${tripCopy('설치물 상세','Furniture details')}</button></article>`;
 }
 function followShelfMove(selector){
  const button=document.querySelector('#storagePanel '+selector);
@@ -2735,7 +2735,7 @@ function leveledShelfCard({title,art,id,level,placed,placement,effect,next,price
   ${shelfHeader(title,art,placed,placement,level)}
   <p data-card-part="description">${esc(summary)}</p>
   ${growth}
-  <button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" ${detail}>${tripCopy('가구 상세','Furniture details')}</button></article>`;
+  <button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" ${detail}>${tripCopy('설치물 상세','Furniture details')}</button></article>`;
 }
 function ownedShelfCard(f){
  const level=furnitureLevel(state,f.id);
@@ -2777,7 +2777,7 @@ function furnitureBook(id,returnIndex=null){
  storyModal('furniture-list',()=>furnitureBook(id,returnIndex),f.name+'의 작은 이야기',`${furnitureStoryHero(id,lv)}
  ${lv?ornamentControls(id,lv,true):''}
  ${lv?'':'<p>아직 우리 은하계에 오지 않은 설치물이에요.<br>별빛 임무에서 보상을 받으면 첫 이야기가 열려요.</p>'}
- <ol class="growth-timeline" role="list" aria-label="가구 이야기 목록">${rows}</ol>`,()=>{
+ <ol class="growth-timeline" role="list" aria-label="설치물 이야기 목록">${rows}</ol>`,()=>{
   if(returnIndex!==null) $('#modal [aria-current="true"][data-furniture-chapter]')?.focus();
  });
 }
@@ -2817,7 +2817,7 @@ function roomPaymentControls(room,showSlot=true) {
  }
  const currencies=['gold','sparkles'];
  const addsFurniture=furnitureLimit(room.level)>furnitureLimit(room.level-1);
- const label=(showSlot&&addsFurniture?tripCopy('가구 자리 +1 · ','+1 furniture slot · '):'')+tripCopy('골드 또는 반짝이 중 하나만 사용해요.','Pay with gold or sparkles, never both.');
+ const label=(showSlot&&addsFurniture?tripCopy('설치물 자리 +1 · ','+1 furniture slot · '):'')+tripCopy('골드 또는 반짝이 중 하나만 사용해요.','Pay with gold or sparkles, never both.');
  const buttons=currencies.map(currency=>{
   const cost=currency==='gold'?room.goldCost:room.cost;
   const price=roomPriceText(currency,cost);
@@ -2835,7 +2835,7 @@ function growthLevelTable(lo,hi,current){
  const rows=ROOMS.slice(Math.max(lo-1,current+1),hi).map(room=>
   `<tr><th scope="row">Lv.${room.level}</th><td>${room.capacity} / ${furnitureLimit(room.level)}</td><td>${roomCostText(room)}</td></tr>`
  ).join('');
- return rows?`<table class="growth-levels"><thead><tr><th scope="col">${tripCopy('레벨','Level')}</th><th scope="col">${tripCopy('별 / 가구','Stars / Furniture')}</th><th scope="col">${tripCopy('확장 비용','Expansion cost')}</th></tr></thead><tbody>${rows}</tbody></table>`:'';
+ return rows?`<table class="growth-levels"><thead><tr><th scope="col">${tripCopy('레벨','Level')}</th><th scope="col">${tripCopy('별 / 설치물','Stars / Furniture')}</th><th scope="col">${tripCopy('확장 비용','Expansion cost')}</th></tr></thead><tbody>${rows}</tbody></table>`:'';
 }
 function growthSteps(){
  return roadmap({chapters:ROOM_CHAPTERS,furniture:FURNITURE,gates:unlockGalaxy,upgrades:upgradeGalaxy,limit:furnitureLimit,t:tripCopy,translate:x=>esc(displayCopy(x)),routes:QUESTS,routeGate:routeUnlockLevel});
@@ -2844,7 +2844,7 @@ function growthUnlocks(level,steps){
  const chapter=ROOM_CHAPTERS.find(c=>c.level===level);
  const title=chapter&&esc(displayCopy(chapter.title));
  const existing=state.roomGrowth.legacyRoutes?QUESTS.map(q=>esc(displayCopy(q.name))+tripCopy(' 열림',' opens')):[];
- const labels=(steps.find(([l])=>l===level)?.[1]||[]).filter(x=>x!==title&&x!==tripCopy('가구 자리 +1','+1 furniture slot')&&!existing.includes(x));
+ const labels=(steps.find(([l])=>l===level)?.[1]||[]).filter(x=>x!==title&&x!==tripCopy('설치물 자리 +1','+1 furniture slot')&&!existing.includes(x));
  if(level===10)labels.push(tripCopy('먼 하늘 원정','Distant expedition'));
  return labels;
 }
@@ -2853,7 +2853,7 @@ function expansionReceipt(previous){
  const features=growthUnlocks(n,growthSteps()),gains=[];
  const delta=(label,a,b)=>{if(b>a)gains.push(label+' +'+(b-a));};
  delta(tripCopy('별 자리','Star spaces'),previous.capacity,room.capacity);
- delta(tripCopy('가구 자리','Furniture slots'),furnitureLimit(previous.level),furnitureLimit(n));
+ delta(tripCopy('설치물 자리','Furniture slots'),furnitureLimit(previous.level),furnitureLimit(n));
  delta(tripCopy('보관함','Storage'),previous.storage,room.storage);
  if(room.bonus>previous.bonus)gains.push(tripCopy('골드 보상','Gold bonus')+' '+previous.bonus+'% → '+room.bonus+'%');
  const story=galaxyStory(n);
@@ -2880,7 +2880,7 @@ function currentGalaxyDetails(r,shop=false){
  const {used,free,away}=starSpaceCounts(r);
  const title=shop?tripCopy('현재 은하계 상세','Current galaxy details'):'Lv.'+r.level+' · '+displayCopy(r.name);
  const label=shop?'':tripCopy('별 자리 ','Star spaces ')+used+' / '+r.capacity;
- const spaces=[tripCopy('빈자리 '+free,free+' free spaces'),away&&tripCopy('귀환 자리 '+away+'개 포함',away+' reserved for return'),tripCopy('가구 자리 ','Furniture slots ')+placedCount(state)+' / '+furnitureLimit(r.level),tripCopy('보관함 '+r.storage+'자리',r.storage+' storage spaces'),tripCopy('골드 보상','Gold bonus')+' +'+r.bonus+'%',tripCopy('최고 Lv.100','Max Lv.100')];
+ const spaces=[tripCopy('빈자리 '+free,free+' free spaces'),away&&tripCopy('귀환 자리 '+away+'개 포함',away+' reserved for return'),tripCopy('설치물 자리 ','Furniture slots ')+placedCount(state)+' / '+furnitureLimit(r.level),tripCopy('보관함 '+r.storage+'자리',r.storage+' storage spaces'),tripCopy('골드 보상','Gold bonus')+' +'+r.bonus+'%',tripCopy('최고 Lv.100','Max Lv.100')];
  return `<details class="ui-disclosure rooms-intro galaxy-current" data-card-surface="row">${disclosureSummary(title,label)}<p data-card-part="meta">${spaces.filter(Boolean).join(' · ')}</p></details>`;
 }
 function expansionCard(r,next,steps){
@@ -2888,7 +2888,7 @@ function expansionCard(r,next,steps){
  const change=(label,before,after)=>before===after?'':`<span>${label} ${before} → ${after}</span>`;
  const changes=[
   change(tripCopy('별 자리','Star spaces'),r.capacity,target.capacity),
-  change(tripCopy('가구 자리','Furniture slots'),furnitureLimit(r.level),furnitureLimit(target.level)),
+  change(tripCopy('설치물 자리','Furniture slots'),furnitureLimit(r.level),furnitureLimit(target.level)),
   target.storage>r.storage?'<span>'+tripCopy('보관함','Storage')+' +'+(target.storage-r.storage)+'</span>':'',
   change(tripCopy('골드 보상','Gold bonus'),r.bonus+'%',target.bonus+'%')
  ];
@@ -4285,7 +4285,7 @@ function economyBook(){
  const residents=goldOverview(state).entries,baseState={...state,roomLevel:1,decorations:[]};
  const baseRows=RARITIES.map(r=>{const samples=DUSTS.filter(d=>d.rarity===r.id).map(d=>baseGoldInterval(d)/1000);return [r.name,`${Math.min(...samples)}~${Math.max(...samples)}초`,`${goldAmount(baseState,{...DUSTS.find(d=>d.rarity===r.id),xp:0})} 골드`];});
  const currentRows=residents.map(p=>[getDust(p.dust.id).name+` <small>Lv.${level(p.dust.xp)}</small>`,`${goldInterval(state,p.dust)/1000}초`,`${goldAmount(state,p.dust)} 골드`,`${p.amount} 골드${p.capped?' · 가득 참':''}`]);
- settingsPage('성장과 골드 안내',`<div class="economy-book">${offlineReturn?`<p>돌아온 소식 · 받을 골드 ${goldOverview(state).ready}개</p>`:''}<p class="economy-lead">지금 할 일은 나리의 별빛 임무에서 이어가요.<br>아래 표는 실제 게임에 적용된 수치예요.</p><section><h3>처음 만나는 세 걸음</h3><p>새 게임은 60 골드와 반짝이 6개로 시작해요. 기존 기록의 재화는 그대로 유지해요.</p>${economyTable(['행동','필요한 재화','얻는 것'],[['별 탄생','무료 · 재료 없이 랜덤','별 1마리'],['첫 이야기','같은 종류 Lv.1 두 마리 합치기','첫 이야기 해금'],['첫 설치물','별의 첫 이야기 읽기','합치기 반짝이 +1 · 설치물 이야기']])}<p>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요. 성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요. 반짝이는 재료와 요정, 은하계 확장에 써요. 모든 은하계 확장에는 골드 또는 반짝이를 선택할 수 있어요. 설치물 강화와 새 장식 제작에도 골드를 써요.</p></section><section class="offline-policy" data-card-surface="surface"><h3 data-card-part="title">골드는 최대 30분까지 쌓여요</h3><p data-card-part="description">은하계에 남은 별이 접속 중에도, 창을 닫은 동안에도 모아요. 별별 30분에 해당하는 <b>완성된 생산 횟수</b>까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.</p><p data-card-part="description"><b>받는 방법</b> 머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 탐험은 귀환 예정 시각부터 다시 생산해요. 모아 영입 후 은하계 Lv.99까지 매일 첫 생산 수령분에 25%가 더해져요. 조합 재료 부족분은 하루 첫 일괄 구매 때 반짝이 최대 20개를 할인받아요.</p><small>예: Lv.1 솔라 · 기본 20초마다 1 골드 → 최대 90회, 90 골드. 레벨·방·설치물에 따라 실제 수치가 달라져요. 기기 시간을 기준으로 계산해요.</small></section><section><h3>골드 생산량</h3><p>기본값은 Lv.1 · 작은 쉼터 · 설치물 없음 기준이에요. 같은 희귀도 안에서도 별마다 간격이 달라요.</p>${economyTable(['희귀도','기본 생산 간격','1회 생산'],baseRows)}<p>${goldRules()}</p>${currentRows.length?`<h4>지금 우리 은하계 · 적용된 효과 포함</h4>${economyTable(['별','생산 간격','1회 생산','지금 받을 양'],currentRows)}`:'<p>은하계에 쉬는 별이 오면 현재 생산량이 여기에 표시돼요.</p>'}<details class="ui-disclosure">${disclosureSummary(tripCopy('50종 기본 생산표 펼치기','View all 50 production rates'))}${economyTable(['별','희귀도','생산 간격','1회 생산'],DUSTS.map(d=>[d.name,find(RARITIES,d.rarity).name,`${baseGoldInterval(d)/1000}초`,`${goldAmount(baseState,{...d,xp:0})} 골드`]))}</details></section><section><h3>설치물 획득 · 업그레이드</h3><p>퀘스트 설치물은 Lv.1로 받아 같은 비용표에 따라 Lv.10까지 강화해요. 제작 가구는 별도 비용을 사용하고, 귀가의 별모빌은 강화하지 않아요. 회수·재배치는 무료예요.</p>${economyTable(['설치물','획득 퀘스트','처음 놓았을 때'],FURNITURE.map(f=>[f.name,furnitureQuest(state,f.id).condition,furnitureEffect({...state,ownedFurniture:[f.id],furnitureLevels:{[f.id]:1}},f.id)]))}${economyTable(['업그레이드','비용','열리는 것'],Array.from({length:9},(_,i)=>i+2).map(l=>[`Lv.${l-1} → ${l}`,`${upgradeCost({...state,ownedFurniture:['rug'],furnitureLevels:{rug:l-1}},'rug')} 골드`,`${tripCopy('은하계','Galaxy')} Lv.${upgradeGalaxy[l]} · ${tripCopy('이야기','Story')} ${l}`]))}<p>${tripCopy('Lv.10까지 일반 가구는 총 39,350골드, 제작 가구는 현재 레벨 × 20골드로 총 900골드가 들어요. 강화 조건은 은하계 레벨을 따라요.','Upgrading to Lv.10 costs 39,350 gold for regular furniture or 900 for crafted furniture (current level × 20 gold). Both follow the galaxy level requirements.')}</p></section><section><h3>${tripCopy('은하계 확장 비용과 보상','Galaxy expansion costs and rewards')}</h3><p>한 단계씩 확장해요. 골드 또는 반짝이 중 하나만 사용해요. 주요 단계의 비용은 아래 표, 앞으로의 확장 비용은 성장 지도에서 확인해요.</p>${economyTable(['방','업그레이드','골드 보너스','방 / 보관함'],ROOMS.filter(r=>r.level<=6||r.level===25||r.level%10===0).map((r)=>[`Lv.${r.level} ${r.name}`,r.level>1?roomCostText(r):'시작 방',`+${r.bonus}%`,`${r.capacity} / ${r.storage}자리`]))}</section><section><h3>반짝이로 만나는 요정과 조합 재료</h3>${economyTable(['구매 항목','비용'],[['골드 요정 모아',`반짝이 ${FAIRY_PRICE}개 · 한 번 구매`],['그룹 재료 1개','반짝이 8개'],['보통 / 특별 / 희귀 재료 1개',`반짝이 ${materialPrice('rarity','common',state)} / ${materialPrice('rarity','rare',state)} / ${materialPrice('rarity','legend',state)}개`],['정수 1개','반짝이 3개']])}<p>확정 조합은 그룹 1개 + 희귀도 1개 + 정수 3 / 5 / 8개를 사용해요. 전부 상점에서 산다면 반짝이 보통 ${8+materialPrice('rarity','common',state)+9} · 특별 ${8+materialPrice('rarity','rare',state)+15} · 희귀 ${8+materialPrice('rarity','legend',state)+24}개예요. 궤도 실험실을 놓으면 희귀도 재료 할인이 위 가격에 반영돼요. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요.</p></section><button class="button primary full" data-page="room">우리 은하계에서 목표 이어가기 →</button></div>`);
+ settingsPage('성장과 골드 안내',`<div class="economy-book">${offlineReturn?`<p>돌아온 소식 · 받을 골드 ${goldOverview(state).ready}개</p>`:''}<p class="economy-lead">지금 할 일은 나리의 별빛 임무에서 이어가요.<br>아래 표는 실제 게임에 적용된 수치예요.</p><section><h3>처음 만나는 세 걸음</h3><p>새 게임은 60 골드와 반짝이 6개로 시작해요. 기존 기록의 재화는 그대로 유지해요.</p>${economyTable(['행동','필요한 재화','얻는 것'],[['별 탄생','무료 · 재료 없이 랜덤','별 1마리'],['첫 이야기','같은 종류 Lv.1 두 마리 합치기','첫 이야기 해금'],['첫 설치물','별의 첫 이야기 읽기','합치기 반짝이 +1 · 설치물 이야기']])}<p>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요. 성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요. 반짝이는 재료와 요정, 은하계 확장에 써요. 모든 은하계 확장에는 골드 또는 반짝이를 선택할 수 있어요. 설치물 강화와 새 장식 제작에도 골드를 써요.</p></section><section class="offline-policy" data-card-surface="surface"><h3 data-card-part="title">골드는 최대 30분까지 쌓여요</h3><p data-card-part="description">은하계에 남은 별이 접속 중에도, 창을 닫은 동안에도 모아요. 별별 30분에 해당하는 <b>완성된 생산 횟수</b>까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.</p><p data-card-part="description"><b>받는 방법</b> 머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 탐험은 귀환 예정 시각부터 다시 생산해요. 모아 영입 후 은하계 Lv.99까지 매일 첫 생산 수령분에 25%가 더해져요. 조합 재료 부족분은 하루 첫 일괄 구매 때 반짝이 최대 20개를 할인받아요.</p><small>예: Lv.1 솔라 · 기본 20초마다 1 골드 → 최대 90회, 90 골드. 레벨·방·설치물에 따라 실제 수치가 달라져요. 기기 시간을 기준으로 계산해요.</small></section><section><h3>골드 생산량</h3><p>기본값은 Lv.1 · 작은 쉼터 · 설치물 없음 기준이에요. 같은 희귀도 안에서도 별마다 간격이 달라요.</p>${economyTable(['희귀도','기본 생산 간격','1회 생산'],baseRows)}<p>${goldRules()}</p>${currentRows.length?`<h4>지금 우리 은하계 · 적용된 효과 포함</h4>${economyTable(['별','생산 간격','1회 생산','지금 받을 양'],currentRows)}`:'<p>은하계에 쉬는 별이 오면 현재 생산량이 여기에 표시돼요.</p>'}<details class="ui-disclosure">${disclosureSummary(tripCopy('50종 기본 생산표 펼치기','View all 50 production rates'))}${economyTable(['별','희귀도','생산 간격','1회 생산'],DUSTS.map(d=>[d.name,find(RARITIES,d.rarity).name,`${baseGoldInterval(d)/1000}초`,`${goldAmount(baseState,{...d,xp:0})} 골드`]))}</details></section><section><h3>설치물 획득 · 업그레이드</h3><p>퀘스트 설치물은 Lv.1로 받아 같은 비용표에 따라 Lv.10까지 강화해요. 제작 설치물은 별도 비용을 사용하고, 귀가의 별모빌은 강화하지 않아요. 회수·재배치는 무료예요.</p>${economyTable(['설치물','획득 퀘스트','처음 놓았을 때'],FURNITURE.map(f=>[f.name,furnitureQuest(state,f.id).condition,furnitureEffect({...state,ownedFurniture:[f.id],furnitureLevels:{[f.id]:1}},f.id)]))}${economyTable(['업그레이드','비용','열리는 것'],Array.from({length:9},(_,i)=>i+2).map(l=>[`Lv.${l-1} → ${l}`,`${upgradeCost({...state,ownedFurniture:['rug'],furnitureLevels:{rug:l-1}},'rug')} 골드`,`${tripCopy('은하계','Galaxy')} Lv.${upgradeGalaxy[l]} · ${tripCopy('이야기','Story')} ${l}`]))}<p>${tripCopy('Lv.10까지 일반 설치물은 총 39,350골드, 제작 설치물은 현재 레벨 × 20골드로 총 900골드가 들어요. 강화 조건은 은하계 레벨을 따라요.','Upgrading to Lv.10 costs 39,350 gold for regular furniture or 900 for crafted furniture (current level × 20 gold). Both follow the galaxy level requirements.')}</p></section><section><h3>${tripCopy('은하계 확장 비용과 보상','Galaxy expansion costs and rewards')}</h3><p>한 단계씩 확장해요. 골드 또는 반짝이 중 하나만 사용해요. 주요 단계의 비용은 아래 표, 앞으로의 확장 비용은 성장 지도에서 확인해요.</p>${economyTable(['방','업그레이드','골드 보너스','방 / 보관함'],ROOMS.filter(r=>r.level<=6||r.level===25||r.level%10===0).map((r)=>[`Lv.${r.level} ${r.name}`,r.level>1?roomCostText(r):'시작 방',`+${r.bonus}%`,`${r.capacity} / ${r.storage}자리`]))}</section><section><h3>반짝이로 만나는 요정과 조합 재료</h3>${economyTable(['구매 항목','비용'],[['골드 요정 모아',`반짝이 ${FAIRY_PRICE}개 · 한 번 구매`],['그룹 재료 1개','반짝이 8개'],['보통 / 특별 / 희귀 재료 1개',`반짝이 ${materialPrice('rarity','common',state)} / ${materialPrice('rarity','rare',state)} / ${materialPrice('rarity','legend',state)}개`],['정수 1개','반짝이 3개']])}<p>확정 조합은 그룹 1개 + 희귀도 1개 + 정수 3 / 5 / 8개를 사용해요. 전부 상점에서 산다면 반짝이 보통 ${8+materialPrice('rarity','common',state)+9} · 특별 ${8+materialPrice('rarity','rare',state)+15} · 희귀 ${8+materialPrice('rarity','legend',state)+24}개예요. 궤도 실험실을 놓으면 희귀도 재료 할인이 위 가격에 반영돼요. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요.</p></section><button class="button primary full" data-page="room">우리 은하계에서 목표 이어가기 →</button></div>`);
  $('.modal-card').classList.add('economy-dialog');
 }
 
@@ -4847,12 +4847,12 @@ function blueprintList(j) {
  return destinations.map((destination, index) => j.crafted[index] ? '' : blueprintCard(destination, {
   index, discovered: j.blueprints[index], stock: j.stock[index], required: recipeQuantity,
   craftLabel:hasFurnitureSpace(state)?tripCopy('제작하고 놓기','Craft and place'):tripCopy('제작 후 보관','Craft and store')
- })).join('') || '<p>탐험 가구를 모두 제작했어요.</p>';
+ })).join('') || '<p>탐험 설치물을 모두 제작했어요.</p>';
 }
 function tripShop(){
  const j=journal(state);
  const materials=destinations.map((d,i)=>`<article class="material-card" data-card-surface="row">${icon(d.materialArt)}<h3 data-card-part="title">${d.material}</h3><p data-card-part="meta">보유 ${j.stock[i]}개</p>${tripButton(d.price+' '+d.color+' · 1개 구매','data-trip-buy="'+i+'"',(i?state.sparkles:state.gold)>=d.price,true)}</article>`).join('');
- return `<section class="shop-materials" data-card-surface="group"><h2 data-section-title>탐험 재료</h2><div>${materials}</div></section><section class="inventory-shelf"><h2>가구 제작</h2><div class="furniture-grid">${blueprintList(j)}</div></section>`;
+ return `<section class="shop-materials" data-card-surface="group"><h2 data-section-title>탐험 재료</h2><div>${materials}</div></section><section class="inventory-shelf"><h2>설치물 제작</h2><div class="furniture-grid">${blueprintList(j)}</div></section>`;
 
 }
 function tripShelfCard(i){
@@ -4892,7 +4892,7 @@ function ownedFurnitureShelf(){
  }
  const sections=shelf(tripCopy('보관 중','In storage'),storedCards)
   +shelf(tripCopy('은하계에 설치 중','Placed in the galaxy'),installedCards)
-  ||'<section class="inventory-shelf"><p>아직 획득한 가구가 없어요.</p></section>';
+  ||'<section class="inventory-shelf"><p>아직 획득한 설치물이 없어요.</p></section>';
  return `<p class="collection-intro">${tripCopy('보유 설치물','Furniture owned')} ${installedCards.length+storedCards.length} · ${tripCopy('설치 중','Placed')} ${installedCards.length} · ${tripCopy('보관 중','Stored')} ${storedCards.length}<br>${furnitureSpaceText()}</p>${sections}`;
 }
 function tripOrbit(index,end,traveler){

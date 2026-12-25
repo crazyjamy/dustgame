@@ -12,3 +12,7 @@ test('받침 있는 별·설치물 뒤에는 ‘이에요’를 쓴다',()=>{
  for(const file of readdirSync(web).filter(n=>n.endsWith('.mjs')))
   assert.doesNotMatch(readFileSync(new URL(file,web),'utf8'),/(?:별|설치물)예요/,file);
 });
+test('꾸미기 물건은 ‘설치물’로만 부른다',()=>{
+ for(const file of readdirSync(web).filter(n=>/\.(mjs|html|css)$/.test(n)))
+  assert.doesNotMatch(readFileSync(new URL(file,web),'utf8'),/가구/,file);
+});

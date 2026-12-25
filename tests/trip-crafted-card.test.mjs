@@ -28,7 +28,7 @@ test('craft buttons spend materials, so the collection and shop cards both use t
   const shop=blueprintCard(destinations[i],{index:i,discovered:true,stock:recipeQuantity,required:recipeQuantity});
   for(const html of [card(s,i),shop]){
    const button=html.match(/<button[^>]*data-trip-craft=[^>]*>/)?.[0];
-   assert.ok(button);assert.match(button,/class="button primary full"/);assert.doesNotMatch(button,/reward|disabled/);
+   assert.ok(button);assert.match(button,/class="button primary full action-large"/);assert.doesNotMatch(button,/reward|disabled/);
   }
  }
 });

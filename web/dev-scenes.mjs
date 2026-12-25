@@ -21,7 +21,7 @@ import {escapeText as esc} from './story-text.mjs?v=galaxy-stories-100-20261213'
 
 export const sceneNames = {
   shelterStart:'튜토리얼 · 처음', shelterReady:'튜토리얼 · 마지막 기억 직전', galaxy:'은하계 레벨 비교', zones:'은하계 공간 · Lv.20', guest:'오늘의 손님 · Lv.30', album:'추억 앨범', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',
-  farewellReady: '개별 배웅 직전', companions: '성장 완료 관측 이후 남은 별', expansion: '은하계 확장 결제', ornaments: '가구 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
+  farewellReady: '개별 배웅 직전', companions: '성장 완료 관측 이후 남은 별', expansion: '은하계 확장 결제', ornaments: '설치물 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
   farewell: '마지막 관측 · 배웅 직전', story: '이야기 미리보기', merge: '합치기 직전',
   newCard: '첫 엽서 귀환', repeatCard: '이미 받은 엽서 귀환'
 };
@@ -66,18 +66,18 @@ export function galaxyCompareTable(beforeLevel,afterLevel,t,translate){
   [t('기본 테마','Base theme'),translate(a.name),translate(b.name)],
   [t('공간','Zones'),a.zones,b.zones],
   [t('별 자리','Star slots'),a.capacity,b.capacity],
-  [t('가구 자리','Furniture slots'),a.furniture,b.furniture],
+  [t('설치물 자리','Furniture slots'),a.furniture,b.furniture],
   [t('보관함','Storage'),a.storage,b.storage],
   [t('골드 보너스','Gold bonus'),'+'+a.bonus+'%','+'+b.bonus+'%'],
   [t('성장 이야기','Growth stories'),a.chapters,b.chapters],
-  [t('가구 임무 해금','Furniture quests unlocked'),a.unlockedFurnitureQuests,b.unlockedFurnitureQuests],
+  [t('설치물 임무 해금','Furniture quests unlocked'),a.unlockedFurnitureQuests,b.unlockedFurnitureQuests],
   [t('별빛 공방','Starlight Studio'),status(a.studio),status(b.studio)],
   [t('오늘의 손님','Daily guest'),status(a.guest),status(b.guest)],
   [t('나만의 별자리','Personal constellation'),status(a.personalSky),status(b.personalSky)]
  ];
  return `<section class="dev-galaxy-comparison" data-card-surface="group" data-card-layout="related">
   <table class="growth-levels" aria-label="${t('은하계 레벨 비교','Galaxy level comparison')}"><thead><tr><th scope="col">${t('성장 항목','Growth')}</th><th scope="col">Lv.${a.level}</th><th scope="col">Lv.${b.level}</th></tr></thead><tbody>${rows.map(([label,x,y])=>`<tr data-changed="${x!==y}"><th scope="row">${esc(label)}</th><td>${esc(String(x))}</td><td>${esc(String(y))}</td></tr>`).join('')}</tbody></table>
-  <p data-card-part="description">${t('별·가구 자리는 공간 전체가 공유해요. 해금 이후에도 획득 임무와 보상 수령은 별도예요.','All zones share slots. Quests and reward claims are still required after unlocking.')}</p>
+  <p data-card-part="description">${t('별·설치물 자리는 공간 전체가 공유해요. 해금 이후에도 획득 임무와 보상 수령은 별도예요.','All zones share slots. Quests and reward claims are still required after unlocking.')}</p>
  </section>`;
 }
 export function sceneLabel(scene) {

@@ -144,9 +144,9 @@ export function upgradeRoom(s, currency = 'sparkles', targetLevel = s.roomLevel 
  return {ok:true};
 }
 export function toggleFurniture(s,id,now=Date.now()){
- const f=FURNITURE.find(x=>x.id===id);if(!f)return {ok:false,message:'가구를 확인해주세요.'};
+ const f=FURNITURE.find(x=>x.id===id);if(!f)return {ok:false,message:'설치물을 확인해주세요.'};
  if(!s.ownedFurniture.includes(id))return {ok:false,message:'별빛 임무에서 설치물을 먼저 받아요.'};
- if(!installed(s,id)&&!hasFurnitureSpace(s))return {ok:false,reason:'full',message:'가구 자리가 가득 찼어요. 다른 가구를 회수해 주세요.'};
+ if(!installed(s,id)&&!hasFurnitureSpace(s))return {ok:false,reason:'full',message:'설치물 자리가 가득 찼어요. 다른 설치물을 회수해 주세요.'};
  beforeChange(s,id,now);
  const old=s.dusts.map(d=>goldInterval(s,d)),on=installed(s,id);if(on)s.decorations=s.decorations.filter(x=>x!==id);else {s.decorations.push(id);setPropZone(s,id);}
  if(id==='musicbox')syncReceiver(s,now);
@@ -156,7 +156,7 @@ export function toggleFurniture(s,id,now=Date.now()){
 }
 
 export function upgradeFurniture(s,id,now=Date.now()){
- const price=upgradeCost(s,id);if(price===null)return {ok:false,message:furnitureLevel(s,id)===10?'가장 포근한 가구예요.':'가구를 먼저 데려와 주세요.'};if(!canUpgrade(s,furnitureLevel(s,id)))return {ok:false,message:'은하계를 먼저 넓혀 주세요.'};if(s.gold<price)return {ok:false,message:'골드가 조금 더 필요해요.'};
+ const price=upgradeCost(s,id);if(price===null)return {ok:false,message:furnitureLevel(s,id)===10?'가장 포근한 설치물이에요.':'설치물을 먼저 데려와 주세요.'};if(!canUpgrade(s,furnitureLevel(s,id)))return {ok:false,message:'은하계를 먼저 넓혀 주세요.'};if(s.gold<price)return {ok:false,message:'골드가 조금 더 필요해요.'};
  beforeChange(s,id,now);
  const old=s.dusts.map(d=>goldInterval(s,d));s.gold-=price;s.furnitureLevels[id]=furnitureLevel(s,id)+1;
  if(id==='glassjar'&&installed(s,id))s.furnitureDaily.jarAt=Math.min(s.furnitureDaily.jarAt||Infinity,now+jarInterval(s));

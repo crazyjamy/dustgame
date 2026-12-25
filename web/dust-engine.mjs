@@ -89,7 +89,7 @@ export function pet(s,now=Date.now(),uid=s.selectedUid){const dust=s.dusts.find(
  const grew=growCompanion(s,dust,points);return{ok:true,amount,firstHello,grew};}
 
 export function storeDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||d.stored||isAway(s,uid))return{ok:false,message:'보관할 별을 골라주세요.'};if(!hasStorageSpace(s))return {ok:false,message:'보관함 '+storageCapacity(s)+'자리가 가득 찼어요. 은하계를 업그레이드해 주세요.'};syncReceiver(s,now);pauseGold(s,d,now);d.stored=true;if(s.selectedUid===uid)s.selectedUid=inRoom(s)[0]?.uid??null;return{ok:true,dust:d};}
-export function takeOutDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||!d.stored)return{ok:false,message:'이미 은하계에 있는 별예요.'};if(!hasHomeSpace(s))return {ok:false,message:'방 '+roomCapacity(s)+'자리가 가득 찼어요. 모험 중인 친구 자리도 포함돼요.'};syncReceiver(s,now);d.stored=false;setStarZone(d,currentZone(s));d.goldAt=now+d.goldRemaining;s.selectedUid=uid;return{ok:true,dust:d};}
+export function takeOutDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||!d.stored)return{ok:false,message:'이미 은하계에 있는 별이에요.'};if(!hasHomeSpace(s))return {ok:false,message:'방 '+roomCapacity(s)+'자리가 가득 찼어요. 모험 중인 친구 자리도 포함돼요.'};syncReceiver(s,now);d.stored=false;setStarZone(d,currentZone(s));d.goldAt=now+d.goldRemaining;s.selectedUid=uid;return{ok:true,dust:d};}
 export function swapStoredDust(s,incomingUid,outgoingUid,now=Date.now()){
  const incoming=s.dusts.find(d=>d.uid===incomingUid&&d.stored);
  const outgoing=inRoom(s).find(d=>d.uid===outgoingUid);

@@ -822,7 +822,7 @@ const entries = [
   ["보관할 별을 골라주세요.", "Choose a star to store."],
   ["보관함 ", "Storage "],
   ["자리가 가득 찼어요. 은하계를 업그레이드해 주세요.", " spaces are full. Upgrade your galaxy."],
-  ["이미 은하계에 있는 별예요.", "This star is already in your galaxy."],
+  ["이미 은하계에 있는 별이에요.", "This star is already in your galaxy."],
   ["방 ", "Galaxy "],
   ["자리가 가득 찼어요. 모험 중인 친구 자리도 포함돼요.", " spaces are full, including spots reserved for travelers."],
   ["은하계에 있는 별과 보관함의 별을 골라주세요.", "Choose one star from your galaxy and one from storage."],

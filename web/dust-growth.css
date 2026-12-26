@@ -354,7 +354,7 @@ body.modal-open .app-shell > .navigation {
 
 /* Follow the home badges so portraits elsewhere keep their resting face. */
 .dust-room :is(.room-fairy[data-badge="◉"], .adventure-keeper[data-badge]:not([data-badge=""]), .quest-guide.has-reward) .fairy-joy { display: inline; }
-.dust-room :is(.room-fairy[data-badge="◉"], .adventure-keeper[data-badge]:not([data-badge=""]), .quest-guide.has-reward) .fairy-eyes { display: none; }
+.dust-room :is(.adventure-keeper[data-badge]:not([data-badge=""]), .quest-guide.has-reward) .fairy-eyes { display: none; }
 /* Drift inside the art without moving the button or its badge. */
 .dust-room :is(.room-fairy, .keeper-character, .quest-guide) > .fairy-art {
   overflow: visible;
@@ -477,7 +477,7 @@ body.modal-open .app-shell > .navigation {
 /* Temporary expressions never change the button, reward badge or hit area. */
 .dust-room [data-mood]:not([data-mood="calm"],[data-mood="joy"]) .fairy-base { display: none; }
 .dust-room [data-mood="joy"] .fairy-joy { display: inline; }
-.dust-room [data-mood="joy"] .fairy-eyes { display: none; }
+.dust-room [data-mood="joy"]:not(.comet-moa) .fairy-eyes { display: none; }
 .fairy-attitude { transform-origin: 26px 35px; }
 [data-fairy="fairy"] { --lean: -6deg; --lift: -2px; }
 [data-fairy="keeper"] { --lean: 5deg; --lift: -1px; }
@@ -519,27 +519,6 @@ body.modal-open .app-shell > .navigation {
 [data-mood="eager"] .lumi-wings { transform: scaleX(1.055); }
 [data-mood="eager"] .moa-star { translate: 0 -1px; rotate: 15deg; }
 
-/* One continuous crest from the forehead to the tip. Keep it visible at rest. */
-.room-fairy .moa-head { transform-origin: 22px 35px; }
-.room-fairy .moa-foot-left { transform-origin: 20px 43px; }
-.room-fairy .moa-foot-right { transform-origin: 28px 42px; }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.reduce-motion, .simple-effects) .dust-room .room-fairy .moa-crown {
-    animation: moa-flicker var(--motion-moa-breath) var(--motion-easing-gesture) infinite;
-  }
-  html:not(.reduce-motion, .simple-effects) .dust-room .room-fairy .moa-head {
-    animation: moa-peek var(--motion-character-notes-slow) var(--motion-easing-gesture) infinite;
-  }
-  html:not(.reduce-motion, .simple-effects) .dust-room .room-fairy :is(.moa-foot-left,.moa-foot-right) {
-    animation: moa-paddle var(--motion-fairy-float) var(--motion-easing-gesture) infinite alternate;
-  }
-  html:not(.reduce-motion, .simple-effects) .dust-room .room-fairy .moa-foot-right {
-    animation-direction: alternate-reverse;
-  }
-}
-@keyframes moa-flicker {
-  50% { d: path("M4.6 23.5C4.6 15 12 9 18 8.8C27 8 19 4 25 1C32 -4 43 8 48 -1C49 10 34 5 34 10C34 12 36 13 37.5 16C38.6 18 39.4 20 39.4 23.5C39.4 43.2 4.6 43.2 4.6 23.5Z"); }
-}
 @keyframes moa-peek {
   0%,100% { rotate: 1.5deg; }
   52% { rotate: -2deg; translate: 0 -.55px; }
@@ -550,36 +529,32 @@ body.modal-open .app-shell > .navigation {
 }
 
 /* Moa's saved collect-all response. Keep the badge and the hit target stationary. */
-.room-fairy .comet-moa[data-mood="proud"] .moa-freckles { display: inline; }
-.room-fairy .comet-moa[data-mood="proud"] .moa-warm { stop-color: var(--moa-gold); }
-.room-fairy .comet-moa[data-mood="proud"] .moa-left { translate: -3px 1px; rotate: 42deg; }
-.room-fairy .comet-moa[data-mood="proud"] .moa-right { translate: 3px 1px; rotate: -42deg; }
+.room-fairy .comet-moa[data-mood="proud"]:not([data-gesture]) .moa-warm { stop-color: var(--moa-gold); }
+.room-fairy .comet-moa[data-mood="proud"]:not([data-gesture]) .moa-left { translate: -3px 1px; rotate: 42deg; }
+.room-fairy .comet-moa[data-mood="proud"]:not([data-gesture]) .moa-right { translate: 3px 1px; rotate: -42deg; }
 .room-fairy .moa-glint { transform-origin: 30px 17px; }
 .room-fairy .moa-rest { transform-origin: 22px 43px; }
 .dust-room .room-fairy .comet-moa :is(.moa-left,.moa-right,.moa-tail) { stroke: none; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] {
+  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"]:not([data-gesture]) {
     --moa-response: var(--motion-moa-collect) var(--motion-easing-gesture) var(--moa-elapsed) both;
   }
-  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] .moa-warm {
+  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"]:not([data-gesture]) .moa-warm {
     stop-color: var(--moa-base);
     animation: moa-gold var(--moa-response);
   }
-  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] .moa-rest {
+  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"]:not([data-gesture]) .moa-rest {
     animation: moa-proud var(--moa-response);
   }
-  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] .moa-glint {
+  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"]:not([data-gesture]) .moa-glint {
     animation: moa-glint var(--moa-response);
   }
-  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] .moa-star {
+  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"]:not([data-gesture]) .moa-star {
     animation: moa-heart var(--moa-response);
-  }
-  html:not(.reduce-motion, .simple-effects) .room-fairy .comet-moa[data-mood="proud"] .moa-spark {
-    animation: moa-spark var(--moa-response);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.reduce-motion,.simple-effects) .room-fairy [data-mood="proud"] :is(.moa-left,.moa-right) {
+  html:not(.reduce-motion,.simple-effects) .room-fairy [data-mood="proud"]:not([data-gesture]) :is(.moa-left,.moa-right) {
     animation: moa-embrace var(--moa-response);
   }
   .moa-left { --hold-x: 2px; --hold-angle: -24deg; }
@@ -607,11 +582,6 @@ body.modal-open .app-shell > .navigation {
   0%, 24%, 87%, 100% { scale: 1; rotate: 0deg; }
   46% { scale: 1.36; rotate: -10deg; }
   62% { scale: 1.1; rotate: 4deg; }
-}
-@keyframes moa-spark {
-  0%, 20%, 90%, 100% { translate: 0 0; opacity: 1; }
-  55% { translate: 2px -2px; opacity: 0; }
-  60% { translate: -3px 2px; opacity: 0; }
 }
 
 /* A saved return plays once after the report closes. Leave the door and count in place. */
@@ -707,14 +677,6 @@ body.modal-open .app-shell > .navigation {
   html:not(.reduce-motion, .simple-effects) .dust-room [data-resting] .fairy-base {
     animation: guide-look var(--motion-fairy-glance) var(--motion-easing-gesture) calc(-1 * var(--look-offset)) infinite;
   }
-  html:not(.reduce-motion, .simple-effects) .dust-room [data-resting] .moa-spark {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: moa-ember var(--motion-character-notes-slow) var(--motion-easing-gesture) infinite;
-  }
-  html:not(.reduce-motion, .simple-effects) .dust-room [data-resting] circle.moa-spark {
-    animation-delay: calc(-.46 * var(--motion-character-notes-slow));
-  }
   html:not(.reduce-motion, .simple-effects) .dust-room [data-resting] .lumi-star {
     transform-origin: 37px 13.5px;
     animation: lumi-sway var(--motion-lumi-breath) var(--motion-easing-gesture) infinite;
@@ -740,12 +702,6 @@ body.modal-open .app-shell > .navigation {
   0%, 15%, 37%, 73%, 89%, 100% { translate: 0 0; }
   19%, 27% { translate: -1.25px -.75px; }
   77%, 82% { translate: .85px .55px; }
-}
-@keyframes moa-ember {
-  0%, 11% { translate: -3px 1.6px; opacity: 0; scale: .4; }
-  29% { translate: -1px 1px; opacity: 1; scale: 1; }
-  49% { translate: 1px -.25px; opacity: .86; scale: .86; }
-  67%, 100% { translate: 3px -1.6px; opacity: 0; scale: .28; }
 }
 @keyframes lumi-sway {
   0%, 100% { rotate: -5deg; }
@@ -952,9 +908,6 @@ body.modal-open .app-shell > .navigation {
   html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting] {
     --greeting-time: var(--motion-character-dance) var(--motion-easing-gesture) var(--greeting-elapsed) both;
   }
-  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting="wave"] .moa-right {
-    animation: guide-wave var(--greeting-time);
-  }
   html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting="reply"] .fairy-pose {
     transform-origin: 27px 35px;
     animation: guide-nod var(--greeting-time);
@@ -969,11 +922,6 @@ body.modal-open .app-shell > .navigation {
     display: inline;
     animation: guide-smile var(--greeting-time);
   }
-}
-@keyframes guide-wave {
-  0%, 54%, 100% { translate: 0 0; rotate: 0deg; }
-  15%, 36% { translate: 6.5px -3px; rotate: -104deg; scale: 1.12; }
-  25% { translate: 6px -1px; rotate: -42deg; }
 }
 @keyframes guide-nod {
   0%, 42%, 95%, 100% { translate: 0 0; rotate: 0deg; scale: 1; }
@@ -1079,8 +1027,8 @@ body.modal-open .app-shell > .navigation {
 }
 @keyframes moa-wave {
   0%, 16%, 84%, 100% { translate: var(--wave-start, 0 0); rotate: var(--wave-angle, 0deg); }
-  33%, 67% { translate: 7px -3px; rotate: -106deg; }
-  50% { translate: 6px -1px; rotate: -46deg; }
+  33%, 67% { translate: 4px -2px; rotate: -88deg; }
+  50% { translate: 3px -1px; rotate: -38deg; }
 }
 @keyframes lumi-hello {
   0%, 100% { translate: 0 0; rotate: 0deg; }
@@ -1174,12 +1122,6 @@ body.modal-open .app-shell > .navigation {
   html:not(.reduce-motion,.simple-effects) .dust-room [data-growth] {
     --growth-time: var(--motion-guide-welcome) var(--motion-easing-gesture) var(--growth-elapsed) both;
   }
-  html:not(.reduce-motion,.simple-effects) .dust-room [data-growth] .moa-rest {
-    animation: moa-marvel var(--growth-time);
-  }
-  html:not(.reduce-motion,.simple-effects) .dust-room [data-growth] :is(.moa-left,.moa-right) {
-    animation: moa-cheeks var(--growth-time);
-  }
   html:not(.reduce-motion,.simple-effects) .dust-room [data-growth] .lumi-wings {
     animation: lumi-flourish var(--growth-time);
   }
@@ -1196,7 +1138,7 @@ body.modal-open .app-shell > .navigation {
   }
 }
 @keyframes moa-reach-star {
-  to { translate: calc(var(--look-x) * 1.25) calc(var(--look-y) - 2px); rotate: var(--look-tilt); }
+  to { translate: 0 -1px; rotate: var(--look-tilt); }
 }
 @keyframes lumi-shelter {
   62% { scale: 1.12 1.22; }
@@ -1204,16 +1146,6 @@ body.modal-open .app-shell > .navigation {
 }
 @keyframes nari-guide-light {
   to { translate: calc(var(--look-x) * 2) var(--look-y); scale: 1.32; rotate: 18deg; }
-}
-@keyframes moa-marvel {
-  10% { scale: 1.04 .95; }
-  24% { translate: 0 -2.5px; rotate: -4deg; }
-  48% { translate: 0 -.6px; rotate: 3deg; }
-  75% { rotate: -1deg; }
-}
-@keyframes moa-cheeks {
-  0%, 6%, 92%, 100% { translate: 0 0; }
-  23%, 55% { translate: calc(-1.5 * var(--hold-x)) -6px; rotate: calc(-1 * var(--hold-angle)); }
 }
 @keyframes lumi-flourish {
   0%, 16%, 88%, 100% { scale: 1; }
@@ -1249,7 +1181,7 @@ body.modal-open .app-shell > .navigation {
 /* Popup portraits use their own pose. Only the SVG interior moves. */
 [data-panel-fairy] { pointer-events: none; overflow: visible; }
 [data-panel-fairy]:not([data-mood="joy"],[data-mood="calm"]) .fairy-base,
-[data-panel-fairy][data-mood="joy"] .fairy-eyes { display: none; }
+[data-panel-fairy][data-mood="joy"]:not(.comet-moa) .fairy-eyes { display: none; }
 [data-panel-fairy][data-mood="joy"] .fairy-joy { display: inline; }
 #modal .star-greeting { position: relative; }
 #modal .discovery-guide:not([data-panel-fairy]) { display: none; }
@@ -1289,7 +1221,7 @@ body.modal-open .app-shell > .navigation {
     transform-origin: 26px 36px;
     animation: nari-card-float var(--panel-cycle,var(--motion-nari-float)) var(--panel-loop);
   }
-  [data-panel-fairy] .moa-crown { animation: moa-flicker var(--motion-moa-breath) var(--panel-loop); }
+  [data-panel-fairy] .moa-tail { transform-origin: 30px 17px; animation: moa-trail var(--motion-moa-breath) var(--panel-loop); }
   [data-panel-fairy] .moa-right { transform-origin: 26px 38px; animation: moa-wave var(--panel-hello); }
   [data-panel-fairy] .lumi-wings { animation: lumi-flutter var(--panel-hello); }
   [data-panel-fairy] .nari-ring { animation: nari-orbit var(--motion-blink) var(--panel-loop); }
@@ -1325,30 +1257,27 @@ body:has(> .quest-receipt) #modal .return-guide :is(.fairy-pose,.lumi-wings) {
   }
 }
 
-/* The new room rig inherits the lift. A dragged star still uses the
-   existing reach pose and the same button, hit area and gaze controller. */
-.room-fairy [data-watching] [data-moa-rest] { display:none; }
-.room-fairy [data-watching] .guide-lift > .fairy-pose { display:inline; }
+/* The badge clears both moving locks without changing the button or the gold gain. */
+.dust-room .room-fairy[data-badge="◉"]::after { top: -8px; right: -2px; }
+
+/* During authored gestures the SVG timeline owns these transforms. Room drift stays on guide-lift. */
+html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-attitude,.moa-rest,.moa-star,.moa-tail,.moa-left,.moa-right,.fairy-eyes) {
+  transition: none;
+  animation: none;
+  translate: none;
+  rotate: none;
+  scale: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.reduce-motion,.simple-effects) .room-fairy [data-moa-rest] [data-joint="fairy-eyes"] {
-    transform-origin: 0 0;
-    animation: fairy-blink var(--motion-blink) var(--motion-easing-gesture) infinite;
-  }
-  html:not(.reduce-motion,.simple-effects) .room-fairy [data-moa-rest] [data-joint="head"] {
+  html:not(.reduce-motion,.simple-effects) .room-fairy .comet-moa:not([data-gesture]) [data-joint="head"] {
     transform-origin: 22px 35px;
     animation: moa-peek var(--motion-character-notes-slow) var(--motion-easing-gesture) infinite;
   }
-  html:not(.reduce-motion,.simple-effects) .room-fairy [data-moa-rest] [data-joint="moa-tail"] {
-    transform-origin: 28px 14px;
-    animation: moa-peek var(--motion-moa-breath) var(--motion-easing-gesture) infinite alternate;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.reduce-motion,.simple-effects) .room-fairy [data-moa-rest] [data-joint="footL"] ellipse {
+  html:not(.reduce-motion,.simple-effects) .room-fairy .comet-moa:not([data-gesture]) [data-joint="footL"] ellipse {
     transform-origin:20px 44px;
     animation:moa-paddle var(--motion-fairy-float) var(--motion-easing-gesture) infinite alternate;
   }
-  html:not(.reduce-motion,.simple-effects) .room-fairy [data-moa-rest] [data-joint="footR"] ellipse {
+  html:not(.reduce-motion,.simple-effects) .room-fairy .comet-moa:not([data-gesture]) [data-joint="footR"] ellipse {
     transform-origin:28px 44px;
     animation:moa-paddle var(--motion-fairy-float) var(--motion-easing-gesture) infinite alternate-reverse;
   }

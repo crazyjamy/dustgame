@@ -939,7 +939,11 @@ function render({resumeStorage=false}={}){cancelRoomTouch();stopLiveMotion();if(
  if(page==='room'&&!placementMode){
   // Prime the room before the first 300 ms tick without consuming queued rewards.
   const moa=$('#fairyCollect svg');
-  if(moa&&!guides.event('fairy'))updateMoa(moa,$('#fairyCollect').dataset.badge?'ready':'rest',undefined,!reduced.matches&&userPrefs.visualEffects);
+  if(moa){
+   const gesture=guides.gesture('fairy');
+   const idle=$('#fairyCollect').dataset.badge?'ready':'rest';
+   updateMoa(moa,gesture??idle,guides.started('fairy'),!reduced.matches&&userPrefs.visualEffects);
+  }
  }
  watchRoomSpeech();placeRoomPickups();
  playSparkleArrival(newDrops);

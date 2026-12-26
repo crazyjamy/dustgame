@@ -49,6 +49,7 @@ async function check(kind,width){
   const portraits=page.locator('[data-first-day-page]:not([hidden]) [data-panel-fairy]');
   await page.waitForTimeout(420);
   assert.deepEqual(await portraits.evaluateAll(nodes=>nodes.map(n=>n.dataset.mood)),['shy','joy','eager']);
+  assert.equal(await page.locator('[data-first-day-page]:not([hidden]) [data-moa-rig] [data-joint="armL"]').count(),1);
   const names=()=>portraits.evaluateAll(nodes=>nodes.flatMap(n=>n.getAnimations({subtree:true}).map(a=>a.animationName)));
   for(const name of ['nari-card-wave','lumi-flutter','moa-wave'])assert.equal((await names()).includes(name),!reduced,name);
   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/intro-'+width+'.png'});
@@ -116,7 +117,10 @@ async function check(kind,width){
    };
   });
   await page.waitForSelector('#welcome');
-  if(kind==='discovery')await panel('.discovery-guide','eager','moa-wave');
+  if(kind==='discovery'){
+   await panel('.discovery-guide','eager','moa-wave');
+   assert.equal(await page.locator('.discovery-guide[data-moa-rig] [data-joint="head"]').count(),1);
+  }
   else assert.equal(await page.locator('.discovery-guide:visible').count(),0);
   if(kind==='failed')assert(await page.evaluate(()=>window.saveFailed));
   await close();

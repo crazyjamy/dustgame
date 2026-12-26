@@ -1,58 +1,8 @@
-// Room-only SVG rig. Geometry and time curves from lmmwiki guide-gestures, light-1.
+// Shared SVG portrait and room gestures. Geometry and time curves from lmmwiki guide-gestures, light-1.
 // All local coordinates are in the original 56 x 52 viewBox.
 export const moaDuration=3200;
 export const moaActions=['wave','joy','eager','surprise','shy','sleep','bored','proud'];
-const artwork=` <defs>
-  <radialGradient id="fairy-fairy-1" cx="54%" cy="47%" r="57%">
-   <stop stop-color="#956784"/><stop offset=".44" stop-color="#c37b89"/><stop offset=".76" stop-color="#f6a084"/><stop offset=".92" stop-color="#ffc262"/><stop offset="1" stop-color="#fff1ac"/>
-  </radialGradient>
-  <radialGradient id="fairy-fairy-1-glow" cx="45%" cy="87%" r="72%">
-   <stop stop-color="#fff5ad"/><stop offset=".38" stop-color="#ffbb6b"/><stop offset=".72" stop-color="#e99491" stop-opacity=".62"/><stop offset="1" stop-color="#f2799d" stop-opacity="0"/>
-  </radialGradient>
-  <linearGradient id="fairy-fairy-1-jelly" x2=".8" y2="1">
-   <stop stop-color="#fff7c0"/><stop offset=".32" stop-color="#ffb755"/><stop offset=".67" stop-color="#f17375"/><stop offset="1" stop-color="#ffe59a"/>
-  </linearGradient>
-  <linearGradient id="fairy-fairy-1-plume" x2=".2" y2="1">
-   <stop stop-color="#fff492"/><stop offset=".22" stop-color="#ff9760"/><stop offset=".51" stop-color="#c48192"/><stop offset=".77" stop-color="#956784"/><stop offset="1" stop-color="#ff9e69"/>
-  </linearGradient>
-  <radialGradient id="fairy-fairy-1-arm" cx="34%" cy="16%" r="94%">
-   <stop stop-color="#ffefa9"/><stop offset=".29" stop-color="#ffbf60"/>
-   <stop offset=".74" stop-color="#f87a69"/><stop offset="1" stop-color="#ffbb7b"/>
-  </radialGradient>
- </defs>
- <g data-joint="body">
-  <g fill="url(#fairy-fairy-1-jelly)">
-   <g data-joint="footL"><ellipse cx="20" cy="46" rx="2.8" ry="4.1"/></g>
-   <g data-joint="footR"><ellipse cx="28" cy="45" rx="2.7" ry="3.9"/></g>
-   <path data-joint="torso" d="M15 39Q15 33 22 32C31 32 36 44 26 46Q15 48 15 39Z" fill="url(#fairy-fairy-1)"/>
-  </g>
-  <g data-joint="head">
-  <g data-joint="moa-tail" fill="url(#fairy-fairy-1-plume)">
-   <path d="M21 14C24 10 34 13 29 8C26 4 32 2 38 4S49 8 50 3C52 13 41 10 39 13S35 22 29 24Z"/>
-   <path d="M28 17C42 21 41 7 50 13Q52 15 51 17C47 12 46 20 41 22Q34 26 30 26Z"/>
-   <path d="M26 13Q37 12 31 7Q34 4 42 7Q34 6 36 10Q37 14 26 16Z" fill="#ffc976" stroke="none"/>
-  </g>
-  <ellipse cx="22" cy="23.5" rx="17.4" ry="14.8" fill="url(#fairy-fairy-1)"/>
-  <ellipse cx="22" cy="23.5" rx="17.4" ry="14.8" fill="url(#fairy-fairy-1-glow)"/>
-  <path d="M8 20Q14 10 28 12C20 13 22 18 12 19Q17 16 17 15Z" fill="#ffca69" opacity=".65"/>
-  <ellipse cx="14" cy="13.4" rx="4.2" ry="1.2" transform="rotate(-26 14 13.4)" fill="#fff9d5"/>
-  <g fill="#fffac1"><circle cx="8" cy="19" r=".8"/><circle cx="24" cy="14" r=".56"/><circle cx="34" cy="16" r=".5"/><path data-joint="twinkle" d="M30 14L30.6 16.4L33 17L30.6 17.5L30 20L29.4 17.5L27 17L29.4 16.4Z"/></g>
-<g data-joint="face">
-   <g transform="translate(20.25 25)"><g data-joint="fairy-eyes"></g></g>
-   <g data-joint="fairy-base"><path d="M18 28Q20 29 22.5 28C22.5 32 18 32 18 28" fill="#6b203e"/>
-  <path d="M19 30.4Q20 29.4 21.6 30.4Q20 32 19 30.4" fill="#fa7085"/></g><g data-joint="fairy-expression" transform="translate(20.25 25)"></g>
-</g></g>
-  <g data-joint="moa-star"><path d="M20.5 33L22 36L25 37.5L22 39L20.5 42L19 39L16 37.5L19 36Z" fill="#fffce0" stroke="#ffcc55" stroke-width=".45"/></g>
- <g fill="url(#fairy-fairy-1-arm)" stroke="none">
-  <path data-joint="armL"/><path data-joint="armR"/>
- </g></g>
- <g data-joint="drifting-lights">
-  <ellipse rx="1.45" ry="1.05" fill="url(#fairy-fairy-1-jelly)"/>
-  <circle r="1" fill="#fff6ad"/>
- </g>`;
-function setPortrait(n,mood,blink){
- if(n.current!==mood){
-  n.current=mood;
+function portrait(mood){
   const ink='#431937', bright=['shy','peek','joy','eager','proud'].includes(mood);
   const path=(d,w=1.55)=>`<path d="${d}" stroke="${ink}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
   const pair=make=>[-1,1].map(side=>`<g transform="scale(${side} 1)">${make(side)}</g>`).join('');
@@ -69,9 +19,15 @@ function setPortrait(n,mood,blink){
    const light=eager?'<path d="M0 -2.4L.5 -.55 2 0 .5 .55 0 2.2 -.5 .55 -2 0 -.5 -.55Z" fill="#fffac2"/>':'<circle cx="-.85" cy="-1" r="1.12" fill="white"/><circle cx="1.2" cy="1" r=".5" fill="#ffdf94"/>';
    return `<g fill="${ink}" transform="translate(${6-(small?side*1.6:0)} 0) scale(${wide?1.14:small ? .82:1} ${wide?1.35:eager?1.12:small ? .68:1})"><circle r="3.1"/>${light}</g>`;
   });
+  return {eyes,features:cheeks+mouth};
+}
+function setPortrait(n,mood,blink){
+ if(n.current!==mood){
+  n.current=mood;
+  const {eyes,features}=portrait(mood);
   n['fairy-base'].style.display=['joy','calm'].includes(mood)?'inline':'none';
   n['fairy-eyes'].innerHTML=eyes;
-  n['fairy-expression'].innerHTML=cheeks+mouth;
+  n['fairy-expression'].innerHTML=features;
  }
  transform(n['fairy-eyes'],`scale(1 ${blink})`);
 }
@@ -103,6 +59,66 @@ function armPose([x,y,angle],side,hips,center=22){
   C${capX+width} ${end+base} ${capX-width} ${end+base} ${offset-width} ${end}
   C${curve-width} ${end*.68} ${-h} ${end*.4} ${-h} 0Z`;
  return {outline,pose:`translate(${x} ${y}) rotate(${rotation})`};
+}
+function restArm(key,side,x,angle){
+ const arm=armPose([x,38,angle],side,0);
+ return `<g class="moa-${side<0?'left':'right'}"><path data-joint="arm${key}" d="${arm.outline}" transform="${arm.pose}"/></g>`;
+}
+const neutral=portrait('calm');
+const artwork=` <defs>
+  <radialGradient id="fairy-fairy-1" cx="54%" cy="47%" r="57%">
+   <stop stop-color="#956784"/><stop offset=".44" stop-color="#c37b89" class="moa-warm" style="--moa-base:#c37b89;--moa-gold:#ca704d"/><stop offset=".76" stop-color="#f6a084"/><stop offset=".92" stop-color="#ffc262"/><stop offset="1" stop-color="#fff1ac"/>
+  </radialGradient>
+  <radialGradient id="fairy-fairy-1-glow" cx="45%" cy="87%" r="72%">
+   <stop stop-color="#fff5ad"/><stop offset=".38" stop-color="#ffbb6b"/><stop offset=".72" stop-color="#e99491" stop-opacity=".62"/><stop offset="1" stop-color="#f2799d" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="fairy-fairy-1-jelly" x2=".8" y2="1">
+   <stop stop-color="#fff7c0"/><stop offset=".32" stop-color="#ffb755"/><stop offset=".67" stop-color="#f17375"/><stop offset="1" stop-color="#ffe59a"/>
+  </linearGradient>
+  <linearGradient id="fairy-fairy-1-plume" x2=".2" y2="1">
+   <stop stop-color="#fff492"/><stop offset=".22" stop-color="#ff9760"/><stop offset=".51" stop-color="#c48192"/><stop offset=".77" stop-color="#956784"/><stop offset="1" stop-color="#ff9e69"/>
+  </linearGradient>
+  <radialGradient id="fairy-fairy-1-arm" cx="34%" cy="16%" r="94%">
+   <stop stop-color="#ffefa9"/><stop offset=".29" stop-color="#ffbf60"/>
+   <stop offset=".74" stop-color="#f87a69"/><stop offset="1" stop-color="#ffbb7b"/>
+  </radialGradient>
+ </defs>
+ <g class="guide-lift"><g class="fairy-pose"><g class="fairy-attitude"><g class="moa-rest">
+ <g data-joint="body">
+  <g fill="url(#fairy-fairy-1-jelly)">
+   <g data-joint="footL" transform="rotate(-15 20 44)"><ellipse cx="20" cy="46" rx="2.8" ry="4.1"/></g>
+   <g data-joint="footR" transform="rotate(-22 28 44)"><ellipse cx="28" cy="45" rx="2.7" ry="3.9"/></g>
+   <path data-joint="torso" d="M15 39Q15 33 22 32C31 32 36 44 26 46Q15 48 15 39Z" fill="url(#fairy-fairy-1)"/>
+  </g>
+  <g data-joint="head">
+  <g class="moa-tail"><g class="guide-follow"><g data-joint="moa-tail" fill="url(#fairy-fairy-1-plume)">
+   <path d="M21 14C24 10 34 13 29 8C26 4 32 2 38 4S49 8 50 3C52 13 41 10 39 13S35 22 29 24Z"/>
+   <path d="M28 17C42 21 41 7 50 13Q52 15 51 17C47 12 46 20 41 22Q34 26 30 26Z"/>
+   <path d="M26 13Q37 12 31 7Q34 4 42 7Q34 6 36 10Q37 14 26 16Z" fill="#ffc976" stroke="none"/>
+  </g></g></g>
+  <ellipse cx="22" cy="23.5" rx="17.4" ry="14.8" fill="url(#fairy-fairy-1)"/>
+  <ellipse cx="22" cy="23.5" rx="17.4" ry="14.8" fill="url(#fairy-fairy-1-glow)" stroke="#fff3ae" stroke-opacity=".35" stroke-width=".25"/>
+  <path d="M8 20Q14 10 28 12C20 13 22 18 12 19Q17 16 17 15Z" fill="#ffca69" opacity=".65"/>
+  <ellipse cx="14" cy="13.4" rx="4.2" ry="1.2" transform="rotate(-26 14 13.4)" fill="#fff9d5"/>
+  <ellipse class="fairy-sheen" cx="19" cy="12" rx="3.1" ry=".9" fill="#fff" opacity=".26"/>
+  <g fill="#fffac1"><circle cx="8" cy="19" r=".8"/><circle cx="24" cy="14" r=".56"/><circle cx="34" cy="16" r=".5"/><path class="moa-glint" data-joint="twinkle" d="M30 14L30.6 16.4L33 17L30.6 17.5L30 20L29.4 17.5L27 17L29.4 16.4Z"/></g>
+<g data-joint="face">
+   <g transform="translate(20.25 25)"><g class="fairy-eyes" data-joint="fairy-eyes">${neutral.eyes}</g></g>
+   <g data-joint="fairy-base"><path d="M18 28Q20 29 22.5 28C22.5 32 18 32 18 28" fill="#6b203e"/>
+  <path d="M19 30.4Q20 29.4 21.6 30.4Q20 32 19 30.4" fill="#fa7085"/></g><g class="fairy-expression" data-joint="fairy-expression" transform="translate(20.25 25)">${neutral.features}</g>
+</g></g>
+  <g class="moa-star" data-joint="moa-star"><path d="M20.5 33L22 36L25 37.5L22 39L20.5 42L19 39L16 37.5L19 36Z" fill="#fffce0" stroke="#ffcc55" stroke-width=".45"/></g>
+ <g fill="url(#fairy-fairy-1-arm)" stroke="none">
+  ${restArm("L",-1,15,34)}${restArm("R",1,26.5,-34)}
+ </g></g></g></g></g></g>
+ <g data-joint="drifting-lights" opacity="0">
+  <ellipse rx="1.45" ry="1.05" fill="url(#fairy-fairy-1-jelly)"/>
+  <circle r="1" fill="#fff6ad"/>
+ </g>`;
+
+// Each icon is complete before insertion, including guides that never run a room tick.
+export function cometMoa(key,cls=''){
+ return `<svg class="material-icon fairy-art comet-moa ${cls}" data-fairy="fairy" data-moa-rig="" viewBox="0 0 56 52" fill="none" stroke="none" aria-hidden="true">${artwork.replaceAll('fairy-fairy-1',key)}</svg>`;
 }
 function movement(t,k){
  const a=envelope(t,.23,.84,2.22,2.93),lead=envelope(t,.08,.48,2.34,3.03);
@@ -288,6 +304,41 @@ function glimmer(star,x,y,beat,lift,base=''){
  star.setAttribute('opacity',1+Math.min(0,beat));
 }
 
+function drawArms(n,left,right,hips=0){
+ for(const [joint,pose] of [[n.armL,armPose(left,-1,hips)],[n.armR,armPose(right,1,hips)]]){
+  joint.setAttribute('d',pose.outline);
+  transform(joint,pose.pose);
+ }
+}
+
+// Reach from the same shoulders as the wave. Follow the latest pointer rather
+// than queuing a separate transition for every move event.
+export function reachMoa(svg,x=0,y=0){
+ if(svg.dataset.moaRig===undefined||svg.dataset.gesture)return;
+ const rig=joints(svg);
+ rig.target=[x,y];
+ if(rig.reaching)return;
+ rig.reaching=true;
+ let last=performance.now();
+ function follow(now){
+  if(!svg.isConnected||!rig.reaching)return;
+  const [tx,ty]=rig.target;
+  const blend=1-Math.exp(-(now-last)/60);
+  last=now;
+  const dx=mix(rig.dx||0,tx,blend),dy=mix(rig.dy||0,ty,blend);
+  rig.reaching=Math.hypot(dx-tx,dy-ty)>.015;
+  rig.dx=rig.reaching?dx:tx;
+  rig.dy=rig.reaching?dy:ty;
+  const hand=(side,base)=>{
+   const toward=Math.max(0,side*rig.dx);
+   return [base+rig.dx*1.2+side*toward*2.3,38+rig.dy*3-toward*2.5,-side*34];
+  };
+  drawArms(rig,hand(-1,15),hand(1,26.5));
+  if(rig.reaching)rig.reachFrame=requestAnimationFrame(follow);
+ }
+ rig.reachFrame=requestAnimationFrame(follow);
+}
+
 function drawMoa(n,t,k){
  const state=movement(t,k);
  const {a,sway,left,right,y,lean,tilt,press,feet,gazeX,gazeY,starX,starY,starAngle,starSize}=state;
@@ -295,7 +346,7 @@ function drawMoa(n,t,k){
  const blink=1-.95*pulse(t,2.98,.085);
  const expressive=t>.16&&t<2.79;
  const hips=k===7?a:0;
- const arms={armL:armPose(left,-1,hips),armR:armPose(right,1,hips)};
+ drawArms(n,left,right,hips);
  const cue=lightCue(t,k);
  tintBody(n,k,cue.amount);
  glimmer(n.twinkle,30,17,cue.beat,1.65);
@@ -312,62 +363,45 @@ function drawMoa(n,t,k){
  transform(n.face,`translate(${gazeX} ${gazeY})`);
  transform(n.footL,around(20,44,-15+feet+4*sway));transform(n.footR,around(28,44,-22-feet-4*sway));
  glimmer(n['moa-star'],20.5,37.5,cue.beat*(k===6 ? .78 : .48),0,`translate(${starX-20.5} ${starY-37.5}) `+around(20.5,37.5,starAngle,starSize,starSize));
- for(const side of ['armL','armR']){
-  n[side].setAttribute('d',arms[side].outline);
-  transform(n[side],arms[side].pose);
- }
  let mood=expressive&&k!==0?moaActions[k]:'calm';
  if(k===4&&t>1.58&&t<2.32)mood='peek';
  setPortrait(n,mood,blink);
 
 }
 
-// A gesture belongs to the director's clock, not to a particular room render.
-// Mount only in the room. The shop, tutorial and reward portraits keep their own art.
+// Every surface uses the same joints. CSS animates the reaction wrappers between gestures.
 const rigs=new WeakMap();
-let serial=0;
-function mount(svg,host){
- const layer=svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg','g');
- layer.setAttribute('data-moa-rig','');
- layer.innerHTML=artwork.replaceAll('fairy-fairy-1','moa-motion-'+(++serial));
- host.parentNode.append(layer);
- const rig={layer};
- for(const el of layer.querySelectorAll('[data-joint]'))rig[el.dataset.joint]=el;
- rigs.set(svg,rig);
+function joints(svg){
+ let rig=rigs.get(svg);
+ if(!rig){
+  rig={layer:svg};
+  for(const el of svg.querySelectorAll('[data-joint]'))rig[el.dataset.joint]=el;
+  rigs.set(svg,rig);
+ }
  return rig;
 }
+export function moaPortrait(svg,mood,beaming){
+ if(svg.dataset.gesture)return;
+ const rig=joints(svg),face=beaming?'joy':mood;
+ if(rig.current!==face)setPortrait(rig,face,1);
+}
 export function updateMoa(svg,action,start,motion){
- const host=svg.querySelector('.guide-lift > .fairy-pose');
- if(!host?.parentNode)return;
- let rig=rigs.get(svg);
+ if(svg.dataset.moaRig===undefined)return;
+ const rig=joints(svg);
  const k=moaActions.indexOf(action),key=action+':'+start+':'+motion;
- if(rig?.key===key)return;
- if(rig){
-  cancelAnimationFrame(rig.frame);
-  rig.key=key;
- }
- const atRest=action==='rest'||action==='ready';
- if(k<0&&!atRest){
-  if(rig){
-   rig.layer.setAttribute('display','none');
-   rig.layer.removeAttribute('data-moa-rest');
-   host.removeAttribute('display');
-   delete svg.dataset.gesture;
-  }
-  return;
- }
- if(!rig)rig=mount(svg,host);
+ if(rig.key===key)return;
+ if(rig.reaching)cancelAnimationFrame(rig.reachFrame);
+ rig.reaching=false;
+ rig.dx=rig.dy=0;
+ if(rig.frame)cancelAnimationFrame(rig.frame);
  rig.key=key;
- rig.layer.removeAttribute('display');
- host.setAttribute('display','none');
- if(atRest){
+ rig['drifting-lights'].setAttribute('opacity',k<0?0:1);
+ if(k<0){
   delete svg.dataset.gesture;
   drawMoa(rig,0,0);
   if(action==='ready')setPortrait(rig,'joy',1);
-  rig.layer.setAttribute('data-moa-rest',action);
   return;
  }
- rig.layer.removeAttribute('data-moa-rest');
  svg.dataset.gesture=action;
  if(!motion){
   drawMoa(rig,[1.14,.94,1.4,1,1.88,1.48,1.15,1.47][k],k);

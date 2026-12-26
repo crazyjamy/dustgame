@@ -62,7 +62,7 @@ test('home fairies keep reward expressions when movement is reduced',()=>{
  for(const id of ['keeper','fairy','nari']){
   const art=icon(id);
   assert.match(art,/class="fairy-eyes"/);
-  assert.match(art,/class="fairy-joy" display="none"/);
+  if(id!=='fairy')assert.match(art,/class="fairy-joy" display="none"/);
  }
  const reactions=css.slice(css.indexOf('.dust-room :is(.room-fairy[data-badge='));
  const [faces,motion]=reactions.split('@media (prefers-reduced-motion: no-preference)');
@@ -99,12 +99,17 @@ test('room guides drift independently of gestures without a ground shadow',()=>{
  }
 });
 
-test('Moa keeps one continuous crest and pivots the feet outside their resting angles',()=>{
- const art=icon('fairy');
- assert.match(art,/<path class="moa-crown" id="([^"]+)"[^>]+>[\s\S]*?<use href="#\1"/);
- assert.equal((art.match(/class="moa-spark"/g)||[]).length,2);
- for(const side of ['left','right']){
-  assert.ok(art.includes('<g class="moa-foot-'+side+'"><ellipse '));
+test('Moa is one complete two-lock portrait even before room updates or in static guides',()=>{
+ for(const cls of ['', 'discovery-guide']){
+  const art=icon('fairy',cls);
+  assert.equal(art.match(/data-moa-rig/g)?.length,1);
+  assert.doesNotMatch(art,/moa-crown|moa-freckles|moa-spark|NaN|undefined/);
+  for(const joint of ['footL','footR','armL','armR','head','torso','face','moa-tail']){
+   assert.equal(art.split('data-joint="'+joint+'"').length,2);
+  }
+  assert.match(art,/data-joint="fairy-eyes"><g/);
+  assert.match(art,/data-joint="moa-tail"[^>]*>\s*<path[^>]*\/>\s*<path/);
+  for(const side of ['L','R'])assert.ok(art.includes('data-joint="arm'+side+'" d="M'));
  }
 });
 

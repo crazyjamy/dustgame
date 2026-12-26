@@ -14,7 +14,7 @@ try{
    const errors=[];p.on('pageerror',e=>errors.push(e.message));
    await p.goto(url.href,{waitUntil:'domcontentloaded'});
    await p.selectOption('#devSceneType',kind+'Gestures');
-   await p.click('#devOpenScene');
+   await p.click('#devSceneForm button[type=submit]');
    const art=p.locator('.dust-room [data-companion='+kind+']');
    await art.waitFor();
    const box=await art.boundingBox();

@@ -16,7 +16,7 @@ try{
   const url=new URL(base);url.searchParams.set('dev','1');
   await page.goto(url.href,{waitUntil:'domcontentloaded'});
   await page.selectOption('#devSceneType','moaGestures');
-  await page.click('#devOpenScene');
+  await page.click('#devSceneForm button[type=submit]');
   const art=page.locator('#fairyCollect > svg');
   await art.waitFor();
   await page.waitForFunction(()=>document.querySelector('#fairyCollect > svg').getBoundingClientRect().width=== (innerWidth>=1000?72:52));

@@ -48,7 +48,7 @@ try{
    await p.waitForSelector('#fairyCollect [data-resting]');
    const url=new URL(base);url.searchParams.set('dev','1');
    await p.goto(url.href,{waitUntil:'domcontentloaded'});
-   await p.selectOption('#devSceneType','moaGestures');await p.click('#devOpenScene');
+   await p.selectOption('#devSceneType','moaGestures');await p.click('#devSceneForm button[type=submit]');
    await p.click('#devHomeTools [data-moa-play]');
    await p.waitForSelector('#fairyCollect [data-gesture]');
    await p.click('#devHomeTools [data-dev-scenes]');

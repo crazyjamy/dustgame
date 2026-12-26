@@ -133,6 +133,13 @@ async function check(kind,width){
    await page.waitForTimeout(1450);
    await mood('keeper',reduced?'surprise':'eager');
    await shot('settled');
+   if(!reduced){
+    for(const [id,pose] of [['fairy','eager'],['keeper','surprise'],['nari','shy']]){
+     await page.waitForSelector('.dust-room [data-fairy='+id+'][data-gesture='+pose+']');
+    }
+    await page.waitForTimeout(900);
+    await shot('discovery-poses');
+   }else assert.equal(await page.locator('.dust-room [data-gesture]').count(),0);
   }
  }
  await page.waitForFunction(()=>document.querySelectorAll('.dust-room [data-resting]').length===3);

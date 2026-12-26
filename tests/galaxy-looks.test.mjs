@@ -349,7 +349,7 @@ test('growth-map history disclosures use one common chevron and flat rows',()=>{
  assert.match(css,/details\.room-past-chapters > summary > span \{[^}]*flex: 1 1 auto;[^}]*text-align: start;/s);
  assert.match(css,/details\.room-past-chapters > summary::after \{[^}]*content: none;[^}]*display: none;/s);
  const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
- assert.match(html,/galaxy-looks\.css\?v=[^"]+disclosure-qa-mobile78-receipt-shelter61-sky70"/);
+ assert.match(html,/galaxy-looks\.css\?v=[^"]+disclosure-qa-mobile78-receipt-shelter61-sky70-w700p88"/);
 });
 
 test('remaining furniture upgrades include stored and legacy crafted items regardless of balance',()=>{

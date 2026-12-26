@@ -5,6 +5,7 @@ import {ROOMS,hasHomeSpace} from './rooms.mjs?v=public-growth35-20261215';
 import {pendingReturns} from './star-trips.mjs?v=public-growth35-20261215';
 import {completedSpecies,farewellStatus} from './star-lifecycle.mjs?v=public-growth35-20261215';
 import {storagePair} from './storage-pair.mjs?v=public-growth35-20261215';
+import {repeatStarGoal} from './repeat-star.mjs?v=public-growth35-20261215';
 import {THEMES,materialNeeds,targetDust} from './collection-book.mjs?v=public-growth35-20261215';
 import {memoryProgress,ROOM_MEMORY} from './room-memory.mjs?v=public-growth35-20261215';
 import {FAIRY_PRICE,FURNITURE} from './economy.mjs?v=public-growth35-20261215';
@@ -93,13 +94,15 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   add({...goal(found===total?'theme-ready':'theme',copy(theme.name),found===total?t('테마 보상을 받을 수 있어요.','Your theme reward is ready.'):t('한 종류만 더 발견하면 테마가 완성돼요.','Discover one more species to finish this theme.'),t('테마 보기','View theme'),'data-open-theme="'+theme.id+'"',[found,total]),theme});
  }
  if(base.id==='fairy')add(base);
+ const repeat=repeatStarGoal(s,t,copy);
+ if(repeat)add(goal('repeat',repeat.title,repeat.label,repeat.cta,repeat.attr));
  const discovery=!selected&&!s.pending&&hasHomeSpace(s)&&targetDust(s);
  if(discovery){
   const name=copy(discovery.name);
   add(goal('discover',t(name+' 만나기','Meet '+name),t('아직 만나지 못한 별의 단서를 살펴봐요.','Look for clues to an undiscovered star.'),
    t('별 단서 보기','View star clues'),'data-quest-guide="collection"',[book.discovered.length,DUSTS.length]));
  }
- if(!hasHomeSpace(s))add(goal('storage',t('별 자리 만들기','Make room for a star'),t('은하계 별 찾기에서 쉴 별을 골라요.','Find a galaxy star to move into storage.'),t('보관함 열기','Open storage'),'data-open-storage'));
+ if(!hasHomeSpace(s)&&!repeat?.full)add(goal('storage',t('별 자리 만들기','Make room for a star'),t('은하계 별 찾기에서 쉴 별을 골라요.','Find a galaxy star to move into storage.'),t('보관함 열기','Open storage'),'data-open-storage'));
  add(expansion);
  if(base.id==='collection'&&!selected&&!discovery)add(base);
  return list;

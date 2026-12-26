@@ -6,7 +6,7 @@ import {firstJourney,journeyCard,celebrateQuest,timeLeft} from './nari-journey.m
 import {fairyDirector,updateFairies,resumeCompanion,startFairyGaze,panelFairy,showMood,shopMoaMood} from './fairy-moods.mjs?v=public-growth35-20261215';
 import {showHorizon} from './level-horizon.mjs?v=public-growth35-20261215';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=public-growth35-20261215';
-import {repeatStar,repeatStarCopy} from './repeat-star.mjs?v=public-growth35-20261215';
+import {repeatStarGoal} from './repeat-star.mjs?v=public-growth35-20261215';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=public-growth35-20261215';
 import {galaxyStory,galaxyStoryRead,readGalaxyStory,galaxyStoryProgress,galaxyStoryGroups} from './galaxy-stories.mjs?v=public-growth35-20261215';
 import {relatedZonePlan,applyRelatedZonePlan} from './related-zones.mjs?v=public-growth35-20261215';
@@ -1322,9 +1322,8 @@ function pairClue(goal){
  return recordGroup([storyRow({title:pairTitle(p),label:tripCopy('보관함에서 보기','View in storage'),action:`data-pair-action="show" data-pair-key="${pairKey(p)}"`,icon:'next'})],'','divided','group');
 }
 function repeatClue(){
- const d=repeatStar(state);
- if(!d)return '';
- return recordGroup([storyRow({...repeatStarCopy(d.id,tripCopy,displayCopy),action:`data-repeat-star="${d.uid}"`,icon:'next'})],'','divided','group');
+ const goal=repeatStarGoal(state,tripCopy,displayCopy);
+ return goal?recordGroup([storyRow({title:goal.title,label:goal.label,action:goal.attr,icon:'next'})],'','divided','group'):'';
 }
 document.addEventListener('click',event=>{
  const button=event.target.closest('[data-repeat-star]');

@@ -8,7 +8,7 @@ import {PREFS_KEY,defaultPreferences} from '../web/player-settings.mjs';
 import {claimFurnitureQuest} from '../web/furniture-quests.mjs';
 const root=resolve('web/dist'),shots=process.env.SHOTS;
 const browser=await chromium.launch({channel:'chrome'});
-async function check([width,locale]){
+async function check([width,locale,full=false]){
  const context=await browser.newContext({viewport:{width,height:844},locale,reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];
  page.setDefaultTimeout(12000);
@@ -19,7 +19,7 @@ async function check([width,locale]){
   return route.fulfill({path:file,...(file.endsWith('.mjs')?{contentType:'text/javascript'}:{})});
  });
  const s=createState(Date.now());
- Object.assign(s,{roomLevel:5,adventureCount:1,fairyOwned:true});
+ Object.assign(s,{roomLevel:full?1:5,adventureCount:1,fairyOwned:true});
  Object.assign(s.dusts[0],{xp:2,readStories:[0]});
  assert.ok(claimFurnitureQuest(s,'rug').ok);
  s.dusts.push({...structuredClone(s.dusts[0]),uid:s.nextUid++,id:'soot',xp:0,readStories:[]});
@@ -36,6 +36,28 @@ async function check([width,locale]){
  await page.waitForTimeout(800);
  if(await page.locator('#beginPlaying').isVisible())await click('#beginPlaying');
  await click('#roomQuestGuide');
+ // Nari's own card, reached with the existing "Another task" button.
+ const card=page.locator('.nari-current-goal'),find=async selector=>{
+  let steps=0;
+  while(steps<9&&!await card.locator(selector).count()){await click('[data-nari-next]');steps++;}
+  assert.equal(await card.locator(selector).count(),1,selector);
+  return steps;
+ };
+ const steps=await find(full?'[data-open-storage]':'[data-repeat-star]');
+ assert.match(await card.innerText(),locale==='ko'?/움브라를 한 번 더 만나기/:/Meet Umbra again/);
+ await fits();await page.waitForTimeout(300);await shot(full?'full':'today');
+ if(full){
+  assert.match(await card.innerText(),locale==='ko'?/다른 별을 보관해 자리를 만들어요/:/Store another star to make room/);
+  await click('.nari-current-goal [data-open-storage]');
+  await page.locator('#storagePanel').waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('OK',width,locale,'full galaxy, steps',steps);
+  return context.close();
+ }
+ await click('.nari-current-goal [data-repeat-star]');
+ await page.locator('.star-growth-dialog [data-recipe=soot]').waitFor();
+ await click('#modal [data-story-back]');
+ await card.waitFor();
  for(let i=0;i<8&&!await page.locator('#modal [data-quest-guide=collection]').count();i++)await click('[data-nari-next]');
  await click('#modal [data-quest-guide=collection]');
  const clue=page.locator('[data-repeat-star]');
@@ -57,7 +79,7 @@ async function check([width,locale]){
  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
  assert.equal(before.dusts.length,2);
  assert.deepEqual(errors,[]);
- console.log('OK',width,locale);
+ console.log('OK',width,locale,'steps',steps);
  await context.close();
 }
-try{await Promise.all([[390,'ko'],[320,'en'],[320,'ko'],[1280,'en']].map(check));}finally{await browser.close()}
+try{await Promise.all([[390,'ko'],[320,'en'],[320,'ko'],[1280,'en'],[390,'ko',true],[320,'en',true]].map(check));}finally{await browser.close()}

@@ -183,7 +183,7 @@
   border-block-start: 1px solid var(--color-border-subtle);
 }
 #modal #roomList .growth-levels tbody th {
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
   color: var(--color-text-primary);
 }
 #modal #roomList .growth-levels tr[aria-current="step"] {

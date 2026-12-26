@@ -113,7 +113,7 @@
    paragraph or descendant-button selection: art and special states opt out. */
 :is(#main#main, #modal#modal) [data-card-part="title"] {
   font-size: var(--type-item-title);
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
   line-height: var(--line-height-145);
   min-inline-size: 0;
   overflow-wrap: anywhere;

@@ -196,7 +196,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
   box-shadow: 0 8px 22px var(--color-shadow);
 }
 :is(.furniture-card, .dust-card, .material-card) :is(h2, h3) {
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
 }
 :is(.furniture-info, .dust-card, .material-card, .collection-clue, .compact-extra,
     .compact-footer, .room-plaque, .room-memory-entry, .adventure-keeper) :is(p, small, summary, label),
@@ -1656,7 +1656,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   padding: 0;
   color: var(--color-text-primary);
   font-size: var(--text-body);
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
 }
 #modal .quest-choice { display: block; cursor: pointer; }
 #modal .quest-choice:has(input:disabled) { cursor: default; }
@@ -2215,7 +2215,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .app-shell .selection-filters button.filter-choice[aria-pressed="true"] {
   color: var(--color-text-primary);
   border-color: var(--color-brand-primary);
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
 }
 .app-shell .selection-filters button[aria-pressed="true"] small {
   color: var(--color-text-primary);
@@ -3141,10 +3141,10 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   margin: 0;
   color: var(--color-text-primary);
   font-size: var(--type-item-title);
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
   line-height: var(--line-height-145);
 }
-#modal #goalPanel .goal-title { margin: 0; font-size: var(--type-item-title); font-weight: var(--type-weight-title); line-height: var(--line-height-145); }
+#modal #goalPanel .goal-title { margin: 0; font-size: var(--type-item-title); font-weight: var(--type-weight-bold); line-height: var(--line-height-145); }
 #goalPanel .journey-steps li, #goalPanel .journey-steps li > span,
 #modal :is(#goalPanel, .shelter-memory-card) .journey-cue > span { font-size: var(--type-metadata); }
 #modal #goalPanel :is(.goal-card header p, .journey-action .button, .journey-cue-text) { font-size: var(--text-body); }
@@ -3305,14 +3305,14 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal :is(.mission-section > h3, .related-themes > h3, .journal-section > h3, .journal-reward > h3,
   .expedition-heading h3, .trip-heading h3, .goal-title), #main .route-postcards > h2 {
   font-size: var(--type-section-title);
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
   line-height: var(--line-height-145);
 }
 #main :is(.dust-card, .storage-card, .material-card, .furniture-info, .fairy-shop-card,
   .upgrade-card, .recipe-journal-title, .theme-card-title) h2,
 #modal :is(.life-entry h4, .target-intro h4), :is(#modal,#main) .shared-record-row b {
   font-size: var(--type-item-title);
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
   line-height: var(--line-height-145);
 }
 #main :is(.furniture-info, .fairy-shop-card) h2 { margin: 0 0 var(--space-related); }
@@ -3424,7 +3424,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   margin: 0;
   padding: 16px 20px 0;
   font-size: var(--type-item-title);
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
   line-height: var(--line-height-145);
   color: var(--color-text-primary);
 }
@@ -3473,7 +3473,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal .quest-guide-dialog #furnitureMissions .daily-wish b {
   display: block;
   font-size: var(--type-item-title);
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
   line-height: var(--line-height-145);
 }
 #modal .quest-guide-dialog #furnitureMissions .daily-wish p {
@@ -3507,7 +3507,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal #dailyWishes .wish-head { display: flex; align-items: center; gap: var(--space-related); min-width: 0; }
 #modal #dailyWishes .wish-star { display: inline-flex; flex: none; }
 #modal #dailyWishes .wish-star svg { display: block; width: 2rem; height: 2rem; }
-#modal #dailyWishes .wish-head b { display: block; font-size: var(--type-item-title); font-weight: var(--type-weight-title); line-height: var(--line-height-145); }
+#modal #dailyWishes .wish-head b { display: block; font-size: var(--type-item-title); font-weight: var(--type-weight-bold); line-height: var(--line-height-145); }
 #modal #dailyWishes .wish-head small { display: block; margin-top: 2px; font-size: var(--type-metadata); line-height: var(--line-height-150); color: var(--color-text-secondary); }
 #modal #dailyWishes .wish-card.is-ready .wish-head small { color: var(--color-reward); }
 #modal #dailyWishes .wish-text { margin: 0; font-size: var(--type-reading); line-height: var(--line-height-160); color: var(--color-text-reading); }
@@ -3544,7 +3544,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 }
 #modal .trip-target input { position: absolute; opacity: 0; pointer-events: none; }
 #modal .trip-target span { display: grid; gap: 2px; min-width: 0; }
-#modal .trip-target b { font-size: var(--text-body); font-weight: var(--type-weight-title); color: var(--color-text-primary); }
+#modal .trip-target b { font-size: var(--text-body); font-weight: var(--type-weight-bold); color: var(--color-text-primary); }
 #modal .trip-target small { display: inline-flex; align-items: center; gap: 4px; font-size: var(--type-metadata); color: var(--color-text-secondary); }
 #modal .trip-target small svg { width: 12px; height: 12px; }
 #modal .trip-target:has(input:checked) {

@@ -36,6 +36,7 @@ import {LUMI_LINES} from './lumi-lines.mjs?v=public-growth35-20261215';
 import {mountFinalPostcard} from './final-postcards.mjs?v=public-growth35-20261215';
 import {chapterLevels,travelChapters,discoveryScenes} from './travel-chapters.mjs?v=public-growth35-20261215';
 import {storyNavigation,mountStoryNavigation} from './story-reader-controls.mjs?v=public-growth35-20261215';
+import {welcomeScene} from './star-welcome.mjs?v=galaxy-stories-100-20261213';
 import {motionMs} from './motion-time.mjs?v=public-growth35-20261215';
 import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=public-growth35-20261215';
 import {bindPostcardFoil} from './postcard-foil.mjs?v=public-growth35-20261215';
@@ -1619,27 +1620,30 @@ function tick(finish=true){
   if(page==='room'&&!placementMode&&!roomDrag&&$('#modal').classList.contains('hidden'))updateFairies(document,guides,performance.now(),!reduced.matches&&userPrefs.visualEffects);
  }
  if(!finish||page==='explore'||!state.pending)return;
+ const firstDiscovery=!knownDust(state,state.pending.id);
  const result=finishMix(state);
  if(!result)return;
  sounds.play('birth');
  const writing=save();
  render();
- welcomeNewStar(result);
+ welcomeNewStar(result,firstDiscovery);
  const moa=$('#modal .discovery-guide');
  writing.then(saved=>{
-  if(!saved||!result.isNew)return;
+  if(!saved||!firstDiscovery)return;
   guides.signal('discovery',performance.now());
   if(moa?.isConnected)panelFairy(moa,'discovery');
  });
 }
-function welcomeNewStar({dust,isNew,mode}){
+function welcomeNewStar({dust,mode},isNew){
  const info=getDust(dust.id),goal=nextGoal(state);
  const preparing=goal.id==='story';
+ const scene=welcomeScene({state,dust,mode,first:isNew,portrait:d=>dustPortrait(d),t:tripCopy,display:displayCopy});
  modal((isNew?'안녕, ':'반가워, ')+info.name+(isNew?'!':'.'),
-  `<div class="star-greeting">${dustArt(info.id,0)}${isNew&&state.fairyOwned?icon('fairy','discovery-guide'):''}<p>“${esc(isNew?firstGreeting(info):info.quote)}”</p></div`
-  +`<span class="new-badge${isNew?' is-new':''}">${mode==='random'?'빛에서 우연히 만났어요':'재료 조합으로 만났어요'} · ${isNew?'새로운 종류 발견':'보유 '+copies(info.id).length+'마리'}</span>
+  `<div class="star-greeting">${scene.stage}${isNew&&state.fairyOwned?icon('fairy','discovery-guide'):''}<p data-star-speech>“${esc(isNew?firstGreeting(info):info.quote)}”</p></div>
+  ${scene.summary}
   <button class="button primary full" id="welcome">${preparing?'첫 이야기 준비하기':dust.stored?'보관함에서 만나기':'우리 은하계로 데려가기'}</button>
-  ${dust.stored?'<p>은하계가 가득 차서 보관함에서 쉬고 있어요.</p>':''}`,()=>{
+  ${dust.stored&&preparing?`<button type="button" class="text-button full welcome-later" data-page="room">${tripCopy('지금은 그대로 두기','Leave everyone in place')}</button>`:''}`,()=>{
+   scene.attach($('#modal'),()=>reduced.matches||!userPrefs.visualEffects);
    $('#welcome').onclick=()=>{
     if(preparing)return goal.action==='story'?followGoal():prepareFirstStory(dust.uid);
     go(dust.stored?'storage':'room');

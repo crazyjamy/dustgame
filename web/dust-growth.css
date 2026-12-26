@@ -1263,3 +1263,49 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
     animation:moa-paddle var(--motion-fairy-float) var(--motion-easing-gesture) infinite alternate-reverse;
   }
 }
+
+/* Birth result. The portraits are optional interactions, independent of the primary action. */
+#modal .star-greeting:has(.welcome-sky) {width:100%;gap:var(--space-related)}
+#modal .welcome-sky {
+  position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(148px,29svh,245px);
+  border:1px solid var(--color-border-subtle);border-radius:var(--radius-card);
+  background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--color-primary) 16%,transparent),transparent 65%),
+    url('./assets/galaxy-stars.svg') center/cover,var(--color-surface-inset);
+}
+.welcome-sky::before {
+  content:'';position:absolute;top:83%;left:-20%;width:140%;height:85%;
+  border-radius:var(--radius-circle);background:var(--color-surface);
+  border-top:1px solid var(--color-outline);
+}
+#modal .welcome-star {
+  position:absolute;left:17%;top:64%;transform:translate(-50%,-50%);
+  width:29%;display:grid;justify-items:center;gap:0;cursor:pointer;
+  padding:0;margin:0;min-height:44px;background:transparent;border:none;box-shadow:none;
+  border-radius:var(--radius-card);touch-action:manipulation;
+}
+#modal .welcome-star[data-guest="0"] {left:50%;top:40%;width:36%}
+#modal .welcome-star[data-guest="2"] {left:83%}
+#modal .welcome-star:focus-visible {outline:2px solid var(--color-primary)}
+.welcome-star .welcome-pose {display:grid;place-items:center;width:min(100%,12svh);aspect-ratio:1}
+.welcome-star[data-guest="0"] .welcome-pose {width:min(100%,19svh)}
+#modal .welcome-pose .dust-art {position:static;width:100%;height:100%;display:block;background:none;overflow:visible}
+#modal .welcome-pose .dust-art svg {width:100%;height:100%;scale:1.28}
+#modal .welcome-name {
+  font-size:var(--type-metadata);line-height:var(--line-height-140);max-width:100%;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 var(--space-caption);
+  color:var(--color-text-primary);background:var(--color-surface-tag);border-radius:var(--radius-pill);
+}
+#modal [data-guest="0"] .welcome-name {color:var(--color-currency-gold);max-width:140%}
+#modal .greeting-smile .star-eye :is(.eye-open,.eye-rest) {animation:none;opacity:0}
+#modal .greeting-smile .star-eye .eye-smile {animation:none;opacity:1}
+#modal .welcome-summary {display:grid;gap:var(--space-caption);margin-block:var(--space-related);text-align:center}
+#modal .welcome-summary p {margin:0;text-align:center;font-size:var(--text-body);line-height:var(--line-height-145);overflow-wrap:anywhere;text-wrap:balance}
+#modal .welcome-summary [role="status"] {color:var(--color-currency-gold)}
+#modal .welcome-summary .welcome-storage {color:var(--color-text-secondary)}
+#modal .welcome-later {width:100%;min-height:44px}
+#modal .welcome-sky ~ .discovery-guide {top:15%;pointer-events:none}
+@media(max-height:660px) {
+  #modal .star-greeting:has(.welcome-sky) {gap:var(--space-caption)}
+  #modal .star-greeting:has(.welcome-sky)>p {margin:0}
+  #modal .welcome-summary p {font-size:var(--type-metadata)}
+}

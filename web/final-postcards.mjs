@@ -77,7 +77,7 @@ export function mountFinalPostcard(root, {star, art, esc, language, oldName, new
         <div class="final-letter-face${back ? ' is-back' : ''}">
           <small>${back ? backLabel : frontLabel}</small>
           <span class="final-letter-stamp" aria-hidden="true">${art(star.id, back&&!choice ? 0 : 2, back&&!choice ? '' : 'story-finished', back&&!choice ? 1 : 6)}</span>
-          <h3>${esc(letter.title)}</h3><p>${esc(choice?(back?(english?'Wherever I stay, our time together will shine on.':'어디에 머물든 함께한 시간은 빛으로 남을 거예요.'):(english?'Thank you for watching me grow. I will keep our memories close.':'성장을 지켜봐 줘서 고마워요. 함께한 추억을 간직할게요.')):letter[name])}</p>${date?`<small>${esc(back ? oldName : memory)}</small><footer>${esc(back&&!choice ? newName : oldName)} · ${esc(date)}</footer>`:`<footer>${esc(letter.name)}</footer>`}
+          <h3>${esc(letter.title)}</h3><p>${esc(choice&&back?(english?'Wherever I stay, our time together will shine on.':'어디에 머물든 함께한 시간은 빛으로 남을 거예요.'):letter[name])}</p>${date?`<small>${esc(back ? oldName : memory)}</small><footer>${esc(back&&!choice ? newName : oldName)} · ${esc(date)}</footer>`:`<footer>${esc(letter.name)}</footer>`}
         </div>
       </article></div>`;
   }

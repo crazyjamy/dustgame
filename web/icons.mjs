@@ -1,3 +1,4 @@
+import {portrait,armPose} from './fairy-motion.mjs?v=galaxy-stories-100-20261213';
 import {cometMoa} from './moa-gestures.mjs?v=galaxy-stories-100-20261213';
 import {spaceItemArt} from './space-items.mjs?v=galaxy-stories-100-20261213';
 const shapes={
@@ -67,8 +68,8 @@ const materialShapes = {
 
 // The guides share glassy highlights, a warm rim and the same facial proportions.
 const FAIRIES = {
- keeper: {light:'#efffff',color:'#a2dcef',shade:'#8286b6',x:23,y:25},
- nari: {light:'#fff2ff',color:'#ddbfef',shade:'#997cb7',x:28,y:19}
+ keeper: {light:'#efffff',color:'#77ddff',shade:'#5551a5',x:23,y:25},
+ nari: {light:'#fff2ff',color:'#e4a6fc',shade:'#693d9f',x:28,y:19}
 };
 function foreheadLight(x,y,angle){
  return `<g transform="translate(${x} ${y}) rotate(${angle})"><ellipse class="fairy-sheen" rx="3.1" ry=".9" fill="#fff" opacity=".26"/></g>`;
@@ -78,15 +79,23 @@ export function fairyArt(id,cls=''){
  if(id==='fairy')return cometMoa('fairy-fairy-'+(++fairySerial),cls);
  if(!Object.hasOwn(FAIRIES,id))return '';
  const {light,color,shade,x,y}=FAIRIES[id], moon=id==='keeper';
+ const kind=moon?'lumi':'nari';
+ const calm=portrait(kind,'calm'),joy=portrait(kind,'joy');
+ const wink=moon?null:portrait('nari','proud');
+ const mouth='<path d="M-2.3 3Q0 4 2.3 3C2.3 7 -2.3 7 -2.3 3" fill="#502148"/><path d="M-1.4 5.3Q0 4.3 1.4 5.3Q0 6.5 -1.4 5.3" fill="#ff799c"/>';
+ const arm=side=>{
+  const {pose,outline}=armPose([x+side*6.8,38,-side*32],side,0,x);
+  return `<g class="${kind}-${side<0?'left':'right'}"><path data-joint="arm${side<0?'L':'R'}" d="${outline}" transform="${pose}"/></g>`;
+ };
  const key='fairy-'+id+'-'+(++fairySerial),fill='url(#'+key+')',glow='url(#'+key+'-light)';
- const ring=front=>`<g class="nari-ring"><g class="guide-follow"><g transform="rotate(-14 28 22)">
+ const ring=front=>`<g data-joint="${front?'front':'back'}"><g class="nari-ring"><g class="guide-follow"><g transform="rotate(-14 28 22)">
   <path d="M3 22A25 9 0 0 ${front?0:1} 53 22" fill="none" stroke="url(#${key}-ring)" stroke-width="3.1"/>
-  ${front?'<circle cx="13" cy="29.2" r="1.5" fill="#ffd881"/><path class="nari-gem" fill="#fff6c8" d="M43 25L44 28L47 29L44 30L43 33L42 30L39 29L42 28Z"/>':''}
- </g></g></g>`;
+  ${front?'<circle cx="13" cy="29.2" r="1.5" fill="#ffd881"/><g class="nari-gem"><path data-joint="gem" fill="#fff6c8" d="M43 25L44 28L47 29L44 30L43 33L42 30L39 29L42 28Z"/></g>':''}
+ </g></g></g></g>`;
  const silhouette=moon?
   'M31 4C18 1 6 10 6 22C6 34 18 41 30 37C37 35 42 29 42 22C33 26 23 14 31 4Z':
   'M10 21a18 17 0 1 0 36 0a18 17 0 1 0 -36 0Z';
- return `<svg class="material-icon fairy-art ${cls}" data-fairy="${id}" viewBox="0 0 56 52" fill="none" stroke="none" aria-hidden="true">
+ return `<svg class="material-icon fairy-art ${cls}" data-fairy="${id}" data-companion="${kind}" viewBox="0 0 56 52" fill="none" stroke="none" aria-hidden="true">
  <defs>
   <radialGradient id="${key}" cx="54%" cy="43%" r="59%">
    <stop stop-color="${shade}"/><stop offset=".43" stop-color="${shade}"/><stop offset=".79" stop-color="${color}"${moon?' class="lumi-light"':''}/><stop offset="1" stop-color="${light}"/>
@@ -94,45 +103,37 @@ export function fairyArt(id,cls=''){
   <radialGradient id="${key}-light" cx="45%" cy="76%" r="66%">
    <stop stop-color="${light}"/><stop offset=".45" stop-color="${color}"${moon?' class="lumi-light"':''}/><stop offset="1" stop-color="${color}" stop-opacity="0"/>
   </radialGradient>
-  ${moon?`<radialGradient id="${key}-hands" cx="33%" cy="18%" r="90%">
-   <stop stop-color="#f7ffff"/><stop offset=".4" stop-color="#b1e3ef"/><stop offset="1" stop-color="#929fd0"/>
-  </radialGradient>`:''}
-  <linearGradient id="${key}-ring" x2="1" y2="0"><stop stop-color="#b6a8e3"/><stop offset=".45" stop-color="#fff3ce"/><stop offset="1" stop-color="#eec5de"/></linearGradient>
+  <radialGradient id="${key}-hands" cx="33%" cy="18%" r="90%">
+   <stop stop-color="${moon?'#f7ffff':'#fff6ff'}"/><stop offset=".4" stop-color="${moon?'#88e5ff':'#f4b9fc'}"/><stop offset="1" stop-color="${moon?'#6f82de':'#a273dc'}"/>
+  </radialGradient>
+  <linearGradient id="${key}-ring" x2="1" y2="0"><stop stop-color="#ad97ff"/><stop offset=".45" stop-color="#fff3ce"/><stop offset="1" stop-color="#ffc4eb"/></linearGradient>
  </defs>
- <g class="guide-lift"><g class="fairy-pose"><g class="fairy-attitude">
-  ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><g class="guide-follow"><path d="M16 34C3 38 -3 19 3 21Q11 23 16 34Z"/><path d="M32 26C59 3 55 34 32 34Z"/></g></g>`:ring(false)}
+ <g class="guide-lift"><g class="fairy-pose"><g data-joint="torso"><g class="fairy-attitude">
+  ${moon?`<g class="lumi-wings" fill="${glow}" opacity=".84"><g class="guide-follow"><path data-joint="wingL" d="M16 34C0 37 -3 11 12 23Z"/><path data-joint="wingR" d="M32 26C59 3 55 34 32 34Z"/></g></g>`:ring(false)}
   <g fill="${fill}">
-   <ellipse class="guide-foot-left" cx="${x-3}" cy="46" rx="2.7" ry="4"/><ellipse class="guide-foot-right" cx="${x+4}" cy="45" rx="2.65" ry="3.8"/>
+   <g class="guide-foot-left"><ellipse data-joint="footL" cx="${x-3}" cy="46" rx="2.7" ry="4"/></g><g class="guide-foot-right"><ellipse data-joint="footR" cx="${x+4}" cy="45" rx="2.65" ry="3.8"/></g>
    <ellipse class="guide-torso" cx="${x}" cy="40" rx="8" ry="6.6"/>
   </g>
-  <g class="guide-head">
+  <g class="guide-head"><g data-joint="head">
   <path d="${silhouette}" fill="${fill}" stroke="${light}" stroke-width=".25"/>
   <path d="${silhouette}" fill="${glow}"/>
   ${foreheadLight(x-8,10,-30)}
   <g fill="#fffbd5" opacity=".74"><circle cx="${x-12}" cy="15" r=".75"/><circle cx="${x+1}" cy="9" r=".5"/>
-  ${moon?'<path class="lumi-star" d="M37 7L38.5 12L43 13.5L38.5 15L37 20L35.5 15L31 13.5L35.5 12Z"/><circle class="lumi-dust" cx="44" cy="7" r=".9"/>':'<path d="M35 7L36 10L39 11L36 12L35 15L34 12L31 11L34 10Z"/>'}</g>
-  <g transform="translate(${x} ${y})">
-   <g fill="#ef839f" opacity=".42"><ellipse cx="-10" cy="4" rx="3" ry="1.7"/><ellipse cx="10" cy="4" rx="3" ry="1.7"/></g>
-   <g class="fairy-base"><g class="fairy-eyes" fill="#301d4d">
-    <ellipse cx="-6" rx="2.1" ry="3.45"/><ellipse cx="6" rx="2.1" ry="3.45"/>
-    <g fill="white"><circle cx="-6.5" cy="-1.3" r=".92"/><circle cx="5.5" cy="-1.3" r=".92"/></g>
-   </g>
-   <g class="fairy-joy" display="none"><path d="M-9 0Q-6 -5.5 -3 0M3 0Q6 -5.5 9 0" stroke="#38214e" stroke-linecap="round" stroke-width="2"/></g>
-   <path d="M-2.3 3Q0 4 2.3 3C2.3 7 -2.3 7 -2.3 3" fill="#502148"/>
-   <path d="M-1.4 5.3Q0 4.3 1.4 5.3Q0 6.5 -1.4 5.3" fill="#ff799c"/></g><g class="fairy-expression"></g>
+  ${moon?'<g class="lumi-star"><path data-joint="lumi-star" d="M37 7L38.5 12L43 13.5L38.5 15L37 20L35.5 15L31 13.5L35.5 12Z"/></g><circle class="lumi-dust" cx="44" cy="7" r=".9"/>':'<path data-joint="twinkle" d="M35 7L36 10L39 11L36 12L35 15L34 12L31 11L34 10Z"/>'}</g>
+  <g data-joint="face" transform="translate(${x} ${y})">
+   <g class="fairy-base"><g class="fairy-eyes">${calm.eyes}</g>
+    <g class="fairy-joy" display="none">${joy.eyes}</g>${calm.features}${mouth}</g>
+   <g class="fairy-expression"></g>
+   <g data-joint="gestureFace" display="none"><g data-joint="eyes"></g><g data-joint="details"></g><g data-joint="mouth">${mouth}</g></g>
   </g>
   ${moon?'':`<g class="nari-wink" display="none" transform="translate(28 19)">
-   <ellipse cx="-6" rx="2.35" ry="3" fill="#301d4d"/>
-   <circle cx="-6.55" cy="-1" r=".95" fill="#fff"/>
-   <path d="M8 -2L3.6 0 8.6 1.3M-2.6 3Q0 6.3 2.7 2.5" stroke="#301d4d" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+   ${wink.eyes}${wink.features}
   </g>`}
-  </g>
-  ${moon?'':ring(true)}
-  <g fill="${moon?'url(#'+key+'-hands)':fill}" stroke="${light}" stroke-width=".25">
-   <ellipse ${moon?'class="lumi-left" ':'class="nari-left" '}cx="${x-7}" cy="38" rx="3" ry="4.4" transform="rotate(38 ${x-7} 38)"/>
-   <ellipse ${moon?'class="lumi-right" ':'class="nari-right" '}cx="${x+7}" cy="38" rx="3" ry="4.4" transform="rotate(-38 ${x+7} 38)"/>
-  </g>
- </g></g></g></svg>`;
+  </g></g>
+  ${moon?`<g data-joint="veil" fill="${glow}" opacity="0"><path/><path/></g>`:ring(true)}
+  <g fill="url(#${key}-hands)">${arm(-1)}${arm(1)}</g>
+  <g data-joint="glints" fill="#fff4c1"><circle r="1.3" opacity="0"/><circle r=".92" opacity="0"/></g>
+ </g></g></g></g></svg>`;
 }
 
 // Collectible room gold: separate from compact wallet and shop icons.

@@ -1,70 +1,23 @@
 // Shared SVG portrait and room gestures. Geometry and time curves from lmmwiki guide-gestures, light-1.
 // All local coordinates are in the original 56 x 52 viewBox.
-export const moaDuration=3200;
-export const moaActions=['wave','joy','eager','surprise','shy','sleep','bored','proud'];
-function portrait(mood){
-  const ink='#431937', bright=['shy','peek','joy','eager','proud'].includes(mood);
-  const path=(d,w=1.55)=>`<path d="${d}" stroke="${ink}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const pair=make=>[-1,1].map(side=>`<g transform="scale(${side} 1)">${make(side)}</g>`).join('');
-  const cheeks=pair(()=>`<circle cx="10" cy="4" r="2.35" fill="#ff657f" opacity="${bright ? .64 : .42}"/><g fill="#fff2b2"><circle cx="8.8" cy="3.8" r=".55"/><circle cx="11" cy="4.7" r=".58"/><circle cx="11.5" cy="2.85" r=".42"/></g>`);
-  const smile=path('M-2 3Q0 5.6 2 3',1.25);
-  const mouth={eager:`<path d="M-2.1 3Q0 4 2.1 3Q0 8 -2.1 3" fill="${ink}"/>`,
-   surprise:`<ellipse cy="4" rx="1.4" ry="1.7" fill="${ink}"/>`,shy:smile,peek:path('M-1.7 3q1.7 2 3.4 0',1.2),
-   sleep:`<ellipse cy="4" rx="1.1" ry=".85" fill="${ink}"/>`,bored:path('M-1.2 3.6h2.4',1.2),proud:smile}[mood]||'';
-  const eyes=pair(side=>{
-   if(mood==='joy')return path('M3 0Q6 -6 9 0',2);
-   if(mood==='sleep'||mood==='shy')return path('M3.8 0Q6 3.6 8.2 0');
-   if(mood==='proud')return path('M3 0Q6 -4 9 0',1.9);
-   const eager=mood==='eager',wide=mood==='surprise',small=mood==='bored'||mood==='peek';
-   const light=eager?'<path d="M0 -2.4L.5 -.55 2 0 .5 .55 0 2.2 -.5 .55 -2 0 -.5 -.55Z" fill="#fffac2"/>':'<circle cx="-.85" cy="-1" r="1.12" fill="white"/><circle cx="1.2" cy="1" r=".5" fill="#ffdf94"/>';
-   return `<g fill="${ink}" transform="translate(${6-(small?side*1.6:0)} 0) scale(${wide?1.14:small ? .82:1} ${wide?1.35:eager?1.12:small ? .68:1})"><circle r="3.1"/>${light}</g>`;
-  });
-  return {eyes,features:cheeks+mouth};
-}
+import {gestureDuration as moaDuration,gestureActions as moaActions,clamp,ramp,envelope,pulse,arc,mix,around,transform,armPose,tintBody,lightCue,glimmer,portrait,playGesture} from './fairy-motion.mjs?v=galaxy-stories-100-20261213';
+export {moaDuration,moaActions};
 function setPortrait(n,mood,blink){
  if(n.current!==mood){
   n.current=mood;
-  const {eyes,features}=portrait(mood);
+  const {eyes,features}=portrait('moa',mood);
   n['fairy-base'].style.display=['joy','calm'].includes(mood)?'inline':'none';
   n['fairy-eyes'].innerHTML=eyes;
   n['fairy-expression'].innerHTML=features;
  }
  transform(n['fairy-eyes'],`scale(1 ${blink})`);
 }
-const {sin,cos,PI}=Math,clamp=x=>Math.max(0,Math.min(1,x));
-function ease(x){x=clamp(x);return x*x*(3-2*x)}
-const ramp=(t,a,b)=>ease((t-a)/(b-a));
-const envelope=(t,a,b,c,d)=>ramp(t,a,b)*(1-ramp(t,c,d));
-const pulse=(t,center,r)=>envelope(t,center-r,center,center,center+r);
-const arc=(t,a,b)=>{const u=clamp((t-a)/(b-a));return 4*u*(1-u)};
-const mix=(a,b,t)=>a+(b-a)*t;
-const around=(x,y,a,sx=1,sy=1)=>`translate(${x} ${y}) rotate(${a}) scale(${sx} ${sy}) translate(${-x} ${-y})`;
-const transform=(el,v)=>el.setAttribute('transform',v);
-// One closed contour per arm. Local +Y points from the palm to the shoulder.
-// When folded, follow the hand angle so crossing the shoulder cannot flip the arm.
-function armPose([x,y,angle],side,hips,center=22){
- const dx=center+6*side-x,dy=39-y;
- const length=Math.hypot(dx,dy),reach=ramp(length,2,7);
- const extended=Math.atan2(-dx,dy)*180/PI;
- const rotation=mix(angle,extended,reach);
- const end=mix(1.55,length-.85*reach,reach),width=mix(2.66,1.85,reach);
- const bow=side*(reach*Math.min(4.7,length*.34)+hips*.24);
- const h=2.92,base=width*1.34;
- const offset=bow*.32,curve=bow*.86;
- // Match the tangent at both ends of the rounded shoulder.
- const capX=offset-(curve-offset)*base/(end*.32);
- const outline=`M${-h} 0
-  C${-h} -5.06 ${h} -5.06 ${h} 0
-  C${h} ${end*.4} ${curve+width} ${end*.68} ${offset+width} ${end}
-  C${capX+width} ${end+base} ${capX-width} ${end+base} ${offset-width} ${end}
-  C${curve-width} ${end*.68} ${-h} ${end*.4} ${-h} 0Z`;
- return {outline,pose:`translate(${x} ${y}) rotate(${rotation})`};
-}
+const {sin,cos,PI}=Math;
 function restArm(key,side,x,angle){
  const arm=armPose([x,38,angle],side,0);
  return `<g class="moa-${side<0?'left':'right'}"><path data-joint="arm${key}" d="${arm.outline}" transform="${arm.pose}"/></g>`;
 }
-const neutral=portrait('calm');
+const neutral=portrait('moa','calm');
 const artwork=` <defs>
   <radialGradient id="fairy-fairy-1" cx="54%" cy="47%" r="57%">
    <stop stop-color="#956784"/><stop offset=".44" stop-color="#c37b89" class="moa-warm" style="--moa-base:#c37b89;--moa-gold:#ca704d"/><stop offset=".76" stop-color="#f6a084"/><stop offset=".92" stop-color="#ffc262"/><stop offset="1" stop-color="#fff1ac"/>
@@ -249,61 +202,6 @@ function drift(t,k,state=movement(t,k),roots=hairAt(t,k,state).roots){
   return null;
  });
 }
-// Keep the original gradient stops so seeking never accumulates tint.
-const tones=[
- ['#ffe4ac',.14],['#fff29a',.39],['#ff91b8',.42],['#fffbe5',.4],
- ['#ffa6a6',.39],['#9982d5',.42],['#8ce6de',.26],['#ffb547',.36]
-];
-const channels=hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16));
-const colors=tones.map(([hex])=>channels(hex));
-function tintBody(n,k,amount){
- if(!n.paint){
-
-  n.paint=Array.from(n.layer.querySelectorAll('defs stop'))
-   .map(stop=>{
-    const hex=stop.getAttribute('stop-color');
-    const rgb=channels(hex);
-    // Preserve the white edge and the shadows beneath it.
-    const weight=Math.max(...rgb)-Math.min(...rgb)<48 ? .3 : Math.max(...rgb)<180 ? .63 : 1;
-    return {stop,hex,rgb,weight};
-   });
- }
- const strength=Math.round(amount*tones[k][1]*100);
- if(n.tint===strength&&n.tone===k)return;
- n.tint=strength;n.tone=k;
- for(const {stop,hex,rgb,weight} of n.paint){
-  const color=strength?'#'+rgb.map((v,i)=>{
-   const target=colors[k][i];
-   return Math.round(mix(v,target,weight*strength/100)).toString(16).padStart(2,'0');
-  }).join(''):hex;
-  stop.setAttribute('stop-color',color);
- }
-}
-function lightCue(t,k){
-
- const active=envelope(t,.15,k===3 ? .48 : .86,2.04,3.06);
- let beat=0;
- switch(k){
-  case 0:beat=.55*pulse(t,1.1,.51);break;
-  case 1:beat=pulse(t,.99,.32)+.8*pulse(t,1.8,.31);break;
-  case 2:beat=.72*pulse(t,.83,.39)+pulse(t,1.45,.47);break;
-  case 3:beat=pulse(t,.53,.34)+.28*pulse(t,.99,.24);break;
-  case 4:beat=.35*pulse(t,1.94,.53);break;
-  case 5:beat=-.46*active;break;
-  case 6:beat=.67*pulse(t,1.35,.52);break;
-  case 7:beat=.85*pulse(t,1.56,.58);break;
- }
- return {amount:active*(.8+.2*Math.max(0,beat)),beat};
-}
-function glimmer(star,x,y,beat,lift,base=''){
- const scale=1+.32*beat;
- const turn=beat*(lift>1?18:-15);
- const pose=beat?`translate(${beat*lift*.43} ${-beat*lift}) `+around(x,y,turn,scale,scale+.16*beat):'';
- if(base||pose)transform(star,(base+' '+pose).trim());
- else star.removeAttribute('transform');
- star.setAttribute('opacity',1+Math.min(0,beat));
-}
-
 function drawArms(n,left,right,hips=0){
  for(const [joint,pose] of [[n.armL,armPose(left,-1,hips)],[n.armR,armPose(right,1,hips)]]){
   joint.setAttribute('d',pose.outline);
@@ -402,20 +300,5 @@ export function updateMoa(svg,action,start,motion){
   if(action==='ready')setPortrait(rig,'joy',1);
   return;
  }
- svg.dataset.gesture=action;
- if(!motion){
-  drawMoa(rig,[1.14,.94,1.4,1,1.88,1.48,1.15,1.47][k],k);
-  return;
- }
- let last=-Infinity;
- function animate(now){
-  if(!svg.isConnected||rig.key!==key)return;
-  const elapsed=Math.max(0,now-start);
-  if(now-last>=30||elapsed>=moaDuration){
-   drawMoa(rig,Math.min(elapsed,moaDuration)/1000,k);
-   last=now;
-  }
-  if(elapsed<moaDuration)rig.frame=requestAnimationFrame(animate);
- }
- animate(performance.now());
+ playGesture(svg,rig,action,start,motion,drawMoa);
 }

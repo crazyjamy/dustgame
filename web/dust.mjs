@@ -3,7 +3,7 @@ import {growthView} from './nari-progress.mjs?v=galaxy-stories-100-20261213';
 import {growthGoals} from './nari-growth.mjs?v=galaxy-stories-100-20261213';
 import {firstJourney,journeyCard,celebrateQuest,timeLeft} from './nari-journey.mjs?v=galaxy-stories-100-20261213';
 import {updateMoa} from './moa-gestures.mjs?v=galaxy-stories-100-20261213';
-import {fairyDirector,updateFairies,startFairyGaze,panelFairy,showMood,shopMoaMood} from './fairy-moods.mjs?v=galaxy-stories-100-20261213';
+import {fairyDirector,updateFairies,resumeCompanion,startFairyGaze,panelFairy,showMood,shopMoaMood} from './fairy-moods.mjs?v=galaxy-stories-100-20261213';
 import {showHorizon} from './level-horizon.mjs?v=galaxy-stories-100-20261213';
 import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat,rewardSeat,createPickupGuard} from './star-directory.mjs?v=galaxy-stories-100-20261213';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=galaxy-stories-100-20261213';
@@ -938,6 +938,9 @@ function render({resumeStorage=false}={}){cancelRoomTouch();stopLiveMotion();if(
  if(page==='shop'&&shopGalaxyOpen)paintExpansion(main);
  if(page==='room'&&!placementMode){
   // Prime the room before the first 300 ms tick without consuming queued rewards.
+  for(const svg of main.querySelectorAll('#adventureDoor [data-companion],#roomQuestGuide [data-companion]')){
+   resumeCompanion(svg,guides,!reduced.matches&&userPrefs.visualEffects);
+  }
   const moa=$('#fairyCollect svg');
   if(moa){
    const gesture=guides.gesture('fairy');
@@ -5732,7 +5735,7 @@ async function switchPracticeMode(next){
  const url=new URL(location.href);url.hash='dev-mode';history.replaceState(null,'',url);
  location.reload();
 }
-const DEV_SCENE_EN={moaGestures:'Moa · 8 gestures',storageLong:'Storage · 67 stars',storagePair:'Storage · First story',skyPlanner:'Constellations · Observation planner',bondDaily:'Bonding · Everyday memories',bondGrowth:'Bonding · Growth stage',denseLife:'Bond performance · 50 stars',denseRewards:'Direct pickups · 50 stars',growthPair:'Growth goal · merge pair',growthObserve:'Growth goal · final observation',stockEmpty:'Discovery · no material',stockGiftDone:'Discovery · no material after gift',afterShort:'Discovery · one material short',afterOrnament:'Discovery · ornament ready',afterGift:'Discovery · gifts complete',shelterStart:'Tutorial · start',shelterReady:'Tutorial · before final memory',galaxy:'Galaxy level comparison',zones:'Galaxy zones · Lv.20',guest:'Today’s visitor · Lv.30',album:'Star memories',friends:'Two stars together',studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return',returnFinal:'Expedition · fifth story',returnGift:'Expedition · gift recommendation',returnAlternate:'Expedition · choose another star'};
+const DEV_SCENE_EN={moaGestures:'Moa · 8 gestures',lumiGestures:'Lumi · 8 gestures',nariGestures:'Nari · 8 gestures',storageLong:'Storage · 67 stars',storagePair:'Storage · First story',skyPlanner:'Constellations · Observation planner',bondDaily:'Bonding · Everyday memories',bondGrowth:'Bonding · Growth stage',denseLife:'Bond performance · 50 stars',denseRewards:'Direct pickups · 50 stars',growthPair:'Growth goal · merge pair',growthObserve:'Growth goal · final observation',stockEmpty:'Discovery · no material',stockGiftDone:'Discovery · no material after gift',afterShort:'Discovery · one material short',afterOrnament:'Discovery · ornament ready',afterGift:'Discovery · gifts complete',shelterStart:'Tutorial · start',shelterReady:'Tutorial · before final memory',galaxy:'Galaxy level comparison',zones:'Galaxy zones · Lv.20',guest:'Today’s visitor · Lv.30',album:'Star memories',friends:'Two stars together',studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return',returnFinal:'Expedition · fifth story',returnGift:'Expedition · gift recommendation',returnAlternate:'Expedition · choose another star'};
 // The toolbar shares the picker's English names; word-by-word fallback mixed the two languages.
 function devSceneLabel(scene){
  const ko=dev.sceneLabel(scene);
@@ -5744,7 +5747,8 @@ function devSceneLabel(scene){
  else if(scene.mode==='story'){const entry=dev.storyEntries(scene.star).find(e=>e.id===scene.entry)?.name||'',whole=displayCopy(entry);en=name+' · '+(/[가-힣]/.test(whole)?entry.split(' · ').map(displayCopy).join(' · '):whole);}
  return tripCopy(ko,en);
 }
-const moaChoices=[
+const gestureScenes={moaGestures:'fairy',lumiGestures:'keeper',nariGestures:'nari'};
+const gestureChoices=[
  ['wave','인사','Wave'],['joy','기쁨','Joy'],['eager','설렘','Excited'],['surprise','놀람','Surprise'],
  ['shy','수줍음','Shy'],['sleep','졸림','Sleepy'],['bored','심심함','Bored'],['proud','뿌듯함','Proud']
 ];
@@ -5755,8 +5759,8 @@ function devToolbar(){
   <span class="dev-context"><b>DEV</b><span>${label}</span></span>
   <button type="button" data-dev-scenes>${tripCopy('장면 선택','Choose scene')}</button>
   ${isGalaxy?`<button type="button" class="text-button" data-card-part="action" data-dev-compare>${tripCopy('비교','Compare')} Lv.${activeScene.view==='before'?activeScene.afterLevel:activeScene.beforeLevel}</button><button type="button" class="text-button" data-card-part="action" data-dev-map>${tripCopy('성장 지도','Growth map')}</button>`:''}
-  ${activeScene?.mode==='moaGestures'?`<select aria-label="${tripCopy('모아 몸짓','Moa gesture')}" data-moa-choice>${moaChoices.map(([key,ko,en])=>`<option value="${key}">${tripCopy(ko,en)}</option>`).join('')}</select><button type="button" data-moa-play>${tripCopy('재생','Play')}</button>`:''}
-  ${activeScene&&activeScene.mode!=='moaGestures'?`<button type="button" data-dev-restart>${tripCopy('다시 시작','Restart scene')}</button>`:''}</nav>`;
+  ${gestureScenes[activeScene?.mode]?`<select aria-label="${tripCopy('요정 몸짓','Fairy gesture')}" data-moa-choice>${gestureChoices.map(([key,ko,en])=>`<option value="${key}">${tripCopy(ko,en)}</option>`).join('')}</select><button type="button" data-moa-play>${tripCopy('재생','Play')}</button>`:''}
+  ${activeScene&&!gestureScenes[activeScene.mode]?`<button type="button" data-dev-restart>${tripCopy('다시 시작','Restart scene')}</button>`:''}</nav>`;
 }
 function updateDevHome(){
  const bar=$('#devHomeTools');
@@ -5800,7 +5804,7 @@ function openSceneMenu(){
   const updateFields=()=>{
    const rank=$('#devSceneRank')?.value||pick.rank;
    const entry=$('#devSceneEntry')?.value||pick.entry;
-   star.closest('label').hidden=['moaGestures','storageLong','storagePair','skyPlanner','denseLife','denseRewards','empty','expansion','studio','skyEnd','guest','zones','galaxy','shelterStart','shelterReady','returnFinal','returnGift','returnAlternate','afterShort','afterOrnament','afterGift','stockEmpty','stockGiftDone','growthPair','growthObserve'].includes(mode.value);
+   star.closest('label').hidden=[...Object.keys(gestureScenes),'storageLong','storagePair','skyPlanner','denseLife','denseRewards','empty','expansion','studio','skyEnd','guest','zones','galaxy','shelterStart','shelterReady','returnFinal','returnGift','returnAlternate','afterShort','afterOrnament','afterGift','stockEmpty','stockGiftDone','growthPair','growthObserve'].includes(mode.value);
    const showRank=['detail','merge','bondGrowth','bondDaily'].includes(mode.value);
    const levels=Array.from({length:mode.value==='merge'?5:6},(_,i)=>({id:i+1,name:'Lv.'+(i+1)+' · '+growthName(i+1)}));
    rankField.innerHTML=showRank?sceneField('devSceneRank',tripCopy('시작 레벨','Starting level'),levels,Math.min(rank,levels.length)):'';
@@ -5840,7 +5844,7 @@ function startScene(input){
  clearTimeout(happyTimer);
  happyUid=null;
  if(scene.mode!=='story')state=dev.sceneState(scene);
- if(scene.mode==='moaGestures'||scene.mode==='galaxy'||scene.mode==='denseLife'||scene.mode==='denseRewards'||scene.mode==='bondGrowth'||scene.mode==='bondDaily'){placementMode=false;hidePlacementStars=false;}
+ if(gestureScenes[scene.mode]||scene.mode==='galaxy'||scene.mode==='denseLife'||scene.mode==='denseRewards'||scene.mode==='bondGrowth'||scene.mode==='bondDaily'){placementMode=false;hidePlacementStars=false;}
  activeScene=scene;
  saveBlocked=false;damagedRaw=null;migrationBackupFailed=false;offlineReturn=false;
  selection={group:'',rarity:'',essence:''};
@@ -5854,7 +5858,7 @@ function showActiveScene(){
  if(!scene)return openSceneMenu();
  const d=state.dusts.find(d=>d.id===scene.star);
  switch(scene.mode){
-  case 'moaGestures':case 'bondDaily':case 'bondGrowth':case 'denseLife':case 'denseRewards':case 'galaxy':case 'zones':case 'guest':case 'shelterStart':case 'shelterReady':break;
+  case 'moaGestures':case 'lumiGestures':case 'nariGestures':case 'bondDaily':case 'bondGrowth':case 'denseLife':case 'denseRewards':case 'galaxy':case 'zones':case 'guest':case 'shelterStart':case 'shelterReady':break;
   case 'album':postcardBook();break;
   case 'friends':if(d)sharedStoryBook(d.uid);break;
   case 'studio':openStudio();break;
@@ -5894,12 +5898,12 @@ document.addEventListener('click',e=>{
  if(!previewEnabled)return;
  const b=e.target.closest('button');
  if(!b||b.disabled)return;
- if(b.hasAttribute('data-moa-play')&&activeScene?.mode==='moaGestures'){
+ if(b.hasAttribute('data-moa-play')&&gestureScenes[activeScene?.mode]){
   const action=b.closest('.dev-toolbar').querySelector('[data-moa-choice]').value;
   if(!$('#modal').classList.contains('hidden'))close();
   if(page!=='room')go('room');
   const now=performance.now();
-  guides.rehearse(action,now);
+  guides.rehearse(action,now,gestureScenes[activeScene.mode]);
   updateFairies(document,guides,now,!reduced.matches&&userPrefs.visualEffects);
  }
  else if(b.hasAttribute('data-dev-scenes'))openSceneMenu();

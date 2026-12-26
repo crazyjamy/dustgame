@@ -1,4 +1,6 @@
-import {moaActions,moaDuration,updateMoa,moaPortrait,reachMoa} from './moa-gestures.mjs?v=galaxy-stories-100-20261213';
+import {gestureActions,gestureDuration,portrait} from './fairy-motion.mjs?v=galaxy-stories-100-20261213';
+import {updateCompanion} from './companion-gestures.mjs?v=galaxy-stories-100-20261213';
+import {updateMoa,moaPortrait,reachMoa} from './moa-gestures.mjs?v=galaxy-stories-100-20261213';
 // Temporary expressions only. Reward availability stays on the existing buttons.
 export const moods=['calm','joy','eager','surprise','shy','sleep','bored','proud'];
 const reactions={
@@ -7,6 +9,7 @@ const reactions={
  merge:{fairy:'surprise',keeper:'eager',nari:'proud'},
  gold:{fairy:'proud'},return:{keeper:'joy'},mission:{nari:'proud'}
 };
+const replyDelay=840;
 const discoverySmile={fairy:'joy',keeper:'eager',nari:'joy'};
 const resultFaces={
  return:{find:'eager',complete:'proud'},
@@ -59,10 +62,10 @@ export function fairyDirector(now,localHour,familiar=()=>false){
   }
  }
  // DEV runs on the same room timeline without generating a reward event.
- function rehearse(action,t){
-  if(!moaActions.includes(action))return;
+ function rehearse(action,t,id='fairy'){
+  if(!ids.includes(id)||!gestureActions.includes(action))return;
   touch(t);
-  active.set('fairy',{event:'rehearse',gesture:action,mood:action==='wave'?'calm':action,started:t,until:t+moaDuration});
+  active.set(id,{event:'rehearse',gesture:action,mood:action==='wave'?'calm':action,started:t,until:t+gestureDuration});
  }
  function frame(t,visible,ready,allowMotion=true){
   const available=id=>visible.has(id)&&!ready.has(id);
@@ -78,7 +81,7 @@ export function fairyDirector(now,localHour,familiar=()=>false){
    if(t>item.expiry||!visible.has(id))continue;
    const warm=item.event!=='merge'&&item.event!=='discovery'&&familiar(id);
    const gesture=id==='fairy'&&allowMotion&&!warm?({merge:'surprise',welcome:'wave'})[item.event]:undefined;
-   active.set(id,{event:item.event,mood:item.mood,warm,gesture,started:t,until:t+(gesture?moaDuration:2700)});
+   active.set(id,{event:item.event,mood:item.mood,warm,gesture,started:t,until:t+(gesture?gestureDuration:2700)});
    next=t+8000;
   }
   if(t>=next&&!active.size){
@@ -90,9 +93,9 @@ export function fairyDirector(now,localHour,familiar=()=>false){
      const partner=[preferred,preferred==='keeper'?'nari':'keeper'].find(available);
      if(partner){
       // Keep the 840 ms head start and reserve a full gesture for each participant.
-      const timing={idle:true,started:t,until:t+840+moaDuration};
+      const timing={idle:true,started:t,until:t+replyDelay+gestureDuration};
       active.set(id,{...timing,event:'wave',gesture:'wave',mood:'eager',partner});
-      active.set(partner,{...timing,event:'reply',mood:'calm'});
+      active.set(partner,{...timing,event:'reply',gesture:'wave',mood:'calm'});
       preferred=partner==='keeper'?'nari':'keeper';
       nextGreeting=t+32000;
       break;
@@ -107,7 +110,7 @@ export function fairyDirector(now,localHour,familiar=()=>false){
      }
     }
     const mood=idle[id][turns[id]++%idle[id].length];
-    active.set(id,{mood,started:t,gesture:id==='fairy'&&allowMotion?mood:undefined,until:t+3300,idle:true});
+    active.set(id,{mood,started:t,gesture:allowMotion?mood:undefined,until:t+3300,idle:true});
     break;
    }
   }
@@ -119,26 +122,15 @@ export function fairyDirector(now,localHour,familiar=()=>false){
 
 // Face coordinates are relative to the centre of the eyes.
 function expression(id,mood){
- const lumi=id==='keeper',ink='#301d4d';
- const path=(d,w=1.55)=>`<path d="${d}" stroke="${ink}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
- const open=(rx,ry,spark=false)=>[-6,6].map(x=>`<ellipse cx="${x}" rx="${rx}" ry="${ry}" fill="${ink}"/>`+
- (spark?`<path d="M${x} -3l.65 1.7 1.55 .55-1.55 .55L${x} 1.5l-.65 -1.7-1.55 -.55 1.55 -.55Z" fill="#fffac2"/>`:`<circle cx="${x-.5}" cy="-.7" r=".76" fill="white"/>`)).join('');
- const smile=path('M-2 3Q0 5.6 2 3',1.25);
- const closed=path('M-8.6 0q2.6 2.4 5.2 0M3.4 0q2.6 2.4 5.2 0');
+ if(mood==='calm'||mood==='joy')return '';
+ const lumi=id==='keeper',kind=lumi?'lumi':'nari';
  if(mood==='beaming'){
-  const eyes=lumi?closed:open(2.55,3.4,true);
-  const mouth=lumi?smile:'<path d="M-2.7 2.7Q0 4.3 2.7 2.7C2.7 8 -2.7 8 -2.7 2.7" fill="#561c49"/><ellipse cy="5.7" rx="1.4" ry=".72" fill="#ff869b"/>';
-  return eyes+mouth+[-10,10].map(x=>`<ellipse cx="${x}" cy="3.7" rx="3.1" ry="1.7" fill="#ff6388" opacity=".6"/>`).join('');
+  const {eyes,features}=portrait(kind,lumi?'shy':'eager');
+  return eyes+features;
  }
- switch(mood){
-  case 'eager':return open(2.7,3.8,true)+`<path d="M-2.1 3Q0 4 2.1 3Q0 8 -2.1 3" fill="${ink}"/>`;
-  case 'surprise':return open(2.65,lumi?3.5:3.1)+`<ellipse cy="4" rx="1.4" ry="1.7" fill="${ink}"/>`;
-  case 'shy':return closed+smile+[-9,9].map(x=>`<ellipse cx="${x}" cy="3" rx="3.3" ry="1.65" fill="#ff657f" opacity=".8"/>`).join('');
-  case 'sleep':return closed+`<ellipse cy="4" rx="1.1" ry=".85" fill="${ink}"/>`;
-  case 'bored':return `<g transform="translate(1.4 ${lumi?-1:0})">${open(1.9,2.45)}</g>`+path('M-1.2 3.6h2.4',1.2);
-  case 'proud':return lumi?closed+smile:path('M-8 0l2 -1.6 2 1.6M4 0l2 -1.6 2 1.6',1.9)+path('M-2.7 3Q0 6.2 2.7 2.5',1.4);
-  default:return '';
- }
+ // Reserve Nari's wink for the second clap. Her proud rehearsal has its own clock.
+ const {eyes,features}=portrait(kind,mood);
+ return (!lumi&&mood==='proud'?portrait(kind,'joy').eyes:eyes)+features;
 }
 export function showMood(svg,mood,beaming=false){
  const moa=svg.dataset.fairy==='fairy';
@@ -162,6 +154,12 @@ export function shopMoaMood(elapsed,sinceHello,motion){
  return 'calm';
 }
 
+// The exchange clock starts with Moa. Only her partner waits before moving.
+export function resumeCompanion(svg,director,motion){
+ const id=svg.dataset.fairy;
+ const delay=director.event(id)==='reply'?replyDelay:0;
+ updateCompanion(svg,director.gesture?.(id),(director.started(id)??0)+delay,motion);
+}
 export function updateFairies(root,director,t,allowMotion=true){
  const icons=['fairyCollect','adventureDoor','roomQuestGuide'].map(id=>root.getElementById(id)?.querySelector('svg[data-fairy]')).filter(Boolean);
  const ready=new Set(),visible=new Set();
@@ -233,7 +231,7 @@ export function updateFairies(root,director,t,allowMotion=true){
   if(id==='fairy'){
    const action=director.gesture?.(id)??(resting?(mood==='joy'?'ready':'rest'):undefined);
    updateMoa(svg,action,director.started(id),allowMotion);
-  }
+  }else resumeCompanion(svg,director,allowMotion);
   showMood(svg,settled?discoverySmile[id]:mood,beaming);
  }
 }

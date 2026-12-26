@@ -7,6 +7,7 @@ import {fairyDirector,updateFairies,resumeCompanion,startFairyGaze,panelFairy,sh
 import {showHorizon} from './level-horizon.mjs?v=galaxy-stories-100-20261213';
 import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat,rewardSeat,createPickupGuard} from './star-directory.mjs?v=galaxy-stories-100-20261213';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=galaxy-stories-100-20261213';
+import {repeatStar,repeatStarCopy} from './repeat-star.mjs?v=galaxy-stories-100-20261213';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {relatedZonePlan,applyRelatedZonePlan} from './related-zones.mjs?v=galaxy-stories-100-20261213';
 import {zoneCount,currentZone,starZone,propZone,zoneLabel,zoneTitle,renameZone,placedProps,viewZone,transferZone,distributeZones,visibleDrops,setStarZone} from './galaxy-zones.mjs?v=galaxy-stories-100-20261213';
@@ -1320,6 +1321,17 @@ function pairClue(goal){
  if(!p||p.stage!=='offer'||goal?.action==='storage'&&goal.species===p.stars[0].id)return '';
  return recordGroup([storyRow({title:pairTitle(p),label:tripCopy('보관함에서 보기','View in storage'),action:`data-pair-action="show" data-pair-key="${pairKey(p)}"`,icon:'next'})],'','divided','group');
 }
+function repeatClue(){
+ const d=repeatStar(state);
+ if(!d)return '';
+ return recordGroup([storyRow({...repeatStarCopy(d.id,tripCopy,displayCopy),action:`data-repeat-star="${d.uid}"`,icon:'next'})],'','divided','group');
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-repeat-star]');
+ if(!button)return;
+ const d=state.dusts.find(d=>d.uid===Number(button.dataset.repeatStar));
+ if(d)showStarGrowth(getDust(d.id),d);
+});
 function pairShelf(){
  const p=storagePair(state);
  if(!p)return '';
@@ -4019,7 +4031,7 @@ function openQuestGuide(focusSection){
   const companion=state.dusts.find(d=>d.uid===state.selectedUid&&remainingCompanion(state,d))||state.dusts.find(d=>remainingCompanion(state,d));
   const care=companion?`<section class="nari-companion-card" data-card-stack data-card-surface="card" data-card-layout="related"><h3 data-card-part="title">${tripCopy('성장 완료한 종류의 작은 별','Companions of a completed species')}</h3><p data-card-part="description">${esc(companionHint(companion))}</p><button class="button secondary full" data-card-part="action" data-detail="${companion.id}" data-detail-uid="${companion.uid}">${esc(dustName(companion))} · ${tripCopy('별 상세보기','View star')}</button></section>`:'';
   const growthGoal=collectionGrowthGoal(state);
-  html=`${care}<section class="mission-section" data-card-surface="group" id="missionCollection" tabindex="-1"><h3 data-card-part="title">${growthGoal?tripCopy('다음 성장 목표','Next growth goal'):'다음에 만날 별'}</h3>${collectionTargetContent(growthGoal)}</section>${pairClue(growthGoal)}${themeClues()}`;
+  html=`${care}<section class="mission-section" data-card-surface="group" id="missionCollection" tabindex="-1"><h3 data-card-part="title">${growthGoal?tripCopy('다음 성장 목표','Next growth goal'):'다음에 만날 별'}</h3>${collectionTargetContent(growthGoal)}</section>${pairClue(growthGoal)}${repeatClue()}${themeClues()}`;
  }else{
   html=missionProgress();
  }

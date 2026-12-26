@@ -332,6 +332,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 .guide-meter progress { flex: 1; min-width: 0; width: 0; height: 8px; accent-color: var(--color-progress-fill); }
 .guide-meter small { color: var(--color-text-secondary); font-size: var(--type-metadata); font-variant-numeric: tabular-nums; }
 #modal #goalPanel .ui-disclosure .mission-section { margin: 0; padding-block-end: var(--space-panel); border: 0; }
+#modal #nari-panel-growth > .record-list-group { margin-block-start: var(--space-panel); }
 #collectionPanel .nari-postcard, #storagePanel .nari-furniture-link { margin-block-end: var(--space-panel); }
 .guide-meter progress {
   appearance: none;

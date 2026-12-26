@@ -5198,7 +5198,7 @@ function renderSkyPlanning(){
  const group=(key,title,items)=>{
   if(!items.length)return '';
   const limit=skyPlanLimits[key];
-  return `<section class="sky-plan-region"><h4>${title}${key==='distant'&&currentRoom(state).theme<1?' · Lv.10':''}</h4>${recordGroup(items.slice(0,limit).map(x=>skyPlanRow(x,day)),'sky-plan-rows','divided')}${items.length>limit?`<button class="button secondary full" data-sky-more="${key}">${tripCopy('더 보기','Show more')} · ${limit}/${items.length}</button>`:''}</section>`;
+  return `<section class="sky-plan-region"><h4>${title}${key==='distant'&&currentRoom(state).theme<1?' · Lv.10':''}</h4>${recordGroup(items.slice(0,limit).map(x=>skyPlanRow(x,day)),'sky-plan-rows','divided')}${items.length>limit?`<button class="button secondary full action-large" data-sky-more="${key}">${tripCopy('더 보기','Show more')} · ${limit}/${items.length}</button>`:''}</section>`;
  };
  const remaining=rows.filter(x=>x.id!==recommended?.id);
  const option=(key,ko,en)=>`<option value="${key}" ${skyPlanFilter===key?'selected':''}>${tripCopy(ko,en)}</option>`;

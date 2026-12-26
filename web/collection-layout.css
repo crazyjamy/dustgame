@@ -321,10 +321,10 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 /* UX 14-4: 만난 별은 카드, 아직 만나지 못한 별은 번호·실루엣만 있는 작은 칸 */
 #dustFilterResults .dust-grid-heading {
  display:flex;align-items:baseline;gap:var(--space-related);
- margin:var(--space-section) 0 var(--space-action);
  font-size:var(--type-section-title);font-weight:var(--type-weight-semibold);
 }
-#dustFilterResults .dust-grid-heading:first-child {margin-top:0}
+/* QA-036: the shared #collectionPanel title margin resets the top gap, so the second group needs the panel id too. */
+#main #collectionPanel #dustFilterResults .dust-grid-heading:not(:first-child) {margin-block-start:var(--space-section)}
 #dustFilterResults .dust-grid-heading small {color:var(--color-text-secondary);font-size:var(--type-metadata);font-weight:var(--type-weight-regular)}
 #main #dustFilterResults .dust-tile-grid {grid-template-columns:repeat(auto-fill,minmax(4.25rem,1fr));gap:var(--space-related)}
 #main #dustFilterResults .dust-card.dust-tile {

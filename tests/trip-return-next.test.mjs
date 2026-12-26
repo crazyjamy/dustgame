@@ -7,7 +7,7 @@ import {roomResidents} from '../web/adventures.mjs';
 import {journal,destinations,recipeQuantity,designLevel,canVisit,pendingReturns} from '../web/star-trips.mjs';
 import {designs,designCost,ornamentGoldCost} from '../web/furniture-designs.mjs';
 import {variants} from '../web/ornament-variants.mjs';
-import {giftStatus} from '../web/star-gifts.mjs';
+import {giftStatus,giveStarGift} from '../web/star-gifts.mjs';
 const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
 const body=ui.slice(ui.indexOf('function canSendTo('),ui.indexOf('function destinationCards('));
 const helper=state=>vm.runInNewContext(body+'\nreturnNextAction',{state,journal,destinations,recipeQuantity,designLevel,canVisit,pendingReturns,roomResidents,getDust,level,designs,designCost,ornamentGoldCost,variants,giftStatus,tripCopy:k=>k,displayCopy:k=>k,dustName:p=>p.id,destinationCondition:d=>'Lv.'+d.level});
@@ -56,4 +56,20 @@ test('completed furniture with empty stock offers only uses available after coll
  assert.doesNotMatch(next(0).materialHint,/선물/);
  j.stock[0]++;
  assert.match(next(0).hint,/선물은 모두 전했어요/);
+});
+test('departure copy says one trip is enough or none is needed, and return copy is unchanged',()=>{
+ const at=(stock,given)=>{
+  const s=createState(),j=journal(s);
+  j.blueprints[0]=j.crafted[0]=true;j.stock[0]=stock;s.dusts[0].xp=10;
+  if(given){j.stock[0]++;assert.ok(giveStarGift(s,s.dusts[0].uid,0).ok);}
+  return helper(s)(0);
+ };
+ const need=at(0,false);
+ assert.match(need.departureHint,/보유 0개 · 이번 탐험 한 번이면 .+에게 선물할 수 있어요/);
+ assert.match(need.materialHint,/귀환 보상을 받으면/);
+ for(const stock of [0,2])assert.equal(at(stock,true).departureHint,'오늘 줄 수 있는 선물은 모두 전했어요. 탐험은 쉬어도 괜찮아요.');
+ assert.match(at(2,true).materialHint,/남은 재료는 내일/);
+ assert.equal(at(1,false).departureHint,undefined);
+ const departure=ui.slice(ui.indexOf('function departureOptions('),ui.indexOf('function distantTime('));
+ assert.match(departure,/next\.departureHint\?\?next\.materialHint/);
 });

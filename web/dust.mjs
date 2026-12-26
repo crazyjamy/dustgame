@@ -7,7 +7,7 @@ import {fairyDirector,updateFairies,resumeCompanion,startFairyGaze,panelFairy,sh
 import {showHorizon} from './level-horizon.mjs?v=galaxy-stories-100-20261213';
 import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat,rewardSeat,createPickupGuard} from './star-directory.mjs?v=galaxy-stories-100-20261213';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=galaxy-stories-100-20261213';
-import {repeatStar,repeatStarCopy} from './repeat-star.mjs?v=galaxy-stories-100-20261213';
+import {repeatStarGoal} from './repeat-star.mjs?v=galaxy-stories-100-20261213';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {relatedZonePlan,applyRelatedZonePlan} from './related-zones.mjs?v=galaxy-stories-100-20261213';
 import {zoneCount,currentZone,starZone,propZone,zoneLabel,zoneTitle,renameZone,placedProps,viewZone,transferZone,distributeZones,visibleDrops,setStarZone} from './galaxy-zones.mjs?v=galaxy-stories-100-20261213';
@@ -1322,9 +1322,8 @@ function pairClue(goal){
  return recordGroup([storyRow({title:pairTitle(p),label:tripCopy('보관함에서 보기','View in storage'),action:`data-pair-action="show" data-pair-key="${pairKey(p)}"`,icon:'next'})],'','divided','group');
 }
 function repeatClue(){
- const d=repeatStar(state);
- if(!d)return '';
- return recordGroup([storyRow({...repeatStarCopy(d.id,tripCopy,displayCopy),action:`data-repeat-star="${d.uid}"`,icon:'next'})],'','divided','group');
+ const goal=repeatStarGoal(state,tripCopy,displayCopy);
+ return goal?recordGroup([storyRow({title:goal.title,label:goal.label,action:goal.attr,icon:'next'})],'','divided','group'):'';
 }
 document.addEventListener('click',event=>{
  const button=event.target.closest('[data-repeat-star]');

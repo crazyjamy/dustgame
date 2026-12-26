@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import {createState,mix,finishMix,mergeDust,mergeCandidates,unlockedStories,restore} from '../web/dust-engine.mjs';
 import {DUSTS} from '../web/dust-data.mjs';
 import {claimFurnitureQuest} from '../web/furniture-quests.mjs';
-import {repeatStar,repeatStarCopy} from '../web/repeat-star.mjs';
+import {growthGoals} from '../web/nari-growth.mjs';
+import {nextGoal} from '../web/progression.mjs';
+import {repeatStar,repeatStarCopy,repeatStarGoal} from '../web/repeat-star.mjs';
 const now=Date.parse('2027-01-02T03:00Z');
 function player(){
  const s=createState(now);
  s.roomLevel=5;
+ s.adventureCount=1;
  Object.assign(s.dusts[0],{xp:2,readStories:[0]});
  claimFurnitureQuest(s,'rug',now);
  s.dusts.push({...structuredClone(s.dusts[0]),uid:s.nextUid++,id:'soot',xp:0,readStories:[]});
@@ -27,20 +30,38 @@ test('the suggested star opens a new story after one matching recipe',()=>{
   const born=finishMix(next,now+60000).dust;
   assert.equal(born.id,star.id);
   assert.equal(mergeCandidates(next,uid)[0].uid,born.uid);
-  assert.equal(repeatStar(next),null);
+  assert.notEqual(repeatStar(next)?.uid,uid);
   const grown=mergeDust(next,uid,born.uid,now+60000).dust;
   assert.equal(unlockedStories(grown),open+1);
-  assert.equal(repeatStar(next),null);
+  assert.notEqual(repeatStar(next)?.uid,uid);
   grown.readStories.push(open);
-  assert.ok(repeatStar(next));
+  assert.equal(repeatStar(next).uid,uid);
  }
 });
-test('a chosen goal, tutorial, full galaxy, unread story or matching star takes priority',()=>{
- for(const edit of [s=>s.collectionBook.target='pink',s=>s.ownedFurniture=[],s=>s.importedCats=true,s=>s.roomLevel=1,
-  s=>s.dusts[0].readStories=[],s=>s.dusts.push({...s.dusts[1],uid:s.nextUid++}),
+test('a chosen goal, tutorial and all 50 discoveries keep their own guide',()=>{
+ for(const edit of [s=>s.collectionBook.target='pink',s=>s.ownedFurniture=[],s=>s.importedCats=true,
   s=>s.collectionBook.discovered=DUSTS.map(d=>d.id)]){
   const s=player();edit(s);assert.equal(repeatStar(s),null,String(edit));
  }
+});
+test('news about another star does not hide the clue',()=>{
+ let s=player();Object.assign(s.dusts[1],{xp:2,readStories:[0]});s.dusts[0].readStories=[];s.selectedUid=1;
+ assert.equal(repeatStar(s).id,'soot');
+ s=player();s.dusts.push({...s.dusts[1],uid:s.nextUid++});s.selectedUid=2;
+ assert.equal(repeatStar(s).id,'crumb');
+ const actions=growthGoals(s,nextGoal(s,now),k=>k,k=>k,now).map(g=>g.action);
+ assert.ok(actions.indexOf('pair')>=0&&actions.indexOf('pair')<actions.indexOf('repeat'));
+});
+test('a full galaxy asks for a free spot once, and both screens share the words',()=>{
+ const s=player(),t=k=>k,goals=()=>growthGoals(s,nextGoal(s,now),t,t,now);
+ let card=goals().find(g=>g.action==='repeat'),row=repeatStarGoal(s,t,t);
+ assert.deepEqual([card.title,card.description,card.attr],[row.title,row.label,row.attr]);
+ assert.match(card.attr,/^data-repeat-star="\d+"$/);
+ s.roomLevel=1;
+ card=goals().find(g=>g.action==='repeat');
+ assert.equal(card.attr,'data-open-storage');
+ assert.match(card.description,/보관해 자리를/);
+ assert.equal(goals().filter(g=>g.attr==='data-open-storage').length,1);
 });
 test('stored matches, finished species and fully grown stars are skipped',()=>{
  for(const edit of [s=>s.dusts.push({...s.dusts[0],uid:s.nextUid++,stored:true}),

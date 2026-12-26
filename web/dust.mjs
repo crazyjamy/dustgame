@@ -31,6 +31,7 @@ import {observingStories} from './observing-stories.mjs?v=galaxy-stories-100-202
 import {storyStep,storyRow,recordGroup,disclosureSummary,notificationRow} from './story-timeline.mjs?v=galaxy-stories-100-20261213';
 import {remainingCompanion, petsPerXp, completeCompanionFarewell, farewellStatus, farewellMemory, completeObservation, completedSpecies, remainingSpecies, finalStar, inviteStar, departedOf} from './star-lifecycle.mjs?v=galaxy-stories-100-20261213';
 import finalLetters from './final-postcard-text.mjs?v=galaxy-stories-100-20261213';
+import {LUMI_LINES} from './lumi-lines.mjs?v=galaxy-stories-100-20261213';
 import {mountFinalPostcard} from './final-postcards.mjs?v=galaxy-stories-100-20261213';
 import {chapterLevels,travelChapters,discoveryScenes} from './travel-chapters.mjs?v=galaxy-stories-100-20261213';
 import {storyNavigation,mountStoryNavigation} from './story-navigation.mjs?v=galaxy-stories-100-20261213';
@@ -876,13 +877,8 @@ function openStoryRoute(uid){const d=state.dusts.find(x=>x.uid===uid);if(!d)retu
 function returnFromAfterword(uid){const d=state.dusts.find(x=>x.uid===uid);close();go('room');if(d&&!d.stored&&!isAway(state,uid))focusRoomDust(uid,true);else toast('후일담은 간직했어요. 별이 은하계에 돌아오면 변화를 만날 수 있어요.','story');}
 function fieldPage(entry,firstRead=false){if(!entry)return '';const [title,story,fact,source]=entry;return `<section class="field-page"><h3>${esc(title)}</h3>${storyParagraph(story,firstRead)}</section>${observationNote(fact,source,firstRead)}`; }
 function finalGrowthLine(id,index){
- if(index!==4)return '';
- const lines={
-  crumb:['내 자리로 돌아와서도 솔라가 창가에 켜 둔 등은 금방 찾을 수 있었다.','Even from my own seat, I could pick out the lamp Sola had left by the window.'],
-  cocoa:['멀리서 보면 하얗게 빛나는 유로파 곁에 오늘도 찻잔이 두 개였다. 내 잔 옆에는 “오늘은 네 얘기부터”라고 적혀 있었다.','Europa gleamed white from afar. Up close, I found two teacups and a note beside mine. “Your story first today.”'],
-  violet:['베가의 빛을 따라 리라 곁에 닿자, 밤 지도 위에 내가 그릴 별 하나만큼 자리가 비어 있었다.','I followed Vega’s light to Lyra and found a space on the night map just big enough for me to draw one star.']
- };
- return lines[id]?'<aside class="afterword-change"><b>'+tripCopy('루미의 관측 한 줄','From Lumi’s notebook')+'</b><p>'+tripCopy(...lines[id])+'</p></aside>':'';
+ const line=index===4&&LUMI_LINES[id];
+ return line?'<aside class="afterword-change"><b>'+tripCopy('루미의 관측 한 줄','From Lumi’s notebook')+'</b><p>'+tripCopy(...line)+'</p></aside>':'';
 }
 function growthReaderBody(d,story,index,firstRead){
  return `<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}<span>${esc(story.topic)} · ${index+1} / 5</span></div>${storyParagraph(story.body,firstRead,'story-body')}${finalGrowthLine(d.id,index)}`;

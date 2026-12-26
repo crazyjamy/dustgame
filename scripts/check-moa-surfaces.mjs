@@ -44,6 +44,7 @@ try{
    await check('#fairyCollect');
    const gold=await p.locator('#gold').innerText();
    assert.notEqual(gold,before);
+   await p.waitForSelector('#fairyCollect [data-gesture=joy]:not([data-familiar])');
    await p.waitForSelector('#fairyCollect [data-resting]');
    const url=new URL(base);url.searchParams.set('dev','1');
    await p.goto(url.href,{waitUntil:'domcontentloaded'});

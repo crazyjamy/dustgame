@@ -10,6 +10,8 @@ const reactions={
  gold:{fairy:'proud'},return:{keeper:'joy'},mission:{nari:'proud'}
 };
 const replyDelay=840;
+// Allow two room ticks of jitter before dropping an offscreen follow-up.
+const followGrace=600;
 const discoverySmile={fairy:'joy',keeper:'eager',nari:'joy'};
 const resultFaces={
  return:{find:'eager',complete:'proud'},
@@ -37,6 +39,8 @@ export function fairyRoutine(hour){
  if(hour>=21||hour<6)return 'yawn';
 }
 export function fairyDirector(now,localHour,familiar=()=>false){
+ const thanks={fairy:'joy',keeper:'proud',nari:'joy'};
+ let care,respondent=0;
  const ids=Object.keys(idle),pending=new Map(),active=new Map(),turns={fairy:0,keeper:0,nari:0};
  let next=now+8000,cursor=0,nextRoutine=0,nextGreeting=0,preferred='keeper';
  function touch(t){
@@ -50,6 +54,12 @@ export function fairyDirector(now,localHour,familiar=()=>false){
  }
  function signal(event,t,result){
   touch(t);
+  if(event==='pet'||event==='gift'){
+   // Multiple strokes in a single profile produce one response on closing it.
+   care={event,gesture:event==='pet'?'joy':'proud',expiry:t+30000};
+   return;
+  }
+  care=undefined;
   for(const id of Object.keys(reactions[event])){
    const last=pending.get(id),mood=reactionMood(event,id,result);
    // Shared reactions yield to individual rewards.
@@ -75,14 +85,41 @@ export function fairyDirector(now,localHour,familiar=()=>false){
    active.delete('fairy');
    active.delete(partner);
   }
-  for(const [id,item] of active)if(t>=item.until||!visible.has(id)||(item.idle&&(ready.has(id)||(!allowMotion&&item.event))))active.delete(id);
+  for(const [id,item] of active){
+   if(!visible.has(id)||(item.idle&&(ready.has(id)||(!allowMotion&&item.event)))||
+      (item.optional&&(!allowMotion||ready.has(id)))){
+    active.delete(id);
+    continue;
+   }
+   if(!allowMotion)item.follow=false;
+   if(t<item.until)continue;
+   active.delete(id);
+   // Keep the dedicated hug, return or clap intact. Skip missed transitions.
+   if(item.follow&&available(id)&&t-item.until<followGrace&&!pending.has(id)){
+    const gesture=thanks[id];
+    active.set(id,{event:'thanks',optional:true,gesture,mood:gesture,started:t,until:t+gestureDuration});
+   }
+  }
   for(const [id,item] of pending){
    pending.delete(id);
    if(t>item.expiry||!visible.has(id))continue;
    const warm=item.event!=='merge'&&item.event!=='discovery'&&familiar(id);
    const gesture=id==='fairy'&&allowMotion&&!warm?({merge:'surprise',welcome:'wave'})[item.event]:undefined;
-   active.set(id,{event:item.event,mood:item.mood,warm,gesture,started:t,until:t+(gesture?gestureDuration:2700)});
+   active.set(id,{event:item.event,mood:item.mood,warm,follow:warm&&allowMotion&&reward(item.event),gesture,started:t,until:t+(gesture?gestureDuration:2700)});
    next=t+8000;
+  }
+  if(care){
+   if(allowMotion&&t<=care.expiry&&!active.size){
+    for(let i=0;i<ids.length;i++){
+     const id=ids[respondent++%ids.length];
+     if(!available(id))continue;
+     const {event,gesture}=care;
+     active.set(id,{event,gesture,mood:gesture,optional:true,started:t,until:t+gestureDuration});
+     next=t+8000;
+     break;
+    }
+   }
+   care=undefined;
   }
   if(t>=next&&!active.size){
    next=t+6500;

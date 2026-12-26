@@ -15,6 +15,9 @@ test('all final postcards preserve both faces and use static shared note with ev
   assert.doesNotMatch(root.innerHTML,/<details|<summary/);
   assert.ok(root.innerHTML.includes(esc(letter[language].note)));
   for(const {url,title} of letter.sources){assert.ok(root.innerHTML.includes(esc(url)));assert.ok(root.innerHTML.includes(esc(title)));}
+  // Every front carries the star's own line. The successor's hello stays on older cards only.
+  assert.ok(root.innerHTML.includes('<p>'+esc(letter[language].front)+'</p>'));
+  assert.equal(root.innerHTML.includes('<p>'+esc(letter[language].back)+'</p>'),!choice);
   assert.equal(root.innerHTML.includes('final-closing-story'),!choice);
   if(!choice)assert.ok(root.innerHTML.replace(/<[^>]+>/g,'').includes(esc(letter[language].story)));
   button.onclick();assert.equal(sheet.dataset.show,'back');button.onclick();assert.equal(sheet.dataset.show,'front');

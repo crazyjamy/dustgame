@@ -246,7 +246,7 @@ export default {
       "story": "구상성단은 가운데가 유난히 빽빽한 성단 사진을 보다가 쿠션을 세어 봤어요. 옛날에 자기 자리를 깜빡했던 날과 달리 이번엔 한 자리 여유가 있었어요. 새 친구는 거기 쏙 들어앉아 옆 쿠션을 몸 하나만큼 밀었어요.",
       "front": "문 옆에 웅크리지 않아도 돼. 하나 더 놨어.",
       "back": "나 앉았어. 이제 네 자리도 생겼어.",
-      "note": "구상성단에는 많은 별이 서로의 중력에 묶여 있어요. 중심 쪽 사진일수록 별빛이 촘촘하게 모여 보여요."
+      "note": "구상성단에는 많은 별이 서로의 중력에 묶여 있어요. 사진에서는 중심으로 갈수록 별빛이 촘촘하게 모여 보여요."
     },
     "sources": [
       {
@@ -812,7 +812,7 @@ export default {
     ],
     "en": {
       "name": "Asteroid",
-      "title": "A Wobbly Full Stop",
+      "title": "A Wobbly Ending",
       "story": "The trail Asteroid left went straight, curved, then veered off to one side. There wasn’t a single ruler-straight correction on the final postcard. The newcomer followed the trail and wobbled once at the end. Right there, their marks looked alike.",
       "front": "It’s bumpy because it’s the way I went.",
       "back": "I wobbled at the end, too. That bit is mine.",
@@ -879,7 +879,7 @@ export default {
     "sources": [
       {
         "title": "Enceladus",
-        "url": "https://science.nasa.gov/mission/cassini/science/enceladus/?pageListID=1"
+        "url": "https://science.nasa.gov/mission/cassini/science/enceladus/"
       }
     ],
     "en": {
@@ -902,8 +902,8 @@ export default {
     },
     "sources": [
       {
-        "title": "Frequently Asked Questions About Radio Astronomy",
-        "url": "https://www.aoc.nrao.edu/intro/faq.html"
+        "title": "Radio Waves",
+        "url": "https://science.nasa.gov/ems/05_radiowaves/"
       }
     ],
     "en": {
@@ -927,7 +927,7 @@ export default {
     "sources": [
       {
         "title": "Aurora Tutorial · NOAA / NWS Space Weather Prediction Center",
-        "url": "https://swpc-drupal.woc.noaa.gov/content/aurora-tutorial"
+        "url": "https://www.swpc.noaa.gov/content/aurora-tutorial"
       }
     ],
     "en": {
@@ -999,7 +999,7 @@ export default {
     "sources": [
       {
         "title": "GW170817 Press Release",
-        "url": "https://www.ligo.caltech.edu/page/press-release-gw170817?highlight=neutron%25252520star%25252520merger"
+        "url": "https://www.ligo.caltech.edu/page/press-release-gw170817"
       }
     ],
     "en": {

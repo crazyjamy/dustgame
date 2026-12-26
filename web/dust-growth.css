@@ -903,37 +903,18 @@ body.modal-open .app-shell > .navigation {
   41% { scale: var(--follow-stretch); }
 }
 
-/* One shared timeline. The reply never schedules another greeting. */
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting] {
-    --greeting-time: var(--motion-character-dance) var(--motion-easing-gesture) var(--greeting-elapsed) both;
-  }
-  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting="reply"] .fairy-pose {
-    transform-origin: 27px 35px;
-    animation: guide-nod var(--greeting-time);
-  }
-  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting="reply"][data-fairy="nari"] .fairy-pose {
-    animation-name: guide-bounce;
-  }
-  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting="reply"] .fairy-eyes {
-    animation: guide-open var(--greeting-time);
-  }
-  html:not(.reduce-motion, .simple-effects) .dust-room [data-greeting="reply"] .fairy-joy {
-    display: inline;
-    animation: guide-smile var(--greeting-time);
-  }
+/* Scripted poses own the inner joints. Drift remains on the outer guide lift. */
+.dust-room svg[data-companion][data-gesture] :is(.fairy-base,.fairy-expression) { display:none; }
+.dust-room svg[data-companion][data-gesture] [data-joint="gestureFace"] { display:inline; }
+html .dust-room :is(.keeper-character,.quest-guide) svg[data-companion][data-gesture]
+:is(.fairy-pose,.fairy-attitude,.lumi-wings,.lumi-star,.nari-ring,.guide-follow,.guide-head,.nari-gem) {
+  animation:none;
+  transition:none;
+  rotate:none;
+  scale:none;
+  translate:none;
+  transform:none;
 }
-@keyframes guide-nod {
-  0%, 42%, 95%, 100% { translate: 0 0; rotate: 0deg; scale: 1; }
-  65% { translate: 0 2px; rotate: -6deg; scale: 1.02 .94; }
-}
-@keyframes guide-bounce {
-  0%, 42%, 95%, 100% { translate: 0 0; rotate: 0deg; }
-  53% { translate: 0 1px; rotate: -2deg; }
-  70% { translate: 0 -3px; rotate: 5deg; }
-}
-@keyframes guide-open { 0%, 45%, 90%, 100% { opacity: 1; } 50%, 85% { opacity: 0; } }
-@keyframes guide-smile { 0%, 45%, 90%, 100% { opacity: 0; } 50%, 85% { opacity: 1; } }
 
 /* One morning or night pose replaces a solo idle turn. Keep the badge fixed. */
 @media (prefers-reduced-motion: no-preference) {

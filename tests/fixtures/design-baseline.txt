@@ -1212,7 +1212,6 @@ galaxy-looks.css | .gl-edge.gl-lace i | border-color | #dad8ffc4
 galaxy-looks.css | .gl-edge.gl-lace i::after | color | #dfd6ff
 galaxy-looks.css | .gl-edge.gl-lace i::after | font-size | 1.35rem
 galaxy-theme-1.css | html:not(.room-open, .desk-open) .app-shell | padding-top | env(safe-area-inset-top, 0px)
-galaxy-theme-1.css | .app-shell > #main:has(.collection-clue, .collection-target-summary) > :first-child | margin-top | 6px
 galaxy-theme-1.css | .app-shell > .topbar | gap | 6px
 galaxy-theme-1.css | .app-shell > .topbar .header-utilities .wallet | gap | 2px
 galaxy-theme-1.css | .app-shell > .topbar .wallet :is(.resource-count, .gold-wallet, .sparkle-wallet) | gap | 1px

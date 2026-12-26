@@ -4,7 +4,7 @@
 
 ## 글자 굵기와 줄 높이
 
-별의 대사에는 `--type-weight-medium`(500), 성장 표의 현재 단계 강조에는 `--type-weight-semibold`(600), 표의 행 제목과 카드 제목에는 `--type-weight-title`(650)을 써요.
+별의 대사에는 `--type-weight-medium`(500), 성장 표의 현재 단계 강조에는 `--type-weight-semibold`(600), 표의 행 제목과 카드 제목에는 `--type-weight-bold`(700)를 써요.
 줄 높이는 카드 제목에 `--line-height-145`(1.45), 보조 정보에 `--line-height-150`(1.5), 카드 설명과 성장 표에 `--line-height-160`(1.6)를 써요.
 
 ## 모션 토큰
@@ -89,14 +89,13 @@
 
 ## 글자 굵기 (2026-12-18 테스트판)
 
-기존 화면에서 쓰던 굵기를 그대로 유지해요. 새 스타일은 같은 역할의 기존 컴포넌트를 먼저 확인하고, `web/color-tokens.css`의 토큰을 `font-weight: var(--type-weight-title)`처럼 참조해요.
+굵기는 다섯 단계예요. 제목과 고른 탭은 모두 `--type-weight-bold`를 써요. 새 스타일은 같은 역할의 기존 컴포넌트를 먼저 확인하고, `web/color-tokens.css`의 토큰을 `font-weight: var(--type-weight-bold)`처럼 참조해요.
 
 | 토큰 | 굵기 |
 | --- | ---: |
 | `--type-weight-regular` | 400 |
 | `--type-weight-medium` | 500 |
 | `--type-weight-semibold` | 600 |
-| `--type-weight-title` | 650 |
 | `--type-weight-bold` | 700 |
 | `--type-weight-heavy` | 800 |
 

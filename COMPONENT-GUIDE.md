@@ -30,7 +30,7 @@
 
 ## 카드 내부 콘텐츠 역할 (3단계 · 테스트판)
 
-기존 표면 역할과 별도로 실제 콘텐츠 요소에 `data-card-part`를 지정한다. 제목(title)은 16px/650/1.45, 설명(description)은 14px/1.6, 메타(meta)는 12px/1.5. 기존 색상·상태 의미를 보존한다. media는 원화 비율을 수정하지 않고, actions는 관련 간격 8px 및 줄바꿈, action/footer는 최소 44px 터치 영역을 사용한다. footer는 기존 card-footer-action 공통 구현을 그대로 사용한다. 기존 16px 패딩, 관련 8px, 행동 12px 유지. `data-card-layout="related"`/`"action"`은 기존 grid/flex 방향을 바꾸지 않고 간격만 적용한다. 제목·설명·상태·행동이 필요할 때만 지정하며 빈 슬롯을 만들지 않는다. 도감·보관함·상점·도안·테마·엽서 목록·배웅 기억 카드에 우선 적용한다. 긴 원고·별 상세의 compact 행·원화 및 특수 상태는 강제로 변경하지 않는다.
+기존 표면 역할과 별도로 실제 콘텐츠 요소에 `data-card-part`를 지정한다. 제목(title)은 16px/700/1.45, 설명(description)은 14px/1.6, 메타(meta)는 12px/1.5. 기존 색상·상태 의미를 보존한다. media는 원화 비율을 수정하지 않고, actions는 관련 간격 8px 및 줄바꿈, action/footer는 최소 44px 터치 영역을 사용한다. footer는 기존 card-footer-action 공통 구현을 그대로 사용한다. 기존 16px 패딩, 관련 8px, 행동 12px 유지. `data-card-layout="related"`/`"action"`은 기존 grid/flex 방향을 바꾸지 않고 간격만 적용한다. 제목·설명·상태·행동이 필요할 때만 지정하며 빈 슬롯을 만들지 않는다. 도감·보관함·상점·도안·테마·엽서 목록·배웅 기억 카드에 우선 적용한다. 긴 원고·별 상세의 compact 행·원화 및 특수 상태는 강제로 변경하지 않는다.
 
 
 

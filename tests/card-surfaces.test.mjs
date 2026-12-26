@@ -142,11 +142,11 @@ test('shared list markup supplies the same roles as card styles and feedback',()
  assert.doesNotMatch(css,/\.(?:nari-|chapter-list-|record-list-)/);
 });
 test('shared type tokens preserve speech, card and table metrics',()=>{
- for(const [role,value] of Object.entries({'weight-medium':500,'weight-semibold':600,'weight-title':650})) {
+ for(const [role,value] of Object.entries({'weight-medium':500,'weight-semibold':600,'weight-bold':700})) {
    assert.ok(tokens.includes('--type-'+role+': '+value+';'));
  }
- assert.ok(css.includes('var(--type-weight-title)'));
+ assert.ok(css.includes('var(--type-weight-bold)'));
  for(const n of [145,150,160]) assert.ok(css.includes('var(--line-height-'+n+')'));
  assert.ok(file('galaxy-looks.css').includes('var(--line-height-160)'));
- for(const role of ['weight-title','weight-semibold']) assert.ok(file('galaxy-looks.css').includes('var(--type-'+role+')'));
+ for(const role of ['weight-bold','weight-semibold']) assert.ok(file('galaxy-looks.css').includes('var(--type-'+role+')'));
 });

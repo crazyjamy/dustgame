@@ -8,10 +8,10 @@ import {audit,compare} from '../scripts/design-audit.mjs';
 
 const web=new URL('../web/',import.meta.url);
 const read=name=>readFileSync(new URL(name,web),'utf8');
-const scale={regular:400,medium:500,semibold:600,title:650,bold:700,heavy:800};
+const scale={regular:400,medium:500,semibold:600,bold:700,heavy:800};
 const weights=new Map(Object.entries(scale).map(([name,n])=>['--type-weight-'+name,n]));
 
-test('글자 굵기 여섯 단계의 이름과 수치를 유지한다',()=>{
+test('글자 굵기 다섯 단계의 이름과 수치를 유지한다',()=>{
   const found=new Map();
   postcss.parse(read('color-tokens.css')).walkDecls(/^--type-weight-/,d=>{
     assert.equal(d.parent.selector,':root');
@@ -51,7 +51,7 @@ test('디자인 검사가 숫자 굵기와 대체값이 있는 미정의 토큰�
   writeFileSync(join(root,'web/color-tokens.css'),read('color-tokens.css'));
   const rules=[...weights.values()].map(n=>'.w'+n+'{font-weight:'+n+' !important}').join('\n');
   writeFileSync(join(root,'web/probe.css'),rules+
-    '\n.a{font-weight:var(--type-weight-missing)}.b{font-weight:var(--type-weight-typo, 500)}.c{font-weight:var(--type-weight-title)}');
+    '\n.a{font-weight:var(--type-weight-missing)}.b{font-weight:var(--type-weight-typo, 500)}.c{font-weight:var(--type-weight-bold)}');
   const result=audit(root);
   assert.deepEqual(result.errors.map(e=>e.split(' ').at(-1)),['--type-weight-missing','--type-weight-typo']);
   assert.deepEqual(result.findings.map(f=>f.key.split(' | ').at(-1)),[...weights.values()].map(String));

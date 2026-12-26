@@ -368,7 +368,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 .nari-track li.is-done::after {border-inline-start-style:solid;border-color:var(--color-quest-mint)}
 .nari-track li.is-done > span {color:var(--color-quest-mint);background:var(--color-success-surface)}
 .nari-track li .ui-icon {width:16px;height:16px}
-.nari-track li.is-next {color:var(--color-text-primary);font-weight:var(--type-weight-title)}
+.nari-track li.is-next {color:var(--color-text-primary);font-weight:var(--type-weight-bold)}
 .nari-track li.is-next > span {background:var(--color-action-primary);color:var(--color-text-primary)}
 .nari-track li small {margin-inline-start:auto;color:var(--color-primary-fixed);font-size:var(--type-metadata)}
 .nari-prize > div {display:flex;gap:var(--space-action);align-items:center}
@@ -441,9 +441,9 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
  background:var(--color-success-surface);color:var(--color-quest-mint);
 }
 #goalPanel :is(.quest-path .step-now span,.quest-chapters .step-now) {
- background:var(--color-quest-lavender);color:var(--color-surface-inset);font-weight:var(--type-weight-title);
+ background:var(--color-quest-lavender);color:var(--color-surface-inset);font-weight:var(--type-weight-bold);
 }
-#goalPanel .quest-path li.step-now {color:var(--color-text-primary);font-weight:var(--type-weight-title)}
+#goalPanel .quest-path li.step-now {color:var(--color-text-primary);font-weight:var(--type-weight-bold)}
 #goalPanel :is(.quest-chapters,.quest-path,.quest-supplies) .ui-icon {width:18px;height:18px}
 .quest-supplies li {
  background:var(--color-surface-inset);border-radius:var(--radius-button);padding:var(--space-related) var(--space-caption);

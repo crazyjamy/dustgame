@@ -346,7 +346,7 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 .app-shell .selection-filters button.filter-choice[aria-pressed="true"] {
   color: var(--color-text-primary);
   border-color: var(--color-brand-primary);
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
 }
 .app-shell .selection-filters button[aria-pressed="true"] small {
   color: var(--color-text-primary);
@@ -1272,10 +1272,10 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   margin: 0;
   color: var(--color-text-primary);
   font-size: var(--type-item-title);
-  font-weight: var(--type-weight-title);
+  font-weight: var(--type-weight-bold);
   line-height: var(--line-height-145);
 }
-#modal #goalPanel .goal-title { margin: 0; font-size: var(--type-item-title); font-weight: var(--type-weight-title); line-height: var(--line-height-145); }
+#modal #goalPanel .goal-title { margin: 0; font-size: var(--type-item-title); font-weight: var(--type-weight-bold); line-height: var(--line-height-145); }
 #goalPanel .journey-steps li, #goalPanel .journey-steps li > span,
 #modal :is(#goalPanel, .shelter-memory-card) .journey-cue > span { font-size: var(--type-metadata); }
 #modal #goalPanel :is(.goal-card header p, .journey-action .button, .journey-cue-text) { font-size: var(--text-body); }

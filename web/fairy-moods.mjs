@@ -77,7 +77,7 @@ export function fairyDirector(now,localHour,familiar=()=>false){
   touch(t);
   active.set(id,{event:'rehearse',gesture:action,mood:action==='wave'?'calm':action,started:t,until:t+gestureDuration});
  }
- function frame(t,visible,ready,allowMotion=true){
+ function frame(t,visible,ready,allowMotion=true,uncovered=()=>true){
   const available=id=>visible.has(id)&&!ready.has(id);
   // A new badge or a missing partner cancels both halves of the same exchange.
   const partner=active.get('fairy')?.partner;
@@ -87,7 +87,7 @@ export function fairyDirector(now,localHour,familiar=()=>false){
   }
   for(const [id,item] of active){
    if(!visible.has(id)||(item.idle&&(ready.has(id)||(!allowMotion&&item.event)))||
-      (item.optional&&(!allowMotion||ready.has(id)))){
+      (item.optional&&(!allowMotion||(item.event!=='thanks'&&ready.has(id))))){
     active.delete(id);
     continue;
    }
@@ -95,7 +95,7 @@ export function fairyDirector(now,localHour,familiar=()=>false){
    if(t<item.until)continue;
    active.delete(id);
    // Keep the dedicated hug, return or clap intact. Skip missed transitions.
-   if(item.follow&&available(id)&&t-item.until<followGrace&&!pending.has(id)){
+   if(item.follow&&t-item.until<followGrace&&!pending.has(id)){
     const gesture=thanks[id];
     active.set(id,{event:'thanks',optional:true,gesture,mood:gesture,started:t,until:t+gestureDuration});
    }
@@ -112,7 +112,7 @@ export function fairyDirector(now,localHour,familiar=()=>false){
    if(allowMotion&&t<=care.expiry&&!active.size){
     for(let i=0;i<ids.length;i++){
      const id=ids[respondent++%ids.length];
-     if(!available(id))continue;
+     if(!available(id)||!uncovered(id))continue;
      const {event,gesture}=care;
      active.set(id,{event,gesture,mood:gesture,optional:true,started:t,until:t+gestureDuration});
      next=t+8000;
@@ -205,7 +205,12 @@ export function updateFairies(root,director,t,allowMotion=true){
   visible.add(svg.dataset.fairy);
   if(button?.dataset.badge||button?.classList.contains('has-reward'))ready.add(svg.dataset.fairy);
  }
- const frame=director.frame(t,visible,ready,allowMotion);
+ // Only hit-test when dispatching care. The star dock can cover Moa on phones.
+ const frame=director.frame(t,visible,ready,allowMotion,id=>{
+  const svg=icons.find(icon=>icon.dataset.fairy===id);
+  const box=svg.getBoundingClientRect();
+  return svg.closest('button').contains(root.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+ });
  for(const svg of icons){
   const id=svg.dataset.fairy,mood=frame[id];
   const event=director.event(id);

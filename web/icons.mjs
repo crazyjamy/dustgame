@@ -1,6 +1,6 @@
-import {portrait,armPose} from './fairy-motion.mjs?v=galaxy-stories-100-20261213';
-import {cometMoa} from './moa-gestures.mjs?v=galaxy-stories-100-20261213';
-import {spaceItemArt} from './space-items.mjs?v=galaxy-stories-100-20261213';
+import {portrait,armPose} from './fairy-motion.mjs?v=public-growth35-20261215';
+import {cometMoa} from './moa-gestures.mjs?v=public-growth35-20261215';
+import {spaceItemArt} from './space-items.mjs?v=public-growth35-20261215';
 const shapes={
 
 

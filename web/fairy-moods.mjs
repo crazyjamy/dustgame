@@ -1,6 +1,6 @@
-import {gestureActions,gestureDuration,portrait} from './fairy-motion.mjs?v=galaxy-stories-100-20261213';
-import {updateCompanion} from './companion-gestures.mjs?v=galaxy-stories-100-20261213';
-import {updateMoa,moaPortrait,reachMoa} from './moa-gestures.mjs?v=galaxy-stories-100-20261213';
+import {gestureActions,gestureDuration,portrait} from './fairy-motion.mjs?v=public-growth35-20261215';
+import {updateCompanion} from './companion-gestures.mjs?v=public-growth35-20261215';
+import {updateMoa,moaPortrait,reachMoa} from './moa-gestures.mjs?v=public-growth35-20261215';
 // Temporary expressions only. Reward availability stays on the existing buttons.
 export const moods=['calm','joy','eager','surprise','shy','sleep','bored','proud'];
 const reactions={

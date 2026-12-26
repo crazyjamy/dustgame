@@ -1,6 +1,6 @@
 // Shared SVG portrait and room gestures. Geometry and time curves from lmmwiki guide-gestures, light-1.
 // All local coordinates are in the original 56 x 52 viewBox.
-import {gestureDuration as moaDuration,gestureActions as moaActions,clamp,ramp,envelope,pulse,arc,mix,around,transform,armPose,tintBody,lightCue,glimmer,portrait,playGesture} from './fairy-motion.mjs?v=galaxy-stories-100-20261213';
+import {gestureDuration as moaDuration,gestureActions as moaActions,clamp,ramp,envelope,pulse,arc,mix,around,transform,armPose,tintBody,lightCue,glimmer,portrait,playGesture} from './fairy-motion.mjs?v=public-growth35-20261215';
 export {moaDuration,moaActions};
 function setPortrait(n,mood,blink){
  if(n.current!==mood){

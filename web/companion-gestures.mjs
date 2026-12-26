@@ -1,4 +1,4 @@
-import {gestureActions,envelope,pulse,mix,around,transform,armPose,tintBody,lightCue,glimmer,portrait,playGesture} from './fairy-motion.mjs?v=galaxy-stories-100-20261213';
+import {gestureActions,envelope,pulse,mix,around,transform,armPose,tintBody,lightCue,glimmer,portrait,playGesture} from './fairy-motion.mjs?v=public-growth35-20261215';
 // Lumi and Nari share the same joints in the room, reward panels and help cards.
 const {sin,cos,PI}=Math;
 function guideMotion(t,k,moon){

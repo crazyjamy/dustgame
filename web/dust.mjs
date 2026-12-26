@@ -896,6 +896,7 @@ async function petDetail(dust){
  if(!result.ok)return;
  rememberPetReaction(state,dust.id);
  if(!await saveReward(before))return;
+ guides.signal('pet',performance.now());
  sounds.play('pet');
  $('#sparkles').textContent=walletCount(state.sparkles);
  return result;
@@ -1511,7 +1512,7 @@ function openStarGift(uid){
  </form>`,()=>{
   const form=$('#giftForm'),confirm=$('#giftConfirm'),warning=$('#giftWarning');
   form.onchange=()=>{const v=form.querySelector(':checked');if(!v)return;const i=Number(v.value);confirm.disabled=false;warning.textContent=reserveWarning(state,i,1)?tripCopy('선물 후 '+(j.stock[i]-1)+'개 남아요. '+destinations[i].furniture+' 제작에는 3개가 필요해요.','After gifting: '+(j.stock[i]-1)+' left. '+displayCopy(destinations[i].furniture)+' needs 3 to craft.'):tripCopy('선물 후 '+(j.stock[i]-1)+'개 남아요.',(j.stock[i]-1)+' left after gifting.');};
-  form.onsubmit=async e=>{e.preventDefault();const choice=form.querySelector(':checked');if(!choice||confirm.disabled)return;confirm.disabled=true;const snapshot=structuredClone(state),result=giveStarGift(state,uid,Number(choice.value));if(!result.ok){confirm.disabled=false;return;}if(!await save(true)){state=snapshot;confirm.disabled=false;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}render();detail(star.id,uid);
+  form.onsubmit=async e=>{e.preventDefault();const choice=form.querySelector(':checked');if(!choice||confirm.disabled)return;confirm.disabled=true;const snapshot=structuredClone(state),result=giveStarGift(state,uid,Number(choice.value));if(!result.ok){confirm.disabled=false;return;}if(!await save(true)){state=snapshot;confirm.disabled=false;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}guides.signal('gift',performance.now());render();detail(star.id,uid);
    const host=$('#modal .pet-portrait'),quote=$('#modal .star-quote');const pair=giftVoices[star.id];const en=giftVoicesEn[star.id][result.preferred?1:0];
    if(quote)quote.textContent='“'+tripCopy(pair[result.preferred?1:0],en)+'”';
    playLiveMotion(host,star,'gift',null,reduced.matches||!userPrefs.visualEffects,result.preferred);

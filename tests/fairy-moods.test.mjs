@@ -406,3 +406,54 @@ test('shop Moa greets once, rests between poses and responds briefly to visitors
  assert.equal(shopMoaMood(5500,1700,true),'calm');
  for(const t of [0,5000,16000])assert.equal(shopMoaMood(t,0,false),'joy');
 });
+test('saved care rotates one available guide, coalesces, expires and yields to rewards',()=>{
+ const d=fairyDirector(0);
+ let t=0;
+ for(const event of ['pet','gift']){
+  for(const id of all){
+   d.signal('pet',t);
+   d.signal(event,t);
+   d.frame(t,all,none);
+   assert.deepEqual([...all].filter(k=>d.gesture(k)),[id]);
+   assert.equal(d.gesture(id),event==='pet'?'joy':'proud');
+   d.frame(t+3199,all,none);
+   assert.equal(d.event(id),event);
+   t+=3200;
+   d.frame(t,all,none);
+   assert.equal(d.event(id),undefined);
+  }
+ }
+ d.signal('pet',t);
+ d.frame(t,all,new Set(['fairy']));
+ assert.equal(d.event('keeper'),'pet');
+ d.frame(t+1,all,all);
+ assert.equal(d.event('keeper'),undefined);
+ d.signal('gold',t+2);
+ d.signal('gift',t+3);
+ d.frame(t+4,all,none);
+ assert.equal(d.event('fairy'),'gold');
+ assert.equal(d.event('nari'),undefined);
+ for(const [age,motion] of [[30001,true],[0,false]]){
+  const x=fairyDirector(0);
+  x.signal('gift',0);
+  x.frame(age,all,none,motion);
+  assert(![...all].some(k=>x.event(k)==='gift'));
+ }
+});
+test('familiar reward finishes first, then one full gesture without replay after absence',()=>{
+ for(const [id,event,pose] of [['fairy','gold','joy'],['keeper','return','proud'],['nari','mission','joy']]){
+  for(const [at,motion,expected] of [[2700,true,pose],[2800,true,pose],[4000,true,undefined],[2700,false,undefined]]){
+   const d=fairyDirector(0,null,()=>true);
+   d.signal(event,0);
+   d.frame(0,all,none,motion);
+   d.frame(2699,all,none,motion);
+   assert.equal(d.event(id),event);
+   d.frame(at,all,none,motion);
+   assert.equal(d.gesture(id),expected);
+   d.frame(at+3199,all,none,motion);
+   assert.equal(d.gesture(id),expected);
+   d.frame(at+3200,all,none,motion);
+   assert.equal(d.gesture(id),undefined);
+  }
+ }
+});

@@ -49,6 +49,10 @@ try{
    await p.waitForSelector(pose);
    assert.equal(await p.locator(pose).count(),1);
    const id=await p.locator(pose).getAttribute('data-fairy');
+   assert(await p.locator(pose).evaluate(svg=>{
+    const r=svg.getBoundingClientRect();
+    return svg.closest('button').contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }));
    assert.equal((await saved()).fairyVisits,undefined);
    if(process.env.SHOTS){
     await p.waitForTimeout(1050);

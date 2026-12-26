@@ -457,3 +457,12 @@ test('familiar reward finishes first, then one full gesture without replay after
   }
  }
 });
+test('care skips covered portraits and a remaining claim does not cancel thanks',()=>{
+ const d=fairyDirector(0,null,()=>true);
+ d.signal('gift',0);
+ d.frame(0,all,none,true,id=>id==='nari');
+ assert.equal(d.gesture('nari'),'proud');
+ d.signal('mission',3500);
+ for(const t of [3500,6200,9399])d.frame(t,all,all);
+ assert.equal(d.gesture('nari'),'joy');
+});

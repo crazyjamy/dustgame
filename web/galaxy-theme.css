@@ -31,7 +31,6 @@ html.room-open .app-shell {
   background: transparent;
 }
 .app-shell > #main:has(.collection-clue, .collection-target-summary) { padding-top: 0; }
-.app-shell > #main:has(.collection-clue, .collection-target-summary) > :first-child { margin-top: 6px; }
 .topbar .wallet b { font-variant-numeric: tabular-nums; }
 .topbar .wallet :is(.gold-wallet, .sparkle-wallet) b { font-size: var(--text-body); }
 @media (max-width: 700px) {
@@ -722,7 +721,6 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
     align-items: start;
   }
   .collection-clue .collection-target > .dust-art { width: 100%; }
-  .collection-clue .collection-target:not(:has(> .dust-art)) > *,
   .collection-clue .target-actions { grid-column: 1 / -1; }
   .collection-clue .target-actions { gap: 3px; }
 

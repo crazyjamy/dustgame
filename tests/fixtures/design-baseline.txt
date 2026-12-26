@@ -1267,7 +1267,6 @@ galaxy-theme-1.css | #toast | padding | 6px 8px 6px 14px
 galaxy-theme-1.css | #toast[data-kind="check"] .toast-mark | color | #a8dfbc
 galaxy-theme-1.css | #toast[data-kind="recipe"] .toast-mark | color | #d8bafa
 galaxy-theme-1.css | #uiTooltip | padding | 6px 10px
-galaxy-theme-1.css | .app-shell > #main:has(.collection-clue, .collection-target-summary) > :first-child | margin-top | 6px
 galaxy-theme-1.css | .app-shell > .topbar .header-utilities .wallet | gap | 2px
 galaxy-theme-1.css | .app-shell > .topbar .wallet :is(.resource-count, .gold-wallet, .sparkle-wallet) | gap | 1px
 galaxy-theme-1.css | .app-shell > .topbar | gap | 6px

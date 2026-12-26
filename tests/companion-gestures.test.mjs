@@ -54,3 +54,51 @@ for(const [id,kind,reward] of [['keeper','lumi','return'],['nari','nari','missio
   assert.equal(d.gesture('fairy'),undefined);
  });
 }
+
+test('all 24 gestures finish in ordinary rooms, including solo, permanent badges and night',()=>{
+ for(const hour of [7,14,23])for(const visible of [all,new Set(['keeper','nari']),...Array.from(all,id=>new Set([id]))]){
+  for(const ready of [none,all,new Set(['nari'])]){
+   const d=fairyDirector(0,()=>hour),seen=new Map([...visible].map(id=>[id,new Set()]));
+   for(let i=0;i<60;i++){
+    const t=8000+i*6600;
+    d.frame(t,visible,ready);
+    for(const id of visible){
+     const pose=d.gesture(id);
+     if(!pose)continue;
+     const delay=d.event(id)==='reply'?840:0;
+     d.frame(t+delay+gestureDuration-1,visible,ready);
+     assert.equal(d.gesture(id),pose);
+     seen.get(id).add(pose);
+    }
+   }
+   for(const [id,poses] of seen)assert.deepEqual(poses,new Set(gestureActions),id+' at '+hour);
+  }
+ }
+});
+test('care cycles per guide with all badges visible and never starts a claim',()=>{
+ for(const [event,actions] of [['pet',['joy','shy','eager','sleep']],['gift',['proud','surprise','joy','eager']]]){
+  const d=fairyDirector(0);
+  let t=0;
+  for(const action of [...actions,actions[0]])for(const id of all){
+   d.signal(event,t);
+   d.frame(t,all,all);
+   assert.equal(d.event(id),event);
+   assert.equal(d.gesture(id),action);
+   t+=gestureDuration;
+  }
+ }
+});
+test('welcome and first discoveries preserve familiar and settling faces before full gestures',()=>{
+ for(const event of ['welcome','discovery']){
+  const d=fairyDirector(0,null,()=>true);
+  d.signal(event,0);d.frame(0,all,none);
+  d.frame(2699,all,none);
+  for(const id of all)assert.equal(d.gesture(id),undefined);
+  for(const t of [2700,5899]){
+   d.frame(t,all,none);
+   assert.deepEqual([...all].map(id=>d.gesture(id)),event==='welcome'?['wave','wave','wave']:['eager','surprise','shy']);
+  }
+  d.frame(5900,all,none);
+  for(const id of all)assert.equal(d.gesture(id),undefined);
+ }
+});

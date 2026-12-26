@@ -33,6 +33,13 @@ const idle={
  keeper:['eager','bored','surprise','sleep','shy'],
  nari:['shy','surprise','bored','eager','sleep']
 };
+// Every guide can perform the entire study without a partner or a purchase.
+const solo={
+ fairy:['bored','shy','joy','eager','sleep','proud','surprise','wave'],
+ keeper:['eager','wave','bored','surprise','proud','sleep','joy','shy'],
+ nari:['shy','surprise','proud','bored','wave','joy','eager','sleep']
+};
+const carePoses={pet:['joy','shy','eager','sleep'],gift:['proud','surprise','joy','eager']};
 // Only the choice of pose uses local time. All intervals use elapsed time.
 export function fairyRoutine(hour){
  if(hour>=6&&hour<10)return 'stretch';
@@ -40,6 +47,7 @@ export function fairyRoutine(hour){
 }
 export function fairyDirector(now,localHour,familiar=()=>false){
  const thanks={fairy:'joy',keeper:'proud',nari:'joy'};
+ const careTurns={pet:{},gift:{}},waiting=new Set();
  let care,respondent=0;
  const ids=Object.keys(idle),pending=new Map(),active=new Map(),turns={fairy:0,keeper:0,nari:0};
  let next=now+8000,cursor=0,nextRoutine=0,nextGreeting=0,preferred='keeper';
@@ -56,7 +64,7 @@ export function fairyDirector(now,localHour,familiar=()=>false){
   touch(t);
   if(event==='pet'||event==='gift'){
    // Multiple strokes in a single profile produce one response on closing it.
-   care={event,gesture:event==='pet'?'joy':'proud',expiry:t+30000};
+   care={event,expiry:t+30000};
    return;
   }
   care=undefined;
@@ -79,6 +87,7 @@ export function fairyDirector(now,localHour,familiar=()=>false){
  }
  function frame(t,visible,ready,allowMotion=true,uncovered=()=>true){
   const available=id=>visible.has(id)&&!ready.has(id);
+  for(const id of waiting)if(!visible.has(id)||!ready.has(id))waiting.delete(id);
   // A new badge or a missing partner cancels both halves of the same exchange.
   const partner=active.get('fairy')?.partner;
   if(partner&&(!allowMotion||!available('fairy')||!available(partner))){
@@ -86,8 +95,10 @@ export function fairyDirector(now,localHour,familiar=()=>false){
    active.delete(partner);
   }
   for(const [id,item] of active){
-   if(!visible.has(id)||(item.idle&&(ready.has(id)||(!allowMotion&&item.event)))||
-      (item.optional&&(!allowMotion||(item.event!=='thanks'&&ready.has(id))))){
+   const newBadge=ready.has(id)&&!item.withBadge;
+   const carePose=item.event==='pet'||item.event==='gift';
+   if(!visible.has(id)||(newBadge&&(item.idle||carePose))||
+      (!allowMotion&&(item.optional||item.idle&&item.gesture))){
     active.delete(id);
     continue;
    }
@@ -96,27 +107,43 @@ export function fairyDirector(now,localHour,familiar=()=>false){
    active.delete(id);
    // Keep the dedicated hug, return or clap intact. Skip missed transitions.
    if(item.follow&&t-item.until<followGrace&&!pending.has(id)){
-    const gesture=thanks[id];
-    active.set(id,{event:'thanks',optional:true,gesture,mood:gesture,started:t,until:t+gestureDuration});
+    const gesture=item.follow;
+    const event=reward(item.event)?'thanks':item.event;
+    active.set(id,{event,optional:true,gesture,mood:gesture==='wave'?'calm':gesture,started:t,until:t+gestureDuration});
    }
   }
   for(const [id,item] of pending){
    pending.delete(id);
    if(t>item.expiry||!visible.has(id))continue;
    const warm=item.event!=='merge'&&item.event!=='discovery'&&familiar(id);
-   const gesture=id==='fairy'&&allowMotion&&!warm?({merge:'surprise',welcome:'wave'})[item.event]:undefined;
-   active.set(id,{event:item.event,mood:item.mood,warm,follow:warm&&allowMotion&&reward(item.event),gesture,started:t,until:t+(gesture?gestureDuration:2700)});
+   const {event,mood}=item;
+   let gesture,follow;
+   if(allowMotion){
+    if(event==='welcome'){
+     if(warm)follow='wave';
+     else gesture='wave';
+    }else if(event==='merge'&&id==='fairy')gesture='surprise';
+    else if(event==='discovery')follow=mood;
+    else if(warm&&reward(event))follow=thanks[id];
+   }
+   active.set(id,{event,mood,warm,follow,gesture,started:t,until:t+(gesture?gestureDuration:2700)});
    next=t+8000;
   }
   if(care){
    if(allowMotion&&t<=care.expiry&&!active.size){
-    for(let i=0;i<ids.length;i++){
-     const id=ids[respondent++%ids.length];
-     if(!available(id)||!uncovered(id))continue;
-     const {event,gesture}=care;
-     active.set(id,{event,gesture,mood:gesture,optional:true,started:t,until:t+gestureDuration});
+    // Prefer a free guide, but do not lose the reaction if every visible
+    // portrait carries a badge. The button and reward count stay intact.
+    const order=ids.map((_,i)=>ids[(respondent+i)%ids.length]);
+    const id=order.find(k=>available(k)&&uncovered(k))??
+     order.find(k=>visible.has(k)&&ready.has(k)&&uncovered(k));
+    if(id){
+     respondent=(ids.indexOf(id)+1)%ids.length;
+     const {event}=care,poses=carePoses[event];
+     const turn=careTurns[event][id]??0;
+     const gesture=poses[turn];
+     careTurns[event][id]=(turn+1)%poses.length;
+     active.set(id,{event,gesture,mood:gesture,withBadge:ready.has(id),optional:true,started:t,until:t+gestureDuration});
      next=t+8000;
-     break;
     }
    }
    care=undefined;
@@ -125,8 +152,15 @@ export function fairyDirector(now,localHour,familiar=()=>false){
    next=t+6500;
    for(let n=0;n<ids.length;n++){
     const id=ids[cursor++%ids.length];
-    if(!available(id))continue;
-    if(id==='fairy'&&allowMotion&&t>=nextGreeting){
+    if(!visible.has(id))continue;
+    // Give a new badge its first turn. A persistent badge stays clickable
+    // during solo gestures and never takes part in a paired greeting.
+    const withBadge=ready.has(id);
+    if(withBadge&&(!allowMotion||!waiting.has(id))){
+     waiting.add(id);
+     continue;
+    }
+    if(!withBadge&&id==='fairy'&&allowMotion&&t>=nextGreeting){
      const partner=[preferred,preferred==='keeper'?'nari':'keeper'].find(available);
      if(partner){
       // Keep the 840 ms head start and reserve a full gesture for each participant.
@@ -138,7 +172,7 @@ export function fairyDirector(now,localHour,familiar=()=>false){
       break;
      }
     }
-    if(allowMotion&&localHour&&t>=nextRoutine){
+    if(!withBadge&&allowMotion&&localHour&&t>=nextRoutine){
      const event=fairyRoutine(localHour());
      if(event){
       active.set(id,{event,mood:event==='stretch'?'joy':'sleep',idle:true,started:t,until:t+3000});
@@ -146,8 +180,10 @@ export function fairyDirector(now,localHour,familiar=()=>false){
       break;
      }
     }
-    const mood=idle[id][turns[id]++%idle[id].length];
-    active.set(id,{mood,started:t,gesture:allowMotion?mood:undefined,until:t+3300,idle:true});
+    const poses=allowMotion?solo[id]:idle[id];
+    const action=poses[turns[id]++%poses.length];
+    const mood=action==='wave'?'calm':action;
+    active.set(id,{mood,withBadge,started:t,gesture:allowMotion?action:undefined,until:t+3300,idle:true});
     break;
    }
   }
@@ -257,7 +293,7 @@ export function updateFairies(root,director,t,allowMotion=true){
    }
   }
   // Joy can be a persistent badge or a one-shot return. Only the former can idle.
-  const resting=!director.event(id)&&(mood==='calm'||mood==='joy');
+  const resting=!director.event(id)&&!director.gesture?.(id)&&(mood==='calm'||mood==='joy');
   if(resting&&svg.dataset.resting===undefined)svg.dataset.resting='';
   if(!resting&&svg.dataset.resting!==undefined)delete svg.dataset.resting;
   // Keep the existing reward timing, especially Nari's second clap and wink.
@@ -269,7 +305,7 @@ export function updateFairies(root,director,t,allowMotion=true){
   }else if(!warm&&svg.dataset.familiar!==undefined)delete svg.dataset.familiar;
   const beaming=event==='mission'?elapsed>=2230:elapsed>=640&&elapsed<2300;
   // Keep the initial face for static effects. Use the same clock after a redraw.
-  const settled=event==='discovery'&&allowMotion&&t-director.started(id)>=1050;
+  const settled=event==='discovery'&&!director.gesture?.(id)&&allowMotion&&t-director.started(id)>=1050;
   if(id==='fairy'){
    const action=director.gesture?.(id)??(resting?(mood==='joy'?'ready':'rest'):undefined);
    updateMoa(svg,action,director.started(id),allowMotion);

@@ -1,4 +1,5 @@
-import {spaceItemArt} from './space-items.mjs?v=public-growth35-20261215';
+import {cometMoa} from './moa-gestures.mjs?v=galaxy-stories-100-20261213';
+import {spaceItemArt} from './space-items.mjs?v=galaxy-stories-100-20261213';
 const shapes={
 
 
@@ -132,71 +133,6 @@ export function fairyArt(id,cls=''){
    <ellipse ${moon?'class="lumi-right" ':'class="nari-right" '}cx="${x+7}" cy="38" rx="3" ry="4.4" transform="rotate(-38 ${x+7} 38)"/>
   </g>
  </g></g></g></svg>`;
-}
-
-// Moa's hands, plume and face move independently of the collection button.
-function cometMoa(key,cls){
- const jelly='url(#'+key+'-jelly)';
- return `<svg class="material-icon fairy-art comet-moa ${cls}" data-fairy="fairy" viewBox="0 0 56 52" fill="none" stroke="none" aria-hidden="true">
- <defs>
-  <radialGradient id="${key}" cx="54%" cy="47%" r="57%">
-   <stop stop-color="#956784"/><stop offset=".44" stop-color="#c37b89" class="moa-warm" style="--moa-base:#c37b89;--moa-gold:#ca704d"/><stop offset=".76" stop-color="#f6a084" class="moa-warm" style="--moa-base:#f6a084;--moa-gold:#ffb447"/><stop offset=".92" stop-color="#ffc262"/><stop offset="1" stop-color="#fff1ac"/>
-  </radialGradient>
-  <linearGradient id="${key}-jelly" x2=".8" y2="1">
-   <stop stop-color="#fff7c0"/><stop offset=".32" stop-color="#f8c685"/><stop offset=".67" stop-color="#e99491" class="moa-warm" style="--moa-base:#e99491;--moa-gold:#ffac51"/><stop offset="1" stop-color="#ffe59a"/>
-  </linearGradient>
-  <linearGradient id="${key}-crown-light" gradientUnits="userSpaceOnUse" x1="0" y1="-3" x2="0" y2="38">
-   <stop stop-color="#ffe7ae"/><stop offset=".11" stop-color="#f6bc84"/>
-   <stop offset=".22" stop-color="#c77f8d"/><stop offset=".38" stop-color="#996685"/>
-   <stop offset=".59" stop-color="#c48192" class="moa-warm" style="--moa-base:#c48192;--moa-gold:#ca704d"/>
-   <stop offset=".86" stop-color="#f6a882"/><stop offset="1" stop-color="#f8daa1"/>
-  </linearGradient>
-  <linearGradient id="${key}-crown-edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="19">
-   <stop stop-color="#fff8c0"/><stop offset=".6" stop-color="#ffbe72"/><stop offset="1" stop-color="#ff9954" stop-opacity="0"/>
-  </linearGradient>
-  <radialGradient id="${key}-face-light" gradientUnits="userSpaceOnUse" cx="20" cy="34" r="23">
-   <stop stop-color="#fff7a6"/><stop offset=".48" stop-color="#f6bf91" stop-opacity=".91"/>
-   <stop offset=".82" stop-color="#efa198" stop-opacity=".54"/><stop offset="1" stop-color="#efa198" stop-opacity="0"/>
-  </radialGradient>
- </defs>
- <g class="guide-lift"><g class="fairy-pose"><g class="fairy-attitude"><g class="moa-rest">
-  <g stroke="#ffe7a3" stroke-width=".25" fill="${jelly}">
-   <g class="moa-foot-left"><ellipse cx="20" cy="46" rx="2.8" ry="4.1" transform="rotate(-20 20 46)"/></g>
-   <g class="moa-foot-right"><ellipse cx="28" cy="45" rx="2.7" ry="3.9" transform="rotate(-26 28 45)"/></g>
-   <path class="moa-body" d="M15 39Q15 33 22 32C31 32 36 44 26 46Q15 48 15 39Z" fill="url(#${key})"/>
-  </g>
-  <g class="moa-head">
-   <g fill="url(#${key}-crown-light)">
-    <path class="moa-crown" id="${key}-crest" d="M4.6 23.5C4.6 15 12 9 18 8.8C28 8 19 4 25 2C32 -2 45 10 49 1C49 12 34 6 34 10C34 12 36 13 37.5 16C38.6 18 39.4 20 39.4 23.5C39.4 43.2 4.6 43.2 4.6 23.5Z"/>
-    <use href="#${key}-crest" fill="url(#${key}-face-light)" stroke="#ffdc8d" stroke-width=".55" stroke-linejoin="round"/>
-   </g>
-   <g class="moa-tail"><g class="guide-follow">
-    <path d="M20 10Q28 8 24 5Q23 2 31 2" stroke="url(#${key}-crown-edge)" stroke-width="1.15" stroke-linecap="round" opacity=".8"/>
-    <ellipse class="moa-spark" cx="45" cy="1" rx="1.1" ry=".8" fill="#ffbe68"/>
-    <circle class="moa-spark" cx="50" cy="-.5" r=".56" fill="#ffe89a"/>
-   </g></g>
-   <path d="M5 23Q7 9 23 9Q15 11 12 16Z" fill="#ffba69" opacity=".55"/>
-   ${foreheadLight(14,13.4,-26)}
-  <g fill="#fffac1" opacity=".74"><circle cx="8" cy="19" r=".8"/><circle cx="24" cy="14" r=".56"/><circle cx="34" cy="16" r=".5"/><path class="moa-glint" d="M30 14L30.6 16.4L33 17L30.6 17.5L30 20L29.4 17.5L27 17L29.4 16.4Z"/></g>
-  <g fill="#ed7881" opacity=".38"><ellipse cx="10" cy="29" rx="3" ry="1.7"/><ellipse cx="31" cy="29" rx="3" ry="1.7"/></g>
-  <g class="moa-freckles" fill="#fff2b2" display="none">
-   <circle cx="9" cy="28.6" r=".58"/><circle cx="11" cy="29.3" r=".5"/>
-   <circle cx="30" cy="29.3" r=".5"/><circle cx="32" cy="28.6" r=".58"/>
-  </g>
-  <g class="fairy-base"><g class="fairy-eyes" fill="#431937">
-   <ellipse cx="14" cy="25" rx="2.2" ry="3.6"/><ellipse cx="26.5" cy="25" rx="2.2" ry="3.6"/>
-   <g fill="white"><circle cx="13.4" cy="23.7" r=".92"/><circle cx="25.9" cy="23.7" r=".92"/></g>
-  </g>
-  <g class="fairy-joy" display="none"><path d="M11 25Q14 19 17 25M23.5 25Q26.5 19 29.5 25" stroke="#501738" stroke-linecap="round" stroke-width="2"/></g>
-  <path d="M18 28Q20 29 22.5 28C22.5 32 18 32 18 28" fill="#6b203e"/>
-  <path d="M19 30.4Q20 29.4 21.6 30.4Q20 32 19 30.4" fill="#fa7085"/></g><g class="fairy-expression" transform="translate(20.25 25)"></g>
-  </g>
-  <g class="moa-star"><path d="M20.5 33L22 36L25 37.5L22 39L20.5 42L19 39L16 37.5L19 36Z" fill="#fffce0" stroke="#ffcc55" stroke-width=".45"/></g>
-  <g fill="${jelly}" stroke="#fff1a1" stroke-width=".25">
-   <path class="moa-left" d="M17 40C11 43 10 37 15 35Q20 33 17 40Z"/>
-   <path class="moa-right" d="M25 40C31 44 32 38 26 35Q21 33 25 40Z"/>
-  </g>
- </g></g></g></g></svg>`;
 }
 
 // Collectible room gold: separate from compact wallet and shop icons.

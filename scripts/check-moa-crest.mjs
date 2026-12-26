@@ -27,20 +27,20 @@ await Promise.all([[375,'ko','batch'],[1280,'en','batch'],[320,'ko','reduce'],[3
  const checkPose=async action=>{
   const pose=await moa.evaluate(btn=>{
    const svg=btn.querySelector('.comet-moa');
-   const rest=svg.querySelector('[data-moa-rest]:not([display="none"])');
+   const rest=svg.matches('[data-moa-rig]')&&!svg.querySelector('.moa-crown');
    const joints={body:'torso',crown:'head','foot-left':'footL','foot-right':'footR'};
-   const bounds=name=>(rest?rest.querySelector('[data-joint="'+joints[name]+'"]'):svg.querySelector('.moa-'+name)).getBoundingClientRect();
+   const bounds=name=>svg.querySelector('[data-joint="'+joints[name]+'"]').getBoundingClientRect();
    const body=bounds('body'),crown=bounds('crown');
    const joined=['foot-left','foot-right'].every(name=>{
     const r=bounds(name);
     return r.top<body.bottom && r.left<body.right && r.right>body.left;
    });
-   const motions=(rest||svg.querySelector('.fairy-pose')).getAnimations({subtree:true}).map(a=>a.animationName);
+   const motions=svg.getAnimations({subtree:true}).map(a=>a.animationName);
    return {newRest:!!rest,joined,height:crown.height/svg.getBoundingClientRect().height,motions};
   });
   assert.ok(pose.joined && pose.height>.6,JSON.stringify(pose));
   const moving=!['simple','reduce'].includes(mode);
-  assert.equal(pose.newRest,!(action&&mode!=='single'));
+  assert.equal(pose.newRest,true);
   assert.equal(pose.motions.filter(n=>n==='moa-paddle').length,moving?2:0);
   assert.equal(pose.motions.includes('moa-peek'),moving);
   assert.equal(pose.motions.includes('moa-embrace'),action&&mode==='batch');

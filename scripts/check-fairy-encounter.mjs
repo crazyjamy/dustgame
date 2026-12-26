@@ -25,6 +25,8 @@ for(const [width,locale,mode] of [[375,'ko',1],[390,'en',9],[360,'ko',24],[320,'
  const client=await p.context().newCDPSession(p);
  const touch=(type,x,y)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:x===undefined?[]:[{x,y,id:1}]});
  const first='.room-dust.selected';
+ const arm=p.locator('#fairyCollect [data-moa-rig] [data-joint="armL"]');
+ const original=await arm.getAttribute('d');
  const [star]=await centers([first]);
  console.log(width,'room',mode,await p.locator('.room-dust').count());
  await touch('touchStart',...star);
@@ -35,6 +37,7 @@ for(const [width,locale,mode] of [[375,'ko',1],[390,'en',9],[360,'ko',24],[320,'
   const near=await p.evaluate(()=>[...document.querySelectorAll('[data-near-star]')].map(el=>[el.dataset.fairy,el.getAnimations({subtree:true}).map(a=>a.animationName)]));
   assert.deepEqual(near.map(x=>x[0]),[id]);
   assert(near[0][1].includes(anim),anim);
+  if(id==='fairy')assert.notEqual(await arm.getAttribute('d'),original);
   if(process.env.SHOTS&&width===375)await p.screenshot({path:process.env.SHOTS+'/near-'+id+'.png'});
  }
  await touch('touchMove',moa[0]-75,moa[1]);
@@ -52,6 +55,7 @@ for(const [width,locale,mode] of [[375,'ko',1],[390,'en',9],[360,'ko',24],[320,'
  await p.waitForTimeout(550);
  assert.equal(await p.locator('[data-near-star]').count(),0);
  assert.deepEqual(await read(),[]);
+ assert.equal(await arm.getAttribute('d'),original);
  assert.equal(await p.locator('.moving-item').count(),0);
  assert.deepEqual(errors,[]);
  console.log(width,'PASS');

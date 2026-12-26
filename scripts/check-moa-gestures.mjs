@@ -43,6 +43,16 @@ try{
    if(shots&&width===375){
     await page.screenshot({path:shots+'/'+action+'.png'});
    }
+   // Rebuild the room mid-action. The very first replacement must have the
+   // current pose, even before the periodic room tick runs.
+   if([0,1,4].includes(i)){
+    const first=await page.evaluate(()=>{
+     document.querySelector('button[data-page=room]').click();
+     const svg=document.querySelector('#fairyCollect > svg');
+     return [svg.dataset.gesture,svg.hasAttribute('data-moa-rig'),svg.querySelectorAll('[data-joint="head"]').length,!!svg.querySelector('.moa-crown')];
+    });
+    assert.deepEqual(first,[action,true,1,false]);
+   }
    if(i===0){
     await page.waitForTimeout(1740);
     assert.equal((await read()).action,action);

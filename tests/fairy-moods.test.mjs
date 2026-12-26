@@ -8,9 +8,18 @@ test('each guide has eight moods with a single face slot and distinct eye shapes
   assert.equal(icon(id).match(/class="fairy-expression"/g).length,1);
   const slot={},svg={dataset:{fairy:id},querySelector:()=>slot};
   const faces=new Set();
-  for(const mood of moods){showMood(svg,mood);if(slot.innerHTML)faces.add(slot.innerHTML)}
-  assert.equal(faces.size,6);
-  assert.match(icon(id),/fairy-joy/);
+  const eyes={dataset:{joint:'fairy-eyes'},setAttribute(){}};
+  if(id==='fairy'){
+   svg.dataset.moaRig='';
+   slot.dataset={joint:'fairy-expression'};
+   svg.querySelectorAll=()=>[eyes,slot,{dataset:{joint:'fairy-base'},style:{}}];
+  }
+  for(const mood of moods){
+   showMood(svg,mood);
+   if(slot.innerHTML)faces.add((eyes.innerHTML||'')+slot.innerHTML);
+  }
+  assert.equal(faces.size,id==='fairy'?8:6);
+  if(id!=='fairy')assert.match(icon(id),/fairy-joy/);
   assert.match(icon(id),/fairy-eyes/);
  }
 });

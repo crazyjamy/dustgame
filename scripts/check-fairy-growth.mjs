@@ -52,7 +52,8 @@ try{
   assert.equal(await growth.count(),enabled?3:0);
   if(enabled){
    const names=await growth.evaluateAll(arts=>arts.flatMap(el=>el.getAnimations({subtree:true}).map(a=>a.animationName)));
-   for(const name of ['moa-cheeks','lumi-leap','nari-trace'])assert(names.includes(name),name);
+   assert.equal(await page.locator('#fairyCollect [data-moa-rig][data-gesture=surprise]').count(),1);
+   for(const name of ['lumi-leap','nari-trace'])assert(names.includes(name),name);
   }
   assert.equal(await page.locator('[data-celebrating],[data-homecoming]').count(),0);
   const saved=await read();

@@ -192,7 +192,9 @@ test('Moa greets one partner on an idle turn, alternates and never chains replie
  assert.equal(d.event('nari'),undefined);
  assert.equal(d.started('keeper'),8000);
  draw(9999);assert.equal(d.event('keeper'),'reply');
- assert.deepEqual(draw(10000),{fairy:'calm',keeper:'calm',nari:'calm'});
+ draw(10000);assert.equal(d.gesture('fairy'),'wave');
+ draw(12039);assert.equal(d.event('keeper'),'reply');
+ assert.deepEqual(draw(12040),{fairy:'calm',keeper:'calm',nari:'calm'});
  for(let i=1;i<=6;i++){
   draw(8000+6500*i);
   assert.equal(d.event('nari'),i===6?'reply':undefined);

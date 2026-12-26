@@ -1,3 +1,4 @@
+import {moaActions,moaDuration,updateMoa} from './moa-gestures.mjs?v=galaxy-stories-100-20261213';
 // Temporary expressions only. Reward availability stays on the existing buttons.
 export const moods=['calm','joy','eager','surprise','shy','sleep','bored','proud'];
 const reactions={
@@ -57,6 +58,12 @@ export function fairyDirector(now,localHour,familiar=()=>false){
    pending.set(id,{event,mood,expiry:t+120000});
   }
  }
+ // DEV runs on the same room timeline without generating a reward event.
+ function rehearse(action,t){
+  if(!moaActions.includes(action))return;
+  touch(t);
+  active.set('fairy',{event:'rehearse',gesture:action,mood:action==='wave'?'calm':action,started:t,until:t+moaDuration});
+ }
  function frame(t,visible,ready,allowMotion=true){
   const available=id=>visible.has(id)&&!ready.has(id);
   // A new badge or a missing partner cancels both halves of the same exchange.
@@ -70,7 +77,8 @@ export function fairyDirector(now,localHour,familiar=()=>false){
    pending.delete(id);
    if(t>item.expiry||!visible.has(id))continue;
    const warm=item.event!=='merge'&&item.event!=='discovery'&&familiar(id);
-   active.set(id,{event:item.event,mood:item.mood,warm,started:t,until:t+2700});
+   const gesture=id==='fairy'&&allowMotion&&!warm?({merge:'surprise',welcome:'wave'})[item.event]:undefined;
+   active.set(id,{event:item.event,mood:item.mood,warm,gesture,started:t,until:t+(gesture?moaDuration:2700)});
    next=t+8000;
   }
   if(t>=next&&!active.size){
@@ -81,8 +89,9 @@ export function fairyDirector(now,localHour,familiar=()=>false){
     if(id==='fairy'&&allowMotion&&t>=nextGreeting){
      const partner=[preferred,preferred==='keeper'?'nari':'keeper'].find(available);
      if(partner){
-      const timing={idle:true,started:t,until:t+2000};
-      active.set(id,{...timing,event:'wave',mood:'eager',partner});
+      // Keep the 840 ms head start and reserve a full gesture for each participant.
+      const timing={idle:true,started:t,until:t+840+moaDuration};
+      active.set(id,{...timing,event:'wave',gesture:'wave',mood:'eager',partner});
       active.set(partner,{...timing,event:'reply',mood:'calm'});
       preferred=partner==='keeper'?'nari':'keeper';
       nextGreeting=t+32000;
@@ -97,14 +106,15 @@ export function fairyDirector(now,localHour,familiar=()=>false){
       break;
      }
     }
-    active.set(id,{mood:idle[id][turns[id]++%idle[id].length],until:t+3300,idle:true});
+    const mood=idle[id][turns[id]++%idle[id].length];
+    active.set(id,{mood,started:t,gesture:id==='fairy'&&allowMotion?mood:undefined,until:t+3300,idle:true});
     break;
    }
   }
   return Object.fromEntries([...visible].map(id=>[id,active.get(id)?.mood||(ready.has(id)?'joy':'calm')]));
  }
  // A rebuilt room should resume the one-shot gesture rather than replay it.
- return {signal,touch,frame,warm:id=>active.get(id)?.warm,started:id=>active.get(id)?.started,event:id=>active.get(id)?.event};
+ return {signal,touch,frame,rehearse,gesture:id=>active.get(id)?.gesture,warm:id=>active.get(id)?.warm,started:id=>active.get(id)?.started,event:id=>active.get(id)?.event};
 }
 
 // Face coordinates are relative to the centre of the eyes.
@@ -219,6 +229,10 @@ export function updateFairies(root,director,t,allowMotion=true){
   const beaming=event==='mission'?elapsed>=2230:elapsed>=640&&elapsed<2300;
   // Keep the initial face for static effects. Use the same clock after a redraw.
   const settled=event==='discovery'&&allowMotion&&t-director.started(id)>=1050;
+  if(id==='fairy'){
+   const action=director.gesture?.(id)??(resting?(mood==='joy'?'ready':'rest'):undefined);
+   updateMoa(svg,action,director.started(id),allowMotion);
+  }
   showMood(svg,settled?discoverySmile[id]:mood,beaming);
  }
 }

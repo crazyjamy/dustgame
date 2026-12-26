@@ -27,17 +27,20 @@ await Promise.all([[375,'ko','batch'],[1280,'en','batch'],[320,'ko','reduce'],[3
  const checkPose=async action=>{
   const pose=await moa.evaluate(btn=>{
    const svg=btn.querySelector('.comet-moa');
-   const bounds=name=>svg.querySelector('.moa-'+name).getBoundingClientRect();
+   const rest=svg.querySelector('[data-moa-rest]:not([display="none"])');
+   const joints={body:'torso',crown:'head','foot-left':'footL','foot-right':'footR'};
+   const bounds=name=>(rest?rest.querySelector('[data-joint="'+joints[name]+'"]'):svg.querySelector('.moa-'+name)).getBoundingClientRect();
    const body=bounds('body'),crown=bounds('crown');
    const joined=['foot-left','foot-right'].every(name=>{
     const r=bounds(name);
     return r.top<body.bottom && r.left<body.right && r.right>body.left;
    });
-   const motions=svg.getAnimations({subtree:true}).map(a=>a.animationName);
-   return {joined,height:crown.height/svg.getBoundingClientRect().height,motions};
+   const motions=(rest||svg.querySelector('.fairy-pose')).getAnimations({subtree:true}).map(a=>a.animationName);
+   return {newRest:!!rest,joined,height:crown.height/svg.getBoundingClientRect().height,motions};
   });
   assert.ok(pose.joined && pose.height>.6,JSON.stringify(pose));
   const moving=!['simple','reduce'].includes(mode);
+  assert.equal(pose.newRest,!(action&&mode!=='single'));
   assert.equal(pose.motions.filter(n=>n==='moa-paddle').length,moving?2:0);
   assert.equal(pose.motions.includes('moa-peek'),moving);
   assert.equal(pose.motions.includes('moa-embrace'),action&&mode==='batch');
@@ -61,13 +64,13 @@ await Promise.all([[375,'ko','batch'],[1280,'en','batch'],[320,'ko','reduce'],[3
  await checkPose(true);await shot('hug');
  assert.equal(peak.mood,mode==='single'?'calm':'proud');
  assert.equal(peak.anim,mode==='batch'?1:0);
- if(mode!=='single'){assert.notEqual(peak.shade,'rgb(173, 71, 107)')}
+ if(mode!=='single'){assert.notEqual(peak.shade,'rgb(195, 123, 137)')}
  assert.equal(peak.disabled,true);assert.notEqual(peak.gold,before);
  await p.mouse.click(box.x+box.width/2,box.y+box.height/2);
  await p.waitForTimeout(580);await checkPose(true);await shot('open');
  await p.waitForTimeout(2070);await checkPose(false);await shot('rest');
  const after=await sample();
- assert.equal(after.gold,peak.gold);assert.equal(after.mood,'calm');assert.equal(after.shade,'rgb(173, 71, 107)');
+ assert.equal(after.gold,peak.gold);assert.equal(after.mood,'calm');assert.equal(after.shade,'rgb(195, 123, 137)');
  assert.deepEqual(await moa.boundingBox(),box);
  if(width===375){
  await p.reload({waitUntil:'domcontentloaded'});

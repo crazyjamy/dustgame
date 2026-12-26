@@ -545,3 +545,11 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 .sky-plan-rows .shared-record-row small,.sky-plan-recommended .shared-record-row small {white-space:normal;overflow-wrap:anywhere;}
 #modal .sky-plan-detail {text-align:start;margin-block:var(--space-action);}
 #skySelectedRecords:empty {display:none;}
+.dev-toolbar [data-moa-choice] {
+  min-height:var(--size-reading-target);
+  border:1px solid var(--color-border-subtle);
+  border-radius:var(--radius-field);
+  color:var(--color-text-primary);
+  background:var(--color-surface-panel);
+  font:inherit;
+}

@@ -5363,14 +5363,18 @@ function returnNextAction(i,traveler,credited,progress,skyTarget){
  if(ornament)return {materialHint:tripCopy(variants[ornament].name+' 장식을 만들 수 있어요.','You can craft an ornament for '+displayCopy(variants[ornament].name)+'.'),main:action(`data-design="${ornament}"`,tripCopy(variants[ornament].name+' 장식 살펴보기','Explore ornaments for '+displayCopy(variants[ornament].name)))};
  const residents=roomResidents(state);
  const gift=residents.sort((a,b)=>Number(b.uid===traveler?.uid)-Number(a.uid===traveler?.uid)).find(p=>{const g=giftStatus(state,p.uid);return g.eligible&&!g.done;});
+ // Departure copy says when one trip is enough, or when none is needed for today's gifts.
+ const giftsDone=!gift&&residents.some(p=>giftStatus(state,p.uid).eligible);
+ const restHint=tripCopy('오늘 줄 수 있는 선물은 모두 전했어요. 탐험은 쉬어도 괜찮아요.','Today’s gifts are complete. There’s no need for another trip.');
  if(j.stock[i]===0){
+  const departureHint=gift?tripCopy(d.material+' 보유 0개 · 이번 탐험 한 번이면 '+dustName(gift)+'에게 선물할 수 있어요.','You have no '+displayCopy(d.material)+'. One trip is enough for a gift to '+displayCopy(dustName(gift))+' today.'):giftsDone?restHint:undefined;
   const refill=tripCopy(d.material+' 보유 0개 · 귀환 보상으로 1개를 모을 수 있어요.','Claim the return reward to collect one '+displayCopy(d.material)+'.');
-  return {materialHint:gift?tripCopy(d.material+' 보유 0개 · 귀환 보상을 받으면 '+dustName(gift)+'에게 1개 선물할 수 있어요.','Claim one '+displayCopy(d.material)+' on return to give to '+displayCopy(dustName(gift))+'.'):refill};
+  return {materialHint:gift?tripCopy(d.material+' 보유 0개 · 귀환 보상을 받으면 '+dustName(gift)+'에게 1개 선물할 수 있어요.','Claim one '+displayCopy(d.material)+' on return to give to '+displayCopy(dustName(gift))+'.'):refill,departureHint};
  }
  if(gift)return {materialHint:tripCopy(dustName(gift)+'에게 '+d.material+' 1개를 선물할 수 있어요.','Give one '+displayCopy(d.material)+' to '+displayCopy(dustName(gift))+'.'),main:action(`data-star-gift="${gift.uid}"`,tripCopy(dustName(gift)+'에게 선물하기','Give a gift to '+displayCopy(dustName(gift))))};
- if(!gift&&residents.some(p=>giftStatus(state,p.uid).eligible)){
+ if(giftsDone){
   const done=tripCopy('오늘 줄 수 있는 선물은 모두 전했어요. 남은 재료는 내일 선물에 쓸 수 있어요.',"Today's gifts are complete. Save your materials for tomorrow’s gifts.");
-  return {materialHint:done,hint:done};
+  return {materialHint:done,hint:done,departureHint:restHint};
  }
  return {};
 }
@@ -5406,7 +5410,8 @@ function departureOptions(pet,target){
  const name=esc(displayCopy(dustName(pet)));
  const menu=destinations.map((place,i)=>tripButton(esc(displayCopy(place.name))+' · '+(canSendTo(pet,place)?esc(displayCopy(place.material)):destinationCondition(place)),`data-trip-plan="${i}"`,canSendTo(pet,place))).join('');
  const j=d?journal(state):null;
- const materialHint=d&&d.quests.every((_,n)=>j.counts[2*target+n]>0)?returnNextAction(target,pet).materialHint:'';
+ const next=d&&d.quests.every((_,n)=>j.counts[2*target+n]>0)?returnNextAction(target,pet):{};
+ const materialHint=next.departureHint??next.materialHint;
  const seconds=d?Math.round(tripDuration(state,target)*1000)/1000:null;
  const rewards=d?rewardGroup([
   rewardAmount(icon(d.materialArt),displayCopy(d.material),1),

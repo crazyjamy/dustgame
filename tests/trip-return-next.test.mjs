@@ -72,3 +72,15 @@ test('exhausted materials suggest a future gift only when a recipient can receiv
   assert.equal(Boolean(next(0).main),mode==='stockEmpty');
  }
 });
+test('departure copy says one trip is enough or none is needed, and return copy is unchanged',async()=>{
+ const {sceneState,normalizeScene}=await import('../web/dev-trip-scenes.mjs');
+ const at=mode=>helper(sceneState(normalizeScene({mode})))(0);
+ const need=at('stockEmpty');
+ assert.match(need.departureHint,/보유 0개 · 이번 탐험 한 번이면 .+에게 선물할 수 있어요/);
+ assert.match(need.materialHint,/귀환 보상을 받으면/);
+ for(const mode of ['stockGiftDone','afterGift'])assert.equal(at(mode).departureHint,'오늘 줄 수 있는 선물은 모두 전했어요. 탐험은 쉬어도 괜찮아요.');
+ assert.match(at('afterGift').materialHint,/남은 재료는 내일/);
+ assert.equal(at('afterShort').departureHint,undefined);
+ const departure=ui.slice(ui.indexOf('function departureOptions('),ui.indexOf('function distantTime('));
+ assert.match(departure,/next\.departureHint\?\?next\.materialHint/);
+});

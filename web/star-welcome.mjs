@@ -1,9 +1,9 @@
-import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
-import {roomResidents} from './adventures.mjs?v=galaxy-stories-100-20261213';
-import {currentZone,starZone} from './galaxy-zones.mjs?v=galaxy-stories-100-20261213';
-import {personality} from './dust-life.mjs?v=galaxy-stories-100-20261213';
-import {dustName} from './dust-character.mjs?v=galaxy-stories-100-20261213';
-import {escapeText as esc} from './story-text.mjs?v=galaxy-stories-100-20261213';
+import {motionMs} from './motion-time.mjs?v=public-growth35-20261215';
+import {roomResidents} from './adventures.mjs?v=public-growth35-20261215';
+import {currentZone,starZone} from './galaxy-zones.mjs?v=public-growth35-20261215';
+import {personality} from './dust-life.mjs?v=public-growth35-20261215';
+import {dustName} from './dust-character.mjs?v=public-growth35-20261215';
+import {escapeText as esc} from './story-text.mjs?v=public-growth35-20261215';
 
 export function nearestGuest(state, newborn, points, x, y) {
   let closest=null, distance=Infinity;

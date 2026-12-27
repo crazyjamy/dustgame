@@ -36,7 +36,7 @@ import {LUMI_LINES} from './lumi-lines.mjs?v=galaxy-stories-100-20261213';
 import {mountFinalPostcard} from './final-postcards.mjs?v=galaxy-stories-100-20261213';
 import {chapterLevels,travelChapters,discoveryScenes} from './travel-chapters.mjs?v=galaxy-stories-100-20261213';
 import {storyNavigation,mountStoryNavigation} from './story-navigation.mjs?v=galaxy-stories-100-20261213';
-import {welcomeScene} from './star-welcome.mjs?v=galaxy-stories-100-20261213';
+import {startWelcome} from './star-welcome.mjs?v=galaxy-stories-100-20261213';
 import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
 import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=galaxy-stories-100-20261213';
 import {bindPostcardFoil} from './postcard-foil.mjs?v=galaxy-stories-100-20261213';
@@ -161,6 +161,7 @@ function syncShopTabs(){
 window.addEventListener('scroll',syncShopTabs,{passive:true});
 window.addEventListener('resize',syncShopTabs);
 let shopGalaxyOpen=false;
+let finishVisit=null;
 let page='room',selection={group:'',rarity:'',essence:''},mixDialogOpen=false,toastTimer,happyUid=null,happyTimer,lastFocus;
 const selected=()=>state.dusts.find(d=>d.uid===state.selectedUid&&!d.stored&&!isAway(state,d.uid))||inRoom(state)[0]||null,copies=id=>state.dusts.filter(d=>d.id===id),find=(list,id)=>list.find(x=>x.id===id),systemReduced=window.matchMedia('(prefers-reduced-motion: reduce)'),reduced={get matches(){return userPrefs.motionReduced||systemReduced.matches;}};
 let dustArtSequence=0;
@@ -904,7 +905,7 @@ async function petDetail(dust){
  return result;
 }
 let pendingHomecomingSway=false;
-function render({resumeStorage=false}={}){cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();
+function render({resumeStorage=false}={}){finishVisit?.();cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();
  const newDrops=page==='room'&&!saveBlocked?dropDailySparkles(state,Date.now(),d=>roomSpot(state,d)):[];
  if(newDrops.length)save();
  deskScene?.dispose();deskScene=null;cancelRoomInteraction();if(page==='explore'&&!state.deskRun)page='room';document.documentElement.classList.toggle('desk-open',page==='explore');document.documentElement.classList.toggle('room-open',page==='room');const c=counts();renderHeader();$('#sparkles').textContent=walletCount(state.sparkles);$('#gold').textContent=walletCount(state.gold);$('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);$('#storageCount').textContent=c.stored;
@@ -1244,7 +1245,7 @@ function focusModal(){
  (isIOSApp?$('#modalTitle'):$('#modal .modal-card')).focus({preventScroll:true});
 }
 function modal(title,html,after,{keepSeen=false,story=false,compact=false,deferPanel=false,openList=stepBack}={}){
- cancelRoomTouch();stopLiveMotion();
+ finishVisit?.();cancelRoomTouch();stopLiveMotion();
  if(!story&&!restoringStory&&storyPanel)endStoryNavigation();
  reopenPanel=null;
  returnFromPostcard=null;storyEffects.reset({keepSeen});cancelRoomInteraction();roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;hideTooltip();const dialog=$('#modal');
@@ -1625,30 +1626,35 @@ function tick(finish=true){
  if(!result)return;
  sounds.play('birth');
  const writing=save();
- render();
- welcomeNewStar(result,firstDiscovery);
- const moa=$('#modal .discovery-guide');
+ welcomeNewStar(result.dust,firstDiscovery);
  writing.then(saved=>{
-  if(!saved||!firstDiscovery)return;
-  guides.signal('discovery',performance.now());
-  if(moa?.isConnected)panelFairy(moa,'discovery');
+  if(saved&&firstDiscovery)guides.signal('discovery',performance.now());
  });
 }
-function welcomeNewStar({dust,mode},isNew){
- const info=getDust(dust.id),goal=nextGoal(state);
- const preparing=goal.id==='story';
- const scene=welcomeScene({state,dust,mode,first:isNew,portrait:d=>dustPortrait(d),t:tripCopy,display:displayCopy});
- modal((isNew?'안녕, ':'반가워, ')+info.name+(isNew?'!':'.'),
-  `<div class="star-greeting">${scene.stage}${isNew&&state.fairyOwned?icon('fairy','discovery-guide'):''}<p data-star-speech>“${esc(isNew?firstGreeting(info):info.quote)}”</p></div>
-  ${scene.summary}
-  <button class="button primary full" id="welcome">${preparing?'첫 이야기 준비하기':dust.stored?'보관함에서 만나기':'우리 은하계로 데려가기'}</button>
-  ${dust.stored&&preparing?`<button type="button" class="text-button full welcome-later" data-page="room">${tripCopy('지금은 그대로 두기','Leave everyone in place')}</button>`:''}`,()=>{
-   scene.attach($('#modal'),()=>reduced.matches||!userPrefs.visualEffects);
-   $('#welcome').onclick=()=>{
-    if(preparing)return goal.action==='story'?followGoal():prepareFirstStory(dust.uid);
-    go(dust.stored?'storage':'room');
-   };
-  });
+function welcomeNewStar(dust,first){
+ // A pending birth can finish while the player is doing something else.
+ if(!mixDialogOpen&&(page!=='room'||!$('#modal.hidden')||placementMode||roomDrag||dustPopupUid!==null)){
+  render();
+  toast(dustName(dust)+' · '+(dust.stored?tripCopy('보관함','Storage'):tripCopy('은하계','Galaxy')));
+  return;
+ }
+ go('room');
+ const field=$('.room-playfield');
+ if(!field)return;
+ const info=getDust(dust.id);
+ const story=nextGoal(state).id==='story';
+ finishVisit=startWelcome({
+  state,field,dust,first,story,storage:$('nav [data-page="storage"]'),
+  quiet:reduced.matches||!userPrefs.visualEffects,
+  portrait:d=>dustPortrait(d,journeyComplete(d)),t:tripCopy,display:displayCopy,
+  quote:displayCopy(first?firstGreeting(info):info.quote),
+  onEnd:()=>{finishVisit=null;},
+  onNext:()=>{
+   const goal=nextGoal(state);
+   if(story&&goal.id==='story')return goal.action==='story'?followGoal():prepareFirstStory(dust.uid);
+   if(dust.stored)go('storage');
+  }
+ });
 }
 
 function guide(){settingsPage(tripCopy('자세한 게임 설명','Detailed game guide'),`<div class="guide-list"><p><b>◌ + ◌ 별 합치기</b>같은 종류의 별을 길게 눌러 다른 친구 위에 놓으면 합쳐져요.<br>빛나는 테두리와 ‘놓으면 레벨업’ 표시를 확인하세요. 겹쳐 놓은 대상의 별명·자리를 유지해요.<br>별을 선택한 뒤 ‘별 합치기’에서 함께할 친구와 결과를 확인해요.<br>${tripCopy('쓰다듬으면 반짝이를 받아요. 한 종류의 마지막 관측을 완료하면, 곁에 남은 같은 종류의 일반 별은 쓰다듬기와 탐험으로도 자라요.','Pet stars to gather sparkles. After completing a species’ final observation, its other ordinary stars also grow through petting and expeditions.')}</p><p><b>♡ 별의 취향과 작은 부탁</b>좋아하는 설치물 가까이에 놓으면 특별한 반응을 보여요.<br>설치물을 Lv.3까지 키우고 곁에 두면 작은 추억이 열려요.<br>${tripCopy('부탁은 한국 시간으로 매일 바뀌어요. 들어준 뒤 나리의 ‘받을 보상’에서 반짝이를 받으세요.','Wishes change daily at midnight in Korea. Claim your sparkles in Nari’s rewards after helping a star.')}</p><p><b>▤ 생활 수첩</b>랜덤 탐험을 다녀온 별이 가끔 엽서를 보내요.<br>${tripCopy('받은 엽서는 모은 별의 ‘추억 앨범’에서 다시 볼 수 있어요.','Find your postcards in Collection → Memories.')}<br>친구들을 가까이 두면 첫 만남도 기록돼요.<br>접속하지 않은 동안의 기록은 배치와 취향으로 엮은 작은 이야기예요.</p><p><b>↔ 별과 설치물 옮기기</b>몸이나 설치물을 잠깐(약 0.7초) 가만히 누른 뒤 테두리가 나타나면 끌어주세요.<br>원하는 곳에 놓으면 위치가 저장돼요.<br>가만히 누르다 손을 떼면 이동은 취소돼요.<br>‘배치하기’에서는 기다리지 않고 끌 수 있어요.<br>키보드는 선택 후 Alt + 방향키로 옮길 수 있어요.</p><p><b>◉ 별이 모아주는 골드</b>별마다 기본 20~46초에 한 번 골드가 준비돼요.<br>머리 위 골드를 눌러 받아요.<br>상점에서 요정 모아를 데려오면 은하계에 찾아와요.<br>은하계의 모아를 누르거나 상점에서 한 번에 받을 수 있어요.<br>접속 중이든 쉬는 중이든, 별마다 최대 30분의 완성된 생산분을 보관해요.<br>가득 차면 생산이 멈추고, 받아야 다시 모여요.<br>보관함·모험 중에는 생산이 멈추며 이미 모인 골드는 유지돼요.<br>자세한 수치는 ‘성장과 골드 안내’에서 확인할 수 있어요.</p><p><b>⌂ 은하계와 설치물</b>${tripCopy('은하계를 넓히면 별이 머물 자리가 두 곳 늘어요. 모든 확장은 골드 또는 반짝이 중 하나를 골라 써요.','Each expansion adds two spaces for stars. Choose either gold or sparkles at every level.')}<br>${tripCopy('상점의 은하계 확장 메뉴에서 다음 레벨과 이야기 보상을 확인해요.','See the next level and story rewards under galaxy expansion in the shop.')}<br>${tripCopy('임무와 제작 설치물은 빈 설치물 자리에 놓여요. 자리가 가득 차면 보관함으로 가요. 별 자리는 따로 세요.','Quest and crafted furniture fills free furniture slots, then goes to storage. Star spaces are separate.')}<br>설치물은 Lv.10까지 자라고 단계마다 이야기가 열려요.<br>넣어둔 설치물은 효과가 멈추고 다시 무료로 놓을 수 있어요.<br>작은 상점에서 소행성 암석 조각은 골드로, 감람석 결정과 달 현무암은 반짝이로 사요.</p><p><b>✧ 반짝이 쓰기</b>쓰다듬어서 모은 반짝이는 재료 구매, 은하계 확장, 요정 구매에 써요.</p><p><b>▤ 레벨마다 열리는 이야기</b>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요.<br>Lv.2부터 Lv.6까지 한 편씩, 총 5편을 읽을 수 있어요.</p><p><b>◌ 잠시 보관하기</b>은하계에서 별을 선택한 뒤 ‘보관하기’를 누르세요.<br>하단 ‘보관함’에서 꺼내면 레벨과 이야기가 이어져요.</p><p><b>♡ 살짝 쓰다듬기</b>별 상세에서 별을 문지르면 반짝이를 받아요. 별을 끌면 위치를 옮겨요.</p><p><b>+ 새로운 별 만나기</b>은하계의 빛나는 곳을 눌러 팝업을 열어요.<br>세 재료를 조합하면 정해진 별, 모두 비우면 랜덤한 별이 태어나요.<br>같은 별이 와도 각각 따로 자라요.</p><p><b>⚑ 작은 모험</b>루미를 누르거나 별을 루미에게 끌어놓으면 탐험 수첩이 열려요.<br>‘랜덤 탐험’을 고른 뒤 ‘탐험 보내기’를 눌러요. 목적지를 직접 골랐다면 ‘탐험 시작’을 눌러요.<br>루미를 다시 누르면 모험 소식과 돌아온 선물을 확인해요.<br>떠난 별은 귀환 예정 시각부터 골드를 다시 모아요. 돌보기와 보관은 보상을 받은 뒤에 열려요.<br>창을 닫아도 모험은 계속되고 보상은 한 번만 받을 수 있어요.</p></div><button class="button primary full" id="guideDone">별 보러 가기</button>`,()=>{$('.modal-card').classList.add('settings-dialog','settings-detail-dialog');$('#guideDone').onclick=close;})}

@@ -1641,13 +1641,11 @@ function welcomeNewStar(dust,first){
  go('room');
  const field=$('.room-playfield');
  if(!field)return;
- const info=getDust(dust.id);
  const story=nextGoal(state).id==='story';
  finishVisit=startWelcome({
   state,field,dust,first,story,storage:$('nav [data-page="storage"]'),
   quiet:reduced.matches||!userPrefs.visualEffects,
-  portrait:d=>dustPortrait(d,journeyComplete(d)),t:tripCopy,display:displayCopy,
-  quote:displayCopy(first?firstGreeting(info):info.quote),
+  portrait:d=>characterArt(d,journeyComplete(d)),t:tripCopy,display:displayCopy,
   onEnd:()=>{finishVisit=null;},
   onNext:()=>{
    const goal=nextGoal(state);
@@ -2256,7 +2254,8 @@ function activateRoomDrag(d){
   updateFairies(document,guides,performance.now(),!reduced.matches&&userPrefs.visualEffects);
   d.gaze=startFairyGaze(document);
  }
- const temporary=rewardSpeech.has(d.el)?d.el.getBoundingClientRect():null;
+ const temporary=rewardSpeech.has(d.el)||finishVisit?d.el.getBoundingClientRect():null;
+ finishVisit?.();
  hideDustPopup();d.active=true;moveReady=d.el;d.el.classList.remove('press-pending','rubbing');d.el.classList.add('move-ready','moving-item');
  const box=temporary||d.el.getBoundingClientRect(),room=d.playfield.getBoundingClientRect();d.offsetX=box.x+box.width/2-d.x;d.offsetY=box.y+box.height/2-d.y;d.el.style.animation='none';setItemAnchor(d.el,(box.x+box.width/2-room.x)/room.width*100,(box.y+box.height/2-room.y)/room.height*100);
  d.room.classList.add(d.el.dataset.roomItem==='dust'?'dragging-dust':'dragging-furniture');if(d.el.dataset.roomItem==='dust'){for(const x of mergeCandidates(state,Number(d.el.dataset.roomId)))document.querySelector(`.room-dust[data-dust="${x.uid}"]`)?.classList.add('merge-eligible');updateMergeDrop(d);}try{d.el.setPointerCapture(d.pointerId);}catch{}if(!placementMode)navigator.vibrate?.(15);
@@ -3719,7 +3718,7 @@ async function updateDailySparkleUI(){
 
 function tickStarEmotion(){
  const now=Date.now();
- if(document.hidden||!userPrefs.visualEffects||placementMode||roomDrag||liveMotionKind()||now<nextIdleEmotion)return;
+ if(document.hidden||!userPrefs.visualEffects||placementMode||roomDrag||finishVisit||liveMotionKind()||now<nextIdleEmotion)return;
  const modalOpen=!$('#modal').classList.contains('hidden');
  if(modalOpen){
   const host=$('#modal .pet-portrait');

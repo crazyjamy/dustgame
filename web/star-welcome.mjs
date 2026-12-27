@@ -5,16 +5,32 @@ import {personality} from './dust-life.mjs?v=public-growth35-20261215';
 import {dustName} from './dust-character.mjs?v=public-growth35-20261215';
 import {escapeText as esc} from './story-text.mjs?v=public-growth35-20261215';
 
-export function nearestGuest(state, newborn, points, x, y) {
-  let closest=null, distance=Infinity;
-  for(const d of roomResidents(state)){
-    if(d.uid===newborn.uid||starZone(d)!==currentZone(state))continue;
-    const actor=points.get(d.uid);
-    if(!actor)continue;
-    const delta=Math.hypot(actor.point[0]-x, actor.point[1]-y);
-    if(delta<distance){closest={...actor,d}; distance=delta;}
+// Use rendered positions. Never move a saved room slot or summon an absent star.
+export function welcomeGuests(state,newborn,points,x,y){
+ return roomResidents(state)
+  .filter(d=>d.uid!==newborn.uid&&starZone(d)===currentZone(state)&&points.has(d.uid))
+  .map(d=>{
+   const actor=points.get(d.uid)
+   return {...actor,d,distance:Math.hypot(actor.point[0]-x,actor.point[1]-y)}
+  }).sort((a,b)=>a.distance-b.distance||a.d.uid-b.d.uid)
+}
+
+// Try the shortest approach first. Crowded edges may only fit one visitor.
+export function meetingSpots(guests,[x,y],w,h,spacing,obstacles=[]){
+ const occupied=[...obstacles,...guests.map(g=>g.point)]
+ return guests.slice(0,2).map(({point,distance})=>{
+  if(distance<=spacing*1.1)return point
+  const bearing=Math.atan2(point[1]-y,point[0]-x)
+  for(const turn of [0,1,-1,2,-2,3,-3,4,-4]){
+   const angle=bearing+turn*Math.PI/8
+   const a=x+Math.cos(angle)*spacing,b=y+Math.sin(angle)*spacing
+   if(a<24||b<24||a>w-24||b>h-24)continue
+   if(occupied.some(p=>p!==point&&Math.hypot(a-p[0],b-p[1])<spacing*.85))continue
+   occupied.push([a,b])
+   return [a,b]
   }
-  return closest;
+  return point
+ })
 }
 
 export function welcomeMove(star) {
@@ -33,134 +49,163 @@ export function welcomeText(state,dust,first,t){
  };
 }
 
-// Only the temporary portraits move. No room placement or collection data is written.
-export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,quote,onEnd,onNext}){
- const timing=getComputedStyle(field)
- const beat=motionMs(timing,'duration-extra-long2')
- const pause=motionMs(timing,'duration-long2')
- const step=motionMs(timing,'duration-medium2')
- const approach=beat+pause, retreat=beat+step
+// Stored newborns have no room slot. Find a clear patch near the birth glow.
+function landing(w,h,occupied){
+ let best=[w/2,h*.39],score=-Infinity
+ for(const fy of [.4,.32,.48,.24,.58]){
+  for(const fx of [.5,.36,.64,.23,.77]){
+   const x=w*fx,y=h*fy
+   const space=Math.min(78,...occupied.map(([a,b])=>Math.hypot(a-x,b-y)))
+   const value=space-Math.hypot(x-w/2,y-h*.4)*.14
+   if(value>score){score=value;best=[x,y]}
+  }
+ }
+ return best
+}
+
+export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,onEnd,onNext}){
+ const style=getComputedStyle(field)
+ const beat=motionMs(style,'duration-extra-long2'),step=motionMs(style,'duration-medium2')
+ const duration=5*beat+2*step
  const rect=field.getBoundingClientRect(),w=rect.width,h=rect.height
  const center=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2-rect.left,r.top+r.height/2-rect.top]}
  const actors=new Map()
  for(const host of field.querySelectorAll('.room-dust[data-dust]')){
   actors.set(Number(host.dataset.dust),{host,point:center(host)})
  }
- const child=actors.get(dust.uid)
- const y=h*.42,gap=Math.min(w*.135,60)
- const mate=nearestGuest(state,dust,actors,w/2,y)
- const sign=mate&&mate.point[0]>w/2?1:-1
- const end=child?.point||(storage?center(storage):[w*.75,h])
+ const obstacles=[...field.querySelectorAll('button:not(.room-dust)')].filter(b=>b.offsetWidth).map(center)
+ let child=actors.get(dust.uid)
+ if(!child){
+  const point=landing(w,h,[...obstacles,...Array.from(actors.values(),a=>a.point)])
+  const host=document.createElement('span')
+  host.className='room-dust visit-transient'
+  host.setAttribute('aria-hidden','true')
+  host.style.left=point[0]+'px'
+  host.style.top=point[1]+'px'
+  host.innerHTML='<span class="dust-lift">'+portrait(dust)+'</span>'
+  field.append(host)
+  child={host,point,temporary:true}
+ }
+ const [x,y]=child.point
+ const guests=welcomeGuests(state,dust,actors,x,y)
+ const spacing=field.closest('.dense-life')?36:53
+ const spots=meetingSpots(guests,child.point,w,h,spacing,obstacles)
  const layer=document.createElement('section')
  layer.className='sky-visit'
- layer.setAttribute('aria-label',t('새 친구와 첫 만남','Welcome a new star'))
- layer.classList.toggle('quiet',quiet)
  const {progress,location}=welcomeText(state,dust,first,t)
- const name=d=>d.nickname||display(dustName(d))
- const names=d=>'#'+d.uid+' '+name(d)
- const title=first?t('안녕, ','Hello, '):t('반가워, ','Welcome back, ')
+ const name='#'+dust.uid+' '+display(dustName(dust))
  const action=story?t('첫 이야기 준비하기','Prepare for the first chapter'):t('보관함에서 만나기','Visit storage')
- layer.style.setProperty('--meeting',y+'px')
- layer.innerHTML=`<div class="visit-light"></div>
-  <div class="visit-words" role="status"><small>${esc(progress)}</small>
-  <strong>${esc(title+name(dust))}!</strong>
-  <span data-star-speech>“${esc(quote)}”</span></div>
-  <div class="visit-next">${location?'<small>'+esc(location)+'</small>':''}
-  ${story||dust.stored?'<button type="button" id="visitNext" class="button secondary">'+esc(action)+'　›</button>':''}</div>`
+ layer.innerHTML=`<div class="visit-words" role="status">
+  <strong>${esc(t('반가워, ','Hello, ')+name)}!</strong>
+  <small>${esc(progress)}</small>
+  ${location?'<small class="visit-location">'+esc(location)+'</small>':''}
+  ${story||dust.stored?'<button type="button" id="visitNext" class="button secondary" hidden>'+esc(action)+'　›</button>':''}
+ </div>`
  field.append(layer)
- const controller=new AbortController(),signal=controller.signal
- const from=[w/2,h*.30],to=[w/2-(mate?sign*gap:0),y]
- const near=[w/2+sign*gap,y]
- function trail(a,b,bend,delay,duration){
-  if(quiet)return
-  for(let i=1;i<13;i++){
-   const t=i/13
-   const particle=document.createElement('i')
-   particle.setAttribute('aria-hidden','true')
-   particle.className='visit-dust'
-   particle.textContent=i%3?'·':'✦'
-   const x=a[0]+(b[0]-a[0])*t+bend*Math.sin(t*Math.PI)+Math.cos(i*8)*6
-   const y=a[1]+(b[1]-a[1])*t-14*Math.sin(t*Math.PI)+Math.sin(i*4)*5
-   particle.style.cssText='left:'+x+'px;top:'+y+'px'
-   layer.prepend(particle)
-   particle.animate([{opacity:0,scale:.25},{opacity:1,scale:1,offset:.3},{opacity:0,scale:.2,translate:'0 -8px'}],{delay:delay+t*duration,duration:beat,fill:'both'})
+ const words=layer.firstElementChild,next=layer.querySelector('#visitNext')
+ // Keep the note clear of the newborn, its visitors and the main touch targets.
+ function placeNote(){
+  const bw=words.offsetWidth,bh=words.offsetHeight
+  const preferred=Math.max(6,Math.min(w-bw-6,x-bw/2))
+  const settled=layer.classList.contains('settled')
+  const occupied=settled?[...guests.map(g=>g.point),...(child.temporary?[]:[child.point])]:
+   [child.point,...spots,...guests.slice(2).map(g=>g.point)]
+  let cost=Infinity,top=6,left=preferred
+  for(const l of [preferred,6,w-bw-6]){
+   for(let b=6;b+bh<=h-6;b+=6){
+    const overlap=occupied.reduce((n,[a,c],i)=>n+(a>l-20&&a<l+bw+20&&c>b-28&&c<b+bh+28?(!settled&&i<=spots.length?10000:200):0),0)
+    const blocked=obstacles.some(([a,c])=>a>l-42&&a<l+bw+42&&c>b-47&&c<b+bh+47)
+    const value=overlap+(blocked?500:0)+Math.abs(l-preferred)+(settled?Math.abs(b-h*.13):Math.abs(b+bh-y+60)+(b>y?36:0))
+    if(value<cost){cost=value;top=b;left=l}
+   }
+  }
+  words.style.left=left+'px'
+  words.style.top=top+'px'
+ }
+ placeNote()
+ const controller=new AbortController(),{signal}=controller
+ let released=false
+ const running=[]
+ const animate=(el,frames,options)=>{
+  if(!quiet)running.push(el.animate(frames,{easing:'ease-in-out',...options}))
+ }
+ const cast=[{...child,d:dust},...guests]
+ const far=Math.max(1,guests.at(-1)?.distance||0)
+ for(const [i,a] of cast.entries()){
+  const {host,d,point}=a
+  host.classList.add('greeting-smile')
+  if(!i)host.classList.add('visit-newborn')
+  const target=spots[i-1]
+  if(!quiet&&target&&target!==point){
+   host.classList.add('visit-approach')
+   const shift='calc(-50% + '+(target[0]-point[0])+'px) calc(-50% + '+(target[1]-point[1])+'px)'
+   animate(host,[{translate:'-50% -50%'},{translate:shift,offset:.29},{translate:shift,offset:.73},{translate:'-50% -50%'}],{delay:step,duration:duration-step})
+  }
+  const delay=i===0?3*beat:beat+2*step+beat*a.distance/far
+  const move=welcomeMove(d)
+  const pose=move==='spin'?{rotate:'360deg'}:move==='hop'?{translate:'0 -10px'}:{rotate:'-18deg',translate:'-4px 0'}
+  const face=host.querySelector('.dust-lift')
+  if(face&&!quiet){
+   const frames=move==='spin'?[{rotate:'0deg'},pose]:[{rotate:'0deg',translate:'0 0'},pose,{rotate:'0deg',translate:'0 0'}]
+   animate(face,frames,{delay,duration:beat})
+   // A tap also repeats this star's greeting without taking over normal room input.
+   a.reply=running.at(-1)
+  }
+  if(!quiet){
+   const mark=document.createElement('span')
+   mark.className='visit-spark'
+   mark.setAttribute('aria-hidden','true')
+   mark.textContent=i<=2?'♡':'✦'
+   host.append(mark)
+   a.mark=mark
+   animate(mark,[{opacity:0,translate:'0 4px'},{opacity:1,offset:.32},{opacity:0,translate:'0 -12px'}],{delay,duration:beat+step})
   }
  }
- const cast=[]
- function actor(d,host,point,target,guest){
-  const el=document.createElement('button')
-  el.type='button'
-  el.className='visit-actor'+(guest?' guest':' newborn')
-  el.setAttribute('aria-label',t(names(d)+' 인사','Greet '+names(d)))
-  el.innerHTML='<span class="visit-face">'+portrait(d)+'</span><span class="visit-name">'+esc(names(d))+'</span>'
-  layer.append(el)
-  if(host)host.classList.add('visiting')
-  el.style.left=target[0]+'px';el.style.top=target[1]+'px'
-  const face=el.querySelector('.visit-face')
-  const start=guest?point:from
-  const dx=start[0]-target[0],dy=start[1]-target[1]
-  if(!quiet)el.animate([
-   {transform:'translate('+dx+'px,'+dy+'px) scale('+(guest ? .43 : .08)+')',opacity:guest?1:0},
-   {transform:'translate('+(dx*.46+(guest?sign*24:0))+'px,'+(dy*.38-10)+'px) scale('+(guest ? .8 : 1.12)+')',opacity:1,offset:.57},
-   {transform:'none',opacity:1}
-  ],{delay:guest?pause:0,duration:guest?approach:beat,easing:'ease-in-out',fill:'backwards'})
-  cast.push({el,face,d,host,point,guest,target})
-  el.onclick=()=>greet(d)
+ if(child.temporary&&storage){
+  const [a,b]=center(storage)
+  animate(child.host,[{opacity:1,translate:'-50% -50%'},{opacity:0,translate:'calc(-50% + '+(a-x)+'px) calc(-50% + '+(b-y)+'px)'}],{delay:duration-beat,duration:beat,fill:'forwards'})
  }
- actor(dust,child?.host,end,to,false)
- if(mate){actor(mate.d,mate.host,mate.point,near,true);trail(mate.point,near,sign*24,pause,approach)}
- const words=layer.querySelector('.visit-words')
- const next=layer.querySelector('#visitNext')
- if(next)next.onclick=()=>{stop();onNext()}
- let leaveTimer,removeTimer,helloTimer,cleanTimer
+ let timer
+ function release(){
+  if(released)return
+  released=true
+  for(const animation of running.splice(0))animation.cancel()
+  for(const a of cast){
+   a.host.classList.remove('visit-approach','visit-newborn','greeting-smile')
+   a.mark?.remove()
+  }
+  if(child.temporary)child.host.remove()
+ }
  function stop(){
   if(signal.aborted)return
   controller.abort()
-  for(const id of [leaveTimer,removeTimer,helloTimer,cleanTimer])clearTimeout(id)
-  for(const a of cast)a.host?.classList.remove('visiting')
+  clearTimeout(timer)
+  release()
   layer.remove()
   onEnd()
  }
+ if(next)next.onclick=()=>{stop();onNext()}
  for(const ev of ['resize','pagehide'])window.addEventListener(ev,stop,{signal})
  document.addEventListener('visibilitychange',stop,{signal})
- document.addEventListener('pointerdown',e=>{if(!layer.contains(e.target))stop()},{capture:true,signal})
+ document.addEventListener('pointerdown',e=>{
+  if(layer.contains(e.target))return
+  const actor=e.target.closest('.greeting-smile')
+  if(!actor)return stop()
+  const reply=cast.find(a=>a.host===actor)?.reply
+  if(reply){
+   reply.currentTime=reply.effect.getTiming().delay
+   reply.play()
+  }
+ },{capture:true,signal})
  document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()},{signal})
- function leave(){
-  layer.classList.add('departing')
-  if(dust.stored)trail(to,end,0,0,beat)
-  for(const a of cast){
-   a.el.disabled=true
-   const dx=a.point[0]-a.target[0],dy=a.point[1]-a.target[1]
-   if(!quiet)a.el.animate([{transform:'none',opacity:1},{transform:'translate('+dx*.53+'px,'+(dy*.4-22)+'px) scale(.8)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.4)',opacity:a.host?1:0}],{duration:retreat,easing:'ease-in-out',fill:'forwards'})
-  }
-  removeTimer=setTimeout(()=>{
-   for(const a of cast){a.host?.classList.remove('visiting');a.el.remove()}
-   layer.classList.add('settled')
-   if(dust.stored)layer.querySelector('.visit-next small').textContent=names(dust)+t(' · 보관함에서 쉬는 중',' · Resting in storage')
-   cleanTimer=setTimeout(stop,next?15*pause:approach+step)
-  },quiet?0:retreat)
- }
- function greet(leader){
-  clearTimeout(helloTimer);clearTimeout(leaveTimer)
-  const move=welcomeMove(leader)
-  const action={spin:t('빙글','Spin'),hop:t('폴짝','Hop'),sway:t('살랑','Sway')}[move]
-  if(mate){
-   const answer=leader===dust?mate.d:dust
-   words.querySelector('span').textContent=mate.d.id===dust.id?
-    t('닮은 두 친구가 나란히 '+action+'!',action+' together!'):
-    t(name(leader)+' '+action+'!  '+name(answer)+'도 '+action+'!',name(leader)+' & '+name(answer)+' · '+action+'!')
-  }
-  for(const a of cast){
-   a.el.classList.add('greeting-smile')
-   a.face.getAnimations().forEach(animation=>animation.cancel())
-   if(quiet)continue
-   const dir=a.guest?-sign:sign
-   const lean='translate('+dir*9+'px, 4px) rotate('+dir*14+'deg)'
-   const pose={hop:'translateY(-22px)',spin:'rotate('+dir*180+'deg)',sway:'translateX('+dir*12+'px) rotate('+dir*24+'deg)'}[move]
-   a.face.animate(['none',lean,'none',pose,move==='spin'?'rotate('+dir*360+'deg)':'none'].map(transform=>({transform})),{delay:a.d===leader?0:beat,duration:retreat,easing:'ease-in-out'})
-  }
-  leaveTimer=setTimeout(leave,4*beat)
- }
- helloTimer=setTimeout(()=>greet(mate?.d||dust),quiet?approach:pause+approach+step/2)
+ timer=setTimeout(()=>{
+  release()
+  layer.classList.add('settled')
+  if(!next)return stop()
+  if(dust.stored)words.querySelector('.visit-location').textContent=t('보관함에서 쉬는 중 · 골드 생산 멈춤','In storage · Gold production paused')
+  next.hidden=false
+  placeNote()
+  timer=setTimeout(stop,9*beat)
+ },quiet?3*beat:duration)
  return stop
 }

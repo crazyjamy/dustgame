@@ -1264,36 +1264,18 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
   }
 }
 
-/* A welcome is a temporary part of the playfield, not a modal. */
-.room-playfield .sky-visit{position:absolute;inset:0;z-index:39;pointer-events:none;text-align:center;color:var(--color-text-primary);isolation:isolate}
-.room-playfield .visiting,.room-playfield:has(.sky-visit:not(.settled)) .life-bubble{visibility:hidden!important}
-.visit-light{position:absolute;left:50%;top:var(--meeting);translate:-50% -50%;width:min(92%,410px);height:285px;background:radial-gradient(ellipse,color-mix(in srgb,var(--color-primary) 12%,transparent),transparent 70%)}
-.visit-words,.visit-next{position:absolute;left:50%;translate:-50% 0;display:grid;gap:var(--space-caption);justify-items:center;width:min(88%,400px);text-shadow:0 2px 5px var(--color-surface);text-wrap:balance;overflow-wrap:anywhere}
-.visit-words{bottom:calc(100% - var(--meeting) + 61px)}
-.visit-words strong{font-size:var(--type-section-title);color:var(--color-text-primary)}
-.visit-words small,.visit-next small{font-size:var(--type-metadata);color:var(--color-currency-gold)}
-.visit-words span{font-size:var(--text-body);line-height:var(--line-height-155);color:var(--color-text-reading)}
-.visit-next{top:calc(var(--meeting) + 79px)}
-.sky-visit .visit-actor{position:absolute;translate:-50% -50%;display:grid;place-items:center;width:clamp(78px,24vw,108px);aspect-ratio:1;pointer-events:auto;padding:0;margin:0;border:none;border-radius:var(--radius-circle);background:none;box-shadow:none;cursor:pointer;overflow:visible}
-.visit-face,.visit-face .dust-art,.visit-face .dust-art svg{display:block;width:100%;height:100%;position:static;overflow:visible;max-width:100%;max-height:100%}
-.visit-face .dust-art svg{scale:1.45}
-.visit-name{position:absolute;top:98%;font-size:var(--type-metadata);color:var(--color-text-primary);max-width:105%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 6px var(--color-surface)}
-.newborn .visit-name{color:var(--color-currency-gold)}
-#visitNext{font-size:var(--text-body);font-weight:var(--type-weight-semibold);color:var(--color-text-primary);pointer-events:auto;border:1px solid var(--color-outline);border-radius:var(--radius-pill);background:var(--color-secondary-container);padding-inline:var(--space-panel)}
-.sky-visit.departing .visit-name,.sky-visit.departing .visit-light{opacity:0}
-.sky-visit.departing .visit-actor{pointer-events:none}
-.sky-visit.settled .visit-words,.sky-visit:not(.settled) #visitNext{display:none}
-.sky-visit.settled .visit-next{top:22%}
-.sky-visit:not(.quiet) .visit-name{animation:meet-label var(--motion-duration-medium2) calc(2 * var(--motion-duration-extra-long2)) backwards}
-@keyframes meet-label{from{opacity:0}}
-.sky-visit:not(.quiet) .visit-words{animation:meet-label var(--motion-duration-long2) var(--motion-duration-short2) backwards}
-.sky-visit.settled:not(.quiet) .visit-next{animation:meet-label var(--motion-duration-medium1) backwards}
-.sky-visit .greeting-smile .star-eye :is(.eye-open,.eye-rest){animation:none!important;opacity:0!important}
-.sky-visit .greeting-smile .star-eye .eye-smile{opacity:1!important}
-.visit-dust{position:absolute;top:0;left:0;pointer-events:none;color:var(--color-currency-gold);text-shadow:0 0 7px var(--color-currency-gold);line-height:var(--line-height-140);font-size:var(--type-metadata)}
-.visit-actor:focus-visible{outline:2px solid var(--color-currency-gold)}
-@media(max-height:650px){
- .visit-words{bottom:calc(100% - var(--meeting) + 45px)}
- .visit-next{top:calc(var(--meeting) + 59px)}
- .visit-words span{font-size:var(--type-metadata)}
-}
+/* Visitors keep their normal room artwork, size and hit targets. */
+.room-playfield .sky-visit{position:absolute;inset:0;z-index:39;pointer-events:none}
+.room-playfield .room-dust.visit-transient{pointer-events:none;animation:none}
+.room-playfield .room-dust:is(.visit-approach,.visit-newborn){z-index:35}
+.room-playfield .visit-newborn .dust-lift{filter:drop-shadow(0 0 7px var(--color-currency-gold))}
+.room-playfield:has(.sky-visit) .life-bubble{visibility:hidden}
+.greeting-smile .star-eye :is(.eye-open,.eye-rest){animation:none!important;opacity:0!important}
+.greeting-smile .star-eye .eye-smile{opacity:1!important}
+.visit-spark{position:absolute;left:50%;top:4%;transform:translateX(-50%);opacity:0;pointer-events:none;color:var(--color-currency-gold);font-size:var(--type-section-title);text-shadow:0 0 6px currentColor}
+.visit-words{position:absolute;width:max-content;max-width:calc(100% - 12px);display:grid;justify-items:center;gap:var(--space-caption);text-align:center;text-wrap:balance;color:var(--color-text-primary);text-shadow:0 1px 4px var(--color-surface);background:color-mix(in srgb,var(--color-surface) 78%,transparent);padding:var(--space-related) var(--space-panel);border-radius:var(--radius-card)}
+.visit-words strong{font-size:var(--text-body)}
+.visit-words small{font-size:var(--type-metadata);color:var(--color-text-reading)}
+.visit-words .visit-location{color:var(--color-currency-gold)}
+#visitNext[hidden]{display:none}
+#visitNext{pointer-events:auto;min-height:44px;font-size:var(--text-body);border-radius:var(--radius-pill);color:var(--color-text-primary);background:var(--color-secondary-container)}

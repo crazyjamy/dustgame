@@ -53,6 +53,12 @@ try{
     small:[...e.querySelectorAll('button')].filter(b=>b.checkVisibility()&&b.getBoundingClientRect().height<43.5).map(b=>b.outerHTML.slice(0,90)),
     wide:[...e.querySelectorAll('*')].filter(x=>x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).overflowX!=='visible'&&!x.closest('svg,select')).map(x=>x.className),
     ko:document.documentElement.lang==='en'?(e.innerText.match(/[가-힣]+/g)||[]):[]};},root);
+   // 글자와 여백 가이드의 크기만 쓴다. 13px은 카드 하단 버튼에만 허용한다.
+   const odd=await p.evaluate(root=>[...document.querySelector(root).querySelectorAll('*')].filter(e=>e.checkVisibility()&&!e.closest('svg,select,.random-seed')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>[parseFloat(getComputedStyle(e).fontSize),e]).filter(([size,e])=>![12,14,16,18].includes(size)&&!(size>=20&&size<=24)&&!(size===13&&e.closest('.theme-goal-actions,.storage-actions'))).map(([size,e])=>size+' '+e.textContent.trim().slice(0,24)),root);
+   assert.deepEqual(odd,[],label+' 가이드에 없는 글자 크기');
+   // 짧은 이름은 단어 중간에서 끊기지 않고 자기 칸 안에 들어간다.
+   const cut=await p.evaluate(root=>[...document.querySelector(root).querySelectorAll('.star-stages span')].filter(e=>e.childElementCount===0&&e.checkVisibility()).filter(e=>{const r=document.createRange(),t=e.firstChild;return t&&t.data.split(' ').some((w,i,a)=>{const from=a.slice(0,i).join(' ').length+(i?1:0);r.setStart(t,from);r.setEnd(t,from+w.length);return r.getClientRects().length>1||r.getBoundingClientRect().width>e.parentElement.getBoundingClientRect().width+.5;});}).map(e=>e.textContent),root);
+   assert.deepEqual(cut,[],label+' 단어 끊김');
    assert.ok(r.over<=0,label);assert.deepEqual(r.small,[],label+' 터치 크기');assert.deepEqual(r.wide,[],label+' 넘침');assert.deepEqual(r.ko.filter(x=>x!=='구름'),[],label+' 영어 화면의 한국어');
   };
   await load('soot');

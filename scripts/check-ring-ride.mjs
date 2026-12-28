@@ -1,0 +1,87 @@
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+import {join} from 'node:path';
+const url=process.argv[2]||'http://127.0.0.1:8379/',key='tiny-dust-club-v1';
+const browser=await chromium.launch({channel:'chrome'});
+async function check(width){
+ const en=width>=430,reduce=width===430;
+ const p=await browser.newPage({viewport:{width,height:width===320?568:844},isMobile:width<1000,hasTouch:true,locale:en?'en':'ko',reducedMotion:reduce?'reduce':'no-preference'});
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ p.setDefaultTimeout(12000);
+ await p.route('**/*',r=>r.request().method()==='GET'&&r.request().url().startsWith(url)?r.continue():r.abort());
+ const snap=async tag=>{if(process.env.CAPTURE_DIR)await p.screenshot({path:join(process.env.CAPTURE_DIR,width+'-'+tag+'.png')})};
+ await p.goto(url,{waitUntil:'domcontentloaded'});
+ await p.tap('#beginPlaying');await p.waitForTimeout(550);
+ await p.evaluate(({en,key})=>{
+  const s=JSON.parse(localStorage.getItem(key));
+  s.ownedFurniture=['rug'];s.furnitureLevels.rug=1;s.decorations=['rug'];s.dusts[0].xp=2;s.dusts[0].readStories=[0];
+  localStorage.setItem(key,JSON.stringify(s));
+  const pref='tiny-dust-settings-v1',v=JSON.parse(localStorage.getItem(pref));
+  v.language=en?'en':'ko';localStorage.setItem(pref,JSON.stringify(v));
+ },{en,key});
+ await p.reload({waitUntil:'domcontentloaded'});
+ const ride=p.locator('[data-ring-ride]');
+ const rug=p.locator('.decor-rug');
+ const saved=()=>p.evaluate(key=>{const s=JSON.parse(localStorage.getItem(key));return [s.roomPositions,s.gold,s.sparkles,s.dusts.map(d=>[d.uid,d.xp,d.stored]),s.decorations]},key);
+ async function tapRing(){
+  await rug.waitFor();
+  await p.waitForTimeout(500);
+  const b=await rug.boundingBox();
+  await p.touchscreen.tap(b.x+b.width*.22,b.y+b.height*.53);
+  await p.waitForSelector('#furnitureActions');
+ }
+ await tapRing();
+ await p.waitForTimeout(350);
+ const before=await saved();
+ await snap('dock');
+ assert.match(await ride.innerText(),en?/Sola.*Ride the ring/:/솔라.*고리 타기/);
+ await ride.tap();
+ if(reduce){
+  await p.waitForSelector('#toastMessage');
+  assert.match(await p.innerText('#toastMessage'),/cozy/);
+  assert.equal(await p.locator('.ring-rider').count(),0);
+  assert.equal(await p.locator('.greeting-smile').count(),1);
+  await snap('still');
+ }else{
+  await p.waitForSelector('.ring-rider');
+  const x=()=>p.locator('.room-dust').evaluate(el=>el.getBoundingClientRect().left);
+  await p.waitForTimeout(820);const first=await x();await snap('orbit');
+  await p.waitForTimeout(790);
+  assert.ok(await x()-first>20,'one lap at '+width);
+  await p.waitForSelector('.ring-rider',{state:'detached'});
+  assert.deepEqual(await saved(),before);
+  await tapRing();await ride.tap();
+  await p.waitForSelector('.ring-rider');
+  await p.tap('nav [data-page="storage"]');
+  await p.waitForSelector('#storagePanel');
+  await p.tap('nav [data-page="room"]');
+  assert.equal(await p.locator('.ring-rider').count(),0);
+ }
+ await p.reload({waitUntil:'domcontentloaded'});
+ await rug.waitFor();
+ assert.deepEqual(await saved(),before);
+ if(width===390){
+  await p.tap('#togglePlacement');
+  await p.waitForSelector('.placement-mode');
+  await rug.tap();
+  await p.waitForTimeout(500);
+  assert.equal(await ride.count(),0);
+  await p.tap('#togglePlacement');
+  await p.waitForSelector('.care-mode');
+  const body=await p.locator('.room-dust .dust-body').boundingBox();
+  await p.touchscreen.tap(body.x+body.width/2,body.y+body.height/2);
+  await p.waitForSelector('#dustPopup .care-dock');
+  await p.evaluate(()=>{
+   const k='tiny-dust-settings-v1',v=JSON.parse(localStorage.getItem(k));
+   v.visualEffects=false;localStorage.setItem(k,JSON.stringify(v));
+  });
+  await p.reload({waitUntil:'domcontentloaded'});
+  await tapRing();
+  assert.equal(await ride.count(),0);
+ }
+ assert.deepEqual(errors,[]);
+ console.log(width,'PASS');
+ await p.close();
+}
+try{await Promise.all([320,390,430,1280].map(check));}finally{await browser.close()}

@@ -2369,7 +2369,7 @@ function tryIdlePlay(scene,now){
    const pair=playSchedule.choose(choices);
    const host=d=>field.querySelector('.room-dust[data-dust="'+d.uid+'"]');
    const a=host(pair.d),b=host(pair.other);
-   if(exchange(a,b,motionMs(getComputedStyle(field),'guide-welcome')*1.6)){
+   if(exchange(a,b,motionMs(getComputedStyle(field),'guide-welcome')*1.6,pair)){
     playSchedule.played(now,pair);return;
    }
    choices.splice(choices.indexOf(pair),1);
@@ -5943,11 +5943,11 @@ function openSceneMenu(){
   const updateFields=()=>{
    const rank=$('#devSceneRank')?.value||pick.rank;
    const entry=$('#devSceneEntry')?.value||pick.entry;
-   star.closest('label').hidden=[...Object.keys(gestureScenes),'lightPlay','furniturePlay','storageLong','storagePair','skyPlanner','denseLife','denseRewards','empty','expansion','studio','skyEnd','guest','zones','galaxy','shelterStart','shelterReady','returnFinal','returnGift','returnAlternate','afterShort','afterOrnament','afterGift','stockEmpty','stockGiftDone','growthPair','growthObserve'].includes(mode.value);
+   star.closest('label').hidden=[...Object.keys(gestureScenes),'furniturePlay','storageLong','storagePair','skyPlanner','denseLife','denseRewards','empty','expansion','studio','skyEnd','guest','zones','galaxy','shelterStart','shelterReady','returnFinal','returnGift','returnAlternate','afterShort','afterOrnament','afterGift','stockEmpty','stockGiftDone','growthPair','growthObserve'].includes(mode.value);
    const showRank=['detail','merge','bondGrowth','bondDaily'].includes(mode.value);
    const levels=Array.from({length:mode.value==='merge'?5:6},(_,i)=>({id:i+1,name:'Lv.'+(i+1)+' · '+growthName(i+1)}));
    rankField.innerHTML=showRank?sceneField('devSceneRank',tripCopy('시작 레벨','Starting level'),levels,Math.min(rank,levels.length)):'';
-   entryField.innerHTML=mode.value==='story'?sceneField('devSceneEntry',tripCopy('읽을 이야기','Story entry'),dev.storyEntries(star.value),entry):mode.value==='bondDaily'?sceneField('devSceneEntry',tripCopy('교감 상황','Bonding situation'),dev.bondDailyEntries.map(x=>({id:x.id,name:tripCopy(x.ko,x.en)})),entry):'';
+   entryField.innerHTML=mode.value==='lightPlay'?sceneField('devSceneEntry',tripCopy('빛을 돌려줄 별','Star returning the light'),DUSTS,getDust(entry)?entry:'soot'):mode.value==='story'?sceneField('devSceneEntry',tripCopy('읽을 이야기','Story entry'),dev.storyEntries(star.value),entry):mode.value==='bondDaily'?sceneField('devSceneEntry',tripCopy('교감 상황','Bonding situation'),dev.bondDailyEntries.map(x=>({id:x.id,name:tripCopy(x.ko,x.en)})),entry):'';
    const isGalaxy=mode.value==='galaxy';
    galaxyFields.hidden=!isGalaxy;
    $('#devOpenScene').hidden=isGalaxy;
@@ -5965,7 +5965,11 @@ function openSceneMenu(){
     drawCompare();
    }else galaxyFields.innerHTML='';
   };
-  mode.onchange=updateFields;star.onchange=updateFields;updateFields();
+  mode.onchange=()=>{
+   if(mode.value==='lightPlay'&&pick.mode!=='lightPlay')star.value='crumb';
+   updateFields();
+  };
+  star.onchange=updateFields;updateFields();
   form.onsubmit=e=>{
    e.preventDefault();
    if(mode.value==='galaxy'){

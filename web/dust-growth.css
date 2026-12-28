@@ -1371,3 +1371,8 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 .light-exchange{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:36;fill:none;stroke-linecap:round}
 .room-playfield:has(.light-friend) :is(.life-bubble,.scoot-words){visibility:hidden}
 .room-dust.light-friend:not(.greeting-smile) .dust-eyes .star-eye{--eye-open:1;--eye-rest:0;--eye-smile:0}
+.light-friend.greeting-smile[data-light-reply="wink"] .eye-left .eye-open,
+.light-friend.greeting-smile[data-light-reply="sleep"] .eye-rest{opacity:1!important}
+.light-friend.greeting-smile[data-light-reply="wink"] .eye-left .eye-smile,
+.light-friend.greeting-smile[data-light-reply="sleep"] .eye-smile{opacity:0!important}
+.light-friend.greeting-smile[data-light-reply="joy"] .base-mouth{transform-box:fill-box;transform-origin:center;scale:1.3 1.5}

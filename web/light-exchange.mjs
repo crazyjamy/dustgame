@@ -1,3 +1,24 @@
+import {getDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
+import {growthProfiles} from './room-star-growth.mjs?v=galaxy-stories-100-20261213';
+import {starLight} from './star-art.mjs?v=galaxy-stories-100-20261213';
+
+// The same colour ramp and expressions as the resident artwork.
+// [beat, tilt toward friend, horizontal step, lift]
+const beats={
+ content:[[.35,5,1,1],[.58,10,2,-2],[.78,5,1,1]],
+ wink:[[.27,-4,0,1],[.53,13,3,4],[.76,7,2,1]],
+ blush:[[.28,-9,-3,-1],[.52,-6,-2,0],[.79,6,1,2]],
+ joy:[[.22,4,0,-2],[.47,-8,1,9],[.67,3,0,0],[.83,6,1,3]],
+ sleep:[[.35,3,0,-1],[.61,10,1,-3],[.85,5,1,0]]
+};
+export function lightProfile(id){
+ const {color,rarity}=getDust(id),{style}=growthProfiles[id];
+ const ramp=starLight(color,rarity);
+ // Dark stars carry the lavender reflection from the lower edge of their art.
+ const dark=color.slice(1).match(/../g).every(hex=>parseInt(hex,16)<140);
+ return {color,ink:dark?ramp[2][1]:color,style,beats:beats[style]};
+}
+
 // lifeScene already applies the friend distance, storage, expedition and zone rules.
 // Reuse its pairs rather than doing a second neighbour search in a full room.
 export function lightPairs(scene,zone){
@@ -17,7 +38,7 @@ export function lightPairs(scene,zone){
 let stop;
 export const exchanging=()=>!!stop;
 export const cancelExchange=()=>stop?.();
-export function exchange(a,b,ms){
+export function exchange(a,b,ms,pair){
  if(stop||!ms||!a?.isConnected||!b?.isConnected||a===b)return false;
  const hosts=[a,b],points=hosts.map(host=>{
   const r=host.querySelector('.dust-body').getBoundingClientRect();
@@ -25,27 +46,36 @@ export function exchange(a,b,ms){
  });
  const [p,q]=points,dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
  if(len<Math.max(22,(p.r+q.r)*.8)||points.some(v=>!v.r||v.x<0||v.y<0||v.x>innerWidth||v.y>innerHeight))return false;
+ const first=lightProfile(pair.d.id),reply=lightProfile(pair.other.id);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.classList.add('light-exchange');svg.setAttribute('aria-hidden','true');
  document.body.append(svg);
  const animations=[],timers=[];
+ function restFace(el){
+  el.classList.remove('greeting-smile');
+  delete el.dataset.lightReply;
+  el.querySelector('.light-cheeks')?.remove();
+ }
  const later=(f,t)=>timers.push(setTimeout(f,ms*t));
  const animate=(el,frames,start,duration)=>animations.push(el.animate(frames,{duration:duration*ms,delay:start*ms,easing:'ease-in-out'}));
  stop=()=>{
   stop=null;timers.forEach(clearTimeout);animations.forEach(x=>x.cancel());svg.remove();
-  for(const el of hosts)el.classList.remove('light-friend','greeting-smile');
+  for(const el of hosts){
+   el.classList.remove('light-friend');
+   restFace(el);
+  }
  };
  for(const el of hosts)el.classList.add('light-friend');
  const side=dx<0?-1:1;
  const bend=Math.min(78,Math.max(52,len*.9));
- function send(from,to,sign,delay,color){
+ function send(from,to,sign,delay,profile){
   const cx=(p.x+q.x)/2+dy/len*bend*sign,cy=(p.y+q.y)/2-dx/len*bend*sign;
   // Keep both faces clear even when neighbours nearly touch.
   function edge(v){
    const gain=Math.min(.42,v.r*.92/Math.hypot(cx-v.x,cy-v.y));
    return [v.x+(cx-v.x)*gain,v.y+(cy-v.y)*gain].join(' ');
   }
-  for(const [width,tail,opacity,ink] of [[11,.32,.14,color],[5,.23,.68,color],[2,.13,1,'white']]){
+  for(const [width,tail,opacity,ink] of [[12,.36,.22,profile.ink],[5,.28,.95,profile.ink],[1.5,.12,.94,'white']]){
    const path=document.createElementNS(svg.namespaceURI,'path');
    path.setAttribute('d','M'+edge(from)+' Q'+cx+' '+cy+' '+edge(to));
    path.setAttribute('pathLength','1');path.setAttribute('stroke',ink);
@@ -54,15 +84,24 @@ export function exchange(a,b,ms){
    animate(path,[{strokeDashoffset:String(tail),opacity:0},{offset:.24,opacity},{offset:.76,opacity},{strokeDashoffset:'-1',opacity:0}],delay,.30);
   }
  }
- send(p,q,side,.07,'#8ce5f4');
- send(q,p,-side,.45,'#e2beff');
+ send(p,q,side,.07,first);
+ send(q,p,-side,.45,reply);
  const rest={rotate:'0deg',translate:'0 0'};
- animate(a,[rest,{rotate:side*11+'deg',translate:side*3+'px -2px'},rest],0,.23);
- animate(b,[rest,{rotate:-side*9+'deg',translate:'0 -7px'},rest],.31,.22);
- later(()=>b.classList.add('greeting-smile'),.35);
- later(()=>b.classList.remove('greeting-smile'),.55);
- animate(a,[rest,{rotate:-side*6+'deg',translate:'0 -5px'},rest],.72,.27);
- later(()=>a.classList.add('greeting-smile'),.74);
+ function respond(host,profile,direction,start,duration){
+  const frames=profile.beats.map(([offset,tilt,x,y])=>({offset,rotate:direction*tilt+'deg',translate:direction*x+'px '+(-y)+'px'}));
+  animate(host.querySelector('.dust-lift'),[rest,...frames,rest],start,duration);
+  later(()=>{
+   host.dataset.lightReply=profile.style;
+   if(profile.style==='blush'){
+    host.querySelector('.pet-gaze')?.insertAdjacentHTML('beforeend','<g class="light-cheeks" fill="#e76588" opacity=".72"><ellipse cx="35" cy="55" rx="5" ry="3"/><ellipse cx="65" cy="55" rx="5" ry="3"/></g>');
+   }
+   host.classList.add('greeting-smile');
+  },start+.035);
+  later(()=>restFace(host),start+duration);
+ }
+ animate(a.querySelector('.dust-lift'),[rest,{rotate:side*9+'deg',translate:side*3+'px -2px'},rest],0,.23);
+ respond(b,reply,-side,.31,.27);
+ respond(a,first,side,.71,.285);
  later(cancelExchange,1);
  return true;
 }

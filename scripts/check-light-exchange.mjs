@@ -1,3 +1,4 @@
+import {lightProfile} from '../web/light-exchange.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 const url=process.argv[2]||'http://127.0.0.1:8379/';
@@ -13,7 +14,12 @@ async function check(width){
  const save=()=>p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('tiny-dust-club-v1'));return [s.gold,s.sparkles,s.dusts,s.roomPositions]});
  const before=await save();
  await p.goto(url+'?dev=1',{waitUntil:'domcontentloaded'});
- await p.selectOption('#devSceneType','lightPlay');await p.tap('#devOpenScene');
+ await p.selectOption('#devSceneType','lightPlay');
+ const [a,b]=width===1280?['puff','pink']:width===320?['violet','violet']:['crumb','soot'];
+ if(width===390)assert.equal(await p.inputValue('#devSceneStar'),'crumb');
+ await p.selectOption('#devSceneStar',a);
+ await p.selectOption('#devSceneEntry',b);
+ await p.tap('#devOpenScene');
  const snap=async id=>{if(process.env.CAPTURE_DIR)await p.screenshot({path:process.env.CAPTURE_DIR+'/'+width+'-'+id+'.png'})};
  await p.waitForTimeout(1000);await snap('before');
  if(reduced){
@@ -23,18 +29,26 @@ async function check(width){
   await p.waitForSelector('.light-exchange');
   assert.equal(await p.locator('.light-friend').count(),2);
   assert.equal(await p.locator('.light-exchange').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
-  await p.waitForTimeout(875);await snap('send');
+  assert.deepEqual(await p.locator('.light-exchange path').evaluateAll(paths=>[0,3].map(i=>paths[i].getAttribute('stroke'))),[a,b].map(id=>lightProfile(id).ink));
+  const anchors=()=>p.locator('.light-friend').evaluateAll(hosts=>hosts.map(el=>{const {x,y}=el.getBoundingClientRect();return [Math.round(x),Math.round(y)]}));
+  const start=await anchors();
+  await p.waitForTimeout(745);await snap('send');
   if(width===320){
+   await p.waitForSelector('[data-light-reply="sleep"]');
    await p.locator('.light-friend').last().tap();
    assert.equal(await p.locator('.light-exchange,.light-friend').count(),0);
    await snap('tap');
   }else{
    await p.waitForSelector('.light-friend.greeting-smile');
-   await p.waitForTimeout(950);await snap('back');
+   await p.waitForSelector('[data-light-reply="'+lightProfile(b).style+'"]');
+   if(b==='pink')assert.equal(await p.locator('.light-cheeks').count(),1);
+   await p.waitForTimeout(330);await snap('reply');assert.deepEqual(await anchors(),start);
+   await p.waitForTimeout(650);await snap('back');
    await p.waitForSelector('.light-friend[data-dust="1"].greeting-smile');
-   await p.waitForTimeout(340);await snap('smile');
+   assert.equal(await p.locator('.light-friend.greeting-smile').getAttribute('data-light-reply'),lightProfile(a).style);
+   await p.waitForTimeout(340);await snap('smile');assert.deepEqual(await anchors(),start);
    await p.waitForSelector('.light-exchange',{state:'detached'});
-   assert.equal(await p.locator('.light-friend').count(),0);
+   assert.equal(await p.locator('.light-friend,.light-cheeks,[data-light-reply]').count(),0);
   }
  }
  if(await p.locator('#modal .close').isVisible())await p.tap('#modal .close');

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lightPairs} from '../web/light-exchange.mjs';
+import {DUSTS} from '../web/dust-data.mjs';
+import {growthProfiles} from '../web/room-star-growth.mjs';
+import {lightPairs,lightProfile} from '../web/light-exchange.mjs';
 import {playDirector} from '../web/furniture-play.mjs';
 import {lifeScene} from '../web/dust-life.mjs';
 import {sceneState,normalizeScene} from '../web/dev-trip-scenes.mjs';
@@ -22,7 +24,7 @@ test('a pair is a single option in viewing range, not a new saved relationship',
  assert.equal(pairs().length,0);
 });
 test('light and furniture share the same quiet time and remember both partners',()=>{
- const clock=playDirector(),a={uid:1},b={uid:2},c={uid:3},d={uid:4};
+ const clock=playDirector(()=>.5),a={uid:1},b={uid:2},c={uid:3},d={uid:4};
  const first={id:'light',d:a,other:b,distance:0};
  const next={id:'light',d:c,other:d,distance:0};
  assert.equal(clock.lightTurn(),false);
@@ -43,4 +45,32 @@ test('a full zone reuses one neighbour per star and leaves no self-pairs',()=>{
  const pairs=lightPairs(scene,0);
  assert.equal(pairs.length,49);
  assert.ok(pairs.every(v=>v.d.uid!==v.other.uid));
+});
+test('the first choice is balanced, then the two activities alternate',()=>{
+ for(const n of [0,.49,.5,.99]){
+  const clock=playDirector(()=>n);
+  assert.equal(clock.lightTurn(),n<.5);
+  for(let i=0;i<4;i++){
+   const light=clock.lightTurn();
+   clock.played(120000*i,{id:light?'light':'plant',d:{uid:1}});
+   assert.equal(clock.lightTurn(),!light);
+   assert.equal(clock.ready(120000*i+119999),false);
+  }
+ }
+});
+test('all 50 stars keep their art, emotion and chosen partner in DEV',()=>{
+ const inks=new Set(),faces=new Set();
+ for(const {id,color} of DUSTS){
+  const p=lightProfile(id);
+  assert.equal(p.color,color);
+  assert.equal(p.style,growthProfiles[id].style);
+  assert.ok(p.beats.length>=3);
+  inks.add(p.ink);faces.add(p.style);
+  const scene=normalizeScene({mode:'lightPlay',star:id,entry:id});
+  const s=restore(JSON.stringify(sceneState(scene)),Date.now());
+  assert.deepEqual(s.dusts.map(d=>d.id),[id,id]);
+  assert.equal(lightPairs(lifeScene(s),0).length,1);
+ }
+ assert.equal(inks.size,50);
+ assert.equal(faces.size,5);
 });

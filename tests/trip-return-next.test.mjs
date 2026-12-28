@@ -81,6 +81,6 @@ test('departure copy says one trip is enough or none is needed, and return copy 
  for(const mode of ['stockGiftDone','afterGift'])assert.equal(at(mode).departureHint,'오늘 줄 수 있는 선물은 모두 전했어요. 탐험은 쉬어도 괜찮아요.');
  assert.match(at('afterGift').materialHint,/남은 재료는 내일/);
  assert.equal(at('afterShort').departureHint,undefined);
- const departure=ui.slice(ui.indexOf('function departureOptions('),ui.indexOf('function distantTime('));
+ const departure=ui.slice(ui.indexOf('function departureOptions('),ui.indexOf('function tripReach('));
  assert.match(departure,/next\.departureHint\?\?next\.materialHint/);
 });

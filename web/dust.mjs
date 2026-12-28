@@ -290,6 +290,7 @@ let toastReturnFocus=null,toastRevision=0,welcomeToastRevision=null;
 function dismissToast(){
  clearTimeout(toastTimer);
  toastCard.classList.remove('show');
+ holdSpeech();
  toastClose.tabIndex=-1;
  const revision=toastRevision;
  const clearMessage=()=>{
@@ -311,6 +312,13 @@ function resumeToast(){
   toastTimer=setTimeout(dismissToast,motionMs(getComputedStyle(toastCard),'toast-read-time'));
  }
 }
+// The star's words wait while a toast covers them, then come back when it closes.
+function holdSpeech(){
+ const el=toastCard.classList.contains('show')&&$('.care-mode .room-dust.selected .life-bubble');
+ // Covers the toast's 8px entrance and the star's 8px sway.
+ const reach=12,a=el&&toastCard.getBoundingClientRect(),b=el&&el.getBoundingClientRect();
+ document.body.classList.toggle('toast-over-speech',!!el&&b.width>0&&a.left<b.right&&a.right>b.left&&a.top-reach<b.bottom&&a.bottom+reach>b.top);
+}
 // Fit the toast to its longest line. A long message first gets the wider place above the buttons.
 function fitToast(){
  const text=$('#toastMessage'),range=document.createRange();
@@ -328,6 +336,7 @@ function toast(message,kind='notice'){
  $('#toastMessage').textContent=message;
  fitToast();
  toastCard.classList.add('show');
+ holdSpeech();
  toastClose.inert=false;
  toastClose.tabIndex=0;
  resumeToast();
@@ -3711,6 +3720,7 @@ function hugRoomSpeech(){
  const full=el.offsetWidth,hug=speechLineWidth(el);
  if(hug<full)el.style.setProperty('--speech-hug',hug+'px');
  el.style.width=placed;
+ holdSpeech();
 }
 document.fonts?.addEventListener?.('loadingdone',()=>{hugRoomSpeech();fitRoomSpeech();});
 // Keep the selected star's speech clear of the new-star glow (move up/down) and of the
@@ -3790,6 +3800,15 @@ function fitRoomSpeech(){
    el.style.left=Math.min(start+cleared-hug,Math.max(start,(star.offsetWidth-hug)/2))+'px';
    el.style.width=hug+'px';
   }
+ }
+ const nav=$('.app-shell > .navigation')?.getBoundingClientRect(),body=star.querySelector('.dust-lift');
+ if(below&&shift<=0&&nav?.height&&body){
+  // Short rooms: use the empty space under the star before the bubble reaches the menu.
+  const over=Math.ceil(driftPath(el.getBoundingClientRect(),drift).bottom+SPEECH_GAP-nav.top);
+  // The star's resting size, not its painted box: that one changes as it breathes and floats.
+  const foot=star.offsetHeight/2*(1+(parseFloat(getComputedStyle(body).scale)||1));
+  const lift=Math.min(over,Math.floor(el.offsetTop-foot)-2);
+  if(lift>0){el.dataset.speechOffset=String(shift-lift);el.style.translate='0 '+(shift-lift)+'px';}
  }
  if(span){
   // Keep the bubble on screen at both ends of the drift (it used to leave by up to 4px).

@@ -1,5 +1,6 @@
 // Transient room gesture. No save, reward or progression writes.
 import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
+import {greetingFrames} from './star-greetings.mjs?v=galaxy-stories-100-20261213';
 import {playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs?v=galaxy-stories-100-20261213';
 
 import {nearestFriend,neighborMotion} from './room-neighbor.mjs?v=galaxy-stories-100-20261213';
@@ -148,10 +149,11 @@ export function touchRoomStar(host,d,still,hint,state,onReturn,origin){
   host.dataset.touchPhase=reply?'reply':'greet';
   if(rank>=3){
    if(liveMotionKind()==='pet')stopLiveMotion();
-   playLiveMotion(host,d,'pet',reply?'love':'happy',still,false,{duration,hold,reply});
+   playLiveMotion(host,d,'pet',reply?'love':'happy',still,false,{duration,hold,reply,...(reply?{}:{greeting:greetingFrames(d)})});
   }else if(!still){
-   const angle=(rank===1?3:5)*(reply?-1:1);
-   young=host.querySelector('.dust-art').animate([{rotate:'0deg'},{rotate:angle+'deg'},{rotate:'0deg'}],{duration,easing:'ease-in-out'});
+   // The first tap gets this star's own greeting. The answer stays a small nod.
+   const angle=rank===1?-3:-5;
+   young=host.querySelector('.dust-art').animate(reply?[{rotate:'0deg'},{rotate:angle+'deg'},{rotate:'0deg'}]:greetingFrames(d),{duration,easing:'ease-in-out'});
   }
   after(duration+hold,reply?back:invite);
  }

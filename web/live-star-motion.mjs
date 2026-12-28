@@ -64,7 +64,8 @@ export function playLiveMotion(host,d,kind,emotion,reduced=false,preferred=false
 
  const duration=touch?.duration??plan.duration,hold=touch?.hold??0;
  const body=touch?.reply?emotionMotion(d.id,'happy',false,roomGain(rank)):plan;
- const frames=reaction?reaction.frames:custom?roomFrames(touch?.reply?'happy':emotion,body.frames,d.id,rank):plan.frames;
+ // A greeting keeps the species' face and brings the star's own movement.
+ const frames=touch?.greeting??(reaction?reaction.frames:custom?roomFrames(touch?.reply?'happy':emotion,body.frames,d.id,rank):plan.frames);
  animation=pose.animate(frames.map(f=>({...f,easing:'cubic-bezier(.42,0,.58,1)'})),{duration:duration+hold,fill:'none'});
  let lastTime;
  const tick=()=>{

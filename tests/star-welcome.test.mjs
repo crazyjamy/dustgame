@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState, mix, finishMix, restore} from '../web/dust-engine.mjs';
 import {DUSTS} from '../web/dust-data.mjs';
-import {meetingSpots,welcomeGuests,welcomeMove,welcomeText} from '../web/star-welcome.mjs';
+import {meetingSpots,welcomeGuests,welcomeText} from '../web/star-welcome.mjs';
 
 function birth(state,group,essence) {
   const now=Date.now();
@@ -51,11 +51,6 @@ test('a closer resident wins over the same species and a tie is stable',()=>{
   assert.equal(welcomeGuests(s,child,points,0,0)[0].d.uid,other.uid);
   points.get(other.uid).point=[0,5];
   assert.equal(welcomeGuests(s,child,points,0,0)[0].d.uid,1);
-});
-
-test('all 50 species have a supported greeting',()=>{
-  assert.equal(DUSTS.length,50);
-  for(const star of DUSTS)assert.ok(['hop','spin','sway'].includes(welcomeMove(star)));
 });
 
 test('all visible neighbors answer in order, but only the first two approach',()=>{

@@ -46,7 +46,7 @@ export function cancelRoomTouch(){
  cancelNeighbor();
  current?.cancel();
 }
-export function touchRoomStar(host,d,still,hint,state,onReturn,origin){
+export function touchRoomStar(host,d,still,hint,state,onReturn,origin,voice){
  if(!host||!d||host.dataset.dust!==String(d.uid))return;
  if(current?.host===host){current.reply();return}
  cancelRoomTouch();
@@ -73,13 +73,23 @@ export function touchRoomStar(host,d,still,hint,state,onReturn,origin){
   host.style.setProperty('--touch-x',(box.width/2-left-driftX)+'px');
   host.style.setProperty('--touch-y',(center-box.top-top-driftY)+'px');
   host.style.setProperty('--touch-scale',Math.min(2.6,Math.max(1,88/width)));
+  const below=Math.min(center+66,dock-8-height);
+  const inviteBelow=below>=center+40;
+  if(words.isConnected){
+   const y=center-58-words.offsetHeight;
+   if(y<box.top+4||prompt.isConnected&&!inviteBelow)words.remove();
+   else words.style.top=(y-panel.parentNode.getBoundingClientRect().top)+'px';
+  }
   if(!prompt.isConnected)return;
-  const y=center+66+height<=dock-8?center+66:center-66-height;
+  const y=inviteBelow?below:center-66-height;
   prompt.style.setProperty('--hint-top',(Math.max(box.top+8,y)-parentTop)+'px');
  }
  const label=host.getAttribute('aria-label');
  const veil=document.createElement('div');
  veil.className='touch-veil';
+ const words=document.createElement('span');
+ words.className='touch-words';
+ let wordTimer;
  const prompt=document.createElement('button');
  prompt.type='button';
  prompt.className='touch-invite';
@@ -115,6 +125,7 @@ export function touchRoomStar(host,d,still,hint,state,onReturn,origin){
   if(current?.host!==host)return;
   current=null;
   clearTimeout(timer);
+  clearTimeout(wordTimer);words.remove();
   if(liveMotionKind()==='pet')stopLiveMotion();
   young?.cancel();
   for(const item of pickups){
@@ -147,6 +158,14 @@ export function touchRoomStar(host,d,still,hint,state,onReturn,origin){
   const duration=still?staticReply:reply?1450*pace:1450;
   const hold=reply&&!still?380*pace:0;
   host.dataset.touchPhase=reply?'reply':'greet';
+  clearTimeout(wordTimer);words.remove();
+  const line=voice?.(reply);
+  if(line){
+   words.textContent=line;
+   panel.parentNode.append(words);
+   layout();
+   wordTimer=setTimeout(()=>words.remove(),motionMs(style,'toast-read-time'))
+  }
   if(rank>=3){
    if(liveMotionKind()==='pet')stopLiveMotion();
    playLiveMotion(host,d,'pet',reply?'love':'happy',still,false,{duration,hold,reply,...(reply?{}:{greeting:greetingFrames(d)})});

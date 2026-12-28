@@ -15,7 +15,7 @@ let stop;
 export function riding(){return !!stop;}
 export function cancelRide(){stop?.();}
 
-export function playAtFurniture(host,svg,ms,still,id){
+export function playAtFurniture(host,svg,ms,still,id,onComplete){
  cancelRide();
  if(!host.isConnected||!ms)return;
  if(still){
@@ -28,8 +28,10 @@ export function playAtFurniture(host,svg,ms,still,id){
  if(!matrix)return;
  host.classList.add('ring-rider','greeting-smile');
  host.dataset.playingAt=id;
+ // Cancellation removes the motion without announcing a completed game.
+ const finish=()=>{cancelRide();onComplete?.()};
  if(id!=='rug'){
-  const clear=performMove(host,svg,id,ms,cancelRide);
+  const clear=performMove(host,svg,id,ms,finish);
   stop=()=>{stop=null;clear();delete host.dataset.playingAt;host.classList.remove('ring-rider','greeting-smile');};
   return;
  }
@@ -69,5 +71,5 @@ export function playAtFurniture(host,svg,ms,still,id){
   orbit.cancel();size.cancel();rim.cancel();
   host.classList.remove('ring-rider','greeting-smile');
  };
- orbit.onfinish=stop;
+ orbit.onfinish=finish;
 }

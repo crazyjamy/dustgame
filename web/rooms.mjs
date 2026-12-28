@@ -1,3 +1,4 @@
+import {skyLimits} from './one-sky.mjs?v=galaxy-stories-100-20261213';
 import {guestLevel,visitors,makeVisit,validateVisits} from './guest-memories.mjs?v=galaxy-stories-100-20261213';
 export const LEGACY_ROOMS=[
  {name:'첫빛 성단',cost:0,bonus:0,color:'#f2f2e9',capacity:6,storage:20,storyTitle:'처음 펼친 성단 지도',story:'루미가 펼친 사진에는 별이 여럿 함께 빛났어요. 이런 별들이 중력으로 묶인 집단을 성단이라고 해요. 솔라는 사진 옆에 앞으로 만날 친구들의 자리를 남겨 두었어요.'},
@@ -67,8 +68,8 @@ export function initRoomGrowth(s){
  if(!Number.isInteger(p.decor)||p.decor!==0&&!p.claimed.includes(p.decor)||p.claimed.some(n=>!p.read.includes(n)))throw Error('invalid room decor');
  return s;
 }
-export function currentRoom(s){const base=ROOMS[s.roomLevel-1],p=s.roomGrowth,legacy=LEGACY_ROOMS[p?.legacyTheme],preserve=legacy&&base.theme<p.legacyTheme;return {...base,name:preserve?legacy.name:base.name,color:preserve?legacy.color:base.color,bonus:Math.max(base.bonus,p?.legacyBonus||0),storage:Math.max(base.storage,p?.legacyStorage||0)};}
-export const roomCapacity=s=>ROOMS[s.roomLevel-1].capacity;
+export function currentRoom(s){const base=ROOMS[s.roomLevel-1],p=s.roomGrowth,legacy=LEGACY_ROOMS[p?.legacyTheme],preserve=legacy&&base.theme<p.legacyTheme;return {...base,name:preserve?legacy.name:base.name,color:preserve?legacy.color:base.color,bonus:Math.max(base.bonus,p?.legacyBonus||0),storage:Math.max(base.storage,p?.legacyStorage||0),...(s.oneSky?skyLimits(s):{})};}
+export const roomCapacity=s=>s.oneSky?skyLimits(s).capacity:ROOMS[s.roomLevel-1].capacity;
 export const storageCapacity=s=>currentRoom(s).storage;
 export const homeCount=s=>s.dusts.filter(d=>!d.stored).length;
 export const storedCount=s=>s.dusts.filter(d=>d.stored).length;

@@ -1369,12 +1369,6 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
  animation-play-state:paused;z-index:36;
 }
 .room-playfield:has(.ring-rider) :is(.life-bubble,.scoot-words){visibility:hidden}
-@media (prefers-reduced-motion:no-preference){
- html:not(.reduce-motion,.simple-effects) .care-mode .room-dust.near-favorite.selected .life-bubble:not(:empty){
-  animation:ring-speech-out var(--motion-duration-medium2) var(--motion-easing-state) var(--motion-toast-read-time) forwards;
- }
-}
-@keyframes ring-speech-out{to{opacity:0;visibility:hidden}}
 #dustPopup #furnitureActions [data-furniture-play]{width:100%;max-width:none;margin-block:var(--space-related);overflow-wrap:anywhere}
 
 /* Nickname field with a suggestion button beside it. */
@@ -1415,3 +1409,95 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 body:has(.merge-actor) .care-mode .room-dust:not(.merge-source){opacity:.4}
 body:has(#skyMerge) :is(.life-bubble,.care-dock){visibility:hidden}
 #skyMerge.result-above .merge-tray{top:calc(env(safe-area-inset-top) + 4rem);bottom:auto;border-radius:var(--radius-card)}
+
+/* The horizon moves more slowly than the foreground. */
+.room-playfield.one-sky{touch-action:none;overflow:clip}
+.one-sky [data-beyond]{pointer-events:none!important}
+.one-sky [data-beyond] .life-bubble{visibility:hidden!important}
+.one-sky [data-clipped]{visibility:hidden!important}
+.galaxy-sky .planet-arc{
+ position:absolute;left:-110%;top:57%;width:320%;height:114%;
+ border:1px solid;border-radius:var(--radius-circle);pointer-events:none;
+}
+.galaxy-sky:has(> .planet-arc) .level-horizon ~ .gl-art{clip-path:none}
+@media(prefers-reduced-motion:no-preference){
+html:not(.reduce-motion) .galaxy-sky .planet-arc{translate:var(--planet-shift,0px) 0}
+html:not(.reduce-motion) .galaxy-sky:has(+ .app-shell .one-sky:not([data-wide])) :is(.level-horizon,.gl-art){
+ will-change:transform;scale:1.16 1;translate:var(--sky-depth,0%) 0;
+}
+}
+.one-sky:not([data-wide]) :is(.birth-glow,.birth-slot,.night-figure,.galaxy-portal,.room-speck,.room-growth-ornament){
+ margin-left:var(--sky-shift);
+}
+.one-sky[data-scrolling] :is(.rg-prop,.room-speck,.selection-aura),
+.galaxy-sky:has(+ .app-shell .one-sky[data-scrolling]) :is(.gl-sparks,.gl-trails) i{animation-play-state:paused!important}
+.one-sky[data-scrolling] .daily-sparkle-drops{visibility:hidden!important;pointer-events:none!important}
+.one-sky::before{
+ content:"";position:absolute;inset:0 -30%;pointer-events:none;translate:calc(var(--sky-shift) * .28) 0;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--color-surface-container-lowest) 45%,transparent),transparent 38% 62%,color-mix(in srgb,var(--color-surface-container-lowest) 45%,transparent)),
+ radial-gradient(ellipse at 30% 26%,color-mix(in srgb,var(--color-surface) 40%,transparent),transparent 68%);
+ opacity:var(--mist);
+}
+.one-sky .room-placement>small{display:none}
+.topbar:has(.sky-beacon){position:relative}
+.topbar .sky-beacon{
+ position:absolute;z-index:2;top:100%;left:50%;translate:-50% 0;
+ width:min(52%,240px);height:var(--size-reading-target);color:var(--color-text-primary);
+ opacity:0;pointer-events:none;transition:opacity var(--motion-duration-medium1);
+}
+.topbar .sky-beacon[hidden]{display:none}
+.topbar .sky-beacon:is([data-lit],:has(:focus-visible)){
+ opacity:1;transition-duration:var(--motion-duration-short2);
+}
+.topbar .sky-beacon[data-lit] .sky-pan{pointer-events:auto}
+.sky-beacon .sky-pan{
+ position:absolute;inset:-4px 0 auto;appearance:none;inline-size:100%;block-size:100%;
+ margin:0;padding:0;border:0;opacity:0;cursor:ew-resize;touch-action:none;
+}
+.sky-beacon .sky-pan::-webkit-slider-thumb{appearance:none;width:var(--sky-window);height:var(--size-reading-target)}
+.sky-beacon .sky-pan::-moz-range-thumb{width:var(--sky-window);height:var(--size-reading-target);border:0}
+.sky-beacon span{
+ pointer-events:none;position:absolute;top:0;left:0;right:0;height:1px;
+ background:linear-gradient(90deg,transparent,color-mix(in srgb,currentColor 30%,transparent) 20% 80%,transparent)
+}
+.sky-beacon span::before,.sky-beacon span::after{
+ content:"";position:absolute;top:50%;left:calc((100% - var(--sky-window)) * var(--sky-progress));
+ width:var(--sky-window);translate:0 -50%;border-radius:var(--radius-pill)
+}
+.sky-beacon span::before{
+ height:16px;background:radial-gradient(ellipse,var(--color-sparkle-glow),transparent 70%);
+}
+.sky-beacon span::after{
+ height:3px;background:linear-gradient(90deg,transparent,var(--color-sparkle-glow) 12%,currentColor 43% 57%,var(--color-sparkle-glow) 88%,transparent);
+}
+.sky-beacon:has(:focus-visible) span{outline:1px solid currentColor;outline-offset:var(--space-caption)}
+@media(prefers-reduced-motion:reduce){.topbar .sky-beacon{transition:none}}
+.app-shell .one-sky .room-dust.story-speaking.selected .life-bubble:not(:empty){
+ --speech-width:min(var(--speech-hug,220px),220px,72cqw);
+ padding:var(--space-caption) var(--space-related);
+ text-align:center;
+}
+@media(max-height:640px){
+ .app-shell .one-sky .room-dust.story-speaking.selected:not(.pickup-space,[data-speech-below="true"]) .life-bubble:not(:empty){
+  bottom:calc(50% + 32px);
+ }
+}
+
+.app-shell .care-mode .room-dust .life-bubble:empty{display:none!important}
+.app-shell .care-mode .room-dust .life-bubble[data-speaking]{
+ display:block!important;position:absolute;pointer-events:none;
+ --speech-width:min(var(--speech-hug,220px),220px,72cqw);
+ width:var(--speech-width);max-width:none;min-width:0;box-sizing:border-box;
+ left:calc(50% + clamp(12px - var(--room-x),0px - var(--speech-width) / 2,100cqw - var(--room-x) - var(--speech-width) - 12px));
+ top:auto;bottom:calc(100% + 5px);translate:0 0;
+}
+.app-shell .care-mode .room-dust[data-speech-below="true"] .life-bubble[data-speaking]{top:calc(100% + 5px);bottom:auto}
+.app-shell .care-mode .room-dust .life-bubble[data-speaking],.room-playfield #dustPopup .touch-words{
+ background:var(--color-surface-raised);color:var(--color-text-primary);border-radius:var(--radius-field);
+ text-align:center;line-height:var(--line-height-155);padding:var(--space-caption) var(--space-related);
+ white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+}
+.room-playfield #dustPopup .touch-words{
+ position:absolute;z-index:31;left:50%;translate:-50% 0;pointer-events:none;
+ width:max-content;max-width:min(88cqw,280px);font-size:var(--text-body);
+}

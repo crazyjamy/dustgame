@@ -16,7 +16,7 @@ async function open({width,n=3,pos={},en=false,reduce=false,mutate='',xp=4}){
  await page.evaluate(({KEY,SPECIES,n,pos,en,mutate,xp})=>{
   const s=JSON.parse(localStorage.getItem(KEY));
   for(let uid=2;uid<=n;uid++)s.dusts.push({uid,id:SPECIES[(uid-1)%10],stored:false,nickname:'',readStories:[],xp});
-  s.nextUid=n+1;if(n>5)s.roomLevel=25;
+  s.nextUid=n+1;s.roomLevel=Math.max(s.roomLevel,Math.ceil(n/2));
   Object.assign(s.roomPositions.dust,pos);
   if(mutate)new Function('s',mutate)(s);
   localStorage.setItem(KEY,JSON.stringify(s));
@@ -96,7 +96,7 @@ const cases={
  },
  async dense(){
   // The selected star of a 50-star room gets space; the rest of the grid stays still.
-  const page=await open({width:320,n:50});
+  const page=await open({width:320,n:50,pos:{1:{x:50,y:50},4:{x:50,y:50}}});
   const uids=Array.from({length:50},(_,i)=>i+1),spots=()=>page.evaluate(()=>[...document.querySelectorAll('.room-dust')].map(e=>[e.style.left,e.style.top].join()));
   const a=await spots(),r0=await reach(page,uids);
   await page.waitForTimeout(8500);

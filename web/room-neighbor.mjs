@@ -14,7 +14,7 @@ export function nearestFriend(state,uid,available=()=>true){
  for(const entry of scene.values()){
   const {d,spot,near}=entry;
   if(d.uid===uid||!eligibleEmotion(d)||near||starZone(d)!==starZone(source.d))continue;
-  const gap=friendDistance(source.spot,spot);
+  const gap=friendDistance(source.world||source.spot,entry.world||spot);
   if(!Number.isFinite(gap)||gap>distance||(gap===distance&&d.uid>best.uid))continue;
   const key=uid<d.uid?uid+':'+d.uid:d.uid+':'+uid;
   if(!known.includes(key)||!available(d.uid))continue;

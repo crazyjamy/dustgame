@@ -197,6 +197,7 @@
   --motion-postcard-touch-linger: var(--motion-state);
   --motion-tooltip-hover-wait: var(--motion-duration-medium3);
   --motion-tooltip-leave-grace: var(--motion-duration-short3);
+  --motion-sky-greeting: 3000ms;
   --motion-toast-read-time: 2500ms;
   --motion-scroll-to-target: smooth;
   --motion-refresh-hint: var(--motion-duration-short2) var(--motion-easing-settle);

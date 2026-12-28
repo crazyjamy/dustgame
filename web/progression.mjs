@@ -1,6 +1,6 @@
 import{mergeCandidates}from'./dust-engine.mjs?v=galaxy-stories-100-20261213';
 import{DUSTS}from'./dust-data.mjs?v=galaxy-stories-100-20261213';
-import{ROOMS,ROOM_CHAPTERS,hasHomeSpace,hasStorageSpace}from'./rooms.mjs?v=galaxy-stories-100-20261213';
+import{currentRoom,ROOMS,ROOM_CHAPTERS,hasHomeSpace,hasStorageSpace}from'./rooms.mjs?v=galaxy-stories-100-20261213';
 import{isAway}from'./adventures.mjs?v=galaxy-stories-100-20261213';
 import{completedSpecies,farewellStatus,remainingSpecies}from'./star-lifecycle.mjs?v=galaxy-stories-100-20261213';
 import{goldProduction,FAIRY_PRICE}from'./economy.mjs?v=galaxy-stories-100-20261213';
@@ -81,9 +81,9 @@ export function nextGoal(s,now=Date.now()){
  if(s.adventureCount===0)return {id:'adventure',title:'루미와 첫 랜덤 탐험 떠나기',description:'루미의 수첩에서 별을 보내요. 돌아오는 길에 엽서가 도착할 수도 있어요.',reward:'골드 · 탐험 재료',action:'adventure',cta:'탐험 수첩 열기',currency:'free',cost:0,have:0,missing:0};
  if(s.roomLevel>=2&&!s.fairyOwned)return sparkleGoal({id:'fairy',title:'골드 모으는 요정 모아 만나기',description:'은하계에 찾아온 모아를 누르면 준비된 골드를 한 번에 받아요.',reward:'요정 모아 · 골드 모두 받기',action:'shop',cta:s.sparkles>=FAIRY_PRICE?'작은 상점으로':'반짝이 모으러 가기'},FAIRY_PRICE);
  if(s.roomLevel<ROOMS.length){
-  const next=ROOMS[s.roomLevel],chapter=ROOM_CHAPTERS.find(c=>c.level>s.roomLevel);
+  const next=currentRoom({...s,roomLevel:s.roomLevel+1}),chapter=ROOM_CHAPTERS.find(c=>c.level>s.roomLevel);
   const goal={id:'room',title:`은하계 Lv.${next.level} · ${next.capacity}마리의 자리`,
-   description:'별이 머물 자리가 두 곳 늘어나요.',milestone:chapter,
+   description:next.capacity===currentRoom(s).capacity?'은하계의 먼지가 조금 걷혀요.':'별이 머물 자리가 두 곳 늘어나요.',milestone:chapter,
    action:'room'};
   if(next.goldCost) return {...goal,currency:'choice',cta:'확장 비용 보기'};
   return sparkleGoal({...goal,cta:s.sparkles>=next.cost?'다음 은하계 살펴보기':'반짝이 모으러 가기'},next.cost);

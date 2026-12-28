@@ -11,8 +11,10 @@ async function check(width){
  await p.goto(url,{waitUntil:'domcontentloaded'});
  await p.tap('#beginPlaying');await p.waitForTimeout(650);
  const snap=async id=>{if(process.env.CAPTURE_DIR)await p.screenshot({path:process.env.CAPTURE_DIR+'/'+width+'-'+id+'.png'})};
+ const fromStorage=process.argv.includes("--stored");
  const s=sceneState(normalizeScene({mode:'merge',star:'crumb',rank:3}));
  s.roomPositions.dust={1:{x:30,y:32},2:{x:70,y:48}};
+ if(fromStorage)s.dusts[1].stored=true;
  await p.evaluate(({s,width})=>{
   localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
   localStorage.setItem('tiny-dust-settings-v1',JSON.stringify({...JSON.parse(localStorage.getItem('tiny-dust-settings-v1')),version:1,volume:35,visualEffects:true,introSeen:true,motionReduced:false,sound:false,language:width===1280?'en':'ko'}));
@@ -23,6 +25,7 @@ async function check(width){
  await p.tap('.room-dust[data-dust="1"]');
  await p.tap('[data-open-merge="1"]');
  await snap('list');
+ if(fromStorage)assert.match(await p.innerText('[data-merge-preview]'),/보관함|Storage/);
  await p.tap('[data-merge-preview]');
  await p.tap('[data-swap-merge]');
  await p.tap('[data-back-merge]');
@@ -59,6 +62,10 @@ async function check(width){
  await snap('result');
  assert.equal(await p.locator('#modal:visible').count(),0);
  const after=await save();
+ if(fromStorage){
+  assert.equal(after.dusts[0].stored,false);
+  assert.deepEqual(after.roomPositions.dust[2],{x:30,y:32});
+ }
  assert.deepEqual(after.dusts.map(d=>[d.uid,d.xp,d.readStories]),[[2,6,[0,1]]]);
  await p.tap('[data-chapter]');
  await p.waitForSelector('#modal:visible');

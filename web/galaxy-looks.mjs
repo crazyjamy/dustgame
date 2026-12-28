@@ -42,6 +42,7 @@ export function changeLook(s,group,id,buy=false){
  const equipped={...wear};
  if(item)equipped[group]=id;else delete equipped[group];
  if(needsGold)s.gold-=item.cost;
+ if(s.oneSky){s.galaxyLooks={owned:needsGold?[...owned,id]:owned,wear:equipped};return true}
  // Freeze the shared look from older saves before editing any zone.
  const first=s.galaxyLooks?.wear??{},z=currentZone(s);
  const byZone=s.galaxyLooks?.byZone??Object.fromEntries(
@@ -83,16 +84,16 @@ export function studioView(s,group,id,confirm,t){
  const action=id===active?t('사용 중','In use'):price?money(price)+t(' · 구매하기',' · Buy'):t('적용하기','Apply');
  return `<section class="gl-studio" data-card-surface="group" data-card-layout="related">
   <div class="gl-tabs" role="group" aria-label="${t('꾸미기 분류','Categories')}">${tabs}</div>
-  <div class="gl-preview" aria-live="polite" aria-atomic="true">${skyArt(preview)}<small data-card-part="meta" translate="no">${escapeText(zoneTitle(s,currentZone(s),t))} · ${id===active?t('사용 중','In use'):t('미리보기','Preview')}</small><strong data-card-part="title">${title(chosen)}</strong></div>
+  <div class="gl-preview" aria-live="polite" aria-atomic="true">${skyArt(preview)}<small data-card-part="meta" translate="no">${s.oneSky?t('은하계','Galaxy'):escapeText(zoneTitle(s,currentZone(s),t))} · ${id===active?t('사용 중','In use'):t('미리보기','Preview')}</small><strong data-card-part="title">${title(chosen)}</strong></div>
   ${confirm?'':`<div class="gl-options">${options}</div>`}
   <div class="gl-wallet" data-card-part="meta"><span>${t('보유 ','Balance ')}${money(s.gold)}</span><span data-short="${!canAfford}">${summary}</span></div>
   ${confirm?`<p data-card-part="description">${t('〈'+title(chosen)+'〉 · '+money(price)+'로 구매하고 바로 적용할까요?','Buy and apply '+title(chosen)+' for '+money(price)+'?')}</p><div class="gl-decide" data-card-part="actions"><button data-card-part="action" class="button secondary" data-look-cancel>${t('취소','Cancel')}</button><button data-card-part="action" class="button primary" data-look-commit="${id}">${t('구매 확정','Confirm purchase')}</button></div>`:`<button data-card-part="action" type="button" class="button primary full" data-look-action="${id}" ${id===active||!canAfford?'disabled':''}>${action}</button>`}
-  <small class="gl-note" data-card-part="meta">${t('현재 공간에만 적용해요. 구매한 장식은 모든 공간에서 무료로 다시 쓸 수 있어요.','Changes apply to this zone only. Reuse purchases in any zone for free.')}</small>
+  <small class="gl-note" data-card-part="meta">${s.oneSky?t('구매한 장식은 언제든 다시 쓸 수 있어요.','Reuse purchased decorations anytime.'):t('현재 공간에만 적용해요. 구매한 장식은 모든 공간에서 무료로 다시 쓸 수 있어요.','Changes apply to this zone only. Reuse purchases in any zone for free.')}</small>
  </section>`;
 }
 
 // All entries reference real unlocks. A quest can still require another action.
-export function roadmap({chapters,furniture,gates,upgrades,limit,t,translate,routes=[],routeGate}){
+export function roadmap({oneSky=false,chapters,furniture,gates,upgrades,limit,t,translate,routes=[],routeGate}){
  const levels=new Map();
  const add=(level,label)=>{
   if(!levels.has(level))levels.set(level,[]);
@@ -104,7 +105,7 @@ export function roadmap({chapters,furniture,gates,upgrades,limit,t,translate,rou
  for(const route of routes){const gate=routeGate(route.id);if(gate>1)add(gate,translate(route.name)+t(' 열림',' opens'));}
  for(const c of chapters){
   add(c.level,translate(c.title));
-  if(zoneCount(c.level)>zoneCount(c.level-1))add(c.level,t('공간 '+zoneCount(c.level)+' 열림','Zone '+zoneCount(c.level)+' opens'));
+  if(oneSky)add(c.level,t('먼지가 걷혀요','The dust clears'));else if(zoneCount(c.level)>zoneCount(c.level-1))add(c.level,t('공간 '+zoneCount(c.level)+' 열림','Zone '+zoneCount(c.level)+' opens'));
  }
  for(const f of furniture)add(gates[f.id],translate(f.name)+t(' 획득 임무',' quest'));
  upgrades.forEach((level,i)=>{if(i>=2)add(level,t('설치물 강화 Lv.','Furniture upgrades Lv.')+i);});

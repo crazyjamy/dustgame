@@ -204,6 +204,8 @@ try{
   if(floor){
    const button=page.locator('[data-daily-sparkle="1"]');
    const point=toPlanetScreen(s.dailySparkles.drops[0]);
+   // The wide fixture shows three regions. This drop belongs to the centre one.
+   if(width===1280)point.x=(100+point.x)/3;
    const inspect=async()=>{
     const r=await button.evaluate((b,p)=>{
      const a=b.parentElement.getBoundingClientRect(),c=b.getBoundingClientRect();

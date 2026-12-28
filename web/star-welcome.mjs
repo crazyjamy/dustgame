@@ -65,6 +65,7 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
  const center=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2-rect.left,r.top+r.height/2-rect.top]}
  const actors=new Map()
  for(const host of field.querySelectorAll('.room-dust[data-dust]')){
+  if(host.hasAttribute('data-beyond'))continue;
   actors.set(Number(host.dataset.dust),{host,point:center(host)})
  }
  const obstacles=[...field.querySelectorAll('button:not(.room-dust)')].filter(b=>b.offsetWidth).map(center)

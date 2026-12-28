@@ -111,4 +111,10 @@ test('previous entries put stars beside plain descriptions and count repeated li
  assert.match(rows[3],/솔라의 작은 고마움[\s\S]*반짝이 \+2/);
  assert.match(rows[4],/<away>/);
  assert.doesNotMatch(html,/부재 중 이야기|둘이 함께한 첫 순간|notification-row/);
+ for(const entry of journal)if(entry.kind!=='offline')entry.seen=false;
+ vm.runInNewContext('lifeBook()',ctx);
+ const news=html.split('<section ').find(x=>x.includes('새 소식'));
+ assert.equal(news.split('<li class="away-story">').length-1,2);
+ assert.match(news,/needs-review/);
+ assert.doesNotMatch(news,/둘이 함께한 첫 순간|notification-row/);
 });

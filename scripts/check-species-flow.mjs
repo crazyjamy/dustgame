@@ -54,7 +54,7 @@ try{
     wide:[...e.querySelectorAll('*')].filter(x=>x.scrollWidth>x.clientWidth+2&&getComputedStyle(x).overflowX!=='visible'&&!x.closest('svg,select')).map(x=>x.className),
     ko:document.documentElement.lang==='en'?(e.innerText.match(/[가-힣]+/g)||[]):[]};},root);
    // 글자와 여백 가이드의 크기만 쓴다. 13px은 카드 하단 버튼에만 허용한다.
-   const odd=await p.evaluate(root=>[...document.querySelector(root).querySelectorAll('*')].filter(e=>e.checkVisibility()&&!e.closest('svg,select,.random-seed')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>[parseFloat(getComputedStyle(e).fontSize),e]).filter(([size,e])=>![12,14,16,18].includes(size)&&!(size>=20&&size<=24)&&!(size===13&&e.closest('.theme-goal-actions,.storage-actions'))).map(([size,e])=>size+' '+e.textContent.trim().slice(0,24)),root);
+   const odd=await p.evaluate(root=>[...document.querySelector(root).querySelectorAll('*')].filter(e=>e.checkVisibility()&&!e.closest('svg,select')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>[parseFloat(getComputedStyle(e).fontSize),e]).filter(([size,e])=>![12,14,16,18].includes(size)&&!(size>=20&&size<=24)&&!(size===13&&e.closest('.theme-goal-actions,.storage-actions'))).map(([size,e])=>size+' '+e.textContent.trim().slice(0,24)),root);
    assert.deepEqual(odd,[],label+' 가이드에 없는 글자 크기');
    // 짧은 이름은 단어 중간에서 끊기지 않고 자기 칸 안에 들어간다.
    const cut=await p.evaluate(root=>[...document.querySelector(root).querySelectorAll('.star-stages span')].filter(e=>e.childElementCount===0&&e.checkVisibility()).filter(e=>{const r=document.createRange(),t=e.firstChild;return t&&t.data.split(' ').some((w,i,a)=>{const from=a.slice(0,i).join(' ').length+(i?1:0);r.setStart(t,from);r.setEnd(t,from+w.length);return r.getClientRects().length>1||r.getBoundingClientRect().width>e.parentElement.getBoundingClientRect().width+.5;});}).map(e=>e.textContent),root);
@@ -83,21 +83,27 @@ try{
   await p.tap('nav [data-page="collection"]');await p.tap('[data-species="crumb"]');await p.tap('[data-species-stars="crumb"]');
   await p.tap('[data-visit-star="1"]');await p.waitForSelector('#dustPopup .care-dock');
   // 테마 노트에서 핀 → 별 만나기에서 재료 채우기 → 부족분 구매 → 탄생 → 다음 추천
-  const mixOpen=()=>p.evaluate(()=>document.querySelector('#glowTrigger').click());
-  const values=()=>p.$$eval('#mixContent select',e=>e.map(x=>x.value));
-  await load(null,200);
+  const hidden=()=>p.waitForSelector('#modal.hidden',{state:'attached'});
+  const picked=()=>p.$$eval('#mixContent [data-pick][aria-pressed="true"]',e=>e.map(x=>x.dataset.value));
   const mains=()=>p.locator('#mixContent .button.primary').count();
-  await mixOpen();await p.waitForSelector('.goal-row');await snap('5-suggested');await ok('처음','#mixContent');
-  assert.equal(await mains(),1);assert.equal(await p.locator('#mixContent button').count(),3,'추천, 랜덤, 재료로 고르기');assert.equal(await p.locator('#mixContent select').count(),0);
-  await p.tap('#mixMode');await p.waitForSelector('#mixContent select');assert.equal(await p.locator('#summon:disabled').count(),1);await snap('5b-picking');await ok('재료 고르기','#mixContent');
-  await p.selectOption('#pick-group','daily');await p.selectOption('#pick-rarity','common');await p.selectOption('#pick-essence','moon');await p.waitForSelector('#summon:not(:disabled)');await snap('5c-ready');
-  await p.tap('#recipeToggle');await p.waitForSelector('#mixRecipes:not([hidden])');await snap('5d-journal');await ok('조합 수첩','#mixContent');
-  await p.tap('#mixRecipes [data-recipe="pink"]');await p.waitForSelector('#mixRecipes',{state:'hidden'});assert.deepEqual(await values(),['pop','common','spark']);
-  await p.tap('#mixMode');await p.waitForSelector('#mixContent select',{state:'detached'});assert.equal(await p.locator('#summon:not(:disabled)').count(),1);
-  await ok('추천','#modal .goal-row');
-  assert.equal(await p.locator('.goal-row.is-pinned,.goal-row[data-recipe]').count(),0);
-  await p.tap('.goal-row');await p.waitForSelector('#modal [data-collect-target="soot"]');
-  await p.tap('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});
+  const glow=()=>p.locator('#glowTrigger small').innerText();
+  // 은하계의 글자와 자리: 서로, 그리고 별의 말풍선과 겹치지 않고 화면 안에 있다.
+  const sky=async label=>{const bad=await p.evaluate(()=>{const box=e=>e.getBoundingClientRect(),out=[],items=[...document.querySelectorAll('.birth-slot,.birth-goal,#glowTrigger')];
+    const near=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+    items.forEach((e,i)=>{const r=box(e);if(r.left<0||r.right>innerWidth)out.push('화면 밖 '+e.className);if(Math.min(r.width,r.height)<44)out.push('작음 '+e.className);items.slice(i+1).forEach(o=>{if(near(r,box(o)))out.push(e.className+' × '+o.className);});
+     for(const o of document.querySelectorAll('.life-window,.adventure-keeper,.life-bubble,#roomQuestGuide,.night-figure'))if(o.checkVisibility()&&(o.textContent.trim()||o.matches('.night-figure'))&&near(r,box(o)))out.push(e.className+' × '+o.className);});return out;});assert.deepEqual(bad,[],label+' 겹침');};
+  await load(null,200);
+  assert.equal(await p.locator('.birth-slot').count(),3);assert.equal(await p.locator('.birth-goal').count(),0,'목표가 없으면 아무 별도 띄우지 않는다');
+  await sky('은하계');await snap('5-room');await ok('은하계','.room-playfield #glowTrigger');
+  await p.tap('.birth-slot.is-rarity');await p.waitForSelector('#mixContent');
+  assert.equal(await p.locator('#mixContent [data-pick]').count(),12,'재료 12가지를 접지 않는다');assert.equal(await p.locator('#placeMix:disabled').count(),1);
+  assert.equal(await p.evaluate(()=>document.activeElement.dataset.pick),'rarity');await snap('5b-picking');await ok('재료 고르기','#mixContent');
+  await p.tap('#pick-daily');await p.tap('#pick-common');assert.deepEqual(await picked(),['daily','common']);await p.tap('#pick-common');assert.deepEqual(await picked(),['daily'],'다시 누르면 빠진다');
+  await p.tap('#pick-common');await p.tap('#pick-moon');await p.waitForSelector('#placeMix:not(:disabled)');await snap('5c-ready');await ok('재료 준비','#mixContent');
+  await p.tap('#recipeToggle');await p.waitForSelector('#mixRecipes');await snap('5d-journal');await ok('조합 수첩','#mixContent');
+  await p.tap('#mixRecipes [data-recipe="pink"]');await p.waitForSelector('#mixRecipes',{state:'detached'});assert.deepEqual(await picked(),['pop','common','spark']);
+  await p.tap('#placeMix');await hidden();assert.equal(await p.locator('.birth-slot.is-set').count(),3);await sky('재료 놓음');await snap('5e-placed');
+  await p.tap('.birth-slot.is-group');await p.tap('#clearMix');assert.deepEqual(await picked(),[]);await p.tap('#modal .close');await hidden();assert.equal(await p.locator('.birth-slot.is-set').count(),0);
   await p.tap('nav [data-page="collection"]');await p.tap('[data-collection-tab="themes"]');
   await p.tap('#theme-card-neighbors [data-collect-target]');
   await p.waitForSelector('#theme-card-neighbors [data-recipe="soot"]');
@@ -110,24 +116,28 @@ try{
   for(let n=0;n<8&&!await p.locator('#goalPanel .goal-row').count();n++)await p.tap('[data-nari-next]');
   assert.equal(await p.locator('#goalPanel .goal-row.is-pinned').count(),1);await snap('9-nari-goal');await ok('나리 목표','#goalPanel');
   await p.tap('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});
-  await mixOpen();await p.waitForSelector('.goal-row.is-pinned');
-  assert.deepEqual(await values(),[],'창을 열기만 하면 랜덤이 기본이다');await snap('10-pinned');
-  await p.tap('.goal-row');await p.waitForSelector('[data-bundle]');
-  assert.deepEqual(await values(),['daily','rare','leaf']);
-  assert.equal(await p.evaluate(()=>document.activeElement.hasAttribute('data-bundle')),true);
-  assert.equal(await mains(),1);await snap('11-filled');await ok('별 만나기','#mixContent');
-  await p.tap('[data-bundle]');await p.waitForSelector('#summon:not(:disabled)');
-  assert.deepEqual(await values(),['daily','rare','leaf']);await p.waitForSelector('[data-bundle]',{state:'detached'});
-  await p.tap('#summon');
+  await p.waitForSelector('.birth-goal[data-recipe="soot"]');assert.equal(await glow(),lang==='en'?'Meet a surprise star':'랜덤으로 만나기','목표가 있어도 재료를 놓기 전에는 랜덤이다');
+  await sky('목표');await snap('10-pinned');await ok('목표','.birth-goal');
+  await p.tap('.birth-goal');await p.waitForSelector('[data-bundle]');
+  assert.deepEqual(await picked(),['daily','rare','leaf']);
+  assert.equal(await mains(),1);await snap('11-filled');await ok('조합 재료','#mixContent');
+  await p.tap('[data-bundle]');await p.waitForSelector('#placeMix:not(:disabled)');
+  assert.deepEqual(await picked(),['daily','rare','leaf']);await p.tap('#placeMix');await hidden();
+  await p.waitForSelector('#glowTrigger.is-ready .silhouette');assert.equal(await p.locator('.birth-goal').count(),0);await sky('목표 재료 놓음');await snap('11b-placed');
+  await p.tap('#glowTrigger');await p.waitForSelector('#glowTrigger.busy');assert.equal(await p.locator('.birth-slot').count(),0,'태어나는 동안 자리를 숨긴다');
+  assert.equal(await p.locator('#modal.hidden').count(),1,'팝업 없이 태어난다');
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).collectionBook.discovered.includes('soot'));
   await p.waitForTimeout(900);await snap('12-born');
-  await p.reload({waitUntil:'load'});await p.waitForTimeout(500);
-  await mixOpen();await p.waitForSelector('.goal-row[data-detail="violet"]');
+  await p.reload({waitUntil:'load'});await p.waitForSelector('#glowTrigger');assert.equal(await p.locator('.birth-goal,.birth-slot.is-set').count(),0);
+  // 빈 채로 빛을 누르면 재료를 쓰지 않고 랜덤 별이 바로 태어난다.
+  await load(null,200);const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1'))),was=await read();
+  await p.tap('#glowTrigger');await p.waitForFunction(n=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).dusts.length===n,was.dusts.length+1);
+  assert.deepEqual((await read()).materials,was.materials);
   // 반짝이가 모자라면 살 수 없고 별 쓰다듬기로 안내한다. 단서 창에서는 목표를 풀 수 있다.
   await load('soot',0);
-  await mixOpen();await p.tap('.goal-row');await p.waitForSelector('#mixContent [data-guide-pet]');assert.equal(await mains(),1);
+  await p.tap('.birth-goal');await p.waitForSelector('#mixContent [data-guide-pet]');assert.equal(await mains(),1);
   assert.equal(await p.locator('#mixContent [data-bundle]').count(),0);await snap('13-short');await ok('반짝이 부족','#mixContent');
-  await p.tap('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});
+  await p.tap('#modal .close');await hidden();
   await p.tap('nav [data-page="collection"]');await p.tap('.dust-tile.is-goal');await p.waitForSelector('#modal [data-clear-target]');await snap('14-clue');await ok('단서','#modal .detail-collect-target');
   await p.tap('#modal [data-clear-target]');await p.waitForSelector('#modal [data-collect-target="soot"]');
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).collectionBook.target===null);

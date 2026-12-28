@@ -47,27 +47,33 @@ const mains=p=>p.locator('#mixContent .button.primary').count();
 const jobs=[];for(const lang of ['ko','en'])jobs.push(
  // 첫 방문: 나리의 안내대로 무료 별을 만나고, 둘째 별 안내가 같은 별의 재료를 채운 채 열린다.
  ['first',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');assert.equal(await p.locator('#goalPanel .goal-row').count(),0,'첫 안내 중에는 목표를 숨긴다');
-  await p.tap('#goalPanel .nari-current-goal .button.primary, #goalPanel .button.primary');await p.waitForSelector('#mixContent');await h.snap('2-mix');assert.equal(await mains(p),1);assert.equal(await p.locator('#mixContent .goal-row').count(),0,'첫 안내에서는 다른 별을 추천하지 않는다');}],
- ['full',lang,async h=>{const {p}=h;await h.mix();await p.waitForSelector('.goal-row.is-pinned');await h.snap('1-mix');await p.tap('.goal-row');await p.waitForSelector('#mixContent select');await h.snap('2-filled');assert.equal(await mains(p),1);
-  await p.tap('#modal .close');await p.waitForTimeout(500);await h.nari();await p.waitForSelector('#goalPanel');await h.snap('3-nari');}],
- ['packed',lang,async h=>{const {p}=h;await h.mix();await p.waitForSelector('#mixContent');await h.snap('1-mix');assert.equal(await p.locator('#summon,#mixMode').count(),0,'자리가 없으면 만날 수 없다');assert.equal(await p.locator('#mixContent .goal-row').count(),0);
+  await p.tap('#goalPanel .nari-current-goal .button.primary, #goalPanel .button.primary');await p.waitForSelector('#modal.hidden',{state:'attached'});await h.snap('2-room');await p.waitForFunction(()=>document.activeElement.id==='glowTrigger');assert.equal(await p.locator('.birth-slot.is-set,.birth-goal').count(),0,'첫 안내에서는 다른 별을 추천하지 않는다');
+  const n=(await h.read()).dusts.length;await p.tap('#glowTrigger');await p.waitForFunction(({k,n})=>JSON.parse(localStorage.getItem(k)).dusts.length===n+1,{k:KEY,n});await p.waitForTimeout(900);await h.snap('3-born');}],
+ // 은하계만 차면 빛이 꺼지고 재료 자리도 숨는다. 재료 창에서 바로 만나고 새 별은 보관함으로 간다.
+ ['full',lang,async h=>{const {p}=h;assert.equal(await p.locator('.birth-slot,.birth-goal').count(),0);await h.snap('0-room');await h.mix();await p.waitForSelector('#summon:not(:disabled)');await h.snap('1-mix');assert.equal(await mains(p),1);
+  for(const id of ['daily','rare','leaf'])await p.tap('#pick-'+id);await h.snap('2-filled');assert.equal(await mains(p),1);
+  await p.tap('#modal .close');await p.waitForTimeout(500);await h.nari();await p.waitForSelector('#goalPanel');await h.snap('3-nari');await p.tap('#modal .close');await p.waitForTimeout(500);
+  await h.mix();await p.waitForSelector('#mixContent');if(await p.locator('#clearMix').count())await p.tap('#clearMix');await p.tap('#summon');await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).dusts.some(d=>d.stored),KEY);}],
+ ['packed',lang,async h=>{const {p}=h;await h.mix();await p.waitForSelector('#mixContent');await h.snap('1-mix');assert.equal(await p.locator('#summon,#placeMix').count(),0,'자리가 없으면 만날 수 없다');
   await p.tap('#mixContent .mix-action [data-open-rooms]');await p.waitForSelector('#mixContent',{state:'detached'});await h.snap('2-growth');}],
  ['laterMax',lang,async h=>{const {p}=h;await h.mix();await p.waitForSelector('#mixContent');await h.snap('1-mix');await p.tap('#mixContent .mix-action [data-open-storage]');await p.waitForSelector('#storagePanel');await h.snap('2-storage');}],
  ['allDone',lang,async h=>{const {p}=h;await p.tap('nav [data-page=shop]');await p.locator('#main [data-shop-tab="materials"],#main [data-shop-tab="ingredients"],#main [data-shop-tab="recipe"]').first().tap();await p.tap('#main [data-page=mix]');await p.waitForSelector('#collectionPanel');assert.equal(await p.locator('#mixContent').count(),0,'만날 별이 없으면 도감으로 간다');await h.snap('1-collection');}],
  ['laterFound',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');}],
  ['laterFull',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');}],
- ['found',lang,async h=>{const {p}=h;await h.mix();await p.waitForSelector('#mixContent');assert.equal(await p.locator('.goal-row').count(),0,'만날 새 별이 없으면 추천도 없다');await h.snap('1-mix');await p.tap('#modal .close');await p.waitForTimeout(500);
+ ['found',lang,async h=>{const {p}=h;await h.snap('1-room');
   await h.nari();await p.waitForSelector('#goalPanel');await h.snap('2-nari');await p.tap('#modal .close');await p.waitForTimeout(500);
   await p.tap('nav [data-page=collection]');await p.tap('[data-species=crumb]');await p.waitForSelector('#modal [data-clear-target]');await h.snap('3-species');await p.tap('#modal [data-clear-target]');await p.waitForSelector('#modal [data-clear-target]',{state:'detached'});
   await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).collectionBook.target===null,KEY);}],
  ['foundFree',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');}],
- ['moa',lang,async h=>{const {p}=h;await h.mix();await p.tap('.goal-row');await p.waitForSelector('[data-bundle]');await h.snap('1-discount');const before=await h.read(),total=JSON.parse(await p.getAttribute('[data-bundle]','data-bundle')).total;
-  await p.tap('[data-bundle]');await p.waitForSelector('#summon:not(:disabled)');await p.waitForFunction(({k,n})=>JSON.parse(localStorage.getItem(k)).sparkles===n,{k:KEY,n:before.sparkles-total});
+ ['moa',lang,async h=>{const {p}=h;await p.tap('.birth-goal');await p.waitForSelector('[data-bundle]');await h.snap('1-discount');const before=await h.read(),total=JSON.parse(await p.getAttribute('[data-bundle]','data-bundle')).total;
+  await p.tap('[data-bundle]');await p.waitForSelector('#placeMix:not(:disabled)');await p.waitForFunction(({k,n})=>JSON.parse(localStorage.getItem(k)).sparkles===n,{k:KEY,n:before.sparkles-total});
   // 단서에서 직접 조합하면 재료 칸이 바로 보이고, 뒤로가기로 단서에 돌아온다.
-  await p.tap('#modal .close');await p.waitForTimeout(500);await p.tap('nav [data-page=collection]');await p.tap('.dust-tile[data-detail=violet]');await p.tap('#detailMix');await p.waitForSelector('#mixContent select');await h.snap('2-direct');
-  assert.deepEqual(await p.$$eval('#mixContent select',e=>e.map(x=>x.value)),['','','']);await p.tap('#modal [data-story-back]');await p.waitForSelector('#modal [data-collect-target=violet]');
-  await p.tap('#modal [data-collect-target=violet]');await p.waitForSelector('#modal [data-recipe=violet]');await p.tap('#modal [data-recipe=violet]');await p.waitForSelector('#mixStatus [data-icon=pin]');await h.snap('3-newgoal');
-  await p.evaluate(()=>history.back());await p.waitForSelector('#modal [data-clear-target=violet]');await p.evaluate(()=>history.back());await p.waitForSelector('#modal.hidden',{state:'attached'});assert.equal(await p.locator('.dust-tile.is-goal[data-detail=violet]').count(),1);}],
- ['pending',lang,async h=>{const {p}=h;await h.mix();await p.waitForSelector('#mixContent');await h.snap('1-mix');assert.equal(await p.locator('#mixContent .goal-row,#mixMode,#mixContent select').count(),0);assert.equal(await p.locator('#summon:disabled').count(),1);}]);
+  await p.tap('#modal .close');await p.waitForTimeout(500);await p.tap('nav [data-page=collection]');await p.tap('.dust-tile[data-detail=violet]');await p.tap('#detailMix');await p.waitForSelector('#mixContent');await h.snap('2-direct');
+  assert.equal(await p.locator('#mixContent [aria-pressed=true][data-pick]').count(),0);await p.tap('#modal [data-story-back]');await p.waitForSelector('#modal [data-collect-target=violet]');
+  await p.tap('#modal [data-collect-target=violet]');await p.waitForSelector('#modal [data-recipe=violet]');await p.tap('#modal [data-recipe=violet]');
+  // 재료가 모두 있는 목표는 창을 거치지 않고 은하계의 빛으로 간다.
+  await p.waitForSelector('#modal.hidden',{state:'attached'});await p.waitForSelector('#glowTrigger.is-ready .silhouette');assert.equal(await p.locator('.birth-slot.is-set').count(),3);await h.snap('3-newgoal');}],
+ ['pending',lang,async h=>{const {p}=h;assert.equal(await p.locator('.birth-slot,.birth-goal').count(),0);await p.waitForSelector('#glowTrigger.busy');await h.mix();await p.waitForTimeout(400);assert.equal(await p.locator('#mixContent').count(),0,'태어나는 중에는 다시 눌러도 그대로다');await h.snap('1-room');
+  await p.tap('nav [data-page=shop]');await p.tap('#main [data-shop-tab=materials]');await p.tap('#main [data-page=mix]');await p.waitForSelector('#mixContent');await h.snap('2-mix');assert.equal(await mains(p),0);assert.equal(await p.locator('#mixContent [data-pick]:not(:disabled)').count(),0);}]);
 try{await Promise.all([0,1,2,3].map(async()=>{while(jobs.length)await run(...jobs.shift());}));}finally{await browser.close();}
 assert.deepEqual(failures,[]);console.log('goal edges ok');

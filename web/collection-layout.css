@@ -366,32 +366,78 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  font-size:var(--type-metadata);line-height:var(--line-height-150);white-space:nowrap;border-radius:var(--radius-pill);
  color:var(--color-reward);background:color-mix(in srgb,var(--color-reward) 14%,transparent);
 }
-/* 별 만나기: 미리보기, 재료, 큰 버튼 하나와 방식 바꾸기 순서로 둔다. */
-#mixContent .mix-action {display:grid;gap:var(--space-related);margin-block-start:var(--space-section)}
+/* 조합 재료 창: 재료 12가지를 접지 않고 보여 주고, 결과와 큰 버튼 하나는 아래에 붙여 둔다. */
+#modal .mix-dialog .mix-tools {display:flex;align-items:center;justify-content:space-between;min-height:var(--size-reading-target)}
+#modal .mix-dialog .mix-tools .text-button {display:inline-flex;flex:none;width:auto;height:auto;margin:0;padding-inline:0;white-space:nowrap;background:none;align-items:center;gap:var(--space-caption);min-height:var(--size-reading-target);font-size:var(--text-body);line-height:var(--line-height-160)}
+#modal .mix-dialog .mix-tools .ui-icon {width:1.25rem;height:1.25rem}
+.mix-parts {display:grid;gap:var(--space-panel)}
+#modal .mix-part h3 {margin:0 0 var(--space-related);font-size:var(--type-item-title);line-height:var(--line-height-145);text-align:start}
+.mix-choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-related)}
+#modal .mix-choice {
+ position:relative;display:grid;justify-items:center;align-content:center;gap:var(--space-caption);min-height:4.25rem;margin:0;padding:var(--space-related) var(--space-caption);
+ color:var(--color-text-primary);background:var(--color-surface-inset);border:1px solid transparent;border-radius:var(--radius-card);
+ font-size:var(--text-body);line-height:var(--line-height-145);
+}
+#modal .mix-choice > :is(svg,.material-icon) {width:1.75rem;height:1.75rem;margin:0}
+#modal .mix-choice > small {position:absolute;top:var(--space-caption);right:var(--space-related);margin:0;font-size:var(--type-metadata);line-height:var(--line-height-150);font-variant-numeric:tabular-nums;color:var(--color-text-secondary)}
+#modal .mix-choice.is-empty > :is(svg,.material-icon) {opacity:.5}
+#modal .mix-choice[aria-pressed="true"] {background:var(--color-button-accent);border-color:var(--color-button-on-accent)}
+#modal .mix-choice[aria-pressed="true"] > small {color:var(--color-text-primary)}
+#modal .mix-choice.is-short > small {color:var(--color-reward);font-weight:var(--type-weight-bold)}
+.mix-goal {position:absolute;top:var(--space-caption);left:var(--space-related);color:var(--color-reward)}
+.mix-goal .ui-icon {display:block;width:1rem;height:1rem}
+#mixContent .mix-action {position:sticky;bottom:0;z-index:1;display:grid;gap:var(--space-action);margin-block-start:var(--space-panel);padding-block:var(--space-action);background:var(--popup-surface,var(--color-surface-panel))}
+#mixContent .mix-action::after {content:'';position:absolute;inset:100% 0 calc(-1 * (var(--space-section) + env(safe-area-inset-bottom,0px)));background:inherit}
 #mixContent .mix-action > .button {margin:0}
-#mixContent .mix-action .help-text {margin:0;font-size:var(--text-body);line-height:var(--line-height-160);text-align:center}
-#mixContent .mix-action .text-button {min-height:var(--size-reading-target);justify-self:center;padding-inline:var(--space-action);font-size:var(--text-body)}
-#mixContent .mix-picker {margin-block-start:var(--space-panel)}
-#mixContent .mix-picker > header {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related);min-height:var(--size-reading-target)}
-#mixContent .mix-picker h3 {margin:0;font-size:var(--type-section-title);line-height:var(--line-height-145)}
-#mixContent .mix-picker h3 small {margin-inline-start:var(--space-caption);font-size:var(--type-metadata);line-height:var(--line-height-150);font-weight:var(--type-weight-regular);color:var(--color-text-secondary)}
-#mixContent #recipeToggle {display:inline-flex;align-items:center;gap:var(--space-caption);min-height:var(--size-reading-target);font-size:var(--text-body)}
-#mixContent #recipeToggle .ui-icon {width:1.25rem;height:1.25rem}
-#mixContent .recipe-inputs {margin-block-start:var(--space-related)}
-#mixContent .recipe-inputs {align-items:start}
-#mixContent #mixRecipes {margin-block:var(--space-related) var(--space-panel)}
-#mixContent .mix-picker h3 {text-align:start}
-#mixContent #recipeToggle {flex:none;white-space:nowrap}
-@media (max-width:23.99rem) {#mixContent .mix-picker h3 small {display:block;margin-inline-start:0}}
-#mixContent .ingredient {justify-content:start;padding:0;gap:var(--space-related)}
-#mixContent .ingredient > :is(label,small) {font-size:var(--type-metadata);line-height:var(--line-height-150);letter-spacing:normal}
-#mixContent .ingredient > small {font-variant-numeric:tabular-nums}
+#modal .mix-dialog > .modal-heading {padding-block-end:0}
+#modal .mix-dialog > .modal-body {padding-block-start:0}
+.mix-result {display:grid;grid-template-columns:2.75rem minmax(0,1fr);align-items:center;gap:var(--space-action)}
+#modal .mix-result .dust-art {width:2.75rem;margin:0}
+.mix-unknown {display:grid;place-items:center;width:2.75rem;height:2.75rem;color:var(--color-text-secondary)}
+.mix-unknown .ui-icon {width:1.5rem;height:1.5rem}
+#mixContent #mixStatus {display:grid;gap:var(--space-caption);min-height:0;margin:0;text-align:start;color:var(--color-text-secondary);font-size:var(--text-body);line-height:var(--line-height-160)}
+#mixContent #mixStatus b {font-size:var(--type-item-title);line-height:var(--line-height-145)}
+#mixContent #mixStatus .ui-icon {width:1rem;height:1rem;margin:0;margin-inline-end:var(--space-caption);vertical-align:-.125em;color:var(--color-reward)}
 #mixRecipes .recipe > span:not(.dust-art) {display:grid;gap:var(--space-caption)}
 #modal .mix-dialog #mixRecipes .recipe b {font-size:var(--type-item-title);line-height:var(--line-height-145);font-weight:var(--type-weight-bold)}
 #modal .mix-dialog #mixRecipes .recipe small {margin:0;font-size:var(--type-metadata);line-height:var(--line-height-150)}
-#mixContent .ingredient.is-short > small {color:var(--color-reward);font-weight:var(--type-weight-bold)}
-#mixContent #mixStatus {min-height:0;font-size:var(--text-body);line-height:var(--line-height-160);text-align:center}
-#mixContent #mixStatus .ui-icon {width:1rem;height:1rem;margin:0;margin-inline-end:var(--space-caption);vertical-align:-.125em;color:var(--color-reward)}
+@media (max-width:767px) {
+ /* 은하계가 뒤에 보이도록 화면을 덮지 않고 아래에서 올라온다. */
+ #modal[data-presentation="page"]:has(> .mix-dialog) {display:flex;align-items:flex-end}
+ #modal.hidden:has(> .mix-dialog) {display:none}
+ #modal[data-presentation="page"] > .modal-card.mix-dialog {height:auto;max-height:calc(100% - var(--space-section) - env(safe-area-inset-top,0px));border-radius:var(--radius-popup);border-end-start-radius:var(--radius-flat);border-end-end-radius:var(--radius-flat)}
+ #modal[data-presentation="page"] > .modal-card.mix-dialog > .modal-heading {padding-block-start:var(--space-action)}
+ #modal[data-presentation="page"] > .modal-card.mix-dialog > .modal-body {padding-block-start:0}
+}
+
+/* 은하계에서 바로 만나기. 빛이 켜져 있을 때만 재료 자리와 목표가 연하게 떠 있다. */
+.dust-room .birth-slot,.dust-room .birth-goal {position:absolute;z-index:5;translate:-50% -50%;margin:0;padding:0;border:0;background:none;color:var(--color-text-secondary);cursor:pointer}
+.dust-room .birth-slot {
+ --slot-x:0rem;--slot-y:-6.25rem;left:calc(50% + var(--slot-x));top:calc(50% + clamp(28px,6%,42px) + var(--slot-y));
+ display:grid;justify-items:center;align-content:center;gap:var(--space-caption);min-width:3.5rem;min-height:3.25rem;
+}
+.dust-room .birth-slot.is-group {--slot-x:max(-6rem,-25cqw);--slot-y:-2.75rem}
+.dust-room .birth-slot.is-essence {--slot-x:min(6rem,25cqw);--slot-y:-2.75rem}
+@media (max-width:23.99rem) {.dust-room .birth-slot {--slot-y:-5.25rem} .dust-room .birth-slot:is(.is-group,.is-essence) {--slot-y:-1.25rem} .dust-room .birth-goal {--goal-y:-8.25rem}}
+.dust-room .birth-slot > :is(svg,.material-icon) {width:1.5rem;height:1.5rem;margin:0;opacity:.5}
+.dust-room .birth-slot small {font-size:var(--type-metadata);line-height:var(--line-height-150);white-space:nowrap;color:var(--color-text-secondary)}
+.dust-room .birth-slot.is-set > :is(svg,.material-icon) {opacity:1;filter:drop-shadow(0 0 6px var(--color-reward))}
+.dust-room .birth-slot.is-set small {color:var(--color-reward)}
+.dust-room .birth-goal {left:50%;top:calc(50% + clamp(28px,6%,42px) + var(--goal-y,-10.25rem));display:flex;align-items:center;gap:var(--space-related);min-height:var(--size-reading-target);text-align:start;white-space:nowrap}
+.dust-room .birth-goal .dust-art {width:2rem;margin:0;flex:none;opacity:.7}
+.dust-room .birth-goal span:not(.dust-art) {display:grid}
+.dust-room .birth-goal b {font-size:var(--text-body);line-height:var(--line-height-145);color:var(--color-text-primary)}
+.dust-room .birth-goal small {font-size:var(--type-metadata);line-height:var(--line-height-150);color:var(--color-reward)}
+.dust-room .birth-glow.needs-star > small,.dust-room .birth-glow.busy > small {
+ display:block!important;position:absolute;top:calc(100% - var(--space-related));left:50%;translate:-50% 0;margin:0;padding:0 var(--space-related);border:0;background:none;
+ color:var(--color-text-primary);font-size:var(--type-metadata);line-height:var(--line-height-150);white-space:nowrap;
+}
+.dust-room .birth-glow.is-ready .glow-orbit {display:none}
+.dust-room .birth-glow.is-ready .glow-glyph .dust-art {width:2.75rem;margin:0}
+.dust-room .birth-glow.is-calling .glow-aura {animation:birth-calling var(--motion-duration-extra-long4) var(--motion-easing-gesture) 3}
+@keyframes birth-calling {50% {scale:1.35;opacity:.7}}
+:is(.reduce-motion,.simple-effects) .dust-room .birth-glow.is-calling .glow-aura {animation:none}
+@media (prefers-reduced-motion:reduce) {.dust-room .birth-glow.is-calling .glow-aura {animation:none}}
 .goal-note {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-caption);margin:0;color:var(--color-text-secondary);font-size:var(--text-body);line-height:var(--line-height-155)}
 .goal-note .ui-icon {width:1.125rem;height:1.125rem;flex:none;color:var(--color-reward)}
 #modal .detail-collect-target [data-clear-target] {display:block;width:100%;min-height:var(--size-reading-target);font-size:var(--text-body);line-height:var(--line-height-160);text-align:center}

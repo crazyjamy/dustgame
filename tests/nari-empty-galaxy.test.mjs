@@ -111,7 +111,7 @@ test('rendered Nari and empty-home buttons lead into existing free-mix, pending,
  const {readFileSync}=await import('node:fs');
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const slice=(a,b)=>src.slice(src.indexOf('function '+a+'('),src.indexOf('function '+b+'('));
- const markup=slice('recipeRow','recipeRecord')+slice('goalPanelContent','syncGoalPanel')+slice('followGoal','economyTable')+slice('glowButton','openMix');
+ const markup=slice('recipeRow','recipeRecord')+slice('goalPanelContent','syncGoalPanel')+slice('followGoal','economyTable')+src.slice(src.indexOf('const MIX_PARTS='),src.indexOf('function openMix('))+slice('meetFree','openStoryRecipe');
  const openMix=slice('openMix','renderCollection');
  // Include just the actual openMix declaration (the following helpers are not needed).
  const openMixCode=openMix.slice(0,openMix.indexOf('\n'));
@@ -119,7 +119,8 @@ test('rendered Nari and empty-home buttons lead into existing free-mix, pending,
  const paths=slice('openStorage','storyList');
  assert.match(src,/b\.hasAttribute\('data-next-goal'\)\)followGoal\(\)/);
  assert.match(src,/b\.dataset\.inviteStar\)confirmInvite\(Number\(b\.dataset\.inviteStar\)\)/);
- assert.match(src,/b\.id==='summon'\)\{const before=structuredClone\(state\);const r=mix\(state,selection\)/);
+ assert.match(src,/b\.id==='glowTrigger'\)birthHere\(\)/);
+ assert.match(src,/async function startBirth\(\)\{\n const before=structuredClone\(state\),r=mix\(state,selection\)/);
  const render=(state)=>{
   let destination=null,dialog=null;
   const esc=t=>String(t),tripCopy=ko=>ko;
@@ -130,7 +131,7 @@ test('rendered Nari and empty-home buttons lead into existing free-mix, pending,
    nariPostcardSection:()=>'',todayRewards:()=>'',shelterTutorialCard:()=>'',dailyWishesContent:()=>'',storyRow:()=>'',uiIcon:()=>'',roomCostText:()=>'',ROOMS:[],
    go:next=>{destination=next;},close:()=>{},storyModal:(_key,_reopen,title,html)=>{dialog={title,html};},
    checkMix,recipe,knownDust,completedSpecies,DUSTS,GROUPS,RARITIES,ESSENCES,hasHomeSpace,
-   find:(a,id)=>a.find(d=>d.id===id),icon:()=>'',dustArt:()=>'',completionLabel:()=> '성장 완료',displayCopy:t=>t,$:()=>({classList:{add(){}}}),
+   find:(a,id)=>a.find(d=>d.id===id),icon:()=>'',dustArt:()=>'',completionLabel:()=> '성장 완료',displayCopy:t=>t,$:()=>({classList:{add(){}},focus(){}}),
    openAdventures:()=>{destination='adventure';},currentRoom:()=>({color:'#000',theme:1}),
    placementMode:false,hidePlacementStars:false,...Object.fromEntries(['skyButton','roomDecor','roomOrnament','guestButton','memoryDecor','themeDecorations','questGuide','roomGestureTools','adventureDoor','roomFairy','windowSpot','dailySparkleButtons'].map(k=>[k,()=>'']))};
   const f=new Function(...Object.keys(args),`let selection={group:'daily',rarity:'rare',essence:'moon'},mixDialogOpen=false,collectionTab='postcards',dustFilter='missing',storageTab='furniture';\n`+
@@ -144,8 +145,8 @@ test('rendered Nari and empty-home buttons lead into existing free-mix, pending,
   assert.match(ui.renderEmptyRoom(),/data-next-goal\s*>무료로 별 만나기/);
   ui.followGoal();
   assert.deepEqual(ui.selection(),{group:'',rarity:'',essence:''});
-  assert.match(ui.dialog().html,/id="mixContent"/);
-  assert.match(ui.dialog().html,/id="summon"\s*>✧ 랜덤으로 만나기/);
+  assert.equal(ui.destination(),'room','팝업 없이 은하계의 빛으로 보낸다');assert.equal(ui.dialog(),null);
+  assert.match(ui.renderEmptyRoom(),/id="glowTrigger"[^]*랜덤으로 만나기/);
   assert.ok(mix(s,ui.selection(),now).ok);
   const waiting=render(s);assert.match(waiting.goalPanelContent(),/data-next-goal disabled>탄생 기다리기/);
   assert.match(waiting.renderEmptyRoom(),/data-next-goal disabled>탄생 기다리기/);

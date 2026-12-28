@@ -18,10 +18,9 @@ try {
   };
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
   async function birth(group,essence){
-   await page.tap('#glowTrigger');
-   await page.tap('#mixMode');
-   for(const [key,val] of Object.entries({group,rarity:'common',essence}))await page.selectOption('#pick-'+key,val);
-   await page.tap('#summon');
+   await page.evaluate(()=>(document.querySelector('.birth-slot')||document.querySelector('#glowTrigger')).click());await page.waitForSelector('#mixContent');
+   for(const [key,val] of Object.entries({group,rarity:'common',essence}))await page.tap('#pick-'+val);
+   if(await page.locator('#placeMix').count()){await page.tap('#placeMix');await page.waitForSelector('#modal.hidden',{state:'attached'});await page.tap('#glowTrigger');}else await page.tap('#summon');
    await page.waitForSelector('.sky-visit');
   }
   await page.goto(url,{waitUntil:'domcontentloaded'});

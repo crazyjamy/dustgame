@@ -4,7 +4,9 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {nextGoalStar,materialNeeds,THEMES} from '../web/collection-book.mjs';
 import {recipeHint} from '../web/dust-life.mjs';
-import {DUSTS} from '../web/dust-data.mjs';
+import {DUSTS,GROUPS,RARITIES,ESSENCES} from '../web/dust-data.mjs';
+import {recipe} from '../web/dust-engine.mjs';
+import {knownDust} from '../web/collection-book.mjs';
 const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
 const block=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 
@@ -40,21 +42,34 @@ test('핀은 직접 정한 미발견 별에만 붙고, 만난 뒤에는 같은 �
  assert.equal(nextGoalStar(goalState(null,DUSTS.map(d=>d.id))),null);
 });
 
-test('핀한 별은 재료를 채우고, 추천만 한 별은 단서를 연다',()=>{
- const run=(state,inMix=true,selection={},goal='room')=>vm.runInNewContext(block('const recipeOf=','function mixContent(')+';goalRow('+inMix+')',
-  {state,selection,nextGoalStar,materialNeeds,recipeHint,tripCopy:x=>x,displayCopy:x=>x,esc:x=>x,speciesPortrait:()=>'',uiIcon:x=>'['+x+']',nextGoal:()=>({id:goal}),mixFull:()=>false});
+test('나리의 목표 줄: 핀한 별은 재료를 채우고, 추천만 한 별은 단서를 연다',()=>{
+ const run=state=>vm.runInNewContext(block('function goalRow(','let mixJournal')+';goalRow()',
+  {state,nextGoalStar,materialNeeds,recipeHint,tripCopy:x=>x,displayCopy:x=>x,esc:x=>x,speciesPortrait:()=>'',uiIcon:x=>'['+x+']'});
  const pinned=run(goalState('soot',['crumb']));
- assert.match(pinned,/is-pinned[^]*data-recipe="soot"[^]*\[pin\]다음 수집 목표[^]*움브라[^]*작은 이웃들 1\s\/\s5 · 재료 4개 부족[^]*재료 채우기/);
- assert.equal(run(goalState('soot',['crumb']),true,{group:'daily',rarity:'rare',essence:'leaf'}),'','채운 뒤에는 카드를 접는다');
- assert.match(run(goalState('soot',['crumb']),false),/만나러 가기/);
+ assert.match(pinned,/is-pinned[^]*data-recipe="soot"[^]*\[pin\]다음 수집 목표[^]*움브라[^]*작은 이웃들 1\s\/\s5 · 재료 4개 부족[^]*만나러 가기/);
  const suggested=run(goalState(null,['crumb']));
  assert.match(suggested,/data-detail="soot"[^]*추천하는 별/);
  assert.doesNotMatch(suggested,/is-pinned|data-recipe|\[pin\]/,'추천만으로 조합을 알려 주지 않는다');
  assert.equal(run(goalState('soot',['crumb'],{pending:{}})),'');
- for(const step of ['birth','story']){
-  assert.equal(run(goalState(null,['crumb']),true,{},step),'','첫 안내 중에는 다른 별을 추천하지 않는다');
-  assert.match(run(goalState('soot',['crumb']),true,{},step),/is-pinned/,'직접 고른 목표는 첫 안내 중에도 보인다');
- }
+});
+
+test('은하계의 재료 자리와 목표는 빛이 켜져 있을 때만 보인다',()=>{
+ const none={group:'',rarity:'',essence:''},soot={group:'daily',rarity:'rare',essence:'leaf'};
+ const run=(state,{selection=none,space=true,placementMode=false,check={ok:true}}={})=>vm.runInNewContext(block('const MIX_PARTS=','function showGlow(')+';glowButton()',
+  {state,selection,placementMode,nextGoalStar,materialNeeds,recipe,knownDust,GROUPS,RARITIES,ESSENCES,checkMix:()=>check,remainingSpecies:()=>[1],hasHomeSpace:()=>space,hasStorageSpace:()=>true,
+   find:(a,id)=>a.find(x=>x.id===id),icon:()=>'',dustArt:id=>'[별 '+id+']',speciesPortrait:id=>'[그림자 '+id+']',tripCopy:x=>x,displayCopy:x=>x,esc:x=>x,uiIcon:x=>'['+x+']'});
+ const free=run(goalState(null,['crumb']));
+ assert.equal(free.match(/data-birth-slot/g).length,3);assert.match(free,/<small>랜덤으로 만나기<\/small><\/button>$/);
+ assert.doesNotMatch(free,/birth-goal|그림자/,'목표가 없으면 추천도 띄우지 않는다');
+ const goal=run(goalState('soot',['crumb']));
+ assert.match(goal,/id="birthGoal" class="birth-goal" data-recipe="soot">\[그림자 soot\][^]*움브라[^]*재료 4개 부족/);assert.match(goal,/랜덤으로 만나기/);
+ const ready=run(goalState('soot',['crumb']),{selection:soot});
+ assert.match(ready,/is-ready[^]*\[그림자 soot\][^]*움브라 만나기/);assert.doesNotMatch(ready,/birth-goal/,'재료를 놓으면 목표는 빛 안으로 들어간다');
+ const secret=run(goalState(null,['crumb']),{selection:soot});
+ assert.match(secret,/모르는 별 만나기/);assert.doesNotMatch(secret,/움브라|soot/,'직접 고르지 않은 새 별의 이름은 알려 주지 않는다');
+ assert.match(run(goalState(null,['crumb']),{selection:{...none,group:'pop'},check:{ok:false}}),/is-group is-set[^]*재료 2개 더 고르기/);
+ for(const dark of [run(goalState('soot',['crumb']),{space:false}),run(goalState('soot',['crumb'],{pending:{}})),run(goalState('soot',['crumb']),{placementMode:true})])
+  assert.doesNotMatch(dark,/data-birth-slot|birth-goal/);
 });
 
 test('목표를 정해도 보던 화면에 머물고, 따로 있던 별 단서 화면은 없다',()=>{
@@ -63,12 +78,13 @@ test('목표를 정해도 보던 화면에 머물고, 따로 있던 별 단서 �
  assert.doesNotMatch(readFileSync(new URL('../web/nari-growth.mjs',import.meta.url),'utf8'),/data-quest-guide="collection"/);
 });
 
-test('별 만나기는 상황마다 큰 버튼을 하나만 보여 준다',()=>{
- const run=(check,quote,random,mixPicking,sparkles=100,full=false,roomLevel=1)=>vm.runInNewContext(block('function mixAction(','const mixFull=')+';mixAction(check,quote,random)',
-  {check,quote,random,mixPicking,state:{sparkles,roomLevel,pending:null},mixFull:()=>full,ROOMS:{length:50},tripCopy:x=>x,uiIcon:()=>'',esc:x=>x,sparkleTask:()=>({cta:'별 쓰다듬기'})});
+test('조합 재료 창은 상황마다 큰 버튼을 하나만 보여 준다',()=>{
+ const run=(check,quote,count,{sparkles=100,full=false,home=true,roomLevel=1}={})=>vm.runInNewContext(block('function mixAction(','// 직접 핀한 별은')+';mixAction(check,quote,count)',
+  {check,quote,count,state:{sparkles,roomLevel,pending:null},mixFull:()=>full,hasHomeSpace:()=>home,ROOMS:{length:50},tripCopy:x=>x,esc:x=>x,sparkleTask:()=>({cta:'별 쓰다듬기'})});
  const quote={needs:[{missing:1},{missing:3}],gross:27,total:27,discount:0},short={ok:false,reason:'short'};
- const cases=[[run({ok:true},null,true,false),/id="summon" >✧ 랜덤으로 만나기/],[run({ok:true},null,true,true),/id="summon" disabled>조합하기/],[run({ok:true},null,false,true),/id="summon" >조합하기/],
-  [run(short,quote,false,true),/data-bundle[^]*부족한 재료 4개 구매 · 반짝이 27/],[run(short,quote,false,true,7),/data-guide-pet>별 쓰다듬기[^]*반짝이 20개가 더 필요해요/],
-  [run({ok:false},null,true,false,100,true),/data-open-rooms>성장 지도 보기/],[run({ok:false},null,true,false,100,true,50),/data-open-storage>보관함 보기/]];
+ const cases=[[run({ok:true},null,0),/id="placeMix" disabled>재료 놓기/],[run({ok:false},null,2),/id="placeMix" disabled>/],[run({ok:true},null,3),/id="placeMix" >재료 놓기/],
+  [run({ok:true},null,0,{home:false}),/id="summon" >랜덤으로 만나기/],[run({ok:true},null,3,{home:false}),/id="summon" >조합하기/],
+  [run(short,quote,3),/data-bundle[^]*부족한 재료 4개 구매 · 반짝이 27/],[run(short,quote,3,{sparkles:7}),/data-guide-pet>별 쓰다듬기/],
+  [run({ok:false},null,0,{full:true}),/data-open-rooms>성장 지도 보기/],[run({ok:false},null,0,{full:true,roomLevel:50}),/data-open-storage>보관함 보기/]];
  for(const [html,expected] of cases){assert.match(html,expected);assert.equal(html.match(/<button/g).length,1);}
 });

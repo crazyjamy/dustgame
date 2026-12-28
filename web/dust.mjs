@@ -43,7 +43,7 @@ import {storyNavigation,mountStoryNavigation} from './story-navigation.mjs?v=gal
 import {GREETINGS,greetingOf,greetingFrames,rememberWelcome,firstVisitor} from './star-greetings.mjs?v=galaxy-stories-100-20261213';
 import {startWelcome} from './star-welcome.mjs?v=galaxy-stories-100-20261213';
 import {nameIdeas} from './name-ideas.mjs?v=galaxy-stories-100-20261213';
-import {cancelScoot,shownSpot,tickScoot} from './room-scoot.mjs?v=galaxy-stories-100-20261213';
+import {cancelScoot,shownSpot,tickScoot,speechBelow} from './room-scoot.mjs?v=galaxy-stories-100-20261213';
 import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
 import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=galaxy-stories-100-20261213';
 import {bindPostcardFoil} from './postcard-foil.mjs?v=galaxy-stories-100-20261213';
@@ -406,81 +406,134 @@ function roomSelectionRisk(visible,scene){
  const spots=visible.map(d=>toPlanetScreen(scene.get(d.uid).spot));
  return spots.some((a,i)=>spots.slice(i+1).some(b=>Math.abs(a.x-b.x)<14&&Math.abs(a.y-b.y)<7));
 }
-function renderRoom(){if(!selected())return renderEmptyRoom();const active=selected(),visible=roomResidents(state).filter(d=>starZone(d)===currentZone(state)),scene=lifeScene(state),clustered=visible.length<=9&&roomSelectionRisk(visible,scene);return `<section class="dust-room ${clustered?'clustered-life':''} ${visible.length>9?'dense-life':''} ${placementMode?(hidePlacementStars?'placement-mode stars-hidden':'placement-mode'):'care-mode'} room-level-${state.roomLevel} room-theme-${currentRoom(state).theme}" style="--room-color:${currentRoom(state).color};--tier-accent:${currentRoom(state).accent};--room-growth:${currentRoom(state).detail};--room-floor:${2+currentRoom(state).detail}px;--dense-cols:${Math.ceil(Math.sqrt(visible.length*1.25))};--dense-rows:${Math.ceil(visible.length/Math.max(1,Math.ceil(Math.sqrt(visible.length*1.25))))}" aria-label="별이 머무는 곳 · 나의 은하계"><div class="planet-landscape" aria-hidden="true"></div><div class="room-playfield">${placementMode?'':skyButton()}${roomDecor()}${roomOrnament()}${guestButton()}${memoryDecor()}${themeDecorations()}${questGuide(scene)}${roomGestureTools()}${adventureDoor()}${roomFairy()}${windowSpot()}${glowButton()}<div id="dailySparkleDrops" class="daily-sparkle-drops" aria-label="${tripCopy('골드와 반짝이','Gold and sparkles')}">${dailySparkleButtons(!placementMode)}</div><div class="merge-drop-status" id="mergeDropStatus" role="status" aria-live="polite"></div><span class="room-speck s1">✦</span><span class="room-speck s2">·</span><span class="room-speck s3">✧</span><span class="room-speck s4">·</span>${visible.map((v,i)=>{const saved=state.roomPositions.dust[v.uid],home=toPlanetScreen(scene.get(v.uid)?.spot||roomSpot(state,v,i)),spot=placementMode?home:shownSpot(v.uid,home),p=[spot.x,spot.y],life=lifePresentation(v,scene.get(v.uid));return `<button class="room-dust ${life.classes.join(' ')} ${saved?'positioned':''} ${v.uid===active.uid?'selected':''}  ${v.uid===happyUid?'happy':''}" data-dust="${v.uid}" data-room-item="dust" data-room-id="${v.uid}" aria-pressed="${v.uid===active.uid}" aria-expanded="${v.uid===dustPopupUid&&!placementMode}" aria-controls="dustPopup" aria-label="${esc(dustName(v))} ${growthName(level(v.xp))} 선택" data-speech-below="${p[1]<28}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px;--color:${getDust(v.id).color}"><span class="dust-hit-area" aria-hidden="true"></span><span class="selection-aura" aria-hidden="true"></span><span class="dust-lift"${level(v.xp)>=6?' style="scale:.75"':''}>${characterArt(v,journeyComplete(v))}</span>${lifeBubble(v,life.label)}<span class="dust-shadow"></span><span class="dust-name">${esc(dustName(v))}</span><span class="hearts" aria-hidden="true">♡</span></button><span class="gold-slot ${saved?'positioned':''}" data-gold-slot="${v.uid}" data-speech-below="${p[1]<28}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px"></span>`}).join('')}<div id="dustPopup">${!placementMode&&dustPopupUid===active.uid?careDock(active):''}</div></div></section>`}
+function renderRoom(){if(!selected())return renderEmptyRoom();const active=selected(),visible=roomResidents(state).filter(d=>starZone(d)===currentZone(state)),scene=lifeScene(state),glowSlots=!placementMode&&!state.pending&&hasHomeSpace(state)&&remainingSpecies(state).length>0,clustered=visible.length<=9&&roomSelectionRisk(visible,scene);return `<section class="dust-room ${clustered?'clustered-life':''} ${visible.length>9?'dense-life':''} ${placementMode?(hidePlacementStars?'placement-mode stars-hidden':'placement-mode'):'care-mode'} room-level-${state.roomLevel} room-theme-${currentRoom(state).theme}" style="--room-color:${currentRoom(state).color};--tier-accent:${currentRoom(state).accent};--room-growth:${currentRoom(state).detail};--room-floor:${2+currentRoom(state).detail}px;--dense-cols:${Math.ceil(Math.sqrt(visible.length*1.25))};--dense-rows:${Math.ceil(visible.length/Math.max(1,Math.ceil(Math.sqrt(visible.length*1.25))))}" aria-label="별이 머무는 곳 · 나의 은하계"><div class="planet-landscape" aria-hidden="true"></div><div class="room-playfield">${placementMode?'':skyButton()}${roomDecor()}${roomOrnament()}${guestButton()}${memoryDecor()}${themeDecorations()}${questGuide(scene)}${roomGestureTools()}${adventureDoor()}${roomFairy()}${windowSpot()}${glowButton()}<div id="dailySparkleDrops" class="daily-sparkle-drops" aria-label="${tripCopy('골드와 반짝이','Gold and sparkles')}">${dailySparkleButtons(!placementMode)}</div><div class="merge-drop-status" id="mergeDropStatus" role="status" aria-live="polite"></div><span class="room-speck s1">✦</span><span class="room-speck s2">·</span><span class="room-speck s3">✧</span><span class="room-speck s4">·</span>${visible.map((v,i)=>{const saved=state.roomPositions.dust[v.uid],home=toPlanetScreen(scene.get(v.uid)?.spot||roomSpot(state,v,i)),spot=placementMode?home:shownSpot(v.uid,home),p=[spot.x,spot.y],life=lifePresentation(v,scene.get(v.uid));return `<button class="room-dust ${life.classes.join(' ')} ${saved?'positioned':''} ${v.uid===active.uid?'selected':''}  ${v.uid===happyUid?'happy':''}" data-dust="${v.uid}" data-room-item="dust" data-room-id="${v.uid}" aria-pressed="${v.uid===active.uid}" aria-expanded="${v.uid===dustPopupUid&&!placementMode}" aria-controls="dustPopup" aria-label="${esc(dustName(v))} ${growthName(level(v.xp))} 선택" data-speech-below="${speechBelow(p[1],glowSlots)}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px;--color:${getDust(v.id).color}"><span class="dust-hit-area" aria-hidden="true"></span><span class="selection-aura" aria-hidden="true"></span><span class="dust-lift"${level(v.xp)>=6?' style="scale:.75"':''}>${characterArt(v,journeyComplete(v))}</span>${lifeBubble(v,life.label)}<span class="dust-shadow"></span><span class="dust-name">${esc(dustName(v))}</span><span class="hearts" aria-hidden="true">♡</span></button><span class="gold-slot ${saved?'positioned':''}" data-gold-slot="${v.uid}" data-speech-below="${speechBelow(p[1],glowSlots)}" style="left:${p[0]}%;top:${p[1]}%;--room-x:${p[0]}cqw;--delay:calc(var(--motion-room-phase-step) * ${i});--duration:calc(var(--motion-room-drift-base) + var(--motion-room-drift-step) * ${i});--drift:${i%2?-22:22}px"></span>`}).join('')}<div id="dustPopup">${!placementMode&&dustPopupUid===active.uid?careDock(active):''}</div></div></section>`}
+const MIX_PARTS=[['group',GROUPS,()=>tripCopy('그룹','Group')],['rarity',RARITIES,()=>tripCopy('희귀도','Rarity')],['essence',ESSENCES,()=>tripCopy('정수','Essence')]];
+const emptyMix=()=>({group:'',rarity:'',essence:''});
+const mixCount=()=>MIX_PARTS.filter(([key])=>selection[key]).length;
+const mixFull=()=>!state.pending&&!hasHomeSpace(state)&&!hasStorageSpace(state);
+const recipeOf=d=>({group:d.group,rarity:d.rarity,essence:d.essence});
+const sameRecipe=(d,v)=>v.group===d.group&&v.rarity===d.rarity&&v.essence===d.essence;
+// 고른 재료로 만날 별. 아직 못 만난 별은 직접 목표로 정했을 때만 이름을 알려 준다.
+function mixStar(){
+ const d=mixCount()===3?recipe(selection):null;
+ if(!d)return null;
+ const known=knownDust(state,d.id),goal=state.collectionBook.target===d.id;
+ return {d,known,goal,name:known||goal?displayCopy(d.name):tripCopy('아직 모르는 별','Undiscovered star')};
+}
+function glowLabel(){
+ if(state.pending)return tripCopy('별이 태어나는 중','A star is forming');
+ if(!hasHomeSpace(state))return tripCopy('새 별 만나기','Meet a new star');
+ const count=mixCount(),check=checkMix(state,selection),star=mixStar();
+ if(!count)return tripCopy('랜덤으로 만나기','Meet a surprise star');
+ if(count<3)return tripCopy('재료 '+(3-count)+'개 더 고르기','Choose '+(3-count)+' more');
+ if(check.ok)return star.known||star.goal?tripCopy(star.name+' 만나기','Meet '+star.name):tripCopy('모르는 별 만나기','Meet an unknown star');
+ return tripCopy('재료 다시 보기','Check materials');
+}
 function glowButton(){
  if(!remainingSpecies(state).length)return `<button class="birth-glow" data-page="collection">${uiIcon("collection")}<small>${tripCopy("별 도감","Star catalog")}</small></button>`;
  const hasSpace=hasHomeSpace(state);
+ // 재료 자리와 목표는 빛이 켜져 새 별을 맞을 수 있을 때만 보인다.
  const needsStar=hasSpace && !state.pending;
- const label=state.pending ? '몽글몽글 모이는 중' : '새 별 만나기';
- const hint=hasSpace ? label : label+' · 은하계 자리가 가득 찼어요. 모험 중인 별의 귀환 자리도 포함돼요.';
- return `<button class="birth-glow${needsStar?' needs-star':''}${hasSpace?'':' room-full'}${state.pending?' busy':''}" id="glowTrigger" aria-label="${hint}" title="${hint}"><span class="glow-aura"></span><span class="glow-orbit"></span><span class="glow-glyph">${uiIcon(state.pending?'infinity':'sparkle')}</span><small>${label}</small></button>`;
+ const label=esc(glowLabel()),star=needsStar&&checkMix(state,selection).ok?mixStar():null;
+ const hint=hasSpace ? label : label+tripCopy(' · 은하계 자리가 가득 찼어요. 모험 중인 별의 귀환 자리도 포함돼요.',' · Your galaxy is full, including places saved for stars on adventures.');
+ const face=star?.known?dustArt(star.d.id,0):star?.goal?speciesPortrait(star.d.id,false):uiIcon(state.pending?'infinity':'sparkle');
+ return `${needsStar&&!placementMode?birthSlots():''}<button class="birth-glow${needsStar?' needs-star':''}${star?' is-ready':''}${hasSpace?'':' room-full'}${state.pending?' busy':''}" id="glowTrigger" aria-label="${hint}" title="${hint}"><span class="glow-aura"></span><span class="glow-orbit"></span><span class="glow-glyph">${face}</span><small>${label}</small></button>`;
 }
-// 별 만나기의 큰 버튼은 언제나 하나다. 모자라면 구매, 살 수 없으면 반짝이 모으기로 바뀐다.
-function mixAction(check,quote,random){
+function birthSlots(){
+ const slots=MIX_PARTS.map(([key,items,part])=>{
+  const id=selection[key],label=id?displayCopy(find(items,id).name):part();
+  return `<button type="button" class="birth-slot is-${key}${id?' is-set':''}" id="birth-${key}" data-birth-slot="${key}" aria-label="${esc(id?part()+' · '+label:tripCopy(label+' 재료 고르기','Choose '+label))}">${icon(id||{group:'groupSample',rarity:'raritySample',essence:'essenceSample'}[key])}<small>${esc(label)}</small></button>`;
+ }).join('');
+ const next=nextGoalStar(state);
+ if(!next?.pinned||sameRecipe(next.dust,selection))return slots;
+ const short=materialNeeds(state,next.dust.id).reduce((n,item)=>n+item.missing,0);
+ return slots+`<button type="button" id="birthGoal" class="birth-goal" data-recipe="${next.dust.id}">${speciesPortrait(next.dust.id,false)}<span><b>${esc(displayCopy(next.dust.name))}</b><small>${short?tripCopy('재료 '+short+'개 부족',short+' materials short'):tripCopy('재료 준비됨','Materials ready')}</small></span></button>`;
+}
+// 은하계로 돌아가 빛을 가리킨다. 태어나는 것은 빛을 눌렀을 때뿐이다.
+function showGlow(){
+ go('room');
+ const glow=$('#glowTrigger');
+ glow?.classList.add('is-calling');
+ // 창이 닫히는 중이면 닫힌 뒤에 초점이 빛으로 온다.
+ lastFocus=glow;
+ glow?.focus({preventScroll:true});
+}
+function birthHere(){
+ if(state.pending)return;
+ if(!hasHomeSpace(state)||mixCount()&&!checkMix(state,selection).ok)return openMix(selection);
+ return startBirth();
+}
+async function startBirth(){
+ const before=structuredClone(state),r=mix(state,selection);
+ if(!r.ok)return toast(r.message);
+ if(!await saveReward(before))return;
+ selection=emptyMix();render();refreshMix();
+}
+// 재료가 모두 있으면 바로 자리에 놓고, 모자라면 재료 창에서 채운다.
+function prepareRecipe(d){
+ if(state.pending)return toast(checkMix(state,{}).message);
+ selection=recipeOf(d);
+ return hasHomeSpace(state)&&checkMix(state,selection).ok?showGlow():openMix(selection);
+}
+// 재료 창의 큰 버튼은 언제나 하나다. 모자라면 구매, 살 수 없으면 반짝이 모으기로 바뀐다.
+function mixAction(check,quote,count){
  const main=(attr,label)=>`<button type="button" data-card-part="action" class="button primary full action-large" ${attr}>${label}</button>`;
  // 만날 수 없는 상태에서는 눌리지 않는 버튼 대신 갈 곳을 알려 준다.
  if(mixFull())return state.roomLevel<ROOMS.length?main('data-open-rooms',tripCopy('성장 지도 보기','View growth map')):main('data-open-storage',tripCopy('보관함 보기','View storage'));
- if(!quote)return main(`id="summon" ${check.ok&&random===!mixPicking?'':'disabled'}`,state.pending?uiIcon('infinity')+'<span>작은 별이 태어나는 중…</span>':random&&!mixPicking?'✧ 랜덤으로 만나기':tripCopy('조합하기','Combine'));
- const count=quote.needs.reduce((n,item)=>n+item.missing,0),lack=quote.total-state.sparkles;
- if(lack>0)return main('data-guide-pet',sparkleTask().cta)+`<p class="help-text">${tripCopy('재료 '+count+'개를 사려면 반짝이 '+lack+'개가 더 필요해요.',lack+' more sparkles needed to buy '+count+' materials.')}</p>`;
- const detail=quote.discount?tripCopy('정가 '+quote.gross+' − 모아 할인 '+quote.discount+' · ','Price '+quote.gross+' − Moa '+quote.discount+' · '):'';
- return main(`data-bundle="${esc(JSON.stringify(quote))}"`,tripCopy('부족한 재료 '+count+'개 구매 · 반짝이 '+quote.total,'Buy '+count+' missing · '+quote.total+' sparkles'))+`<p class="help-text">${detail}${tripCopy('보유 반짝이 '+state.sparkles,'Sparkles owned '+state.sparkles)}</p>`;
+ if(quote){
+  const missing=quote.needs.reduce((n,item)=>n+item.missing,0),lack=quote.total-state.sparkles;
+  return lack>0?main('data-guide-pet',sparkleTask().cta):main(`data-bundle="${esc(JSON.stringify(quote))}"`,tripCopy('부족한 재료 '+missing+'개 구매 · 반짝이 '+quote.total,'Buy '+missing+' missing · '+quote.total+' sparkles'));
+ }
+ // 은하계가 차 있으면 새 별은 보관함으로 가므로 이 창에서 바로 만난다.
+ if(!hasHomeSpace(state))return main(`id="summon" ${check.ok?'':'disabled'}`,count?tripCopy('조합하기','Combine'):tripCopy('랜덤으로 만나기','Meet a surprise star'));
+ return main(`id="placeMix" ${count===3&&check.ok?'':'disabled'}`,tripCopy('재료 놓기','Place materials'));
 }
-const mixFull=()=>!state.pending&&!hasHomeSpace(state)&&!hasStorageSpace(state);
-// 핀한 별은 재료를 채우고, 게임이 고른 추천은 단서만 연다. 랜덤 만남의 확률은 바꾸지 않는다.
-const recipeOf=d=>({group:d.group,rarity:d.rarity,essence:d.essence});
-const sameRecipe=(d,v)=>v.group===d.group&&v.rarity===d.rarity&&v.essence===d.essence;
-function goalRow(inMix){
+// 직접 핀한 별은 카드로, 게임이 고른 추천은 단서만 연다. 랜덤 만남의 확률은 바꾸지 않는다.
+function goalRow(){
  const next=state.pending?null:nextGoalStar(state);
- if(!next||inMix&&mixFull())return '';
- // 나리의 첫 안내를 따라온 동안에는 다른 별을 추천하지 않는다. 직접 고른 목표는 그대로 보인다.
- if(inMix&&!next.pinned&&['birth','story'].includes(nextGoal(state).id)&&!Object.keys(state.departedStars||{}).length)return '';
+ if(!next)return '';
  const {dust:d,pinned,theme}=next,name=esc(displayCopy(d.name));
  const row=(attr,label,hint,end)=>`<button type="button" class="goal-row${pinned?' is-pinned':''}" data-card-part="action" ${attr}="${d.id}">${speciesPortrait(d.id,false)}<span class="goal-copy"><small>${label}</small><strong>${name}</strong><span>${hint}</span></span>${end}</button>`;
  if(!pinned)return row('data-detail',tripCopy('추천하는 별','Suggested star'),esc(displayCopy(recipeHint(d.id,{preview:true}))),uiIcon('next'));
- // 재료를 채우면 가운데 그림이 그 별을 보여 주므로 카드는 접는다.
- if(inMix&&sameRecipe(d,selection))return '';
  const short=materialNeeds(state,d.id).reduce((n,item)=>n+item.missing,0);
  const progress=theme?esc(displayCopy(theme.theme.name))+' '+theme.found.length+'\u00a0/\u00a0'+theme.theme.members.length+' · ':'';
  const ready=short?tripCopy('재료 '+short+'개 부족',short+' materials short'):tripCopy('재료 준비됨','Materials ready');
- return row('data-recipe',uiIcon('pin')+tripCopy('다음 수집 목표','Next goal'),progress+ready,`<span class="goal-state">${inMix?tripCopy('재료 채우기','Fill'):tripCopy('만나러 가기','Meet')}</span>`);
+ return row('data-recipe',uiIcon('pin')+tripCopy('다음 수집 목표','Next goal'),progress+ready,`<span class="goal-state">${tripCopy('만나러 가기','Go meet')}</span>`);
 }
-// 처음에는 랜덤 만남만 보이고, 재료 세 칸은 고르기로 했을 때 연다.
-let mixPicking=false;
-function mixIngredient([key,items,label]){
- const id=selection[key],have=state.materials[key],cost=find(RARITIES,selection.rarity)?.cost,need=key==='essence'?cost:1,short=!!id&&!!need&&have[id]<need;
- const options=items.map(x=>`<option value="${x.id}" ${id===x.id?'selected':''}>${displayCopy(x.name)}${id===x.id?'':' · '+have[x.id]}</option>`).join('');
- const amount=!id?'&nbsp;':need?have[id]+' / '+need:tripCopy('보유 '+have[id],'Owned '+have[id]);
- return `<div class="ingredient ${id?'filled':''}${short?' is-short':''}">${icon(id||{group:'groupSample',rarity:'raritySample',essence:'essenceSample'}[key])}<label for="pick-${key}">${label}</label><div class="select-field"><select id="pick-${key}" data-pick="${key}"><option value="" ${id?'':'selected'}>${tripCopy('미선택','None')}</option>${options}</select></div><small${id?'':' aria-hidden="true"'}>${amount}</small></div>`;
+let mixJournal=false;
+// 재료 12가지를 접지 않고 한 화면에 모두 보여 준다. 다시 누르면 고르지 않은 상태로 돌아간다.
+function mixPart([key,items,label]){
+ const target=state.collectionBook.target,goal=target&&!knownDust(state,target)?getDust(target)[key]:'',cost=find(RARITIES,selection.rarity)?.cost;
+ return `<section class="mix-part"><h3>${label()}</h3><div class="mix-choices" role="group" aria-label="${label()}">${items.map(x=>{
+  const have=state.materials[key][x.id],picked=selection[key]===x.id,need=key==='essence'?cost:1,short=picked&&!!need&&have<need;
+  const name=esc(displayCopy(x.name)),amount=picked&&need?have+'\u00a0/\u00a0'+need:have;
+  return `<button type="button" id="pick-${x.id}" class="mix-choice${short?' is-short':''}${have?'':' is-empty'}" data-pick="${key}" data-value="${x.id}" aria-pressed="${picked}" ${state.pending?'disabled':''}>${goal===x.id?`<span class="mix-goal">${uiIcon('pin')}</span>`:''}${icon(x.id)}<span>${name}</span><small>${amount}</small></button>`;
+ }).join('')}</div></section>`;
 }
-function mixPicker(){
- const known=DUSTS.filter(star=>knownDust(state,star.id));
- return `<section class="mix-picker"><header><h3>${tripCopy('재료','Materials')} <small>${tripCopy('보유 / 필요','Owned / needed')}</small></h3>${known.length?`<button type="button" class="text-button" id="recipeToggle" aria-controls="mixRecipes" aria-expanded="false">${uiIcon('story')}${tripCopy('조합 수첩','Recipe journal')}</button>`:''}</header>
- <section id="mixRecipes" class="recipe-drawer" hidden><div class="recipes">${known.map(d=>recipeRow(d)).join('')}</div></section>
- <div class="recipe-inputs">${[['group',GROUPS,'그룹'],['rarity',RARITIES,'희귀도'],['essence',ESSENCES,'정수']].map(mixIngredient).join('')}</div></section>`;
+function mixStatus(check,quote,count,star){
+ if(state.pending)return [tripCopy('별이 태어나는 중','A star is forming'),tripCopy('잠시만 기다려 주세요.','Please wait a moment.')];
+ if(mixFull())return [tripCopy('은하계와 보관함이 가득 찼어요.','Your galaxy and storage are full.'),state.roomLevel<ROOMS.length?tripCopy('은하계를 넓히면 자리가 생겨요.','Expand your galaxy to make room.'):tripCopy('같은 별을 합치면 자리가 생겨요.','Merge matching stars to make room.')];
+ const storage=hasHomeSpace(state)?'':tripCopy('새 별은 보관함에서 지내요.','Your new star will stay in storage.');
+ if(!count)return [tripCopy('어떤 별이 올지 몰라요.','Any star could arrive.'),storage||tripCopy('재료 없이 빛을 누르면 랜덤으로 태어나요.','Tap the light without materials for a random star.')];
+ if(count<3)return [tripCopy('재료를 '+(3-count)+'개 더 골라 주세요.','Choose '+(3-count)+' more.'),tripCopy('종류마다 하나씩 필요해요.','You need one of each kind.')];
+ if(quote){
+  const missing=quote.needs.reduce((n,item)=>n+item.missing,0),lack=quote.total-state.sparkles;
+  if(lack>0)return [star.name,tripCopy('재료 '+missing+'개를 사려면 반짝이 '+lack+'개가 더 필요해요.',lack+' more sparkles needed to buy '+missing+' materials.')];
+  return [star.name,(quote.discount?tripCopy('정가 '+quote.gross+' − 모아 할인 '+quote.discount+' · ','Price '+quote.gross+' − Moa '+quote.discount+' · '):'')+tripCopy('보유 반짝이 '+state.sparkles,'Sparkles owned '+state.sparkles)];
+ }
+ if(!check.ok)return [star.name,check.reason==='complete'?completionLabel():check.message];
+ return [star.name,storage||tripCopy('재료가 모두 있어요.','All materials are ready.')];
 }
 function mixContent(){
- const count=['group','rarity','essence'].filter(k=>selection[k]).length,random=!count,d=count===3?recipe(selection):null,check=checkMix(state,selection);
- const preview=d&&knownDust(state,d.id)&&!state.pending?d:null;
- const goal=d&&!preview&&!state.pending&&state.collectionBook.target===d.id;
- const quote=check.reason==='short'?bundleQuote(state,selection):null;
- const picking=mixPicking&&!state.pending&&!mixFull();
- let status='';
- if(state.pending)status='';
- else if(mixFull())status=state.roomLevel<ROOMS.length?tripCopy('은하계와 보관함이 가득 찼어요. 은하계를 넓히면 자리가 생겨요.','Your galaxy and storage are full. Expand your galaxy to make room.'):tripCopy('은하계와 보관함이 가득 찼어요. 같은 별을 합치면 자리가 생겨요.','Your galaxy and storage are full. Merge matching stars to make room.');
- else if(quote||check.ok&&d)status=preview||goal?displayCopy(d.name):tripCopy('아직 모르는 별','Undiscovered star');
- else if(!check.ok&&!(picking&&count<3&&count))status=check.reason==='complete'?completionLabel():check.message;
- else status=picking?tripCopy('재료 세 가지를 골라 주세요.','Choose three materials.'):tripCopy('어떤 별이 올지 몰라요.','Any star could arrive.');
- return `${goalRow(true)}<section class="popup-mix"><div class="mix-preview ${state.pending?'mixing':''}">${preview?dustArt(preview.id,0):goal?speciesPortrait(d.id,false):'<span class="random-seed"><i></i><b>?</b></span>'}<i class="orbit-dot"></i><i class="orbit-dot o2"></i><i class="orbit-dot o3"></i></div>${status?`<p id="mixStatus" data-card-part="description" role="status">${goal?uiIcon('pin')+tripCopy('다음 수집 목표 · ','Next goal · '):''}${esc(status)}</p>`:''}
- ${picking?mixPicker():''}<div class="mix-action">${mixAction(check,quote,random)}${state.pending||mixFull()?'':`<button type="button" class="text-button" id="mixMode">${picking?tripCopy('재료 없이 랜덤으로 만나기','Meet a random star instead'):tripCopy('재료로 골라 만나기','Choose with materials')}</button>`}</div></section>`;
+ const count=mixCount(),check=checkMix(state,selection),star=mixStar(),quote=check.reason==='short'?bundleQuote(state,selection):null;
+ const [title,note]=mixStatus(check,quote,count,star),known=DUSTS.filter(d=>knownDust(state,d.id));
+ const face=state.pending||!star?.known&&!star?.goal?`<span class="mix-unknown">${uiIcon(state.pending?'infinity':'sparkle')}</span>`:star.known?dustArt(star.d.id,0):speciesPortrait(star.d.id,false);
+ const tools=`<div class="mix-tools">${count&&!mixJournal&&!state.pending?`<button type="button" class="text-button" id="clearMix">${tripCopy('재료 비우기','Clear materials')}</button>`:'<span></span>'}${known.length?`<button type="button" class="text-button" id="recipeToggle" aria-pressed="${mixJournal}">${uiIcon(mixJournal?'recipe':'story')}${mixJournal?tripCopy('재료 고르기','Choose materials'):tripCopy('조합 수첩','Recipe journal')}</button>`:''}</div>`;
+ if(mixJournal)return tools+`<section id="mixRecipes" class="recipe-drawer"><div class="recipes">${known.map(d=>recipeRow(d)).join('')}</div></section>`;
+ return `${tools}<div class="mix-parts">${MIX_PARTS.map(mixPart).join('')}</div><footer class="mix-action"><div class="mix-result">${face}<p id="mixStatus" role="status"><b>${star?.goal?uiIcon('pin'):''}${esc(title)}</b><span>${esc(note)}</span></p></div>${state.pending?'':mixAction(check,quote,count)}</footer>`;
 }
-function openMix(preset=null,picking=!!preset&&Object.values(preset).some(Boolean)){if(!remainingSpecies(state).length){close();collectionTab="dust";go("collection");return;}if(!state.pending){selection=preset?{...preset}:{group:'',rarity:'',essence:''};mixPicking=picking;}storyModal('mix',()=>openMix(selection,mixPicking),'작은 빛에서 태어나는 친구.',`<div id="mixContent">${mixContent()}</div>`);mixDialogOpen=true;$('.modal-card').classList.add('mix-dialog');}
-function setMixRecipesOpen(open){
- if(!$('#recipeToggle'))return;
- $('#recipeToggle').setAttribute('aria-expanded',String(open));
- $('#mixRecipes').hidden=!open;
-}
-function refreshMix(focusId=null){if(!mixDialogOpen||!$('#mixContent'))return;const recipesOpen=$('#recipeToggle')?.getAttribute('aria-expanded')==='true';$('#mixContent').innerHTML=mixContent();if(recipesOpen)setMixRecipesOpen(true);if(focusId)$('#'+focusId)?.focus({preventScroll:true});}
+function openMix(preset=null){if(!remainingSpecies(state).length){close();collectionTab="dust";go("collection");return;}if(!state.pending&&preset)selection={...preset};mixJournal=false;storyModal('mix',()=>openMix(selection),tripCopy('조합 재료','Materials'),`<div id="mixContent">${mixContent()}</div>`);mixDialogOpen=true;$('.modal-card').classList.add('mix-dialog');}
+function refreshMix(focusId=null){if(!mixDialogOpen||!$('#mixContent'))return;$('#mixContent').innerHTML=mixContent();$('#modalTitle').textContent=mixJournal?tripCopy('조합 수첩','Recipe journal'):tripCopy('조합 재료','Materials');if(focusId)$('#'+focusId)?.focus({preventScroll:true});}
 function renderMix(){return renderRoom();}
 function renderCollection(){
  const tabs=[['dust','collection',tripCopy('별 도감','Stars')],['sky','story',tripCopy('별자리','Sky')],['postcards','mail',tripCopy('추억 앨범','Memories')],['themes','sparkle',tripCopy('수집','Sets')]];
@@ -1792,7 +1845,7 @@ function detail(id,uid=null){
   const growth=$('[data-star-growth]'),favorite=$('[data-star-favorite]');
   if(growth)growth.onclick=()=>showStarGrowth(d,star);
   if(favorite)favorite.onclick=()=>storyModal('star-favorite',null,esc(p.favorite.name),preferenceDetails(d,star,resident),()=>$('.modal-card').classList.add('star-preference-dialog'));
-  if($('#detailMix'))$('#detailMix').onclick=()=>openMix(null,true);
+  if($('#detailMix'))$('#detailMix').onclick=()=>openMix(emptyMix());
  });
  reopenPanel=()=>detail(id,star?.uid);
 }
@@ -1862,7 +1915,7 @@ function welcomeNewStar(dust,first){
  });
 }
 
-function guide(){settingsPage(tripCopy('자세한 게임 설명','Detailed game guide'),`<div class="guide-list"><p><b>◌ + ◌ 별 합치기</b>같은 종류의 별을 길게 눌러 다른 친구 위에 놓으면 합쳐져요.<br>빛나는 테두리와 ‘놓으면 레벨업’ 표시를 확인하세요. 겹쳐 놓은 대상의 별명·자리를 유지해요.<br>별을 선택한 뒤 ‘별 합치기’에서 함께할 친구와 결과를 확인해요.<br>${tripCopy('쓰다듬으면 반짝이를 받아요. 한 종류의 마지막 관측을 완료하면, 곁에 남은 같은 종류의 일반 별은 쓰다듬기와 탐험으로도 자라요.','Pet stars to gather sparkles. After completing a species’ final observation, its other ordinary stars also grow through petting and expeditions.')}</p><p><b>♡ 별의 취향과 작은 부탁</b>좋아하는 설치물 가까이에 놓으면 특별한 반응을 보여요.<br>설치물을 Lv.3까지 키우고 곁에 두면 작은 추억이 열려요.<br>${tripCopy('부탁은 한국 시간으로 매일 바뀌어요. 들어준 뒤 나리의 ‘받을 보상’에서 반짝이를 받으세요.','Wishes change daily at midnight in Korea. Claim your sparkles in Nari’s rewards after helping a star.')}</p><p><b>▤ 생활 수첩</b>랜덤 탐험을 다녀온 별이 가끔 엽서를 보내요.<br>${tripCopy('받은 엽서는 모은 별의 ‘추억 앨범’에서 다시 볼 수 있어요.','Find your postcards in Collection → Memories.')}<br>친구들을 가까이 두면 첫 만남도 기록돼요.<br>접속하지 않은 동안의 기록은 배치와 취향으로 엮은 작은 이야기예요.</p><p><b>↔ 별과 설치물 옮기기</b>몸이나 설치물을 잠깐(약 0.7초) 가만히 누른 뒤 테두리가 나타나면 끌어주세요.<br>원하는 곳에 놓으면 위치가 저장돼요.<br>가만히 누르다 손을 떼면 이동은 취소돼요.<br>‘배치하기’에서는 기다리지 않고 끌 수 있어요.<br>키보드는 선택 후 Alt + 방향키로 옮길 수 있어요.</p><p><b>◉ 별이 모아주는 골드</b>별마다 기본 20~46초에 한 번 골드가 준비돼요.<br>머리 위 골드를 눌러 받아요.<br>상점에서 요정 모아를 데려오면 은하계에 찾아와요.<br>은하계의 모아를 누르거나 상점에서 한 번에 받을 수 있어요.<br>접속 중이든 쉬는 중이든, 별마다 최대 30분의 완성된 생산분을 보관해요.<br>가득 차면 생산이 멈추고, 받아야 다시 모여요.<br>보관함·모험 중에는 생산이 멈추며 이미 모인 골드는 유지돼요.<br>자세한 수치는 ‘성장과 골드 안내’에서 확인할 수 있어요.</p><p><b>⌂ 은하계와 설치물</b>${tripCopy('은하계를 넓히면 별이 머물 자리가 두 곳 늘어요. 모든 확장은 골드 또는 반짝이 중 하나를 골라 써요.','Each expansion adds two spaces for stars. Choose either gold or sparkles at every level.')}<br>${tripCopy('상점의 은하계 확장 메뉴에서 다음 레벨과 이야기 보상을 확인해요.','See the next level and story rewards under galaxy expansion in the shop.')}<br>${tripCopy('임무와 제작 설치물은 빈 설치물 자리에 놓여요. 자리가 가득 차면 보관함으로 가요. 별 자리는 따로 세요.','Quest and crafted furniture fills free furniture slots, then goes to storage. Star spaces are separate.')}<br>설치물은 Lv.10까지 자라고 단계마다 이야기가 열려요.<br>넣어둔 설치물은 효과가 멈추고 다시 무료로 놓을 수 있어요.<br>작은 상점에서 소행성 암석 조각은 골드로, 감람석 결정과 달 현무암은 반짝이로 사요.</p><p><b>✧ 반짝이 쓰기</b>쓰다듬어서 모은 반짝이는 재료 구매, 은하계 확장, 요정 구매에 써요.</p><p><b>▤ 레벨마다 열리는 이야기</b>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요.<br>Lv.2부터 Lv.6까지 한 편씩, 총 5편을 읽을 수 있어요.</p><p><b>◌ 잠시 보관하기</b>은하계에서 별을 선택한 뒤 ‘보관하기’를 누르세요.<br>하단 ‘보관함’에서 꺼내면 레벨과 이야기가 이어져요.</p><p><b>♡ 살짝 쓰다듬기</b>별 상세에서 별을 문지르면 반짝이를 받아요. 별을 끌면 위치를 옮겨요.</p><p><b>+ 새로운 별 만나기</b>은하계의 빛나는 곳을 눌러 팝업을 열어요.<br>재료 세 가지를 고르면 정해진 별, 재료 없이는 랜덤한 별이 태어나요.<br>같은 별이 와도 각각 따로 자라요.</p><p><b>⚑ 작은 모험</b>루미를 누르거나 별을 루미에게 끌어놓으면 탐험 수첩이 열려요.<br>‘랜덤 탐험’을 고른 뒤 ‘탐험 보내기’를 눌러요. 목적지를 직접 골랐다면 ‘탐험 시작’을 눌러요.<br>루미를 다시 누르면 모험 소식과 돌아온 선물을 확인해요.<br>떠난 별은 귀환 예정 시각부터 골드를 다시 모아요. 돌보기와 보관은 보상을 받은 뒤에 열려요.<br>창을 닫아도 모험은 계속되고 보상은 한 번만 받을 수 있어요.</p></div><button class="button primary full" id="guideDone">별 보러 가기</button>`,()=>{$('.modal-card').classList.add('settings-dialog','settings-detail-dialog');$('#guideDone').onclick=close;})}
+function guide(){settingsPage(tripCopy('자세한 게임 설명','Detailed game guide'),`<div class="guide-list"><p><b>◌ + ◌ 별 합치기</b>같은 종류의 별을 길게 눌러 다른 친구 위에 놓으면 합쳐져요.<br>빛나는 테두리와 ‘놓으면 레벨업’ 표시를 확인하세요. 겹쳐 놓은 대상의 별명·자리를 유지해요.<br>별을 선택한 뒤 ‘별 합치기’에서 함께할 친구와 결과를 확인해요.<br>${tripCopy('쓰다듬으면 반짝이를 받아요. 한 종류의 마지막 관측을 완료하면, 곁에 남은 같은 종류의 일반 별은 쓰다듬기와 탐험으로도 자라요.','Pet stars to gather sparkles. After completing a species’ final observation, its other ordinary stars also grow through petting and expeditions.')}</p><p><b>♡ 별의 취향과 작은 부탁</b>좋아하는 설치물 가까이에 놓으면 특별한 반응을 보여요.<br>설치물을 Lv.3까지 키우고 곁에 두면 작은 추억이 열려요.<br>${tripCopy('부탁은 한국 시간으로 매일 바뀌어요. 들어준 뒤 나리의 ‘받을 보상’에서 반짝이를 받으세요.','Wishes change daily at midnight in Korea. Claim your sparkles in Nari’s rewards after helping a star.')}</p><p><b>▤ 생활 수첩</b>랜덤 탐험을 다녀온 별이 가끔 엽서를 보내요.<br>${tripCopy('받은 엽서는 모은 별의 ‘추억 앨범’에서 다시 볼 수 있어요.','Find your postcards in Collection → Memories.')}<br>친구들을 가까이 두면 첫 만남도 기록돼요.<br>접속하지 않은 동안의 기록은 배치와 취향으로 엮은 작은 이야기예요.</p><p><b>↔ 별과 설치물 옮기기</b>몸이나 설치물을 잠깐(약 0.7초) 가만히 누른 뒤 테두리가 나타나면 끌어주세요.<br>원하는 곳에 놓으면 위치가 저장돼요.<br>가만히 누르다 손을 떼면 이동은 취소돼요.<br>‘배치하기’에서는 기다리지 않고 끌 수 있어요.<br>키보드는 선택 후 Alt + 방향키로 옮길 수 있어요.</p><p><b>◉ 별이 모아주는 골드</b>별마다 기본 20~46초에 한 번 골드가 준비돼요.<br>머리 위 골드를 눌러 받아요.<br>상점에서 요정 모아를 데려오면 은하계에 찾아와요.<br>은하계의 모아를 누르거나 상점에서 한 번에 받을 수 있어요.<br>접속 중이든 쉬는 중이든, 별마다 최대 30분의 완성된 생산분을 보관해요.<br>가득 차면 생산이 멈추고, 받아야 다시 모여요.<br>보관함·모험 중에는 생산이 멈추며 이미 모인 골드는 유지돼요.<br>자세한 수치는 ‘성장과 골드 안내’에서 확인할 수 있어요.</p><p><b>⌂ 은하계와 설치물</b>${tripCopy('은하계를 넓히면 별이 머물 자리가 두 곳 늘어요. 모든 확장은 골드 또는 반짝이 중 하나를 골라 써요.','Each expansion adds two spaces for stars. Choose either gold or sparkles at every level.')}<br>${tripCopy('상점의 은하계 확장 메뉴에서 다음 레벨과 이야기 보상을 확인해요.','See the next level and story rewards under galaxy expansion in the shop.')}<br>${tripCopy('임무와 제작 설치물은 빈 설치물 자리에 놓여요. 자리가 가득 차면 보관함으로 가요. 별 자리는 따로 세요.','Quest and crafted furniture fills free furniture slots, then goes to storage. Star spaces are separate.')}<br>설치물은 Lv.10까지 자라고 단계마다 이야기가 열려요.<br>넣어둔 설치물은 효과가 멈추고 다시 무료로 놓을 수 있어요.<br>작은 상점에서 소행성 암석 조각은 골드로, 감람석 결정과 달 현무암은 반짝이로 사요.</p><p><b>✧ 반짝이 쓰기</b>쓰다듬어서 모은 반짝이는 재료 구매, 은하계 확장, 요정 구매에 써요.</p><p><b>▤ 레벨마다 열리는 이야기</b>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요.<br>Lv.2부터 Lv.6까지 한 편씩, 총 5편을 읽을 수 있어요.</p><p><b>◌ 잠시 보관하기</b>은하계에서 별을 선택한 뒤 ‘보관하기’를 누르세요.<br>하단 ‘보관함’에서 꺼내면 레벨과 이야기가 이어져요.</p><p><b>♡ 살짝 쓰다듬기</b>별 상세에서 별을 문지르면 반짝이를 받아요. 별을 끌면 위치를 옮겨요.</p><p><b>+ 새로운 별 만나기</b>은하계의 빛을 누르면 그 자리에서 태어나요.<br>둘레의 재료 자리에 세 가지를 놓으면 정해진 별, 비워 두면 랜덤한 별을 만나요.<br>같은 별이 와도 각각 따로 자라요.</p><p><b>⚑ 작은 모험</b>루미를 누르거나 별을 루미에게 끌어놓으면 탐험 수첩이 열려요.<br>‘랜덤 탐험’을 고른 뒤 ‘탐험 보내기’를 눌러요. 목적지를 직접 골랐다면 ‘탐험 시작’을 눌러요.<br>루미를 다시 누르면 모험 소식과 돌아온 선물을 확인해요.<br>떠난 별은 귀환 예정 시각부터 골드를 다시 모아요. 돌보기와 보관은 보상을 받은 뒤에 열려요.<br>창을 닫아도 모험은 계속되고 보상은 한 번만 받을 수 있어요.</p></div><button class="button primary full" id="guideDone">별 보러 가기</button>`,()=>{$('.modal-card').classList.add('settings-dialog','settings-detail-dialog');$('#guideDone').onclick=close;})}
 function settingsSwitch(id,label,description,checked){
  return `<label class="setting-switch"><span><span id="${id}Label">${label}</span>${description?`<small data-card-part="meta" id="${id}Description">${description}</small>`:''}</span><span class="switch-control"><input id="${id}" type="checkbox" role="switch" aria-labelledby="${id}Label" ${description?`aria-describedby="${id}Description"`:''} ${checked?'checked':''}><span class="switch-track" aria-hidden="true"></span></span></label>`;
 }
@@ -2040,11 +2093,8 @@ document.addEventListener('click',async e=>{if(Date.now()<suppressRoomClickUntil
 }else if(b.dataset.claimWish){const before=structuredClone(state);const r=claimWish(state,Number(b.dataset.claimWish));if(r.ok){if(!await saveReward(before,'nari'))return;guides.signal('mission',performance.now(),'wish');refreshDailyWishes(Number(b.dataset.claimWish));celebrateQuest(uiIcon('sparkle'),tripCopy('별의 고마움','A star’s thanks'),tripCopy(`반짝이 +${r.amount}`,`+${r.amount} sparkles`),tripCopy(`보유 반짝이 ${before.sparkles} → ${state.sparkles}`,`Sparkles ${before.sparkles} → ${state.sparkles}`),r.amount,'wish');}else{updateGoalUI();toast(r.message);}}else if(b.dataset.placeWish)placeForWish(Number(b.dataset.placeWish));else if(b.hasAttribute('data-open-rooms')){openRooms();}else if(b.dataset.roomStory)readFromStoryRow(b,()=>roomStory(Number(b.dataset.roomStory)-1));else if(b.dataset.claimFurniture)receiveFurniture(b.dataset.claimFurniture);else if(b.dataset.upgradeFurniture){const snapshot=structuredClone(state),r=upgradeFurniture(state,b.dataset.upgradeFurniture);if(!r.ok)return toast(r.message);if(!await save(true)){state=snapshot;return toast(tripCopy('저장하지 못했어요.','Could not save.'));}refreshFurnitureUpgrade(b);
  if(!snapshot.roomMemory.unlocked.includes(2)&&state.roomMemory.unlocked.includes(2)){
   celebrateQuest(furnitureArt(b.dataset.upgradeFurniture,r.level),tripCopy('강화 완료','Upgrade complete'),displayCopy(FURNITURE.find(f=>f.id===b.dataset.upgradeFurniture).name)+' Lv.'+r.level,tripCopy('쉼터의 기억 조각을 열었어요','Shelter memory piece unlocked'));
- }else toast('Lv.'+r.level+' · 설치물의 새 이야기가 열렸어요.');}else if(b.dataset.furnitureStory){furnitureBook(b.dataset.furnitureStory.split(':')[0]);}else if(b.dataset.furnitureIndex){const [id,index]=b.dataset.furnitureIndex.split(':');furnitureBook(id,Number(index));}else if(b.dataset.furnitureChapter){const [id,index]=b.dataset.furnitureChapter.split(':');readFurnitureChapter(id,Number(index));}else if(b.id==='buyFairy'){const before=structuredClone(state);const r=buyFairy(state);if(!r.ok)return toast(r.message);if(!await saveReward(before))return;render();toast('요정 모아가 은하계에 찾아왔어요. 모아를 눌러 골드를 모두 받아요.');}else if(b.id==='fairyCollect')earnGold(null,b,e);else if(b.dataset.collectGold)claimRoomPickup(b,e,()=>earnGold(Number(b.dataset.collectGold),b,e));else if(b.dataset.storageTab){storageTab=b.dataset.storageTab;storageSpecies=null;if(page==='storage'&&!b.closest('#modal'))render();else go('storage');document.getElementById('storage-tab-'+storageTab)?.focus({preventScroll:true});}else if(b.dataset.shopTab){shopTab=b.dataset.shopTab;render();document.getElementById('shop-tab-'+shopTab)?.focus({preventScroll:true});}else if(b.hasAttribute('data-shop-materials')){shopTab='materials';go('shop')}else if(b.hasAttribute('data-upgrade-room')){const snapshot=structuredClone(state),r=upgradeRoom(state,b.dataset.upgradeRoom,Number(b.dataset.targetLevel));if(!r.ok)return toast(r.message);if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요.','Could not save.'));return;}render();refreshRooms();if(!showExpansionResult(currentRoom(snapshot)))toast('Lv.'+state.roomLevel+' · '+currentRoom(state).name+tripCopy(' · 새로운 은하계 이야기가 열렸어요.',' · New galaxy story unlocked.'))}else if(b.dataset.furniture){const snapshot=structuredClone(state);const r=toggleFurniture(state,b.dataset.furniture);if(!r.ok)return r.reason==='full'?fullFurnitureNotice():toast(r.message);if(!await save(true)){state=snapshot;return toast(tripCopy('저장하지 못했어요.','Could not save.'));}render();followShelfMove('[data-furniture="'+b.dataset.furniture+'"]');toast(r.placed?'설치물을 놓았어요. 효과가 적용돼요.':tripCopy('설치물을 보관했어요.','Furniture stored.'),'check')}else if(b.dataset.buyMaterial){const [key,id]=b.dataset.buyMaterial.split(':');const before=structuredClone(state);const r=buyMaterial(state,key,id);if(!r.ok)return toast(r.message);if(!await saveReward(before))return;render();toast('조합 재료 1개를 받았어요.','recipe')}else if(b.hasAttribute('data-open-storage'))openStorage();else if(b.dataset.store)archiveDust(Number(b.dataset.store));else if(b.dataset.takeOut)bringBack(Number(b.dataset.takeOut));else if(b.dataset.finalConfirm)confirmObservation(Number(b.dataset.finalConfirm));else if(b.dataset.farewellConfirm)confirmFarewell(Number(b.dataset.farewellConfirm));else if(b.dataset.inviteStar)confirmInvite(Number(b.dataset.inviteStar));else if(b.hasAttribute('data-invite-catalog'))openInviteCatalog();else if(b.dataset.choiceStore)choiceStore(Number(b.dataset.choiceStore));else if(b.dataset.companionMemory){const [id,uid]=b.dataset.companionMemory.split(':');openCompanionArchive(id,Number(uid));}else if(b.dataset.finalArchive)openFinalArchive(b.dataset.finalArchive);else if(b.dataset.nariObserve)openPrologue(Number(b.dataset.nariObserve));else if(b.dataset.nariObserved)collectPrologue(Number(b.dataset.nariObserved));else if(b.dataset.finalObservation)openFinalObservation(Number(b.dataset.finalObservation));else if(b.dataset.sharedStory)sharedStoryBook(Number(b.dataset.sharedStory));else if(b.dataset.sharedEntry){const [uid,key]=b.dataset.sharedEntry.split('|');readFromStoryRow(b,()=>sharedStoryEntry(Number(uid),key));}else if(b.dataset.recordClue)followRecordClue(Number(b.dataset.recordClue));else if(b.dataset.afterword){const [uid,kind]=b.dataset.afterword.split(':');readFromStoryRow(b,()=>afterwordBook(Number(uid),kind||'favorite'));}else if(b.dataset.afterwordRoom)returnFromAfterword(Number(b.dataset.afterwordRoom));else if(b.dataset.storyFriend)placeStoryFriend(Number(b.dataset.storyFriend));else if(b.dataset.storyRoute)openStoryRoute(Number(b.dataset.storyRoute));else if(b.dataset.story)storyBook(Number(b.dataset.story));else if(b.dataset.storyList)storyList(Number(b.dataset.storyList));else if(b.dataset.chapter){const [uid,index]=b.dataset.chapter.split(':').map(Number);storyBook(uid,index)}else if(b.dataset.page){const changed=page!==b.dataset.page;go(b.dataset.page,!!b.closest('.navigation'));if(changed&&b.closest('.navigation'))animateNavigation(b);}else if(b.dataset.dust){if(e.detail>1||Date.now()<suppressDustClickUntil)return;focusRoomDust(Number(b.dataset.dust),true,true)}else if(b.dataset.findInstallation)findFavoriteInstallation(b.dataset.findInstallation);else if(b.dataset.detail)detail(b.dataset.detail,Number(b.dataset.detailUid)||null);else if(b.dataset.copy){const d=state.dusts.find(x=>x.uid===Number(b.dataset.copy));if(d&&isAway(state,d.uid)){if(state.deskRun?.uid===d.uid)openSurvey();else openAdventures();return;}if(d?.stored)bringBack(d.uid);else if(d){state.selectedUid=d.uid;viewZone(state,starZone(d));save();close();go('room')}}else if(b.id==='recipeToggle'){setMixRecipesOpen($('#mixRecipes').hidden);}else if(b.dataset.recipe){const d=getDust(b.dataset.recipe);selection=recipeOf(d);mixPicking=true;const pinned=b.matches('.goal-row');if(mixDialogOpen){setMixRecipesOpen(false);refreshMix(pinned?'summon':'recipeToggle');if(pinned)$('#modal [data-bundle]:not(:disabled)')?.focus({preventScroll:true});$('.modal-body').scrollTo({top:0,behavior:targetScrollBehavior($('.modal-body'))})}else openMix(selection)}else if(b.id==='glowTrigger')openMix();else if(b.id==='mixMode'){selection={group:'',rarity:'',essence:''};mixPicking=!mixPicking;refreshMix(mixPicking?'pick-group':'summon')}else if(b.hasAttribute('data-open-adventure')||b.id==='adventureDoor')openAdventures();else if(b.dataset.claimQuest)receiveAdventure(Number(b.dataset.claimQuest));else if(b.id==='summon'){const before=structuredClone(state);const r=mix(state,selection);if(r.ok){if(!await saveReward(before))return;render();refreshMix()}else toast(r.message)}else if(b.id==='settings')settings();else if(b.id==='guide')guide()});
-document.addEventListener('change',e=>{
- const field=e.target;
- if(field.dataset.pick){selection[field.dataset.pick]=field.value;refreshMix(field.id);}
-});$('#home').onclick=e=>{e.preventDefault();go('room')};document.addEventListener('keydown',e=>{if(saveConflict)return;if(e.key==='Tab'&&!$('#modal').classList.contains('hidden')){const nodes=[...$('#modal').querySelectorAll('.modal-card,button,input,select,summary,a[href]')].filter(n=>!n.disabled&&n.getClientRects().length&&(n.type!=='radio'||n.checked));if(toastClose.tabIndex===0)nodes.push(toastClose);const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){last?.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first?.focus();e.preventDefault()}}});document.addEventListener('visibilitychange',()=>{if(saveConflict||committing)return;if(document.hidden)save();else{offlineReturn=Date.now()-state.life.lastSeen>=60000;if(offlineReturn)guides.signal('welcome',performance.now());resumeLife(state);save();render();tick();}});applyPreferences();render();save();if(saveBlocked)recoveryNotice();else if(!previewEnabled&&!userPrefs.introSeen)quickStart({trackFirstEntry:!state.importedCats&&!state.dusts.some(dust=>dust.readStories.length)});setInterval(()=>{if(!saveConflict&&!committing)tick()},300);setInterval(()=>{if(!saveConflict&&!document.hidden)save()},15000);
+ }else toast('Lv.'+r.level+' · 설치물의 새 이야기가 열렸어요.');}else if(b.dataset.furnitureStory){furnitureBook(b.dataset.furnitureStory.split(':')[0]);}else if(b.dataset.furnitureIndex){const [id,index]=b.dataset.furnitureIndex.split(':');furnitureBook(id,Number(index));}else if(b.dataset.furnitureChapter){const [id,index]=b.dataset.furnitureChapter.split(':');readFurnitureChapter(id,Number(index));}else if(b.id==='buyFairy'){const before=structuredClone(state);const r=buyFairy(state);if(!r.ok)return toast(r.message);if(!await saveReward(before))return;render();toast('요정 모아가 은하계에 찾아왔어요. 모아를 눌러 골드를 모두 받아요.');}else if(b.id==='fairyCollect')earnGold(null,b,e);else if(b.dataset.collectGold)claimRoomPickup(b,e,()=>earnGold(Number(b.dataset.collectGold),b,e));else if(b.dataset.storageTab){storageTab=b.dataset.storageTab;storageSpecies=null;if(page==='storage'&&!b.closest('#modal'))render();else go('storage');document.getElementById('storage-tab-'+storageTab)?.focus({preventScroll:true});}else if(b.dataset.shopTab){shopTab=b.dataset.shopTab;render();document.getElementById('shop-tab-'+shopTab)?.focus({preventScroll:true});}else if(b.hasAttribute('data-shop-materials')){shopTab='materials';go('shop')}else if(b.hasAttribute('data-upgrade-room')){const snapshot=structuredClone(state),r=upgradeRoom(state,b.dataset.upgradeRoom,Number(b.dataset.targetLevel));if(!r.ok)return toast(r.message);if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요.','Could not save.'));return;}render();refreshRooms();if(!showExpansionResult(currentRoom(snapshot)))toast('Lv.'+state.roomLevel+' · '+currentRoom(state).name+tripCopy(' · 새로운 은하계 이야기가 열렸어요.',' · New galaxy story unlocked.'))}else if(b.dataset.furniture){const snapshot=structuredClone(state);const r=toggleFurniture(state,b.dataset.furniture);if(!r.ok)return r.reason==='full'?fullFurnitureNotice():toast(r.message);if(!await save(true)){state=snapshot;return toast(tripCopy('저장하지 못했어요.','Could not save.'));}render();followShelfMove('[data-furniture="'+b.dataset.furniture+'"]');toast(r.placed?'설치물을 놓았어요. 효과가 적용돼요.':tripCopy('설치물을 보관했어요.','Furniture stored.'),'check')}else if(b.dataset.buyMaterial){const [key,id]=b.dataset.buyMaterial.split(':');const before=structuredClone(state);const r=buyMaterial(state,key,id);if(!r.ok)return toast(r.message);if(!await saveReward(before))return;render();toast('조합 재료 1개를 받았어요.','recipe')}else if(b.hasAttribute('data-open-storage'))openStorage();else if(b.dataset.store)archiveDust(Number(b.dataset.store));else if(b.dataset.takeOut)bringBack(Number(b.dataset.takeOut));else if(b.dataset.finalConfirm)confirmObservation(Number(b.dataset.finalConfirm));else if(b.dataset.farewellConfirm)confirmFarewell(Number(b.dataset.farewellConfirm));else if(b.dataset.inviteStar)confirmInvite(Number(b.dataset.inviteStar));else if(b.hasAttribute('data-invite-catalog'))openInviteCatalog();else if(b.dataset.choiceStore)choiceStore(Number(b.dataset.choiceStore));else if(b.dataset.companionMemory){const [id,uid]=b.dataset.companionMemory.split(':');openCompanionArchive(id,Number(uid));}else if(b.dataset.finalArchive)openFinalArchive(b.dataset.finalArchive);else if(b.dataset.nariObserve)openPrologue(Number(b.dataset.nariObserve));else if(b.dataset.nariObserved)collectPrologue(Number(b.dataset.nariObserved));else if(b.dataset.finalObservation)openFinalObservation(Number(b.dataset.finalObservation));else if(b.dataset.sharedStory)sharedStoryBook(Number(b.dataset.sharedStory));else if(b.dataset.sharedEntry){const [uid,key]=b.dataset.sharedEntry.split('|');readFromStoryRow(b,()=>sharedStoryEntry(Number(uid),key));}else if(b.dataset.recordClue)followRecordClue(Number(b.dataset.recordClue));else if(b.dataset.afterword){const [uid,kind]=b.dataset.afterword.split(':');readFromStoryRow(b,()=>afterwordBook(Number(uid),kind||'favorite'));}else if(b.dataset.afterwordRoom)returnFromAfterword(Number(b.dataset.afterwordRoom));else if(b.dataset.storyFriend)placeStoryFriend(Number(b.dataset.storyFriend));else if(b.dataset.storyRoute)openStoryRoute(Number(b.dataset.storyRoute));else if(b.dataset.story)storyBook(Number(b.dataset.story));else if(b.dataset.storyList)storyList(Number(b.dataset.storyList));else if(b.dataset.chapter){const [uid,index]=b.dataset.chapter.split(':').map(Number);storyBook(uid,index)}else if(b.dataset.page){const changed=page!==b.dataset.page;go(b.dataset.page,!!b.closest('.navigation'));if(changed&&b.closest('.navigation'))animateNavigation(b);}else if(b.dataset.dust){if(e.detail>1||Date.now()<suppressDustClickUntil)return;focusRoomDust(Number(b.dataset.dust),true,true)}else if(b.dataset.findInstallation)findFavoriteInstallation(b.dataset.findInstallation);else if(b.dataset.detail)detail(b.dataset.detail,Number(b.dataset.detailUid)||null);else if(b.dataset.copy){const d=state.dusts.find(x=>x.uid===Number(b.dataset.copy));if(d&&isAway(state,d.uid)){if(state.deskRun?.uid===d.uid)openSurvey();else openAdventures();return;}if(d?.stored)bringBack(d.uid);else if(d){state.selectedUid=d.uid;viewZone(state,starZone(d));save();close();go('room')}}else if(b.id==='recipeToggle'){mixJournal=!mixJournal;refreshMix('recipeToggle');$('.modal-body').scrollTo({top:0});}else if(b.dataset.recipe){const d=getDust(b.dataset.recipe);if(mixDialogOpen){selection=recipeOf(d);mixJournal=false;refreshMix('recipeToggle');}else prepareRecipe(d);}else if(b.dataset.pick){const key=b.dataset.pick;selection[key]=selection[key]===b.dataset.value?'':b.dataset.value;refreshMix(b.id);if(page==='room')render();}else if(b.id==='clearMix'){selection=emptyMix();refreshMix('recipeToggle');if(page==='room')render();}else if(b.id==='placeMix')showGlow();else if(b.dataset.birthSlot){openMix();$('#modal .mix-choice[data-pick="'+b.dataset.birthSlot+'"]')?.focus({preventScroll:true});}else if(b.id==='glowTrigger')birthHere();else if(b.hasAttribute('data-open-adventure')||b.id==='adventureDoor')openAdventures();else if(b.dataset.claimQuest)receiveAdventure(Number(b.dataset.claimQuest));else if(b.id==='summon')await startBirth();else if(b.id==='settings')settings();else if(b.id==='guide')guide()});
+$('#home').onclick=e=>{e.preventDefault();go('room')};document.addEventListener('keydown',e=>{if(saveConflict)return;if(e.key==='Tab'&&!$('#modal').classList.contains('hidden')){const nodes=[...$('#modal').querySelectorAll('.modal-card,button,input,select,summary,a[href]')].filter(n=>!n.disabled&&n.getClientRects().length&&(n.type!=='radio'||n.checked));if(toastClose.tabIndex===0)nodes.push(toastClose);const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){last?.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first?.focus();e.preventDefault()}}});document.addEventListener('visibilitychange',()=>{if(saveConflict||committing)return;if(document.hidden)save();else{offlineReturn=Date.now()-state.life.lastSeen>=60000;if(offlineReturn)guides.signal('welcome',performance.now());resumeLife(state);save();render();tick();}});applyPreferences();render();save();if(saveBlocked)recoveryNotice();else if(!previewEnabled&&!userPrefs.introSeen)quickStart({trackFirstEntry:!state.importedCats&&!state.dusts.some(dust=>dust.readStories.length)});setInterval(()=>{if(!saveConflict&&!committing)tick()},300);setInterval(()=>{if(!saveConflict&&!document.hidden)save()},15000);
 
 
 function roomDecor(){return `<div class="room-decor" aria-label="놓아둔 설치물">${tripDecor()}${state.decorations.filter(id=>propZone(state,id)===currentZone(state)).map(id=>{const p=toPlanetScreen(state.roomPositions.furniture[id]||DEFAULT_DECOR[id]);return `<button type="button" class="decor decor-${id} ${selected()&&personality(selected().id).favorite.id===id?'favorite-decor':''}" data-room-item="furniture" data-room-id="${id}" role="button" tabindex="0" aria-label="${FURNITURE.find(f=>f.id===id).name} · ${placementMode?"위치 이동":"이야기 읽기"}" style="left:${p.x}%;top:${p.y}%;right:auto;bottom:auto;translate:-50% -50%">${furnitureArt(id,furnitureLevel(state,id))}</button>`;}).join('')}</div>`;}
@@ -2444,7 +2494,7 @@ function fairyShopCard(){
  return `<section class="fairy-shop-card" data-card-surface="card"><div class="fairy-portrait">${icon('fairy')}</div><div><h2 data-card-part="title">골드 모으는 요정, 모아</h2><span class="effect-badge">골드 한 번에 수령</span></div><button class="button primary" data-card-part="action" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>반짝이 ${FAIRY_PRICE}개 · 요정 데려오기</button></section>`;
 }
 
-function setSpeechAnchor(el,x,y){if(el.dataset.roomItem==='dust'){el.style.setProperty('--room-x',x+'cqw');el.dataset.speechBelow=String(y<28);}}
+function setSpeechAnchor(el,x,y){if(el.dataset.roomItem==='dust'){el.style.setProperty('--room-x',x+'cqw');el.dataset.speechBelow=String(speechBelow(y,!!$('.birth-slot')));}}
 function setItemAnchor(el,x,y){setSpeechAnchor(el,x,y);el.style.left=x+'%';el.style.top=y+'%';const gold=el.dataset.roomItem==='dust'?document.querySelector(`[data-gold-slot="${el.dataset.roomId}"]`):null;if(gold){gold.style.left=x+'%';gold.style.top=y+'%';gold.style.animation='none';}}
 function clearMoveReady(){if(moveReady)moveReady.classList.remove('move-ready','moving-item','press-pending');moveReady=null;}
 function restoreDragAnchor(d){setSpeechAnchor(d.el,parseFloat(d.initialLeft),parseFloat(d.initialTop));d.el.style.left=d.initialLeft;d.el.style.top=d.initialTop;d.el.style.animation=d.initialAnimation;d.el.classList.toggle('positioned',d.wasPositioned);if(d.gold){d.gold.style.left=d.goldLeft;d.gold.style.top=d.goldTop;d.gold.style.animation=d.goldAnimation;d.gold.classList.toggle('positioned',d.goldPositioned);}}
@@ -4492,7 +4542,7 @@ function goalPanelContent(){
   tripCopy(`받을 보상 ${rewards.count}개`,`Ready to claim · ${rewards.count}`);
  const wishTitle=tripCopy('오늘의 부탁','Today’s wishes');
  // 지금 할 일이 이미 그 별 이야기면 같은 별을 두 번 보여 주지 않는다.
- const star=!goals.length||goal.action==='discover'||goal.chosen&&nextGoalStar(state)?.pinned?'':goalRow(false);
+ const star=!goals.length||goal.action==='discover'||goal.chosen&&nextGoalStar(state)?.pinned?'':goalRow();
  return currentGoal+star+
   fold('rewards',onlyThanks?'heart':'sparkle',rewardTitle,todayRewards(rewards),null,null,rewardNote)+
   fold('wishes','heart',wishTitle,dailyWishesContent(wishes),claimed,rewards.wishes.length)+
@@ -4516,9 +4566,13 @@ function updateGoalUI(){
  storyEffects.refresh();
 }
 
+// 나리의 무료 만남 안내. 은하계에 자리가 있으면 빛으로, 없으면 재료 창으로 보낸다.
+function meetFree(){
+ if(!state.pending)selection=emptyMix();
+ return hasHomeSpace(state)?showGlow():openMix(selection);
+}
 function openStoryRecipe(d){
- const info=getDust(d.id);
- openMix({group:info.group,rarity:info.rarity,essence:info.essence});
+ return prepareRecipe(getDust(d.id));
 }
 function prepareFirstStory(uid){
  const starter=firstSola(state),requested=state.dusts.find(star=>star.uid===uid);
@@ -4578,7 +4632,7 @@ function chooseStorySeat(d,incoming){
 
 function followGoal(){
  const goal=nextGoal(state);
- if(goal.action==='birth')return openMix();
+ if(goal.action==='birth')return meetFree();
  if(goal.action==='growth-detail')return detail(goal.species,goal.uid);
  if(goal.action==='selected-clue')return speciesPage(state.collectionBook.target);
  if(goal.action==='recall')return openInviteCatalog();
@@ -4615,7 +4669,7 @@ function openMemoryGrowth(){
  const pair=stars.find(star=>mergeCandidates(state,star.uid).length);
  if(pair)return openMerge(pair.uid);
  // Follow the initial free observation before offering an exact recipe.
- if(nextGoal(state).action==='birth')return openMix();
+ if(nextGoal(state).action==='birth')return meetFree();
  const star=stars.find(d=>d.uid===state.selectedUid)||stars[0];
  if(star){
   const partner=state.dusts.find(d=>d.uid!==star.uid&&d.id===star.id);
@@ -5837,8 +5891,8 @@ document.addEventListener('click',async e=>{
   const before=structuredClone(state);
   if(!buyBundle(state,selection,a.bundle))return refreshMix();
   b.disabled=true;
-  if(await saveReward(before)){render();toast(tripCopy('재료를 구매했어요.','Materials purchased.'));}
-  return refreshMix('summon');
+  if(await saveReward(before))render();
+  return refreshMix('placeMix');
  }
  if(a.starGift)return openStarGift(Number(a.starGift));
  if(a.expeditionMore){

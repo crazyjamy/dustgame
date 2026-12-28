@@ -54,8 +54,9 @@ try{
   await check('chosen');
   assert.equal(await card.locator('.quest-supplies li').count(),3);
   await click('.nari-current-goal [data-recipe=soot]');
-  await page.locator('#mixStatus [data-icon=pin]').waitFor();
-  await click('#modal .close');
+  // 재료가 모두 있으면 창 없이 은하계의 빛으로 간다.
+  await page.locator('#modal.hidden').waitFor({state:'attached'});
+  await page.locator('#glowTrigger.is-ready .silhouette').waitFor();
   await click('#roomQuestGuide');
   await click('[data-nari-next]');
   if(width===390)await click('[data-nari-next]');

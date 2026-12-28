@@ -42,8 +42,8 @@ test('first tutorial growth directs initial free observation before exact recipe
  const s=createState(0); const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const code=source.slice(source.indexOf('function openMemoryGrowth()'),source.indexOf('function missionProgress()'));
  const calls=[];
- const open=Function('state','roomResidents','mergeCandidates','nextGoal','openMix','openMerge','isAway','openStorage','openSurvey','openAdventures','hasHomeSpace','openStoryRecipe','chooseStorySeat',code+';return openMemoryGrowth');
- const act=()=>open(s,x=>x.dusts.filter(d=>!d.stored),()=>[],nextGoal,()=>calls.push('free'),()=>calls.push('merge'),()=>false,()=>calls.push('storage'),()=>{},()=>{},()=>true,()=>calls.push('recipe'),()=>{})();
+ const open=Function('state','roomResidents','mergeCandidates','nextGoal','meetFree','openMerge','isAway','openStorage','openSurvey','openAdventures','hasHomeSpace','openStoryRecipe','chooseStorySeat','openMix',code+';return openMemoryGrowth');
+ const act=()=>open(s,x=>x.dusts.filter(d=>!d.stored),()=>[],nextGoal,()=>calls.push('free'),()=>calls.push('merge'),()=>false,()=>calls.push('storage'),()=>{},()=>{},()=>true,()=>calls.push('recipe'),()=>{},()=>calls.push('mix'))();
  assert.equal(nextGoal(s).action,'birth');act();assert.deepEqual(calls,['free']);assert.equal(checkMix(s,{}).cost,0);
  const old=structuredClone(s.materials);assert.ok(mix(s,{},0,()=>0).ok);finishMix(s,1400);assert.deepEqual(s.materials,old);
  act();assert.equal(calls.at(-1),'recipe');

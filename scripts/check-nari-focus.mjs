@@ -76,7 +76,7 @@ try{
    assert.equal(await page.locator('#goalPanel [data-claim-furniture=rug]').count(),1);
   }else if(scene==='new'){
    await page.locator('#goalPanel [data-next-goal]').click();
-   await page.locator('#mixContent').waitFor();
+   await page.locator('#modal.hidden').waitFor({state:'attached'});await page.waitForFunction(()=>document.activeElement.id==='glowTrigger');
   }else if(scene==='pair'){
    await page.locator('#goalPanel [data-next-goal]').click();
    await page.locator('[data-confirm-merge]').waitFor();

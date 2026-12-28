@@ -162,6 +162,9 @@ try {
               const r=rect(selector);
               return document.querySelector(selector).contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))&&
                 (r.bottom<=speech.top||r.top>=speech.bottom||r.left>=speech.right||r.right<=speech.left);
+            })&&[...document.querySelectorAll('.birth-slot,.navigation')].every(e=>{
+              const r=e.getBoundingClientRect();
+              return r.bottom<=speech.top||r.top>=speech.bottom||r.left>=speech.right||r.right<=speech.left;
             });
         }),'Lv.6 첫 안내에서 말풍선 또는 버튼이 가려짐');
         await ok.click();

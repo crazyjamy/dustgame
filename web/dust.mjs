@@ -4011,6 +4011,12 @@ function driftPath(r,d){
  if(!r.width)return r;
  return {left:r.left-d.dx+d.lo,right:r.right-d.dx+d.hi,top:r.top-d.dy-d.v,bottom:r.bottom-d.dy+d.v,width:r.width+d.hi-d.lo,height:r.height+2*d.v};
 }
+// Where the star's body ends, from the top of its box. Uses the resting size, not the painted box:
+// that one changes as it breathes and floats.
+function speechFoot(star){
+ const body=star.querySelector('.dust-lift');
+ return body?star.offsetHeight/2*(1+(parseFloat(getComputedStyle(body).scale)||1)):0;
+}
 function fitRoomSpeech(){
  const el=$('.care-mode .room-dust.selected .life-bubble'),button=$('.care-mode .birth-glow');
  if(!el?.textContent||!button)return;
@@ -4036,7 +4042,10 @@ function fitRoomSpeech(){
      const r=item.getBoundingClientRect();
      return r.width&&speechBoxesOverlap(above,{left:r.left,right:r.right,top:r.top-SPEECH_GAP,bottom:r.bottom+SPEECH_GAP,width:r.width})
     });
-   if(blocked&&star.getBoundingClientRect().bottom+above.height+2*SPEECH_GAP<bounds.bottom)star.dataset.speechBelow='true';
+   // Short rooms: the empty space around the star's body counts too. The bubble is lifted into it below.
+   const nav=$('.app-shell > .navigation')?.getBoundingClientRect(),rest=star.getBoundingClientRect(),foot=speechFoot(star);
+   const tucked=nav?.height&&foot&&nav.top>rest.bottom&&rest.top-drift.dy+foot+2+above.height-drift.v+SPEECH_GAP<=nav.top;
+   if(blocked&&(rest.bottom+above.height+2*SPEECH_GAP<bounds.bottom||tucked))star.dataset.speechBelow='true';
   }
  }
  const box=driftPath(el.getBoundingClientRect(),drift),target=button.getBoundingClientRect();
@@ -4081,12 +4090,10 @@ function fitRoomSpeech(){
    el.style.width=hug+'px';
   }
  }
- const nav=$('.app-shell > .navigation')?.getBoundingClientRect(),body=star.querySelector('.dust-lift');
- if(below&&shift<=0&&nav?.height&&body){
+ const nav=$('.app-shell > .navigation')?.getBoundingClientRect(),foot=speechFoot(star);
+ if(below&&shift<=0&&nav?.height&&foot){
   // Short rooms: use the empty space under the star before the bubble reaches the menu.
   const over=Math.ceil(driftPath(el.getBoundingClientRect(),drift).bottom+SPEECH_GAP-nav.top);
-  // The star's resting size, not its painted box: that one changes as it breathes and floats.
-  const foot=star.offsetHeight/2*(1+(parseFloat(getComputedStyle(body).scale)||1));
   const lift=Math.min(over,Math.floor(el.offsetTop-foot)-2);
   if(lift>0){el.dataset.speechOffset=String(shift-lift);el.style.translate='0 '+(shift-lift)+'px';}
  }

@@ -305,8 +305,11 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .dex-summary,
 #storagePanel .shelf-head {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related)}
 #storagePanel .shelf-head h2 {margin:0}
+#storagePanel .shelf-head .detail-link {flex:none}
 #storagePanel .shelf-head h2 small {font-weight:var(--type-weight-regular);color:var(--color-text-secondary);white-space:nowrap}
-.app-shell #storagePanel .shelf-hint {margin:0 0 var(--space-action);font-size:var(--text-body);line-height:var(--line-height-160);word-break:keep-all}
+.app-shell #storagePanel .shelf-count span {white-space:nowrap}
+.app-shell #storagePanel :is(.shelf-count,.shelf-hint) {margin:0;font-size:var(--text-body);line-height:var(--line-height-160);word-break:keep-all}
+.app-shell #storagePanel .shelf-hint {margin-block-end:var(--space-action)}
 #collectionPanel .dex-summary {margin-block-end:var(--space-related)}
 #collectionPanel .dex-summary p {margin:0;color:var(--color-text-secondary)}
 #collectionPanel .dex-summary b {color:var(--color-text-primary);font-size:var(--type-section-title)}

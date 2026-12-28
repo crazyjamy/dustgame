@@ -24,6 +24,8 @@ try{
     const key='tiny-dust-club-v1',s=JSON.parse(localStorage.getItem(key)),pref='tiny-dust-settings-v1';
     localStorage.setItem(pref,JSON.stringify({...JSON.parse(localStorage.getItem(pref)),language:lang}));
     s.dusts=ids.map((id,i)=>({uid:i+1,id,stored:i>0,nickname:'',readStories:[],xp:i%5}));
+    // 한 은하계의 보관 한도 안에서 50종을 담는다.
+    if(s.oneSky)s.oneSky.storage=Math.max(s.oneSky.storage,60);
     s.nextUid=ids.length+1;s.selectedUid=1;s.collectionBook.discovered=ids;
     localStorage.setItem(key,JSON.stringify(s));
    },{ids,lang});

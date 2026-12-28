@@ -18,7 +18,7 @@ import {zoneCount,currentZone,starZone,propZone,zoneLabel,zoneTitle,renameZone,p
 import {visitors,guestLevel,craftedStops,visitStory} from './guest-memories.mjs?v=galaxy-stories-100-20261213';
 import {memoryAlbum} from './memory-album.mjs?v=galaxy-stories-100-20261213';
 import {wardrobe,looks,styleLevel,changeLook,skyArt,studioView,roadmap,roadView,chapterGoals} from './galaxy-looks.mjs?v=galaxy-stories-100-20261213';
-import {hasFurnitureSpace,placedCount,furnitureLimit,nextFurnitureLevel} from './furniture-space.mjs?v=galaxy-stories-100-20261213';
+import {hasFurnitureSpace,placedCount,furnitureLimit} from './furniture-space.mjs?v=galaxy-stories-100-20261213';
 import {storyEmotion,socialEmotion} from './story-emotions.mjs?v=galaxy-stories-100-20261213';
 import {createIdleRotation,quietInteraction} from './star-emotion-policy.mjs?v=galaxy-stories-100-20261213';
 import {emotionFor,eligibleEmotion} from './star-emotion-policy.mjs?v=galaxy-stories-100-20261213';
@@ -670,7 +670,7 @@ function renderStorage(){
   const active=id===storageTab;
   return `<button id="storage-tab-${id}" role="tab" data-storage-tab="${id}" aria-selected="${active}" aria-controls="storagePanel" tabindex="${active?0:-1}" class="${active?'active':''}">${uiIcon(id==='stars'?'collection':'storage','action-glyph')}${label}</button>`;
  }).join('');
- return `<div class="collection-tabs" role="tablist" aria-label="보관함 분류">${tabs}</div><section id="storagePanel" role="tabpanel" aria-labelledby="storage-tab-${storageTab}">${storageTab==='stars'?storedStars():`<button class="button secondary full nari-furniture-link" data-quest-guide="furniture">${tripCopy('설치물 획득 조건','Furniture requirements')}</button>${ownedFurnitureShelf()}`}</section>`;
+ return `<div class="collection-tabs" role="tablist" aria-label="보관함 분류">${tabs}</div><section id="storagePanel" role="tabpanel" aria-labelledby="storage-tab-${storageTab}">${storageTab==='stars'?storedStars():ownedFurnitureShelf()}</section>`;
 }
 let storageSearchView=null;
 function storedCard(d,numbered){const info=getDust(d.id),num=d.uid;return `<article class="storage-card" data-card-surface="row">${dustPortrait(d,journeyComplete(d))}<div><h2 data-card-part="title">${esc(dustName(d))}${numbered||copies(d.id).length>1?' #'+num:''}</h2><p data-card-part="description">${finalStar(state,d)?completionLabel()+' · '+inheritedLabel():'Lv.'+level(d.xp)+' · '+displayCopy(growthName(level(d.xp)))}</p><span class="storage-story-count" data-card-part="meta">이야기 ${unlockedStories(d)} / 5</span></div><div class="storage-actions" data-card-part="actions">${level(d.xp)>=5?`<button class="text-button" data-rename="${d.uid}" aria-label="${esc(dustName(d))} · 별명 짓기" title="별명 짓기">${uiIcon('edit')}</button>`:''}<button class="text-button" data-detail="${d.id}" data-detail-uid="${d.uid}" aria-label="${esc(dustName(d))} · 별 상세" title="별 상세">${uiIcon('story')}</button><button class="button primary action-compact" data-take-out="${d.uid}" aria-label="${esc(dustName(d))} · 꺼내서 키우기" title="꺼내서 키우기">${tripCopy('꺼내기','Return')}</button></div></article>`}
@@ -2273,11 +2273,7 @@ function renderFurnitureFilterResults(){
   .map(furnitureCard).join('')||'<p>이 분류의 설치물을 모두 얻었어요.</p>';
 }
 function furnitureSpaceText(){
- const used=placedCount(state),limit=furnitureLimit(state.roomLevel),next=nextFurnitureLevel(state);
- const count=tripCopy('설치물 자리 ','Furniture slots ')+used+' / '+limit;
- const hint=used>limit?tripCopy('기존 배치는 유지돼요. 한도 아래로 회수하면 다시 놓을 수 있어요.','Existing furniture stays. Store items until below the limit to place more.'):
-  used===limit?tripCopy('회수하면 자리가 생겨요. 새 설치물은 보관돼요.','Store an item to free a slot. New furniture goes to storage.'):'';
- return [count,next&&tripCopy('Lv.'+next+'에 1자리 추가','+1 at Lv.'+next),hint].filter(Boolean).join(' · ');
+ return tripCopy('설치물 자리 ','Slots ')+placedCount(state)+' / '+furnitureLimit(state.roomLevel);
 }
 function fullFurnitureNotice(){
  toast(tripCopy('설치물 자리가 가득 찼어요. 다른 설치물을 회수해 주세요.','No free furniture slots. Store some furniture first.'));
@@ -3076,16 +3072,14 @@ function followShelfMove(selector){
  button.closest('article')?.scrollIntoView({block:'center',behavior:'instant'});
 }
 function shelfHeader(title,art,placed,attribute,level){
- const status=placed?tripCopy('설치 중','On display'):tripCopy('보관 중','In storage');
  const full=!!level&&!placed&&!hasFurnitureSpace(state);
  const action=full?tripCopy('자리 가득 참','No free slots'):placed?tripCopy('보관하기','Store'):tripCopy('은하계에 설치','Place in galaxy');
  return `<header class="inventory-card-header">
-  <div class="inventory-card-identity">${art}<div><small data-card-part="meta">${status}${level?' · Lv.'+level+' / 10':''}</small><h2 data-card-part="title">${esc(title)}</h2></div></div>
+  <div class="inventory-card-identity">${art}<div>${level?`<small data-card-part="meta">Lv.${level} / 10</small>`:''}<h2 data-card-part="title">${esc(title)}</h2></div></div>
   <button type="button" class="button ${placed?'secondary':'primary'} action-compact" data-card-part="action" ${attribute} ${full?'disabled':''}>${action}</button></header>`;
 }
 function leveledShelfCard({title,art,id,level,placed,placement,effect,next,price,upgrade,story,detail,unlockHint}){
- const effectLabel=placed?tripCopy('적용 중','Active'):tripCopy('설치 시','When placed');
- const summary=unlockHint||effectLabel+' · '+effect;
+ const summary=unlockHint||effect;
  let growth=`<small data-card-part="meta">${tripCopy('최고 레벨','Max level')}</small>`;
  if(next){
   const heading='Lv.'+(level+1)+(unlockHint?tripCopy(' 강화 비용',' cost'):tripCopy(' 강화 결과',' upgrade'));
@@ -5241,8 +5235,6 @@ function homecomingShelfCard(placed){
  const positionHint=tripCopy('다시 설치하면 마지막 위치에 걸려요.','The mobile returns to its last position.');
  return `<article class="furniture-card inventory-shelf-card ${placed?'placed':''}" data-card-surface="card">
  ${shelfHeader(tripCopy('귀가의 별모빌','Homecoming Star Mobile'),homecomingMobileArt(),placed,`data-memory-decor data-shelf-mobile data-tooltip="${positionHint}"`)}
- <p>${tripCopy('작은 쉼터의 기억을 복원해 받은 장식이에요.','A decoration earned by restoring the little shelter’s memories.')}</p>
- <small>${tripCopy('생산 효과 없음','No production effect')}</small>
  <details class="ui-disclosure">${disclosureSummary(tripCopy('귀환 엽서 힌트','Homecoming postcard hint'))}
    <p>${tripCopy('걸어두고 탐험 귀환 보상을 받으면 별 세 개가 살짝 흔들려요. 처음 한 번은 〈불을 켜 둔 자리〉도 받아요. 모험 엽서 150장과 별도로 간직해요.','Collect expedition rewards while the mobile is hanging to see its three stars sway. The first time, you also receive “A Light Left On,” kept separately from the 150 expedition postcards.')}</p>
  </details><button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" data-room-memory>${tripCopy('작은 쉼터의 기억 다시 읽기','Read shelter memories again')}</button></article>`;
@@ -5268,7 +5260,7 @@ function ownedFurnitureShelf(){
  const sections=shelf(tripCopy('보관 중','In storage'),storedCards)
   +shelf(tripCopy('은하계에 설치 중','Placed in the galaxy'),installedCards)
   ||'<section class="inventory-shelf"><p>아직 획득한 설치물이 없어요.</p></section>';
- return `<p class="collection-intro">${tripCopy('보유 설치물','Furniture owned')} ${installedCards.length+storedCards.length} · ${tripCopy('설치 중','Placed')} ${installedCards.length} · ${tripCopy('보관 중','Stored')} ${storedCards.length}<br>${furnitureSpaceText()}</p>${sections}`;
+ return `<div class="shelf-head"><p class="help-text shelf-count"><span>${furnitureSpaceText()}</span></p><button type="button" class="text-button detail-link" data-quest-guide="furniture">${tripCopy('설치물 획득 조건','Furniture requirements')}</button></div>${sections}`;
 }
 function tripOrbit(index,end,traveler){
  const duration=state.starTrips.trip.duration??tripSeconds[index],elapsed=Math.min(duration,Math.max(0,duration-(end-Date.now())/1000));

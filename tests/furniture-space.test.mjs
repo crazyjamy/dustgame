@@ -56,7 +56,7 @@ test('Korean and English controls keep storage, removal and the mobile available
  const code=['furnitureSpaceText','shelfHeader','furnitureMissionRow'].map(name=>'function '+name+section(name,'')).join('\n');
  for(const lang of ['ko','en']){
   const ui=Function('state','tripCopy','esc','furnitureArt',...Object.keys(slots),code+';return {shelfHeader,furnitureSpaceText,furnitureMissionRow}')(full(),(ko,en)=>lang==='ko'?ko:en,x=>x,()=>'',...Object.values(slots));
-  assert.match(ui.furnitureSpaceText(),/2 \/ 2.*Lv.2/);
+  assert.equal(ui.furnitureSpaceText(),(lang==='ko'?'설치물 자리':'Slots')+' 2 / 2');
   assert.match(ui.shelfHeader('a','',false,'data-trip-place="0"',1),/disabled/);
   assert.doesNotMatch(ui.shelfHeader('a','',true,'data-furniture="rug"',2),/disabled/);
   assert.doesNotMatch(ui.shelfHeader('a','',false,'data-memory-decor'),/disabled/);

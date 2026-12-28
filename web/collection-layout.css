@@ -307,6 +307,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #storagePanel .shelf-head h2 {margin:0}
 #storagePanel .shelf-head .detail-link {flex:none}
 #storagePanel .shelf-head h2 small {font-weight:var(--type-weight-regular);color:var(--color-text-secondary);white-space:nowrap}
+#storagePanel .inventory-shelf > h2 small {font-weight:var(--type-weight-regular)}
 .app-shell #storagePanel .shelf-count span {white-space:nowrap}
 .app-shell #storagePanel .shelf-count {margin:0;font-size:var(--text-body);line-height:var(--line-height-160);word-break:keep-all}
 #storagePanel .shelf-head:not(.species-shelf-head) {margin-block-end:var(--space-related)}

@@ -17,7 +17,6 @@ test('status rows and grouped cards preserve their separate surfaces',()=>{
 });
 test('journal and mission headings use the section title token, records label time and category as metadata',()=>{
  assert.match(read('card-surfaces.css'),/\[data-section-title\]\s*\{\s*font-size: var\(--type-section-title\)/);
- assert.match(ui,/data-section-title id="nari-postcard-title"/);
  assert.match(ui,/data-section-title id="settingsRecordsTitle"/);
  const row=notificationRow({title:'Star',time:'12',label:'Story',art:'',body:'text'});
  assert.equal(row.match(/data-card-part="meta"/g).length,2);

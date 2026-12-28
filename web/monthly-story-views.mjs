@@ -16,7 +16,7 @@ export function monthlyViews({esc,copy=(ko)=>ko}) {
   const cover = (s, showMotif) => '<div class="month-cover"><span aria-hidden="true">'+stamps[s.id]+'</span><b>'+esc(s.name)+'</b>'+(showMotif?'<p>'+esc(s.motif)+'</p>':'')+'</div>';
   function storyIcon(s) {
     const figure = postcardFigure(s.name);
-    return figure ? art(figure, figure[1].length) : (stamps[s.id] || '✧');
+    return figure ? art(figure, figure[1].length, true) : (stamps[s.id] || '✧');
   }
   function postcard(s, sender, portrait, color) {
     return postcardCard({title: s.name, body: s.letter, sender, portrait, color, stamp: storyIcon(s)});
@@ -54,7 +54,7 @@ function episodeCard(story,index,label,buttonLabel){
     const all=availableStories(state,day).filter(s=>status(state,s,day).credits>0||notes.has(s.name)).sort((a,b)=>status(state,b,day).opened-status(state,a,day).opened);
     const row=s=>{
       const needs=seoulNeeds(state,s,day);
-      return storyRow({title:s.name,label:copy('열린 이야기','Unlocked stories')+' '+status(state,s,day).opened+'/5'+(needs?' · '+copy('별점','Points')+' '+needs.points+'/'+needs.total:''),action:'data-sky-detail="'+s.id+'"',icon:'next'});
+      return storyRow({title:s.name,label:copy('이야기','Stories')+' '+status(state,s,day).opened+'/5'+(needs?' · '+copy('별점','Points')+' '+needs.points+'/'+needs.total:''),action:'data-sky-detail="'+s.id+'"',icon:'next'});
     };
     const done=s=>status(state,s,day).cardReady&&!(seoulNeeds(state,s,day)?.remaining);
     const collecting=all.filter(s=>!done(s)), completed=all.filter(done);

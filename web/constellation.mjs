@@ -318,12 +318,14 @@ export function light(state,name,postcard,day=today()){
 export const constellationFigure=name=>figures.find(([label])=>label===name);
 // Monthly postcards keep their original stamps and four illustrated covers.
 export const postcardFigure = name => legacyNames.includes(name) ? constellationFigure(name) : undefined;
-export function art(figure,count){
+export function art(figure,count,centered=false){
  const [,stars,edges=stars.slice(1).map((_,i)=>[i,i+1])]=figure;
  const points=stars.map(([ra,dec])=>[-(((ra-stars[0][0]+36)%24)-12)*15*Math.cos(stars[0][1]*Math.PI/180),-dec]);
  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
  const scale=Math.min(88/(Math.max(...xs)-Math.min(...xs)),52/(Math.max(...ys)-Math.min(...ys)));
- const p=points.map(([x,y])=>[6+(x-Math.min(...xs))*scale,6+(y-Math.min(...ys))*scale]);
+ // 우표처럼 작은 칸에서는 별자리를 가운데에 둔다.
+ const dx=centered?(88-(Math.max(...xs)-Math.min(...xs))*scale)/2:0,dy=centered?(52-(Math.max(...ys)-Math.min(...ys))*scale)/2:0;
+ const p=points.map(([x,y])=>[6+dx+(x-Math.min(...xs))*scale,6+dy+(y-Math.min(...ys))*scale]);
  return '<svg viewBox="0 0 100 64" aria-hidden="true">'+edges.map(([a,b])=>'<line x1="'+p[a][0]+'" y1="'+p[a][1]+'" x2="'+p[b][0]+'" y2="'+p[b][1]+'" stroke="currentColor" opacity="'+(Math.max(a,b)<count?.9:.25)+'"/>').join('')+p.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(i<count?3:2)+'" fill="currentColor" opacity="'+(i<count?1:.55)+'"/>').join('')+'</svg>';
 }
 

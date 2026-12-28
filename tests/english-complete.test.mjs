@@ -60,3 +60,11 @@ test('labels joined from several parts are translated as they appear on screen',
   translated('설치물 획득 조건 보기');
   translated('키보드: 방향키 이동 / E 밀기 / Space 줍기 · ‘나중에 계속’으로 중단해도 이어갈 수 있어요.');
 });
+
+test('requests keep one spacing: the verb, a space, then 주세요', () => {
+  for (const file of readdirSync(web).filter(name => name.endsWith('.mjs') || name === 'index.html')) {
+    // 들어주다 (to grant a wish) is a single dictionary word.
+    const joined = read(file).match(/[가-힣]+(?<!들어)주세요/g) || [];
+    assert.deepEqual(joined, [], file);
+  }
+});

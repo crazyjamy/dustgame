@@ -40,9 +40,9 @@ export function furnitureQuest(s, id) {
 
 export function claimFurnitureQuest(s, id, now=Date.now()) {
  const quest = furnitureQuest(s, id);
- if (!quest) return {ok:false, message:'설치물을 확인해주세요.'};
+ if (!quest) return {ok:false, message:'설치물을 확인해 주세요.'};
  if (quest.owned) return {ok:false, message:'이미 보유한 설치물이에요.'};
- if (!quest.ready) return {ok:false, message:'별빛 임무에 표시된 조건을 먼저 달성해주세요.'};
+ if (!quest.ready) return {ok:false, message:'별빛 임무에 표시된 조건을 먼저 달성해 주세요.'};
  s.ownedFurniture.push(id);
  s.furnitureLevels[id] = 1;
  if (!installed(s,id)) toggleFurniture(s,id,now);

@@ -89,7 +89,7 @@ const sections = [
 export function showLicenses(modal, language) {
   const label = value => Array.isArray(value) ? value[language === 'en' ? 1 : 0] : value;
   const loading = label(['원문을 불러오는 중…', 'Loading notice…']);
-  const retry = label(['원문을 불러오지 못했어요. 닫았다가 다시 펼쳐주세요.', 'Could not load the notice. Close and reopen this item to try again.']);
+  const retry = label(['원문을 불러오지 못했어요. 닫았다가 다시 펼쳐 주세요.', 'Could not load the notice. Close and reopen this item to try again.']);
   function item({name, license, description, links = [], file}) {
     const sources = links.map(([text, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label(text)} ↗</a>`).join('');
     return `<details class="player-options license-item" data-card-surface="group">

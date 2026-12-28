@@ -468,8 +468,8 @@ rainbow:["Tilts from side to side following reflected light on the Meteorite Sam
 };
 
 const pairs = [
-  ['별명을 확인해주세요.', 'Please check the nickname.'],
-  ['별명은 12자 이내로, 꺾쇠나 줄바꿈 없이 적어주세요.', 'Use up to 12 characters, without angle brackets or line breaks.'],
+  ['별명을 확인해 주세요.', 'Please check the nickname.'],
+  ['별명은 12자 이내로, 꺾쇠나 줄바꿈 없이 적어 주세요.', 'Use up to 12 characters, without angle brackets or line breaks.'],
   ['솔라의 빛과 편지', 'Sola’s light and letter'],
   [petReaction('pink').record, 'Rosetta peeked out, following your touch.'],
   [petReaction('milk').record, 'Io opened one eye halfway, then fell asleep again.'],

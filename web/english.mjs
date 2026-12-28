@@ -16,11 +16,11 @@ import controlsC from './en-ui-patterns-c.mjs?v=galaxy-stories-100-20261213';
 // Player-facing copy. Source text and save identifiers remain in their original language.
 const copy = new Map(`
 게임 사용법 · 처음 안내|Welcome guide
-업데이트 전 기록은 별도로 한 번 보관했어요. 현재 기록은 기록 내보내기로 보관해주세요.|Your pre-update save is preserved separately. Use Export save to keep your current progress.
+업데이트 전 기록은 별도로 한 번 보관했어요. 현재 기록은 기록 내보내기로 보관해 주세요.|Your pre-update save is preserved separately. Use Export save to keep your current progress.
 업데이트 전 원본 기록 내보내기|Export pre-update save
-업데이트 전 백업을 저장하지 못해 자동 저장을 멈췄어요. 원본을 내보내고 저장 공간을 확인한 뒤 새로고침해주세요.|The pre-update backup could not be saved. Auto-save is paused. Export the original, free storage space and reload.
-기존 기록을 읽지 못해 덮어쓰기를 멈췄어요. 원본을 먼저 내보내주세요.|Your original save is protected. Export it before continuing.
-업데이트 전 백업을 저장하지 못했어요. 원본은 그대로 있어요. 원본을 내보내고 저장 공간을 확보한 뒤 새로고침해주세요.|The pre-update backup could not be saved. Your original is intact. Export it, free storage space and reload.
+업데이트 전 백업을 저장하지 못해 자동 저장을 멈췄어요. 원본을 내보내고 저장 공간을 확인한 뒤 새로고침해 주세요.|The pre-update backup could not be saved. Auto-save is paused. Export the original, free storage space and reload.
+기존 기록을 읽지 못해 덮어쓰기를 멈췄어요. 원본을 먼저 내보내 주세요.|Your original save is protected. Export it before continuing.
+업데이트 전 백업을 저장하지 못했어요. 원본은 그대로 있어요. 원본을 내보내고 저장 공간을 확보한 뒤 새로고침해 주세요.|The pre-update backup could not be saved. Your original is intact. Export it, free storage space and reload.
 성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요.|After a species completes its final observation, its remaining stars can grow through petting or expeditions.
 반짝이는 재료와 요정, 은하계 확장에 써요. 모든 은하계 확장에는 골드 또는 반짝이를 선택할 수 있어요. 설치물 강화와 새 장식 제작에도 골드를 써요.|Spend sparkles on materials, fairies and galaxy expansions. Choose gold or sparkles for every galaxy expansion. Gold also pays for furniture upgrades and new ornaments.
 Lv.2~6에서 이야기가 한 편씩 열려요.|One story chapter unlocks at each level from Lv.2 to Lv.6.
@@ -66,8 +66,8 @@ Lv.2~6에서 이야기가 한 편씩 열려요.|One story chapter unlocks at eac
 취소|Cancel
 완료|Done
 작은 기록과 설정|Settings and saves
-기록은 이 브라우저에 자동 저장돼요. 다른 기기·주소로 옮기기 전에는 내보내주세요.|Your game saves automatically in this browser. Export it before switching devices or sites.
-기존 기록을 읽지 못해 덮어쓰기를 멈췄어요. 원본을 먼저 내보내주세요.|Your save could not be read. Export the original before continuing.
+기록은 이 브라우저에 자동 저장돼요. 다른 기기·주소로 옮기기 전에는 내보내 주세요.|Your game saves automatically in this browser. Export it before switching devices or sites.
+기존 기록을 읽지 못해 덮어쓰기를 멈췄어요. 원본을 먼저 내보내 주세요.|Your save could not be read. Export the original before continuing.
 게임 새로고침|Refresh game
 처음 안내 다시 보기|Replay the welcome guide
 소리와 화면 효과|Sound and visual effects
@@ -182,7 +182,7 @@ Lv.2~6에서 이야기가 한 편씩 열려요.|One story chapter unlocks at eac
 이 기록으로 불러오기|Import this save
 현재 기록 먼저 내보내기|Export current save first
 취소 · 현재 기록 유지|Cancel and keep current save
-불러올 기록을 먼저 확인해주세요.|Review this save before importing.
+불러올 기록을 먼저 확인해 주세요.|Review this save before importing.
 이전 기록|Past entries
 새 소식|New entries
 후일담 읽기|Read the epilogue
@@ -198,7 +198,7 @@ Lv.2~6에서 이야기가 한 편씩 열려요.|One story chapter unlocks at eac
 네뷸라|Nebula
 기록 파일을 내보냈어요.|Save exported.
 기록을 불러왔어요. 이전 기록도 복구할 수 있어요.|Save imported. Your previous save can still be restored.
-효과음을 켜고 음량을 올려주세요.|Turn on sound effects and raise the volume.
+효과음을 켜고 음량을 올려 주세요.|Turn on sound effects and raise the volume.
 이 브라우저에서는 소리를 재생할 수 없어요.|This browser couldn’t play the sound.
 `.trim().split('\n').map(line => line.split('|')));
 

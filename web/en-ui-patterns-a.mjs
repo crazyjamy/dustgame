@@ -24,7 +24,7 @@ export default [
   [/^태어날 별 · (.+) 재료를 조합해 만나보세요\.$/, 'Meet $1 by combining these materials.'],
   [/^태어날 별 · (.+) 재료가 모자라요\.$/, 'You need more materials to meet $1.'],
   [/^보유 ([\d,]+) · 사용 (\d+)$/, '$1 owned · $2 needed'],
-  [/^보유 ([\d,]+) · 희귀도도 골라주세요$/, '$1 owned · Choose a rarity'],
+  [/^보유 ([\d,]+) · 희귀도도 골라 주세요$/, '$1 owned · Choose a rarity'],
   [/^(.+) 조합해서 만나기$/, 'Combine materials to meet $1'],
   [/^안녕, (.+)!$/, 'Hello, $1!'],
   [/^반가워, (.+)\.$/, 'Welcome back, $1!'],
@@ -36,7 +36,7 @@ export default [
   [/^♡ (.+)$/, '♡ $1'],
 
   [/^보관함에서 쉬는 별 · (.+) · 레벨과 이야기는 그대로예요\.$/, '$1 is resting in storage. Its level and stories are saved.'],
-  [/^다시 만난 별 · (.+) · Lv\.(\d+)부터 이어서 키워주세요\.$/, 'Welcome back, $1! Continue raising your star from Lv.$2.'],
+  [/^다시 만난 별 · (.+) · Lv\.(\d+)부터 이어서 키워 주세요\.$/, 'Welcome back, $1! Continue raising your star from Lv.$2.'],
   [/^이야기 (\d+) \/ 5$/, 'Stories: $1 / 5'],
   [/^(.+) · 별명 짓기$/, 'Give $1 a nickname'],
   [/^(.+) · 함께 쓴 이야기$/, '$1 · Our stories'],

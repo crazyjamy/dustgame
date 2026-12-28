@@ -120,4 +120,4 @@ export function rememberPetReaction(s,id){
 export const characterProfile=id=>CHARACTERS[id]||null;
 export const dustName=d=>d.nickname||DUSTS.find(x=>x.id===d.id)?.name||'별';
 export function initNicknames(s){for(const d of s.dusts){if(d.nickname===undefined)d.nickname='';if(typeof d.nickname!=='string'||Array.from(d.nickname).length>12||/[\u0000-\u001f\u007f<>]/u.test(d.nickname))throw Error('invalid nickname');}return s;}
-export function renameDust(s,uid,value){const d=s.dusts.find(d=>d.uid===uid);if(!d||typeof value!=='string')return {ok:false,message:'별명을 확인해주세요.'};const name=value.trim();if(Array.from(name).length>12||/[\u0000-\u001f\u007f<>]/u.test(name))return {ok:false,message:'별명은 12자 이내로, 꺾쇠나 줄바꿈 없이 적어주세요.'};d.nickname=name;return {ok:true,name:dustName(d)};}
+export function renameDust(s,uid,value){const d=s.dusts.find(d=>d.uid===uid);if(!d||typeof value!=='string')return {ok:false,message:'별명을 확인해 주세요.'};const name=value.trim();if(Array.from(name).length>12||/[\u0000-\u001f\u007f<>]/u.test(name))return {ok:false,message:'별명은 12자 이내로, 꺾쇠나 줄바꿈 없이 적어 주세요.'};d.nickname=name;return {ok:true,name:dustName(d)};}

@@ -77,7 +77,7 @@ test('notification rows retain receipt and action markup with escaped metadata',
  assert.match(html,/<p>Story<\/p>[\s\S]*?<small>\+3<\/small><button>Read<\/button>/);
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  assert.match(source,/recordGroup\(items.map\(renderEntry\),'life-timeline notification-group'\)/);
- assert.match(source,/notificationRow\(\{title,time:/);
+ assert.match(source,/notificationRow\(\{title:displayCopy\(skyName/);
 });
 
 test('offline notification fallback has a dedicated quiet Z icon, preserving character art and other book icons',async()=>{
@@ -87,7 +87,7 @@ test('offline notification fallback has a dedicated quiet Z icon, preserving cha
  assert.match(uiIcon('away'),/transform="translate\(5\.4 5\.4\) scale\(\.55\)"/);
  assert.doesNotMatch(uiIcon('away'),/data-motion|animate/);
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
- assert.match(source,/stars\.slice\(0,3\)\.map\(d=>speciesPortrait\(d\.id\)\)\.join\(''\)\|\|uiIcon\(entry\.kind==='offline'\?'away':'story'\)/);
+ assert.match(source,/routine\?lead\?speciesPortrait\(lead\.id\):uiIcon\('away'\):stars\.slice\(0,2\)/);
  const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
  assert.match(html,/data-life-book[^>]*>[\s\S]*?data-ui-icon="journal"/);
 });

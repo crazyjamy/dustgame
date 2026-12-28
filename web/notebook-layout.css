@@ -266,11 +266,11 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 }
 #modal .life-dialog .away-story-art { display: grid; place-items: center; color: var(--color-text-secondary); }
 #modal .life-dialog .away-story-art > * { display: block; grid-area: 1 / 1; width: 100%; height: auto; }
-/* 두 별은 줄이지 않고 양옆으로 비켜 세운다. */
-#modal .life-dialog .away-story-art > *:first-child:not(:only-child) { transform: translateX(-22%); }
-#modal .life-dialog .away-story-art > *:last-child:not(:only-child) { transform: translateX(22%); }
+/* 자란 두 별도 얼굴이 겹치지 않게 조금 줄여 양옆에 세운다. */
+#modal .life-dialog .away-story-art > *:first-child:not(:only-child) { transform: translateX(-31%) scale(.72); }
+#modal .life-dialog .away-story-art > *:last-child:not(:only-child) { transform: translateX(31%) scale(.72); }
 #modal .life-dialog .journal-row-copy { display: grid; justify-items: start; gap: var(--space-caption); min-width: 0; }
-#modal .life-dialog .away-story:has(.journal-row-title) { align-items: start; }
+#modal .life-dialog .away-story:has(.journal-row-title, .detail-link) { align-items: start; }
 #modal .life-dialog :is(.journal-row-copy, .journal-claims) > .journal-sparkles { display: flex; align-items: center; gap: var(--space-caption); color: var(--color-reward); }
 #modal .life-dialog :is(.journal-row-copy, .journal-claims) > .journal-sparkles svg { margin: 0; }
 #modal .life-dialog .journal-row-title { margin: 0; font-size: var(--type-item-title); overflow-wrap: anywhere; }

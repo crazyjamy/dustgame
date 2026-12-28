@@ -29,6 +29,7 @@ test('saved journal scenes and short companion statuses use their own sentence p
   assert.equal(english('유로파는 미세중력 온실 곁에서 새로 생긴 자리를 한참 살펴봤어요.'), 'Europa took a good look at the new spot beside the Microgravity Greenhouse.');
   assert.equal(english('솔라 곁에서 나란히 낮잠 중'), 'Napping beside Sola');
   assert.equal(english('서리 곁에서 그림자 놀이 중', ['서리']), 'Playing with shadows beside 서리');
+  assert.equal(english('솔라는 다른 솔라 곁에서 나란히 잠을 잤어요.'), 'Sola napped beside another Sola.');
   assert.notEqual(english('자리를 비운 동안'), english('네가 없는 동안에도'));
 });
 

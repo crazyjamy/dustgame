@@ -243,7 +243,7 @@ export function resumeLife(s,now=Date.now()){
   if(fresh?.id==='rug'&&d.id==='crumb')return '솔라가 행성 고리에 앉아 루미가 두고 간 성운 사진을 펼쳐 봤어요.';
   if(fresh)return topic(d.id)+' '+fresh.name+' 곁에서 새로 생긴 자리를 한참 살펴봤어요.';
   const p=personality(d.id),pair=companionship(s,d);
-  return topic(d.id)+(pair?` ${lookup(pair.other.id).name} 곁에서 ${pair.kind==='nap'?'나란히 잠을 잤어요.':'그림자 놀이를 했어요.'}`:nearFavorite(s,d)?` ${p.favorite.action}`:` ${p.mood.idle}`);
+  return topic(d.id)+(pair?` ${pair.other.id===d.id?'다른 ':''}${lookup(pair.other.id).name} 곁에서 ${pair.kind==='nap'?'나란히 잠을 잤어요.':'그림자 놀이를 했어요.'}`:nearFavorite(s,d)?` ${p.favorite.action}`:` ${p.mood.idle}`);
  });
  if(!parts.length)parts.push(s.adventures.length||s.starTrips?.trip?'루미가 작은 지도를 펴고 모험을 떠난 친구들의 귀갓길을 살폈어요.':'보관함의 친구들이 각자의 꿈을 꾸며 다음 만남을 기다렸어요.');
  const entry=record(s,'offline','네가 없는 동안에도',parts.join('\n'),now);

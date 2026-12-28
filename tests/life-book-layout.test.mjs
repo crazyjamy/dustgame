@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {notificationRow,recordGroup} from '../web/story-timeline.mjs';
+import {disclosureSummary,notificationRow,recordGroup} from '../web/story-timeline.mjs';
 
 import {groupJournalHistory} from '../web/dust-life.mjs';
 
@@ -45,7 +45,7 @@ test('read through new entries in place and acknowledge only displayed cards',()
  ctx.lifeBook();
  assert.doesNotMatch(html,/data-next-journal-news/);
  for(const entry of journal){
-  assert.ok(html.includes(entry.title));
+  assert.ok(html.includes(entry.kind==='offline'?entry.text:entry.title));
   assert.ok(entry.seen);
  }
 });
@@ -69,4 +69,28 @@ test('legacy routine appears once alongside a multi-star return and retains even
  const event={...old,newDecoration:true};
  assert.deepEqual(groupJournalHistory([recent,old,event],[current]),[event]);
  assert.deepEqual(groupJournalHistory([recent,old,event]),[{...recent,repeats:2},event]);
+});
+
+test('away stories show the latest line per star, cap at three and fold the rest without losing any',()=>{
+ const make=(id,text)=>({id,kind:'offline',title:'네가 없는 동안에도',text,at:id*60000,seen:false});
+ const texts=['솔라는 쉬었어요.','루나는 돌아요.','솔라는 놀았어요.\n베가는 적었어요.','헬리아는 준비했어요.'];
+ const journal=texts.map((text,i)=>make(i+1,text)).reverse();
+ let html;
+ const ctx={state:{life:{journal},dailySparkles:{drops:[]}},notificationRow,recordGroup,disclosureSummary,tripCopy:k=>k,userPrefs:{language:'ko'},
+  DUSTS:['솔라','루나','베가','헬리아'].map(name=>({id:name,name})),speciesPortrait:id=>'['+id+']',
+  esc:String,uiIcon:()=>'',journalCards:x=>x,groupJournalHistory,storyModal:(_key,_reopen,_title,body)=>html=body,acknowledgeLifeBook(){}};
+ vm.runInNewContext(ui.slice(ui.indexOf('function journalReward('),ui.indexOf('function lifeDate('))+';lifeBook()',ctx);
+ const [first,rest]=html.split('<details');
+ assert.deepEqual([...first.matchAll(/journal-line">([^<]+)/g)].map(m=>m[1]),['헬리아는 준비했어요.','솔라는 놀았어요.','베가는 적었어요.']);
+ assert.deepEqual([...rest.matchAll(/journal-line">([^<]+)/g)].map(m=>m[1]),['루나는 돌아요.','솔라는 쉬었어요.']);
+ assert.match(rest,/이야기 2개 더 보기/);
+});
+
+test('a star napping beside its own kind is called another star',async()=>{
+ const {createState}=await import('../web/dust-engine.mjs');
+ const {resumeLife,companionship}=await import('../web/dust-life.mjs');
+ const now=Date.UTC(2026,11,28),s=createState(now);
+ s.dusts.push({...s.dusts[0],uid:2,readStories:[]});s.nextUid=3;s.roomPositions.dust[1]=s.roomPositions.dust[2]={x:45,y:50};
+ assert.ok(companionship(s,s.dusts[0]),'가까이 있는 두 별');
+ assert.match(resumeLife(s,now+3600000).text,/^솔라는 다른 솔라 곁에서 /);
 });

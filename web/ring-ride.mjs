@@ -50,6 +50,10 @@ export function rideRing(host,svg,ms,still){
  const lift=host.querySelector('.dust-lift');
  const normal=parseFloat(getComputedStyle(lift).scale)||1;
  const small=normal*ridingScale(Math.max(body.width,body.height),44*Math.hypot(matrix.a,matrix.b));
+ // Slow only the lap by 20%. Keep both transfers at their original duration.
+ const transfer=ms*.18,lap=(ms-2*transfer)/.8;
+ const duration=2*transfer+lap;
+ const join=transfer/duration,leave=1-join;
  const frames=[];
  const frame=(dx,dy,offset)=>({
   translate:`calc(-50% + ${dx}px) calc(-50% + ${dy}px)`,
@@ -60,16 +64,16 @@ export function rideRing(host,svg,ms,still){
  for(let i=0;i<=72;i++){
   const point=ringPoint(.25+i/72);
   const p=new DOMPoint(point.x,point.y).matrixTransform(matrix);
-  frames.push(frame(p.x-x,p.y-y,.18+.64*i/72));
+  frames.push(frame(p.x-x,p.y-y,(transfer+lap*i/72)/duration));
  }
  frames.at(-1).easing='ease-in-out';
  frames.push(frame(0,0,1));
- const orbit=host.animate(frames,{duration:ms});
+ const orbit=host.animate(frames,{duration});
  // Shrink only the artwork. Keep the full button available for touch.
  const size=lift.animate([normal,small*1.06,small*.94,small*1.06,normal].map((scale,i)=>({
-  scale:String(scale),offset:[0,.18,.5,.82,1][i],easing:'ease-in-out'
- })),{duration:ms});
- const rim=svg.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration:ms,easing:'ease-in-out'});
+  scale:String(scale),offset:[0,join,.5,leave,1][i],easing:'ease-in-out'
+ })),{duration});
+ const rim=svg.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration,easing:'ease-in-out'});
  stop=()=>{
   stop=null;
   orbit.onfinish=null;

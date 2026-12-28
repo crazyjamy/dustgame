@@ -36,10 +36,20 @@ async function check(width){
  const lift=p.locator('.room-dust .dust-lift').first();
  const size=()=>lift.evaluate(el=>parseFloat(getComputedStyle(el).scale)||1);
  const normal=await size();
+ async function checkTiming(){
+  const times=await p.locator('.ring-rider').evaluate(host=>{
+   const orbit=host.getAnimations().find(a=>a.effect.getKeyframes().some(f=>f.translate));
+   const frames=orbit.effect.getKeyframes(),ms=orbit.effect.getTiming().duration;
+   const start=frames[1].computedOffset,end=frames.at(-2).computedOffset;
+   return [start,end-start,1-end].map(f=>Math.round(f*ms));
+  });
+  assert.deepEqual(times,[486,2160,486]);
+ }
  if(width===390||width===1280){
   const focus=await p.evaluate(()=>document.activeElement?.id);
   await p.waitForSelector('.ring-rider');
-  await p.waitForTimeout(850);
+  await checkTiming();
+  await p.waitForTimeout(990);
   const scale=(await size())/normal;
   assert.ok(scale>.5&&scale<.8);
   assert.equal(await p.evaluate(()=>document.activeElement?.id),focus);
@@ -65,8 +75,9 @@ async function check(width){
  }else{
   await p.waitForSelector('.ring-rider');
   const x=()=>p.locator('.room-dust').evaluate(el=>el.getBoundingClientRect().left);
-  await p.waitForTimeout(820);assert.ok(await size()<.8*normal);const first=await x();await snap('orbit');
-  await p.waitForTimeout(790);
+  await checkTiming();
+  await p.waitForTimeout(990);assert.ok(await size()<.8*normal);const first=await x();await snap('orbit');
+  await p.waitForTimeout(1050);
   assert.ok(await x()-first>20,'one lap at '+width);
   await p.waitForSelector('.ring-rider',{state:'detached'});
   assert.deepEqual(await saved(),before);

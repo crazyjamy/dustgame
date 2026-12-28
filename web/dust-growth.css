@@ -1355,12 +1355,12 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 }
 .room-playfield:has(.ring-rider) :is(.life-bubble,.scoot-words){visibility:hidden}
 @media (prefers-reduced-motion:no-preference){
- html:not(.reduce-motion,.simple-effects) .care-mode .room-dust.near-ring.selected .life-bubble:not(:empty){
+ html:not(.reduce-motion,.simple-effects) .care-mode .room-dust.near-favorite.selected .life-bubble:not(:empty){
   animation:ring-speech-out var(--motion-duration-medium2) var(--motion-easing-state) var(--motion-toast-read-time) forwards;
  }
 }
 @keyframes ring-speech-out{to{opacity:0;visibility:hidden}}
-#dustPopup #furnitureActions [data-ring-ride]{width:100%;max-width:none;margin-block:var(--space-related);overflow-wrap:anywhere}
+#dustPopup #furnitureActions [data-furniture-play]{width:100%;max-width:none;margin-block:var(--space-related);overflow-wrap:anywhere}
 
 /* Nickname field with a suggestion button beside it. */
 #nicknameForm .nickname-row{display:flex;gap:var(--space-related)}

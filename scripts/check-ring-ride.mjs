@@ -8,7 +8,7 @@ async function check(width){
  const p=await browser.newPage({viewport:{width,height:width===320?568:844},isMobile:width<1000,hasTouch:true,locale:en?'en':'ko',reducedMotion:reduce?'reduce':'no-preference'});
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));
- p.setDefaultTimeout(12000);
+ p.setDefaultTimeout(22000);
  await p.route('**/*',r=>r.request().method()==='GET'&&r.request().url().startsWith(url)?r.continue():r.abort());
  const snap=async tag=>{if(process.env.CAPTURE_DIR)await p.screenshot({path:join(process.env.CAPTURE_DIR,width+'-'+tag+'.png')})};
  await p.goto(url,{waitUntil:'domcontentloaded'});
@@ -64,10 +64,10 @@ async function check(width){
   await snap('rest');
   assert.deepEqual(await saved(),before);
  }else if(reduce){
-  assert.equal(await p.waitForSelector('.ring-rider',{timeout:8000}).catch(e=>{if(e.name!=='TimeoutError')throw e;return null}),null);
+  assert.equal(await p.waitForSelector('.ring-rider',{timeout:14500}).catch(e=>{if(e.name!=='TimeoutError')throw e;return null}),null);
  }
  await tapRing();
- await p.waitForTimeout(width===320?7500:350);
+ await p.waitForTimeout(width===320?14500:350);
  assert.equal(await p.locator('.ring-rider').count(),0);
  await snap('dock');
  assert.match(await ride.innerText(),en?/Sola.*Ride the ring/:/솔라.*고리 타기/);

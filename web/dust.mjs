@@ -1652,14 +1652,14 @@ function openMerge(uid){
  const pair=firstSolaPair(state,uid);
  if(pair)return previewMerge(...pair);
  const d=state.dusts.find(d=>d.uid===uid);
- if(!d||d.stored||isAway(state,uid))return toast('은하계에 있는 별을 골라주세요.');
+ if(!d||d.stored||isAway(state,uid))return toast('은하계에 있는 별을 골라 주세요.');
  const matches=mergeCandidates(state,uid),t=tripCopy;
  if(!matches.length&&firstSola(state)?.uid===uid)return prepareFirstStory(uid);
  mergeTray(`<div class="sky-merge-row"><b>${mergeName(d)} · Lv.${level(d.xp)}</b><button class="text-button" data-dismiss-merge>${t('취소','Cancel')}</button></div>
- ${matches.length?`<p>${t('함께 자랄 별을 골라주세요.','Choose a star to grow with.')}</p>
+ ${matches.length?`<p>${t('함께 자랄 별을 골라 주세요.','Choose a star to grow with.')}</p>
  ${matches.map(x=>`<button class="sky-merge-option" data-merge-preview="${uid}:${x.uid}">${dustPortrait(x)}<span>${mergeName(x)} · Lv.${level(x.xp)}
  <small>${t('읽은 이야기 '+x.readStories.length+'편',x.readStories.length+' stories read')}</small>${mergeZone(x)}</span><b>→ Lv.${mergeResultLevel(d,x)}</b></button>`).join('')}`:
- `<p>${t('은하계에 같은 종류의 별이 하나 더 필요해요. 탐험 중인 별은 돌아온 뒤 합칠 수 있어요.','You need another star of this kind in your galaxy. Stars on trips can merge after returning.')}</p>
+ `<p>${t('은하계에 같은 종류의 별이 하나 더 필요해요. 탐험 중인 별은 돌아온 뒤 합칠 수 있어요.','You need another star of this kind in your galaxy. Stars on expeditions can merge after returning.')}</p>
  <button class="button primary" data-recipe="${d.id}">${t('탄생 재료 고르기','Choose materials')}</button>
  <button class="text-button" data-page="storage">${t('보관함 살펴보기','View storage')}</button>`}`);
 }

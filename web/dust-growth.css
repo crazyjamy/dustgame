@@ -1277,5 +1277,7 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 .visit-words strong{font-size:var(--text-body)}
 .visit-words small{font-size:var(--type-metadata);color:var(--color-text-reading)}
 .visit-words .visit-location{color:var(--color-currency-gold)}
-#visitNext[hidden]{display:none}
-#visitNext{pointer-events:auto;min-height:44px;font-size:var(--text-body);border-radius:var(--radius-pill);color:var(--color-text-primary);background:var(--color-secondary-container)}
+:is(#visitNext,#visitStored)[hidden]{display:none}
+:is(#visitNext,#visitStored){pointer-events:auto;min-height:44px;font-size:var(--text-body);border-radius:var(--radius-pill);color:var(--color-text-primary);background:var(--color-secondary-container)}
+#visitStored{padding-inline:var(--space-panel);font-weight:var(--type-weight-semibold);border:1px solid var(--color-currency-gold);color:var(--color-currency-gold)}
+#storagePanel .storage-row-group>.storage-card.just-met{outline:2px solid var(--color-currency-gold);outline-offset:var(--space-caption);border-radius:var(--radius-card)}

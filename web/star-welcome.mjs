@@ -63,7 +63,7 @@ function landing(w,h,occupied){
  return best
 }
 
-export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,onEnd,onNext}){
+export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,onEnd,onNext,onStored}){
  const style=getComputedStyle(field)
  const beat=motionMs(style,'duration-extra-long2'),step=motionMs(style,'duration-medium2')
  const duration=5*beat+2*step
@@ -94,15 +94,17 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
  layer.className='sky-visit'
  const {progress,location}=welcomeText(state,dust,first,t)
  const name='#'+dust.uid+' '+display(dustName(dust))
- const action=story?t('첫 이야기 준비하기','Prepare for the first chapter'):t('보관함에서 만나기','Visit storage')
+ const storedAction=t('보관함에서 보기','View in storage')
+ const storyAction=t('첫 이야기 준비하기','Prepare for the first chapter')
  layer.innerHTML=`<div class="visit-words" role="status">
   <strong>${esc(t('반가워, ','Hello, ')+name)}!</strong>
   <small>${esc(progress)}</small>
   ${location?'<small class="visit-location">'+esc(location)+'</small>':''}
-  ${story||dust.stored?'<button type="button" id="visitNext" class="button secondary" hidden>'+esc(action)+'　›</button>':''}
+  ${dust.stored?'<button type="button" id="visitStored" hidden>'+esc(storedAction)+'　›</button>':''}
+  ${story?'<button type="button" id="visitNext" class="button secondary" hidden>'+esc(storyAction)+'　›</button>':''}
  </div>`
  field.append(layer)
- const words=layer.firstElementChild,next=layer.querySelector('#visitNext')
+ const words=layer.firstElementChild,next=layer.querySelector('#visitNext'),stored=layer.querySelector('#visitStored')
  // Keep the note clear of the newborn, its visitors and the main touch targets.
  function placeNote(){
   const bw=words.offsetWidth,bh=words.offsetHeight
@@ -110,12 +112,15 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
   const settled=layer.classList.contains('settled')
   const occupied=settled?[...guests.map(g=>g.point),...(child.temporary?[]:[child.point])]:
    [child.point,...spots,...guests.slice(2).map(g=>g.point)]
+  const windowButton=settled&&stored&&field.querySelector('[data-starlight-window]')
+  const windowPoint=windowButton&&center(windowButton)
   let cost=Infinity,top=6,left=preferred
   for(const l of [preferred,6,w-bw-6]){
    for(let b=6;b+bh<=h-6;b+=6){
     const overlap=occupied.reduce((n,[a,c],i)=>n+(a>l-20&&a<l+bw+20&&c>b-28&&c<b+bh+28?(!settled&&i<=spots.length?10000:200):0),0)
     const blocked=obstacles.some(([a,c])=>a>l-42&&a<l+bw+42&&c>b-47&&c<b+bh+47)
-    const value=overlap+(blocked?500:0)+Math.abs(l-preferred)+(settled?Math.abs(b-h*.13):Math.abs(b+bh-y+60)+(b>y?36:0))
+    const windowEdge=windowPoint&&Math.abs(windowPoint[0]-l-bw/2)<bw/2+48&&Math.abs(windowPoint[1]-b-bh/2)<bh/2+48
+    const value=overlap+(blocked?500:0)+(windowEdge?100:0)+Math.abs(l-preferred)+(settled?Math.abs(b-h*.13):Math.abs(b+bh-y+60)+(b>y?36:0))
     if(value<cost){cost=value;top=b;left=l}
    }
   }
@@ -184,6 +189,7 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
   layer.remove()
   onEnd()
  }
+ if(stored)stored.onclick=()=>{stop();onStored(dust.uid)}
  if(next)next.onclick=()=>{stop();onNext()}
  for(const ev of ['resize','pagehide'])window.addEventListener(ev,stop,{signal})
  document.addEventListener('visibilitychange',stop,{signal})
@@ -201,9 +207,10 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
  timer=setTimeout(()=>{
   release()
   layer.classList.add('settled')
-  if(!next)return stop()
+  if(!next&&!stored)return stop()
   if(dust.stored)words.querySelector('.visit-location').textContent=t('보관함에서 쉬는 중 · 골드 생산 멈춤','In storage · Gold production paused')
-  next.hidden=false
+  if(stored)stored.hidden=false
+  if(next)next.hidden=false
   placeNote()
   timer=setTimeout(stop,9*beat)
  },quiet?3*beat:duration)

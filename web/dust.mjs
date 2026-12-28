@@ -579,6 +579,16 @@ function bringBack(uid){
  save();close();go('room');storageReturn=bookmark;
  toast('다시 만난 별 · '+dustName(r.dust)+' · Lv.'+level(r.dust.xp)+'부터 이어서 키워주세요.');}
 function openStorage(){storageTab='stars';go('storage');}
+function showStoredNewborn(uid){
+ openStorage();
+ // The same species can have several rows. Focus the card without triggering an action.
+ const row=$('#storagePanel [data-detail-uid="'+uid+'"]')?.closest('.storage-card');
+ if(!row)return;
+ row.classList.add('just-met');
+ row.tabIndex=-1;
+ row.focus({preventScroll:true});
+ row.scrollIntoView({block:'center',behavior:'instant'});
+}
 function openInviteCatalog(){collectionTab='dust';dustFilter='departed';go('collection');}
 function storyList(uid){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const info=getDust(d.id),count=unlockedStories(d);storyModal('growth-list',()=>storyList(uid),info.name+'의 우주 이야기',`${dustPortrait(d,journeyComplete(d))}${hasJourney(d)?`<p class="journey-question">${esc(journeyFor(d).question)}</p>`:''}<p>Lv.${level(d.xp)} · 열린 이야기 ${count} / 5<br>관측 주제 · ${esc(STORIES[d.id][0].topic)}</p><ol class="growth-timeline" role="list">${STORIES[d.id].map((story,i)=>{const open=i<count,read=d.readStories.includes(i);return storyStep(open,{title:open?story.title:'아직 잠든 이야기',label:open?(read?'읽은 이야기':'새 이야기'):'Lv.'+(i+2)+'에 열려요',available:open,unread:!read,action:`data-chapter="${uid}:${i}"`})}).join('')}</ol>${journeyExtra(d)}`);}
 function unreadAfterwords(d){return (state.life.afterwords||[]).filter(e=>e.uid===d.uid&&!e.read).length;}
@@ -1647,10 +1657,11 @@ function welcomeNewStar(dust,first){
   quiet:reduced.matches||!userPrefs.visualEffects,
   portrait:d=>characterArt(d,journeyComplete(d)),t:tripCopy,display:displayCopy,
   onEnd:()=>{finishVisit=null;},
+  onStored:showStoredNewborn,
   onNext:()=>{
    const goal=nextGoal(state);
    if(story&&goal.id==='story')return goal.action==='story'?followGoal():prepareFirstStory(dust.uid);
-   if(dust.stored)go('storage');
+   if(dust.stored)showStoredNewborn(dust.uid);
   }
  });
 }

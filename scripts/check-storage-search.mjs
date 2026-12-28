@@ -65,6 +65,14 @@ try{
   assert.deepEqual(await ids(),[20]);
   await p.tap('#storage-tab-furniture');await p.tap('#storage-tab-stars');
   assert.equal(await search.inputValue(),'');
+  // 머리 줄: 제목 18px, 수량 12px, 링크와 안내 14px. 제목과 링크는 같은 줄, 안내는 그 아래.
+  const head=await p.evaluate(()=>{
+   const at=q=>{const e=document.querySelector('#storagePanel '+q),r=e.getBoundingClientRect();return {size:getComputedStyle(e).fontSize,mid:r.top+r.height/2,top:r.top,bottom:r.bottom,right:r.right};};
+   return {title:at('.shelf-head h2'),count:at('.shelf-head h2 small'),link:at('#denseDirectory'),hint:at('.shelf-hint')};
+  });
+  assert.deepEqual(Object.values(head).map(x=>x.size),['18px','12px','14px','14px']);
+  assert.ok(Math.abs(head.title.mid-head.link.mid)<2);
+  assert.ok(head.hint.top>=head.link.bottom-1&&head.link.right<=width);
   await p.tap('#denseDirectory');
   assert.equal(await p.locator('[data-dense-select]').count(),1);
   assert.deepEqual(errors,[]);

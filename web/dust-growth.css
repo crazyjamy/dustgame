@@ -1279,6 +1279,13 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 #main .visit-words :is(#visitNext,#visitStored)[hidden]{display:none}
 .visit-words button{pointer-events:auto}
 
+/* A crowded star says one line while it steps aside. */
+.room-playfield .room-dust.scooting{z-index:34}
+.scoot-words{position:absolute;z-index:38;width:max-content;max-width:min(260px,calc(100% - 12px));pointer-events:none;text-align:center;text-wrap:balance;word-break:keep-all;font-family:'Noto Serif KR',serif;font-weight:var(--type-weight-medium);font-size:var(--text-meta);line-height:var(--line-height-150);color:var(--color-text-primary);background:color-mix(in srgb,var(--color-surface) 78%,transparent);padding:var(--space-related) var(--space-panel);border-radius:var(--radius-card)}
+.scoot-words::after{content:"";position:absolute;left:var(--tail-x,50%);top:100%;translate:-50% 0;border:6px solid transparent;border-bottom:0;border-top-color:color-mix(in srgb,var(--color-surface) 78%,transparent)}
+.scoot-words[data-below="true"]::after{top:auto;bottom:100%;rotate:180deg}
+.room-playfield.touch-focus .scoot-words,.room-playfield:has(.care-dock) .scoot-words{display:none}
+
 /* Highlight the row without shifting its contents or covering the actions. */
 .storage-row-group>.storage-card.just-met{
   position:relative;

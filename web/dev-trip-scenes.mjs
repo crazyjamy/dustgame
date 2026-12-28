@@ -1,3 +1,4 @@
+import {getDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
 // Supplementary expedition rehearsals; loaded only by the existing DEV host gate.
 import {dropDailySparkles,sparkleDay} from './daily-sparkles.mjs?v=public-growth35-20261215';
 import * as base from './dev-scenes.mjs?v=public-growth35-20261215';
@@ -30,6 +31,7 @@ const extra={lightPlay:'빛 주고받기',storageLong:'보관함 · 별 67마리
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
  if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
+ if(input.mode==='lightPlay')return {mode:input.mode,star:getDust(input.star)?input.star:'crumb',rank:4,entry:getDust(input.entry)?input.entry:'soot'};
  if(input.mode==='bondDaily'){
   const scene=base.normalizeScene({...input,mode:'detail'});
   const entry=bondDailyEntries.some(e=>e.id===input.entry)?input.entry:'ordinary';
@@ -43,7 +45,7 @@ export function sceneState(scene,now=Date.now()){
  if(!Object.hasOwn(extra,scene.mode))return base.sceneState(scene,now);
  const s=base.sceneState({...scene,mode:'detail'},now),d=s.dusts[0],j=journal(s);
  if(scene.mode==='lightPlay'){
-  const friend={uid:s.nextUid++,id:'soot',xp:6,stored:false,nickname:'',readStories:[]};
+  const friend={uid:s.nextUid++,id:scene.entry,xp:6,stored:false,nickname:'',readStories:[]};
   s.dusts.push(friend);startClock(s,friend,now);
   s.roomPositions.dust[d.uid]={x:44,y:35};
   s.roomPositions.dust[friend.uid]={x:56,y:42};

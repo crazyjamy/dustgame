@@ -50,13 +50,13 @@ export function playOptions(scene,props){
 }
 
 // One session-wide clock. A larger collection never produces a busier sky.
-export function playDirector(){
+export function playDirector(random=Math.random){
  let idleAt=0,againAt=0,turn=0;
  const props=new Map(),stars=new Map();
  return {
   pause(now){idleAt=now+10000;},
   ready(now){return now>=idleAt&&now>=againAt;},
-  lightTurn(){return turn>0&&props.get('light')!==turn;},
+  lightTurn(){return turn?props.get('light')!==turn:random()<.5;},
   played(now,{id,d,other}){
    againAt=now+120000;
    props.set(id,++turn);

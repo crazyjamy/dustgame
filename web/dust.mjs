@@ -2369,7 +2369,7 @@ function tryIdlePlay(scene,now){
    const pair=playSchedule.choose(choices);
    const host=d=>field.querySelector('.room-dust[data-dust="'+d.uid+'"]');
    const a=host(pair.d),b=host(pair.other);
-   if(exchange(a,b,motionMs(getComputedStyle(field),'guide-welcome')*1.6)){
+   if(exchange(a,b,motionMs(getComputedStyle(field),'guide-welcome')*1.6,pair)){
     playSchedule.played(now,pair);return;
    }
    choices.splice(choices.indexOf(pair),1);
@@ -5927,9 +5927,13 @@ function openSceneMenu(){
    const showRank=['detail','merge','bondGrowth','bondDaily'].includes(mode.value);
    const levels=Array.from({length:mode.value==='merge'?5:6},(_,i)=>({id:i+1,name:'Lv.'+(i+1)+' · '+growthName(i+1)}));
    rankField.innerHTML=showRank?sceneField('devSceneRank',tripCopy('시작 레벨','Starting level'),levels,Math.min(rank,levels.length)):'';
-   entryField.innerHTML=mode.value==='story'?sceneField('devSceneEntry',tripCopy('읽을 이야기','Story entry'),dev.storyEntries(star.value),entry):mode.value==='bondDaily'?sceneField('devSceneEntry',tripCopy('교감 상황','Bonding situation'),dev.bondDailyEntries.map(x=>({id:x.id,name:tripCopy(x.ko,x.en)})),entry):'';
+   entryField.innerHTML=mode.value==='lightPlay'?sceneField('devSceneEntry',tripCopy('빛을 돌려줄 별','Star returning the light'),DUSTS,getDust(entry)?entry:'soot'):mode.value==='story'?sceneField('devSceneEntry',tripCopy('읽을 이야기','Story entry'),dev.storyEntries(star.value),entry):mode.value==='bondDaily'?sceneField('devSceneEntry',tripCopy('교감 상황','Bonding situation'),dev.bondDailyEntries.map(x=>({id:x.id,name:tripCopy(x.ko,x.en)})),entry):'';
   };
-  mode.onchange=updateFields;star.onchange=updateFields;updateFields();
+  mode.onchange=()=>{
+   if(mode.value==='lightPlay'&&pick.mode!=='lightPlay')star.value='crumb';
+   updateFields();
+  };
+  star.onchange=updateFields;updateFields();
   form.onsubmit=e=>{
    e.preventDefault();
    startScene({mode:mode.value,star:star.value,rank:$('#devSceneRank')?.value,entry:$('#devSceneEntry')?.value});
@@ -5945,7 +5949,7 @@ function startScene(input){
  clearTimeout(happyTimer);
  happyUid=null;
  if(scene.mode!=='story')state=dev.sceneState(scene);
- if(gestureScenes[scene.mode]||scene.mode==='denseLife'||scene.mode==='denseRewards'||scene.mode==='bondGrowth'||scene.mode==='bondDaily'){placementMode=false;hidePlacementStars=false;}
+ if(gestureScenes[scene.mode]||scene.mode==='lightPlay'||scene.mode==='denseLife'||scene.mode==='denseRewards'||scene.mode==='bondGrowth'||scene.mode==='bondDaily'){placementMode=false;hidePlacementStars=false;}
  activeScene=scene;
  saveBlocked=false;damagedRaw=null;migrationBackupFailed=false;offlineReturn=false;
  selection={group:'',rarity:'',essence:''};
@@ -5959,7 +5963,7 @@ function showActiveScene(){
  if(!scene)return openSceneMenu();
  const d=state.dusts.find(d=>d.id===scene.star);
  switch(scene.mode){
-  case 'moaGestures':case 'lumiGestures':case 'nariGestures':case 'shelterStart':case 'shelterReady':case 'bondDaily':case 'bondGrowth':case 'denseLife':case 'denseRewards':case 'zones':case 'guest':break;
+  case 'moaGestures':case 'lumiGestures':case 'nariGestures':case 'shelterStart':case 'shelterReady':case 'bondDaily':case 'bondGrowth':case 'denseLife':case 'denseRewards':case 'lightPlay':case 'zones':case 'guest':break;
   case 'album':postcardBook();break;
   case 'friends':if(d)sharedStoryBook(d.uid);break;
   case 'studio':openStudio();break;

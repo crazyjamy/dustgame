@@ -137,14 +137,19 @@ try {
         mature.roomLevel=20;
         mature.dusts[0].id='ripple';
         mature.dusts[0].xp=10;
-        await page.addInitScript(s=>{
-          if(!sessionStorage.getItem('mature-tested')){
-            localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
-            sessionStorage.setItem('mature-tested','1');
-          }
-        },mature);
-        await page.goto('http://design.test/index.html');
-        await page.click('#beginPlaying');
+        // 장면마다 새 이용자의 새 탭처럼 들어간다. 별은 한 탭에서 첫 인사를 한 번만 하고(room-speech),
+        // 한 은하계 전환 백업(one-sky)은 다른 옛 기록이 들어오면 저장을 막기 때문이다.
+        const newVisit=async save=>{
+          await page.goto('http://design.test/favicon.svg');
+          await page.evaluate(save=>{
+            Object.keys(sessionStorage).filter(k=>k.includes(':speech:')).forEach(k=>sessionStorage.removeItem(k));
+            localStorage.removeItem('tiny-dust-club-v1:pre-one-sky');
+            localStorage.setItem('tiny-dust-club-v1',JSON.stringify(save));
+          },save);
+          await page.goto('http://design.test/index.html');
+          await page.click('#beginPlaying');
+        };
+        await newVisit(mature);
         const ok=page.locator('[data-mature-note-ok]');
         await ok.waitFor();
         await page.waitForSelector('.selected .life-bubble');
@@ -167,12 +172,12 @@ try {
         );
         await page.reload();
         await page.click('#beginPlaying');
-        await page.waitForSelector('.selected .life-bubble');
+        await page.waitForSelector('.room-dust.selected');
+        await page.waitForTimeout(450);
         assert.equal(await ok.count(),0,'확인한 안내가 다시 표시됨');
+        assert.equal(await page.locator('.selected .life-bubble').textContent(),'','새로고침 뒤 첫 인사를 되풀이함');
 
-        await page.addInitScript(s=>localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s)),state);
-        await page.goto('http://design.test/index.html');
-        await page.click('#beginPlaying');
+        await newVisit(state);
         await page.waitForSelector('.selected .life-bubble');
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
         assert.ok(await page.evaluate(()=>{
@@ -180,30 +185,29 @@ try {
           const button=document.querySelector('.birth-glow').getBoundingClientRect();
           return speech.height>0&&button.height>0&&(speech.bottom<=button.top||speech.top>=button.bottom);
         }),'선택한 별의 말풍선과 새 별 만나기 버튼이 겹침');
-        // QA-015: 가장 긴 Lv.5 대사(라벤더)도 별빛 창가 이름표와 새 별 만나기를 가리지 않는다.
+        // QA-015: 첫 인사와, 별을 눌렀을 때 나오는 긴 Lv.5 대사(라벤더)가 별빛 창가 이름표와 새 별 만나기를 가리지 않는다.
         const longest=createState(now);
         longest.roomLevel=20;
         longest.dusts[0].id='lavender';
         longest.dusts[0].xp=8;
-        await page.addInitScript(s=>{
-          if(!sessionStorage.getItem('longest-speech-tested')){
-            localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
-            sessionStorage.setItem('longest-speech-tested','1');
-          }
-        },longest);
-        await page.goto('http://design.test/index.html');
-        await page.click('#beginPlaying');
+        await newVisit(longest);
         await page.waitForSelector('.selected .life-bubble');
-        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
-        const clear=await page.evaluate(()=>{
-          const r=s=>document.querySelector(s).getBoundingClientRect(),speech=r('.selected .life-bubble'),room=r('.dust-room');
+        const speechClear=selector=>page.evaluate(selector=>{
+          const r=s=>document.querySelector(s).getBoundingClientRect(),speech=r(selector),room=r('.dust-room');
           const apart=b=>b.bottom<=speech.top||b.top>=speech.bottom||b.left>=speech.right||b.right<=speech.left;
-          return {portal:apart(r('.galaxy-portal')),glow:apart(r('.birth-glow')),inside:speech.top>=room.top&&speech.left>=0&&speech.right<=innerWidth,width:Math.round(speech.width)};
-        });
-        assert.deepEqual({...clear,width:clear.width>=150},{portal:true,glow:true,inside:true,width:true},'긴 대사 말풍선이 별빛 창가 또는 새 별 만나기를 가림 '+JSON.stringify(clear));
+          return {portal:apart(r('.galaxy-portal')),glow:apart(r('.birth-glow')),inside:speech.top>=room.top&&speech.left>=0&&speech.right<=innerWidth,width:Math.round(speech.width),text:document.querySelector(selector).textContent};
+        },selector);
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+        const hello=await speechClear('.selected .life-bubble');
+        assert.ok(hello.portal&&hello.glow&&hello.inside&&hello.width>0,'첫 인사 말풍선이 별빛 창가 또는 새 별 만나기를 가림 '+JSON.stringify(hello));
+        const star=await page.locator('.room-dust.selected').boundingBox();
+        await page.mouse.click(star.x+star.width/2,star.y+star.height/2);
+        await page.waitForSelector('.touch-words');
+        await page.waitForTimeout(450);
+        const clear=await speechClear('.touch-words');
+        assert.ok(clear.portal&&clear.glow&&clear.inside&&clear.width>=150,'긴 대사 말풍선이 별빛 창가 또는 새 별 만나기를 가림 '+JSON.stringify(clear));
         // 이후 단계는 위 state 기록(러그 보유)으로 이어진다.
-        await page.goto('http://design.test/index.html');
-        await page.click('#beginPlaying');
+        await newVisit(state);
         await page.waitForSelector('.selected .life-bubble');
         for(const selector of ['[data-page=storage]','#storage-tab-furniture','[data-furniture-story^=rug]','[data-design=rug]','[data-variant-choice=new]']){
           await page.locator(selector).first().click();

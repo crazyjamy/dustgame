@@ -298,6 +298,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #storagePanel .shelf-head h2 small {font-weight:var(--type-weight-regular);color:var(--color-text-secondary);white-space:nowrap}
 #storagePanel .inventory-shelf > h2 small {font-weight:var(--type-weight-regular)}
 .app-shell #storagePanel .shelf-count span {white-space:nowrap}
+.app-shell #collectionPanel .dex-summary {margin:0 0 var(--space-related);font-size:var(--text-body);line-height:var(--line-height-160)}
 .app-shell #storagePanel .shelf-count {margin:0;font-size:var(--text-body);line-height:var(--line-height-160);word-break:keep-all}
 #storagePanel .shelf-head:not(.species-shelf-head) {margin-block-end:var(--space-related)}
 :is(#collectionPanel .section-head, #storagePanel .shelf-head, #modal .species-page) .detail-link {min-height:var(--size-reading-target)}

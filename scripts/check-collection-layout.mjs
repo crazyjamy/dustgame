@@ -33,14 +33,15 @@ async function run([width,lang,kind]){
    const heads=[...root.querySelectorAll('h2[data-section-title]')].filter(e=>e.checkVisibility()).map(h=>{const top=h.closest('.section-head')||h,n=top.nextElementSibling;return {t:h.innerText.replace(/\s+/g,' '),font:font(h),small:h.querySelector('small')&&font(h.querySelector('small')),next:n?Math.round(box(n).top-box(top).bottom):null};});
    // 화면에 보이는 큰 덩어리의 위아래 간격
    const blocks=[...root.querySelectorAll(':scope > *, .sky-archive > section')].filter(e=>e.checkVisibility()&&!e.matches('.sky-archive:has(> section)')),gaps=blocks.slice(1).map((e,i)=>[blocks[i].className||blocks[i].tagName,e.className||e.tagName,Math.round(box(e).top-box(blocks[i]).bottom)]);
-   return {heads,gaps,top:Math.round(box(root.firstElementChild).top-box(document.querySelector('.collection-switch')).bottom),rows:[...root.querySelectorAll('.sky-archive-list,.sky-notes-group,.sky-missing-group')].flatMap(l=>[...l.children].slice(1).map(e=>Math.round(box(e).top-box(e.previousElementSibling).bottom))),over:document.documentElement.scrollWidth-innerWidth,ko:document.documentElement.lang==='en'?(root.innerText.match(/[가-힣]+/g)||[]):[]};
+   const sum=root.querySelector('.dex-summary');return {sum:sum&&[font(sum),sum.childElementCount,Math.round(box(sum.nextElementSibling).top-box(sum).bottom)],heads,gaps,top:Math.round(box(root.firstElementChild).top-box(document.querySelector('.collection-switch')).bottom),rows:[...root.querySelectorAll('.sky-archive-list,.sky-notes-group,.sky-missing-group')].flatMap(l=>[...l.children].slice(1).map(e=>Math.round(box(e).top-box(e.previousElementSibling).bottom))),over:document.documentElement.scrollWidth-innerWidth,ko:document.documentElement.lang==='en'?(root.innerText.match(/[가-힣]+/g)||[]):[]};
   });
   const label=[width,lang,kind,tab].join(' ');
   if(only)console.log(label,JSON.stringify(r));
   if(process.env.CAPTURE_DIR){const h=await p.evaluate(()=>document.documentElement.scrollHeight);await p.setViewportSize({width,height:Math.min(2200,h)});await p.waitForTimeout(150);await p.screenshot({path:join(process.env.CAPTURE_DIR,label.replaceAll(' ','-')+'.png')});await p.setViewportSize({width,height:844});}
   if(!only)try{
    assert.ok(r.over<=0,'가로 넘침');assert.deepEqual(r.ko,[]);
-   assert.ok(r.heads.length,'구역 제목');
+   if(tab==='dust'){assert.match(r.sum[0],/^14px 400 22\.4px/,'만난 수 글자');assert.equal(r.sum[1],0,'한 가지 글자');assert.equal(r.sum[2],8,'만난 수 아래');}
+   else assert.ok(r.heads.length,'구역 제목');
    for(const h of r.heads){assert.match(h.font,/^18px 700 26\.1px/,h.t+' 제목');if(h.small)assert.match(h.small,/^12px 400 18px/,h.t+' 수량');assert.equal(h.next,8,h.t+' 제목 아래');}
    assert.ok(r.rows.every(x=>x===8),'목록 줄 사이 '+r.rows);assert.equal(r.top,16,'탭과 첫 내용');
    if(tab!=='dust')for(const g of r.gaps)assert.equal(g[2],24,'구역 사이 '+g);

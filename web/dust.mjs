@@ -633,7 +633,7 @@ function renderDustCollection(){
  if(missing)filters.push(['missing',tripCopy('미발견','Missing'),missing]);
  if(grown)filters.push(['grown',tripCopy('성장 완료','Grown'),grown]);
  if(!filters.some(([id])=>id===dustFilter))dustFilter='all';
- const summary=`<h2 class="dex-summary" data-section-title>${tripCopy('만난 별','Stars met')} <small data-card-part="meta">${found}/${DUSTS.length}</small></h2>`;
+ const summary=`<p class="help-text dex-summary">${tripCopy('만난 별','Stars met')} ${found} / ${DUSTS.length}</p>`;
  return `${summary}${filters.length>1?choiceFilters({label:'별 도감 필터', className:'collection-filters dust-filters', attribute:'data-dust-filter', resultsId:'dustFilterResults', selected:dustFilter, choices:filters}):''}<div id="dustFilterResults">${renderDustFilterResults()}</div>`;
 }
 

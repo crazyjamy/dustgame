@@ -94,3 +94,21 @@ test('a star napping beside its own kind is called another star',async()=>{
  assert.ok(companionship(s,s.dusts[0]),'가까이 있는 두 별');
  assert.match(resumeLife(s,now+3600000).text,/^솔라는 다른 솔라 곁에서 /);
 });
+
+test('previous entries put stars beside plain descriptions and count repeated lines once',()=>{
+ const make=(id,kind,title,text,extra={})=>({id,kind,title,text,at:id*60000,seen:true,...extra});
+ const journal=[make(5,'offline','네가 없는 동안에도','솔라는 쉬었어요.\n루나는 돌아요.'),make(4,'friend','둘이 함께한 첫 순간','솔라와 루나, 나란히 잠들었어요.'),
+  make(3,'wish','솔라의 작은 고마움','마음을 알아주었어요.',{earnedSparkles:2}),make(2,'offline','네가 없는 동안에도','솔라는 쉬었어요.'),make(1,'offline','네가 없는 동안에도','루미가 지도를 폈어요.')];
+ let html;
+ const ctx={state:{life:{journal},dailySparkles:{drops:[]}},notificationRow,recordGroup,disclosureSummary,tripCopy:k=>k,userPrefs:{language:'ko'},
+  DUSTS:['솔라','루나'].map(name=>({id:name,name})),speciesPortrait:id=>'['+id+']',
+  esc:String,displayCopy:String,uiIcon:id=>'<'+id+'>',journalCards:x=>x,groupJournalHistory,storyModal:(_key,_reopen,_title,body)=>html=body,acknowledgeLifeBook(){}};
+ vm.runInNewContext(ui.slice(ui.indexOf('function journalReward('),ui.indexOf('function lifeDate('))+';lifeBook()',ctx);
+ const rows=html.split('<li class="away-story">').slice(1);
+ assert.deepEqual(rows.map(r=>r.match(/journal-line">([^<]+)/)[1]),['솔라는 쉬었어요.','루나는 돌아요.','솔라와 루나, 나란히 잠들었어요.','마음을 알아주었어요.','루미가 지도를 폈어요.']);
+ assert.match(rows[0],/\[솔라\]<\/span>[\s\S]*2회/);
+ assert.match(rows[2],/\[솔라\]\[루나\]/);
+ assert.match(rows[3],/솔라의 작은 고마움[\s\S]*반짝이 \+2/);
+ assert.match(rows[4],/<away>/);
+ assert.doesNotMatch(html,/부재 중 이야기|둘이 함께한 첫 순간|notification-row/);
+});

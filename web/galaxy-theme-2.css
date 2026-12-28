@@ -376,7 +376,8 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 /* Keep long dialogue inside the playfield at either edge. */
 .room-playfield { container-type: inline-size; }
 .app-shell .room-dust.story-speaking.selected .life-bubble:not(:empty) {
-  --speech-width: min(248px, 72cqw);
+  /* dust.mjs measures the longest line into --speech-hug. */
+  --speech-width: min(var(--speech-hug, 248px), 248px, 72cqw);
   display: block !important;
   box-sizing: border-box; width: var(--speech-width); min-width: 0; max-width: none;
   left: calc(50% + clamp(12px - var(--room-x), 0px - var(--speech-width) / 2, 100cqw - var(--room-x) - var(--speech-width) - 12px));

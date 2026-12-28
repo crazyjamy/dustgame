@@ -3607,12 +3607,34 @@ function placeRoomPickups(production=null){
 var speechObserver;
 function watchRoomSpeech(){
  speechObserver?.disconnect();
+ hugRoomSpeech();
  const bubble=$('.care-mode .room-dust.selected .life-bubble'),glow=$('.care-mode .birth-glow');
  if(!bubble||!glow||typeof ResizeObserver==='undefined')return;
  speechObserver??=new ResizeObserver(fitRoomSpeech);
  speechObserver.observe(bubble);
  speechObserver.observe(glow.parentElement);
 }
+// Fit the bubble to its longest rendered line. CSS alone keeps the full width once a line wraps.
+// CSS still caps the result, so an older value stays inside a room that became narrower.
+function speechLineWidth(el){
+ const box=el.getBoundingClientRect().width;
+ if(!box||!el.textContent)return el.offsetWidth;
+ const text=document.createRange(),style=getComputedStyle(el);
+ text.selectNodeContents(el);
+ const line=text.getBoundingClientRect().width*el.offsetWidth/box;
+ // One spare pixel keeps rounding from pushing the last word onto another line.
+ return Math.min(el.offsetWidth,Math.ceil(line+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight))+1);
+}
+function hugRoomSpeech(){
+ const el=$('.care-mode .room-dust.story-speaking.selected .life-bubble');
+ if(!el)return;
+ const placed=el.style.width;
+ el.style.width='';el.style.removeProperty('--speech-hug');
+ const full=el.offsetWidth,hug=speechLineWidth(el);
+ if(hug<full)el.style.setProperty('--speech-hug',hug+'px');
+ el.style.width=placed;
+}
+document.fonts?.addEventListener?.('loadingdone',()=>{hugRoomSpeech();fitRoomSpeech();});
 // Keep the selected star's speech clear of the new-star glow (move up/down) and of the
 // starlight window (narrow the bubble so it ends before the window). The bubble ignores
 // pointer events; this only keeps the window's icon and name readable. Idempotent, so
@@ -3640,11 +3662,14 @@ function fitRoomSpeech(){
  const el=$('.care-mode .room-dust.selected .life-bubble'),button=$('.care-mode .birth-glow');
  if(!el||!button)return;
  const star=el.closest('.room-dust'),auto=rewardSpeech.get(star);
- const SPEECH_GAP=6,SPEECH_MIN_WIDTH=150;
+ const SPEECH_GAP=6;
  // Undo an earlier narrowed sway (see below) before measuring again.
  const slot=star.nextElementSibling?.matches('.gold-slot')?star.nextElementSibling:null;
  if(star.dataset.speechDrift){for(const n of [star,slot])n?.style.setProperty('--drift',star.dataset.speechDrift);delete star.dataset.speechDrift;}
  el.style.translate='';el.style.left='';el.style.width='';
+ hugRoomSpeech();
+ // A short line is already narrower than the usual minimum; never widen it.
+ const SPEECH_MIN_WIDTH=Math.min(150,el.offsetWidth||150);
  const drift=speechDrift(star),span=drift.hi-drift.lo;
  const box=driftPath(el.getBoundingClientRect(),drift),target=button.getBoundingClientRect();
  const below=el.closest('.room-dust').dataset.speechBelow==='true';
@@ -3679,6 +3704,15 @@ function fitRoomSpeech(){
  }
  el.dataset.speechOffset=String(shift);
  el.style.translate=shift?'0 '+shift+'px':'';el.style.left=left;el.style.width=width;
+ if(width){
+  // Narrowing wraps the text again: drop the leftover space, staying inside the cleared box
+  // and as close to the star's center as that box allows.
+  const cleared=el.offsetWidth,hug=speechLineWidth(el),start=el.offsetLeft;
+  if(hug<cleared){
+   el.style.left=Math.min(start+cleared-hug,Math.max(start,(star.offsetWidth-hug)/2))+'px';
+   el.style.width=hug+'px';
+  }
+ }
  if(span){
   // Keep the bubble on screen at both ends of the drift (it used to leave by up to 4px).
   const room=el.closest('.dust-room').getBoundingClientRect(),sway=speechDrift(star),now=driftPath(el.getBoundingClientRect(),sway);
@@ -3706,7 +3740,7 @@ function fitRoomSpeech(){
   const start=stars.reduce((x,b)=>speechBoxesOverlap(rect,b)&&b.cx<rect.left+rect.width/2?Math.max(x,b.right+6):x,rect.left);
   if(start>rect.left&&right-start-span>=SPEECH_MIN_WIDTH){
    el.style.left=(el.offsetLeft+start-rect.left)+'px';
-   el.style.width=Math.floor(right-start-span)+'px';
+   el.style.width=Math.min(el.offsetWidth,Math.floor(right-start-span))+'px';
   }
   const fitted=driftPath(el.getBoundingClientRect(),drift);
   const glow={left:target.left,right:target.right,width:target.width,top:target.top-SPEECH_GAP,bottom:target.bottom};
@@ -3840,7 +3874,7 @@ function updateLifeView(scene=null,now=Date.now()){if(page!=='room')return;
   for(const c of ['cozy','near-favorite','social-nap','social-play','character-active','growth-bond-active','growth-bond-narrative','story-settled','story-traveler','story-speaking','character-'+d.id]){
    const enabled=classes.includes(c);if(el.classList.contains(c)!==enabled)el.classList.toggle(c,enabled);
   }
-  const bubble=el.querySelector('[data-life-bubble]');if(bubble&&bubble.textContent!==label)bubble.textContent=label;
+  const bubble=el.querySelector('[data-life-bubble]');if(bubble&&bubble.textContent!==label){bubble.textContent=label;if(el.classList.contains('selected'))hugRoomSpeech();}
  }
  const active=selected();
  for(const el of document.querySelectorAll('.decor'))el.classList.toggle('favorite-decor',!!active&&personality(active.id).favorite.id===el.dataset.roomId);

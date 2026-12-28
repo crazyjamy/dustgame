@@ -303,11 +303,14 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 }
 /* T-23: 진행 수와 나리의 추천을 한 줄에 둔다. */
 #collectionPanel .dex-summary,
-#storagePanel .species-shelf-head {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related)}
+#storagePanel .shelf-head {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related)}
+#storagePanel .shelf-head h2 {margin:0}
+#storagePanel .shelf-head h2 small {font-weight:var(--type-weight-regular);color:var(--color-text-secondary);white-space:nowrap}
+.app-shell #storagePanel .shelf-hint {margin:0 0 var(--space-action);font-size:var(--text-body);line-height:var(--line-height-160);word-break:keep-all}
 #collectionPanel .dex-summary {margin-block-end:var(--space-related)}
 #collectionPanel .dex-summary p {margin:0;color:var(--color-text-secondary)}
 #collectionPanel .dex-summary b {color:var(--color-text-primary);font-size:var(--type-section-title)}
-:is(#collectionPanel .dex-summary, #storagePanel .species-shelf-head, #modal .species-page) .detail-link {min-height:var(--size-reading-target)}
+:is(#collectionPanel .dex-summary, #storagePanel .shelf-head, #modal .species-page) .detail-link {min-height:var(--size-reading-target)}
 #storagePanel .species-shelf {display:grid;gap:var(--space-action)}
 #storagePanel .species-shelf :is(h2,h3)[data-section-title] {margin:0}
 #storagePanel .species-shelf-head h2:focus {outline:none}

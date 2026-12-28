@@ -92,6 +92,6 @@ export function nextGoal(s,now=Date.now()){
  if(!remainingSpecies(s).length)return {id:'collection',title:'함께한 별의 기록',description:'모든 종류의 성장을 완료했어요. 곁에 남은 별을 돌보고 도감에서 함께한 추억을 펼쳐보세요.',reward:'함께 쓴 이야기와 엽서',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
  const growth=collectionGrowthGoal(s);
  if(growth)return growth;
- if(s.collectionBook?.target&&DUSTS.every(d=>s.collectionBook.discovered.includes(d.id)))return {id:'collection',title:'선택한 별의 단서 보기',description:'직접 정한 목표를 이어가요.',action:'selected-clue',cta:'별 단서 보기',currency:'free',cost:0,have:0,missing:0};
+ if(s.collectionBook?.target&&DUSTS.every(d=>s.collectionBook.discovered.includes(d.id)))return {id:'collection',title:'고른 별 보기',description:'직접 정한 목표를 이어가요.',action:'selected-clue',cta:'별 소개 보기',currency:'free',cost:0,have:0,missing:0};
  return {id:'collection',title:'아직 모르는 친구의 단서 찾기',description:'모은 별에서 실루엣과 조합 힌트를 살펴보세요. 무료 랜덤 탄생도 계속할 수 있어요.',reward:'별 50종 · 각자의 이야기와 모험 엽서',action:'collection',cta:'모은 별 보기',currency:'free',cost:0,have:0,missing:0};
 }

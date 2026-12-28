@@ -54,7 +54,7 @@ function skyTexture(ctx,y,rad){
  }
 }
 
-function draw(canvas,room,strength,cover){
+function draw(canvas,room,strength,cover,pan){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
  if(!ctx)return false;
  ctx.setTransform(canvas.width/780,0,0,canvas.height/1688,0,0);
@@ -83,18 +83,19 @@ function draw(canvas,room,strength,cover){
    ctx.beginPath();ctx.ellipse(x,row,size*780/(canvas.width*.72),size*1688/canvas.height,0,0,Math.PI*2);ctx.fill();
   }
  }else skyTexture(ctx,y,rad);
+ if(pan)return true;
  ctx.beginPath();ctx.ellipse(390,y+rad*curve,rad,rad*curve,0,0,2*Math.PI);ctx.fillStyle='#05070c';ctx.fill();
  ctx.strokeStyle=color+Math.round(85*strength).toString(16).padStart(2,'0');ctx.lineWidth=cover?1688/canvas.height:1.6;ctx.stroke();
  return true;
 }
 
 // 같은 구간 안에서 별을 고르거나 재화를 받아도 하늘은 다시 그리지 않는다.
-export function showHorizon(host,room){
+export function showHorizon(host,room,pan=false){
  if(!host)return;
  const old=host.querySelector('.level-horizon');
- if(!room){old?.remove();return;}
+ if(!room){old?.remove();host.querySelector('.planet-arc')?.remove();return;}
  const strength=host.querySelector('.gl-haze') ? .3 : 1;
- const key=room.theme+'-'+strength;
+ const key=room.theme+'-'+strength+(pan?'-pan':'');
  if(old?.dataset.sky===key)return;
  const canvas=document.createElement('canvas');
  canvas.className='level-horizon';
@@ -105,7 +106,17 @@ export function showHorizon(host,room){
  const scale=Math.min(2,1688/Math.max(w,h));
  canvas.height=Math.max(1,Math.round(h*scale));
  canvas.width=Math.max(1,Math.round(w*scale));
- if(!draw(canvas,room,strength,host.classList?.contains('gl-cover')||host.hasAttribute?.('data-expansion-sky')||host.hasAttribute?.('data-growth-sky')))return;
+ if(!draw(canvas,room,strength,host.classList?.contains('gl-cover')||host.hasAttribute?.('data-expansion-sky')||host.hasAttribute?.('data-growth-sky'),pan))return;
+ host.querySelector('.planet-arc')?.remove();
  old?.remove();
  host.prepend(canvas);
+ if(pan){
+  // Keep the themed sky cached while the nearer horizon travels independently.
+  const arc=document.createElement('div');
+  arc.className='planet-arc';
+  arc.setAttribute('aria-hidden','true');
+  arc.style.backgroundColor='#05070c';
+  arc.style.borderColor=room.accent+Math.round(85*strength).toString(16).padStart(2,'0');
+  host.append(arc);
+ }
 }

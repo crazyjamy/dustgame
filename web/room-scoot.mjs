@@ -128,7 +128,7 @@ export function tickScoot({field,homes,selectedUid,placed,speakers,dense,quiet,l
  if(!width||!height)return;
  const px=p=>({x:p.x*width/100,y:p.y*height/100});
  const hosts=new Map(),stars=[];
- for(const host of field.querySelectorAll('.room-dust[data-dust]')){
+ for(const host of field.querySelectorAll('.room-dust[data-dust]:not([data-beyond])')){
   const uid=Number(host.dataset.dust),home=homes.get(uid);
   if(!home)continue;
   // The reward seat of the selected star is temporary too; measure where it is.

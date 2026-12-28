@@ -68,6 +68,9 @@ async function check(width){
    await snap(id);
    await p.waitForSelector('[data-playing-at]',{state:'detached'});
    assert.equal(await p.locator('.decor svg path[pathLength="1"]').count(),0);
+   const line=p.locator('.life-bubble[data-speaking="moment"]');
+   assert.equal(await line.count(),1);
+   assert.equal(await line.innerText(),playCopy(id,(ko,eng)=>en?eng:ko,true));
    assert.deepEqual(await save(),before);
    assert.deepEqual(errors,[]);
    console.log(width,id,'PASS');

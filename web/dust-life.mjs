@@ -1,3 +1,4 @@
+import {skyPage,propPage,worldPoint,shownStars} from './one-sky.mjs?v=public-growth35-20261215';
 import {starZone,propZone} from './galaxy-zones.mjs?v=public-growth35-20261215';
 import{wishReward}from'./furniture.mjs?v=public-growth35-20261215';
 import{personalPostcard}from'./postcard-voices.mjs?v=public-growth35-20261215';
@@ -42,13 +43,18 @@ const neighbors=(s,d)=>residents(s).filter(x=>starZone(x)===starZone(d));
 // Reserve explicit positions first. Automatic spots use a stable, collision-aware
 // search, keeping the old starting point whenever there is enough clearance.
 function zoneSpots(s,group){
+ if(s.oneSky&&group.some(e=>e.page===undefined)){
+  const pages=[[],[],[]];
+  group.forEach((e,i)=>{e.page=skyPage(s,e.d,i);pages[e.page].push(e)});
+  return new Map(pages.flatMap(entries=>entries.length?[...zoneSpots(s,entries)]:[]))
+ }
  const spots=new Map(),occupied=[];
  for(const {d} of group){const p=s.roomPositions.dust[d.uid];if(p){spots.set(d.uid,p);occupied.push(p);}}
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const clearance=p=>occupied.length?Math.min(...occupied.map(q=>Math.hypot(p.x-q.x,(p.y-q.y)*.65))):Infinity;
- group.forEach(({d,profile},i)=>{
+ group.forEach(({d,profile,page},i)=>{
   if(spots.has(d.uid))return;
-  const like=profile.favorite.id,base=layoutSpot(s,d,group.length,i,like);
+  const like=profile.favorite.id,base=layoutSpot(s,d,group.length,i,like,page);
   let p=base;
   // Preserve old dense grid, except where user-fixed spots overlap exactly.
   if(clearance(base)<(group.length>9?1:9)){
@@ -73,8 +79,22 @@ export function roomSpot(s,d,index){
  const home=neighbors(s,d);index??=home.findIndex(x=>x.uid===d.uid);
  return zoneSpots(s,home.map(d=>({d,profile:personality(d.id)}))).get(d.uid)||layoutSpot(s,d,home.length,index,personality(d.id).favorite.id);
 }
-function layoutSpot(s,d,count,index,like){
- if(count<=9&&propZone(s,like)===starZone(d)&&s.decorations.includes(like)){const p=s.roomPositions.furniture[like]||FURNITURE_SPOTS[like];return {x:Math.max(8,Math.min(92,p.x+(d.uid%2?8:-8))),y:Math.min(90,p.y+7)};}
+function layoutSpot(s,d,count,index,like,page=1){
+ if(s.oneSky&&count>9){
+  // Spread automatic anchors over the sky as well as the planet. Leave
+  // the centre and the right window clear for the birth and window actions.
+  // Lumi occupies the upper right when all three regions are visible.
+  const order=page===2?[6,8,16,18,1,2,7,10,14,11,13,15,17,19,5,0,12,9,3,4]:
+   [6,8,16,18,1,2,3,10,14,11,13,15,17,19,5,0,4,7,9,12];
+  const slot=order[index%20];
+  const x=10+20*(slot%5),screen=20+19*Math.floor(slot/5)+((slot*7+page*3)%9-4);
+  const horizon=52+24*((x-50)/50)**2;
+  const y=screen<horizon?75*(screen-horizon)/(horizon-5):100*(screen-horizon)/(93-horizon);
+  return {x,y};
+ }
+ if(count<=9&&(!s.oneSky||propPage(s,like)===skyPage(s,d,residents(s).indexOf(d)))&&propZone(s,like)===starZone(d)&&s.decorations.includes(like)){const p=s.roomPositions.furniture[like]||FURNITURE_SPOTS[like];return {x:Math.max(8,Math.min(92,p.x+(d.uid%2?8:-8))),y:Math.min(90,p.y+7)};}
+ // Leave space for the first greeting between the starter and the birth site.
+ if(s.oneSky&&s.dusts.length===1&&count===1)return {x:45,y:68};
  const cols=Math.ceil(Math.sqrt(count*1.25)),rows=Math.ceil(count/cols),p=count>9?[9+(index%cols)*80/Math.max(1,cols-1),24+Math.floor(index/cols)*65/Math.max(1,rows-1)]:DEFAULT_SPOTS[index]||[50,50];return {x:p[0],y:p[1]};
 }
 export function nearFavorite(s,d){return lifeScene(s).get(d.uid)?.near||false;}
@@ -87,7 +107,7 @@ export function personalCareMoment({near,pair,selected,stage,elapsed}){
 // zone isolation and the existing first eligible neighbor (not nearest neighbor).
 export function lifeScene(s){
  const groups=new Map(),byUid=new Map(),rememberedFriends=new Map((s.life?.afterwords||[]).filter(e=>e.kind==='friend'&&e.read).map(e=>[e.uid,e]));
- for(const d of residents(s)){
+ for(const d of shownStars(s,residents(s))){
   const zone=starZone(d);if(!groups.has(zone))groups.set(zone,[]);
   const entry={d,profile:personality(d.id)};groups.get(zone).push(entry);byUid.set(d.uid,entry);
  }
@@ -96,10 +116,11 @@ export function lifeScene(s){
   group.forEach((v,i)=>{
    const {d,profile}=v,id=profile.favorite.id;
    v.spot=spots.get(d.uid);
-   v.near=propZone(s,id)===starZone(d)&&s.decorations.includes(id)&&dist(v.spot,s.roomPositions.furniture[id]||FURNITURE_SPOTS[id])<=18;
+   v.world=worldPoint(v.spot,v.page??1);
+   v.near=propZone(s,id)===starZone(d)&&s.decorations.includes(id)&&dist(v.world,worldPoint(s.roomPositions.furniture[id]||FURNITURE_SPOTS[id],propPage(s,id)))<=18;
   });
   for(const v of group){
-   const close=group.filter(x=>x!==v&&Number.isFinite(friendDistance(v.spot,x.spot))),other=close[0];
+   const close=group.filter(x=>x!==v&&Number.isFinite(friendDistance(v.world,x.world))),other=close[0];
    v.storyOther=close.find(x=>x.d.id!==v.d.id)?.d||null;
    const remembered=rememberedFriends.get(v.d.uid);
    v.rememberedStoryOther=remembered?.read?close.find(x=>x.d.uid===remembered.otherUid&&x.d.id===remembered.otherId)?.d||null:null;

@@ -1,3 +1,4 @@
+import {validateSky} from './one-sky.mjs?v=public-growth35-20261215';
 import {giveGreeting,initGreetings} from './star-greetings.mjs?v=public-growth35-20261215';
 import {restoreFairyVisits} from './fairy-visits.mjs?v=public-growth35-20261215';
 import {setStarZone,currentZone,starZone,viewZone,rememberDropZone} from './galaxy-zones.mjs?v=public-growth35-20261215';
@@ -32,7 +33,7 @@ export function restore(raw,now=Date.now(),{allowEmpty=false}={}){const s=JSON.p
  if(s.starGifts!==undefined)initStarGifts(s);validateVariants(s);
  restoreFairyVisits(s);
  initFinalObservations(s);initGreetings(s);
- updatePostcardTitles(s.life);
+ updatePostcardTitles(s.life);validateSky(s);
  return s;
 }
 export const recipe=selection=>DUSTS.find(d=>d.group===selection.group&&d.rarity===selection.rarity&&d.essence===selection.essence);
@@ -46,7 +47,7 @@ export function mix(s,v={},now=Date.now(),random=Math.random){const r=checkMix(s
 export function finishMix(s,now=Date.now()){if(!s.pending||now<s.pending.end)return null;const mode=s.pending.mode||'recipe',id=s.pending.id,isNew=!s.dusts.some(d=>d.id===id),dust={uid:s.nextUid++,id,nickname:'',xp:0,stored:!hasHomeSpace(s),readStories:[]};giveGreeting(s,dust);syncReceiver(s,now);startClock(s,dust,now);s.dusts.push(dust);if(!dust.stored){setStarZone(dust,currentZone(s));s.selectedUid=dust.uid;}s.pending=null;syncCollection(s);return{dust,isNew,mode};}
 // Retain the old API for callers of earlier builds; sparkles no longer grant XP.
 export function feed(){return {ok:false,message:'같은 종류의 별 두 마리를 합쳐 키워 주세요.'};}
-export function mergeCandidates(s,uid){const d=s.dusts.find(d=>d.uid===uid);if(!d||finalStar(s,d)||d.xp>=10||d.stored||isAway(s,uid))return [];return s.dusts.filter(x=>x.uid!==uid&&x.id===d.id&&!finalStar(s,x)&&x.xp<10&&!x.stored&&!isAway(s,x.uid));}
+export function mergeCandidates(s,uid){const d=s.dusts.find(d=>d.uid===uid);if(!d||finalStar(s,d)||d.xp>=10||(d.stored&&!s.oneSky)||isAway(s,uid))return [];return s.dusts.filter(x=>x.uid!==uid&&x.id===d.id&&!finalStar(s,x)&&x.xp<10&&(!x.stored||s.oneSky&&!d.stored)&&!isAway(s,x.uid));}
 // UID 1 is the starter assigned by createState. Migrated cat saves have no starter.
 export function firstSola(s){
  if(s.importedCats||s.dusts.some(d=>d.xp>=2||d.readStories.length))return null;
@@ -63,6 +64,21 @@ export function mergeResultLevel(first,second){return Math.max(level(first.xp),l
 export function mergeDust(s,uid,otherUid,now=Date.now()){
  const dust=s.dusts.find(d=>d.uid===uid),other=mergeCandidates(s,uid).find(d=>d.uid===otherUid);
  if(!other)return {ok:false,message:'은하계에 있는 같은 종류의 다른 별을 골라 주세요.'};
+ // A stored partner never starts a new production cycle during preview.
+ if(dust.stored||other.stored){
+  const resting=dust.stored?dust:other,active=dust.stored?other:dust;
+  resting.stored=false;resting.goldAt=now+resting.goldRemaining;
+  if(dust===resting){
+   const saved=s.roomPositions.dust[active.uid];
+   if(saved)s.roomPositions.dust[uid]={...saved};else delete s.roomPositions.dust[uid];
+   const page=s.oneSky.dust[active.uid];
+   if(page!==undefined)s.oneSky.dust[uid]=page;else delete s.oneSky.dust[uid];
+   setStarZone(dust,starZone(active));
+   const index=s.dusts.indexOf(active);
+   s.dusts[s.dusts.indexOf(dust)]=active;s.dusts[index]=dust;
+  }
+ }
+ if(s.oneSky)delete s.oneSky.dust[otherUid];
  // Settle old-level production before the donor disappears or the recipient grows.
  const settled=[uid,otherUid].map(id=>collectGold(s,id,now));
  const gold=settled.reduce((sum,r)=>sum+(r.amount||0),0),goldSparkles=settled.reduce((sum,r)=>sum+(r.sparkles||0),0),prev=stage(dust.xp);
@@ -94,7 +110,7 @@ export function pet(s,now=Date.now(),uid=s.selectedUid){const dust=s.dusts.find(
  }
  const grew=growCompanion(s,dust,points);return{ok:true,amount,firstHello,grew};}
 
-export function storeDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||d.stored||isAway(s,uid))return{ok:false,message:'보관할 별을 골라 주세요.'};if(!hasStorageSpace(s))return {ok:false,message:'보관함 '+storageCapacity(s)+'자리가 가득 찼어요. 은하계를 업그레이드해 주세요.'};syncReceiver(s,now);pauseGold(s,d,now);d.stored=true;if(s.selectedUid===uid)s.selectedUid=inRoom(s)[0]?.uid??null;return{ok:true,dust:d};}
+export function storeDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||d.stored||isAway(s,uid))return{ok:false,message:'보관할 별을 골라 주세요.'};if(!hasStorageSpace(s))return {ok:false,message:s.oneSky?'보관함이 가득 찼어요. 같은 별을 합칠 수 있는지 확인해 주세요.':'보관함 '+storageCapacity(s)+'자리가 가득 찼어요. 은하계를 업그레이드해 주세요.'};syncReceiver(s,now);pauseGold(s,d,now);d.stored=true;if(s.selectedUid===uid)s.selectedUid=inRoom(s)[0]?.uid??null;return{ok:true,dust:d};}
 export function takeOutDust(s,uid,now=Date.now()){const d=s.dusts.find(d=>d.uid===uid);if(!d||!d.stored)return{ok:false,message:'이미 은하계에 있는 별이에요.'};if(!hasHomeSpace(s))return {ok:false,message:'은하계 '+roomCapacity(s)+'자리가 가득 찼어요. 모험 중인 친구 자리도 포함돼요.'};syncReceiver(s,now);d.stored=false;setStarZone(d,currentZone(s));d.goldAt=now+d.goldRemaining;s.selectedUid=uid;return{ok:true,dust:d};}
 export function swapStoredDust(s,incomingUid,outgoingUid,now=Date.now()){
  const incoming=s.dusts.find(d=>d.uid===incomingUid&&d.stored);

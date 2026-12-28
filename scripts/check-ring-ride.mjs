@@ -47,8 +47,7 @@ async function check(width){
  }
  if(width===390||width===1280){
   const bubble=p.locator('.room-dust.selected .life-bubble');
-  await bubble.waitFor({state:'visible',timeout:2000});
-  await bubble.waitFor({state:'hidden',timeout:4000});
+  assert.equal(await bubble.isVisible(),false,'no repeated greeting on reload');
   const focus=await p.evaluate(()=>document.activeElement?.id);
   await p.waitForSelector('.ring-rider');
   await checkTiming();
@@ -60,7 +59,10 @@ async function check(width){
   await snap('auto');
   await p.waitForSelector('.ring-rider',{state:'detached'});
   assert.equal(await size(),normal);
-  assert.equal(await bubble.isVisible(),false);
+  await bubble.waitFor({state:'visible',timeout:1000});
+  assert.match(await bubble.innerText(),/포근해|cozy/i);
+  await snap('line');
+  await bubble.waitFor({state:'hidden',timeout:3500});
   await snap('rest');
   assert.deepEqual(await saved(),before);
  }else if(reduce){
@@ -87,6 +89,7 @@ async function check(width){
   assert.ok(await x()-first>20,'one lap at '+width);
   await p.waitForSelector('.ring-rider',{state:'detached'});
   assert.deepEqual(await saved(),before);
+  if(width===390||width===1280)assert.equal(await p.locator('.life-bubble:visible').count(),0,'no duplicate ring line');
   await tapRing();await ride.tap();
   await p.waitForSelector('.ring-rider');
   await p.tap('nav [data-page="storage"]');

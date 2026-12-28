@@ -1,5 +1,5 @@
 import {validateZones,starZone,setStarZone,viewZone} from './galaxy-zones.mjs?v=public-growth35-20261215';
-import{roomSpot,FURNITURE_SPOTS}from'./dust-life.mjs?v=public-growth35-20261215';
+import{lifeScene,roomSpot,FURNITURE_SPOTS}from'./dust-life.mjs?v=public-growth35-20261215';
 import {isAway} from './adventures.mjs?v=public-growth35-20261215';
 export const DEFAULT_DECOR=FURNITURE_SPOTS;
 export const insideKeeper=(box,x,y)=>x>=box.left-12&&x<=box.right+12&&y>=box.top-12&&y<=box.bottom+12;
@@ -38,6 +38,7 @@ export function placeBeside(s,d,other){
  if(!d||!other||other.uid===d.uid||![d,other].every(x=>s.dusts.includes(x)&&!x.stored&&!isAway(s,x.uid)))return false;
  setStarZone(d,starZone(other));
  const at=roomSpot(s,other);
+ if(s.oneSky)s.oneSky.dust[d.uid]=lifeScene(s).get(other.uid)?.page??1;
  return moveRoomItem(s,'dust',d.uid,at.x>82?at.x-9:at.x+9,at.y).ok&&viewZone(s,starZone(other));
 }
 export function moveRoomItem(s,type,id,x,y){

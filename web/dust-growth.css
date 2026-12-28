@@ -1316,3 +1316,28 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 @media (forced-colors:active){
   .storage-row-group>.storage-card.just-met::before{outline:2px solid Highlight}
 }
+
+/* Stored star search stays available while browsing a long shelf. */
+#storagePanel .stored-search{
+ position:sticky;top:env(safe-area-inset-top,0px);z-index:2;
+ margin-block:var(--space-action);background:var(--color-surface-page);
+ border-radius:var(--radius-field);
+}
+#storagePanel .stored-search input{
+ width:100%;min-height:var(--size-reading-target);font:inherit;font-size:var(--type-reading);
+ color:var(--color-text-primary);background:var(--color-surface-raised);
+ border:1px solid var(--color-border-subtle);border-radius:var(--radius-field);
+ padding-inline:var(--space-action) var(--size-reading-target);
+}
+#storedSearch::placeholder{color:var(--color-text-secondary);opacity:1}
+#storedSearch::-webkit-search-cancel-button{display:none}
+#storagePanel .stored-search button{
+ position:absolute;inset-inline-end:0;top:0;width:var(--size-reading-target);
+ min-height:var(--size-reading-target);display:grid;place-items:center;
+}
+#storagePanel .stored-result{color:var(--color-text-secondary);margin:var(--space-action) 0}
+#storagePanel .stored-result:empty,
+#storagePanel .stored-search button[hidden],
+#main #storagePanel .storage-row-group[hidden],
+#main #storagePanel .storage-row-group>.storage-card[hidden]{display:none}
+#storagePanel .stored-search~.storage-row-group>.storage-card{scroll-margin-top:calc(var(--size-reading-target) + var(--space-action))}

@@ -1355,3 +1355,8 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 }
 .room-dust.ring-rider .life-bubble{visibility:hidden}
 #dustPopup #furnitureActions [data-ring-ride]{width:100%;max-width:none;margin-block:var(--space-related);overflow-wrap:anywhere}
+
+/* Nickname field with a suggestion button beside it. */
+#nicknameForm .nickname-row{display:flex;gap:var(--space-related)}
+#nicknameForm .nickname-row>.nickname-input{flex:1;min-width:0}
+#nicknameForm .nickname-row>.button{flex:none;display:inline-flex;align-items:center;gap:var(--space-related);white-space:nowrap}

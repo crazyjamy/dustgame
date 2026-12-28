@@ -65,14 +65,14 @@ try{
   assert.deepEqual(await ids(),[20]);
   await p.tap('#storage-tab-furniture');await p.tap('#storage-tab-stars');
   assert.equal(await search.inputValue(),'');
-  // 머리 줄: 보관 수와 은하계 빈자리, 링크, 안내 모두 14px. 보관 수와 링크는 같은 줄, 안내는 그 아래.
+  // 머리 줄: 보관 수와 은하계 빈자리, 링크 모두 14px. 보관 수와 링크는 같은 줄, 검색 칸은 그 아래.
   const head=await p.evaluate(()=>{
    const at=q=>{const e=document.querySelector('#storagePanel '+q),r=e.getBoundingClientRect();return {size:getComputedStyle(e).fontSize,mid:r.top+r.height/2,top:r.top,bottom:r.bottom,right:r.right};};
-   return {count:at('.shelf-count'),link:at('#denseDirectory'),hint:at('.shelf-hint')};
+   return {count:at('.shelf-count'),link:at('#denseDirectory'),search:at('.stored-search')};
   });
-  assert.deepEqual(Object.values(head).map(x=>x.size),['14px','14px','14px']);
+  assert.deepEqual([head.count.size,head.link.size],['14px','14px']);
   assert.ok(Math.abs(head.count.mid-head.link.mid)<2);
-  assert.ok(head.hint.top>=head.link.bottom-1&&head.link.right<=width);
+  assert.ok(head.search.top>=head.link.bottom+7&&head.link.right<=width);
   await p.tap('#denseDirectory');
   assert.equal(await p.locator('[data-dense-select]').count(),1);
   assert.deepEqual(errors,[]);

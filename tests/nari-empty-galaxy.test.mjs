@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {createState,restore,mix,finishMix,checkMix,recipe,storeDust,takeOutDust} from '../web/dust-engine.mjs';
 import {DUSTS,GROUPS,RARITIES,ESSENCES} from '../web/dust-data.mjs';
 import {hasHomeSpace} from '../web/rooms.mjs';
-import {knownDust} from '../web/collection-book.mjs';
+import {knownDust,targetDust} from '../web/collection-book.mjs';
+import {recipeHint} from '../web/dust-life.mjs';
 import {completeObservation,completeCompanionFarewell,remainingSpecies,completedSpecies,inviteStar} from '../web/star-lifecycle.mjs';
 import {readableRecords} from '../web/star-records.mjs';
 import {nextGoal,firstSteps,collectionGrowthGoal} from '../web/progression.mjs';
@@ -122,7 +123,7 @@ test('rendered Nari and empty-home buttons lead into existing free-mix, pending,
  const render=(state)=>{
   let destination=null,dialog=null;
   const esc=t=>String(t),tripCopy=ko=>ko;
-  const args={materialNeeds:recipeNeeds,state,nextGoal,firstSteps,remainingSpecies,esc,tripCopy,
+  const args={targetDust,recipeHint,speciesPortrait:()=>'',materialNeeds:recipeNeeds,state,nextGoal,firstSteps,remainingSpecies,esc,tripCopy,
    counts:()=>({total:state.dusts.length,stored:state.dusts.filter(d=>d.stored).length,away:state.adventures.length}),
    firstJourney:()=>null,growthGoals:()=>[],displayCopy:t=>t,memoryProgress:()=>({pieces:0}),readyMissionRewards:()=>({furniture:[],chapters:[],wishes:[]}),
    storyParagraph:t=>'<p>'+t+'</p>',clueNote:t=>'<p>'+t+'</p>',
@@ -154,7 +155,7 @@ test('rendered Nari and empty-home buttons lead into existing free-mix, pending,
  assert.match(recall.renderEmptyRoom(),/data-next-goal\s*>도감에서 별 다시 초대하기/);
  assert.doesNotMatch(recall.renderEmptyRoom(),/id="glowTrigger"/);
  recall.followGoal();
- assert.equal(recall.destination(),'collection');assert.equal(recall.tabs().collectionTab,'dust');assert.equal(recall.tabs().dustFilter,'departed');
+ assert.equal(recall.destination(),'collection');assert.equal(recall.tabs().collectionTab,'dust');assert.equal(recall.tabs().dustFilter,'grown');
  assert.ok(inviteStar(all,1,now).ok);assert.ok(storeDust(all,1,now).ok);
  const storage=render(all);assert.match(storage.goalPanelContent(),/data-next-goal\s*>보관함 열기/);storage.followGoal();
  assert.equal(storage.destination(),'storage');assert.equal(storage.tabs().storageTab,'stars');

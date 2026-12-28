@@ -125,8 +125,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #collectionPanel [data-section-title] small,
 #collectionPanel .shared-record-row small,
 #collectionPanel .sky-missing li small,
-#collectionPanel .theme-progress b,
-#collectionPanel .collection-intro:has(+ .dust-filters) {
+#collectionPanel .theme-progress b {
  font-size:var(--type-metadata);
  line-height:var(--line-height-150);
  font-weight:var(--type-weight-regular);
@@ -204,9 +203,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .story-page-nav small {white-space:nowrap}
 #modal .recipes .recipe small {white-space:normal;overflow-wrap:anywhere}
 
-#collectionPanel .collection-intro:has(+ .dust-filters) {
- margin-block:var(--space-related) var(--space-panel);
-}
 #collectionPanel .dust-filters {margin-block-start:0}
 
 #main .collection-record-tabs {
@@ -305,6 +301,22 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
+/* T-23: 진행 수와 나리의 추천을 한 줄에 둔다. */
+#collectionPanel .dex-summary,
+#storagePanel .species-shelf-head {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related)}
+#collectionPanel .dex-summary {margin-block-end:var(--space-related)}
+#collectionPanel .dex-summary p {margin:0;color:var(--color-text-secondary)}
+#collectionPanel .dex-summary b {color:var(--color-text-primary);font-size:var(--type-section-title)}
+:is(#collectionPanel .dex-summary, #storagePanel .species-shelf-head, #modal .species-page) .detail-link {min-height:var(--size-reading-target)}
+#storagePanel .species-shelf {display:grid;gap:var(--space-action)}
+#storagePanel .species-shelf :is(h2,h3)[data-section-title] {margin:0}
+#storagePanel .species-shelf-head h2:focus {outline:none}
+#storagePanel .species-shelf h3:not(:first-of-type) {margin-block-start:var(--space-related)}
+#modal .species-intro {display:grid;justify-items:center;gap:var(--space-related)}
+#modal .species-intro .dust-art {width:112px}
+#modal .species-page .species-intro p {margin:0;text-align:center;text-wrap:balance;word-break:keep-all}
+#modal .species-page > [data-species-stars] {position:sticky;bottom:0;z-index:1}
+
 /* T-23: 만난 별과 미발견 별이 같은 칸을 쓴다. 휴대폰은 네 칸, 넓은 화면은 칸 수만 늘린다. */
 #main #dustFilterResults .dust-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-related)}
 @media (min-width:40rem) {
@@ -332,3 +344,15 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  #main:lang(en) #dustFilterResults .dust-tile {padding-inline:0}
  #main:lang(en) #dustFilterResults .dust-tile .card-name {font-size:var(--text-caption);-webkit-hyphens:auto;hyphens:auto}
 }
+
+/* T-23: 조합 창 맨 위의 수집 목표 한 줄. */
+#mixContent .mix-goal {
+ display:grid;grid-template-columns:3rem minmax(0,1fr) auto;align-items:center;gap:var(--space-action);
+ width:100%;margin-block-end:var(--space-panel);padding:var(--space-related) var(--space-action);text-align:start;
+ color:var(--color-text-primary);background:var(--color-surface-raised);border:0;border-radius:var(--radius-card);
+}
+#mixContent .mix-goal .dust-art {width:3rem;margin:0}
+#mixContent .mix-goal > span:not(.dust-art) {display:grid;gap:var(--space-caption);min-width:0;word-break:keep-all;overflow-wrap:break-word}
+#mixContent .mix-goal small,
+#mixContent .mix-goal > span > span {font-size:var(--type-metadata);line-height:var(--line-height-150);color:var(--color-text-secondary)}
+#mixContent .mix-goal strong {font-size:var(--text-body);font-weight:var(--type-weight-bold)}

@@ -46,10 +46,10 @@ test('catalog counts siblings once per copy and displays peak growth and distinc
  assert.match(html,/2마리/);
  assert.match(html,/a-xp6/);
  assert.equal(ctx.departedSpecies().size,1);
- ctx.dustFilter='departed';
+ ctx.dustFilter='grown';
  const departed=ctx.renderDustFilterResults();
- assert.doesNotMatch(departed,/data-detail="a"/);
- assert.match(departed,/0마리 · 완료/);
+ assert.doesNotMatch(departed,/data-species="a"/);
+ assert.match(departed,/0마리 · 완료 · 배웅/);
  assert.match(departed,/b-xp10/);
 });
 test('gold UI skips absent controls but still sums all stars for Moa',()=>{

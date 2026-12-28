@@ -44,7 +44,7 @@ try{
    if(!(width===320&&lang==='en'))assert.deepEqual(r.broken,[]);
    if(process.env.CAPTURE_DIR)await p.screenshot({path:join(process.env.CAPTURE_DIR,`${width}-${lang}-${known}.png`)});
   }
-  await p.tap('.dust-tile >> nth=0');await p.waitForSelector('#modal .star-detail');
+  await p.tap('.dust-tile >> nth=0');await p.waitForSelector('#modal .species-page');
   await p.tap('#modal .close');
   assert.deepEqual(errors,[]);await p.close();
  };

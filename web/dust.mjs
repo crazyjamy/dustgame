@@ -1,4 +1,4 @@
-import {lightPairs,exchange,exchanging,cancelExchange} from './light-exchange.mjs?v=galaxy-stories-100-20261213';
+import {lightPairs,exchange,exchanging,cancelExchange} from './light-exchange.mjs?v=public-growth35-20261215';
 import {playDirector,playOptions,playCopy} from './furniture-play.mjs?v=public-growth35-20261215';
 import {playAtFurniture,cancelRide,riding} from './ring-ride.mjs?v=public-growth35-20261215';
 import {nameIdeas} from './name-ideas.mjs?v=public-growth35-20261215';

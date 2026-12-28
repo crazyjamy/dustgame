@@ -1,4 +1,4 @@
-import {getDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
+import {getDust} from './dust-engine.mjs?v=public-growth35-20261215';
 // Supplementary expedition rehearsals; loaded only by the existing DEV host gate.
 import {dropDailySparkles,sparkleDay} from './daily-sparkles.mjs?v=public-growth35-20261215';
 import * as base from './dev-scenes.mjs?v=public-growth35-20261215';

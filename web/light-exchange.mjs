@@ -1,6 +1,6 @@
-import {getDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
-import {growthProfiles} from './room-star-growth.mjs?v=galaxy-stories-100-20261213';
-import {starLight} from './star-art.mjs?v=galaxy-stories-100-20261213';
+import {getDust} from './dust-engine.mjs?v=public-growth35-20261215';
+import {growthProfiles} from './room-star-growth.mjs?v=public-growth35-20261215';
+import {starLight} from './star-art.mjs?v=public-growth35-20261215';
 
 // The same colour ramp and expressions as the resident artwork.
 // [beat, tilt toward friend, horizontal step, lift]

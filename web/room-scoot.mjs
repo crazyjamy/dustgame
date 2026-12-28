@@ -117,8 +117,9 @@ function sayLine(field,host,text,target,ms){
  wordTimer=setTimeout(()=>el.remove(),ms);
 }
 
-// Called from the two-second life tick while the room is idle.
-export function tickScoot({field,homes,selectedUid,placed,ids,dense,quiet,language,onMove}){
+// Called from the two-second life tick while the room is idle. speakers maps the
+// stars old enough to talk (uid) to their species; younger stars step aside quietly.
+export function tickScoot({field,homes,selectedUid,placed,speakers,dense,quiet,language,onMove}){
  if(running.size)return;
  const box=field.getBoundingClientRect(),{width,height}=box;
  if(!width||!height)return;
@@ -144,7 +145,7 @@ export function tickScoot({field,homes,selectedUid,placed,ids,dense,quiet,langua
  if(!key||key!==pending){pending=key;return;}
  pending='';
  const style=getComputedStyle(field),beat=motionMs(style,'duration-extra-long4',1000);
- const now=Date.now(),talker=now<quietUntil?null:moves.find(m=>!m.home&&!spoken.has(m.uid));
+ const now=Date.now(),talker=now<quietUntil?null:moves.find(m=>!m.home&&speakers.has(m.uid)&&!spoken.has(m.uid));
  for(const move of moves){
   const host=hosts.get(move.uid),slot=slotOf(host),home=homes.get(move.uid);
   const from=stars.find(s=>s.uid===move.uid);
@@ -166,7 +167,7 @@ export function tickScoot({field,homes,selectedUid,placed,ids,dense,quiet,langua
  }
  if(talker){
   spoken.add(talker.uid);quietUntil=now+beat*24;
-  sayLine(field,hosts.get(talker.uid),SCOOT_LINES[ids.get(talker.uid)][language==='en'?1:0],talker,beat*4.2);
+  sayLine(field,hosts.get(talker.uid),SCOOT_LINES[speakers.get(talker.uid)][language==='en'?1:0],talker,beat*4.2);
  }
  if(quiet)onMove();
 }

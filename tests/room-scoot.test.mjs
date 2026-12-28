@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DUSTS} from '../web/dust-data.mjs';
@@ -72,4 +73,9 @@ test('planning leaves its input alone and an unmoved star is shown at home',()=>
  assert.deepEqual(stars,copy);
  const home={x:40,y:60};
  assert.equal(shownSpot(7,home),home);
+});
+
+test('only stars from Lv.3 talk while they step aside',()=>{
+ const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ assert.match(ui,/speakers:new Map\(visible\.filter\(d=>level\(d\.xp\)>=3\)/);
 });

@@ -3783,7 +3783,7 @@ function scootCrowdedStars(scene){
  tickScoot({field,selectedUid:selected()?.uid,dense:visible.length>9,language:userPrefs.language,
   quiet:reduced.matches||!userPrefs.visualEffects,
   homes:new Map(visible.map(d=>[d.uid,toPlanetScreen(scene.get(d.uid)?.spot||roomSpot(state,d))])),
-  ids:new Map(visible.map(d=>[d.uid,d.id])),
+  speakers:new Map(visible.filter(d=>level(d.xp)>=3).map(d=>[d.uid,d.id])),
   placed:new Set(visible.filter(d=>state.roomPositions.dust[d.uid]).map(d=>d.uid)),
   onMove:()=>placeRoomPickups()});
 }

@@ -6,7 +6,7 @@ import {join} from 'node:path';
 const url=process.argv[2]||'http://127.0.0.1:8301/',KEY='tiny-dust-club-v1';
 const SPECIES=['crumb','soot','pink','puff','violet','star','milk','toast','sprout','moss'];
 const browser=await chromium.launch({channel:'chrome'});
-async function open({width,n=3,pos={},en=false,reduce=false,mutate='',xp=0}){
+async function open({width,n=3,pos={},en=false,reduce=false,mutate='',xp=4}){
  const page=await browser.newPage({viewport:{width,height:width===320?568:844},isMobile:width<1000,hasTouch:true,locale:en?'en':'ko',reducedMotion:reduce?'reduce':'no-preference'});
  page.setDefaultTimeout(20000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -45,6 +45,13 @@ const cases={
   await page.waitForSelector('.scoot-words');
   assert.equal(await page.locator('.scooting').count(),0);
   assert.ok(await gap(page,1,2)>=29);
+  return page;
+ },
+ async young(){
+  // Lv.1 and Lv.2 stars do not talk yet; they step aside quietly.
+  const page=await open({width:390,pos:pair,xp:2});let words=0;
+  for(let i=0;i<40;i++){words+=await page.locator('.scoot-words').count();await page.waitForTimeout(200);}
+  assert.equal(words,0);assert.ok(await gap(page,1,2)>=29);assert.equal(await reach(page,[1,2]),2);
   return page;
  },
  async home(){

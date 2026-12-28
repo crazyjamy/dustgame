@@ -54,6 +54,9 @@ export function sceneState(scene,now=Date.now()){
    s.dusts.push(star);startClock(s,star,now);
   }
   [[50,30],[24,30],[76,32],[30,56],[70,56]].forEach(([x,y],i)=>{s.roomPositions.dust[s.dusts[i].uid]={x,y};});
+  // One story already begun, so its constellation leads the list.
+  const day=new Date(now+9*3600000).toISOString().slice(0,10),begun=skyPlan(s,day).find(x=>!x.seoul&&x.next?.day===day);
+  if(begun)for(let n=0;n<2;n++)creditReturn(s,'솔라',day,d.id,begun.id);
   return syncCollection(s);
  }
  if(scene.mode==='greetings'){

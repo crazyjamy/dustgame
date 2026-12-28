@@ -1,4 +1,4 @@
-import {storageSearchField,bindStorageSearch} from './storage-search.mjs?v=galaxy-stories-100-20261213';
+import {storageSearchField,bindStorageSearch} from './storage-search.mjs?v=public-growth35-20261215';
 import {updateMoa} from './moa-gestures.mjs?v=public-growth35-20261215';
 import {rememberFairyVisit,familiarFairy} from './fairy-visits.mjs?v=public-growth35-20261215';
 import {growthView} from './nari-progress.mjs?v=public-growth35-20261215';

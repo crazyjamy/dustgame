@@ -1,6 +1,6 @@
-import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
-import {escapeText as esc} from './story-text.mjs?v=galaxy-stories-100-20261213';
-import {SCOOT_LINES} from './scoot-lines.mjs?v=galaxy-stories-100-20261213';
+import {motionMs} from './motion-time.mjs?v=public-growth35-20261215';
+import {escapeText as esc} from './story-text.mjs?v=public-growth35-20261215';
+import {SCOOT_LINES} from './scoot-lines.mjs?v=public-growth35-20261215';
 
 // T-20: a star that covers another one steps aside. This only changes where the
 // star is shown. Saved spots, friendships and favourite places keep using roomSpot.

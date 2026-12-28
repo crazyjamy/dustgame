@@ -1,4 +1,4 @@
-// Each row follows its star's question, ending, then five title/body pairs.
+// Each row follows its star’s question, ending, then five title/body pairs.
 import {STAR_JOURNEYS} from './star-journeys.mjs?v=public-growth35-20261215';
 import {SKY_STORIES} from './sky-stories.mjs?v=public-growth35-20261215';
 import {SOLA_CHAPTERS} from './sola-chapters.mjs?v=public-growth35-20261215';
@@ -16,7 +16,7 @@ Behind the photograph|Rosetta peeked out from behind the recorder. Lumi handed o
 A tiny hello|On the back Rosetta wrote “Hello.” The thought of handing it over brought a blush. Underneath, in even smaller letters, Rosetta wrote, “Can I look with you?”
 Where do I start?|Rosetta arranged the letters along the stars in the middle of the picture. They made a lovely pattern, but even Rosetta couldn’t tell where to start reading.
 From the first line|Nebula peeked around the other side of the recorder. When Rosetta stumbled, Nebula held the edge of the photograph and waited. Rosetta read the whole first line.
-The picture can sit here|Now Rosetta clears a place beside each new photograph. Those cheeks turned pink again today, but the picture stayed on the table. “Hi. Want to look together?”`,
+The picture can sit here|Now Rosetta clears a place beside each new photograph. Rosetta’s cheeks turned pink again today, but the picture stayed on the table. “Hi. Want to look together?”`,
 puff:`Could I dance along to a beat I’ve never heard?|May I add my dance to your beat?
 Under the detector|Nebula stretched wide as the detector chimed. When it fell silent, Nebula peered at Lumi’s nebula picture. “I wonder what’s moving inside that cloud.”
 One space left|Nebula drew a beat chart to invite a friend to dance. The second-to-last box stayed empty. “You tap this one.”
@@ -35,7 +35,7 @@ Beside my name|Sirion pulled the lamp closer, wrote a name and drew a crown next
 The lamp came too close|Sirion held the lamp right up to the map. The paper shone so brightly the little dot disappeared. Selene squinted. “Which way do I go?”
 The little dot appears|Selene pushed the lamp back. Both the big dot and the little one showed. Sirion pointed out the next dots on the route, one by one.
 Turn here|On Sirion’s map an arrow stands where the crown was rubbed out. When someone asks the way, Sirion turns the map toward them. “Here’s where you’re standing.”`,
-milk:`Can someone as slow as me help on an adventure?|I’ll show you the path I found by walking slowly.
+milk:`Can someone as slow as me help on an expedition?|I’ll show you the path I found by walking slowly.
 Out of the blanket|Io woke late beside the warm module. The others had already gathered at the window. Slowly following, Io felt the floor tremble underfoot.
 The last space|One space remained on the expedition list. Io signed at the bottom and packed an empty envelope. “I’ll pick up anything that drops on the way.”
 An open envelope|Io ran to catch up and the samples spilled out. A plume rose in the distance, but there was no time to note it. Io sat down for a breath.
@@ -90,7 +90,7 @@ Losing the way back|Seeing a new marker in the distance, Capella ran. Looking ba
 Back at that spot|A friend followed the early circles and found Capella. They laughed for ages about going round and round looking for the observation window.
 Four leaves in an ordinary square|On the way home Capella marked the spot where they laughed with four leaves. Asked what was there, Capella beckoned. “Come see where I got lost.”`,
 snow:`Is it okay if I change a little when I get closer?|I’ll sit beside you even if I change a little.
-Outside the ring|Snowfield Star made a ring of ice chips and sat outside it. A friend waved and got a wave back, but Snowfield Star couldn’t bring themself to step inside.
+Outside the ring|Snowfield Star made a ring of ice chips and sat outside it. A friend waved and got a wave back, but Snowfield Star couldn’t quite step inside.
 Should I come closer?|Snowfield Star stood, then sat again. Worried a friend might dislike the cold, Snowfield Star only nudged the ring with a toe.
 A ring without gaps|Snowfield Star filled the gaps with more ice. The ring was strong now, but when a friend reached out, there was no way through to take their hand.
 Let’s take one out|The friend pointed to the end of the ring. Snowfield Star lifted one chip, and a face appeared through the opening. They sat a handspan closer.
@@ -109,7 +109,7 @@ A cup pushed closer|This time Solar Core slid a warm cup across. After a while t
 A day to listen|Solar Core sets out two warm cups each morning. Sometimes there’s a joke when a friend comes, and sometimes just a question. “What happened today?”`,
 night:`Can I tell how a faraway friend feels?|However far away you are, I’ll wait for news.
 The farthest window|Neptune sat at the window at the end of the hall looking at pictures. A friend came close, then turned away, thinking Neptune wanted to be alone.
-An invitation on paper|“Want to look together?” Neptune wrote. Out in the hall came the thought that the friend might be busy. The paper was folded up again.
+An invitation on paper|“Want to look together?” Neptune wrote. But out in the hall, Neptune wondered if the friend was busy and folded the paper up again.
 A quiet photograph|The planet Neptune looked peaceful in the photo. Lumi unfolded a diagram thick with lines showing the winds. Neptune took the folded paper out again.
 Leaving it on the sill|Neptune left the note on the friend’s window. No answer came right away. Back at the far window, Neptune made two places and waited.
 The little signal light|The friend arrived with the paper. “I missed it earlier.” Neptune lit a little lamp. “Next time you see this on, come in.”`,
@@ -118,7 +118,7 @@ A photo in a box|White Dwarf took out an old photograph of a star blazing bright
 A frame too big|Today’s picture leaned to one side in the old photograph’s frame. Empty space stretched away on every side.
 Adding more paper|White Dwarf filled the margins with paper until the frame was full. Now the little drawing was harder than ever to find.
 Just the right size|A friend brought a small frame. White Dwarf peeled away the extra paper and slipped in the drawing. There was plenty of room beside the old photograph.
-Today’s picture first|White Dwarf hangs both frames side by side. When a friend comes, a finger goes to the little one first. “I drew this a bit better than yesterday’s.”`,
+Today’s picture first|White Dwarf hangs both frames side by side. When a friend comes, White Dwarf points to the little one first. “I drew this a bit better than yesterday’s.”`,
 linen:`Can I find somewhere comfortable outside my familiar blanket?|I’ve made a resting place somewhere new.
 A blanket like a map|Titan traced the folds of the blanket with a finger. They looked like unfamiliar roads, so Titan copied them onto paper.
 What will I see outside?|Titan took one step beyond the blanket. What if the path went somewhere off the map? In went a question mark.
@@ -130,7 +130,7 @@ Stripes and a swirl|Jupiter cut up a photograph of stripes and put the pieces in
 Keeping the lid closed|When a friend asked about the picture, Jupiter held down the lid. “Just stripes.” The pieces rattled inside.
 The mark that stayed|Alone, Jupiter rubbed the swirl. The stripes smudged, but the swirl stayed just as it was.
 May I open it?|The friend asked first. Jupiter opened the box and together they lifted out the swirl and drew the wind’s direction beside it.
-Before I close the lid|Jupiter pauses before closing the box. “Wait. There’s something I haven’t shown you.” Today the swirl came out first.`,
+Before I close the lid|Jupiter pauses before closing the box. “Wait. There’s something I haven’t shown you.” Today the swirl comes out first.`,
 puddle:`Could all our little meetings make a path?|I’ll join the places we met into a path.
 Dots of light in water|Milky Way dotted the map with the lights reflected in each droplet, then wrote the names of friends who would walk home together.
 A break in the line|A splash blurred two dots. Milky Way stopped drawing there. “How do I join them now?”
@@ -146,9 +146,9 @@ Before you leave|Now Solar Wind waits for a traveler to finish tying both shoes,
 honey:`Will you wait if it takes me time to show how I feel?|I’ll share my feelings, however slowly they come.
 Honey-colored paper|Golden Star saw the light of two stars overlap and painted a sheet the color of honey. Asked what color it was, Golden Star paused to find the words.
 A folded answer|Golden Star wrote the answer that wouldn’t come out aloud. Too shy to show it all, Golden Star folded it twice.
-An answer in a hurry|Asked again, Golden Star named the first color that came to mind. After turning away, the folded paper was still there in hand.
+An answer in a hurry|Asked again, Golden Star named the first color that came to mind. Only after turning away did Golden Star notice the folded paper, still in hand.
 One fold at a time|The friend set the paper down without opening it. Golden Star opened it one fold and read the first line aloud.
-A note left open|Golden Star spreads a finished note on the table. When an answer takes time, a finger points to it. “Wait a little. I’ve gotten this far.”`,
+A note left open|Golden Star spreads a finished note on the table. When an answer takes time, Golden Star points to it. “Wait a little. I’ve gotten this far.”`,
 ash:`Do I have to hide my strength because I’m small?|I’ll put my little bit of strength where it helps.
 Short, heavy pencil|Neutron Star picked up a stubby pencil. Heavy for its size, it took a second grip. The pencil case held several more like it.
 Should I lift it?|As a friend reached for a box, Neutron Star raised a hand and lowered it. Surely the friend would take one look and say they had it covered.
@@ -166,7 +166,7 @@ A flower pressed in a book|Rosette Nebula laid a dried flower beside a nebula ph
 Before handing it over|Just before giving a flower bookmark away, Rosette Nebula noticed a curled leaf tip and slipped it back into the book.
 Back to its first color|Perhaps a little longer pressed flat would bring the first color back. When the book opened again, the petals only crinkled more.
 A flower in another light|A friend brought a photograph of the same nebula in another kind of light. Rosette Nebula left the flower as it was, painted its color today and tucked the painting in a letter.
-Which season was that?|Rosette Nebula now dates the backs of flower bookmarks. When a friend opens the last letter, a finger points with a smile. “That’s the day the leaf first curled.”`,
+Which season was that?|Rosette Nebula now dates the backs of flower bookmarks. When a friend opens the last letter, Rosette Nebula smiles and points. “That’s the day the leaf first curled.”`,
 sesame:`Can my small place have a name too?|I’ll write my name beside my little place.
 At the map’s edge|Dwarf Planet found a dot at the far edge of the map. Pointing to it hid it completely.
 A seat without a label|As friends brought their name cards, Dwarf Planet sat in an empty seat, thinking there was nowhere to put another name.
@@ -180,7 +180,7 @@ An afternoon unfolded|Europa lifted the cover and spread out every page written 
 Just the first line|Lyra waited, holding a cup. Europa read the line at the top. Lyra answered that one without asking for the next.
 One line at a time|Each morning Europa puts one line of what needs saying beside the cup, sipping tea until the friend finishes reading and looks up.`,
 lemon:`Will anyone notice the work that’s easy to overlook?|I’ll look for the quiet work you’ve done too.
-A thin rim of light|Cleaning the bright part of the window, Helia noticed a thin line of light along the edge. Outside was clearer from just there.
+A thin rim of light|Cleaning the bright part of the window, Helia noticed a thin line of light along the edge. The view outside was clearer from just there.
 One last cloth|After the gathering Helia picked up the last cloth. About to clean up alone again, Helia looked toward the others.
 In the middle of the table|Helia left the cloth where everyone could see it. As friends left one by one, Helia picked it up again and went to the window.
 I’ll take the other side|Vega came back. “You take that side. I’ll do this one.” Together they polished the window until even the far edges shone.
@@ -205,7 +205,7 @@ Here’s where ours caught|The friend unwrapped the stone and pointed out where 
 A different path for every stone|When a new stone arrives, Asteroid sets it on the ramp. “Call me if it catches. Let’s see where yours stops.”`,
 lily:`Can a quiet voice show someone the way back?|I’ll leave a mark you can find even when I call softly.
 An upside-down pattern|From the other side of the table, the star pattern looked upside down. Aria turned the map, making the friend opposite tilt their head.
-A small mark|Aria dotted a corner of the map for something there was to tell a friend. A mouth opened, then closed again.
+A small mark|There was something Aria wanted to tell a friend, so Aria marked it with a dot in one corner of the map. Aria started to speak, then stopped.
 Only visible from here|Aria explained from one side of the map, but from the friend’s seat a hand covered the dot. Even leaning closer didn’t help.
 Turn it toward a friend|With both hands Aria turned the map and waited for the friend to come closer. Then the hands moved away and Aria softly called the friend’s name.
 Turn and say hello|Aria looks around before unfolding a map. When a friend sits close, Aria slides it over. “Hello. Here’s a dot I found.”`,
@@ -220,7 +220,7 @@ A dot beside an icy crack|Ice Moon spotted a tiny dot between sheets of ice in a
 Just a little “yeah”|When the friend said hello, all that came out was “Yeah.” Ice Moon had more to say, but only fiddled with the photograph’s edge.
 Trying on a smile|Next time Ice Moon tried a great broad smile. Holding it so long only made the words come later.
 A note slipped in|Ice Moon wrote “I was glad you came” and slipped it beside the photo. Later the friend pulled the note from a pocket to show it had been kept.
-A note on the corner|On days when a greeting comes out short, Ice Moon leaves a note at the table corner. The friend picked it up. “I’ll come again too.”`,
+A note on the corner|On days when a greeting comes out short, Ice Moon leaves a note at the table corner. A friend picks it up. “I’ll come again too.”`,
 mushroom:`Can I share a sound even when I can’t hear it?|I’ll share what I heard from the sky in another way.
 A giant dish|Radio Star drew a giant antenna. On the back, dots stood for sounds to listen to together.
 An unheard invitation|Radio Star called a friend’s name toward the dish. Nobody on the other side heard. Radio Star called once more.
@@ -234,7 +234,7 @@ Painted just one color|Once the whole curtain was green, the pink behind it disa
 Above and below|Aurora cut little windows in the curtain. A friend found pink through the top window and green through the lower one.
 This side first today|Aurora opens the curtain just a little and calls a friend. “What do you see first from your spot today?” Aurora moves closer to look too.`,
 comet:`Can I keep a journey even if its ending didn’t come home?|I’ll tell you the parts of the path I brought back.
-A map as long as a tail|ISON traced a comet’s tail to draw a travel map. At its tip went a mark for a place dearly worth reaching.
+A map as long as a tail|ISON traced a comet’s tail to draw a travel map. At the tip, ISON marked a place to reach, no matter what.
 Nothing at the end|The tip of the map tore on the way home. With nowhere to mark how far the journey went, ISON rolled it up.
 Fold the tear inward|The torn side was the first thing a friend would see. ISON folded the map inward once more.
 What did you see midway?|The friend pointed to the middle. ISON drew the view from there. Together they unfolded the torn end too and dated the journey.
@@ -250,7 +250,7 @@ Circles in a cup|A cup trembled and circles spread across the water. Gravitation
 Water already still|By the time the friend leaned over, the water was calm. Gravitational Wave drew the widening circles in the air.
 Too much this time|Trying to show the ripples again, Gravitational Wave shook the cup hard. Water spilled over the notes on the table.
 Watching together|They put the cup between them and waited. At a tiny tremble, both leaned in. Gravitational Wave noted the time the ripple appeared.
-Here again next time|Gravitational Wave leaves dry paper beside the cup. “Call me if you see it first.” The friend left the cup right where it was.`,
+Here again next time|Gravitational Wave leaves dry paper beside the cup. “Call me if you see it first.” The friend leaves the cup right where it is, too.`,
 flame:`Can the pieces of something finished make something new?|I’ll use the pieces left behind for our next beginning.
 What appears as it cools|After the gathering, Supernova watched a little lamp cool down. One photograph still showed it shining.
 The last page|Once all the pictures were in the box, the next page stayed blank. Supernova took out the lamp and studied its shape.
@@ -260,7 +260,7 @@ A box for next time|Supernova sets the old photo beside today’s drawing. Befor
 pearl:`Can I rest too when I’m guiding someone?|I’ll mark the places we can rest together.
 A long curve|Spica mapped a path joining the stars. As a friend followed, Spica walked ahead, tracing the curve with a hand.
 Almost there|The friend called for a rest. “We’re nearly there,” said Spica, covering one more stretch.
-That fork back there|Looking back, Spica couldn’t see the friend. In the hurry, Spica realized a direction marker had slipped by too.
+That fork back there|Looking back, Spica couldn’t see the friend. Spica realized that, in the hurry, a direction marker had slipped by too.
 A pencil on the bench|Reunited, they sat on a bench. Right beside it was the fork they’d been looking for. The friend marked it in pencil.
 Resting places too|Spica added another bench to the map. Today the friend saw the map first. “Shall we stop here along the way?”`,
 dandelion:`Will we still be friends if we land somewhere different?|I’ll send you the sky I see from my new place.
@@ -268,7 +268,7 @@ A packet of seeds|Open Cluster shared one packet among several pots. The first l
 Which window?|A friend suggested moving a pot to another window. Worried about breaking the row, Open Cluster picked it up, then set it down.
 Lined up just the same|At each window Open Cluster spaced the pots alike. But at some windows light fell from only one side.
 Different windows, different skies|A friend drew a star from another window. Open Cluster found the same star and continued the drawing on the back.
-Greetings from another window|Open Cluster tucks a drawing of the view into each pot. The friend came carrying a pot. “What could you see from your window today?”`,
+Greetings from another window|Open Cluster tucks a drawing of the view into each pot. A friend comes by with a pot. “What could you see from your window today?”`,
 mist:`Can I show a friend a feeling that isn’t clear yet?|Let’s take our time looking at cloudy feelings too.
 Misted glass|Dark Nebula looked through the hazy observation window. Asked what shape was there, Dark Nebula hardly knew where to begin.
 A blank page|While everyone recorded observations, Dark Nebula just held a pencil, waiting for the view to grow clearer.
@@ -354,7 +354,7 @@ rainbow:'Spectra and elements|A prism can separate mixed light into colors.|Ligh
 };
 
 const sola = [
-  ['A letter sent','Sola drew the sun on the front of the letter and a grey cloud on the back. “Lumi, can you guess where I was born?” Lumi pointed to the middle of the cloud. Sola shook her head. “A little to the left. Right there!” Sola circled the spot and made a copy of the letter. One went out on the breeze. The other stayed by the window.','Stars are born in cold clouds of gas and dust called molecular clouds. In dense pockets of a cloud, gravity can draw material together to form a new star.'],
+  ['A letter sent','Sola drew the sun on the front of the letter and a gray cloud on the back. “Lumi, can you guess where I was born?” Lumi pointed to the middle of the cloud. “Not quite,” said Sola. “A little to the left. Right there!” Sola circled the spot and made a copy of the letter. One went out on the breeze. The other stayed by the window.','Stars are born in cold clouds of gas and dust called molecular clouds. In dense pockets of a cloud, gravity can draw material together to form a new star.'],
   ['The dark spot can stay','When no reply came, Sola tried to erase a dark spot on the drawing. Lumi held out a picture of the Sun. “Oh! The real one has spots too.” Sola put the eraser down.','Sunspots appear dark because they’re cooler than the surrounding surface.'],
   ['Umbra comes to visit','The letter lay face down when Umbra brought a picture of an eclipse. “The Moon covers the middle, but look how bright it is around the edge.” Sola pulled it closer and stood the letter up again. “I’m waiting for a reply. Would you sit with me?”','When the Moon covers the Sun’s bright disk during a total solar eclipse, the outer atmosphere, the corona, comes into view.'],
   ['One more line','Nebula and Sola wrote down separate arrival times for sunlight and the solar wind. “Then maybe my reply is still on its way?” “I couldn’t say. But I saw something good today.” Nebula drew on the back of the letter. Beneath it Sola wrote, “A friend came to visit today.”','The solar wind is a stream of charged particles flowing from the Sun into space. It travels at a different speed from sunlight.'],
@@ -415,61 +415,61 @@ rainbow:'Want to shine it through here? Let’s see what colors your light split
 };
 
 const profiles = {
-crumb:['Sways from side to side and squishes down softly.','It’s all soft and shaped like me here.','A soft little press · crescent eyes',"Left a small place to sit together beside the letter.","Sola wants to add one more line to the letter by the Planet Ring. “Even without words, there's a place for you here.”"],
-soot:['Spots the cushion, rolls over and grins.','One more roll! The very last, really.','Rolls over · winks',"Rolled after the shade and left half a cushion's worth of space.","Umbra watches the slowly moving shade. “Even if I roll once more, there's a spot beside you to return to!”"],
-pink:['Shrinks back a little, then peeks around the bookshelf.','Could I… read the next page with you too?','Peeks out · blushes',"Wrote a small greeting behind a photo.","Rosetta thinks shyly of the next page beside the Orbital Recorder. “I'd like to read along, one line at a time.”"],
+crumb:['Sways from side to side and squishes down softly.','It’s all soft and shaped like me here.','A soft little press · crescent eyes',"Left a small place to sit together beside the letter.","Sola wants to add one more line to the letter by the Planet Ring. “Even without words, there’s a place for you here.”"],
+soot:['Spots the cushion, rolls over and grins.','One more roll! The very last, really.','Rolls over · winks',"Rolled after the shade and left half a cushion’s worth of space.","Umbra watches the slowly moving shade. “Even if I roll once more, there’s a spot beside you to return to!”"],
+pink:['Shrinks back a little, then peeks around the bookshelf.','Could I… read the next page with you too?','Peeks out · blushes',"Wrote a small greeting behind a photo.","Rosetta thinks shyly of the next page beside the Orbital Recorder. “I’d like to read along, one line at a time.”"],
 puff:['Opens and closes like a flower, dancing to the chime.','Ding-dong! The wind and I are playing a duet.','Unfolding dance · smiling eyes',"Swayed to the wind and left a beat for a friend to join.","Nebula likes the empty beat beneath the Solar Wind Detector too. “This beat is yours!”"],
-violet:['Stretches out in the moonlight, then curls up and drifts off.','Just a little light… so my dreams don’t run away.','Slow breaths · sleepy eyes',"Drew a line linking three stars beside a small light.","Lyra stays quietly beneath the Navigation Beacon. “I'll keep a little light beside you until dreams arrive.”"],
+violet:['Stretches out in the moonlight, then curls up and drifts off.','Just a little light… so my dreams don’t run away.','Slow breaths · sleepy eyes',"Drew a line linking three stars beside a small light.","Lyra stays quietly beneath the Navigation Beacon. “I’ll keep a little light beside you until dreams arrive.”"],
 star:['Tilts beside the Pulsar Clock as if looking for a tiny dot, then winks.','Shall we look for this little dot together?','Studies the map · winks','Looked for faint little dots on the map.',"“Let’s find the next path together.”"],
 milk:['Curls up in the warmth of the Thermal Control Module and breathes slowly.','Let’s rest a little. There are things you only see when you take your time.','Curls up snugly · sleepy eyes','Examined tiny samples collected along the way.',"“I took my time and found these, too.”"],
 toast:['Sways gently beside the Thermal Control Module and greets you with smiling eyes.','Good morning! It’s all right to say hello quietly today.','Gentle greeting · smiling eyes','Wrote a little morning greeting card for a friend.',"“Even a little hello reached you.”"],
-sprout:["Opens up gently beside a tiny sprout in the greenhouse, as if comparing heights.","Even if I look the same as yesterday, today's blue might be different!","Compares colors with a sprout · smiling eyes","Marked today's height beside a sprout with a blue pencil.","“I'll leave another space beside it tomorrow.”"],
-moss:["Watches a new leaf in the greenhouse, then slowly curls up.","Leaves grow a little even on cloudy days. Let's wait here.","Watches a leaf slowly · crescent eyes","Drew a tiny leaf beside the date on an invitation.","“Something good was growing while I waited, too.”"],
-cloud:["Spreads out softly beside the Lunar Landing Pod as if making more room to sit.","There's room for one more here. Let's keep a spot for you too.","Makes room beside it · crescent eyes","Checked the cushions arranged in a circle and kept a spot for itself, too.","“It's cozier when I keep a place for myself, too.”"],
+sprout:["Opens up gently beside a tiny sprout in the greenhouse, as if comparing heights.","Even if I look the same as yesterday, today’s blue might be different!","Compares colors with a sprout · smiling eyes","Marked today’s height beside a sprout with a blue pencil.","“I’ll leave another space beside it tomorrow.”"],
+moss:["Watches a new leaf in the greenhouse, then slowly curls up.","Leaves grow a little even on cloudy days. Let’s wait here.","Watches a leaf slowly · crescent eyes","Drew a tiny leaf beside the date on an invitation.","“Something good was growing while I waited, too.”"],
+cloud:["Spreads out softly beside the Lunar Landing Pod as if making more room to sit.","There’s room for one more here. Let’s keep a spot for you too.","Makes room beside it · crescent eyes","Checked the cushions arranged in a circle and kept a spot for itself, too.","“It’s cozier when I keep a place for myself, too.”"],
 peach:["Sways gently beside the Orbital Recorder as if sharing red paper cutouts.","This is my favorite color. Which color would you like to add?","Shares red cutouts · smiling eyes","Left spaces for a friend and itself on a red map.","“We can enjoy things together without giving everything away.”"],
-mint:["Rolls once beside the Meteorite Sample Capsule like a round specimen.","Shall we save how I look today? Let's leave tomorrow's space empty!","Imitates a round specimen · winks","Drew today's round face on the half-finished calendar.","“I like being a little different from yesterday.”"],
-coral:["Bounces gently at the Cosmic Radio Receiver as if hearing a new story.","This time I want to hear your story. The next page is yours!","Listens to a story · smiling eyes","Folded the story paper and made a next page for a friend.","“I'd like your voice to follow my laughter.”"],
-clover:["Peeks between ordinary leaves in the greenhouse, looking for a tiny glimmer.","I don't need a special treasure today. This little glimmer is enough!","Looks for a little glimmer between leaves · winks","Marked one shining dot in an ordinary square.","“Today's luck is the four-leaf shape I found here.”"],
-snow:["Peeks carefully from the edge of the Navigation Beacon's soft glow.","Warmth can reach us even with a little space between us.","Peeks at the edge of the light · blushes","Left a tiny gap between pieces of the ring.","“With this little gap, it's easier to come close to you.”"],
-dew:["Rolls gently alongside the glimmer of the Meteorite Sample Capsule.","Things look different from down low. Want to see together?","Rolls like a droplet · smiling eyes","Looked at the shape of a droplet from another angle.","“There's pretty light down here, too.”"],
-tangerine:["Sways lightly in the warmth of the Thermal Control Module.","I'll save one joke today. Tell me your story first!","Waits for another speaker · smiling eyes","Sat quietly for a moment to remember what it heard today.","“Days when I listen are fun, too.”"],
-night:["Slowly closes its eyes beside the Pulsar Clock, staying close as time passes.","You don't have to answer. Let's stay here a little longer.","Waits quietly · sleepy eyes","Picked a quiet greeting to leave by the distant window.","“Perhaps quiet time can be our greeting, too.”"],
-opal:["Tilts beside the Cosmic Radio Receiver as if searching for today's color.","It's fine if I look different from old photos. Will you look at me today, too?","Looks for today's color · winks","Placed today's drawing next to an old photo.","“I think I'd like to show you today's picture first.”"],
+mint:["Rolls once beside the Meteorite Sample Capsule like a round specimen.","Shall we save how I look today? Let’s leave tomorrow’s space empty!","Imitates a round specimen · winks","Drew today’s round face on the half-finished calendar.","“I like being a little different from yesterday.”"],
+coral:["Bounces gently at the Cosmic Radio Receiver as if hearing a new story.","This time I want to hear your story. The next page is yours!","Listens to a story · smiling eyes","Folded the story paper and made a next page for a friend.","“I’d like your voice to follow my laughter.”"],
+clover:["Peeks between ordinary leaves in the greenhouse, looking for a tiny glimmer.","I don’t need a special treasure today. This little glimmer is enough!","Looks for a little glimmer between leaves · winks","Marked one shining dot in an ordinary square.","“Today’s luck is the four-leaf shape I found here.”"],
+snow:["Peeks carefully from the edge of the Navigation Beacon’s soft glow.","Warmth can reach us even with a little space between us.","Peeks at the edge of the light · blushes","Left a tiny gap between pieces of the ring.","“With this little gap, it’s easier to come close to you.”"],
+dew:["Rolls gently alongside the glimmer of the Meteorite Sample Capsule.","Things look different from down low. Want to see together?","Rolls like a droplet · smiling eyes","Looked at the shape of a droplet from another angle.","“There’s pretty light down here, too.”"],
+tangerine:["Sways lightly in the warmth of the Thermal Control Module.","I’ll save one joke today. Tell me your story first!","Waits for another speaker · smiling eyes","Sat quietly for a moment to remember what it heard today.","“Days when I listen are fun, too.”"],
+night:["Slowly closes its eyes beside the Pulsar Clock, staying close as time passes.","You don’t have to answer. Let’s stay here a little longer.","Waits quietly · sleepy eyes","Picked a quiet greeting to leave by the distant window.","“Perhaps quiet time can be our greeting, too.”"],
+opal:["Tilts beside the Cosmic Radio Receiver as if searching for today’s color.","It’s fine if I look different from old photos. Will you look at me today, too?","Looks for today’s color · winks","Placed today’s drawing next to an old photo.","“I think I’d like to show you today’s picture first.”"],
 linen:["Settles against the Lunar Landing Pod, resting like a folded map.","When the path is hard to see, we can fold the map and rest here.","Rests with a folded map · crescent eyes","Folded the pocket map and marked a resting spot.","“The fold makes it easier to find again.”"],
-cookie:["Peeks between the Planet Ring's markings, looking for a missing piece.","This mark is part of the picture, too. May we leave it as it is?","Searches for a missing piece · winks","Examined a small mark left on the picture box.","“Even an imperfect piece is part of my story.”"],
-puddle:["Rolls gently beneath the Solar Wind Detector as if following a ripple.","If the line breaks, let's continue it from here!","Rolls along a ripple · smiling eyes","Drew a detour beside a broken line of dots.","“Even the detour holds places we've been.”"],
-breeze:["Sways beside the Navigation Beacon as if pointing out a path for the wind.","Take your time packing. Let's say hello before we set off!","Sways a greeting before leaving · smiling eyes","Folded the map and kept it at the starting spot so it would not drift away.","“Your greeting mattered even before the route.”"],
-honey:["Closes its eyes for a moment at the Orbital Recorder, as if choosing its words.","May I answer a little later? This time I'll write what I really feel.","Gathers thoughts · crescent eyes","Unfolded a little note and chose an answer slowly.","“Here, you wait while I think.”"],
-ash:["Lowers itself by the Pulsar Clock, staying like a steady support.","Let's carry the heavy things together. I'd like time to rest, too.","Settles into a steady support · crescent eyes","Took time to choose which load to carry together.","“Sharing one thing at a time is easier for both of us.”"],
+cookie:["Peeks between the Planet Ring’s markings, looking for a missing piece.","This mark is part of the picture, too. May we leave it as it is?","Searches for a missing piece · winks","Examined a small mark left on the picture box.","“Even an imperfect piece is part of my story.”"],
+puddle:["Rolls gently beneath the Solar Wind Detector as if following a ripple.","If the line breaks, let’s continue it from here!","Rolls along a ripple · smiling eyes","Drew a detour beside a broken line of dots.","“Even the detour holds places we’ve been.”"],
+breeze:["Sways beside the Navigation Beacon as if pointing out a path for the wind.","Take your time packing. Let’s say hello before we set off!","Sways a greeting before leaving · smiling eyes","Folded the map and kept it at the starting spot so it would not drift away.","“Checking on you came before checking the route.”"],
+honey:["Closes its eyes for a moment at the Orbital Recorder, as if choosing its words.","May I answer a little later? This time I’ll write what I really feel.","Gathers thoughts · crescent eyes","Unfolded a little note and chose an answer slowly.","“Here, you always give me time to think.”"],
+ash:["Settles low beside the Pulsar Clock, sturdy and still.","Let’s carry the heavy things together. I’d like time to rest, too.","Settles into a steady support · crescent eyes","Took time to choose which load to carry together.","“Sharing one thing at a time is easier for both of us.”"],
 bubble:["Puffs up beside the Thermal Control Module like a little rising bubble.","Even a vanished bubble can stay in a drawing!","Puffs up like a bubble · smiling eyes","Drew little circles on the paper beside an empty jar.","“Even after the bubble disappears, the joy stays.”"],
-petal:["Peeks carefully between greenhouse petals and tilts its body.","It's fine if the color has changed. Let's look again in this light.","Peeks at flower colors · blushes","Left a tiny note beside the pressed flower about its season.","“Even if the color changes, I'll remember how I felt then.”"],
+petal:["Peeks carefully between greenhouse petals and tilts its body.","It’s fine if the color has changed. Let’s look again in this light.","Peeks at flower colors · blushes","Left a tiny note beside the pressed flower about its season.","“Even if the color changes, I’ll remember how I felt then.”"],
 sesame:["Peeks beside the Cosmic Radio Receiver as if checking a tiny nameplate.","My name is right here. Small or not, this is my spot!","Checks a tiny nameplate · winks","Added another mark beside its name at the edge of the map.","“You can meet me here, too.”"],
 cocoa:["Curls up without hurry in front of the Meteorite Sample Capsule.","Shall we share just the first line today? The next can wait.","Waits for the first line · crescent eyes","Took out just one line of a story it had kept inside.","“One line is enough today.”"],
-lemon:["Lifts its head beside the Lunar Landing Pod, looking toward the light.","The view is clearer from the other side, too. Shall we take turns looking?","Looks toward the light · smiling eyes","Got ready by thinking of both sides of the window to clean next time.","“Next time let's bring two cloths and do it together.”"],
-lavender:["Sways freely along the different colors of the Planet Ring.","All three colors feel like me today. I don't have to pick just one!","Dances with three colors · smiling eyes","Filled separate spaces with colors and left a little room between them.","“I'll remember all three of today's colors.”"],
-seafoam:["Rolls once the other way around the Solar Wind Detector.","Even if we go different ways, we can meet here again!","Rolls in the opposite direction · winks","Marked where arrows pointing in different directions could meet.","“Even if our paths differ, there's a place to meet again.”"],
-chestnut:["Presses its body gently beside the Navigation Beacon as if protecting its corners.","There is a path even for something that isn't round. Let's go slowly this way.","Protects its corners · crescent eyes","Examined the corner of a specimen that got stuck along the way.","“I'll look for a route that fits my shape.”"],
-lily:["Tilts beside the Orbital Recorder as if checking an upside-down pattern.","Can you see it from there? I'll turn it toward you.","Turns a pattern to show it · blushes","Turned a star pattern that had been visible only from its side.","“This time I'll greet you from the direction you see it.”"],
-butterfly:["Opens up to either side beside the Pulsar Clock like unfolding a ribbon.","Even if the two sides differ a little, it's my ribbon. Want to see the creases too?","Unfolds both ribbon ends · blushes","Folded both ends separately and looked at the remaining creases.","“These marks are part of my shape too.”"],
-sugar:["Leans into the warmth of the Thermal Control Module, leaving a little space beside it.","I may not have big words, but I'd like to leave a note here.","Leaves a warm spot · crescent eyes","Chose a short greeting to slip into a gap in the ice.","“Even little words can reach someone.”"],
-mushroom:["Peeks closely at the swaying leaves in the greenhouse.","If we can't hear the sound clearly, we can watch the movement!","Watches the swaying leaves · winks","Recorded a movement it saw as a small drawing.","“There's more than one way to listen.”"],
+lemon:["Lifts its head beside the Lunar Landing Pod, looking toward the light.","The view is clearer from the other side, too. Shall we take turns looking?","Looks toward the light · smiling eyes","Planned how to clean both sides of the window next time.","“Next time let’s bring two cloths and do it together.”"],
+lavender:["Sways freely along the different colors of the Planet Ring.","All three colors feel like me today. I don’t have to pick just one!","Dances with three colors · smiling eyes","Filled separate spaces with colors and left a little room between them.","“I’ll remember all three of today’s colors.”"],
+seafoam:["Rolls once the other way around the Solar Wind Detector.","Even if we go different ways, we can meet here again!","Rolls in the opposite direction · winks","Marked where arrows pointing in different directions could meet.","“Even if our paths differ, there’s a place to meet again.”"],
+chestnut:["Presses its body gently beside the Navigation Beacon as if protecting its corners.","There is a path even for something that isn’t round. Let’s go slowly this way.","Protects its corners · crescent eyes","Examined the corner of a specimen that got stuck along the way.","“I’ll look for a route that fits my shape.”"],
+lily:["Tilts beside the Orbital Recorder as if checking an upside-down pattern.","Can you see it from there? I’ll turn it toward you.","Turns a pattern to show it · blushes","Turned a star pattern that had been visible only from its side.","“This time I’ll greet you from the direction you see it.”"],
+butterfly:["Opens up to either side beside the Pulsar Clock like unfolding a ribbon.","Even if the two sides differ a little, it’s my ribbon. Want to see the creases too?","Unfolds both ribbon ends · blushes","Folded both ends separately and looked at the remaining creases.","“These marks are part of my shape too.”"],
+sugar:["Leans into the warmth of the Thermal Control Module, leaving a little space beside it.","I may not have big words, but I’d like to leave a note here.","Leaves a warm spot · crescent eyes","Chose a short greeting to slip into a gap in the ice.","“Even little words can reach someone.”"],
+mushroom:["Peeks closely at the swaying leaves in the greenhouse.","If we can’t hear the sound clearly, we can watch the movement!","Watches the swaying leaves · winks","Recorded a movement it saw as a small drawing.","“There’s more than one way to listen.”"],
 aurora:["Unfolds gently beside the Cosmic Radio Receiver like a curtain of many colors.","Shall we start with this color today? You can choose the next!","Unfolds a curtain of light · smiling eyes","Drew the colors above and below the curtain separately.","“Different colors look more beautiful together.”"],
 comet:["Peeks closely at specimens from the return journey in the Meteorite Sample Capsule.","What I saw along the way was more interesting than the end of the map. Want to hear?","Inspects return-trip specimens · winks","Marked small dots along the return route on the long map.","“Even without reaching the end, I saw many things on the way back.”"],
 lullaby:["Curls up beside the Lunar Landing Pod and closes its eyes as if taking a beat of rest.","Tap, tap… this space is a beat for resting.","Rests for a beat · sleepy eyes","Drew a rest mark between the dots on the music sheet.","“We can rest quietly and start again.”"],
-ripple:["Rolls slowly along the Planet Ring like a gentle ripple.","We don't need a huge circle to enjoy watching it together.","Follows a gentle circle · crescent eyes","Quietly watched the spot where the ripples had settled.","“Next time let's watch the small circles together, too.”"],
+ripple:["Rolls slowly along the Planet Ring like a gentle ripple.","We don’t need a huge circle to enjoy watching it together.","Follows a gentle circle · crescent eyes","Quietly watched the spot where the ripples had settled.","“Next time let’s watch the small circles together, too.”"],
 flame:["Flares softly beneath the Solar Wind Detector like a tiny ember.","Even when the flame grows small, our shadows stay side by side!","Flares like a tiny ember · smiling eyes","Sketched the little shadows to look at together next time.","“A different light can shine on us, too.”"],
 pearl:["Checks the direction lit by the Navigation Beacon, then settles a little lower.","We can pause before I show the way. Want to sit here?","Checks the way, then rests · crescent eyes","Marked a place to rest by the fork in the path.","“This map has places to rest, too.”"],
 dandelion:["Sways beside the Orbital Recorder like seeds drifting apart.","Every window has a different view. Shall I leave a seed by yours too?","Drifts like a seed · smiling eyes","Set aside seeds while imagining the views from different windows.","“I hope greetings travel between our different windows.”"],
-mist:["Tilts and peeks out beside the Pulsar Clock as if looking for a tiny mark.","It's fine if we can't see everything today. Let's leave space for tomorrow's drawing.","Peers at a faint mark · blushes","Examined the faint shapes on misted glass.","“We can slowly get to know what is still hazy.”"],
-ribbon:["Sways lightly in the Thermal Control Module's warmth like a bookmark ribbon.","A story can continue even without a tight knot.","Sways like a bookmark · crescent eyes","Slipped a ribbon loosely into the notebook to mark the next page.","“I think we'll meet on the next page, too.”"],
-acorn:["Rolls in a little ball beside the greenhouse as if holding onto its cap.","The dent is like a travel map. I'll keep it instead of erasing it!","Checks inside its cap · winks","Marked the place where its cap got a dent on the map.","“There's a map of my own inside my cap.”"],
-echo:["Slowly peeks out in front of the Cosmic Radio Receiver as if awaiting a reply.","I'm late, but I'll reply with a drawing of the window I see now.","Waits for a reply · blushes","Drew today's window beside an old postcard to prepare a reply.","“Even if it's late, I can share how I feel now.”"],
-rainbow:["Tilts from side to side following reflected light on the Meteorite Sample Capsule.","We don't need to choose just one light. This empty space is for your color!","Tilts with reflected light · smiling eyes","Left one space between overlapping bands of color.","“Shall we place your light among them, too?”"],
+mist:["Tilts and peeks out beside the Pulsar Clock as if looking for a tiny mark.","It’s fine if we can’t see everything today. Let’s leave space for tomorrow’s drawing.","Peers at a faint mark · blushes","Examined the faint shapes on misted glass.","“We can slowly get to know what is still hazy.”"],
+ribbon:["Sways lightly in the Thermal Control Module’s warmth like a bookmark ribbon.","A story can continue even without a tight knot.","Sways like a bookmark · crescent eyes","Slipped a ribbon loosely into the notebook to mark the next page.","“I think we’ll meet on the next page, too.”"],
+acorn:["Rolls in a little ball beside the greenhouse as if holding onto its cap.","The dent is like a travel map. I’ll keep it instead of erasing it!","Checks inside its cap · winks","Marked the place where its cap got a dent on the map.","“There’s a map of my own inside my cap.”"],
+echo:["Slowly peeks out in front of the Cosmic Radio Receiver as if awaiting a reply.","I’m late, but I’ll reply with a drawing of the window I see now.","Waits for a reply · blushes","Drew today’s window beside an old postcard to prepare a reply.","“Even if it’s late, I can share how I feel now.”"],
+rainbow:["Tilts from side to side following reflected light on the Meteorite Sample Capsule.","We don’t need to choose just one light. This empty space is for your color!","Tilts with reflected light · smiling eyes","Left one space between overlapping bands of color.","“Shall we place your light among them, too?”"],
 };
 
 const pairs = [
-  ['별명을 확인해주세요.', 'Please check the nickname.'],
-  ['별명은 12자 이내로, 꺾쇠나 줄바꿈 없이 적어주세요.', 'Use up to 12 characters, without angle brackets or line breaks.'],
+  ['별명을 확인해 주세요.', 'Please check the nickname.'],
+  ['별명은 12자 이내로, 꺾쇠나 줄바꿈 없이 적어 주세요.', 'Use up to 12 characters, without angle brackets or line breaks.'],
   ['솔라의 빛과 편지', 'Sola’s light and letter'],
   [petReaction('pink').record, 'Rosetta peeked out, following your touch.'],
   [petReaction('milk').record, 'Io opened one eye halfway, then fell asleep again.'],

@@ -15,7 +15,7 @@ Mist on the crab’s back|Drawing a crab, the little star fetched a cloth. It lo
 Where the smudge stayed|When the star came back with the cloth, the smudge was still there between the same stars.|On a clear, dark night, you can pick out the spot even before raising your binoculars.
 Dots in the mist|The star peered through binoculars and put the cloth down. The single smudge had broken up into tiny points.|A star cluster is a group of stars. Praesepe is also called the Beehive Cluster or M44.
 One cell for each bee|The star set aside a drawing of a huge honeycomb and made one dot for each star in sight.|This is an open cluster. Its stars form a loose group in one part of the sky.
-The smudge on the postcard|Held at arm’s length, the postcard showed mist. Draw it close and there were the dots.|A wide field of view lets you compare the whole cluster with the surrounding stars at a glance.
+The smudge on the postcard|Held at arm’s length, the postcard showed mist. Up close, there were the dots.|A wide field of view lets you compare the whole cluster with the surrounding stars at a glance.
 
 Cet|Cetus|Two dots of different shades in the same place|The Night Mira Came Back|An empty circle counts as a record, too. How else would I know the night it came back?
 The sea monster’s place|Reading Andromeda’s story, the little star followed a shadow by the water down to the bottom of the map.|The sea monster Cetus in Greek mythology gives the constellation its name.
@@ -171,7 +171,7 @@ An opening for light|Realizing the paper tube had no lens, the star examined the
 The opposite drawer|A friend found a microscope on the southern chart, too. “What do you look at with this one?”|Tel marks Telescopium and Mic marks Microscopium. Think of distant things for one and tiny things up close for the other.
 Room for the next observer|The star drew a long telescope on the postcard, leaving an empty space at the eyepiece.|Look south of Corona Australis for Tel. That’s the instrument’s address in the sky.
 
-Com|Coma Berenices|A few stars freed from a ribbon|The Stars Beneath the Ribbon|When I untied the ribbon, each strand was lovely on its own. Undo the knot on your postcard yourself.
+Com|Coma Berenices|A few stars freed from a ribbon|The Stars Beneath the Ribbon|When I untied the ribbon, each strand was lovely on its own. The knot on your postcard is yours to undo.
 A loose ribbon|The little star imagined a ribbon tied around a faint gathering of light in the spring sky.|Coma Berenices is associated with a legend about Queen Berenice’s hair.
 The queen’s promise|After reading how the queen offered her hair, the star took out a skein of golden thread.|The tale says the queen’s hair was lifted into the sky. It’s a story passed down through the ages.
 A wider view|The telescope cut off both ends of the skein. Through binoculars, the star could see the scattered group.|The Coma star cluster spreads over a broad area of sky. A wide field shows the whole cluster well.

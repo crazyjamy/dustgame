@@ -25,7 +25,7 @@ const encounters={
  glassjar:['포집기 속 먼지가 손님을 따라 빙글빙글 돌았어요.','The dust in the collector spun in circles after the visitor.'],
  wishboard:['손님은 송신기에 고향으로 보낼 짧은 안부를 남겼어요.','The visitor sent a short greeting home through the transmitter.'],
  postbox:['손님이 캡슐에 대고 속삭이자 안쪽에서 작은 메아리가 돌아왔어요.','The capsule echoed a whisper back to the visitor.'],
- prism:['손님의 빛이 분광기를 지나 일곱 갈래로 펼쳐졌어요.','The visitor’s glow split into seven colors inside the spectroscope.'],
+ prism:['손님의 빛이 분광기를 지나 일곱 갈래로 펼쳐졌어요.','The visitor’s glow split into seven colors inside the spectrometer.'],
  starmobile:['쌍성의 움직임을 따라가던 손님이 살짝 어지러워 멈췄어요.','The visitor followed the binary stars until it felt a little dizzy.'],
  workbench:['손님이 그린 작은 원을 따라 실험실의 모형이 천천히 돌았어요.','A model in the lab traced the circle the visitor drew.'],
  candle:['태양 표면에서 작은 불꽃이 솟자 손님도 깜짝 놀라 반짝였어요.','A little flare rose from the Sun. The visitor flashed in surprise.'],

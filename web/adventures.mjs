@@ -32,7 +32,7 @@ export function startAdventure(s,uid,routeId,now=Date.now()){
 
 export function startAdventureParty(s,uids,routeId,now=Date.now()){
  const route=QUESTS.find(x=>x.id===routeId),party=uids.map(uid=>s.dusts.find(x=>x.uid===uid));
- if(!route||!party.length||new Set(uids).size!==party.length||party.some(d=>!d||d.stored||isAway(s,d.uid)))return {ok:false,message:'은하계에서 쉬고 있는 별을 골라주세요.'};
+ if(!route||!party.length||new Set(uids).size!==party.length||party.some(d=>!d||d.stored||isAway(s,d.uid)))return {ok:false,message:'은하계에서 쉬고 있는 별을 골라 주세요.'};
  if(party.length+s.adventures.length>MAX_ADVENTURERS)return {ok:false,message:'탐험에는 한 번에 최대 3마리까지 갈 수 있어요.'};
  if(!routeUnlocked(s,routeId))return {ok:false,message:'은하계 Lv.'+routeUnlockLevel(routeId)+'에서 열리는 길이에요.'};
  const duration=Math.round(route.duration*(1-windReduction(activeLevel(s,'windchime'))/100));
@@ -54,7 +54,7 @@ export function adventureRewards(s,route,partySize=1,starLevel=1){
  };
 }
 export function claimAdventure(s,uid,now=Date.now()){
- const q=s.adventures.find(x=>x.uid===uid);if(!q||now<q.end)return {ok:false,message:'아직 모험 중이에요. 조금만 기다려주세요.'};
+ const q=s.adventures.find(x=>x.uid===uid);if(!q||now<q.end)return {ok:false,message:'아직 모험 중이에요. 조금만 기다려 주세요.'};
  const d=s.dusts.find(x=>x.uid===uid),route=QUESTS.find(x=>x.id===q.route);
  const rewards=adventureRewards(s,route,q.partySize,q.starLevel);
  rewards.sparkles+=takeFirstExpeditionBonus(s,now);

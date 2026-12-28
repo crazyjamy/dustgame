@@ -122,19 +122,19 @@ function firstGold(s,d,amount,now){
  return Math.floor(units/4);
 }
 export function collectGold(s,uid,now=Date.now()){
- const d=s.dusts.find(x=>x.uid===uid);if(!d||isAway(s,uid)||!goldReady(s,d,now))return {ok:false,message:'골드가 모일 때까지 조금 기다려주세요.'};
+ const d=s.dusts.find(x=>x.uid===uid);if(!d||isAway(s,uid)||!goldReady(s,d,now))return {ok:false,message:'골드가 모일 때까지 조금 기다려 주세요.'};
  const clock=goldProduction(s,d,now),bonus=firstGold(s,d,clock.amount,now),amount=clock.amount+bonus;s.gold+=amount;d.pricedUnits=pendingUnits(s,d,clock.cycles)%100;d.pricedCycles=0;d.goldBanked=0;d.goldRemaining=clock.remaining;d.goldAt=now+clock.remaining;const day=Math.floor((now+9*3600000)/86400000),candle=activeLevel(s,'candle'),first=candle&&s.furnitureDaily.candleDay<day?candle*2:0;if(s.furnitureDaily.candleDay<day)s.furnitureDaily.candleDay=day;const sparkles=syncReceiver(s,now,true)+first;s.sparkles+=sparkles;return {ok:true,amount,sparkles,...(bonus?{bonus}:{})};
 }
 export function collectAllGold(s,now=Date.now()){if(!s.fairyOwned)return {ok:false,amount:0,message:'골드 모으는 요정을 먼저 데려와 주세요.'};let amount=0,sparkles=0,bonus=0;for(const d of s.dusts){const r=collectGold(s,d.uid,now);if(r.ok){amount+=r.amount;sparkles+=r.sparkles;bonus+=r.bonus||0;}}return {ok:amount>0,amount,sparkles,...(bonus?{bonus}:{})};}
 export function buyFairy(s){if(s.fairyOwned)return {ok:false,message:'이미 요정과 함께하고 있어요.'};if(s.sparkles<FAIRY_PRICE)return {ok:false,message:'반짝이가 조금 더 필요해요.'};s.sparkles-=FAIRY_PRICE;s.fairyOwned=true;return {ok:true};}
 export function buyMaterial(s,key,id,quantity=1){
- if(!lists[key]?.some(x=>x.id===id)||!Number.isInteger(quantity)||quantity<1||quantity>99)return {ok:false,message:'구매할 재료를 확인해주세요.'};
- const price=materialPrice(key,id,s)*quantity;if(s.sparkles<price)return {ok:false,message:'반짝이가 조금 더 필요해요. 별을 쓰다듬어 모아주세요.'};
+ if(!lists[key]?.some(x=>x.id===id)||!Number.isInteger(quantity)||quantity<1||quantity>99)return {ok:false,message:'구매할 재료를 확인해 주세요.'};
+ const price=materialPrice(key,id,s)*quantity;if(s.sparkles<price)return {ok:false,message:'반짝이가 조금 더 필요해요. 별을 쓰다듬어 모아 주세요.'};
  s.sparkles-=price;s.materials[key][id]+=quantity;return {ok:true,price};
 }
 export function upgradeRoom(s, currency = 'sparkles', targetLevel = s.roomLevel + 1, now=Date.now()) {
  const next = ROOMS[s.roomLevel];
- if (!next) return {ok:false, message:'가장 포근한 방이에요.'};
+ if (!next) return {ok:false, message:'가장 포근한 은하계예요.'};
  const cost = currency === 'sparkles' ? next.cost : currency === 'gold' ? next.goldCost : undefined;
  if (targetLevel !== next.level || cost === undefined) return {ok:false, message:'확장 비용을 다시 확인해 주세요.'};
  if (s[currency] < cost) return {ok:false, message:currency === 'gold' ? '골드가 조금 더 필요해요.' : '반짝이가 조금 더 필요해요.'};
@@ -144,7 +144,7 @@ export function upgradeRoom(s, currency = 'sparkles', targetLevel = s.roomLevel 
  return {ok:true};
 }
 export function toggleFurniture(s,id,now=Date.now()){
- const f=FURNITURE.find(x=>x.id===id);if(!f)return {ok:false,message:'설치물을 확인해주세요.'};
+ const f=FURNITURE.find(x=>x.id===id);if(!f)return {ok:false,message:'설치물을 확인해 주세요.'};
  if(!s.ownedFurniture.includes(id))return {ok:false,message:'별빛 임무에서 설치물을 먼저 받아요.'};
  if(!installed(s,id)&&!hasFurnitureSpace(s))return {ok:false,reason:'full',message:'설치물 자리가 가득 찼어요. 다른 설치물을 회수해 주세요.'};
  beforeChange(s,id,now);

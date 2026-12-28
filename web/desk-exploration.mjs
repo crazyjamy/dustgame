@@ -30,7 +30,7 @@ export function initDesk(s){
  if(r.picked.includes('dew')&&!r.secret)throw Error('locked exploration reward');return s;
 }
 export function startDesk(s,uid,now=Date.now()){
- initDesk(s);if(s.deskRun)return {ok:false,message:'진행 중인 외곽 관측소 탐사을 먼저 이어가 주세요.'};const d=s.dusts.find(d=>d.uid===uid&&!d.stored&&!s.adventures.some(q=>q.uid===uid));if(!d)return {ok:false,message:'은하계에서 함께하는 별을 골라주세요.'};
+ initDesk(s);if(s.deskRun)return {ok:false,message:'진행 중인 외곽 관측소 탐사를 먼저 이어가 주세요.'};const d=s.dusts.find(d=>d.uid===uid&&!d.stored&&!s.adventures.some(q=>q.uid===uid));if(!d)return {ok:false,message:'은하계에서 함께하는 별을 골라 주세요.'};
  syncReceiver(s,now);pauseGoldClock(d,goldInterval(s,d),now);s.deskRun={version:1,uid,x:3.5,y:11.5,seen:[],picked:[],pushed:false,secret:false,startedAt:now};revealDesk(s.deskRun);s.selectedUid=s.dusts.find(x=>x.uid!==uid&&!x.stored&&!s.adventures.some(q=>q.uid===x.uid))?.uid??null;return {ok:true};
 }
 export function deskPath(r,tx,ty){

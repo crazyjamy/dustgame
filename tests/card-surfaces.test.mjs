@@ -25,7 +25,6 @@ test('stored stars and profile groups have a single outer edge; embedded rows ar
  assert.ok(ui.includes("tone==='star-news'?'row':'card'"));
 });
 test('missing mission and farewell surfaces opt in explicitly without styling postcard art',()=>{
- assert.match(ui,/class="mission-section" data-card-surface="group" id="missionCollection"/);
  assert.match(ui,/class="mission-progress" data-card-surface="group"/);
  assert.match(ui,/class="farewell-memory-card" data-card-surface="card"/);
  assert.match(file('journal-components.mjs'),/class="blueprint-card" data-card-surface="card"/);
@@ -35,7 +34,7 @@ test('missing mission and farewell surfaces opt in explicitly without styling po
 
 test('phase 2 replaces legacy selector adapter with explicit roles',()=>{
  for(const name of ['upgrade-card','shop-materials','storage-row-group','dust-card','mission-section','trip-report','farewell-memory-card','missionCollection','observation-birth'])assert.ok(!css.includes('.'+name)&&!css.includes('#'+name),name);
- for(const [name,role] of [['material-set','group'],['shop-materials','group'],['travelers','surface'],['room-decades','group'],['nari-current-goal','card'],['desk-pouch','card'],['player-options','group']]) {
+ for(const [name,role] of [['shop-materials','group'],['travelers','surface'],['room-decades','group'],['nari-current-goal','card'],['desk-pouch','card'],['player-options','group']]) {
    const tags=ui.match(new RegExp('class="'+name+'"[^>]*','g'))||[];
    assert.ok(tags.length>0,name);
    assert.ok(tags.every(tag=>tag.includes('data-card-surface="'+role+'"')),name);

@@ -67,6 +67,7 @@ const paths = {
  arrow: '<path data-motion="forward" d="M7 17 17 7M7 7h10v10"/>',
  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
  moon: '<path data-motion="moon-rock" d="M16.8 3.9a8.8 8.8 0 1 0 3.9 12.8c-3.6 1.2-7.5-.7-8.5-4.2-1-3.4.9-7.1 4.6-8.6Z"/>',
+ pin: '<g data-motion="lift"><path d="M9 3h6l-1 6 4 4H6l4-4Z"/><path d="M12 13v8"/></g>',
  flag: '<path d="M4 22V3"/><path data-motion="wave" d="M4 3c3-2 5-1 8 0s5 2 8 0v12c-3 2-5 1-8 0s-5-2-8 0Z"/>',
  cart: '<g data-motion="roll"><path d="M2 3h3l3 12h11l2-9H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></g>',
  previous: '<path data-motion="back" d="m15 18-6-6 6-6"/>',

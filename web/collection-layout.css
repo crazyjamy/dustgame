@@ -125,8 +125,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #collectionPanel [data-section-title] small,
 #collectionPanel .shared-record-row small,
 #collectionPanel .sky-missing li small,
-#collectionPanel .theme-progress b,
-#collectionPanel .collection-intro:has(+ .dust-filters) {
+#collectionPanel .theme-progress b {
  font-size:var(--type-metadata);
  line-height:var(--line-height-150);
  font-weight:var(--type-weight-regular);
@@ -204,9 +203,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .story-page-nav small {white-space:nowrap}
 #modal .recipes .recipe small {white-space:normal;overflow-wrap:anywhere}
 
-#collectionPanel .collection-intro:has(+ .dust-filters) {
- margin-block:var(--space-related) var(--space-panel);
-}
 #collectionPanel .dust-filters {margin-block-start:0}
 
 #main .collection-record-tabs {
@@ -230,19 +226,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  min-height:0;
  text-align:start;
 }
-#dustFilterResults .dust-card .dust-art {
- width:clamp(4rem,22vw,6rem);
- margin:var(--space-related) auto 0;
-}
-#dustFilterResults .dust-card p {min-height:0;margin:0}
-#dustFilterResults .dust-card.undiscovered p {
- color:var(--color-text-primary);
- margin-top:var(--space-related);
- text-wrap:balance;
- word-break:keep-all;
- overflow-wrap:break-word;
-}
-#dustFilterResults .dust-card .catalog-meta {flex-wrap:wrap}
 #collectionPanel #postcardKindPanel .story-page-nav {flex-wrap:wrap}
 @media (min-width:48rem){
  #main .collection-record-tabs button[role=tab],
@@ -318,19 +301,175 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
-/* UX 14-4: 만난 별은 카드, 아직 만나지 못한 별은 번호·실루엣만 있는 작은 칸 */
-#dustFilterResults .dust-grid-heading {
- display:flex;align-items:baseline;gap:var(--space-related);
- font-size:var(--type-section-title);font-weight:var(--type-weight-semibold);
+/* T-23: 진행 수와 나리의 추천을 한 줄에 둔다. */
+#collectionPanel .dex-summary,
+#storagePanel .species-shelf-head {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related)}
+#collectionPanel .dex-summary {margin-block-end:var(--space-related)}
+#collectionPanel .dex-summary p {margin:0;color:var(--color-text-secondary)}
+#collectionPanel .dex-summary b {color:var(--color-text-primary);font-size:var(--type-section-title)}
+:is(#collectionPanel .dex-summary, #storagePanel .species-shelf-head, #modal .species-page) .detail-link {min-height:var(--size-reading-target)}
+#storagePanel .species-shelf {display:grid;gap:var(--space-action)}
+#storagePanel .species-shelf :is(h2,h3)[data-section-title] {margin:0}
+#storagePanel .species-shelf-head h2:focus {outline:none}
+#storagePanel .species-shelf h3:not(:first-of-type) {margin-block-start:var(--space-related)}
+#modal .species-intro {display:grid;justify-items:center;gap:var(--space-related)}
+#modal .species-intro .dust-art {width:112px}
+#modal .species-page .species-intro p {margin:0;text-align:center;text-wrap:balance;word-break:keep-all}
+#modal .species-page > [data-species-stars] {position:sticky;bottom:0;z-index:1}
+
+/* T-23: 만난 별과 미발견 별이 같은 칸을 쓴다. 휴대폰은 네 칸, 넓은 화면은 칸 수만 늘린다. */
+#main #dustFilterResults .dust-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-related)}
+@media (min-width:40rem) {
+ #main #dustFilterResults .dust-grid {grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr))}
 }
-/* QA-036: the shared #collectionPanel title margin resets the top gap, so the second group needs the panel id too. */
-#main #collectionPanel #dustFilterResults .dust-grid-heading:not(:first-child) {margin-block-start:var(--space-section)}
-#dustFilterResults .dust-grid-heading small {color:var(--color-text-secondary);font-size:var(--type-metadata);font-weight:var(--type-weight-regular)}
-#main #dustFilterResults .dust-tile-grid {grid-template-columns:repeat(auto-fill,minmax(4.25rem,1fr));gap:var(--space-related)}
-#main #dustFilterResults .dust-card.dust-tile {
- align-items:center;justify-content:center;gap:var(--space-caption);
- padding:var(--space-related) var(--space-caption);
- min-block-size:var(--size-reading-target);
+/* 모든 칸은 정사각형이다. 번호는 왼쪽 위에 얹고, 그림과 이름을 가운데 맞춘다. */
+#main #dustFilterResults .dust-tile {
+ position:relative;align-items:center;justify-content:center;gap:0;aspect-ratio:1;min-block-size:0;
+ padding:var(--space-caption);
 }
-#main #dustFilterResults .dust-card.dust-tile .card-num {align-self:flex-start;font-size:var(--type-metadata)}
-#main #dustFilterResults .dust-card.dust-tile .dust-art {width:clamp(2.25rem,11vw,3rem);margin:0 auto}
+#main #dustFilterResults .dust-tile .card-num {
+ position:absolute;inset:var(--space-caption) var(--space-related) auto;z-index:1;
+ display:flex;align-items:center;justify-content:space-between;font-size:var(--type-metadata);
+}
+#main #dustFilterResults .dust-tile .card-num .ui-icon {width:var(--text-body);height:var(--text-body);color:var(--color-reward)}
+#main #dustFilterResults .dust-tile .dust-art {width:50%;margin:var(--space-related) auto 0}
+/* 어린 별은 몸이 작게 그려지므로 실루엣과 비슷한 크기로 보이게 그림 칸을 키운다. */
+#main #dustFilterResults .dust-tile:not(.undiscovered) {justify-content:flex-end}
+#main #dustFilterResults .dust-tile:not(.undiscovered) .dust-art {width:68%;margin-block:0 calc(-1 * var(--space-caption))}
+#main #dustFilterResults .dust-tile .card-name {
+ max-width:100%;text-align:center;font-size:var(--text-label);font-weight:var(--type-weight-semibold);
+ line-height:var(--line-height-140);word-break:keep-all;overflow-wrap:anywhere;
+}
+/* 영어 이름은 단어가 길어 한 단계 작게 쓰고, 넘치면 하이픈으로 나눈다. */
+@media (max-width:39.99rem) {
+ #main:lang(en) #dustFilterResults .dust-tile {padding-inline:0}
+ #main:lang(en) #dustFilterResults .dust-tile:not(.undiscovered) .dust-art {width:56%}
+ #main:lang(en) #dustFilterResults .dust-tile .card-name {font-size:var(--text-caption);-webkit-hyphens:auto;hyphens:auto;line-height:var(--line-height-120)}
+}
+
+/* T-23: 다음 수집 목표. 직접 핀한 별은 카드로, 게임의 추천은 바탕 없는 한 줄로 보인다. */
+.goal-row {
+ display:grid;grid-template-columns:3rem minmax(0,1fr) auto;align-items:center;gap:var(--space-action);
+ box-sizing:border-box;width:100%;min-height:var(--size-reading-target);margin:0;padding:var(--space-related) 0;text-align:start;
+ color:var(--color-text-primary);background:none;border:0;border-radius:var(--radius-card);
+}
+#mixContent .goal-row {margin-block-end:var(--space-section)}
+.goal-row.is-pinned {padding:var(--space-panel);background:var(--color-surface-raised);box-shadow:inset 0 0 0 1px var(--color-reward-border)}
+.goal-row .dust-art {width:3rem;margin:0}
+.goal-row .goal-copy {display:grid;gap:var(--space-caption);min-width:0;word-break:keep-all;overflow-wrap:break-word}
+.goal-row .goal-copy :is(small,span) {font-size:var(--type-metadata);line-height:var(--line-height-150);color:var(--color-text-secondary)}
+.goal-row strong {font-size:var(--type-item-title);line-height:var(--line-height-145);font-weight:var(--type-weight-bold)}
+.goal-row:not(.is-pinned) .goal-copy > span {font-size:var(--text-body);line-height:var(--line-height-160)}
+:is(#mixContent,#goalPanel) .goal-row.is-pinned .goal-copy small {display:flex;align-items:center;gap:var(--space-caption);color:var(--color-reward)}
+.goal-row small .ui-icon {margin:0}
+.goal-row small .ui-icon,.goal-state .ui-icon {width:1rem;height:1rem;flex:none}
+.goal-row .goal-state {
+ display:inline-flex;align-items:center;gap:var(--space-caption);padding:var(--space-related) var(--space-action);
+ font-size:var(--type-metadata);line-height:var(--line-height-150);white-space:nowrap;border-radius:var(--radius-pill);
+ color:var(--color-reward);background:color-mix(in srgb,var(--color-reward) 14%,transparent);
+}
+/* 조합 재료 창: 재료 12가지를 접지 않고 보여 주고, 결과와 큰 버튼 하나는 아래에 붙여 둔다. */
+#modal .mix-dialog .mix-tools {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related);margin-block-end:var(--space-panel);min-height:var(--size-reading-target)}
+#modal .mix-dialog .mix-tools .text-button {display:inline-flex;flex:none;width:auto;height:auto;margin:0;padding-inline:0;white-space:nowrap;background:none;align-items:center;gap:var(--space-caption);min-height:var(--size-reading-target);font-size:var(--text-body);line-height:var(--line-height-160)}
+#modal .mix-target {display:flex;align-items:center;gap:var(--space-related);min-height:var(--size-reading-target);margin:0;padding:0 var(--space-action) 0 var(--space-related);color:var(--color-text-primary);background:none;border:1px solid var(--color-reward-border);border-radius:var(--radius-card);text-align:start}
+#modal .mix-target[aria-pressed="true"] {background:var(--color-button-accent);border-color:var(--color-button-on-accent)}
+#modal .mix-target .dust-art {width:2rem;margin:0;flex:none}
+#modal .mix-target > span:not(.dust-art) {display:grid}
+#modal .mix-target b {font-size:var(--text-body);line-height:var(--line-height-145)}
+#modal .mix-target small {display:flex;align-items:center;gap:var(--space-caption);margin:0;font-size:var(--type-metadata);line-height:var(--line-height-150);color:var(--color-reward)}
+#modal .mix-dialog .mix-target small .ui-icon {width:.875rem;height:.875rem;margin:0}
+#modal .mix-dialog .mix-tools .ui-icon {width:1.25rem;height:1.25rem}
+.mix-parts {display:grid;gap:var(--space-panel)}
+#modal .mix-part h3 {margin:0 0 var(--space-related);font-size:var(--type-item-title);line-height:var(--line-height-145);text-align:start}
+.mix-choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-related)}
+#modal .mix-choice {
+ position:relative;display:grid;justify-items:center;align-content:center;gap:var(--space-caption);min-height:4.25rem;margin:0;padding:var(--space-related) var(--space-caption);
+ color:var(--color-text-primary);background:var(--color-surface-inset);border:1px solid transparent;border-radius:var(--radius-card);
+ font-size:var(--text-body);line-height:var(--line-height-145);
+}
+#modal .mix-choice > :is(svg,.material-icon) {width:1.75rem;height:1.75rem;margin:0}
+#modal .mix-choice > small {position:absolute;top:var(--space-caption);right:var(--space-related);margin:0;font-size:var(--type-metadata);line-height:var(--line-height-150);font-variant-numeric:tabular-nums;color:var(--color-text-secondary)}
+#modal .mix-choice.is-empty > :is(svg,.material-icon) {opacity:.5}
+#modal .mix-choice[aria-pressed="true"] {background:var(--color-button-accent);border-color:var(--color-button-on-accent)}
+#modal .mix-choice[aria-pressed="true"] > small {color:var(--color-text-primary)}
+#modal .mix-choice.is-short > small {color:var(--color-reward);font-weight:var(--type-weight-bold)}
+.mix-goal {position:absolute;top:var(--space-caption);left:var(--space-related);color:var(--color-reward)}
+.mix-goal .ui-icon {display:block;width:1rem;height:1rem}
+#mixContent .mix-action {position:sticky;bottom:0;z-index:1;display:grid;gap:var(--space-action);margin-block-start:var(--space-panel);padding-block:var(--space-action);background:var(--popup-surface,var(--color-surface-panel))}
+#mixContent .mix-action::after {content:'';position:absolute;inset:100% 0 calc(-1 * (var(--space-section) + env(safe-area-inset-bottom,0px)));background:inherit}
+#mixContent .mix-action > .button {margin:0}
+#modal .mix-dialog > .modal-heading {padding-block-end:0}
+#modal .mix-dialog > .modal-body {padding-block-start:0}
+.mix-result {display:grid;grid-template-columns:2.75rem minmax(0,1fr) auto;align-items:center;gap:var(--space-action)}
+#modal .mix-result .dust-art {width:2.75rem;margin:0}
+#modal .mix-result .text-button {min-width:var(--size-reading-target);min-height:var(--size-reading-target);margin:0;padding:0;background:none;font-size:var(--text-body);line-height:var(--line-height-160)}
+.mix-unknown {display:grid;place-items:center;width:2.75rem;height:2.75rem;color:var(--color-text-secondary)}
+.mix-unknown .ui-icon {width:1.5rem;height:1.5rem}
+#mixContent #mixStatus {display:grid;gap:var(--space-caption);min-height:0;margin:0;text-align:start;color:var(--color-text-secondary);font-size:var(--text-body);line-height:var(--line-height-160)}
+#mixContent #mixStatus b {font-size:var(--type-item-title);line-height:var(--line-height-145)}
+#mixContent #mixStatus .ui-icon {width:1rem;height:1rem;margin:0;margin-inline-end:var(--space-caption);vertical-align:-.125em;color:var(--color-reward)}
+#mixRecipes .recipe > span:not(.dust-art) {display:grid;gap:var(--space-caption)}
+#modal .mix-dialog #mixRecipes .recipe b {font-size:var(--type-item-title);line-height:var(--line-height-145);font-weight:var(--type-weight-bold)}
+#modal .mix-dialog #mixRecipes .recipe small {margin:0;font-size:var(--type-metadata);line-height:var(--line-height-150)}
+@media (max-width:767px) {
+ /* 은하계가 뒤에 보이도록 화면을 덮지 않고 아래에서 올라온다. */
+ #modal[data-presentation="page"]:has(> .mix-dialog) {display:flex;align-items:flex-end}
+ #modal.hidden:has(> .mix-dialog) {display:none}
+ #modal[data-presentation="page"] > .modal-card.mix-dialog {height:auto;max-height:calc(100% - var(--space-section) - env(safe-area-inset-top,0px));border-radius:var(--radius-popup);border-end-start-radius:var(--radius-flat);border-end-end-radius:var(--radius-flat)}
+ #modal[data-presentation="page"] > .modal-card.mix-dialog > .modal-heading {padding-block-start:var(--space-action)}
+ #modal[data-presentation="page"] > .modal-card.mix-dialog > .modal-body {padding-block-start:0}
+}
+
+/* 은하계에서 바로 만나기. 작은 빛 셋이 가운데로 모이고, 고른 재료는 그 빛 위에 얹힌다. */
+.dust-room .birth-slot {
+ --slot-x:0rem;--slot-y:-4.75rem;position:absolute;z-index:5;left:calc(50% + var(--slot-x));top:calc(50% + clamp(28px,6%,42px) + var(--slot-y));translate:-50% -50%;
+ display:grid;place-items:center;min-width:var(--size-reading-target);min-height:var(--size-reading-target);margin:0;padding:0;border:0;background:none;color:var(--color-reward);cursor:pointer;
+}
+.dust-room .birth-slot.is-group {--slot-x:-4.25rem;--slot-y:-2.25rem}
+.dust-room .birth-slot.is-essence {--slot-x:4.25rem;--slot-y:-2.25rem}
+@media (max-width:23.99rem) {.dust-room .birth-slot:is(.is-group,.is-essence) {--slot-y:-1.25rem}}
+.dust-room .birth-slot > * {grid-area:1/1}
+.birth-spark {width:1.5rem;height:1.5rem;border-radius:var(--radius-circle);background:radial-gradient(circle,var(--color-text-primary) 0 10%,color-mix(in srgb,var(--color-reward) 45%,transparent) 24%,transparent 68%);opacity:.75;animation:birth-gather var(--motion-birth-gather) var(--motion-easing-gesture) infinite alternate}
+.dust-room .birth-slot.is-set .birth-spark {width:2.75rem;height:2.75rem;background:radial-gradient(circle,color-mix(in srgb,var(--color-reward) 38%,transparent),transparent 68%);opacity:1;animation:none}
+.dust-room .birth-slot > :is(svg,.material-icon) {width:1.5rem;height:1.5rem;margin:0}
+.dust-room .birth-slot > small {position:absolute;top:calc(100% - var(--space-related));font-size:var(--type-metadata);line-height:var(--line-height-150);white-space:nowrap;color:var(--color-reward)}
+.dust-room .birth-slot.is-merging {pointer-events:none;animation:birth-merge var(--motion-duration-extra-long4) var(--motion-easing-gesture) both}
+.dust-room .birth-slot.is-merging > small {display:none}
+@keyframes birth-gather {to {transform:translate(calc(var(--slot-x) * -.28),calc(var(--slot-y) * -.28))}}
+@keyframes birth-merge {70% {opacity:1} to {opacity:0;transform:translate(calc(var(--slot-x) * -1),calc(var(--slot-y) * -1)) scale(.5)}}
+:is(.reduce-motion,.simple-effects) .birth-spark {animation:none}
+:is(.reduce-motion,.simple-effects) .dust-room .birth-slot.is-merging {display:none}
+@media (prefers-reduced-motion:reduce) {.birth-spark {animation:none} .dust-room .birth-slot.is-merging {display:none}}
+.dust-room .birth-glow.needs-star > small,.dust-room .birth-glow.busy > small {
+ display:block!important;position:absolute;top:calc(100% - var(--space-related));left:50%;translate:-50% 0;margin:0;padding:0 var(--space-related);border:0;background:none;
+ color:var(--color-text-primary);font-size:var(--type-metadata);line-height:var(--line-height-150);white-space:nowrap;
+}
+.dust-room .birth-glow.is-ready .glow-orbit {display:none}
+.dust-room .birth-glow.is-ready .glow-glyph .dust-art {width:2.75rem;margin:0}
+.dust-room .birth-glow.is-calling .glow-aura {animation:birth-calling var(--motion-duration-extra-long4) var(--motion-easing-gesture) 3}
+@keyframes birth-calling {50% {scale:1.35;opacity:.7}}
+:is(.reduce-motion,.simple-effects) .dust-room .birth-glow.is-calling .glow-aura {animation:none}
+@media (prefers-reduced-motion:reduce) {.dust-room .birth-glow.is-calling .glow-aura {animation:none}}
+.goal-note {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-caption);margin:0;color:var(--color-text-secondary);font-size:var(--text-body);line-height:var(--line-height-155)}
+.goal-note .ui-icon {width:1.125rem;height:1.125rem;flex:none;color:var(--color-reward)}
+#modal .detail-collect-target [data-clear-target] {display:block;width:100%;min-height:var(--size-reading-target);font-size:var(--text-body);line-height:var(--line-height-160);text-align:center}
+/* 단서 창: 단서 → 목표 → 직접 조합을 24px로 나누고, 안에서는 설명과 버튼을 12px로 묶는다. */
+#modal .star-detail .detail-collect-target > * {margin:0}
+#modal .star-detail .detail-collect-target > :first-child {padding:0}
+#modal .star-detail .detail-collect-target > .button {min-height:var(--size-action-large)}
+#modal .star-detail .detail-collect-target > :is(p,.goal-note) {font-size:var(--text-body);line-height:var(--line-height-160)}
+#modal .star-detail .detail-collect-target > :first-child + * {margin-block-start:var(--space-section)}
+#modal .star-detail .detail-collect-target > .goal-note + .button,
+#modal .star-detail .detail-collect-target > p + #detailMix {margin-block-start:var(--space-action)}
+#modal .star-detail .detail-collect-target > p:not(.goal-note) {margin-block-start:var(--space-section)}
+.species-page h3,.species-shelf h3 {line-height:var(--line-height-145)}
+#main #storagePanel .species-shelf h3[data-section-title] {font-size:var(--type-item-title)}
+#main .theme-goal-actions .text-button {font-size:var(--text-label)}
+.theme-goal-actions {display:grid;gap:var(--space-caption);width:100%}
+#main .theme-recommend-label:has(.ui-icon) {color:var(--color-reward)}
+.theme-recommend-label .ui-icon {width:.875rem;height:.875rem;vertical-align:-.125em}
+#main #dustFilterResults .dust-tile.is-goal {box-shadow:inset 0 0 0 1px var(--color-reward-border)}
+#main #dustFilterResults .dust-tile.is-goal .card-num .ui-icon {color:var(--color-reward)}
+
+/* 만난 별 수는 한 줄에서 크기를 섞지 않고 굵기로 구분한다. */
+#main .dex-summary p b {font-size:inherit;line-height:inherit;font-weight:var(--type-weight-bold)}

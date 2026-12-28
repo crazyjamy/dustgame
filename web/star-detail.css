@@ -80,7 +80,10 @@
 .star-stages .current {background:var(--color-surface-raised);border-radius:var(--radius-card);color:var(--color-action-primary)}
 #modal .star-stages .dust-art {width:min(100%,52px);margin:0}
 .star-stages .unseen .dust-art {filter:grayscale(1);opacity:.4}
-.star-stages span,.star-materials span {font-size:var(--text-label)}
+.star-stages span {font-size:var(--text-body);line-height:var(--line-height-150)}
+.star-stages small,.star-materials span {font-size:var(--type-metadata);line-height:var(--line-height-150)}
+/* 영어 단계 이름은 좁은 다섯 칸에서 단어가 끊기지 않게 한 단계 작게 쓴다. */
+@media (max-width:39.99rem) {.star-stages:lang(en) {gap:0} .star-stages:lang(en) span {font-size:var(--type-metadata);overflow-wrap:normal}}
 .star-materials {grid-template-columns:repeat(3,minmax(0,1fr))}
 .star-materials svg {width:var(--size-furniture-art);height:var(--size-furniture-art)}
 .star-growth-body .button {min-height:var(--size-reading-target)}

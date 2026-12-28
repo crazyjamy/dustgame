@@ -18,6 +18,15 @@ export function initCollection(s){
 }
 export function setCollectionTarget(s,id){if(id!==null&&!DUSTS.some(d=>d.id===id))return false;s.collectionBook.target=id;return true;}
 export function targetDust(s){return DUSTS.find(d=>d.id===s.collectionBook.target)||DUSTS.find(d=>d.id===THEMES.flatMap(t=>t.members).find(id=>!knownDust(s,id)))||DUSTS.find(d=>!knownDust(s,d.id))||null;}
+// 핀은 직접 정했고 아직 만나지 못한 별에만 붙는다. 만나고 나면 같은 테마의 다음 별을 추천한다.
+export function nextGoalStar(s){
+ const target=s.collectionBook.target,missing=id=>!knownDust(s,id),pinned=!!target&&missing(target);
+ const near=target?THEMES.filter(t=>t.members.includes(target)):[];
+ const id=pinned?target:[...near,...THEMES].flatMap(t=>t.members).find(missing)||DUSTS.find(d=>missing(d.id))?.id;
+ if(!id)return null;
+ const theme=(near.find(t=>t.members.includes(id))||THEMES.find(t=>t.members.includes(id)));
+ return {dust:DUSTS.find(d=>d.id===id),pinned,theme:theme?themeProgress(s,theme.id):null};
+}
 export function materialNeeds(s,id){const d=DUSTS.find(d=>d.id===id);if(!d)return [];const cost=RARITIES.find(r=>r.id===d.rarity).cost;return [['group',d.group,1],['rarity',d.rarity,1],['essence',d.essence,cost]].map(([key,id,need])=>({key,id,need,have:s.materials[key][id],missing:Math.max(0,need-s.materials[key][id])}));}
 export function claimTheme(s,id){const p=themeProgress(s,id);if(!p||!p.complete||p.claimed)return {ok:false};s.collectionBook.claimed.push(id);s.collectionBook.placed.push(id);return {ok:true,theme:p.theme};}
 export function toggleThemeDecor(s,id){if(!s.collectionBook.claimed.includes(id))return false;const b=s.collectionBook;b.placed=b.placed.includes(id)?b.placed.filter(x=>x!==id):[...b.placed,id];return true;}

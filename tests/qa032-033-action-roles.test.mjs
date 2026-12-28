@@ -7,7 +7,7 @@ const read=f=>readFileSync(new URL('../web/'+f,import.meta.url),'utf8');
 const dust=read('dust.mjs'),journal=read('journal-components.mjs');
 const tagWith=(src,attr)=>[...src.matchAll(/<button[^>]*>/g)].map(m=>m[0]).filter(t=>t.includes(attr)&&/ full/.test(t));
 test('QA-032: full-width action buttons use the large action role (48px, 14px)',()=>{
- for(const [src,attr] of [[dust,'data-quest-guide="growth"'],[dust,'data-pair-action='],[dust,'data-first-sky='],[dust,'data-page="mix"'],[dust,'data-trip-craft='],[journal,'data-trip-craft=']]){
+ for(const [src,attr] of [[dust,'data-pair-action='],[dust,'data-first-sky='],[dust,'data-page="mix"'],[dust,'data-trip-craft='],[journal,'data-trip-craft=']]){
   const tags=tagWith(src,attr);assert.ok(tags.length,attr+' button exists');
   for(const t of tags)assert.match(t,/class="button (primary|secondary|\$\{primary\?'primary':'secondary'\}) full action-large"/,attr);
  }

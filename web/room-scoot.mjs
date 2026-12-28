@@ -2,6 +2,9 @@ import {motionMs} from './motion-time.mjs?v=public-growth35-20261215';
 import {escapeText as esc} from './story-text.mjs?v=public-growth35-20261215';
 import {SCOOT_LINES} from './scoot-lines.mjs?v=public-growth35-20261215';
 
+// 위쪽 별과, 재료 자리 가까이에 있는 별의 말풍선은 아래로 내린다.
+export const speechBelow=(y,slots)=>y<28||slots&&y<70;
+
 // T-20: a star that covers another one steps aside. This only changes where the
 // star is shown. Saved spots, friendships and favourite places keep using roomSpot.
 const HIT=22, ROOM=8, MOVERS=3;
@@ -150,7 +153,7 @@ export function tickScoot({field,homes,selectedUid,placed,speakers,dense,quiet,l
   const host=hosts.get(move.uid),slot=slotOf(host),home=homes.get(move.uid);
   const from=stars.find(s=>s.uid===move.uid);
   const to={x:move.x*100/width,y:move.y*100/height};
-  const anchor=p=>{for(const el of [host,slot])if(el){el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.setProperty('--room-x',p.x+'cqw');el.dataset.speechBelow=String(p.y<28);}};
+  const anchor=p=>{for(const el of [host,slot])if(el){el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.setProperty('--room-x',p.x+'cqw');el.dataset.speechBelow=String(speechBelow(p.y,!!field.querySelector('.birth-slot')));}};
   if(move.home)shown.delete(move.uid);else shown.set(move.uid,{home,at:to});
   anchor(to);
   if(quiet)continue;

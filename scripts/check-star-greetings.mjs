@@ -24,9 +24,10 @@ async function check(width){
  },{KEY,en});
  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('.room-dust');await p.waitForTimeout(700);
  // Birth, with the nearest neighbour remembered.
- await p.tap('#glowTrigger');
- for(const [k,v] of Object.entries({group:'daily',rarity:'common',essence:'moon'}))await p.selectOption('#pick-'+k,v);
- await p.tap('#summon');await p.waitForSelector('.sky-visit');
+ // 은하계가 차 있든 비어 있든 재료를 놓고 같은 별을 만난다.
+ await p.evaluate(()=>(document.querySelector('.birth-slot')||document.querySelector('#glowTrigger')).click());await p.waitForSelector('#mixContent');
+ for(const [k,v] of Object.entries({group:'daily',rarity:'common',essence:'moon'}))await p.tap('#pick-'+v);
+ if(await p.locator('#placeMix').count()){await p.tap('#placeMix');await p.waitForSelector('#modal.hidden',{state:'attached'});await p.tap('#glowTrigger');}else await p.tap('#summon');await p.waitForSelector('.sky-visit');
  await p.waitForTimeout(1900);await snap('birth');
  await p.waitForTimeout(700);
  const born=await read(),child=born.dusts.find(d=>d.uid===8);

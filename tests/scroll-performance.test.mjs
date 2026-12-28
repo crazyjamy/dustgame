@@ -36,9 +36,9 @@ const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
 const block=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 test('catalog counts siblings once per copy and displays peak growth and distinct departures',()=>{
  const ctx={
-  state:{dusts:[{id:'a',xp:6},{id:'a',xp:1}],departedStars:{2:{star:{id:'b'}},3:{star:{id:'b'}}}},
+  state:{collectionBook: {target: null}, dusts:[{id:'a',xp:6},{id:'a',xp:1}],departedStars:{2:{star:{id:'b'}},3:{star:{id:'b'}}}},
   DUSTS:[{id:'a'},{id:'b'}],knownDust:()=>true,completedSpecies:(_,id)=>id==='b',
-  stage:x=>x,level:x=>x,dustArt:(id,s)=>id+'-xp'+s,completionLabel:()=>'완료',
+  stage:x=>x,level:x=>x,dustArt:(id,s)=>id+'-xp'+s,completionLabel:()=>'완료',uiIcon:()=>'',
   GROUPS:[],RARITIES:[],find:()=>({name:''}),displayCopy:x=>x,tripCopy:x=>x,dustFilter:'all'
  };
  vm.runInNewContext(block('function departedSpecies()', 'function renderStorage()'),ctx);
@@ -46,10 +46,10 @@ test('catalog counts siblings once per copy and displays peak growth and distinc
  assert.match(html,/2마리/);
  assert.match(html,/a-xp6/);
  assert.equal(ctx.departedSpecies().size,1);
- ctx.dustFilter='departed';
+ ctx.dustFilter='grown';
  const departed=ctx.renderDustFilterResults();
- assert.doesNotMatch(departed,/data-detail="a"/);
- assert.match(departed,/완료 · 0마리/);
+ assert.doesNotMatch(departed,/data-species="a"/);
+ assert.match(departed,/0마리 · 완료 · 배웅/);
  assert.match(departed,/b-xp10/);
 });
 test('gold UI skips absent controls but still sums all stars for Moa',()=>{

@@ -58,22 +58,7 @@ async function check([width,locale,full=false]){
  await page.locator('.star-growth-dialog [data-recipe=soot]').waitFor();
  await click('#modal [data-story-back]');
  await card.waitFor();
- for(let i=0;i<8&&!await page.locator('#modal [data-quest-guide=collection]').count();i++)await click('[data-nari-next]');
- await click('#modal [data-quest-guide=collection]');
- const clue=page.locator('[data-repeat-star]');
- await clue.waitFor();
- assert.equal(await clue.count(),1);
- assert.match(await clue.innerText(),locale==='ko'?/움브라를 한 번 더 만나기\s+같은 별이 찾아오면 다음 이야기가 열려요\./:/Meet Umbra again\s+When a matching star joins, the next story opens\./);
- assert.ok((await clue.boundingBox()).height>=44);
- const gap=await page.evaluate(()=>document.querySelector('[data-repeat-star]').closest('.record-list-group').getBoundingClientRect().top-document.querySelector('#missionCollection').getBoundingClientRect().bottom);
- assert.ok(gap>=12,'gap '+gap);
- await clue.scrollIntoViewIfNeeded();await fits();await page.waitForTimeout(300);await shot('clue');
- await clue.click();
- await page.locator('.star-growth-dialog [data-recipe=soot]').waitFor();await fits();await page.waitForTimeout(300);await shot('growth');
- // Back returns to the clue, not to the room.
- await click('#modal [data-story-back]');
- await clue.waitFor();
- await clue.click();
+ await find('[data-repeat-star]');await click('.nari-current-goal [data-repeat-star]');
  await click('.star-growth-dialog [data-recipe=soot]');
  await page.waitForTimeout(400);await shot('mix');
  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));

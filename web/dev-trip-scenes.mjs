@@ -1,3 +1,4 @@
+import {initGreetings} from './star-greetings.mjs?v=public-growth35-20261215';
 import {getDust} from './dust-engine.mjs?v=public-growth35-20261215';
 // Supplementary expedition rehearsals; loaded only by the existing DEV host gate.
 import {dropDailySparkles,sparkleDay} from './daily-sparkles.mjs?v=public-growth35-20261215';
@@ -27,7 +28,7 @@ export const bondDailyEntries=[
  {id:'completeMemory',ko:'성장 이야기 5편 완료 · Lv.6',en:'All five growth stories read · Lv.6'}
 ];
 export const bondDailyPhase=scene=>scene.entry==='baseline'?0:scene.entry==='thirdDay'?2:scene.entry==='ordinary'||['friendMemory','afterword','routeMemory','completeMemory'].includes(scene.entry)?1:3;
-const extra={lightPlay:'빛 주고받기',storageLong:'보관함 · 별 67마리',storagePair:"보관함 · 첫 이야기",skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리',denseRewards:'직접 수령 · 별 50마리'};
+const extra={greetings:'별마다 다른 인사 · 솔라 6마리',lightPlay:'빛 주고받기',storageLong:'보관함 · 별 67마리',storagePair:"보관함 · 첫 이야기",skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리',denseRewards:'직접 수령 · 별 50마리'};
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
  if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
@@ -44,6 +45,15 @@ export function sceneLabel(scene){return ['bondGrowth','bondDaily'].includes(sce
 export function sceneState(scene,now=Date.now()){
  if(!Object.hasOwn(extra,scene.mode))return base.sceneState(scene,now);
  const s=base.sceneState({...scene,mode:'detail'},now),d=s.dusts[0],j=journal(s);
+ if(scene.mode==='greetings'){
+  s.roomLevel=25;d.xp=0;d.readStories=[];
+  for(let n=1;n<7;n++){
+   const star={uid:s.nextUid++,id:n<6?'crumb':'soot',xp:n%2?4:0,stored:n===5,nickname:'',readStories:[]};
+   s.dusts.push(star);startClock(s,star,now);
+  }
+  [[22,28],[50,24],[78,30],[28,56],[72,56],[0,0],[50,50]].forEach(([x,y],i)=>{if(i!==5)s.roomPositions.dust[s.dusts[i].uid]={x,y};});
+  return syncCollection(initGreetings(s));
+ }
  if(scene.mode==='lightPlay'){
   const friend={uid:s.nextUid++,id:scene.entry,xp:6,stored:false,nickname:'',readStories:[]};
   s.dusts.push(friend);startClock(s,friend,now);

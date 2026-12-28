@@ -36,6 +36,12 @@
 .star-news-group .text-button {min-inline-size:var(--size-reading-target);min-height:var(--size-reading-target)}
 .star-news-group .text-button svg {width:var(--size-icon-default)}
 .star-favorite-group {display:grid;background:var(--color-surface-raised);border-radius:var(--radius-card)}
+/* This star's greeting and, when known, the first neighbour that welcomed it. */
+.star-greeting-group {display:grid;background:var(--color-surface-raised);border-radius:var(--radius-card)}
+#modal .star-greeting-group .star-link {background:transparent;min-height:var(--size-reading-target);padding-block:var(--space-related)}
+#modal .star-greeting-group .star-met-by {display:grid;gap:var(--space-caption);margin:0;padding:0 var(--space-panel) var(--space-action) calc(var(--space-panel) + var(--size-icon-default) + var(--space-action));text-align:start}
+.star-met-by small {font-size:var(--type-metadata);color:var(--color-text-secondary)}
+.star-met-by strong {font-size:var(--text-body);font-weight:var(--type-weight-semibold);line-height:var(--line-height-145);overflow-wrap:anywhere}
 #modal .star-favorite-group .star-link {min-height:var(--size-reading-target);padding-block:var(--space-related)}
 :is(#main,#modal) .text-button.card-footer-action {
   position: relative;

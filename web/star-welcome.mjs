@@ -1,7 +1,7 @@
 import {motionMs} from './motion-time.mjs?v=public-growth35-20261215';
 import {roomResidents} from './adventures.mjs?v=public-growth35-20261215';
 import {currentZone,starZone} from './galaxy-zones.mjs?v=public-growth35-20261215';
-import {personality} from './dust-life.mjs?v=public-growth35-20261215';
+import {greetingFrames} from './star-greetings.mjs?v=public-growth35-20261215';
 import {dustName} from './dust-character.mjs?v=public-growth35-20261215';
 import {escapeText as esc} from './story-text.mjs?v=public-growth35-20261215';
 
@@ -33,12 +33,6 @@ export function meetingSpots(guests,[x,y],w,h,spacing,obstacles=[]){
  })
 }
 
-export function welcomeMove(star) {
-  const place = personality(star.id).favorite.id;
-  if (['rug','musicbox','windchime'].includes(place)) return 'spin';
-  return ['lamp','basket','hourglass'].includes(place) ? 'hop' : 'sway';
-}
-
 export function welcomeText(state,dust,first,t){
  const count=state.dusts.filter(d=>d.id===dust.id).length;
  const detail=first?t('첫 발견','First discovery'):count>1?t('같은 종 '+count+'마리',count+' of this kind'):t('다시 만난 별','Met again');
@@ -63,7 +57,7 @@ function landing(w,h,occupied){
  return best
 }
 
-export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,onEnd,onNext,onStored}){
+export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,onMet,onEnd,onNext,onStored}){
  const style=getComputedStyle(field)
  const beat=motionMs(style,'duration-extra-long2'),step=motionMs(style,'duration-medium2')
  const duration=5*beat+2*step
@@ -88,6 +82,7 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
  }
  const [x,y]=child.point
  const guests=welcomeGuests(state,dust,actors,x,y)
+ onMet?.(guests[0]?.d)
  const spacing=field.closest('.dense-life')?36:53
  const spots=meetingSpots(guests,child.point,w,h,spacing,obstacles)
  const layer=document.createElement('section')
@@ -147,12 +142,9 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
    animate(host,[{translate:'-50% -50%'},{translate:shift,offset:.29},{translate:shift,offset:.73},{translate:'-50% -50%'}],{delay:step,duration:duration-step})
   }
   const delay=i===0?3*beat:beat+2*step+beat*a.distance/far
-  const move=welcomeMove(d)
-  const pose=move==='spin'?{rotate:'360deg'}:move==='hop'?{translate:'0 -10px'}:{rotate:'-18deg',translate:'-4px 0'}
   const face=host.querySelector('.dust-lift')
   if(face&&!quiet){
-   const frames=move==='spin'?[{rotate:'0deg'},pose]:[{rotate:'0deg',translate:'0 0'},pose,{rotate:'0deg',translate:'0 0'}]
-   animate(face,frames,{delay,duration:beat})
+   animate(face,greetingFrames(d),{delay,duration:beat*1.4})
    // A tap also repeats this star's greeting without taking over normal room input.
    a.reply=running.at(-1)
   }

@@ -42,6 +42,7 @@ import {LUMI_LINES} from './lumi-lines.mjs?v=public-growth35-20261215';
 import {mountFinalPostcard} from './final-postcards.mjs?v=public-growth35-20261215';
 import {chapterLevels,travelChapters,discoveryScenes} from './travel-chapters.mjs?v=public-growth35-20261215';
 import {storyNavigation,mountStoryNavigation} from './story-reader-controls.mjs?v=public-growth35-20261215';
+import {GREETINGS,greetingOf,greetingFrames,rememberWelcome,firstVisitor} from './star-greetings.mjs?v=public-growth35-20261215';
 import {startWelcome} from './star-welcome.mjs?v=public-growth35-20261215';
 import {motionMs} from './motion-time.mjs?v=public-growth35-20261215';
 import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=public-growth35-20261215';
@@ -134,7 +135,7 @@ try {
  else {try{state=migrateCats(gameStorage().getItem('meow-mix-v2'));}catch{state=createState();}}
 }catch{state=createState();}
 let userPrefs=loadPreferences(readLocal(PREFS_KEY),previewEnabled||!!readLocal(KEY)),introOpen=false,trackIntroClose=false;
-const playerNames=()=>[...state.dusts,...Object.values(state.finalObservations||{}).flatMap(a=>[a,...(a.companions||[])])].map(d => d.nickname).filter(Boolean);
+const playerNames=()=>[...state.dusts,...Object.values(state.finalObservations||{}).flatMap(a=>[a,...(a.companions||[])]),...state.dusts.map(d=>d.metBy||d)].map(d => d.nickname).filter(Boolean);
 protectPlayerNames(playerNames);
 setStoryFormatter(displayCopy);
 const isNativeApp = globalThis.Capacitor?.isNativePlatform();
@@ -1512,6 +1513,23 @@ function showStarGrowth(d,star){
  }).join('');
  storyModal('star-growth',()=>showStarGrowth(d,star),tripCopy('성장·조합','Growth & recipe'),`<div class="star-growth-body"><div class="growth-owner">${esc(star?dustName(star):d.name)} ${rank?`<small>Lv.${rank}</small>`:''}</div><section><h3>${esc(heading)}</h3>${hint?`<p>${esc(hint)}</p>`:''}<div class="star-stages">${stages}</div></section><section><header><h3>발견한 조합법</h3><small>${tripCopy('보유 / 필요','Owned / needed')}</small></header><div class="star-materials">${needs}</div>${completedRecipeBook()}</section>${completedSpecies(state,d.id)?archiveButton(d.id):`<button class="button primary full" data-recipe="${d.id}">${uiIcon('recipe')} 같은 별 한 마리 더</button>`}</div>`,()=>$('.modal-card').classList.add('star-growth-dialog'));
 }
+function greetingRow(star){
+ const [ko,en]=GREETINGS[greetingOf(star)],first=firstVisitor(state,star);
+ const words=`<span><small>${tripCopy('내 인사','My greeting')}</small><strong>${tripCopy(ko,en)}</strong></span>`;
+ // Reduced motion has nothing to replay, so the row only names the greeting.
+ const row=reduced.matches||!userPrefs.visualEffects?`<div class="star-link">${uiIcon('heart')}${words}</div>`:
+  `<button type="button" class="star-link" data-card-part="action" data-star-greet aria-label="${tripCopy('내 인사 · '+ko+' · 다시 보기','My greeting · '+en+' · Replay')}">${uiIcon('heart')}${words}${uiIcon('reload')}</button>`;
+ const species=first&&displayCopy(getDust(first.id).name);
+ const met=first?`<p class="star-met-by"><small>${tripCopy('처음 반겨 준 별','First to say hello')}</small><strong translate="no">${esc(first.nickname?tripCopy(species+' ‘'+first.nickname+'’',first.nickname+' the '+species):species+' #'+first.uid)}</strong></p>`:'';
+ return `<div class="star-greeting-group" data-card-surface="group">${row}${met}</div>`;
+}
+function replayGreeting(star){
+ const art=$('#modal :is(.detail-pet,.star-still) .dust-art');
+ if(!art||art.closest('.live-emotion'))return;
+ art.getAnimations().filter(a=>a.id==='greeting').forEach(a=>a.cancel());
+ art.scrollIntoView({block:'nearest'});
+ art.animate(greetingFrames(star),{id:'greeting',duration:motionMs(getComputedStyle(art),'duration-extra-long2')*1.4,easing:'ease-in-out'});
+}
 function giftProfile(star,resident){
  const status=giftStatus(state,star.uid),history=state.starGifts?.individuals?.[star.uid];
  const action=resident?`<button class="button secondary full" data-star-gift="${star.uid}" ${status.done?'disabled':''}>${tripCopy(status.done?'오늘 선물했어요':'선물하기',status.done?'Gift given today':'Give a gift')}</button>`:'';
@@ -1573,7 +1591,7 @@ function detail(id,uid=null){
  const companion=remainingCompanion(state,star);
  const companionInfo=companion?`<p class="help-text" data-care-progress>${esc(companionHint(star))}</p>`:'';
  const gift=star&&level(star.xp)>=3?giftProfile(star,resident):'';
- const profile=found?`${gift}${story}${star?observationEntry(star):profileArchiveRow(id)}${completedSpecies(state,id)?departedButtons(id):''}${companionInfo}${favoriteSection}${growthAction(d,star)}`:`<div class="detail-collect-target">${clueNote(recipeHint(id),'조합 단서')}<button class="button primary full" data-collect-target="${id}">이 친구를 다음 수집 목표로 →</button><p>정수 단서에 맞는 재료는 ${find(QUESTS,essenceRoute(d.essence)).name}에서 모을 수 있어요.</p><button class="button secondary full" id="detailMix">단서로 직접 조합해보기</button></div>`;
+ const profile=found?`${gift}${story}${star?observationEntry(star)+greetingRow(star):profileArchiveRow(id)}${completedSpecies(state,id)?departedButtons(id):''}${companionInfo}${favoriteSection}${growthAction(d,star)}`:`<div class="detail-collect-target">${clueNote(recipeHint(id),'조합 단서')}<button class="button primary full" data-collect-target="${id}">이 친구를 다음 수집 목표로 →</button><p>정수 단서에 맞는 재료는 ${find(QUESTS,essenceRoute(d.essence)).name}에서 모을 수 있어요.</p><button class="button secondary full" id="detailMix">단서로 직접 조합해보기</button></div>`;
  // The copy picker swaps stars of one species in place, so the species identifies the page.
  storyModal('star-detail:'+id,null,star?esc(dustName(star)):found?d.name:'아직 만나지 못했어요.',`<div class="star-profile-body">${hero}${found&&!star?`<p class="profile-bio">${esc(displayCopy(d.story))}</p>`:''}${profile}</div>`,()=>{
   $('.modal-card').classList.add('star-detail','star-profile-dialog');
@@ -1607,6 +1625,7 @@ function detail(id,uid=null){
     earned.textContent=amount?tripCopy('✧ 반짝이 +','✧ Sparkles +')+amount:'';
    },reaction);
   }
+  if($('[data-star-greet]'))$('[data-star-greet]').onclick=()=>replayGreeting(star);
   const growth=$('[data-star-growth]'),favorite=$('[data-star-favorite]');
   if(growth)growth.onclick=()=>showStarGrowth(d,star);
   if(favorite)favorite.onclick=()=>storyModal('star-favorite',null,esc(p.favorite.name),preferenceDetails(d,star,resident),()=>$('.modal-card').classList.add('star-preference-dialog'));
@@ -1668,6 +1687,7 @@ function welcomeNewStar(dust,first){
   state,field,dust,first,story,storage:$('nav [data-page="storage"]'),
   quiet:reduced.matches||!userPrefs.visualEffects,
   portrait:d=>characterArt(d,journeyComplete(d)),t:tripCopy,display:displayCopy,
+  onMet:visitor=>{if(rememberWelcome(dust,visitor))save();},
   onEnd:()=>{finishVisit=null;},
   onStored:showStoredNewborn,
   onNext:()=>{
@@ -5923,7 +5943,7 @@ function openSceneMenu(){
   const updateFields=()=>{
    const rank=$('#devSceneRank')?.value||pick.rank;
    const entry=$('#devSceneEntry')?.value||pick.entry;
-   star.closest('label').hidden=[...Object.keys(gestureScenes),'shelterStart','shelterReady','storageLong','storagePair','skyPlanner','denseLife','denseRewards','empty','expansion','studio','skyEnd','guest','zones'].includes(mode.value);
+   star.closest('label').hidden=[...Object.keys(gestureScenes),'greetings','shelterStart','shelterReady','storageLong','storagePair','skyPlanner','denseLife','denseRewards','empty','expansion','studio','skyEnd','guest','zones'].includes(mode.value);
    const showRank=['detail','merge','bondGrowth','bondDaily'].includes(mode.value);
    const levels=Array.from({length:mode.value==='merge'?5:6},(_,i)=>({id:i+1,name:'Lv.'+(i+1)+' · '+growthName(i+1)}));
    rankField.innerHTML=showRank?sceneField('devSceneRank',tripCopy('시작 레벨','Starting level'),levels,Math.min(rank,levels.length)):'';
@@ -5949,7 +5969,7 @@ function startScene(input){
  clearTimeout(happyTimer);
  happyUid=null;
  if(scene.mode!=='story')state=dev.sceneState(scene);
- if(gestureScenes[scene.mode]||scene.mode==='lightPlay'||scene.mode==='denseLife'||scene.mode==='denseRewards'||scene.mode==='bondGrowth'||scene.mode==='bondDaily'){placementMode=false;hidePlacementStars=false;}
+ if(gestureScenes[scene.mode]||scene.mode==='greetings'||scene.mode==='lightPlay'||scene.mode==='denseLife'||scene.mode==='denseRewards'||scene.mode==='bondGrowth'||scene.mode==='bondDaily'){placementMode=false;hidePlacementStars=false;}
  activeScene=scene;
  saveBlocked=false;damagedRaw=null;migrationBackupFailed=false;offlineReturn=false;
  selection={group:'',rarity:'',essence:''};
@@ -5963,7 +5983,7 @@ function showActiveScene(){
  if(!scene)return openSceneMenu();
  const d=state.dusts.find(d=>d.id===scene.star);
  switch(scene.mode){
-  case 'moaGestures':case 'lumiGestures':case 'nariGestures':case 'shelterStart':case 'shelterReady':case 'bondDaily':case 'bondGrowth':case 'denseLife':case 'denseRewards':case 'lightPlay':case 'zones':case 'guest':break;
+  case 'moaGestures':case 'lumiGestures':case 'nariGestures':case 'shelterStart':case 'shelterReady':case 'bondDaily':case 'bondGrowth':case 'denseLife':case 'denseRewards':case 'greetings':case 'lightPlay':case 'zones':case 'guest':break;
   case 'album':postcardBook();break;
   case 'friends':if(d)sharedStoryBook(d.uid);break;
   case 'studio':openStudio();break;

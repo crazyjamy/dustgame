@@ -47,7 +47,7 @@ export function journeyCard(s,journey,goal,t,esc){
   done===0?t('무료로 관측하면 무작위 별이 태어나요.','Observe for free to meet a random star.'):
   full?t('다른 별을 보관해 자리를 만들어요.','Store another star to free a spot.'):done===1?goal.title:done===2?t('합치기 전에 남길 별을 확인해요.','Choose which star to keep before merging.'):
   done===3?t('첫 이야기를 읽으면 행성 고리가 열려요.','Read the story to unlock the Planet Ring.'):''):
-  done===2?t('별이 돌아왔어요. 선물을 확인해요!','Your star is back with gifts!'):done===1?t('창을 닫아도 탐험은 계속돼요.','The trip continues while you play.'):
+  done===2?t('별이 돌아왔어요. 선물을 확인해요!','Your star is back with gifts!'):done===1?t('창을 닫아도 탐험은 계속돼요.','The trip continues even while the game is closed.'):
   t('수첩에서 탐험할 별을 골라요.','Choose a star in the journal.');
  const button=`<button class="button full ${claim?'reward':'primary'}" data-card-part="action" ${action} ${pending?'disabled':''}>${esc(cta)}</button>`;
  const timer=journey.end?`<span data-return-time="${journey.end}">${timeLeft(journey.end,Date.now(),t)}</span> `:'';

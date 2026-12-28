@@ -6,7 +6,7 @@ const records = {
   "나란히 앉을 자리",
   "솔라는 새로 생긴 두 자리에 작은 빛을 비췄어요. 나리는 새롭게 만날 항법 비콘의 이름을 지도에 적었어요. 아직 친구가 오지 않은 자리도 따뜻하게 남겨 두었지요.",
   "Places Side by Side",
-  "Sola shone a little light on the two new spots. Nari wrote the navigation beacon's name on the map. Even the places awaiting new friends were kept warm."
+  "Sola shone a little light on the two new spots. Nari wrote the navigation beacon’s name on the map. Even the places awaiting new friends were kept warm."
  ],
  "3": [
   "별들이 고른 첫 풍경",
@@ -24,13 +24,13 @@ const records = {
   "우리 집이라고 부르는 곳",
   "루미가 달 착륙 포드의 그림을 펼치자 솔라는 모르는 풍경까지 상상하게 되었어요. 나리는 다섯 종류의 친구를 만나면 그 장비를 얻을 길이 열린다고 알려 주었지요. 이제 설치물도 한 번 더 가꿀 수 있지만, 마음에 드는 모습을 그대로 두어도 괜찮았어요. 우리 집은 서로의 선택이 모여 만들어지는 곳이었어요.",
   "A Place Called Home",
-  "Lumi unfolded a drawing of a lunar landing pod, and Sola imagined unfamiliar landscapes. Nari explained that meeting five kinds of friends would open a way to earn the equipment. They could improve their furnishings again, but it was fine to keep a favorite look. Their home was shaped by everyone's choices."
+  "Lumi unfolded a drawing of a lunar landing pod, and Sola imagined unfamiliar landscapes. Nari explained that meeting five kinds of friends would open a way to earn the equipment. They could improve their furnishings again, but it was fine to keep a favorite look. Their home was shaped by everyone’s choices."
  ],
  "6": [
   "조금 더 넓어진 세상",
   "루미는 궤도 기록 장치의 이름 옆에 아직 만나지 못한 별들의 자리를 그렸어요. 솔라는 새 설치물 자리를 살피며 언젠가 그곳에 관측의 기억을 놓을 수 있겠다고 생각했어요.",
   "A Slightly Wider World",
-  "Beside the orbit recorder's name Lumi drew places for stars they had yet to meet. Sola looked at the new furniture slot and imagined one day keeping a memory of observation there."
+  "Beside the orbit recorder’s name Lumi drew places for stars they had yet to meet. Sola looked at the new furniture slot and imagined one day keeping a memory of observation there."
  ],
  "7": [
   "친구를 기다리는 불빛",
@@ -66,13 +66,13 @@ const records = {
   "창가의 작은 그림",
   "루미는 관측한 모습을 작은 그림으로 남겨 보자고 했어요. 솔라의 그림에는 창문과 그 앞에서 쉬는 별들의 점이 함께 있었어요.",
   "A Little Picture by the Window",
-  "Lumi suggested drawing what they observed. Sola's picture included the window and dots for the stars resting before it."
+  "Lumi suggested drawing what they observed. Sola’s picture included the window and dots for the stars resting before it."
  ],
  "14": [
   "아침을 모아 두는 법",
   "모아는 오늘 모인 빛을 한곳에 모으며 바쁜 친구들에게도 인사를 건넸어요. 별들이 돌아온 자리마다 조금씩 따뜻함이 남았어요.",
   "How to Keep the Morning",
-  "Moa gathered today's light in one place and greeted the busy friends. A little warmth lingered wherever stars returned."
+  "Moa gathered today’s light in one place and greeted the busy friends. A little warmth lingered wherever stars returned."
  ],
  "15": [
   "우리에게 맞는 빛",
@@ -83,8 +83,8 @@ const records = {
  "16": [
   "겹치지 않는 자리",
   "루미가 새 자리를 표시하자 솔라는 친구들이 쉬던 곳은 그대로 남겼어요. 자리가 늘어도 소중한 기억을 옮길 필요는 없었어요.",
-  "Places That Don't Overlap",
-  "When Lumi marked the new spaces, Sola left each friend's resting place as it was. More room did not mean precious memories had to move."
+  "Places That Don’t Overlap",
+  "When Lumi marked the new spaces, Sola left each friend’s resting place as it was. More room did not mean precious memories had to move."
  ],
  "17": [
   "서로 다른 밤",
@@ -108,7 +108,7 @@ const records = {
   "여행을 준비하는 자리",
   "루미의 지도 옆에는 작은 출발 자리가 생겼어요. 솔라는 모험을 떠나는 친구에게 돌아올 곳을 꼭 기억해 달라고 했어요.",
   "A Place to Prepare for Travel",
-  "A small departure point appeared beside Lumi's map. Sola asked friends going on adventures to remember the place they would return to."
+  "A small departure point appeared beside Lumi’s map. Sola asked friends going on adventures to remember the place they would return to."
  ],
  "22": [
   "돌아오기를 기다리는 일",
@@ -119,7 +119,7 @@ const records = {
  "23": [
   "엽서 여백의 이름",
   "나리는 아직 쓰이지 않은 엽서 한 장을 살짝 들어 보였어요. 솔라는 어떤 친구의 이름이 적히게 될지 기다리기로 했어요.",
-  "A Name in the Postcard's Margin",
+  "A Name in the Postcard’s Margin",
   "Nari gently lifted an unwritten postcard. Sola decided to wait and see whose name would appear."
  ],
  "24": [
@@ -131,7 +131,7 @@ const records = {
  "25": [
   "길 끝에서 시작하는 이야기",
   "루미가 재진입 열 차폐판의 그림을 지도에 덧붙였어요. 나리는 귀환 보상을 여섯 번 모으면 만날 수 있는 장비라며 천천히 여행을 이어가자고 했지요. 솔라는 넓어진 별 자리와 새 설치물 자리를 둘러보며, 더 가꿀 수 있게 된 장비의 풍경을 상상했어요. 쉼터의 지도가 넓어진 만큼 서로의 여행을 기다릴 여유도 커졌어요.",
-  "A Story Beginning at the Journey's End",
+  "A Story Beginning at the Journey’s End",
   "Lumi added a drawing of a reentry heat shield to the map. Nari said it could be earned after collecting six return rewards, and suggested traveling at a gentle pace. Sola looked at the expanded star and furniture spaces and imagined the furnishings they could improve further. A wider shelter map also meant more room to wait for one another."
  ],
  "26": [
@@ -161,7 +161,7 @@ const records = {
  "31": [
   "낯선 인사의 온도",
   "처음 보는 친구가 오면 어떤 말을 건넬지 솔라가 생각했어요. 나리는 짧은 안부도 좋은 시작이 될 수 있다고 말했어요.",
-  "The Warmth of a Stranger's Greeting",
+  "The Warmth of a Stranger’s Greeting",
   "Sola wondered what to say when meeting a new friend. Nari said a brief hello could be a lovely start."
  ],
  "32": [
@@ -192,7 +192,7 @@ const records = {
   "서로의 다른 취향",
   "솔라가 좋아하는 풍경과 다른 친구가 좋아하는 풍경은 달랐어요. 루미는 그 차이 덕분에 지도가 더 다채로워진다고 했어요.",
   "Our Different Tastes",
-  "Sola's favorite landscape differed from another friend's. Lumi said those differences made the map more colorful."
+  "Sola’s favorite landscape differed from another friend’s. Lumi said those differences made the map more colorful."
  ],
  "37": [
   "안부가 머무는 곳",
@@ -222,7 +222,7 @@ const records = {
   "조급하지 않은 마음",
   "솔라는 친구가 언제 자랄지 묻는 대신 곁에 앉았어요. 별마다 달라지는 모습은 기다림 속에서 발견할 수 있었어요.",
   "A Patient Heart",
-  "Sola sat beside a friend instead of asking when they would grow. Waiting allowed each star's changing appearance to be discovered."
+  "Sola sat beside a friend instead of asking when they would grow. Waiting allowed each star’s changing appearance to be discovered."
  ],
  "43": [
   "기억 속의 첫 표정",
@@ -234,13 +234,13 @@ const records = {
   "비워 둔 그림의 끝",
   "루미의 종이에는 아직 색칠하지 않은 곳이 있었어요. 솔라는 앞으로 보여 줄 풍경을 위해 그곳을 남겨 두었어요.",
   "An Unfinished Corner of the Picture",
-  "Lumi's paper still had an uncolored corner. Sola left it for landscapes yet to be seen."
+  "Lumi’s paper still had an uncolored corner. Sola left it for landscapes yet to be seen."
  ],
  "45": [
   "자라는 친구의 속도",
   "루미의 지도에는 멀어진 곳을 가늠할 눈금이 있었어요. 나리는 새 설치물 자리에도 마음에 드는 것을 천천히 골라 놓자고 했지요. 어떤 별은 더 오래 쉬고, 어떤 별은 먼 곳을 궁금해했어요. 눈금은 길을 찾는 표시일 뿐, 서로의 속도를 재촉하는 숫자는 아니었어요.",
-  "A Growing Friend's Pace",
-  "Lumi's map had marks for estimating distance. Nari suggested choosing something they loved for the new furniture spot at their own pace. Some stars wanted to rest longer, and others wondered about distant places. The scale helped find paths; it was not a number to hurry anyone along."
+  "A Growing Friend’s Pace",
+  "Lumi’s map had marks for estimating distance. Nari suggested choosing something they loved for the new furniture spot at their own pace. Some stars wanted to rest longer, and others wondered about distant places. The scale helped find paths; it was not a number to hurry anyone along."
  ],
  "46": [
   "함께 쓴 한 줄",
@@ -288,7 +288,7 @@ const records = {
   "기억이 만나는 방향",
   "두 별의 기억이 한 장의 종이 위에서 만났어요. 별들은 서로의 이야기를 읽고 자신만의 표시를 더했어요.",
   "Where Memories Meet",
-  "Two stars' memories met on one sheet of paper. They read each other's stories and added their own marks."
+  "Two stars’ memories met on one sheet of paper. They read each other’s stories and added their own marks."
  ],
  "55": [
   "종이 위의 별무늬",
@@ -306,7 +306,7 @@ const records = {
   "나란히 놓인 두 장",
   "루미는 관측 사진과 별들이 그린 상상 그림을 나란히 놓았어요. 서로 다른 기록이 어울리는 모습이 재미있었어요.",
   "Two Pages Side by Side",
-  "Lumi placed an observation photo beside a picture from the stars' imagination. It was delightful to see different records together."
+  "Lumi placed an observation photo beside a picture from the stars’ imagination. It was delightful to see different records together."
  ],
  "58": [
   "하늘을 읽는 작은 습관",
@@ -336,7 +336,7 @@ const records = {
   "처음과 지금 사이",
   "솔라는 처음 그렸던 지도와 지금의 지도를 나란히 놓았어요. 둘 사이에 생긴 많은 빈칸마다 이야기가 채워졌지요.",
   "Between Then and Now",
-  "Sola placed the first map beside today's map. The many blanks between them had filled with stories."
+  "Sola placed the first map beside today’s map. The many blanks between them had filled with stories."
  ],
  "64": [
   "읽고 남긴 책갈피",
@@ -438,7 +438,7 @@ const records = {
   "여백에 남긴 인사",
   "루미의 노트 끝에는 조금 비어 있는 곳이 있었어요. 솔라는 모두가 각자의 말을 더할 수 있게 그곳을 남겼어요.",
   "A Greeting in the Margin",
-  "There was a little blank at the end of Lumi's notebook. Sola left it so everyone could add their own words."
+  "There was a little blank at the end of Lumi’s notebook. Sola left it so everyone could add their own words."
  ],
  "83": [
   "다시 읽는 편지",
@@ -492,7 +492,7 @@ const records = {
   "잇고 싶은 이름",
   "나리는 어떤 친구의 이야기를 기억하고 싶은지 물었어요. 솔라는 새로 발견한 친구뿐 아니라 오래전에 함께한 친구도 떠올렸어요.",
   "Names to Connect",
-  "Nari asked which friends' stories they wished to remember. Sola recalled old companions as well as newly discovered friends."
+  "Nari asked which friends’ stories they wished to remember. Sola recalled old companions as well as newly discovered friends."
  ],
  "93": [
   "고요하게 빛나는 여백",

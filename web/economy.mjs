@@ -134,7 +134,7 @@ export function buyMaterial(s,key,id,quantity=1){
 }
 export function upgradeRoom(s, currency = 'sparkles', targetLevel = s.roomLevel + 1, now=Date.now()) {
  const next = ROOMS[s.roomLevel];
- if (!next) return {ok:false, message:'가장 포근한 방이에요.'};
+ if (!next) return {ok:false, message:'가장 포근한 은하계예요.'};
  const cost = currency === 'sparkles' ? next.cost : currency === 'gold' ? next.goldCost : undefined;
  if (targetLevel !== next.level || cost === undefined) return {ok:false, message:'확장 비용을 다시 확인해 주세요.'};
  if (s[currency] < cost) return {ok:false, message:currency === 'gold' ? '골드가 조금 더 필요해요.' : '반짝이가 조금 더 필요해요.'};

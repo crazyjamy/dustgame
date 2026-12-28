@@ -70,7 +70,7 @@ export default [
   [/^(.+) · Lv\.(\d+) · ‘(.+)’ 완료$/, '$1 · Lv.$2 · Complete “$3”'],
   [/^(.+) 보유 (\d+)개, 필요 (\d+)개$/, '$1 · $2 owned, $3 needed'],
   [/^(\d+) \/ (\d+)개$/, '$1 / $2'],
-  [/^([\d,]+) (.+) · 1개 구매$/, 'Buy one for $1 $2'],
+  [/^([\d,]+) (골드|반짝이) · 1개 구매$/, (_, n, unit) => `Buy one for ${n} ${plural(n, unit === 'Gold' ? 'gold' : 'sparkle', unit === 'Gold' ? 'gold' : 'sparkles')}`],
   [/^우리 은하계에 있어요 · Lv\.(\d+) \/ 10$/, 'In your galaxy · Lv.$1 / 10'],
   [/^보관 중 · 효과 쉼 · Lv\.(\d+) \/ 10$/, 'Stored · Effect paused · Lv.$1 / 10'],
   [/^다음 단계 · 탐험 골드 \+(\d+)$/, 'Next level · Expedition gold +$1'],

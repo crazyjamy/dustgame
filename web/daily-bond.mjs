@@ -146,7 +146,7 @@ const quietDay={
  bubble:["비눗방울처럼 동그랗게 부풀어요.", "Puffs up like a soap bubble.", "방울 안에 네 얼굴이 보여!", "I can see you in the bubble!"],
  petal:["책장 사이로 나오듯 몸을 펴요.", "Unfolds as if slipping out of a book.", "어느 쪽에 꽃잎을 끼울까?", "Which page gets the petal?"],
  sesame:["틈 사이로 눈만 빼꼼 보여요.", "Just its eyes peek through a gap.", "여기 딱 나 하나 들어가!", "Just enough room for me!"],
- cocoa:["한 줄을 따라 눈이 움직여요.", "Its eyes follow a line of print.", "마침표에서 숨을 쉬자.", "Let’s breathe at the full stop."],
+ cocoa:["한 줄을 따라 눈이 움직여요.", "Its eyes follow a line of print.", "마침표에서 숨을 쉬자.", "Let’s take a breath at the period."],
  lemon:["몸을 옆으로 기울여 살펴요.", "Tips sideways for a closer look.", "거꾸로 보면 뭐가 보일까?", "What would we see upside down?"],
  lavender:["빛깔을 견주듯 번갈아 봐요.", "Glances back and forth at the colors.", "이 둘은 나란히 있을 때 예뻐.", "These two look lovely together."],
  seafoam:["한 바퀴 돌아 반대쪽을 봐요.", "Rolls around to face the other way.", "다른 길 끝에서 손 흔들자.", "Let’s wave from the ends of our paths."],

@@ -99,7 +99,7 @@ export function roadmap({chapters,furniture,gates,upgrades,limit,t,translate,rou
   levels.get(level).push(label);
  };
  add(90,t('나만의 별자리 만들기','Create your own constellation'));
- add(guestLevel,t('오늘의 손님 · 방문 기록','Daily guest · Visitor memories'));
+ add(guestLevel,t('오늘의 손님 · 방문 기록','Daily guest · Guest memories'));
  add(styleLevel,t('별빛 공방 열림','Starlight Studio opens'));
  for(const route of routes){const gate=routeGate(route.id);if(gate>1)add(gate,translate(route.name)+t(' 열림',' opens'));}
  for(const c of chapters){

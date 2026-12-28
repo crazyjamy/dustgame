@@ -17,7 +17,7 @@ export default [
   [/^([\d,]+) 골드 받기 가능 · 골드 안내$/, '$1 gold ready to collect · Gold guide'],
   [/^(\d+)초 뒤 골드 · 골드 안내$/, 'Gold in $1s · Gold guide'],
   [/^골드 ([\d,]+) · 상점 열기$/, '$1 gold · Open shop'],
-  [/^(골드|반짝이) ([\d,]+) 획득$/, 'Collected $2 $1'],
+  [/^(골드|반짝이) ([\d,]+) 획득$/, (_, unit, n) => 'Collected ' + n + (unit === 'Gold' ? ' gold' : n === '1' ? ' sparkle' : ' sparkles')],
   [/^작은 보답, ([\d,]+) 골드와 반짝이 ([\d,]+)개를 받았어요\.$/, 'A little thank-you gift of $1 gold and $2 sparkles.'],
   [/^작은 보답, ([\d,]+) 골드를 받았어요\.$/, 'A little thank-you gift of $1 gold.'],
   [/^은하계 (\d+)자리 · 보관함 (\d+)자리$/, '$1 galaxy spaces · $2 storage spaces'],

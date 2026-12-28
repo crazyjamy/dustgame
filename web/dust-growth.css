@@ -237,9 +237,23 @@ body.modal-open .app-shell > .navigation {
     bottom: max(15%, calc(var(--quest-guide-height) + var(--quest-guide-inset) + 8px));
   }
   .quest-guide > span { display: none; }
-  /* The mobile guide is square. Keep the toast and its close target clear of it. */
+  /* Stay centered between Nari and the placement buttons, which take about the same width. */
   .room-open body:not(.modal-open):has(#roomQuestGuide) #toast {
-    inset-inline-end: calc(var(--quest-guide-inset) + var(--quest-guide-height) + var(--space-related));
+    max-inline-size: calc(100% - 2 * (var(--quest-guide-inset) + var(--quest-guide-height) + var(--space-related)));
+  }
+  /* A message longer than two lines there moves above that row and uses the full width. */
+  .room-open body:not(.modal-open):has(#roomQuestGuide) #toast.long-message {
+    max-inline-size: calc(100% - 32px);
+    margin-block-end: var(--toast-room-lift);
+  }
+}
+#toastMessage { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+:root { --toast-room-lift: calc(var(--size-primary-touch-target) + 3 * var(--space-related)); }
+/* While arranging, leave the finish and preview buttons free; wider rooms never reach them. */
+@media (max-width: 900px) {
+  .room-open body:not(.modal-open):has(.placement-mode):has(#main) #toast {
+    max-inline-size: min(26rem, calc(100% - 32px));
+    margin-block-end: var(--toast-room-lift);
   }
 }
 .brand-dust {

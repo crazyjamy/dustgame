@@ -936,7 +936,7 @@ export const patterns = [
   [/^(.+)의 작은 고마움$/, 'A little thank-you from $1'],
   [/^(.+)에게서 온 엽서$/, 'A postcard from $1'],
   [/^(.+)와 (.+), (서로의 .+)$/, (_,a,b,action) => english(a)+' and '+english(b)+' '+english(action)],
-  [/^(.+?)(?:은|는) (.+) 곁에서 (나란히 잠을 잤어요\.|그림자 놀이를 했어요\.)$/, (_,a,b,action)=>english(a)+' '+(action.startsWith('나란히')?'napped beside ':'played with shadows with ')+english(b)+'.'],
+  [/^(.+?)(?:은|는) (.+) 곁에서 (나란히 잠을 잤어요\.|그림자 놀이를 했어요\.)$/, (_,a,b,action)=>english(a)+' '+(action.startsWith('나란히')?'napped beside ':'played with shadows with ')+(b.startsWith('다른 ')?'another '+english(b.slice(3)):english(b))+'.'],
   [/^(.+?)(?:은|는) (.+)$/, (whole,name,line) => original.has(name)&&original.has(line)?english(name)+' '+english(line)[0].toLowerCase()+english(line).slice(1):whole],
   [/^새 성역의 기록 · (.+)$/, (_,name) => 'New sanctuary record · '+english(name)],
   [/^은하계 성장 이야기 · (.+)$/, (_,name) => 'Galaxy growth story · '+english(name)],

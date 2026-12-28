@@ -103,6 +103,7 @@ test('UX 14-2 재방문 때 생활 수첩을 자동으로 열지 않고 토스�
  const fn=block('function maybeShowReturnBook(','\n}');
  assert.doesNotMatch(fn,/lifeBook\(\)/,'전체 화면 수첩을 열지 않는다');
  assert.match(fn,/toast\(amount\?tripCopy\(`자리를 비운 동안 반짝이 \$\{amount\}개가 모였어요\. 생활 수첩에서 받아요\.`/);
+ assert.match(fn,/tripCopy\('생활 수첩에 새 소식이 있어요\.','New entries in your journal\.'\)/,'작은 화면에서 별을 가리지 않게 한 줄로 알린다');
  assert.match(fn,/renderHeader\(\)/,'수첩 아이콘의 읽지 않음 표시를 갱신한다');
  assert.match(fn,/state\.life\.welcome=null;\n save\(\);/,'같은 복귀 알림을 다시 띄우지 않는다');
  assert.match(block('function lifeBook(','\n const unread'),/const gifts=returnGifts\(offline\);/,'수첩 안 수령 대상 계산은 그대로 공유한다');

@@ -180,12 +180,14 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #collectionPanel .dust-filters button.filter-choice[aria-pressed=true],
 #collectionPanel .album-filters.postcard-type-switch button[aria-selected=true] {font-weight:var(--type-weight-bold)}
 #collectionPanel .album-filters.postcard-type-switch button {
+ /* 별 도감 필터와 같은 모양: 투명한 면, 선택하면 파란 테두리. */
  padding-inline:var(--space-related);
- border:1px solid var(--color-border-subtle);
- border-radius:var(--radius-pill);
+ border:1px solid var(--color-glass-edge);
+ border-radius:var(--radius-button);
 }
 #collectionPanel .album-filters.postcard-type-switch button[aria-selected=true] {
- border-color:var(--color-action-primary);
+ border-color:var(--color-brand-primary);
+ background:none;
 }
 #collectionPanel #postcardKindPanel .story-page-nav {
  display:flex;
@@ -453,14 +455,15 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel #postcardFilters:empty {display:none}
 .app-shell #collectionPanel .album-choice {
  display:flex;flex-wrap:nowrap;gap:0;margin:0;padding:0;
- border:1px solid var(--color-border-subtle);border-radius:var(--radius-field);background:none;
+ border:1px solid var(--color-border-subtle);border-radius:var(--radius-field);background:none;overflow:hidden;
 }
-.app-shell #collectionPanel .album-choice button.filter-choice {
+/* 양끝만 둥글다: 바깥 틀이 모서리를 자르고 가운데 칸은 각지게 둔다. */
+#main #collectionPanel .album-choice button.filter-choice {
  flex:none;min-width:var(--size-reading-target);min-height:var(--size-reading-target);margin:0;padding:0 var(--space-related);
- border:0;border-radius:var(--radius-field);background:none;box-shadow:none;
+ border:0;border-radius:var(--radius-flat);background:none;box-shadow:none;
  color:var(--color-text-secondary);font-size:var(--text-label);font-weight:var(--type-weight-medium);white-space:nowrap;
 }
-.app-shell #collectionPanel .album-choice button.filter-choice[aria-pressed="true"] {
+#main #collectionPanel .album-choice button.filter-choice[aria-pressed="true"] {
  background:var(--color-surface-hover);color:var(--color-text-primary);font-weight:var(--type-weight-bold);
 }
 #collectionPanel .album-filters .unread-dot {margin-inline-start:var(--space-caption);background:var(--color-reward);vertical-align:middle}
@@ -520,7 +523,8 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  #main #collectionPanel .is-story .mini-postcard,
  #main:lang(en) #collectionPanel .is-story .mini-postcard {aspect-ratio:5 / 4;padding:var(--space-related)}
  #main #collectionPanel .is-story .postcard-stamp {width:2.75rem;height:2.75rem}
- .app-shell #collectionPanel .album-choice button.filter-choice {padding-inline:var(--space-caption)}
+ #main #collectionPanel .album-choice button.filter-choice {padding-inline:var(--space-caption)}
+ #main:lang(en) #collectionPanel .album-choice button.filter-choice {padding-inline:var(--space-related)}
  #collectionPanel .postcard-place {flex-basis:8rem}
 }
 #collectionPanel .postcard-start {margin-block-end:var(--space-section)}

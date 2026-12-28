@@ -95,6 +95,7 @@
   --motion-merge-arrive: var(--motion-duration-extra-long1);
   --motion-mission-page-turn: 4200ms;
   --motion-mission-wing-flap: 1500ms;
+  --motion-birth-gather: 2600ms;
   --motion-mix-pulse: var(--motion-duration-extra-long1);
   --motion-nav-drop-in: 480ms;
   --motion-nav-drop-rest: 68ms;

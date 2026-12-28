@@ -1685,7 +1685,9 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 }
 
 #toast {
-  inset: auto 16px max(16px, env(safe-area-inset-bottom, 0px)) auto;
+  /* Centered 8px above the floating navigation at every width; the iOS app sets these variables for its native tab bar. */
+  inset: auto 16px calc(var(--floating-nav-bottom, calc(8px + env(safe-area-inset-bottom, 0px))) + var(--floating-nav-height, 56px) + 8px);
+  margin-inline: auto;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -1727,10 +1729,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 @media (max-width: 700px) {
   #toast {
     inset-inline: 12px;
-    /* Sit 8px above the floating navigation; the iOS app sets these variables for its native tab bar. */
-    inset-block-end: calc(var(--floating-nav-bottom, calc(8px + env(safe-area-inset-bottom, 0px))) + var(--floating-nav-height, 56px) + 8px);
     inline-size: auto;
-    margin-inline: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {

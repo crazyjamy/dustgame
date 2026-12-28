@@ -1685,7 +1685,9 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 }
 
 #toast {
-  inset: auto 16px max(16px, env(safe-area-inset-bottom, 0px)) auto;
+  /* Centered 8px above the floating navigation at every width; the iOS app sets these variables for its native tab bar. */
+  inset: auto 16px calc(var(--floating-nav-bottom, calc(8px + env(safe-area-inset-bottom, 0px))) + var(--floating-nav-height, 56px) + 8px);
+  margin-inline: auto;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -1727,10 +1729,7 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
 @media (max-width: 700px) {
   #toast {
     inset-inline: 12px;
-    /* Sit 8px above the floating navigation; the iOS app sets these variables for its native tab bar. */
-    inset-block-end: calc(var(--floating-nav-bottom, calc(8px + env(safe-area-inset-bottom, 0px))) + var(--floating-nav-height, 56px) + 8px);
     inline-size: auto;
-    margin-inline: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2243,7 +2242,8 @@ body.modal-open #dustPopup { visibility: hidden; pointer-events: none; }
 /* Keep long dialogue inside the playfield at either edge. */
 .room-playfield { container-type: inline-size; }
 .app-shell .room-dust.story-speaking.selected .life-bubble:not(:empty) {
-  --speech-width: min(248px, 72cqw);
+  /* dust.mjs measures the longest line into --speech-hug. */
+  --speech-width: min(var(--speech-hug, 248px), 248px, 72cqw);
   display: block !important;
   box-sizing: border-box; width: var(--speech-width); min-width: 0; max-width: none;
   left: calc(50% + clamp(12px - var(--room-x), 0px - var(--speech-width) / 2, 100cqw - var(--room-x) - var(--speech-width) - 12px));

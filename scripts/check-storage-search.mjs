@@ -63,7 +63,10 @@ try{
   await p.waitForSelector('#modal .close');
   await p.tap('#modal .close');
   assert.deepEqual(await ids(),[20]);
-  await p.tap('#storage-tab-furniture');await p.tap('#storage-tab-stars');
+  await p.tap('#storage-tab-furniture');
+  const slots=await p.evaluate(()=>['.shelf-count','[data-quest-guide="furniture"]'].map(q=>{const e=document.querySelector('#storagePanel .shelf-head '+q),r=e.getBoundingClientRect();return {size:getComputedStyle(e).fontSize,mid:r.top+r.height/2,right:r.right};}));
+  assert.deepEqual(slots.map(x=>x.size),['14px','14px']);assert.ok(Math.abs(slots[0].mid-slots[1].mid)<2&&slots[1].right<=width-15);
+  await p.tap('#storage-tab-stars');
   assert.equal(await search.inputValue(),'');
   // 머리 줄: 보관 수와 은하계 빈자리, 링크 모두 14px. 보관 수와 링크는 같은 줄, 검색 칸은 그 아래.
   const head=await p.evaluate(()=>{

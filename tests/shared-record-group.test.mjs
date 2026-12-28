@@ -65,7 +65,7 @@ test('Nari furniture requirements are accessible without a persistent tab',()=>{
  assert.match(detail,/storyModal\(/);
  assert.match(detail,/ready\?[\s\S]*?data-claim-furniture/);
  assert.doesNotMatch(detail,/scrollIntoView|furnitureMissions\(/);
- assert.match(source,/nari-furniture-link[\s\S]*?data-quest-guide="furniture"/);
+ assert.match(source,/class="text-button detail-link" data-quest-guide="furniture"/);
  assert.match(source,/function todayRewards[\s\S]*?data-claim-furniture/);
 });
 

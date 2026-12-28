@@ -100,8 +100,8 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
   <strong>${esc(t('반가워, ','Hello, ')+name)}!</strong>
   <small>${esc(progress)}</small>
   ${location?'<small class="visit-location">'+esc(location)+'</small>':''}
-  ${dust.stored?'<button type="button" id="visitStored" hidden>'+esc(storedAction)+'　›</button>':''}
-  ${story?'<button type="button" id="visitNext" class="button secondary" hidden>'+esc(storyAction)+'　›</button>':''}
+  ${dust.stored?'<button type="button" id="visitStored" class="text-button detail-link" hidden>'+esc(storedAction)+'</button>':''}
+  ${story?'<button type="button" id="visitNext" class="button secondary action-compact" hidden>'+esc(storyAction)+'</button>':''}
  </div>`
  field.append(layer)
  const words=layer.firstElementChild,next=layer.querySelector('#visitNext'),stored=layer.querySelector('#visitStored')

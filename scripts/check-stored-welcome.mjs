@@ -55,6 +55,12 @@ try {
   const before=await read(),uid=before.nextUid-1;
   assert.equal(uid,longList?22:4);
   assert.ok(before.dusts.filter(d=>d.stored&&d.id==='crumb').length>=2);
+  assert.ok(await page.locator('#visitStored').evaluate(button=>{
+   const style=getComputedStyle(button);
+   return button.matches('.text-button.detail-link')&&button.offsetHeight>=44&&
+    getComputedStyle(button,'::after').content!=='none'&&!button.textContent.includes('›')&&
+    style.borderTopWidth==='0px';
+  }));
   await snap('actions');
   await page.tap('#visitStored');
   await page.waitForSelector('.storage-card.just-met');
@@ -65,14 +71,25 @@ try {
   assert.equal(await row.locator('[data-detail-uid]').getAttribute('data-detail-uid'),String(uid));
   assert.ok(await row.evaluate(el=>{
    const r=el.getBoundingClientRect(),css=getComputedStyle(el);
-   const probe=document.createElement('span');
-   probe.style.color='var(--color-currency-gold)';
-   el.append(probe);
-   const gold=getComputedStyle(probe).color;
-   probe.remove();
+   const bg=getComputedStyle(el,'::before');
    return r.top>=0&&r.bottom<=document.querySelector('nav [data-page="storage"]').getBoundingClientRect().top&&
-    css.outlineStyle==='solid'&&css.outlineColor===gold&&document.activeElement===el;
+    css.outlineStyle==='none'&&document.activeElement===el&&bg.pointerEvents==='none'&&
+    bg.backgroundColor!=='rgba(0, 0, 0, 0)'&&bg.content!=='none';
   }));
+  const animation=await row.evaluate(el=>{
+   const bg=getComputedStyle(el,'::before');
+   return [bg.animationName,bg.animationIterationCount];
+  });
+  assert.deepEqual(animation,[width===430?'none':'stored-arrival','1']);
+  if(width===390){
+   await page.waitForTimeout(1800);
+   await snap('rest');
+   assert.ok(await row.evaluate(el=>getComputedStyle(el,'::before').backgroundColor!=='rgba(0, 0, 0, 0)'));
+  }
+  if(width===320){
+   await page.evaluate(()=>document.documentElement.classList.add('simple-effects'));
+   assert.equal(await row.evaluate(el=>getComputedStyle(el,'::before').animationName),'none');
+  }
   assert.equal(await page.locator('#modal:not(.hidden)').count(),0);
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForSelector('#glowTrigger');

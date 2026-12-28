@@ -1,5 +1,5 @@
-import {playDirector,playOptions,playCopy} from './furniture-play.mjs?v=galaxy-stories-100-20261213';
-import {playAtFurniture,cancelRide,riding} from './ring-ride.mjs?v=galaxy-stories-100-20261213';
+import {playDirector,playOptions,playCopy} from './furniture-play.mjs?v=public-growth35-20261215';
+import {playAtFurniture,cancelRide,riding} from './ring-ride.mjs?v=public-growth35-20261215';
 import {nameIdeas} from './name-ideas.mjs?v=public-growth35-20261215';
 import {cancelScoot,shownSpot,tickScoot} from './room-scoot.mjs?v=public-growth35-20261215';
 import {storageSearchField,bindStorageSearch} from './storage-search.mjs?v=public-growth35-20261215';

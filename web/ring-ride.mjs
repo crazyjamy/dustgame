@@ -1,4 +1,4 @@
-import {performMove} from './furniture-play.mjs?v=galaxy-stories-100-20261213';
+import {performMove} from './furniture-play.mjs?v=public-growth35-20261215';
 // The original 52 × 52 furniture art has a tilted ellipse, partly hidden by the planet.
 export function ringPoint(turn){
  const a=turn*2*Math.PI,r=-22*Math.PI/180;

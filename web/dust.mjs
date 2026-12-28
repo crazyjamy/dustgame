@@ -2355,10 +2355,10 @@ function nearbyPlay(scene,item){
 function tryIdlePlay(scene,now){
  if(page!=='room'||placementMode||roomDrag||finishVisit||exchanging()||riding()||reduced.matches||
     !userPrefs.visualEffects||dustPopupUid!==null||!$('#modal').classList.contains('hidden')||
-    $('.room-playfield.touch-focus,.room-playfield .care-dock,.room-playfield .scooting,.room-playfield [data-touch-phase],.room-playfield .press-pending,.room-playfield .moving-item')){
+    $('.room-playfield.touch-focus,.room-playfield .care-dock,.room-playfield [data-touch-phase],.room-playfield .press-pending,.room-playfield .moving-item')){
   playSchedule.pause(now);return;
  }
- if(!playSchedule.ready(now)||liveMotionKind()||$('.scoot-words,.sky-visit,.room-dust.happy,.room-dust.rubbing'))return;
+ if(!playSchedule.ready(now)||liveMotionKind()||$('.room-playfield .scooting,.scoot-words,.sky-visit,.room-dust.happy,.room-dust.rubbing'))return;
  if(document.hidden)return;
  const furniture=nearbyPlay(scene);
  if(!furniture||playSchedule.lightTurn()){
@@ -3863,7 +3863,7 @@ function scootCrowdedStars(scene){
   placed:new Set(visible.filter(d=>state.roomPositions.dust[d.uid]).map(d=>d.uid)),
   onMove:()=>placeRoomPickups()});
 }
-function tickLife(){tickStarEmotion();const now=Date.now();if(now-lifeLastTick<2000)return;lifeLastTick=now;const scene=lifeScene(state);const events=observeLife(state,now,scene);if(events.length)save();if(!roomDrag?.active&&!$('#modal:not(.hidden) .quest-guide-dialog')){updateLifeView(scene,now);updateDailySparkleUI();scootCrowdedStars(scene);tryIdlePlay(scene,now);}}
+function tickLife(){tickStarEmotion();const now=Date.now();if(now-lifeLastTick<2000)return;lifeLastTick=now;const scene=lifeScene(state);const events=observeLife(state,now,scene);if(events.length)save();if(!roomDrag?.active&&!$('#modal:not(.hidden) .quest-guide-dialog')){updateLifeView(scene,now);updateDailySparkleUI();tryIdlePlay(scene,now);scootCrowdedStars(scene);}}
 function acknowledgeLifeBook(ids){
  readLife(state,ids);
  save();

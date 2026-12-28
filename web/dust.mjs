@@ -1,3 +1,4 @@
+import {ringRider,rideRing,cancelRide,riding} from './ring-ride.mjs?v=galaxy-stories-100-20261213';
 import {nameIdeas} from './name-ideas.mjs?v=public-growth35-20261215';
 import {cancelScoot,shownSpot,tickScoot} from './room-scoot.mjs?v=public-growth35-20261215';
 import {storageSearchField,bindStorageSearch} from './storage-search.mjs?v=public-growth35-20261215';
@@ -920,7 +921,7 @@ async function petDetail(dust){
  return result;
 }
 let pendingHomecomingSway=false;
-function render({resumeStorage=false}={}){finishVisit?.();cancelScoot();cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();
+function render({resumeStorage=false}={}){finishVisit?.();cancelRide();cancelScoot();cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();
  const newDrops=page==='room'&&!saveBlocked?dropDailySparkles(state,Date.now(),d=>roomSpot(state,d)):[];
  if(newDrops.length)save();
  deskScene?.dispose();deskScene=null;cancelRoomInteraction();if(page==='explore'&&!state.deskRun)page='room';document.documentElement.classList.toggle('desk-open',page==='explore');document.documentElement.classList.toggle('room-open',page==='room');const c=counts();renderHeader();$('#sparkles').textContent=walletCount(state.sparkles);$('#gold').textContent=walletCount(state.gold);$('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);$('#storageCount').textContent=c.stored;
@@ -1263,7 +1264,7 @@ function focusModal(){
  (isIOSApp?$('#modalTitle'):$('#modal .modal-card')).focus({preventScroll:true});
 }
 function modal(title,html,after,{keepSeen=false,story=false,compact=false,deferPanel=false,openList=stepBack}={}){
- finishVisit?.();cancelRoomTouch();stopLiveMotion();
+ finishVisit?.();cancelRide();cancelRoomTouch();stopLiveMotion();
  if(!story&&!restoringStory&&storyPanel)endStoryNavigation();
  reopenPanel=null;
  returnFromPostcard=null;storyEffects.reset({keepSeen});cancelRoomInteraction();roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;hideTooltip();const dialog=$('#modal');
@@ -2337,6 +2338,27 @@ document.addEventListener('keydown',event=>{
  event.preventDefault();const x=parseFloat(el.style.left)+(event.key==='ArrowLeft'?-2:event.key==='ArrowRight'?2:0),y=parseFloat(el.style.top)+(event.key==='ArrowUp'?-2:event.key==='ArrowDown'?2:0),point=fromPlanetScreen({x,y}),r=moveRoomItem(state,el.dataset.roomItem,el.dataset.roomId,point.x,point.y);
  if(r.ok){const p=toPlanetScreen(r.position);setItemAnchor(el,p.x,p.y);el.classList.add('positioned');save();updateLifeView();}
 });
+function nearbyRider(){
+ if(page!=='room'||placementMode||finishVisit||!userPrefs.visualEffects)return;
+ const visible=roomResidents(state).filter(d=>starZone(d)===currentZone(state));
+ return ringRider(lifeScene(state),visible,selected()?.uid);
+}
+function startRingRide(){
+ const d=nearbyRider();
+ if(!d)return;
+ const host=$('.care-mode .room-dust[data-dust="'+d.uid+'"]');
+ const ring=$('.care-mode .decor-rug');
+ if(!host||!ring||roomDrag||!$('#modal').classList.contains('hidden'))return;
+ if(host.classList.contains('scooting'))cancelScoot(host);
+ ring.focus({preventScroll:true});
+ rideRing(host,ring.querySelector('svg'),motionMs(getComputedStyle(host),'guide-welcome'),reduced.matches);
+ if(reduced.matches){
+  playLiveMotion(host,d,'idle','happy',true);
+  toast(tripCopy(dustName(d)+' · 고리 위가 포근해!',displayCopy(dustName(d))+' · So cozy on the ring!'));
+  return;
+ }
+ playLiveMotion(host,d,'idle','happy',false);
+}
 function clearFurnitureActions(){
  const card=document.getElementById('furnitureActions');
  if(card)exitSurface(card,()=>{card.remove();placeRoomPickups();});
@@ -2344,6 +2366,7 @@ function clearFurnitureActions(){
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-upgrade-furniture],[data-trip-upgrade]'))return;
  clearFurnitureActions();
+ if(event.target.closest('[data-ring-ride]')){startRingRide();return;}
  const item=event.target.closest('.decor[data-room-item="furniture"]');
  if(!item||placementMode||Date.now()<suppressRoomClickUntil)return;
  showFurnitureActions(item);
@@ -2362,7 +2385,9 @@ function showFurnitureActions(item,refresh=false){
  const upgradeAttr=crafted?`data-trip-upgrade="${i}"`:`data-upgrade-furniture="${f.id}"`;
  const next=crafted?tripFurnitureEffect(f,lv+1):nextFurnitureEffect(f.id,lv);
  const clue=upgradePreview(crafted?f.art:f.id,lv,effect,next);
- const content=`<div class="compact-top"><div class="compact-profile"><span class="furniture-portrait">${art}</span><div><div class="compact-name"><h2 id="furniturePopupName">${esc(name)}</h2><b>Lv.${lv}</b></div><p class="effect-badge">${esc(effect)}</p></div></div><div class="compact-actions"><button class="text-button" aria-label="이야기 읽기" title="이야기 읽기" ${storyAttr}>${uiIcon("story")}</button></div></div>${clueNote(clue,next?'Lv.'+(lv+1):tripCopy('최고 레벨','Max level'))}${crafted?'':cushionUpgradePreview(f.id,lv)}${furnitureUpgradeRow(crafted?f.art:f.id,lv,price,upgradeAttr)}`;
+ const rider=!crafted&&f.id==='rug'&&nearbyRider();
+ const ride=rider?`<button type="button" data-ring-ride class="button secondary action-compact" translate="no">${esc(displayCopy(dustName(rider)))} · ${tripCopy('고리 타기','Ride the ring')}</button>`:'';
+ const content=`<div class="compact-top"><div class="compact-profile"><span class="furniture-portrait">${art}</span><div><div class="compact-name"><h2 id="furniturePopupName">${esc(name)}</h2><b>Lv.${lv}</b></div><p class="effect-badge">${esc(effect)}</p></div></div><div class="compact-actions"><button class="text-button" aria-label="이야기 읽기" title="이야기 읽기" ${storyAttr}>${uiIcon("story")}</button></div></div>${ride}${clueNote(clue,next?'Lv.'+(lv+1):tripCopy('최고 레벨','Max level'))}${crafted?'':cushionUpgradePreview(f.id,lv)}${furnitureUpgradeRow(crafted?f.art:f.id,lv,price,upgradeAttr)}`;
  if(refresh){
   const card=host.querySelector('#furnitureActions');
   if(card){card.innerHTML=content;return;}
@@ -3737,7 +3762,7 @@ async function updateDailySparkleUI(){
 
 function tickStarEmotion(){
  const now=Date.now();
- if(document.hidden||!userPrefs.visualEffects||placementMode||roomDrag||finishVisit||liveMotionKind()||now<nextIdleEmotion)return;
+ if(document.hidden||!userPrefs.visualEffects||placementMode||roomDrag||finishVisit||riding()||liveMotionKind()||now<nextIdleEmotion)return;
  const modalOpen=!$('#modal').classList.contains('hidden');
  if(modalOpen){
   const host=$('#modal .pet-portrait');
@@ -3763,6 +3788,7 @@ function tickStarEmotion(){
  if(playLiveMotion(host,d,kind,emotion,reduced.matches)){nextIdleEmotion=now+16000;if(returned)pendingEmotionReturn=null;else pick.commit();}
 }
 function quietStarInput(event){
+ cancelRide();
  cancelNeighbor();
  const quiet=quietInteraction(event.type,liveMotionKind(),Date.now());
  if(quiet.stop&&liveMotionKind()!=='pet')stopLiveMotion();
@@ -3771,15 +3797,15 @@ function quietStarInput(event){
 document.addEventListener('pointerdown',quietStarInput,true);
 document.addEventListener('keydown',quietStarInput,true);
 document.addEventListener('scroll',quietStarInput,{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelRoomTouch();stopLiveMotion();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelRide();cancelRoomTouch();stopLiveMotion();}});
 document.addEventListener('click',e=>{if(e.target.closest('.pet-portrait')&&liveMotionKind()!=='gift'){stopLiveMotion();nextIdleEmotion=Math.max(nextIdleEmotion,Date.now()+12000);}},true);
-systemReduced.addEventListener('change',()=>{cancelRoomTouch();stopLiveMotion()});
+systemReduced.addEventListener('change',()=>{cancelRide();cancelRoomTouch();stopLiveMotion()});
 window.addEventListener('resize',cancelNeighbor);
-window.addEventListener('pagehide',()=>{cancelRoomTouch();stopLiveMotion()});
+window.addEventListener('pagehide',()=>{cancelRide();cancelRoomTouch();stopLiveMotion()});
 // T-20: neighbours that cover each other step aside. Display only; nothing here is saved.
 function scootCrowdedStars(scene){
  const field=$('.care-mode .room-playfield');
- if(page!=='room'||!field||document.hidden||roomDrag||finishVisit||dustPopupUid!==null||liveMotionKind()||
+ if(page!=='room'||!field||document.hidden||roomDrag||finishVisit||riding()||dustPopupUid!==null||liveMotionKind()||
     field.matches('.touch-focus')||$('#furnitureActions')||!$('#modal').classList.contains('hidden'))return;
  const visible=roomResidents(state).filter(d=>starZone(d)===currentZone(state));
  tickScoot({field,selectedUid:selected()?.uid,dense:visible.length>9,language:userPrefs.language,

@@ -5268,3 +5268,12 @@ details.ui-disclosure[open] > .ui-disclosure-summary > .ui-icon { transform: rot
 
 #modal .lumi-reward-count:not([hidden]) { display:inline-block; min-width:18px; padding:2px 5px; border-radius:var(--radius-pill); background:var(--color-action-primary); color:var(--color-action-on-primary); font-size:var(--text-caption); }
 #modal .lumi-section-title { margin:0; font-size:var(--text-title-small); text-align:left; }
+
+/* QA-038: furniture card copy wraps between words instead of truncating the name or splitting a word. */
+#main #furnitureActions .compact-name h2 {max-width:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:keep-all}
+#main #furnitureActions .furniture-upgrade-row > .button {overflow-wrap:normal;word-break:keep-all}
+@media (max-width: 359px) {
+  #main #furnitureActions .furniture-upgrade-row {grid-template-columns:minmax(0,1fr)}
+}
+/* QA-040: icon-only actions in the star and furniture cards keep the 44×44px target. */
+#main #dustPopup .compact-actions button {min-width:var(--size-reading-target)}

@@ -1352,6 +1352,8 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 /* Nickname field with a suggestion button beside it. */
 #nicknameForm .nickname-row{display:flex;gap:var(--space-related)}
 #nicknameForm .nickname-row>.nickname-input{flex:1;min-width:0}
+/* QA-039: the text action under the form keeps a 44px touch row and an 8px gap from the submit button. */
+#modal #clearNickname{min-height:var(--size-reading-target);margin-top:var(--space-related)}
 #nicknameForm .nickname-row>.button{flex:none;display:inline-flex;align-items:center;gap:var(--space-related);white-space:nowrap}
 /* Keep the star and its tap target together during a single ride. */
 .care-mode .room-playfield .room-dust.ring-rider{

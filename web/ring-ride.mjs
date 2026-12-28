@@ -1,27 +1,9 @@
-// lifeScene already checks residency, favourite distance (18) and the prop's zone.
-export function ringRider(scene,visible,selectedUid){
- const riders=visible.filter(d=>{
-  const entry=scene.get(d.uid);
-  return entry?.near&&entry.profile.favorite.id==='rug';
- });
- return riders.find(d=>d.uid===selectedUid)??riders[0];
-}
-
+import {performMove} from './furniture-play.mjs?v=galaxy-stories-100-20261213';
 // The original 52 × 52 furniture art has a tilted ellipse, partly hidden by the planet.
 export function ringPoint(turn){
  const a=turn*2*Math.PI,r=-22*Math.PI/180;
  const x=22*Math.cos(a),y=6*Math.sin(a);
  return {x:26+x*Math.cos(r)-y*Math.sin(r),y:27+x*Math.sin(r)+y*Math.cos(r),depth:Math.sin(a)};
-}
-
-// Session-only. Both a requested ride and a spontaneous one leave the sky quiet.
-export function ringClock(){
- let idleAt=0,againAt=0;
- return {
-  pause(now){idleAt=now+5000;},
-  ready(now){return now>=idleAt&&now>=againAt;},
-  played(now){againAt=now+45000;}
- };
 }
 
 export function ridingScale(diameter,ringWidth){
@@ -33,7 +15,7 @@ let stop;
 export function riding(){return !!stop;}
 export function cancelRide(){stop?.();}
 
-export function rideRing(host,svg,ms,still){
+export function playAtFurniture(host,svg,ms,still,id){
  cancelRide();
  if(!host.isConnected||!ms)return;
  if(still){
@@ -45,6 +27,12 @@ export function rideRing(host,svg,ms,still){
  const matrix=svg?.getScreenCTM();
  if(!matrix)return;
  host.classList.add('ring-rider','greeting-smile');
+ host.dataset.playingAt=id;
+ if(id!=='rug'){
+  const clear=performMove(host,svg,id,ms,cancelRide);
+  stop=()=>{stop=null;clear();delete host.dataset.playingAt;host.classList.remove('ring-rider','greeting-smile');};
+  return;
+ }
  const body=host.querySelector('.dust-body').getBoundingClientRect();
  const x=body.left+body.width/2,y=body.top+body.height/2;
  const lift=host.querySelector('.dust-lift');
@@ -76,6 +64,7 @@ export function rideRing(host,svg,ms,still){
  const rim=svg.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration,easing:'ease-in-out'});
  stop=()=>{
   stop=null;
+  delete host.dataset.playingAt;
   orbit.onfinish=null;
   orbit.cancel();size.cancel();rim.cancel();
   host.classList.remove('ring-rider','greeting-smile');

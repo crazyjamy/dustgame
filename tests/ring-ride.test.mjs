@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState} from '../web/dust-engine.mjs';
 import {lifeScene} from '../web/dust-life.mjs';
-import {ringPoint,ringRider,ringClock,ridingScale} from '../web/ring-ride.mjs';
+import {ringPoint,ridingScale} from '../web/ring-ride.mjs';
+
+import {playDirector,playOptions,playIds,playCopy} from '../web/furniture-play.mjs';
+import {DUSTS} from '../web/dust-data.mjs';
+import {FURNITURE} from '../web/economy.mjs';
+import {FAVORITES,personality} from '../web/dust-life.mjs';
 
 function setup(){
  const s=createState();
@@ -10,7 +15,7 @@ function setup(){
  s.roomPositions.dust[1]={x:68,y:66};
  return s;
 }
-const pick=s=>ringRider(lifeScene(s),s.dusts,s.selectedUid);
+const pick=(s,uid=s.selectedUid)=>playDirector().choose(playOptions(lifeScene(s),[{id:'rug',spot:{x:50,y:66}}]),uid)?.d;
 test('the existing 18-unit favourite radius includes its boundary',()=>{
  const s=setup();
  assert.equal(pick(s).uid,1);
@@ -23,13 +28,13 @@ test('stored, absent, other-zone and different favourite stars do not ride',()=>
   assert.equal(pick(s),undefined);
  }
 });
-test('one selected rider, falling back to visible order without editing the state',()=>{
+test('one selected rider, falling back to nearest without editing the state',()=>{
  const s=setup();
  s.dusts.push({...s.dusts[0],uid:2});s.roomPositions.dust[2]={x:42,y:66};
  s.selectedUid=2;
  const before=structuredClone(s);
  assert.equal(pick(s).uid,2);
- assert.equal(ringRider(lifeScene(s),s.dusts,3).uid,1);
+ assert.equal(pick(s,3).uid,2);
  assert.deepEqual(s,before);
 });
 test('a closed lap follows the original tilted ring',()=>{
@@ -38,17 +43,44 @@ test('a closed lap follows the original tilted ring',()=>{
  assert.ok(ringPoint(0).y<ringPoint(.5).y);
  assert.ok(Math.abs(Math.hypot(ringPoint(0).x-26,ringPoint(0).y-27)-22)<1e-6);
 });
-test('interaction renews the quiet period and either kind of ride delays autoplay',()=>{
- const clock=ringClock();
+test('one clock across all props, including manual play and switching zones',()=>{
+ const clock=playDirector();
  clock.pause(1000);
- assert.equal(clock.ready(5999),false);
+ assert.equal(clock.ready(10999),false);
  clock.pause(4000);
- assert.equal(clock.ready(8999),false);
- assert.equal(clock.ready(9000),true);
- clock.played(9000);
- clock.pause(14000);
- assert.equal(clock.ready(53999),false);
- assert.equal(clock.ready(54000),true);
+ assert.equal(clock.ready(13999),false);
+ assert.equal(clock.ready(14000),true);
+ clock.played(14000,{id:'lamp',d:{uid:1}});
+ clock.pause(18000);
+ assert.equal(clock.ready(133999),false);
+ assert.equal(clock.ready(134000),true);
+});
+test('all 50 species keep exactly their favourite and all 23 props have distinct actions',()=>{
+ const spot={x:50,y:66};
+ const ids=[...FURNITURE.map(f=>f.id),'trip-0','trip-1','trip-2'];
+ assert.deepEqual(new Set(playIds),new Set(ids));
+ for(const lang of [(ko,en)=>ko,(ko,en)=>en])assert.equal(new Set(ids.map(id=>playCopy(id,lang))).size,23);
+ assert.equal(DUSTS.length,50);
+ for(const {id} of DUSTS){
+  const s=setup();s.dusts[0].id=id;s.decorations=FAVORITES.map(f=>f.id);
+  s.roomPositions.furniture=Object.fromEntries(s.decorations.map(f=>[f,spot]));
+  const opts=playOptions(lifeScene(s),ids.map(id=>({id,spot})));
+  assert.equal(opts.length,14);
+  assert.equal(opts[0].id,personality(id).favorite.id);
+  assert.deepEqual(playOptions(lifeScene(s),[{id:'trip-0',spot:{x:12,y:80}}]),[]);
+ }
+});
+test('a duplicate does not monopolize a single prop or push other props out',()=>{
+ const clock=playDirector();
+ const choices=[1,2,3].map(uid=>({id:'rug',d:{uid,id:'crumb'},distance:uid}));
+ choices.push({id:'plant',d:{uid:4,id:'sprout'},distance:5});
+ const turns=[];
+ for(let n=0;n<6;n++){
+  const choice=clock.choose(choices);
+  turns.push(choice.d.uid);clock.played(n*120000,choice);
+ }
+ assert.deepEqual(turns,[1,4,2,4,3,4]);
+ assert.equal(clock.choose(choices.slice(0,3),2).d.uid,2);
 });
 test('the art shrinks to fit the rim and retains a readable minimum',()=>{
  assert.equal(ridingScale(20,100),.64);

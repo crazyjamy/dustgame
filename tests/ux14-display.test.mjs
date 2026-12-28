@@ -96,7 +96,7 @@ test('T-23 별 도감은 만난 별과 미발견 별을 같은 칸에 번호순�
  ctx.dustFilter='grown';assert.deepEqual(ids(),['s4']);
  assert.match(src,/dustFilter='all'/);
  const css=readFileSync(new URL('../web/collection-layout.css',import.meta.url),'utf8');
- assert.match(css,/#main :is\(#dustFilterResults,#postcardKindPanel\) \.dust-grid \{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(css,/#main #dustFilterResults \.dust-grid \{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
 test('UX 14-2 재방문 때 생활 수첩을 자동으로 열지 않고 토스트로 알리며 모인 반짝이를 함께 알린다',()=>{

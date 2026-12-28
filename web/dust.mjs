@@ -2064,7 +2064,8 @@ document.addEventListener('change', event => {
  const field = event.target;
  if (field.id !== 'postcardPlace') return;
  postcardRoute = field.value;
- $('#postcardDex').innerHTML = renderPostcardDex();
+ $('#postcardFilters').innerHTML = renderPostcardFilters();
+ $('#postcardResults').innerHTML = renderPostcardResults();
  enterSections($('#postcardResults'));
 });
 document.addEventListener('click', event => {
@@ -4279,30 +4280,32 @@ function postcardPaper(p, isNew = false) {
  });
 }
 function postcardBook(kind='adventure'){postcardKind=kind;postcardRoute=null;postcardFilter='all';albumPage=0;collectionTab='postcards';go('collection');}
-// 엽서도 별 도감과 같은 정사각형 칸에 담는다. 엽서 제목은 칸을 누르면 여는 엽서에서 본다.
-function postcardThumb({kind, id, title, art, caption, num=''}) {
+// 도감처럼 늘어놓되 칸은 엽서 모양이다. 우표 자리에 보낸 별을, 아래 줄에 이름을 적는다.
+function postcardThumb({kind, id, title, art, caption, color, num='', isNew=false}) {
  const action = {adventure:'data-postcard', monthly:'data-month-card', nari:'data-nari-observe',homecoming:'data-homecoming-letter'}[kind];
- const label=[num,title,caption].filter(Boolean).join(' · ');
- return `<button type="button" class="dust-card dust-tile" data-card-surface="card" ${action}="${esc(id)}" aria-label="${esc(label)}">${num?`<span class="card-num" data-card-part="meta">${num}</span>`:''}${art}<span class="card-name">${esc(kind==='adventure'?caption:title)}</span></button>`;
+ const label=[isNew?tripCopy('새 엽서','New postcard'):'',num,title,caption].filter(Boolean).join(' · ');
+ const name=kind==='adventure'?caption:title,corner=isNew?tripCopy('새 엽서','New'):kind==='adventure'?num:caption;
+ return `<button type="button" class="mini-postcard${isNew?' is-new':''}" data-card-surface="card" ${action}="${esc(id)}" aria-label="${esc(label)}"${color?` style="--record-color:${color}"`:''}><small data-card-part="meta">${esc(corner||'')}</small><span class="postcard-stamp" aria-hidden="true">${art}</span><b data-card-part="title">${esc(name)}</b></button>`;
 }
-const tileArt=art=>`<span class="tile-art" aria-hidden="true">${art}</span>`;
 const dexNumber=d=>String(DUSTS.indexOf(d)+1).padStart(2,'0');
 function adventurePostcardThumb(p) {
  const star = getDust(p.dustId);
  return postcardThumb({kind:'adventure', id:p.id, title:p.title, art:speciesPortrait(p.dustId),
-  caption:displayCopy(star.name), num:dexNumber(star)});
+  caption:displayCopy(star.name), color:star.color, num:dexNumber(star)});
 }
+// 못 모은 엽서는 자리만 보여 주고 누를 수 없다.
 function missingPostcardTile(d) {
- const known=knownDust(state,d.id),num=dexNumber(d),name=known?esc(displayCopy(d.name)):'';
- const label=[num,name||tripCopy('아직 만나지 못한 별','Not yet met'),tripCopy('미수집 엽서 · 단서 보기','Missing postcard · View clue')].join(' · ');
- return `<button type="button" class="dust-card undiscovered dust-tile" data-card-surface="muted" data-detail="${d.id}" aria-label="${label}"><span class="card-num" data-card-part="meta">${num}</span>${dustArt(d.id,2,'silhouette',5)}${name?`<span class="card-name">${name}</span>`:''}</button>`;
+ const num=dexNumber(d),name=knownDust(state,d.id)?esc(displayCopy(d.name)):'';
+ const label=[num,name||tripCopy('아직 만나지 못한 별','Not yet met'),tripCopy('미수집 엽서','Missing postcard')].join(' · ');
+ return `<div class="mini-postcard is-missing" role="img" aria-label="${label}"><small data-card-part="meta">${num}</small><span class="postcard-stamp"></span><b data-card-part="title">${name}</b></div>`;
 }
 
 function renderPostcards() {
  if(postcardKind==='visits'&&state.roomLevel<guestLevel)postcardKind='adventure';
  const monthlyCards = completedPostcards(state,today());
  const finalCards = Object.entries(state.finalObservations||{}).sort((a,b)=>b[1].at-a[1].at);
- const nariCards = prologueText.slice(0,state.nariObservation);
+ // 나리가 새로 보낸 엽서도 이야기 엽서 안에 넣고, 탭에는 점으로 알린다.
+ const nariCards = prologueText.slice(0,state.nariObservation+1),nariNew=state.nariObservation<prologueText.length;
  const kinds = [
   ['adventure',tripCopy('모험 엽서','Places'),tripCopy('모험 엽서','Expedition postcards')],
   ['story',tripCopy('이야기 엽서','Stories'),tripCopy('이야기 엽서','Story postcards')],
@@ -4311,28 +4314,28 @@ function renderPostcards() {
  ];
  if(state.roomLevel>=guestLevel)kinds.push(['visits',tripCopy('손님','Guests')]);
  const tabs = kinds.map(([kind,label,fullLabel=label]) => {
-  const active = kind === postcardKind;
-  return `<button type="button" role="tab" id="postcard-tab-${kind}" data-postcard-kind="${kind}" aria-label="${fullLabel}" aria-selected="${active}" aria-controls="postcardKindPanel" tabindex="${active?0:-1}"><span>${label}</span></button>`;
+  const active = kind === postcardKind,fresh=kind==='story'&&nariNew;
+  return `<button type="button" role="tab" id="postcard-tab-${kind}" data-postcard-kind="${kind}" aria-label="${fullLabel}${fresh?' · '+tripCopy('새 엽서 있음','New postcard'):''}" aria-selected="${active}" aria-controls="postcardKindPanel" tabindex="${active?0:-1}"><span>${label}</span>${fresh?'<i class="unread-dot" aria-hidden="true"></i>':''}</button>`;
  }).join('');
- return `${nariPostcardSection()}<div class="postcard-type-switch album-filters" role="tablist" aria-label="${tripCopy('추억 앨범','Memories')}">${tabs}</div>
+ return `<div class="postcard-type-switch album-filters" role="tablist" aria-label="${tripCopy('추억 앨범','Memories')}">${tabs}</div>
  <section id="postcardKindPanel" role="tabpanel" aria-labelledby="postcard-tab-${postcardKind}">${postcardKind==='story'?storyPostcardList(nariCards,monthlyCards,finalCards):postcardKind==='adventure'?adventurePostcardList():albumRecords(postcardKind)}</section>`;
 }
 function storyPostcardList(nariCards,monthlyCards,finalCards) {
- const sections=[];
+ const sections=[homecomingSection()].filter(Boolean);
  if(nariCards.length){
   const cards=nariCards.map(([ko,en],i)=>postcardThumb({
-   kind:'nari',id:String(i+1),title:tripCopy(ko,en),art:tileArt(furnitureArt(i===0?'candle':'basket'))
+   kind:'nari',id:String(i+1),title:tripCopy(ko,en),art:furnitureArt(i===0?'candle':'basket'),isNew:i>=state.nariObservation
   })).join('');
-  sections.push(`<section class="route-postcards"><h2 data-section-title>${tripCopy('나리의 관측','Nari’s observations')} <small data-card-part="meta">${nariCards.length}/${prologueText.length}</small></h2>
-   <div class="dust-grid">${cards}</div></section>`);
+  sections.push(`<section class="route-postcards"><h2 data-section-title>${tripCopy('나리의 관측','Nari’s observations')} <small data-card-part="meta">${state.nariObservation}/${prologueText.length}</small></h2>
+   <div class="postcard-grid is-story">${cards}</div></section>`);
  }
  if(monthlyCards.length){
-  const cards=monthlyCards.map(({story,sender})=>postcardThumb({
-   kind:'monthly',id:story.id,title:story.name,art:tileArt(monthly.storyIcon(story)),
-   caption:displayCopy(sender)
+  const cards=monthlyCards.map(({story,sender,starId})=>postcardThumb({
+   kind:'monthly',id:story.id,title:story.name,art:monthly.storyIcon(story),
+   caption:displayCopy(sender),color:getDust(starId)?.color
   })).join('');
   sections.push(`<section class="route-postcards"><h2 data-section-title>${tripCopy('별자리','Constellations')} <small data-card-part="meta">${monthlyCards.length}</small></h2>
-   <div class="dust-grid">${cards}</div></section>`);
+   <div class="postcard-grid is-story">${cards}</div></section>`);
  }
  if(finalCards.length){
   sections.push(`<section class="route-postcards"><h2 data-section-title>${finalTitle()}</h2>${archivedPostcards(finalCards)}</section>`);
@@ -4344,8 +4347,8 @@ function homecomingSection(){
  const letter=state.roomMemory?.homecomingLetter;
  if(!letter)return '';
  const star=getDust(letter.dustId);
- const card=postcardThumb({kind:'homecoming',id:'first',title:homecomingTitle(),art:speciesPortrait(star.id),caption:letter.nickname||displayCopy(star.name)});
- return `<section class="route-postcards"><h2 data-section-title>${tripCopy('첫 귀환 기념 엽서','First homecoming postcard')}</h2><div class="dust-grid">${card}</div></section>`;
+ const card=postcardThumb({kind:'homecoming',id:'first',title:homecomingTitle(),art:speciesPortrait(star.id),caption:letter.nickname||displayCopy(star.name),color:star.color});
+ return `<section class="route-postcards"><h2 data-section-title>${tripCopy('첫 귀환 기념 엽서','First homecoming postcard')}</h2><div class="postcard-grid is-story">${card}</div></section>`;
 }
 function openHomecomingLetter(){
  const letter=state.roomMemory?.homecomingLetter;
@@ -4364,22 +4367,21 @@ function adventurePostcardList() {
  ];
  const options=places.map(([id,name,count,total])=>
   `<option value="${id}" ${id===postcardRoute?'selected':''}>${esc(name)} · ${count}/${total}</option>`).join('');
- return `${homecomingSection()}<div class="postcard-controls">
+ // 필터를 먼저 그려야 쓸 수 없는 필터가 전체로 돌아간 뒤 칸을 그린다.
+ const filters=renderPostcardFilters();
+ return `<div class="postcard-controls">
  <div class="postcard-place"><div class="select-field">
   <select id="postcardPlace" aria-label="${tripCopy('장소','Place')}">${options}</select>
- </div></div></div>
- <div id="postcardDex">${renderPostcardDex()}</div>`;
+ </div></div>
+ <div id="postcardFilters">${filters}</div></div>
+ <div id="postcardResults">${renderPostcardResults()}</div>`;
 }
-function renderPostcardDex() {
+function renderPostcardFilters() {
  const groups=postcardRoutes().map(q=>routeCollection(state,q.id));
- const got=groups.reduce((n,g)=>n+g.letters.length,0),missing=groups.reduce((n,g)=>n+g.missing.length,0);
- const filters=[['all',tripCopy('전체','All'),got+missing]];
- if(got)filters.push(['got',tripCopy('수집','Collected'),got]);
- if(missing)filters.push(['missing',tripCopy('미수집','Missing'),missing]);
- // 한쪽뿐이면 전체와 같으므로 고를 필요가 없다.
- const useful=Boolean(got&&missing);
- if(!useful)postcardFilter='all';
- return `${useful?choiceFilters({label:tripCopy('엽서 필터','Postcard filter'),className:'collection-filters dust-filters',attribute:'data-postcard-filter',resultsId:'postcardResults',selected:postcardFilter,choices:filters}):''}<div id="postcardResults">${renderPostcardResults()}</div>`;
+ // 한쪽뿐이면 전체와 같으므로 고를 필요가 없다. 수는 장소 이름 옆에 있다.
+ if(!groups.some(g=>g.letters.length)||!groups.some(g=>g.missing.length)){postcardFilter='all';return '';}
+ return choiceFilters({label:tripCopy('엽서 필터','Postcard filter'),className:'album-choice',attribute:'data-postcard-filter',resultsId:'postcardResults',selected:postcardFilter,
+  choices:[['all',tripCopy('전체','All')],['got',tripCopy('수집','Collected')],['missing',tripCopy('미수집','Missing')]]});
 }
 function routeLockHint(id){
  const rank=routeUnlockLevel(id);
@@ -4395,7 +4397,7 @@ function renderPostcardResults() {
   if(!cards)return '';
   const heading=postcardRoute==='all'?`<h2 data-section-title>${displayCopy(route.name)} <small data-card-part="meta">${letters.length}/${DUSTS.length}</small></h2>`:'';
   const locked=postcardRoute!=='all'||routeUnlocked(state,route.id)?'':postcardEmptyNote(routeLockHint(route.id));
-  return `<section class="route-postcards">${heading}${locked}<div class="dust-grid">${cards}</div></section>`;
+  return `<section class="route-postcards">${heading}${locked}<div class="postcard-grid">${cards}</div></section>`;
  }).join('');
  if(groups.some(group=>group.letters.length))return sections;
  // 한 장도 없으면 받는 방법을 먼저 알려 준다.
@@ -4533,13 +4535,6 @@ function sparkleTask(){
  if(state.starTrips?.trip||state.adventures.length||state.deskRun)return {cta:'탐험 수첩 열기',run:openAdventures};
  if(state.dusts.some(d=>d.stored))return {cta:'보관함 열기',run:openStorage};
  return {cta:'새 별 만나기',run:openMix};
-}
-function nariPostcardSection(){
- const nextStory=prologueText[state.nariObservation];
- if(!nextStory)return '';
- return `<section class="nari-postcard" aria-labelledby="nari-postcard-title">
- <h3 data-section-title id="nari-postcard-title">${tripCopy('나리의 관측 엽서','Nari’s observing postcard')}</h3>
- <button class="button secondary full" data-nari-observe="${state.nariObservation+1}">${tripCopy(nextStory[0],nextStory[1])}</button></section>`;
 }
 function goalPanelContent(){
  const rewards=readyMissionRewards();

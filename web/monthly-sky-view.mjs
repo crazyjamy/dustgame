@@ -16,7 +16,7 @@ export function monthlyViews({esc,copy=(ko)=>ko}) {
   const cover = (s, showMotif) => '<div class="month-cover"><span aria-hidden="true">'+stamps[s.id]+'</span><b>'+esc(s.name)+'</b>'+(showMotif?'<p>'+esc(s.motif)+'</p>':'')+'</div>';
   function storyIcon(s) {
     const figure = postcardFigure(s.name);
-    return figure ? art(figure, figure[1].length) : (stamps[s.id] || '✧');
+    return figure ? art(figure, figure[1].length, true) : (stamps[s.id] || '✧');
   }
   function postcard(s, sender, portrait, color) {
     return postcardCard({title: s.name, body: s.letter, sender, portrait, color, stamp: storyIcon(s)});

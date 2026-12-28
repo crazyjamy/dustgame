@@ -53,8 +53,8 @@ test('story postcards show one empty hint or only the sections with records',asy
  const ui=await readFile(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const source=ui.slice(ui.indexOf('function storyPostcardList('),ui.indexOf('const homecomingTitle'));
  const render=new Function('tripCopy','postcardEmptyNote','postcardThumb','furnitureArt','prologueText',
-  'archivedPostcards','finalTitle','tileArt',source+';return storyPostcardList;')(
-  ko=>ko,()=>'<p>hint</p>',card=>card.title,id=>id,[1,2],()=>'<button>final</button>',()=>'마지막 관측',art=>art);
+  'archivedPostcards','finalTitle','homecomingSection','state',source+';return storyPostcardList;')(
+  ko=>ko,()=>'<p>hint</p>',card=>card.title,id=>id,[1,2],()=>'<button>final</button>',()=>'마지막 관측',()=>'',{nariObservation:1});
  assert.equal(render([],[],[]),'<p>hint</p>');
  const nari=render([['첫 별','First star'],['두 별','Two stars']],[],[]);
  assert.equal(nari.match(/나리의 관측/g).length,1);
@@ -65,23 +65,32 @@ test('story postcards show one empty hint or only the sections with records',asy
 test('모험 엽서는 도감처럼 수집과 미수집을 번호순 칸에 섞고 필터로 거른다',async()=>{
  const {readFile}=await import('node:fs/promises');
  const ui=await readFile(new URL('../web/dust.mjs',import.meta.url),'utf8');
- const source=ui.slice(ui.indexOf('function renderPostcardDex('),ui.indexOf('function routeLockHint('))+ui.slice(ui.indexOf('function renderPostcardResults('),ui.indexOf('function openPostcard('));
+ const source=ui.slice(ui.indexOf('function renderPostcardFilters('),ui.indexOf('function routeLockHint('))+ui.slice(ui.indexOf('function renderPostcardResults('),ui.indexOf('function openPostcard('));
  const DUSTS=['a','b','c'].map(id=>({id})),QUESTS=[{id:'x',name:'곳'},{id:'y',name:'먼 곳'}];
  const run=(ids,filter='all',route='x')=>new Function('DUSTS','ids','postcardFilter','postcardRoute','QUESTS',`
   const state={},tripCopy=x=>x,displayCopy=x=>x,getDust=id=>DUSTS.find(d=>d.id===id),postcardEmptyNote=x=>x,routeLockHint=()=>'잠김',routeUnlocked=(_,id)=>id==='x';
   const postcardRoutes=()=>postcardRoute==='all'?QUESTS:QUESTS.filter(q=>q.id===postcardRoute);
   const routeCollection=(_,r)=>({letters:r==='x'?ids.map(dustId=>({dustId})):[],missing:DUSTS.filter(d=>r!=='x'||!ids.includes(d.id))});
-  const adventurePostcardThumb=p=>'['+p.dustId+']',missingPostcardTile=d=>'('+d.id+')',choiceFilters=o=>o.choices.map(c=>c[1]+c[2]).join('/')+'|'+o.selected+'|';
-  ${source};return renderPostcardDex();`)(DUSTS,ids,filter,route,QUESTS);
+  const adventurePostcardThumb=p=>'['+p.dustId+']',missingPostcardTile=d=>'('+d.id+')',choiceFilters=o=>o.choices.map(c=>c[1]).join('/')+'|'+o.selected+'|';
+  ${source};return renderPostcardFilters()+renderPostcardResults();`)(DUSTS,ids,filter,route,QUESTS);
  const tiles=html=>(html.match(/\[\w\]|\(\w\)/g)||[]).join('');
- assert.match(run(['b']),/^전체3\/수집1\/미수집2\|all\|/);
+ assert.match(run(['b']),/^전체\/수집\/미수집\|all\|/);
  assert.equal(tiles(run(['b'])),'(a)[b](c)');
  assert.equal(tiles(run(['c','b'],'got')),'[b][c]');
  assert.equal(tiles(run(['b'],'missing')),'(a)(c)');
  assert.doesNotMatch(run(['b']),/랜덤 탐험/);
  const none=run([],'got');
- assert.doesNotMatch(none,/수집0|\|got/);assert.equal(tiles(none),'(a)(b)(c)');assert.match(none,/랜덤 탐험/);
+ assert.doesNotMatch(none,/수집|\|got/);assert.equal(tiles(none),'(a)(b)(c)');assert.match(none,/랜덤 탐험/);
  assert.match(run([],'all','y'),/잠김/);
  assert.equal(tiles(run(['a','b','c'],'missing')),'[a][b][c]','다 모으면 필터를 숨기고 전체를 보인다');
  assert.equal(tiles(run(['b'],'got','all')),'[b]');
+});
+
+test('못 모은 엽서는 누를 수 없는 빈 엽서로만 보인다',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const ui=await readFile(new URL('../web/dust.mjs',import.meta.url),'utf8');
+ const source=ui.slice(ui.indexOf('function missingPostcardTile('),ui.indexOf('function renderPostcards('));
+ const tile=known=>new Function('knownDust','state','dexNumber','esc','displayCopy','tripCopy',source+';return missingPostcardTile({id:"a",name:"솔라"});')(()=>known,{},()=>'01',x=>x,x=>x,x=>x);
+ assert.doesNotMatch(tile(true),/<button|data-detail/);assert.match(tile(true),/솔라/);
+ assert.doesNotMatch(tile(false),/솔라/,'미발견 별의 이름은 드러내지 않는다');
 });

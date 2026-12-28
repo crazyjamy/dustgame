@@ -1,3 +1,4 @@
+import {nameIdeas} from './name-ideas.mjs?v=galaxy-stories-100-20261213';
 import {cancelScoot,shownSpot,tickScoot} from './room-scoot.mjs?v=public-growth35-20261215';
 import {storageSearchField,bindStorageSearch} from './storage-search.mjs?v=public-growth35-20261215';
 import {updateMoa} from './moa-gestures.mjs?v=public-growth35-20261215';
@@ -130,7 +131,8 @@ try {
  else {try{state=migrateCats(gameStorage().getItem('meow-mix-v2'));}catch{state=createState();}}
 }catch{state=createState();}
 let userPrefs=loadPreferences(readLocal(PREFS_KEY),previewEnabled||!!readLocal(KEY)),introOpen=false,trackIntroClose=false;
-protectPlayerNames(() => [...state.dusts,...Object.values(state.finalObservations||{}).flatMap(a=>[a,...(a.companions||[])])].map(d => d.nickname).filter(Boolean));
+const playerNames=()=>[...state.dusts,...Object.values(state.finalObservations||{}).flatMap(a=>[a,...(a.companions||[])])].map(d => d.nickname).filter(Boolean);
+protectPlayerNames(playerNames);
 setStoryFormatter(displayCopy);
 const isNativeApp = globalThis.Capacitor?.isNativePlatform();
 const isIOSApp = globalThis.Capacitor?.getPlatform() === 'ios';
@@ -4505,7 +4507,23 @@ async function placeFavorite(uid){
  go('room');
  document.querySelector(`[data-dust="${uid}"]`)?.scrollIntoView({block:'center',behavior:targetScrollBehavior(document.documentElement)});
 }
-function nicknameDialog(uid){const d=state.dusts.find(d=>d.uid===uid);if(!d||level(d.xp)<5)return;storyModal('nickname',()=>nicknameDialog(uid),'너만의 작은 이름',`<p>${esc(getDust(d.id).name)}에게 불러줄 별명을 지어주세요.<br>같은 종류도 각각 다른 이름을 가질 수 있어요.</p><form id="nicknameForm"><label class="nickname-label" for="nicknameInput">별명 · 최대 12자</label><input id="nicknameInput" class="nickname-input" value="${esc(d.nickname||'')}" autocomplete="off" placeholder="예: 몽실이"><p id="nicknameError" role="status"></p><button class="button primary full" type="submit">이 이름으로 부르기</button></form><button class="text-button" id="clearNickname">원래 이름으로 돌아가기</button>`,()=>{const input=$('#nicknameInput');input.focus();input.select();$('#nicknameForm').onsubmit=e=>{e.preventDefault();const r=renameDust(state,uid,input.value);if(!r.ok){$('#nicknameError').textContent=r.message;return;}save();close();render();toast(r.name+'! 반가워.');};$('#clearNickname').onclick=()=>{renameDust(state,uid,'');save();close();render();};});}
+// Suggestions only fill the field. The nickname changes when the player saves it.
+function bindNameIdeas(star,input){
+ const button=$('#suggestNickname'),note=$('#nicknameError');
+ const ideas=()=>nameIdeas(star.id,{language:userPrefs.language,used:playerNames()});
+ let queue=[];
+ button.onclick=()=>{
+  if(document.activeElement===input)input.blur();
+  const other=name=>name!==input.value.trim();
+  if(!queue.some(other))queue=ideas();
+  const at=queue.findIndex(other);
+  if(at<0){button.disabled=true;note.textContent=tripCopy('추천할 이름을 모두 쓰고 있어요. 직접 지어 주세요.','You’ve used every suggestion. Try writing your own.');return;}
+  [input.value]=queue.splice(at,1);
+  note.textContent=tripCopy('‘'+input.value+'’ 어때요? 아래 버튼을 눌러야 별명이 바뀌어요.','How about “'+input.value+'”? Use the button below to save it.');
+ };
+ input.oninput=()=>{note.textContent='';};
+}
+function nicknameDialog(uid){const d=state.dusts.find(d=>d.uid===uid);if(!d||level(d.xp)<5)return;storyModal('nickname',()=>nicknameDialog(uid),'너만의 작은 이름',`<p>${esc(getDust(d.id).name)}에게 불러줄 별명을 지어주세요.<br>같은 종류도 각각 다른 이름을 가질 수 있어요.</p><form id="nicknameForm"><label class="nickname-label" for="nicknameInput">별명 · 최대 12자</label><div class="nickname-row"><input id="nicknameInput" class="nickname-input" value="${esc(d.nickname||'')}" autocomplete="off" placeholder="예: 몽실이" aria-describedby="nicknameError"><button class="button secondary action-compact" id="suggestNickname" type="button" aria-label="${tripCopy('별명 추천받기','Suggest a nickname')}">${uiIcon('dice')}${tripCopy('추천','Suggest')}</button></div><p id="nicknameError" role="status"></p><button class="button primary full" type="submit">이 이름으로 부르기</button></form><button class="text-button" id="clearNickname">원래 이름으로 돌아가기</button>`,()=>{const input=$('#nicknameInput');input.focus();input.select();bindNameIdeas(d,input);$('#nicknameForm').onsubmit=e=>{e.preventDefault();const r=renameDust(state,uid,input.value);if(!r.ok){$('#nicknameError').textContent=r.message;return;}save();close();render();toast(r.name+'! 반가워.');};$('#clearNickname').onclick=()=>{renameDust(state,uid,'');save();close();render();};});}
 
 function characterFace(id){const c=characterProfile(id),left='<ellipse cx="41" cy="48" rx="2.5" ry="3.6"/>',right='<ellipse cx="59" cy="48" rx="2.5" ry="3.6"/>',closed='<path d="M37 47Q41 52 45 47M55 47Q59 52 63 47" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',wink='<path d="M55 48Q59 53 63 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>';
  return `<svg class="character-face" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor">${c.face==='wink'?left+wink:c.face==='blush'?left+right:closed}${c.face==='blush'?'<g opacity=".28"><ellipse cx="33" cy="55" rx="5" ry="2.5"/><ellipse cx="67" cy="55" rx="5" ry="2.5"/></g>':''}${c.face==='sleep'?'<ellipse cx="50" cy="59" rx="2.5" ry="2"/>':'<path d="M45 57Q50 63 55 57" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>'}</g></svg>`;}

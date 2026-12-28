@@ -48,6 +48,7 @@ const paths = {
  gold: '<circle cx="12" cy="12" r="9"/><circle data-motion="tile" cx="12" cy="12" r="5.5" fill="currentColor" stroke="none"/>',
  sparkle: '<path data-motion="glint" d="M12 2q1 8 10 10-9 2-10 10-1-8-10-10 9-2 10-10Z"/>',
  close: '<path data-motion="turn" d="m6 6 12 12M18 6 6 18"/>',
+ dice: '<g data-motion="rotate"><rect x="3" y="3" width="18" height="18" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/></g></g>',
  edit: '<path data-motion="write" d="m16 3 5 5L8 21l-6 1 1-6L16 3Zm-2 3 5 5"/>',
  eye: visibilityEye(false),
  eyeOff: visibilityEye(true),

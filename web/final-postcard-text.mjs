@@ -139,7 +139,7 @@ export default {
       "title": "A Job for the Little Lamp",
       "story": "While looking for Sirius’s faint companion, Sirion shifted the lamp a little farther from the map. A pale dot appeared where the glare had been. The newcomer pulled the lamp close and lit the step at your feet.",
       "front": "Put that tiny dot on the map, too.",
-      "back": "There’s a step here. Look down when you climb off.",
+      "back": "There’s a step here. Watch your feet on the way down.",
       "note": "Bright Sirius A has a much fainter companion, the white dwarf Sirius B. In a photograph of the pair, Sirius B can look like a tiny speck beside its neighbor."
     }
   },
@@ -430,7 +430,7 @@ export default {
       "name": "Solar Core",
       "title": "Before the Cups Cool",
       "story": "After drawing the energy that comes from the Sun’s center, Solar Core set down the pencil and filled two cups. There wasn’t a joke tucked underneath either of them today. The newcomer leaned between the cups and nudged the warmer one your way.",
-      "front": "I couldn’t think what to say, so I made tea.",
+      "front": "I couldn’t think of anything to say, so I made tea.",
       "back": "This one’s warmer. It’s yours.",
       "note": "In the Sun’s core, hydrogen nuclei fuse to form helium and release energy. This is what allows the Sun to shine for so long."
     }
@@ -479,7 +479,7 @@ export default {
       "title": "After the Big Lamp Went Out",
       "story": "When the big lamp went out, a small light came into view. White Dwarf finished the postcard’s last letter by that glow. The newcomer read it all and flashed once in reply.",
       "front": "It was still warm enough to write this last bit.",
-      "back": "Read it. Can you see my light, too?",
+      "back": "I read it all. Can you see my light, too?",
       "note": "When a Sun-like star sheds its outer layers, its hot core can remain as a white dwarf. It gives off stored heat and cools over a very long time."
     }
   },
@@ -719,7 +719,7 @@ export default {
       "title": "A Line Under the Teacup",
       "story": "When Lyra lifted the teacup, Europa’s reddish-brown line came back into view. It stopped right at the edge of the card. Much later, the newcomer turned the card over. At the very same edge, a pencil started moving again.",
       "front": "You can read the bit I hid under the cup now.",
-      "back": "Ran out of room? I’ll carry it on round the back.",
+      "back": "Ran out of room? I’ll carry it on around the back.",
       "note": "Jupiter’s moon Europa has an icy surface. Reddish-brown markings trace some of the cracks and ridges that cross it."
     }
   },
@@ -788,7 +788,7 @@ export default {
     ],
     "en": {
       "name": "Triton",
-      "title": "Round the Other Way",
+      "title": "The Other Way Around",
       "story": "Triton went once around the table and left an arrow on the postcard. Much later, the newcomer studied the arrow and set off along the opposite edge. One lap later, there underfoot was the little circle Triton had drawn at the start.",
       "front": "I went this way. I drew a circle where I started.",
       "back": "I went the other way. I ended up right on your circle!",
@@ -1005,7 +1005,7 @@ export default {
     "en": {
       "name": "Gravitational Wave",
       "title": "Two Pictures of One Moment",
-      "story": "Lumi opened two different records of a single collision. Beside them was a ripple Gravitational Wave had sketched in a cup when a door swung shut. Much later, the newcomer watched a clip of that moment, turned the card over, and drew the lamplight that had trembled on the water.",
+      "story": "Lumi opened two different records of a single collision. Beside them was Gravitational Wave’s sketch of a ripple in a cup, made the day a door swung shut. Much later, the newcomer watched a clip of that moment, turned the card over, and drew the lamplight that had trembled on the water.",
       "front": "I saw the water start to ripple.",
       "back": "I saw the lamp dance on it just then.",
       "note": "In 2017, astronomers detected gravitational waves and light from the same neutron-star merger. The two kinds of observations revealed different aspects of that event."
@@ -1055,7 +1055,7 @@ export default {
       "title": "A Bench on the Map",
       "story": "Spica drew the long curve from the Big Dipper’s handle past Arcturus. The last thing to go on the map was the bench Spica had always been too busy guiding others to sit on. The newcomer sat there first and looked up at the last star on the route.",
       "front": "This time I marked a place for us to rest, too.",
-      "back": "I can see Spica even sitting down here.",
+      "back": "Even from this seat, I can see Spica.",
       "note": "Follow the curve of the Big Dipper’s handle to find Arcturus. Continuing in that direction can help you find bright Spica in Virgo."
     }
   },
@@ -1102,7 +1102,7 @@ export default {
       "name": "Dark Nebula",
       "title": "The Patch Left Dark",
       "story": "There was a black patch in the middle of the photograph. Dark Nebula nearly wrote “nothing here” but traced its outline instead. The newcomer lifted the paper and peeped around the edge. Something could be there even when it was hidden.",
-      "front": "Even the dark patch had a shape. I drew round it.",
+      "front": "Even the dark patch had a shape. I drew around it.",
       "back": "Here I am. Lift the paper a little and you’ll see.",
       "note": "Dense dust in a dark nebula blocks light from stars behind it. Its dark outline is a clue that there is material there."
     }
@@ -1175,7 +1175,7 @@ export default {
       "title": "Two Dates on a Postcard",
       "story": "Beside the receiver, Cosmic Radio wrote two dates, “sent” and “read.” There was plenty of room on the back for the view that had changed between them. The newcomer tapped the card and wrote the first line under today’s date.",
       "front": "Whenever it gets there, I’d love to know what’s outside your window.",
-      "back": "Read it today. The clouds have just cleared here.",
+      "back": "I read it today. The clouds have just cleared here.",
       "note": "The cosmic microwave background is light that began traveling freely when the universe was about 380,000 years old. As space expanded, its wavelengths stretched into the microwaves we observe today."
     }
   },

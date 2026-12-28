@@ -3249,7 +3249,7 @@ function lifePresentation(d,scene){
  // does not start a favorite animation or claim that the furniture is present.
  const restVoice=matureRestVoice({rank,selected:active,placement:placementMode,near,pair,storyText,bond});
  const voice=early||personal||restVoice?bondCopy(bond):'';
- const classes=[...(personal?['character-active','character-'+d.id]:[]),early?'growth-bond-active':'',early&&!bond.speech?'growth-bond-narrative':'',near?'cozy':'',pair&&!personal?'social-'+pair.kind:'',r.settled?'story-settled':'',r.keepsake?'story-traveler':'',storyText||early||restVoice||personal&&active?'story-speaking':''].filter(Boolean);
+ const classes=[...(personal?['character-active','character-'+d.id]:[]),early?'growth-bond-active':'',early&&!bond.speech?'growth-bond-narrative':'',near?'cozy':'',near&&scene?.profile?.favorite.id==='rug'?'near-ring':'',pair&&!personal?'social-'+pair.kind:'',r.settled?'story-settled':'',r.keepsake?'story-traveler':'',storyText||early||restVoice||personal&&active?'story-speaking':''].filter(Boolean);
  return {classes,label:storyText?(variedStory?bondCopy(variedStory):displayCopy(storyText)):pair&&!personal?displayCopy(pair.kind==='nap'?'zzz · 함께 낮잠':'♪ 함께 놀아요'):voice};
 }
 // QA-022: the shared pickups used to sit on a fixed spot that is also the Solar Wind Detector's
@@ -3630,7 +3630,7 @@ function updateLifeView(scene=null,now=Date.now()){if(page!=='room')return;
  for(const el of document.querySelectorAll('.room-dust')){
   const context=scene.get(Number(el.dataset.dust));if(!context||el.matches('.live-emotion,.rubbing,.happy'))continue;
   const d=context.d,{classes,label}=lifePresentation(d,context);
-  for(const c of ['cozy','social-nap','social-play','character-active','growth-bond-active','growth-bond-narrative','story-settled','story-traveler','story-speaking','character-'+d.id]){
+  for(const c of ['cozy','near-ring','social-nap','social-play','character-active','growth-bond-active','growth-bond-narrative','story-settled','story-traveler','story-speaking','character-'+d.id]){
    const enabled=classes.includes(c);if(el.classList.contains(c)!==enabled)el.classList.toggle(c,enabled);
   }
   const bubble=el.querySelector('[data-life-bubble]');if(bubble&&bubble.textContent!==label)bubble.textContent=label;

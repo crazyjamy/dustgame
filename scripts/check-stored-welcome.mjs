@@ -19,6 +19,7 @@ try {
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
   async function birth(group,essence){
    await page.tap('#glowTrigger');
+   await page.tap('#mixMode');
    for(const [key,val] of Object.entries({group,rarity:'common',essence}))await page.selectOption('#pick-'+key,val);
    await page.tap('#summon');
    await page.waitForSelector('.sky-visit');

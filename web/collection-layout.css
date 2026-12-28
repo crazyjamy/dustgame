@@ -365,7 +365,21 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  font-size:var(--type-metadata);line-height:var(--line-height-150);white-space:nowrap;border-radius:var(--radius-pill);
  color:var(--color-reward);background:color-mix(in srgb,var(--color-reward) 14%,transparent);
 }
-#mixContent :is([data-bundle],[data-free-mix],[data-guide-pet]) {min-height:var(--size-reading-target)}
+/* 별 만나기: 미리보기, 재료, 큰 버튼 하나와 방식 바꾸기 순서로 둔다. */
+#mixContent .mix-action {display:grid;gap:var(--space-related);margin-block-start:var(--space-panel)}
+#mixContent .mix-action .help-text {margin:0;text-align:center}
+#mixContent .mix-action .text-button {min-height:var(--size-reading-target);justify-self:center;padding-inline:var(--space-action);font-size:var(--text-body)}
+#mixContent .mix-picker {margin-block-start:var(--space-related)}
+#mixContent .mix-picker > header {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related);min-height:var(--size-reading-target)}
+#mixContent .mix-picker h3 {margin:0;font-size:var(--type-item-title)}
+#mixContent .mix-picker h3 small {margin-inline-start:var(--space-caption);font-size:var(--type-metadata);font-weight:var(--type-weight-regular);color:var(--color-text-secondary)}
+#mixContent #recipeToggle {display:inline-flex;align-items:center;gap:var(--space-caption);min-height:var(--size-reading-target);font-size:var(--text-body)}
+#mixContent #recipeToggle .ui-icon {width:1.25rem;height:1.25rem}
+#mixContent .recipe-inputs {margin-block-start:var(--space-related)}
+#mixContent .ingredient > small {font-size:var(--type-metadata);font-variant-numeric:tabular-nums}
+#mixContent .ingredient.is-short > small {color:var(--color-reward);font-weight:var(--type-weight-bold)}
+#mixContent #mixStatus {min-height:0;text-align:center}
+#mixContent #mixStatus .ui-icon {width:1rem;height:1rem;margin:0;vertical-align:-.125em;color:var(--color-reward)}
 .goal-note {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-caption);margin:0;color:var(--color-text-secondary);font-size:var(--text-body);line-height:var(--line-height-155)}
 .goal-note .ui-icon {width:1.125rem;height:1.125rem;flex:none;color:var(--color-reward)}
 #modal .detail-collect-target [data-clear-target] {display:block;width:100%;min-height:var(--size-reading-target);text-align:center}

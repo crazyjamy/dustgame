@@ -25,6 +25,7 @@ async function check(width){
  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('.room-dust');await p.waitForTimeout(700);
  // Birth, with the nearest neighbour remembered.
  await p.tap('#glowTrigger');
+ await p.tap('#mixMode');
  for(const [k,v] of Object.entries({group:'daily',rarity:'common',essence:'moon'}))await p.selectOption('#pick-'+k,v);
  await p.tap('#summon');await p.waitForSelector('.sky-visit');
  await p.waitForTimeout(1900);await snap('birth');

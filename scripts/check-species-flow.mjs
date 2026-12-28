@@ -80,7 +80,15 @@ try{
   const mixOpen=()=>p.evaluate(()=>document.querySelector('#glowTrigger').click());
   const values=()=>p.$$eval('#mixContent select',e=>e.map(x=>x.value));
   await load(null,200);
-  await mixOpen();await p.waitForSelector('.goal-row');await snap('5-suggested');await ok('추천','#modal .goal-row');
+  const mains=()=>p.locator('#mixContent .button.primary').count();
+  await mixOpen();await p.waitForSelector('.goal-row');await snap('5-suggested');await ok('처음','#mixContent');
+  assert.equal(await mains(),1);assert.equal(await p.locator('#mixContent button').count(),3,'추천, 랜덤, 재료로 고르기');assert.equal(await p.locator('#mixContent select').count(),0);
+  await p.tap('#mixMode');await p.waitForSelector('#mixContent select');assert.equal(await p.locator('#summon:disabled').count(),1);await snap('5b-picking');await ok('재료 고르기','#mixContent');
+  await p.selectOption('#pick-group','daily');await p.selectOption('#pick-rarity','common');await p.selectOption('#pick-essence','moon');await p.waitForSelector('#summon:not(:disabled)');await snap('5c-ready');
+  await p.tap('#recipeToggle');await p.waitForSelector('#mixRecipes:not([hidden])');await snap('5d-journal');await ok('조합 수첩','#mixContent');
+  await p.tap('#mixRecipes [data-recipe="pink"]');await p.waitForSelector('#mixRecipes',{state:'hidden'});assert.deepEqual(await values(),['pop','common','spark']);
+  await p.tap('#mixMode');await p.waitForSelector('#mixContent select',{state:'detached'});assert.equal(await p.locator('#summon:not(:disabled)').count(),1);
+  await ok('추천','#modal .goal-row');
   assert.equal(await p.locator('.goal-row.is-pinned,.goal-row[data-recipe]').count(),0);
   await p.tap('.goal-row');await p.waitForSelector('#modal [data-collect-target="soot"]');
   await p.tap('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});
@@ -97,11 +105,11 @@ try{
   assert.equal(await p.locator('#goalPanel .goal-row.is-pinned').count(),1);await snap('9-nari-goal');await ok('나리 목표','#goalPanel');
   await p.tap('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});
   await mixOpen();await p.waitForSelector('.goal-row.is-pinned');
-  assert.deepEqual(await values(),['','',''],'창을 열기만 하면 랜덤이 기본이다');await snap('10-pinned');
+  assert.deepEqual(await values(),[],'창을 열기만 하면 랜덤이 기본이다');await snap('10-pinned');
   await p.tap('.goal-row');await p.waitForSelector('[data-bundle]');
   assert.deepEqual(await values(),['daily','rare','leaf']);
   assert.equal(await p.evaluate(()=>document.activeElement.hasAttribute('data-bundle')),true);
-  await snap('11-filled');await ok('별 만나기','#mixContent');
+  assert.equal(await mains(),1);await snap('11-filled');await ok('별 만나기','#mixContent');
   await p.tap('[data-bundle]');await p.waitForSelector('#summon:not(:disabled)');
   assert.deepEqual(await values(),['daily','rare','leaf']);await p.waitForSelector('[data-bundle]',{state:'detached'});
   await p.tap('#summon');
@@ -111,8 +119,8 @@ try{
   await mixOpen();await p.waitForSelector('.goal-row[data-detail="violet"]');
   // 반짝이가 모자라면 살 수 없고 별 쓰다듬기로 안내한다. 단서 창에서는 목표를 풀 수 있다.
   await load('soot',0);
-  await mixOpen();await p.tap('.goal-row');await p.waitForSelector('[data-bundle]:disabled');
-  assert.equal(await p.locator('#mixContent [data-guide-pet]').count(),1);await snap('13-short');await ok('반짝이 부족','#mixContent');
+  await mixOpen();await p.tap('.goal-row');await p.waitForSelector('#mixContent [data-guide-pet]');assert.equal(await mains(),1);
+  assert.equal(await p.locator('#mixContent [data-bundle]').count(),0);await snap('13-short');await ok('반짝이 부족','#mixContent');
   await p.tap('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});
   await p.tap('nav [data-page="collection"]');await p.tap('.dust-tile.is-goal');await p.waitForSelector('#modal [data-clear-target]');await snap('14-clue');await ok('단서','#modal .detail-collect-target');
   await p.tap('#modal [data-clear-target]');await p.waitForSelector('#modal [data-collect-target="soot"]');

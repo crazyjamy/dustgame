@@ -54,7 +54,7 @@ try{
   await check('chosen');
   assert.equal(await card.locator('.quest-supplies li').count(),3);
   await click('.nari-current-goal [data-recipe=soot]');
-  await page.locator('.goal-row.is-pinned').waitFor();
+  await page.locator('#mixStatus [data-icon=pin]').waitFor();
   await click('#modal .close');
   await click('#roomQuestGuide');
   await click('[data-nari-next]');

@@ -202,7 +202,7 @@ export default {
     },
     "sources": [
       {
-        "title": "Hubble's Slice of Sagittarius",
+        "title": "Hubble’s Slice of Sagittarius",
         "url": "https://science.nasa.gov/missions/hubble/hubbles-slice-of-sagittarius/"
       }
     ],
@@ -710,7 +710,7 @@ export default {
     },
     "sources": [
       {
-        "title": "Europa's Frozen Surface",
+        "title": "Europa’s Frozen Surface",
         "url": "https://science.nasa.gov/science-research/europas-frozen-surface/"
       }
     ],

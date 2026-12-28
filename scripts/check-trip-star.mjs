@@ -108,10 +108,23 @@ async function skies(width,left){
 async function scene(width){
  const p=await browser.newPage({viewport:{width,height:844},isMobile:width<1000,hasTouch:true,locale:'ko'});p.setDefaultTimeout(15000);
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(url+'?dev=1',{waitUntil:'domcontentloaded'});
- await p.waitForSelector('#devSceneType');await p.selectOption('#devSceneType','tripStar');
- assert.equal(await p.locator('#devSceneStar').isVisible(),false);
- await p.click('#devOpenScene');const row=p.locator('#modal .trip-star-choice');await row.waitFor();
+ const row=p.locator('#modal .trip-star-choice'),stars=[['linen',10],['pink',10],['petal',4],['soot',0]];
+ // The public site has no practice mode, so the same five stars go straight into a new save there.
+ const practice=/vercel|127\.0\.0\.1/.test(url);
+ const start=async()=>{
+  if(practice){
+   if(await p.locator('[data-dev-restart]').count())await p.locator('[data-dev-restart]').first().click();
+   else{await p.goto(url+'?dev=1',{waitUntil:'domcontentloaded'});await p.waitForSelector('#devSceneType');await p.selectOption('#devSceneType','tripStar');
+    assert.equal(await p.locator('#devSceneStar').isVisible(),false);await p.click('#devSceneForm [type="submit"], #devSceneForm .button.primary');}
+   return row.waitFor();
+  }
+  await p.goto(url,{waitUntil:'domcontentloaded'});if(await p.locator('#beginPlaying').count())await p.tap('#beginPlaying');await p.waitForTimeout(600);
+  await p.evaluate(({KEY,stars})=>{const s=JSON.parse(localStorage.getItem(KEY));s.roomLevel=10;s.dusts=[{...s.dusts[0],xp:10}];s.selectedUid=s.dusts[0].uid;s.starTrips.trip=null;
+   stars.forEach(([id,xp],i)=>s.dusts.push({uid:i+20,id,xp,nickname:'',stored:false,readStories:[]}));s.nextUid=30;localStorage.setItem(KEY,JSON.stringify(s));},{KEY,stars});
+  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('.room-dust');await p.waitForTimeout(500);
+  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.tripTab='trip';document.querySelector('#main').append(b);b.click();b.remove();});await row.waitFor();
+ };
+ await start();
  assert.match(await row.innerText(),/솔라/);await p.waitForTimeout(400);
  if(process.env.CAPTURE_DIR)await p.screenshot({path:process.env.CAPTURE_DIR+'/scene-'+width+'.png'});
  await p.click('[data-trip-who]');await p.locator('[data-trip-who-pick]').nth(1).click();await row.waitFor();
@@ -119,7 +132,7 @@ async function scene(width){
  await p.locator('#modal [data-distant-start]').first().click();await p.waitForSelector('#modal .trip-heading');
  assert.match(await p.locator('#modal .trip-heading').first().innerText(),/타이탄/);
  // The starlight window offers the same pictures and the same star row.
- await p.click('#modal .close');await p.locator('[data-dev-restart]').first().click();await row.waitFor();await p.click('#modal .close');
+ await p.click('#modal .close');await start();await p.click('#modal .close');
  await p.waitForTimeout(500);await p.evaluate(()=>document.querySelector('[data-starlight-window]').click());await p.waitForSelector('#windowStoryChoice');
  assert.equal(await p.locator('#modal .distant-tile').count(),3);
  await p.locator('#modal .distant-tile').nth(2).click();const sky=await p.locator('#modal .distant-tile[aria-pressed="true"]').getAttribute('data-distant-pick');

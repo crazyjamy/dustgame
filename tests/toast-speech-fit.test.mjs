@@ -26,3 +26,17 @@ test('토스트 폭도 글 길이에 맞추고 모바일에서 화면 폭으로 
  assert.match(read('dust.mjs'),/\$\('#toastMessage'\)\.textContent=message;\s*fitToast\(\);\s*toastCard\.classList\.add\('show'\);/);
  assert.doesNotMatch(read('galaxy-theme.css'),/#toast \{\s*inset-inline: 12px;[^}]*inline-size: auto/);
 });
+
+test('토스트가 덮는 동안 별 말풍선은 기다리고, 닫히면 돌아온다',()=>{
+ const src=read('dust.mjs');
+ assert.match(src,/toastCard\.classList\.add\('show'\);\s*holdSpeech\(\);/);
+ assert.match(src,/toastCard\.classList\.remove\('show'\);\s*holdSpeech\(\);/);
+ assert.match(read('dust-growth.css'),/body\.toast-over-speech \.room-dust\.selected \.life-bubble \{ visibility: hidden; \}/);
+});
+
+test('낮은 화면에서 별 아래 말풍선은 별 그림을 가리지 않는 만큼 올려 하단 메뉴를 피한다',()=>{
+ const src=read('dust.mjs'),fit=src.slice(src.indexOf('function fitRoomSpeech'),src.indexOf('function lifeBubble'));
+ assert.match(fit,/if\(below&&shift<=0&&nav\?\.height&&body\)\{/);
+ // 숨 쉬는 순간의 크기가 아니라 쉬는 크기로 여유를 잰다.
+ assert.match(fit,/const lift=Math\.min\(over,Math\.floor\(el\.offsetTop-foot\)-2\);/);
+});

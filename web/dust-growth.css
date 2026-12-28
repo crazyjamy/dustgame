@@ -247,6 +247,7 @@ body.modal-open .app-shell > .navigation {
     margin-block-end: var(--toast-room-lift);
   }
 }
+body.toast-over-speech .room-dust.selected .life-bubble { visibility: hidden; }
 #toastMessage { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 :root { --toast-room-lift: calc(var(--size-primary-touch-target) + 3 * var(--space-related)); }
 /* While arranging, leave the finish and preview buttons free; wider rooms never reach them. */

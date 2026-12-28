@@ -3160,7 +3160,7 @@ function expansionReceipt(previous){
  const link=storyRow({surface:'row',title:galaxyStoryTitle(story),label,action:`data-room-story="${n}"`,unread:true});
  const title=n===100?tripCopy('마지막 은하계 도착','Final galaxy reached'):tripCopy('확장 완료','Expansion complete');
  const unlocks=features.length>1?`<details class="ui-disclosure">
-  ${disclosureSummary(tripCopy('새로 열린 항목 '+features.length+'개',features.length+(features.length===1?' new unlock':' new unlocks')))}
+  ${disclosureSummary(tripCopy('새로 열린 항목 '+features.length+'개',features.length+' new unlocks'))}
   <ul class="room-next-unlocks">${features.map(item=>`<li>${item}</li>`).join('')}</ul>
  </details>`:features.length?`<p data-card-part="description">${features[0]}</p>`:'';
  return `<section data-growth-result data-card-surface="row" data-card-layout="related" tabindex="-1" aria-labelledby="growth-title">
@@ -3232,7 +3232,7 @@ function galaxyStoryRows(compact){
  const rewardRows=pending.map(c=>storyRow({...galaxyEpisode(c.level),surface:'row'}));
  if(pending.length===1)shortcuts.push(rewardRows[0]);
  if(pending.length>1)shortcuts.push(`<details class="ui-disclosure galaxy-rewards" data-story-section="galaxy-rewards">
-  ${disclosureSummary(tripCopy('받을 이야기 보상 '+pending.length+'개',pending.length+(pending.length===1?' reward available':' rewards available')))}
+  ${disclosureSummary(tripCopy('받을 이야기 보상 '+pending.length+'개',pending.length+' rewards available'))}
   ${recordGroup(rewardRows)}
  </details>`);
  const groups=galaxyStoryGroups(state).map(({lo,hi,levels,read})=>{

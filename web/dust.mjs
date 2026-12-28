@@ -4475,7 +4475,10 @@ function journalReward(entry){
  // Older wish receipts stored the credited amount in the sentence.
  return entry.earnedSparkles??(entry.kind==='wish'?Number(entry.text.match(/반짝이 (\d+)개를 나누었어요/)?.[1]||0):0);
 }
-function journalEntry(entry){
+// 문장을 여는 별. 이름이 겹치면 긴 이름을 고른다.
+function leadStar(line){return DUSTS.filter(d=>line.startsWith(d.name)).sort((a,b)=>b.name.length-a.name.length)[0];}
+function journalStarRow(art,body){return `<li class="away-story"><span class="away-story-art" aria-hidden="true">${art}</span>${body}</li>`;}
+function journalEntry(entry,compact=false){
  const labels={offline:'부재 중 이야기',postcard:'모험에서 온 소식',favorite:'오래 함께한 설치물',friend:'친구와의 발견',wish:'작은 부탁',story:'이야기 다음의 하루'};
  const reward=journalReward(entry);
  const lines=entry.text.split('\n');
@@ -4503,6 +4506,14 @@ function journalEntry(entry){
   ?stars.length===1?tripCopy(stars[0].name+'의 하루',displayCopy(stars[0].name)+'’s day'):tripCopy('부재 중 이야기','While you were away')
   :entry.title;
  const category=labels[entry.kind];
+ if(compact===true){
+  // 이전 기록: 별 옆에 설명만 둔다. 제목은 설명에 없는 내용일 때만 남긴다.
+  const routine=entry.kind==='offline',lead=routine&&leadStar(entry.text);
+  const portraits=routine?lead?speciesPortrait(lead.id):uiIcon('away'):stars.slice(0,2).map(d=>speciesPortrait(d.id)).join('')||uiIcon('story');
+  const heading=routine||entry.title==='둘이 함께한 첫 순간'?'':`<h4 class="journal-row-title">${esc(title)}</h4>`;
+  const count=entry.repeats?`<small class="journal-row-count">${tripCopy(entry.repeats+'회',entry.repeats+' times')}</small>`:'';
+  return journalStarRow(portraits,`<div class="journal-row-copy">${heading}${rows}${count}${receipt}${afterword}</div>`);
+ }
  const label=entry.repeats ? category+' · '+entry.repeats+'회' : entry.inAwaySection||title===category ? '' : category;
  return notificationRow({title,time:new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(entry.at),label,art,body:rows,receipt,actions:afterword});
 
@@ -4525,14 +4536,29 @@ async function claimJournalGifts(button){
  sounds.play('gold');
  toast(tripCopy('반짝이 '+amount+'개를 받았어요.','Collected '+amount+' sparkles.'),'sparkle');
 }
-function journalDateGroups(items,renderEntry){
+// 부재 소식은 문장마다 나누고, 같은 문장은 가장 최근 날짜에 한 번만 보이며 횟수를 센다. entries는 최신순이다.
+function journalHistoryRows(entries){
+ const seen=new Map(),rows=[];
+ for(const entry of entries){
+  if(entry.kind!=='offline'){rows.push(entry);continue;}
+  const lines=[...new Set(entry.text.split('\n'))].filter(Boolean),earned=journalReward(entry);
+  lines.forEach((text,i)=>{
+   const reward=i===lines.length-1?earned:0,prior=seen.get(text),times=entry.repeats||1;
+   if(prior){prior.repeats=(prior.repeats||1)+times;prior.earnedSparkles+=reward;return;}
+   const row={...entry,text,earnedSparkles:reward};
+   seen.set(text,row);rows.push(row);
+  });
+ }
+ return rows;
+}
+function journalDateGroups(items,renderEntry,compact=false){
   const groups=[];
   for(const item of items){
    const day=new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric'}).format(item.at);
    if(groups.at(-1)?.day!==day)groups.push({day,items:[]});
    groups.at(-1).items.push(item);
   }
-  return groups.map(({day,items})=>`<div class="journal-date-group"><h4 class="journal-date">${esc(day)}</h4>${recordGroup(items.map(renderEntry),'life-timeline notification-group')}</div>`).join('');
+  return groups.map(({day,items})=>`<div class="journal-date-group"><h4 class="journal-date">${esc(day)}</h4>${compact?`<ul class="away-stories">${items.map(item=>renderEntry(item,true)).join('')}</ul>`:recordGroup(items.map(renderEntry),'life-timeline notification-group')}</div>`).join('');
  }
 function returnGifts(offline){
  return state.dailySparkles.drops.filter(drop=>offline.some(entry=>{
@@ -4544,11 +4570,10 @@ function returnGifts(offline){
 // 자리를 비운 동안: 별마다 가장 최근 소식 한 줄만 먼저 보이고, 나머지는 접어 둔다. stories는 최신순이다.
 function awayStories(stories){
  const lines=[...new Set(stories.flatMap(e=>e.text.split('\n')))].filter(Boolean);
- const lead=line=>DUSTS.filter(d=>line.startsWith(d.name)).sort((a,b)=>b.name.length-a.name.length)[0];
  const latest=new Map();
- for(const line of lines){const key=lead(line)?.id||line;if(!latest.has(key))latest.set(key,line);}
+ for(const line of lines){const key=leadStar(line)?.id||line;if(!latest.has(key))latest.set(key,line);}
  const shown=[...latest.values()].slice(0,3),rest=lines.filter(line=>!shown.includes(line));
- const row=line=>{const star=lead(line);return `<li class="away-story"><span class="away-story-art" aria-hidden="true">${star?speciesPortrait(star.id):uiIcon('away')}</span><p class="journal-line">${esc(line)}</p></li>`;};
+ const row=line=>{const star=leadStar(line);return journalStarRow(star?speciesPortrait(star.id):uiIcon('away'),`<p class="journal-line">${esc(line)}</p>`);};
  const list=items=>`<ul class="away-stories">${items.map(row).join('')}</ul>`;
  const when=new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}).format(stories[0].at);
  const earned=stories.reduce((sum,e)=>sum+journalReward(e),0);
@@ -4562,7 +4587,7 @@ function lifeBook(){
  const stories=unread.length?unread:gifts.length?offline.slice(0,1):[];
  const news=entries.filter(e=>!e.seen&&e.kind!=='offline');
  const previous=groupJournalHistory(entries.filter(e=>e.seen&&!stories.includes(e)),stories);
- const section=(title,items,isNew)=>items.length?`<section class="journal-section${isNew?' needs-review':''}" data-card-surface="group"><h3 data-section-title>${title}</h3>${journalDateGroups(items,journalEntry)}</section>`:'';
+ const section=(title,items,isNew)=>items.length?`<section class="journal-section${isNew?' needs-review':''}" data-card-surface="group"><h3 data-section-title>${title}</h3>${journalDateGroups(isNew?items:journalHistoryRows(items),journalEntry,!isNew)}</section>`:'';
  let away='';
  if(stories.length){
   let reward='';

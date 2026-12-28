@@ -101,6 +101,9 @@ try{
   assert.equal(await p.evaluate(()=>document.activeElement.dataset.pick),'rarity');await snap('5b-picking');await ok('재료 고르기','#mixContent');
   await p.tap('#pick-daily');await p.tap('#pick-common');assert.deepEqual(await picked(),['daily','common']);
   assert.match(await p.innerText('#mixStatus'),lang==='en'?/6 matching/:/맞는 별 6종/);await p.waitForSelector('#placeMix:not(:disabled)');await snap('5b2-partial');await ok('일부만 고름','#mixContent');await p.tap('#pick-common');assert.deepEqual(await picked(),['daily'],'다시 누르면 빠진다');
+  // 희귀 재료는 정수와 함께 놓아야 한다.
+  await p.tap('#pick-legend');assert.match(await p.innerText('#mixStatus'),lang==='en'?/need an essence too/:/정수와 함께 놓아/);assert.equal(await p.locator('#placeMix:disabled').count(),1);await snap('5b3-legend');await ok('희귀만 고름','#mixContent');
+  assert.equal(await glow(),lang==='en'?'Add an essence':'정수도 고르기');await p.tap('#pick-moon');assert.match(await p.innerText('#pick-moon'),/8\s*\/\s*8/);await p.tap('#pick-moon');await p.tap('#pick-legend');assert.deepEqual(await picked(),['daily']);
   await p.tap('#pick-common');await p.tap('#pick-moon');await p.waitForSelector('#placeMix:not(:disabled)');await snap('5c-ready');await ok('재료 준비','#mixContent');
   await p.tap('#recipeToggle');await p.waitForSelector('#mixRecipes');await snap('5d-journal');await ok('조합 수첩','#mixContent');
   await p.tap('#mixRecipes [data-recipe="pink"]');await p.waitForSelector('#mixRecipes',{state:'detached'});assert.deepEqual(await picked(),['pop','common','spark']);

@@ -12,6 +12,7 @@ test('재료를 일부만 놓으면 그 재료를 가진 별만 고르게 태어
   if(count===3)continue;
   const want=DUSTS.filter(d=>(!g||d.group===g)&&(!r||d.rarity===r)&&(!e||d.essence===e));
   assert.deepEqual(mixPool(rich(),v),want);assert.ok(want.length);
+  if(r==='legend'&&!e){const s=rich(),was=JSON.stringify(s);assert.equal(checkMix(s,v).reason,'essence');assert.equal(mix(s,v,now).ok,false);assert.equal(bundleQuote(s,v,now),null);assert.equal(JSON.stringify(s),was,'재료를 쓰지 않는다');continue;}
   const born=want.map((_,i)=>{const s=rich(),m=structuredClone(s.materials);assert.ok(mix(s,v,now,()=>(i+.5)/want.length).ok);
    const cost=RARITIES.find(x=>x.id===r)?.cost??3;
    if(g)m.group[g]--;if(r)m.rarity[r]--;if(e)m.essence[e]-=cost;assert.deepEqual(s.materials,m);

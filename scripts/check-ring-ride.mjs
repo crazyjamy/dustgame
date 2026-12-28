@@ -43,19 +43,25 @@ async function check(width){
    const start=frames[1].computedOffset,end=frames.at(-2).computedOffset;
    return [start,end-start,1-end].map(f=>Math.round(f*ms));
   });
-  assert.deepEqual(times,[486,2160,486]);
+  assert.deepEqual(times,[486,2700,486]);
  }
  if(width===390||width===1280){
+  const bubble=p.locator('.room-dust.selected .life-bubble');
+  await bubble.waitFor({state:'visible',timeout:2000});
+  await bubble.waitFor({state:'hidden',timeout:4000});
   const focus=await p.evaluate(()=>document.activeElement?.id);
   await p.waitForSelector('.ring-rider');
   await checkTiming();
-  await p.waitForTimeout(990);
+  await p.waitForTimeout(1150);
   const scale=(await size())/normal;
-  assert.ok(scale>.5&&scale<.8);
+  assert.ok(scale>.44&&scale<.69);
   assert.equal(await p.evaluate(()=>document.activeElement?.id),focus);
+  assert.equal(await bubble.isVisible(),false);
   await snap('auto');
   await p.waitForSelector('.ring-rider',{state:'detached'});
   assert.equal(await size(),normal);
+  assert.equal(await bubble.isVisible(),false);
+  await snap('rest');
   assert.deepEqual(await saved(),before);
  }else if(reduce){
   assert.equal(await p.waitForSelector('.ring-rider',{timeout:8000}).catch(e=>{if(e.name!=='TimeoutError')throw e;return null}),null);
@@ -76,8 +82,8 @@ async function check(width){
   await p.waitForSelector('.ring-rider');
   const x=()=>p.locator('.room-dust').evaluate(el=>el.getBoundingClientRect().left);
   await checkTiming();
-  await p.waitForTimeout(990);assert.ok(await size()<.8*normal);const first=await x();await snap('orbit');
-  await p.waitForTimeout(1050);
+  await p.waitForTimeout(1150);assert.ok(await size()<.8*normal);const first=await x();await snap('orbit');
+  await p.waitForTimeout(1300);
   assert.ok(await x()-first>20,'one lap at '+width);
   await p.waitForSelector('.ring-rider',{state:'detached'});
   assert.deepEqual(await saved(),before);

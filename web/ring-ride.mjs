@@ -26,7 +26,7 @@ export function ringClock(){
 
 export function ridingScale(diameter,ringWidth){
  // Leave the outline visible, even for mature stars on narrower phones.
- return Math.max(.55,Math.min(.73,ringWidth*.31/diameter));
+ return Math.max(.48,Math.min(.64,ringWidth*.27/diameter));
 }
 
 let stop;
@@ -50,8 +50,8 @@ export function rideRing(host,svg,ms,still){
  const lift=host.querySelector('.dust-lift');
  const normal=parseFloat(getComputedStyle(lift).scale)||1;
  const small=normal*ridingScale(Math.max(body.width,body.height),44*Math.hypot(matrix.a,matrix.b));
- // Slow only the lap by 20%. Keep both transfers at their original duration.
- const transfer=ms*.18,lap=(ms-2*transfer)/.8;
+ // Use a full welcome beat for the lap, preserving the approach and return.
+ const transfer=ms*.18,lap=ms;
  const duration=2*transfer+lap;
  const join=transfer/duration,leave=1-join;
  const frames=[];

@@ -51,7 +51,7 @@ test('interaction renews the quiet period and either kind of ride delays autopla
  assert.equal(clock.ready(54000),true);
 });
 test('the art shrinks to fit the rim and retains a readable minimum',()=>{
- assert.equal(ridingScale(20,100),.73);
- assert.equal(ridingScale(50,100),.62);
- assert.equal(ridingScale(90,90),.55);
+ assert.equal(ridingScale(20,100),.64);
+ assert.equal(ridingScale(50,100),.54);
+ assert.equal(ridingScale(90,90),.48);
 });

@@ -639,7 +639,7 @@ document.addEventListener('click',event=>{
  else if(b.hasAttribute('data-storage-all'))openStorage();
  else if(b.dataset.visitStar){go('room');focusRoomDust(Number(b.dataset.visitStar),true);}
 });
-function storedStars(){if(storageSpecies)return speciesStars(storageSpecies);const all=state.dusts.filter(d=>d.stored);return `<section class="inventory-shelf"><div class="storage-note"><span>보관한 별 <b>${all.length}</b> / ${storageCapacity(state)}마리</span>${roomResidents(state).length?`<button type="button" id="denseDirectory" class="text-button detail-link">${tripCopy('은하계 별 찾기','Find a galaxy star')}</button>`:''}<small>${tripCopy('은하계 빈자리','Free galaxy spaces')} ${Math.max(0,roomCapacity(state)-homeCount(state))} · ${tripCopy('꺼내면 이어서 키울 수 있어요.','Resume growing when returned.')}</small></div>${pairShelf()}${storageSearchField(all.length,tripCopy,uiIcon)}${all.length?recordGroup(all.map(d=>storedCard(d,all.length>=5)),'storage-grid storage-row-group','spaced','group'):`<div class="empty-storage" data-card-surface="card"><span>${uiIcon('storage')}</span><h2 data-card-part="title">아직 쉬고 있는 별이 없어요.</h2><p data-card-part="description">별의 은하계에서 ‘보관하기’를 눌러보세요.<br>모든 성장 기록은 그대로 남아요.</p><button class="button secondary" data-card-part="action" data-page="room">별의 은하계로 →</button></div>`}</section>`;}
+function storedStars(){if(storageSpecies)return speciesStars(storageSpecies);const all=state.dusts.filter(d=>d.stored);return `<section class="inventory-shelf"><div class="storage-note"><span>보관한 별 <b>${all.length}</b> / ${storageCapacity(state)}마리</span>${roomResidents(state).length?`<button type="button" id="denseDirectory" class="text-button detail-link">${tripCopy('은하계 별 찾기','Find a galaxy star')}</button>`:''}<small>${tripCopy('은하계 빈자리','Free galaxy spaces')} ${Math.max(0,roomCapacity(state)-homeCount(state))} · ${tripCopy('꺼내면 이어서 키울 수 있어요.','Return it to the galaxy to keep growing.')}</small></div>${pairShelf()}${storageSearchField(all.length,tripCopy,uiIcon)}${all.length?recordGroup(all.map(d=>storedCard(d,all.length>=5)),'storage-grid storage-row-group','spaced','group'):`<div class="empty-storage" data-card-surface="card"><span>${uiIcon('storage')}</span><h2 data-card-part="title">아직 쉬고 있는 별이 없어요.</h2><p data-card-part="description">별의 은하계에서 ‘보관하기’를 눌러보세요.<br>모든 성장 기록은 그대로 남아요.</p><button class="button secondary" data-card-part="action" data-page="room">별의 은하계로 →</button></div>`}</section>`;}
 function renderEmptyRoom(){
  const c=counts();
  const goal=c.total===0&&Object.keys(state.departedStars||{}).length?nextGoal(state):null;
@@ -3160,7 +3160,7 @@ function expansionReceipt(previous){
  const link=storyRow({surface:'row',title:galaxyStoryTitle(story),label,action:`data-room-story="${n}"`,unread:true});
  const title=n===100?tripCopy('마지막 은하계 도착','Final galaxy reached'):tripCopy('확장 완료','Expansion complete');
  const unlocks=features.length>1?`<details class="ui-disclosure">
-  ${disclosureSummary(tripCopy('새로 열린 항목 '+features.length+'개',features.length+' new unlocks'))}
+  ${disclosureSummary(tripCopy('새로 열린 항목 '+features.length+'개',features.length+(features.length===1?' new unlock':' new unlocks')))}
   <ul class="room-next-unlocks">${features.map(item=>`<li>${item}</li>`).join('')}</ul>
  </details>`:features.length?`<p data-card-part="description">${features[0]}</p>`:'';
  return `<section data-growth-result data-card-surface="row" data-card-layout="related" tabindex="-1" aria-labelledby="growth-title">
@@ -3179,7 +3179,7 @@ function currentGalaxyDetails(r,shop=false){
  const {used,free,away}=starSpaceCounts(r);
  const title=shop?tripCopy('현재 은하계 상세','Current galaxy details'):'Lv.'+r.level+' · '+displayCopy(r.name);
  const label=shop?'':tripCopy('별 자리 ','Star spaces ')+used+' / '+r.capacity;
- const spaces=[tripCopy('빈자리 '+free,free+' free spaces'),away&&tripCopy('귀환 자리 '+away+'개 포함',away+' reserved for return'),tripCopy('설치물 자리 ','Furniture slots ')+placedCount(state)+' / '+furnitureLimit(r.level),tripCopy('보관함 '+r.storage+'자리',r.storage+' storage spaces'),tripCopy('골드 보상','Gold bonus')+' +'+r.bonus+'%',tripCopy('최고 Lv.100','Max Lv.100')];
+ const spaces=[tripCopy('빈자리 '+free,free+(free===1?' free space':' free spaces')),away&&tripCopy('귀환 자리 '+away+'개 포함',away+' reserved for return'),tripCopy('설치물 자리 ','Furniture slots ')+placedCount(state)+' / '+furnitureLimit(r.level),tripCopy('보관함 '+r.storage+'자리',r.storage+' storage spaces'),tripCopy('골드 보상','Gold bonus')+' +'+r.bonus+'%',tripCopy('최고 Lv.100','Max Lv.100')];
  return `<details class="ui-disclosure rooms-intro galaxy-current" data-card-surface="row">${disclosureSummary(title,label)}<p data-card-part="meta">${spaces.filter(Boolean).join(' · ')}</p></details>`;
 }
 function expansionCard(r,next,steps){
@@ -3232,7 +3232,7 @@ function galaxyStoryRows(compact){
  const rewardRows=pending.map(c=>storyRow({...galaxyEpisode(c.level),surface:'row'}));
  if(pending.length===1)shortcuts.push(rewardRows[0]);
  if(pending.length>1)shortcuts.push(`<details class="ui-disclosure galaxy-rewards" data-story-section="galaxy-rewards">
-  ${disclosureSummary(tripCopy('받을 이야기 보상 '+pending.length+'개',pending.length+' rewards available'))}
+  ${disclosureSummary(tripCopy('받을 이야기 보상 '+pending.length+'개',pending.length+(pending.length===1?' reward available':' rewards available')))}
   ${recordGroup(rewardRows)}
  </details>`);
  const groups=galaxyStoryGroups(state).map(({lo,hi,levels,read})=>{

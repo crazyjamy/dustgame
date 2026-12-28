@@ -31,7 +31,7 @@ export const LUMI_LINES={
  bubble:['코마의 동그라미 그림을 하나씩 세었어요. 하나는 내가 터뜨린 방울과 크기가 똑같았어요.','I counted Coma’s circles, one by one. One was just as big as the bubble I had popped.'],
  petal:['장미성운의 꽃갈피 뒤에서 날짜를 찾았어요. 내가 놀러 왔던 날도 있었어요.','I looked for the dates on the backs of Rosette Nebula’s bookmarks. One was the day I came to visit.'],
  sesame:['왜행성의 이름부터 선을 따라갔어요. 작은 점 옆에서 왜행성이 손을 흔들었어요.','I started at Dwarf Planet’s name and followed the line. There was Dwarf Planet, waving beside a tiny dot.'],
- lemon:['모임에 조금 일찍 갔어요. 천이 세 장 있었고, 헬리아가 한 장을 내게 건넸어요.','I came a little early. There were three cloths today, and Helia handed one to me.'],
+ lemon:['모임에 조금 일찍 갔어요. 천이 세 장 있었고, 헬리아가 한 장을 내게 건넸어요.','I got there a little early. There were three cloths today, and Helia handed one to me.'],
  lavender:['스텔라의 편지에는 세 가지 색이 있었어요. 내가 다 읽자 스텔라가 한 가지 색을 더 칠했어요.','There were three colors in Stella’s letter. When I finished reading, Stella added one more.'],
  seafoam:['나는 트리톤과 반대쪽으로 한 바퀴 돌았어요. 트리톤의 엽서에는 내가 못 본 무늬가 있었어요.','I went around the other way from Triton. On Triton’s postcard was a pattern I had missed.'],
  chestnut:['내 돌은 소행성의 경사로에서 세 번 멈췄어요. 우리는 멈춘 곳마다 작은 표시를 남겼어요.','My stone stopped three times on Asteroid’s ramp. We made a little mark at every stop.'],

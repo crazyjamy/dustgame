@@ -4468,7 +4468,7 @@ function maybeShowReturnBook(){
  state.life.welcome=null;
  save();
  renderHeader();
- toast(amount?tripCopy(`자리를 비운 동안 반짝이 ${amount}개가 모였어요. 생활 수첩에서 받아요.`,`${amount} ${amount===1?'sparkle':'sparkles'} gathered while you were away. Collect in the journal.`):tripCopy('자리를 비운 동안의 소식이 생활 수첩에 적혔어요.','News from while you were away is in the journal.'),amount?'sparkle':'journal');
+ toast(amount?tripCopy(`자리를 비운 동안 반짝이 ${amount}개가 모였어요. 생활 수첩에서 받아요.`,`${amount} ${amount===1?'sparkle':'sparkles'} gathered while you were away. Collect in the journal.`):tripCopy('생활 수첩에 새 소식이 있어요.','New entries in your journal.'),amount?'sparkle':'journal');
  welcomeToastRevision=toastRevision;
 }
 function journalReward(entry){

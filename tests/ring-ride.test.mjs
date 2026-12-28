@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState} from '../web/dust-engine.mjs';
 import {lifeScene} from '../web/dust-life.mjs';
-import {ringPoint,ringRider} from '../web/ring-ride.mjs';
+import {ringPoint,ringRider,ringClock,ridingScale} from '../web/ring-ride.mjs';
 
 function setup(){
  const s=createState();
@@ -37,4 +37,21 @@ test('a closed lap follows the original tilted ring',()=>{
  assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<1e-6);
  assert.ok(ringPoint(0).y<ringPoint(.5).y);
  assert.ok(Math.abs(Math.hypot(ringPoint(0).x-26,ringPoint(0).y-27)-22)<1e-6);
+});
+test('interaction renews the quiet period and either kind of ride delays autoplay',()=>{
+ const clock=ringClock();
+ clock.pause(1000);
+ assert.equal(clock.ready(5999),false);
+ clock.pause(4000);
+ assert.equal(clock.ready(8999),false);
+ assert.equal(clock.ready(9000),true);
+ clock.played(9000);
+ clock.pause(14000);
+ assert.equal(clock.ready(53999),false);
+ assert.equal(clock.ready(54000),true);
+});
+test('the art shrinks to fit the rim and retains a readable minimum',()=>{
+ assert.equal(ridingScale(20,100),.73);
+ assert.equal(ridingScale(50,100),.62);
+ assert.equal(ridingScale(90,90),.55);
 });

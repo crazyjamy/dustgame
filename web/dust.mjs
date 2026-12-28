@@ -1,4 +1,4 @@
-import {ringRider,rideRing,cancelRide,riding} from './ring-ride.mjs?v=galaxy-stories-100-20261213';
+import {ringClock,ringRider,rideRing,cancelRide,riding} from './ring-ride.mjs?v=galaxy-stories-100-20261213';
 import {nameIdeas} from './name-ideas.mjs?v=public-growth35-20261215';
 import {cancelScoot,shownSpot,tickScoot} from './room-scoot.mjs?v=public-growth35-20261215';
 import {storageSearchField,bindStorageSearch} from './storage-search.mjs?v=public-growth35-20261215';
@@ -152,6 +152,7 @@ for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=
 },{capture:true,passive:true});
 // Do not queue missed idle poses while the room is in the background.
 document.addEventListener('visibilitychange',()=>guides.touch(performance.now()));
+const ringIdle=ringClock();
 let nextIdleEmotion=Date.now()+12000,pendingEmotionReturn=null,idleSerial=0;
 const idleRotation=createIdleRotation();
 let collectionTab='dust',shopTab='furniture',storageTab='stars',adventureDialogOpen=false;
@@ -921,7 +922,7 @@ async function petDetail(dust){
  return result;
 }
 let pendingHomecomingSway=false;
-function render({resumeStorage=false}={}){finishVisit?.();cancelRide();cancelScoot();cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();
+function render({resumeStorage=false}={}){ringIdle.pause(Date.now());finishVisit?.();cancelRide();cancelScoot();cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();
  const newDrops=page==='room'&&!saveBlocked?dropDailySparkles(state,Date.now(),d=>roomSpot(state,d)):[];
  if(newDrops.length)save();
  deskScene?.dispose();deskScene=null;cancelRoomInteraction();if(page==='explore'&&!state.deskRun)page='room';document.documentElement.classList.toggle('desk-open',page==='explore');document.documentElement.classList.toggle('room-open',page==='room');const c=counts();renderHeader();$('#sparkles').textContent=walletCount(state.sparkles);$('#gold').textContent=walletCount(state.gold);$('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);$('#storageCount').textContent=c.stored;
@@ -2338,19 +2339,32 @@ document.addEventListener('keydown',event=>{
  event.preventDefault();const x=parseFloat(el.style.left)+(event.key==='ArrowLeft'?-2:event.key==='ArrowRight'?2:0),y=parseFloat(el.style.top)+(event.key==='ArrowUp'?-2:event.key==='ArrowDown'?2:0),point=fromPlanetScreen({x,y}),r=moveRoomItem(state,el.dataset.roomItem,el.dataset.roomId,point.x,point.y);
  if(r.ok){const p=toPlanetScreen(r.position);setItemAnchor(el,p.x,p.y);el.classList.add('positioned');save();updateLifeView();}
 });
-function nearbyRider(){
+function nearbyRider(scene){
  if(page!=='room'||placementMode||finishVisit||!userPrefs.visualEffects)return;
  const visible=roomResidents(state).filter(d=>starZone(d)===currentZone(state));
- return ringRider(lifeScene(state),visible,selected()?.uid);
+ return ringRider(scene??lifeScene(state),visible,selected()?.uid);
 }
-function startRingRide(){
- const d=nearbyRider();
+function tryIdleRing(scene,now){
+ if(page!=='room'||placementMode||roomDrag||finishVisit||riding()||reduced.matches||
+    !userPrefs.visualEffects||dustPopupUid!==null||!$('#modal').classList.contains('hidden')||
+    $('.room-playfield.touch-focus,.room-playfield .care-dock,.room-playfield .scooting,.room-playfield [data-touch-phase],.room-playfield .press-pending,.room-playfield .moving-item')){
+  ringIdle.pause(now);return;
+ }
+ if(!ringIdle.ready(now)||liveMotionKind()||!$('.care-mode .decor-rug'))return;
+ const d=nearbyRider(scene);
+ if(d)startRingRide(d,true);
+}
+function startRingRide(d=nearbyRider(),automatic=false){
  if(!d)return;
  const host=$('.care-mode .room-dust[data-dust="'+d.uid+'"]');
  const ring=$('.care-mode .decor-rug');
  if(!host||!ring||roomDrag||!$('#modal').classList.contains('hidden'))return;
  if(host.classList.contains('scooting'))cancelScoot(host);
- ring.focus({preventScroll:true});
+ if(automatic){
+  const rect=ring.getBoundingClientRect();
+  if(rect.bottom<=0||rect.top>=innerHeight||host.matches('.happy,.rubbing,.scooting,:active'))return;
+ }else ring.focus({preventScroll:true});
+ ringIdle.played(Date.now());
  rideRing(host,ring.querySelector('svg'),motionMs(getComputedStyle(host),'guide-welcome'),reduced.matches);
  if(reduced.matches){
   playLiveMotion(host,d,'idle','happy',true);
@@ -3788,6 +3802,7 @@ function tickStarEmotion(){
  if(playLiveMotion(host,d,kind,emotion,reduced.matches)){nextIdleEmotion=now+16000;if(returned)pendingEmotionReturn=null;else pick.commit();}
 }
 function quietStarInput(event){
+ ringIdle.pause(Date.now());
  cancelRide();
  cancelNeighbor();
  const quiet=quietInteraction(event.type,liveMotionKind(),Date.now());
@@ -3797,7 +3812,7 @@ function quietStarInput(event){
 document.addEventListener('pointerdown',quietStarInput,true);
 document.addEventListener('keydown',quietStarInput,true);
 document.addEventListener('scroll',quietStarInput,{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelRide();cancelRoomTouch();stopLiveMotion();}});
+document.addEventListener('visibilitychange',()=>{ringIdle.pause(Date.now());if(document.hidden){cancelRide();cancelRoomTouch();stopLiveMotion();}});
 document.addEventListener('click',e=>{if(e.target.closest('.pet-portrait')&&liveMotionKind()!=='gift'){stopLiveMotion();nextIdleEmotion=Math.max(nextIdleEmotion,Date.now()+12000);}},true);
 systemReduced.addEventListener('change',()=>{cancelRide();cancelRoomTouch();stopLiveMotion()});
 window.addEventListener('resize',cancelNeighbor);
@@ -3815,7 +3830,7 @@ function scootCrowdedStars(scene){
   placed:new Set(visible.filter(d=>state.roomPositions.dust[d.uid]).map(d=>d.uid)),
   onMove:()=>placeRoomPickups()});
 }
-function tickLife(){tickStarEmotion();const now=Date.now();if(now-lifeLastTick<2000)return;lifeLastTick=now;const scene=lifeScene(state);const events=observeLife(state,now,scene);if(events.length)save();if(!roomDrag?.active&&!$('#modal:not(.hidden) .quest-guide-dialog')){updateLifeView(scene,now);updateDailySparkleUI();scootCrowdedStars(scene);}}
+function tickLife(){tickStarEmotion();const now=Date.now();if(now-lifeLastTick<2000)return;lifeLastTick=now;const scene=lifeScene(state);const events=observeLife(state,now,scene);if(events.length)save();if(!roomDrag?.active&&!$('#modal:not(.hidden) .quest-guide-dialog')){updateLifeView(scene,now);updateDailySparkleUI();scootCrowdedStars(scene);tryIdleRing(scene,now);}}
 function acknowledgeLifeBook(ids){
  readLife(state,ids);
  save();

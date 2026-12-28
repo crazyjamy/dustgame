@@ -31,9 +31,28 @@ async function check(width){
   await p.touchscreen.tap(b.x+b.width*.22,b.y+b.height*.53);
   await p.waitForSelector('#furnitureActions');
  }
- await tapRing();
- await p.waitForTimeout(350);
+ await rug.waitFor();
  const before=await saved();
+ const lift=p.locator('.room-dust .dust-lift').first();
+ const size=()=>lift.evaluate(el=>parseFloat(getComputedStyle(el).scale)||1);
+ const normal=await size();
+ if(width===390||width===1280){
+  const focus=await p.evaluate(()=>document.activeElement?.id);
+  await p.waitForSelector('.ring-rider');
+  await p.waitForTimeout(850);
+  const scale=(await size())/normal;
+  assert.ok(scale>.5&&scale<.8);
+  assert.equal(await p.evaluate(()=>document.activeElement?.id),focus);
+  await snap('auto');
+  await p.waitForSelector('.ring-rider',{state:'detached'});
+  assert.equal(await size(),normal);
+  assert.deepEqual(await saved(),before);
+ }else if(reduce){
+  assert.equal(await p.waitForSelector('.ring-rider',{timeout:8000}).catch(e=>{if(e.name!=='TimeoutError')throw e;return null}),null);
+ }
+ await tapRing();
+ await p.waitForTimeout(width===320?7500:350);
+ assert.equal(await p.locator('.ring-rider').count(),0);
  await snap('dock');
  assert.match(await ride.innerText(),en?/Sola.*Ride the ring/:/솔라.*고리 타기/);
  await ride.tap();
@@ -46,7 +65,7 @@ async function check(width){
  }else{
   await p.waitForSelector('.ring-rider');
   const x=()=>p.locator('.room-dust').evaluate(el=>el.getBoundingClientRect().left);
-  await p.waitForTimeout(820);const first=await x();await snap('orbit');
+  await p.waitForTimeout(820);assert.ok(await size()<.8*normal);const first=await x();await snap('orbit');
   await p.waitForTimeout(790);
   assert.ok(await x()-first>20,'one lap at '+width);
   await p.waitForSelector('.ring-rider',{state:'detached'});

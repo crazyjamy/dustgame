@@ -1,3 +1,4 @@
+import {lightPairs,exchange,exchanging,cancelExchange} from './light-exchange.mjs?v=galaxy-stories-100-20261213';
 import {playDirector,playOptions,playCopy} from './furniture-play.mjs?v=public-growth35-20261215';
 import {playAtFurniture,cancelRide,riding} from './ring-ride.mjs?v=public-growth35-20261215';
 import {nameIdeas} from './name-ideas.mjs?v=public-growth35-20261215';
@@ -923,7 +924,7 @@ async function petDetail(dust){
  return result;
 }
 let pendingHomecomingSway=false;
-function render({resumeStorage=false}={}){playSchedule.pause(Date.now());finishVisit?.();cancelRide();cancelScoot();cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();
+function render({resumeStorage=false}={}){playSchedule.pause(Date.now());finishVisit?.();cancelExchange();cancelRide();cancelScoot();cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();
  const newDrops=page==='room'&&!saveBlocked?dropDailySparkles(state,Date.now(),d=>roomSpot(state,d)):[];
  if(newDrops.length)save();
  deskScene?.dispose();deskScene=null;cancelRoomInteraction();if(page==='explore'&&!state.deskRun)page='room';document.documentElement.classList.toggle('desk-open',page==='explore');document.documentElement.classList.toggle('room-open',page==='room');const c=counts();renderHeader();$('#sparkles').textContent=walletCount(state.sparkles);$('#gold').textContent=walletCount(state.gold);$('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);$('#storageCount').textContent=c.stored;
@@ -1266,7 +1267,7 @@ function focusModal(){
  (isIOSApp?$('#modalTitle'):$('#modal .modal-card')).focus({preventScroll:true});
 }
 function modal(title,html,after,{keepSeen=false,story=false,compact=false,deferPanel=false,openList=stepBack}={}){
- finishVisit?.();cancelRide();cancelRoomTouch();stopLiveMotion();
+ finishVisit?.();cancelExchange();cancelRide();cancelRoomTouch();stopLiveMotion();
  if(!story&&!restoringStory&&storyPanel)endStoryNavigation();
  reopenPanel=null;
  returnFromPostcard=null;storyEffects.reset({keepSeen});cancelRoomInteraction();roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;hideTooltip();const dialog=$('#modal');
@@ -2352,14 +2353,29 @@ function nearbyPlay(scene,item){
  return playSchedule.choose(playOptions(visible,props),item?selected()?.uid:undefined);
 }
 function tryIdlePlay(scene,now){
- if(page!=='room'||placementMode||roomDrag||finishVisit||riding()||reduced.matches||
+ if(page!=='room'||placementMode||roomDrag||finishVisit||exchanging()||riding()||reduced.matches||
     !userPrefs.visualEffects||dustPopupUid!==null||!$('#modal').classList.contains('hidden')||
     $('.room-playfield.touch-focus,.room-playfield .care-dock,.room-playfield .scooting,.room-playfield [data-touch-phase],.room-playfield .press-pending,.room-playfield .moving-item')){
   playSchedule.pause(now);return;
  }
  if(!playSchedule.ready(now)||liveMotionKind()||$('.scoot-words,.sky-visit,.room-dust.happy,.room-dust.rubbing'))return;
- const choice=nearbyPlay(scene);
- if(choice)startFurniturePlay(choice,true);
+ if(document.hidden)return;
+ const furniture=nearbyPlay(scene);
+ if(!furniture||playSchedule.lightTurn()){
+  const field=$('.care-mode .room-playfield');
+  const choices=lightPairs(scene,currentZone(state));
+  // Skip overlapping stars without starving another visible pair.
+  for(let tries=0;field&&choices.length&&tries<3;tries++){
+   const pair=playSchedule.choose(choices);
+   const host=d=>field.querySelector('.room-dust[data-dust="'+d.uid+'"]');
+   const a=host(pair.d),b=host(pair.other);
+   if(exchange(a,b,motionMs(getComputedStyle(field),'guide-welcome')*1.6)){
+    playSchedule.played(now,pair);return;
+   }
+   choices.splice(choices.indexOf(pair),1);
+  }
+ }
+ if(furniture)startFurniturePlay(furniture,true);
 }
 function startFurniturePlay(choice,automatic=false){
  const {id,d}=choice;
@@ -3792,7 +3808,7 @@ async function updateDailySparkleUI(){
 
 function tickStarEmotion(){
  const now=Date.now();
- if(document.hidden||!userPrefs.visualEffects||placementMode||roomDrag||finishVisit||riding()||liveMotionKind()||now<nextIdleEmotion)return;
+ if(document.hidden||!userPrefs.visualEffects||placementMode||roomDrag||finishVisit||exchanging()||riding()||liveMotionKind()||now<nextIdleEmotion)return;
  const modalOpen=!$('#modal').classList.contains('hidden');
  if(modalOpen){
   const host=$('#modal .pet-portrait');
@@ -3819,7 +3835,7 @@ function tickStarEmotion(){
 }
 function quietStarInput(event){
  playSchedule.pause(Date.now());
- cancelRide();
+ cancelExchange();cancelRide();
  cancelNeighbor();
  const quiet=quietInteraction(event.type,liveMotionKind(),Date.now());
  if(quiet.stop&&liveMotionKind()!=='pet')stopLiveMotion();
@@ -3828,15 +3844,16 @@ function quietStarInput(event){
 document.addEventListener('pointerdown',quietStarInput,true);
 document.addEventListener('keydown',quietStarInput,true);
 document.addEventListener('scroll',quietStarInput,{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{playSchedule.pause(Date.now());if(document.hidden){cancelRide();cancelRoomTouch();stopLiveMotion();}});
+document.addEventListener('visibilitychange',()=>{playSchedule.pause(Date.now());if(document.hidden){cancelExchange();cancelRide();cancelRoomTouch();stopLiveMotion();}});
 document.addEventListener('click',e=>{if(e.target.closest('.pet-portrait')&&liveMotionKind()!=='gift'){stopLiveMotion();nextIdleEmotion=Math.max(nextIdleEmotion,Date.now()+12000);}},true);
-systemReduced.addEventListener('change',()=>{cancelRide();cancelRoomTouch();stopLiveMotion()});
+systemReduced.addEventListener('change',()=>{cancelExchange();cancelRide();cancelRoomTouch();stopLiveMotion()});
+window.addEventListener('resize',cancelExchange);
 window.addEventListener('resize',cancelNeighbor);
-window.addEventListener('pagehide',()=>{cancelRide();cancelRoomTouch();stopLiveMotion()});
+window.addEventListener('pagehide',()=>{cancelExchange();cancelRide();cancelRoomTouch();stopLiveMotion()});
 // T-20: neighbours that cover each other step aside. Display only; nothing here is saved.
 function scootCrowdedStars(scene){
  const field=$('.care-mode .room-playfield');
- if(page!=='room'||!field||document.hidden||roomDrag||finishVisit||riding()||dustPopupUid!==null||liveMotionKind()||
+ if(page!=='room'||!field||document.hidden||roomDrag||finishVisit||exchanging()||riding()||dustPopupUid!==null||liveMotionKind()||
     field.matches('.touch-focus')||$('#furnitureActions')||!$('#modal').classList.contains('hidden'))return;
  const visible=roomResidents(state).filter(d=>starZone(d)===currentZone(state));
  tickScoot({field,selectedUid:selected()?.uid,dense:visible.length>9,language:userPrefs.language,

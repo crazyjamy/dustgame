@@ -1365,3 +1365,8 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 }
 @keyframes ring-speech-out{to{opacity:0;visibility:hidden}}
 #dustPopup #furnitureActions [data-furniture-play]{width:100%;max-width:none;margin-block:var(--space-related);overflow-wrap:anywhere}
+
+/* One non-interactive ribbon between the two real stars. */
+.light-exchange{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:36;fill:none;stroke-linecap:round}
+.room-playfield:has(.light-friend) :is(.life-bubble,.scoot-words){visibility:hidden}
+.room-dust.light-friend:not(.greeting-smile) .dust-eyes .star-eye{--eye-open:1;--eye-rest:0;--eye-smile:0}

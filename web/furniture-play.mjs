@@ -56,15 +56,18 @@ export function playDirector(){
  return {
   pause(now){idleAt=now+10000;},
   ready(now){return now>=idleAt&&now>=againAt;},
-  played(now,{id,d}){
+  lightTurn(){return turn>0&&props.get('light')!==turn;},
+  played(now,{id,d,other}){
    againAt=now+120000;
    props.set(id,++turn);
    stars.set(d.uid,turn);
+   if(other)stars.set(other.uid,turn);
   },
   choose(options,preferredUid){
+   const last=x=>Math.max(stars.get(x.d.uid)||0,stars.get(x.other?.uid)||0);
    const order=(a,b)=>Number(b.d.uid===preferredUid)-Number(a.d.uid===preferredUid)||
     (props.get(a.id)||0)-(props.get(b.id)||0)||
-    (stars.get(a.d.uid)||0)-(stars.get(b.d.uid)||0)||a.distance-b.distance||a.d.uid-b.d.uid;
+    last(a)-last(b)||(stars.get(a.d.uid)||0)-(stars.get(b.d.uid)||0)||a.distance-b.distance||a.d.uid-b.d.uid;
    return options.reduce((best,next)=>!best||order(next,best)<0?next:best,undefined);
   }
  };

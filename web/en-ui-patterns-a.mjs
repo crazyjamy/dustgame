@@ -18,7 +18,7 @@ export default [
   [/^(.+) 보냄$/, 'From $1'],
 
   [/^(.+) (우주먼지|빛방울|별싹|아기별|별) 선택$/, 'Select $1 · $2'],
-  [/^(.+) (우주먼지|빛방울|별싹|아기별|별)$/, '$1 · $2'],
+  [/^(.*[^·\s]) (우주먼지|빛방울|별싹|아기별|별)$/, '$1 · $2'],
   [/^(새 별 만나기|몽글몽글 모이는 중) · 은하계 자리가 가득 찼어요\. 모험 중인 별의 귀환 자리도 포함돼요\.$/, '$1 · Your galaxy is full. Stars on adventures have a place reserved for their return.'],
   [/^재료 없이 (\d+)종 중 한 친구가 랜덤으로 태어나요\.$/, 'Meet one of $1 species at random, with no materials needed.'],
   [/^태어날 별 · (.+) 재료를 조합해 만나보세요\.$/, 'Meet $1 by combining these materials.'],

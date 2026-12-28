@@ -31,7 +31,7 @@ export const observingStories = {
  ],
  '봉황자리': [
   '모닥불이 꺼진 줄 알고 아이가 손을 거두자 잿빛 날개가 바스락거렸어요. 봉황은 마지막 온기를 품은 채 몸을 옆으로 조금 비켜 주었어요.',
-  'A child drew back from what looked like a dead campfire. Ash-grey wings rustled. The phoenix, still holding the last of the warmth, shuffled aside to make room.'
+  'A child drew back from what looked like a dead campfire. Ash-gray wings rustled. The phoenix, still holding the last of the warmth, shuffled aside to make room.'
  ],
  '비둘기자리': [
   '주소가 번진 편지를 든 비둘기가 집집마다 창문을 두드렸어요. 마지막 창에서 편지지와 꼭 같은 꽃향기가 나자 그제야 부리를 열었어요.',
@@ -83,11 +83,11 @@ export const observingStories = {
  ],
  '카멜레온자리': [
   '숨바꼭질을 하던 카멜레온은 잎사귀와 똑같은 빛이 되었어요. 친구가 혼자 남아 시무룩해지자 꼬리 끝만 잘 익은 딸기색으로 바꿨어요.',
-  'Playing hide-and-seek, a chameleon turned exactly the colour of a leaf. When its friend began to look lonely, it turned just the tip of its tail strawberry red.'
+  'Playing hide-and-seek, a chameleon turned exactly the color of a leaf. When its friend began to look lonely, it turned just the tip of its tail strawberry red.'
  ],
  '컴퍼스자리': [
   '컴퍼스가 그린 원에 작은 틈이 남았어요. 루미가 연필을 다시 대려는데 개미 한 마리가 그 틈으로 들어왔어요. 루미는 거기에 문이라고 적었어요.',
-  'The drawing compass left a gap in a circle. As Lumi reached to close it, an ant walked through. She put down her pencil and labelled the gap “door”.'
+  'The drawing compass left a gap in a circle. As Lumi reached to close it, an ant walked through. She put down her pencil and labeled the gap “door”.'
  ],
  '큰부리새자리': [
   '큰부리새가 커다란 부리로 작은 열매를 반쪽 냈어요. 둥지 안에서 입이 셋 벌어지자 잠시 생각하더니 자기 몫까지 셋으로 나누었어요.',
@@ -179,7 +179,7 @@ export const observingStories = {
  "세페우스자리": ["왕이 성문 열쇠를 잃어버리자 문지기가 작은 옆문을 열어 주었어요. 왕은 늘 지나치던 빵집을 처음으로 들러 따뜻한 빵을 두 개 샀어요.", "A king lost the key to his gate and had to use a side door. For once his walk took him past the baker, and he bought two warm rolls."],
  "쌍둥이자리": ["쌍둥이는 같은 밤을 따로 그렸어요. 한 장에는 달이, 다른 한 장에는 달빛이 든 방이 있었어요. 두 그림을 창틀 양쪽에 나란히 걸었어요.", "The twins painted the same night. One painted the moon, the other a room full of moonlight. They hung their pictures on either side of the window."],
  "안드로메다자리": ["안드로메다는 바닷가 바위에 앉아 젖은 신발 끈을 풀었어요. 물러간 파도가 발치에 조개 한 쌍을 남기자 빈 신발마다 하나씩 넣고 맨발로 돌아갔어요.", "Andromeda sat on a shore rock to unlace her wet shoes. A retreating wave left two shells at her feet. She tucked one into each shoe and walked home barefoot."],
- "양자리": ["어린 양의 털에 엉긴 풀씨가 한참을 함께 다녔어요. 양이 늘 쉬는 언덕에 씨가 떨어졌고, 다음 봄에는 간식이 바로 발치에서 자랐어요.", "A grass seed travelled in a lamb’s fleece until it fell on the hill where the lamb liked to rest. Next spring a snack grew right at its feet."],
+ "양자리": ["어린 양의 털에 엉긴 풀씨가 한참을 함께 다녔어요. 양이 늘 쉬는 언덕에 씨가 떨어졌고, 다음 봄에는 간식이 바로 발치에서 자랐어요.", "A grass seed traveled in a lamb’s fleece until it fell on the hill where the lamb liked to rest. Next spring a snack grew right at its feet."],
  "여우자리": ["여우는 얼어붙은 웅덩이 밑의 나뭇잎을 한참 들여다봤어요. 봄에 다시 와 보니 잎은 떠내려가고, 대신 올챙이 한 마리가 꼬리를 흔들었어요.", "A fox studied a leaf trapped beneath the ice. When it returned in spring the leaf had drifted away, and a tadpole flicked its tail in the same spot."],
  "염소자리": ["바닷가 염소가 발굽으로 빈 조개껍데기를 톡 쳤어요. 모래 속에서 집게 하나가 나와 껍데기를 끌고 가자 염소는 다른 장난감을 찾으러 갔어요.", "A sea goat tapped an empty shell with one hoof. A little claw reached out of the sand and pulled the shell away. The goat went to find another toy."],
  "오리온자리": ["오리온은 허리띠의 단추 셋 중 가운데 것을 잃어버렸어요. 길에서 만난 재봉사가 반짝이는 자개를 달아 주자 돌아가는 길 내내 허리춤에서 달빛이 났어요.", "Orion lost the middle button of his belt. A passing tailor sewed on a piece of mother-of-pearl. It winked at his waist all the way home."],
@@ -201,6 +201,6 @@ export const observingStories = {
  "페르세우스자리": ["페르세우스는 반짝이는 방패를 개울 옆에 내려놓았어요. 개구리가 거울 속 친구에게 폴짝 뛰어오르자, 그는 방패를 낮춰 물가로 돌아가는 다리를 놓았어요.", "Perseus set his polished shield beside a stream. A frog leapt onto its reflection. He tipped the shield down to make a bridge back to the water."],
  "헤르쿨레스자리": ["헤르쿨레스는 창고 앞 바위를 한 손으로 옮길 수 있었어요. 하지만 그 아래 잠든 고슴도치를 깨우지 않으려 두 손으로 아주 조금씩 들어 올렸어요.", "Hercules could move the boulder by the shed with one hand. A hedgehog slept beneath it, so he used both hands and lifted it a little at a time."],
  "화로자리": ["화로의 숯이 거의 식었을 때 밤 한 톨이 뒤늦게 톡 터졌어요. 불을 지키던 아이는 그 작은 소리를 기다려 준 보람이 있다며 밤을 반으로 나눴어요.", "One last chestnut popped after the brazier had almost cooled. Glad to have waited for that tiny sound, the child tending the coals split the chestnut to share."],
- "화살자리": ["빨간 깃이 달린 화살을 주운 아이가 갈림길 모래 위에 내려놓았어요. 뒤따라오던 친구는 깃 끝을 알아보고 소풍 가는 길을 찾았어요.", "A child laid a red-feathered arrow on the sand at a fork. The friend following behind recognised the feathers and found the way to their picnic."],
+ "화살자리": ["빨간 깃이 달린 화살을 주운 아이가 갈림길 모래 위에 내려놓았어요. 뒤따라오던 친구는 깃 끝을 알아보고 소풍 가는 길을 찾았어요.", "A child laid a red-feathered arrow on the sand at a fork. The friend following behind recognized the feathers and found the way to their picnic."],
  "황소자리": ["황소의 뿔 사이에 거미가 작은 그물을 쳤어요. 아침 이슬이 그물에 맺힌 날, 황소는 물웅덩이를 들여다보다 제 머리에 걸린 목걸이를 발견했어요.", "A spider spun a web between a bull’s horns. One dewy morning the bull peered into a puddle and discovered a necklace hanging above its head."]
 };

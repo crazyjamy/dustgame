@@ -11,7 +11,7 @@ const records = {
  "3": [
   "별들이 고른 첫 풍경",
   "나리가 설치물을 조금 더 가꿀 수 있는 방법을 알려 주었어요. 루미는 모험에서 돌아오면 운석 표본 캡슐을 만날 때 필요한 기록도 살펴보자고 했어요. 솔라는 언젠가 보고 싶은 풍경을 지도에 그렸어요.",
-  "The Stars' First Landscape",
+  "The First View the Stars Chose",
   "Nari showed how to improve the furnishings a little more. Lumi suggested checking the records needed to find a meteorite sample capsule after the next adventure. Sola drew a landscape they hoped to see someday."
  ],
  "4": [
@@ -95,7 +95,7 @@ const records = {
  "18": [
   "작은 부탁의 신호",
   "나리는 심우주 송신기의 그림 옆에 작은 쉼터의 지도를 펼쳤어요. 루미는 쉼터의 기억을 완성하면 먼 곳에 신호를 전할 장비를 만날 길이 열린다고 알려 주었지요. 돌아올 곳의 이야기가 먼 우주와 이어지는 순간이었어요.",
-  "A Little Request's Signal",
+  "A Signal from a Little Request",
   "Nari opened the shelter map beside a drawing of the deep-space transmitter. Lumi explained that completing the shelter memories would open a way to earn equipment for sending distant signals. The story of home was reaching into faraway space."
  ],
  "19": [
@@ -216,7 +216,7 @@ const records = {
   "작게 빛나는 시작",
   "별 하나의 처음을 생각하던 솔라는 자신의 오래된 모습을 떠올렸어요. 나리는 작은 모습 역시 소중한 한 시절이라고 했어요.",
   "A Little Shining Beginning",
-  "Thinking of a star's beginning, Sola recalled their own old appearance. Nari said a tiny form was a precious stage, too."
+  "Thinking about how a star begins, Sola remembered being small. Nari said that being little was a precious time, too."
  ],
  "42": [
   "조급하지 않은 마음",
@@ -419,7 +419,7 @@ const records = {
  "78": [
   "돌아올 이름을 적는 밤",
   "솔라가 빈 종이에 아직 오지 않은 친구들을 떠올렸어요. 이름을 모르는 곳은 그대로 남겨 두어도 충분했어요.",
-  "A Night Writing Names of Returning Friends",
+  "Writing the Names of Returning Friends",
   "Sola imagined friends who had not arrived while looking at blank paper. There was no need to fill in names they did not yet know."
  ],
  "79": [

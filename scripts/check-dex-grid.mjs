@@ -34,13 +34,15 @@ try{
     return {n:t.length,nums:t.map(e=>parseInt(e.querySelector('.card-num').textContent)),cols:b.filter(x=>Math.abs(x.top-b[0].top)<2).length,
      min:Math.min(...b.map(x=>Math.min(x.width,x.height))),height:Math.round(document.querySelector('#dustFilterResults').getBoundingClientRect().height),
      over:document.documentElement.scrollWidth-innerWidth,
+     uneven:b.filter(x=>Math.abs(x.width-x.height)>.5||Math.abs(x.width-b[0].width)>.5).length,
+     spill:t.filter(e=>{const o=e.getBoundingClientRect();return [...e.querySelectorAll('.card-name,.card-num')].some(c=>{const i=c.getBoundingClientRect();return i.bottom>o.bottom-1||i.top<o.top+1;});}).map(e=>e.textContent),
      clip:t.filter(e=>e.scrollWidth>e.clientWidth+1).length,
      broken:[...document.querySelectorAll('.card-name')].filter(e=>{const words=e.textContent.trim().split(/\s+/);const c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(e).font;return Math.max(...words.map(w=>c.measureText(w).width))>e.parentElement.clientWidth-parseFloat(getComputedStyle(e.parentElement).paddingLeft)*2;}).map(e=>e.textContent)};
    });
    console.log(width,lang,known,JSON.stringify({...r,nums:undefined}));
    assert.equal(r.n,50);assert.deepEqual(r.nums,[...Array(50)].map((_,i)=>i+1));
    if(width<640)assert.equal(r.cols,4);else assert.ok(r.cols>4);
-   assert.ok(r.min>=44);assert.ok(r.over<=0);assert.equal(r.clip,0);// 320px 영어 화면만 하이픈 줄바꿈을 허용한다.
+   assert.equal(r.uneven,0,'모든 칸은 같은 크기의 정사각형');assert.deepEqual(r.spill,[]);assert.ok(r.min>=44);assert.ok(r.over<=0);assert.equal(r.clip,0);// 320px 영어 화면만 하이픈 줄바꿈을 허용한다.
    if(!(width===320&&lang==='en'))assert.deepEqual(r.broken,[]);
    if(process.env.CAPTURE_DIR)await p.screenshot({path:join(process.env.CAPTURE_DIR,`${width}-${lang}-${known}.png`)});
   }

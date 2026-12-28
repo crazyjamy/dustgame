@@ -322,19 +322,20 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 @media (min-width:40rem) {
  #main #dustFilterResults .dust-grid {grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr))}
 }
+/* 모든 칸은 정사각형이다. 번호는 왼쪽 위에 얹고, 그림과 이름을 가운데 맞춘다. */
 #main #dustFilterResults .dust-tile {
- align-items:center;justify-content:flex-start;gap:var(--space-caption);
- padding:var(--space-related) var(--space-caption);
- min-block-size:var(--size-reading-target);
+ position:relative;align-items:center;justify-content:center;gap:0;aspect-ratio:1;min-block-size:0;
+ padding:var(--space-caption);
 }
 #main #dustFilterResults .dust-tile .card-num {
- display:flex;align-items:center;justify-content:space-between;align-self:stretch;
- padding-inline:var(--space-caption);font-size:var(--type-metadata);
+ position:absolute;inset:var(--space-caption) var(--space-related) auto;z-index:1;
+ display:flex;align-items:center;justify-content:space-between;font-size:var(--type-metadata);
 }
 #main #dustFilterResults .dust-tile .card-num .ui-icon {width:var(--text-body);height:var(--text-body);color:var(--color-reward)}
-#main #dustFilterResults .dust-tile .dust-art {width:clamp(2.25rem,11vw,3rem);margin:0 auto}
+#main #dustFilterResults .dust-tile .dust-art {width:50%;margin:var(--space-related) auto 0}
 /* 어린 별은 몸이 작게 그려지므로 실루엣과 비슷한 크기로 보이게 그림 칸을 키운다. */
-#main #dustFilterResults .dust-tile:not(.undiscovered) .dust-art {width:clamp(3rem,17vw,4.25rem);margin-block:calc(-1 * var(--space-caption))}
+#main #dustFilterResults .dust-tile:not(.undiscovered) {justify-content:flex-end}
+#main #dustFilterResults .dust-tile:not(.undiscovered) .dust-art {width:68%;margin-block:0 calc(-1 * var(--space-caption))}
 #main #dustFilterResults .dust-tile .card-name {
  max-width:100%;text-align:center;font-size:var(--text-label);font-weight:var(--type-weight-semibold);
  line-height:var(--line-height-140);word-break:keep-all;overflow-wrap:anywhere;
@@ -342,7 +343,8 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 /* 영어 이름은 단어가 길어 한 단계 작게 쓰고, 넘치면 하이픈으로 나눈다. */
 @media (max-width:39.99rem) {
  #main:lang(en) #dustFilterResults .dust-tile {padding-inline:0}
- #main:lang(en) #dustFilterResults .dust-tile .card-name {font-size:var(--text-caption);-webkit-hyphens:auto;hyphens:auto}
+ #main:lang(en) #dustFilterResults .dust-tile:not(.undiscovered) .dust-art {width:56%}
+ #main:lang(en) #dustFilterResults .dust-tile .card-name {font-size:var(--text-caption);-webkit-hyphens:auto;hyphens:auto;line-height:var(--line-height-120)}
 }
 
 /* T-23: 다음 수집 목표. 직접 핀한 별은 카드로, 게임의 추천은 바탕 없는 한 줄로 보인다. */

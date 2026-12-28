@@ -278,7 +278,7 @@ function dustPortrait(d,settled=false,room=false){return dustArt(d.id,stage(d.xp
 function speciesPortrait(id, known=true){
  if(!known)return dustArt(id,2,'silhouette');
  const xp=Math.max(completedSpecies(state,id)?10:0,...copies(id).map(star=>star.xp));
- return dustArt(id,stage(xp),'',level(xp));
+ return dustArt(id,stage(xp),'star-rank-'+level(xp),level(xp));
 }
 // Keep a stale tab paused until the player explicitly loads the saved game.
 // Do not let visibilitychange or an interval write the old state on reload.

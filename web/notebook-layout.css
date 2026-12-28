@@ -259,28 +259,38 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
   font-weight: var(--type-weight-regular);
   text-align: start;
 }
-#modal .life-dialog .away-stories { display: grid; gap: var(--space-action); margin: 0; padding: 0; list-style: none; }
+#modal .life-dialog .away-stories { display: grid; margin: 0 calc(-1 * var(--space-panel)); padding: 0; list-style: none; }
 #modal .life-dialog .away-story {
   display: grid; grid-template-columns: var(--size-furniture-art) minmax(0, 1fr);
-  gap: var(--space-action); align-items: center;
+  gap: var(--space-action); align-items: start; padding: var(--space-panel);
 }
-#modal .life-dialog .away-story-art { display: grid; place-items: center; color: var(--color-text-secondary); }
+#modal .life-dialog .away-story:first-child { padding-block-start: 0; }
+#modal .life-dialog .away-story:last-child { padding-block-end: 0; }
+#modal .life-dialog .away-story + .away-story,
+#modal .life-dialog .away-more { border-block-start: 1px solid color-mix(in srgb, var(--color-border-subtle) 45%, transparent); }
+/* 성장 단계마다 다른 그림 크기를 16~20px로 모으고, 첫 줄 높이의 가운데에 세운다. */
+#modal .life-dialog .away-story-art > .star-rank-1 { --journal-star-scale: 1.25; }
+#modal .life-dialog .away-story-art > .star-rank-2 { --journal-star-scale: 1.1; }
+#modal .life-dialog .away-story-art > .star-rank-3 { --journal-star-scale: .95; }
+#modal .life-dialog .away-story-art > .star-rank-4 { --journal-star-scale: .82; }
+#modal .life-dialog .away-story-art { display: grid; grid-template-rows: 100%; place-items: center; height: 1.75rem; color: var(--color-text-secondary); }
+#modal .life-dialog .away-story:has(.journal-row-title) > .away-story-art { height: 1.45rem; }
 #modal .life-dialog .away-story-art > * { display: block; grid-area: 1 / 1; width: 100%; height: auto; }
-/* 자란 두 별도 얼굴이 겹치지 않게 조금 줄여 양옆에 세운다. */
-#modal .life-dialog .away-story-art > *:first-child:not(:only-child) { transform: translateX(-31%) scale(.72); }
-#modal .life-dialog .away-story-art > *:last-child:not(:only-child) { transform: translateX(31%) scale(.72); }
+#modal .life-dialog .away-story-art > .dust-art { transform: scale(var(--journal-star-scale, .72)); }
+#modal .life-dialog .away-story-art > .dust-art:first-child:not(:only-child) { transform: translateX(-31%) scale(var(--journal-star-scale, .72)); }
+#modal .life-dialog .away-story-art > .dust-art:last-child:not(:only-child) { transform: translateX(31%) scale(var(--journal-star-scale, .72)); }
 #modal .life-dialog .journal-row-copy { display: grid; justify-items: start; gap: var(--space-caption); min-width: 0; }
-#modal .life-dialog .away-story:has(.journal-row-title, .detail-link) { align-items: start; }
 #modal .life-dialog :is(.journal-row-copy, .journal-claims) > .journal-sparkles { display: flex; align-items: center; gap: var(--space-caption); color: var(--color-reward); }
 #modal .life-dialog :is(.journal-row-copy, .journal-claims) > .journal-sparkles svg { margin: 0; }
-#modal .life-dialog .journal-row-title { margin: 0; font-size: var(--type-item-title); overflow-wrap: anywhere; }
-#modal .life-dialog .journal-row-count { font-size: var(--type-metadata); color: var(--color-text-secondary); }
+#modal .life-dialog .journal-row-title { margin: 0; font-size: var(--type-item-title); line-height: var(--line-height-145); overflow-wrap: anywhere; }
+#modal .life-dialog .journal-row-count { font-size: var(--type-metadata); line-height: var(--line-height-150); color: var(--color-text-secondary); }
 #modal .life-dialog .away-story .journal-line {
-  display: block; margin: 0; font-size: var(--type-reading); line-height: var(--line-height-150);
+  display: block; margin: 0; font-size: var(--type-reading); line-height: var(--line-height-175);
   color: var(--color-text-reading);
   font-weight: var(--type-weight-regular); text-align: start; word-break: keep-all; overflow-wrap: anywhere;
 }
-#modal .life-dialog .away-more { margin-block-start: var(--space-action); }
+#modal .life-dialog .journal-section .journal-date { line-height: var(--line-height-150); }
+#modal .life-dialog .away-more { margin: var(--space-panel) calc(-1 * var(--space-panel)) 0; padding: var(--space-related) var(--space-panel) 0; }
 #modal .life-dialog .away-more[open] > .away-stories { margin-block-start: var(--space-related); }
 #modal .life-dialog .journal-claims > .journal-reward {
   margin-block-end: var(--space-panel);

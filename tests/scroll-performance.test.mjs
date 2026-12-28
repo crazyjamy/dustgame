@@ -36,7 +36,7 @@ const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
 const block=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 test('catalog counts siblings once per copy and displays peak growth and distinct departures',()=>{
  const ctx={
-  state:{dusts:[{id:'a',xp:6},{id:'a',xp:1}],departedStars:{2:{star:{id:'b'}},3:{star:{id:'b'}}}},
+  state:{collectionBook: {target: null}, dusts:[{id:'a',xp:6},{id:'a',xp:1}],departedStars:{2:{star:{id:'b'}},3:{star:{id:'b'}}}},
   DUSTS:[{id:'a'},{id:'b'}],knownDust:()=>true,completedSpecies:(_,id)=>id==='b',
   stage:x=>x,level:x=>x,dustArt:(id,s)=>id+'-xp'+s,completionLabel:()=>'완료',uiIcon:()=>'',
   GROUPS:[],RARITIES:[],find:()=>({name:''}),displayCopy:x=>x,tripCopy:x=>x,dustFilter:'all'

@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
+import {nextGoalStar,materialNeeds,THEMES} from '../web/collection-book.mjs';
+import {recipeHint} from '../web/dust-life.mjs';
+import {DUSTS} from '../web/dust-data.mjs';
 const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
 const block=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 
@@ -24,17 +27,34 @@ test('T-23 다른 화면으로 가거나 분류 탭을 누르면 종별 보기�
  assert.match(src,/storageTab=b\.dataset\.storageTab;storageSpecies=null;/);
 });
 
-test('T-23 조합 창의 목표는 미발견 별이면 단서를, 만난 별이면 조합을 연다',()=>{
- const run=(target,known,extra={})=>{
-  const d={id:'a',name:'베가'};
-  const ctx={state:{collectionBook:{target},pending:null,...extra},targetDust:()=>d,completedSpecies:()=>!!extra.done,knownDust:()=>known,DUSTS:[d],
-   materialNeeds:()=>[{missing:2},{missing:1}],recipeHint:()=>'단서',tripCopy:x=>x,displayCopy:x=>x,esc:x=>x,speciesPortrait:()=>'',uiIcon:()=>''};
-  return vm.runInNewContext(block('function mixGoal(','function mixContent(')+';mixGoal()',ctx);
- };
- assert.match(run('a',false),/data-detail="a"[^]*다음 수집 목표 · 01[^]*베가[^]*단서/);
- assert.doesNotMatch(run('a',false),/data-recipe/,'미발견 별의 조합을 대신 채우지 않는다');
- assert.match(run('a',true),/data-recipe="a"[^]*재료 3개가 부족/);
- assert.match(run(null,false),/추천하는 별/);
- assert.equal(run('a',true,{pending:{}}),'');
- assert.equal(run('a',true,{done:true}),'');
+const goalState=(target,discovered,extra={})=>({collectionBook:{target,discovered,claimed:[]},dusts:[],materials:{group:{daily:1},rarity:{rare:0},essence:{leaf:2}},pending:null,...extra});
+test('핀은 직접 정한 미발견 별에만 붙고, 만난 뒤에는 같은 테마의 다음 별을 추천한다',()=>{
+ const pinned=nextGoalStar(goalState('soot',['crumb']));
+ assert.deepEqual([pinned.dust.id,pinned.pinned,pinned.theme.theme.id,pinned.theme.found.length],['soot',true,'neighbors',1]);
+ const met=nextGoalStar(goalState('crumb',['crumb']));
+ assert.equal(met.pinned,false);assert.equal(met.dust.id,'soot');
+ const moon=THEMES.find(t=>t.id==='moon'),last=moon.members.at(-1);
+ const after=nextGoalStar(goalState(last,[last]));
+ assert.equal(after.pinned,false);assert.ok(moon.members.includes(after.dust.id),'방금 만난 별의 테마를 이어 간다');
+ assert.equal(nextGoalStar(goalState(null,[])).pinned,false);
+ assert.equal(nextGoalStar(goalState(null,DUSTS.map(d=>d.id))),null);
+});
+
+test('핀한 별은 재료를 채우고, 추천만 한 별은 단서를 연다',()=>{
+ const run=(state,inMix=true,selection={})=>vm.runInNewContext(block('const recipeOf=','function mixContent(')+';goalRow('+inMix+')',
+  {state,selection,nextGoalStar,materialNeeds,recipeHint,tripCopy:x=>x,displayCopy:x=>x,esc:x=>x,speciesPortrait:()=>'',uiIcon:x=>'['+x+']'});
+ const pinned=run(goalState('soot',['crumb']));
+ assert.match(pinned,/is-pinned[^]*data-recipe="soot"[^]*\[pin\]다음 수집 목표[^]*움브라[^]*작은 이웃들 1\s\/\s5 · 재료 4개 부족[^]*재료 채우기/);
+ assert.match(run(goalState('soot',['crumb']),true,{group:'daily',rarity:'rare',essence:'leaf'}),/\[check\]선택됨/);
+ assert.match(run(goalState('soot',['crumb']),false),/만나러 가기/);
+ const suggested=run(goalState(null,['crumb']));
+ assert.match(suggested,/data-detail="soot"[^]*추천하는 별/);
+ assert.doesNotMatch(suggested,/is-pinned|data-recipe|\[pin\]/,'추천만으로 조합을 알려 주지 않는다');
+ assert.equal(run(goalState('soot',['crumb'],{pending:{}})),'');
+});
+
+test('목표를 정해도 보던 화면에 머물고, 따로 있던 별 단서 화면은 없다',()=>{
+ assert.match(src,/b\.dataset\.collectTarget\)\{changeGoal\(b,b\.dataset\.collectTarget\);/);
+ assert.doesNotMatch(src,/id="missionCollection"|openQuestGuide\('(collection|growth)'\)|data-quest-guide="(collection|growth)"/);
+ assert.doesNotMatch(readFileSync(new URL('../web/nari-growth.mjs',import.meta.url),'utf8'),/data-quest-guide="collection"/);
 });

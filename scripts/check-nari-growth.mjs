@@ -53,8 +53,8 @@ try{
   await click('#roomQuestGuide');
   await check('chosen');
   assert.equal(await card.locator('.quest-supplies li').count(),3);
-  await click('.nari-current-goal [data-quest-guide=collection]');
-  await page.locator('#missionCollection').waitFor();
+  await click('.nari-current-goal [data-recipe=soot]');
+  await page.locator('.goal-row.is-pinned').waitFor();
   await click('#modal .close');
   await click('#roomQuestGuide');
   await click('[data-nari-next]');
@@ -76,7 +76,7 @@ try{
   await page.reload();
   if(await page.locator('#beginPlaying').isVisible())await click('#beginPlaying');
   await click('#roomQuestGuide');
-  await card.locator('[data-quest-guide=collection]').waitFor();
+  await card.locator('[data-recipe=soot]').waitFor();
   const saved=await read();
   assert.equal(saved.collectionBook.target,'soot');
   assert.equal(saved.furnitureLevels.rug,confirm?2:1);

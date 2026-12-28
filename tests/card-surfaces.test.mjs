@@ -25,7 +25,6 @@ test('stored stars and profile groups have a single outer edge; embedded rows ar
  assert.ok(ui.includes("tone==='star-news'?'row':'card'"));
 });
 test('missing mission and farewell surfaces opt in explicitly without styling postcard art',()=>{
- assert.match(ui,/class="mission-section" data-card-surface="group" id="missionCollection"/);
  assert.match(ui,/class="mission-progress" data-card-surface="group"/);
  assert.match(ui,/class="farewell-memory-card" data-card-surface="card"/);
  assert.match(file('journal-components.mjs'),/class="blueprint-card" data-card-surface="card"/);

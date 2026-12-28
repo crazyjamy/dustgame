@@ -58,11 +58,12 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
    const complete=completedSpecies(s,selected.id);
    const needs=materialNeeds(s,selected.id);
    const have=needs.filter(n=>!n.missing).length;
-   task=goal('clue',t(name+'의 '+(complete?'기록':'단서'),name+(complete?' · Memories':' · Clues')),
-    complete?t('함께한 기록을 펼쳐 봐요.','Revisit your memories.'):!hasHomeSpace(s)?t('별 자리가 가득 찼어요. 단서를 보고 자리를 준비해요.','Your galaxy is full. Check the clues and make room.'):have===needs.length?t('조합에 필요한 재료가 모두 있어요.','All ingredients are ready.'):t('부족한 재료와 얻는 방법을 확인해요.','Check which ingredients you still need.'),
-    complete?t('기록 보기','View memories'):t('별 단서 보기','View star clues'),
-    complete?'data-final-archive="'+selected.id+'"':'data-quest-guide="collection"');
-   if(!complete)Object.assign(task,{needs,full:!hasHomeSpace(s)});
+   const full=!hasHomeSpace(s),known=book.discovered.includes(selected.id),clueOnly=full&&!known;
+   task=goal('clue',complete?t(name+'의 기록',name+' · Memories'):t(name+' 만나기','Meet '+name),
+    complete?t('함께한 기록을 펼쳐 봐요.','Revisit your memories.'):!hasHomeSpace(s)?t('별 자리가 가득 찼어요. 자리를 먼저 준비해요.','Your galaxy is full. Make room first.'):have===needs.length?t('조합에 필요한 재료가 모두 있어요.','All ingredients are ready.'):t('부족한 재료를 확인하고 채워요.','See what is missing and fill it.'),
+    complete?t('기록 보기','View memories'):clueOnly?t('별 단서 보기','View star clues'):t(name+' 만나러 가기','Go meet '+name),
+    complete?'data-final-archive="'+selected.id+'"':clueOnly?'data-detail="'+selected.id+'"':'data-recipe="'+selected.id+'"');
+   if(!complete)Object.assign(task,{needs,full});
   }
   add({...task,chosen:true});
  }
@@ -100,7 +101,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
  if(discovery){
   const name=copy(discovery.name);
   add(goal('discover',t(name+' 만나기','Meet '+name),t('아직 만나지 못한 별의 단서를 살펴봐요.','Look for clues to an undiscovered star.'),
-   t('별 단서 보기','View star clues'),'data-quest-guide="collection"',[book.discovered.length,DUSTS.length]));
+   t('별 단서 보기','View star clues'),'data-detail="'+discovery.id+'"',[book.discovered.length,DUSTS.length]));
  }
  if(!hasHomeSpace(s)&&!repeat?.full)add(goal('storage',t('별 자리 만들기','Make room for a star'),t('은하계 별 찾기에서 쉴 별을 골라요.','Find a galaxy star to move into storage.'),t('보관함 열기','Open storage'),'data-open-storage'));
  add(expansion);

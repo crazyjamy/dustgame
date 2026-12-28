@@ -1,4 +1,4 @@
-// T-23: 도감 → 종 소개 → 보관함(은하계·탐험·보관) → 은하계, 필터, 조합 창의 수집 목표를 실제로 눌러 본다.
+// T-23: 도감 → 종 소개 → 보관함(은하계·탐험·보관) → 은하계, 필터, 테마 핀과 재료 채우기를 실제로 눌러 본다.
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
@@ -22,6 +22,9 @@ const state=()=>{
  assert.ok(completeObservation(s,gone.uid,readableRecords(s,gone),now));
  assert.ok(completeCompanionFarewell(s,gone.uid,readableRecords(s,gone),now));
  assert.ok(startAdventure(s,awayUid,'bookshelf',now).ok);
+ // 첫 귀환과 첫 설치물까지 마쳐야 나리가 여러 할 일을 권한다.
+ s.adventureCount=1;s.ownedFurniture=['rug'];
+ s.materials.rarity.rare=0;s.materials.essence.leaf=2;
  s.selectedUid=1;return restore(JSON.stringify(s),now);
 };
 const browser=await chromium.launch({channel:'chrome'});
@@ -36,12 +39,12 @@ try{
   const p=await browser.newPage({viewport:{width,height:width===320?568:844},isMobile:width<700,hasTouch:true,deviceScaleFactor:2,locale:lang,storageState:started});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(12000);
   await local(p);await p.goto(url,{waitUntil:'load'});
-  const load=async target=>{
-   await p.evaluate(({s,lang,target})=>{
+  const load=async (target,sparkles=6)=>{
+   await p.evaluate(({s,lang,target,sparkles})=>{
     const pref='tiny-dust-settings-v1';
     localStorage.setItem(pref,JSON.stringify({...JSON.parse(localStorage.getItem(pref)),language:lang}));
-    s.collectionBook.target=target;localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
-   },{s:state(),lang,target});
+    s.collectionBook.target=target;s.sparkles=sparkles;localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
+   },{s:state(),lang,target,sparkles});
    await p.reload({waitUntil:'load'});await p.waitForTimeout(500);
   };
   const snap=async name=>{await p.waitForTimeout(350);if(process.env.CAPTURE_DIR)await p.screenshot({path:join(process.env.CAPTURE_DIR,`flow-${width}-${lang}-${name}.png`)});};
@@ -73,14 +76,48 @@ try{
   assert.equal(await p.locator('.storage-card').count(),2);
   await p.tap('nav [data-page="collection"]');await p.tap('[data-species="crumb"]');await p.tap('[data-species-stars="crumb"]');
   await p.tap('[data-visit-star="1"]');await p.waitForSelector('#dustPopup .care-dock');
-  // 조합 창 목표: 미발견 별은 단서로
-  await p.evaluate(()=>document.querySelector('#glowTrigger').click());await p.waitForSelector('.mix-goal');await snap('5-goal-unknown');await ok('조합 목표','#modal .mix-goal');
-  await p.tap('.mix-goal');await p.waitForSelector('#modal .detail-collect-target');assert.equal(await p.locator('[data-collect-target]').count(),0);await snap('6-clue');
-  await p.tap('#modal [data-story-back]');await p.waitForSelector('.mix-goal');
-  // 만난 별은 조합을 채운다
-  await load('pink');
-  await p.evaluate(()=>document.querySelector('#glowTrigger').click());await p.tap('.mix-goal');await p.waitForTimeout(200);
-  assert.deepEqual(await p.$$eval('#mixContent select',e=>e.map(x=>x.value)),['pop','common','spark']);await snap('7-goal-known');
+  // 테마 노트에서 핀 → 별 만나기에서 재료 채우기 → 부족분 구매 → 탄생 → 다음 추천
+  const mixOpen=()=>p.evaluate(()=>document.querySelector('#glowTrigger').click());
+  const values=()=>p.$$eval('#mixContent select',e=>e.map(x=>x.value));
+  await load(null,200);
+  await mixOpen();await p.waitForSelector('.goal-row');await snap('5-suggested');await ok('추천','#modal .goal-row');
+  assert.equal(await p.locator('.goal-row.is-pinned,.goal-row[data-recipe]').count(),0);
+  await p.tap('.goal-row');await p.waitForSelector('#modal [data-collect-target="soot"]');
+  await p.tap('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});
+  await p.tap('nav [data-page="collection"]');await p.tap('[data-collection-tab="themes"]');
+  await p.tap('#theme-card-neighbors [data-collect-target]');
+  await p.waitForSelector('#theme-card-neighbors [data-recipe="soot"]');
+  assert.equal(await p.locator('#modal.hidden').count(),1,'테마 노트에 머문다');
+  assert.equal(await p.evaluate(()=>document.activeElement.dataset.recipe),'soot');
+  await p.locator('#theme-card-neighbors').scrollIntoViewIfNeeded();await snap('6-theme');await ok('테마 노트','#theme-card-neighbors');
+  await p.tap('[data-collection-tab="dust"]');await p.waitForSelector('.dust-tile.is-goal');await snap('7-dex-goal');
+  await p.tap('nav [data-page="room"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>document.querySelector('#roomQuestGuide').click());await p.waitForSelector('#goalPanel');await snap('8-nari');await ok('나리','#goalPanel');
+  for(let n=0;n<8&&!await p.locator('#goalPanel .goal-row').count();n++)await p.tap('[data-nari-next]');
+  assert.equal(await p.locator('#goalPanel .goal-row.is-pinned').count(),1);await snap('9-nari-goal');await ok('나리 목표','#goalPanel');
+  await p.tap('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});
+  await mixOpen();await p.waitForSelector('.goal-row.is-pinned');
+  assert.deepEqual(await values(),['','',''],'창을 열기만 하면 랜덤이 기본이다');await snap('10-pinned');
+  await p.tap('.goal-row');await p.waitForSelector('[data-bundle]');
+  assert.deepEqual(await values(),['daily','rare','leaf']);
+  assert.equal(await p.evaluate(()=>document.activeElement.hasAttribute('data-bundle')),true);
+  await snap('11-filled');await ok('별 만나기','#mixContent');
+  await p.tap('[data-bundle]');await p.waitForSelector('#summon:not(:disabled)');
+  assert.deepEqual(await values(),['daily','rare','leaf']);await p.waitForSelector('[data-bundle]',{state:'detached'});
+  await p.tap('#summon');
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).collectionBook.discovered.includes('soot'));
+  await p.waitForTimeout(900);await snap('12-born');
+  await p.reload({waitUntil:'load'});await p.waitForTimeout(500);
+  await mixOpen();await p.waitForSelector('.goal-row[data-detail="violet"]');
+  // 반짝이가 모자라면 살 수 없고 별 쓰다듬기로 안내한다. 단서 창에서는 목표를 풀 수 있다.
+  await load('soot',0);
+  await mixOpen();await p.tap('.goal-row');await p.waitForSelector('[data-bundle]:disabled');
+  assert.equal(await p.locator('#mixContent [data-guide-pet]').count(),1);await snap('13-short');await ok('반짝이 부족','#mixContent');
+  await p.tap('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});
+  await p.tap('nav [data-page="collection"]');await p.tap('.dust-tile.is-goal');await p.waitForSelector('#modal [data-clear-target]');await snap('14-clue');await ok('단서','#modal .detail-collect-target');
+  await p.tap('#modal [data-clear-target]');await p.waitForSelector('#modal [data-collect-target="soot"]');
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).collectionBook.target===null);
+  assert.equal(await p.locator('.dust-tile.is-goal').count(),0);
   assert.deepEqual(errors,[]);await p.close();console.log(width,lang,'ok');
  };
  const failures=[];

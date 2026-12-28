@@ -77,7 +77,7 @@ test('UX 14-3 상점 분류 탭은 스크롤해도 위에 고정되고 새 스�
 
 test('T-23 별 도감은 만난 별과 미발견 별을 같은 칸에 번호순으로 섞고, 휴대폰에서 네 칸으로 보여 준다',()=>{
  const ctx={
-  DUSTS:[1,2,3,4].map(n=>({id:'s'+n,name:'별'+n})),state:{dusts:[{id:'s2',xp:3},{id:'s2',xp:1},{id:'s4',xp:0}]},dustFilter:'all',
+  DUSTS:[1,2,3,4].map(n=>({id:'s'+n,name:'별'+n})),state:{collectionBook:{target:'s1'},dusts:[{id:'s2',xp:3},{id:'s2',xp:1},{id:'s4',xp:0}]},dustFilter:'all',
   knownDust:(_,id)=>id==='s2'||id==='s4',completedSpecies:(_,id)=>id==='s4',stage:x=>x,level:x=>x,
   dustArt:(id,_,cls)=>`[${id}${cls}]`,uiIcon:n=>`<${n}>`,completionLabel:()=>'성장 완료',displayCopy:x=>x,tripCopy:x=>x,departedSpecies:()=>new Set(['s4'])
  };
@@ -86,6 +86,8 @@ test('T-23 별 도감은 만난 별과 미발견 별을 같은 칸에 번호순�
  const html=ctx.renderDustFilterResults();
  assert.deepEqual(ids(),['s1','s2','s3','s4']);
  assert.equal(html.match(/class="dust-grid"/g).length,1);
+ assert.match(html,/is-goal"[^>]*data-detail="s1"[^>]*다음 수집 목표[^]*<pin>/);
+ assert.equal(html.match(/<pin>/g).length,1);
  assert.match(html,/aria-label="02 · 별2 · 2마리"/);
  assert.match(html,/aria-label="04 · 별4 · 1마리 · 성장 완료 · 배웅"[^]*<story>/);
  assert.doesNotMatch(html,/별1|별3/,'미발견 별의 이름은 드러내지 않는다');

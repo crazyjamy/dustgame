@@ -36,7 +36,10 @@ test('토스트가 덮는 동안 별 말풍선은 기다리고, 닫히면 돌아
 
 test('낮은 화면에서 별 아래 말풍선은 별 그림을 가리지 않는 만큼 올려 하단 메뉴를 피한다',()=>{
  const src=read('dust.mjs'),fit=src.slice(src.indexOf('function fitRoomSpeech'),src.indexOf('function lifeBubble'));
- assert.match(fit,/if\(below&&shift<=0&&nav\?\.height&&body\)\{/);
+ assert.match(fit,/if\(below&&shift<=0&&nav\?\.height&&foot\)\{/);
+ // 별 상자가 아니라 별 그림 아래의 빈자리까지 보고 아래에 둘지 정한다. 위로 튀어 재료 칸을 가리지 않게 한다.
+ assert.match(fit,/const tucked=nav\?\.height&&foot&&nav\.top>rest\.bottom&&/);
+ assert.match(src,/function speechFoot\(star\)\{[^}]*\.dust-lift[^}]*getComputedStyle\(body\)\.scale/);
  // 숨 쉬는 순간의 크기가 아니라 쉬는 크기로 여유를 잰다.
  assert.match(fit,/const lift=Math\.min\(over,Math\.floor\(el\.offsetTop-foot\)-2\);/);
 });

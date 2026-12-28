@@ -1378,3 +1378,25 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 .light-friend.greeting-smile[data-light-reply="wink"] .eye-left .eye-smile,
 .light-friend.greeting-smile[data-light-reply="sleep"] .eye-smile{opacity:0!important}
 .light-friend.greeting-smile[data-light-reply="joy"] .base-mouth{transform-box:fill-box;transform-origin:center;scale:1.3 1.5}
+
+/* Merge on the existing sky, reserving space for the decision below it. */
+#skyMerge{position:fixed;inset:0;z-index:110;pointer-events:none;color:var(--color-text-primary)}
+.merge-tray{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,32rem);max-height:46dvh;overflow:auto;overscroll-behavior:contain;pointer-events:auto;display:grid;gap:var(--space-related);padding:var(--space-panel);padding-bottom:calc(var(--space-panel) + env(safe-area-inset-bottom));background:var(--color-surface-panel);border-radius:var(--radius-card) var(--radius-card) var(--radius-flat) var(--radius-flat);overflow-wrap:anywhere}
+.merge-tray p,.merge-tray small{margin:0;color:var(--color-text-secondary);display:block}
+.sky-merge-row,.sky-merge-option{display:flex;align-items:center;justify-content:space-between;gap:var(--space-related)}
+.sky-merge-row .text-button{flex:none;margin:0}
+.sky-merge-row .button{flex:1;min-width:0;width:auto}
+.sky-merge-option{padding:var(--space-action);background:var(--color-surface-raised);border-radius:var(--radius-card);color:inherit;text-align:left}
+.sky-merge-option .dust-art{width:3rem;height:3rem;flex:none}
+.sky-merge-option b{margin-left:auto;white-space:nowrap}
+.merge-actor{position:absolute;text-align:center}
+.merge-actor>.dust-art{display:block;width:100%;height:100%;position:relative;transform-origin:center}
+.merge-actor>.merge-grown{position:absolute;inset:0;opacity:0}
+.merge-actor>span:not(.dust-art){display:inline-block;position:relative;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:var(--text-label);border-radius:var(--radius-button);padding:var(--space-caption) var(--space-related);background:var(--color-surface-panel)}
+.merge-warmth,.merge-wave{position:absolute;inset:-45%;border-radius:var(--radius-circle);opacity:0}
+.merge-warmth{background:radial-gradient(closest-side,var(--color-text-primary),transparent)}
+.merge-wave{border:1px solid var(--color-text-primary)}
+#skyMerge[data-phase=playing] :is(.merge-tray,.merge-actor>span:not(.dust-art)),.care-mode .room-dust.merge-source{visibility:hidden;pointer-events:none}
+body:has(.merge-actor) .care-mode .room-dust:not(.merge-source){opacity:.4}
+body:has(#skyMerge) :is(.life-bubble,.care-dock){visibility:hidden}
+#skyMerge.result-above .merge-tray{top:calc(env(safe-area-inset-top) + 4rem);bottom:auto;border-radius:var(--radius-card)}

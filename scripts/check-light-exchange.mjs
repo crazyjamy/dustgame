@@ -19,7 +19,7 @@ async function check(width){
  if(width===390)assert.equal(await p.inputValue('#devSceneStar'),'crumb');
  await p.selectOption('#devSceneStar',a);
  await p.selectOption('#devSceneEntry',b);
- await p.tap('#devOpenScene');
+ await p.tap('#devSceneForm button[type=submit]');
  const snap=async id=>{if(process.env.CAPTURE_DIR)await p.screenshot({path:process.env.CAPTURE_DIR+'/'+width+'-'+id+'.png'})};
  await p.waitForTimeout(1000);await snap('before');
  if(reduced){

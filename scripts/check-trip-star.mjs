@@ -115,7 +115,7 @@ async function scene(width){
   if(practice){
    if(await p.locator('[data-dev-restart]').count())await p.locator('[data-dev-restart]').first().click();
    else{await p.goto(url+'?dev=1',{waitUntil:'domcontentloaded'});await p.waitForSelector('#devSceneType');await p.selectOption('#devSceneType','tripStar');
-    assert.equal(await p.locator('#devSceneStar').isVisible(),false);await p.click('#devOpenScene');}
+    assert.equal(await p.locator('#devSceneStar').isVisible(),false);await p.click('#devSceneForm [type="submit"], #devSceneForm .button.primary');}
    return row.waitFor();
   }
   await p.goto(url,{waitUntil:'domcontentloaded'});if(await p.locator('#beginPlaying').count())await p.tap('#beginPlaying');await p.waitForTimeout(600);

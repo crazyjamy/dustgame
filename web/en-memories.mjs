@@ -829,6 +829,8 @@ export const patterns = [
   [/^(.+) 곁에서$/, 'Beside $1'],
   [/^(.+) 곁에 놓아보기$/, 'Place your star beside $1'],
   [/^(.+?)[과와] 오래 함께한 자리$/, 'A well-loved place beside $1'],
+  [/^함께 지낸 친구와 함께한 첫 순간$/, 'A first moment with an old friend'],
+  [/^(.+?)[과와] 함께 지낸 친구의 이름이 같은 페이지에 남아 있어요\. 처음 가까이 앉아 서로의 시간을 나누었어요\. 지금 서로 다른 자리에 있어도 함께 지낸 첫 순간은 이곳에 남아요\.$/, '$1 and an old friend share a page. They once sat down close together and shared a little time. Wherever they are now, that first moment is still here.'],
   [/^(.+?)[과와] 함께한 첫 순간$/, 'A first moment with $1'],
   [/^(.+?), 오늘은 네 속도로 쉬어볼까\?$/, '$1, shall we take today at your pace?'],
   [/^(.+?)[이가] 돌아와 들려줄 이야기를 모으고 있어요\.$/, '$1 is gathering stories to tell back home.'],

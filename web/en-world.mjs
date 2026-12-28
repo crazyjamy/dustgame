@@ -886,6 +886,9 @@ for (const source of essenceClues) {
 }
 const sparkleCount = n => n + (n === '1' ? ' sparkle' : ' sparkles');
 export const patterns = [
+  // The label itself contains a middle dot, so match it before the line is split there.
+  [/^(시작|완성|\d+) · (읽음 · 다시 읽기|행동 완료 · 앞의 기억을 먼저 읽어요)$/, '$1 · $2'],
+  [/^은하계 Lv\.(\d+) · 설치물 (\d+)종$/, 'Galaxy Lv.$1 · Furniture types $2'],
   [/^은하계 Lv\.(\d+) · (\d+)마리의 자리$/, 'Galaxy Lv.$1 · Space for $2 stars'],
   [/^은하계 Lv\.(\d+) · (.+)$/, (_,n,task)=>'Galaxy Lv.'+n+' · '+english(task)],
   [/^은하계 Lv\.(\d+)$/, 'Galaxy Lv.$1'],

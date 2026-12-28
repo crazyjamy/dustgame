@@ -61,7 +61,24 @@ async function check(width,kind,mode='many'){
  assert.ok(kind==='distant'?t.duration>=90&&t.duration<=135:t.duration>=20&&t.duration<=90);
  assert.deepEqual(errors,[]);console.log(name,'ok');await p.close();
 }
+// The practice scene opens at Galaxy Lv.10, on the distant card, with nothing to unlock first.
+async function scene(width){
+ const p=await browser.newPage({viewport:{width,height:844},isMobile:width<1000,hasTouch:true,locale:'ko'});p.setDefaultTimeout(15000);
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(url+'?dev=1',{waitUntil:'domcontentloaded'});
+ await p.waitForSelector('#devSceneType');await p.selectOption('#devSceneType','tripStar');
+ assert.equal(await p.locator('#devSceneStar').isVisible(),false);
+ await p.click('#devOpenScene');const row=p.locator('#modal .trip-star-choice');await row.waitFor();
+ assert.match(await row.innerText(),/솔라/);await p.waitForTimeout(400);
+ if(process.env.CAPTURE_DIR)await p.screenshot({path:process.env.CAPTURE_DIR+'/scene-'+width+'.png'});
+ await p.click('[data-trip-who]');await p.locator('[data-trip-who-pick]').nth(1).click();await row.waitFor();
+ assert.match(await row.innerText(),/타이탄/);
+ await p.locator('#modal [data-distant-start]').first().click();await p.waitForSelector('#modal .trip-heading');
+ assert.match(await p.locator('#modal .trip-heading').first().innerText(),/타이탄/);
+ assert.deepEqual(errors,[]);console.log('scene',width,'ok');await p.close();
+}
 const jobs=[[320,'seoul'],[320,'distant'],[390,'seoul'],[390,'distant'],[430,'seoul'],[1280,'seoul'],[1280,'distant'],[390,'seoul','one'],[320,'distant','one'],[390,'distant','card'],[320,'distant','card']];
 let failed=0;
 await Promise.all([0,1,2].map(async()=>{for(let j;j=jobs.shift();)await check(...j).catch(e=>{failed++;console.log('FAIL',j.join('-'),e.message.slice(0,400));});}));
+for(const w of [390,1280])await scene(w).catch(e=>{failed++;console.log('FAIL scene',w,e.message.slice(0,400));});
 await browser.close();process.exitCode=failed?1:0;

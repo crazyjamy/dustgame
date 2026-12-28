@@ -147,38 +147,6 @@
 }
 .app-shell .postcard-filters .filter-toggle[aria-pressed="true"] { color: var(--color-text-primary); background: var(--glass-selection); border-color: var(--color-brand-primary); }
 .route-postcards > h3 { font-size: var(--type-item-title); margin-block: var(--space-action) var(--space-related); }
-/* A second letter from the same place opens beside the first, or under it on phones. */
-#modal .postcard-pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: var(--space-action);
-  align-items: start;
-  margin-block: var(--space-action);
-}
-#modal .postcard-pair > .journal-postcard { margin-block: 0; scroll-margin-block: var(--space-related); }
-#modal .postcard-others { margin-block-start: var(--space-section); text-align: start; }
-#modal .postcard-others > :is(h3, p) { margin: 0 0 var(--space-related); text-align: start; }
-.postcard-other-stars {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
-  gap: var(--space-related);
-}
-#modal .postcard-other-stars button {
-  display: flex;
-  align-items: center;
-  gap: var(--space-related);
-  min-height: var(--size-reading-target);
-  padding: var(--space-related);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-field);
-  background: var(--color-surface-inset);
-  color: var(--color-text-primary);
-  text-align: start;
-  font: inherit;
-}
-#modal .postcard-other-stars button[aria-pressed="true"] { border-color: var(--color-brand-primary); background: var(--color-surface-raised); }
-.postcard-other-stars button b { flex: 1; min-width: 0; font-size: var(--type-metadata); overflow-wrap: anywhere; }
-#modal .postcard-other-stars :is(.dust-art, svg) { display: block; width: 1.75rem; height: 1.75rem; }
 .missing-postcards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));

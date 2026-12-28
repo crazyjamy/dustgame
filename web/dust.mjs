@@ -4084,39 +4084,9 @@ function renderPostcardResults() {
   : postcardEmptyNote(routeLockHint(routes[0].id))+'<button class="button secondary" data-quest-guide="progress">은하계 성장 보기</button>';
  return emptyContent;
 }
-function openPostcard(id, withId) {
+function openPostcard(id) {
  const p = state.life.postcards.find(x => x.id === id);
- if (!p) return;
- const others = routeCollection(state, p.route).letters.filter(x => x.id !== id);
- const place = displayCopy(find(QUESTS, p.route).name);
- // The second letter opens under the first; nothing is suggested or saved.
- const chooser = others.length ? `<section class="postcard-others"><h3 data-section-title>${tripCopy(place+'에서 온 다른 엽서','More from '+place)}</h3>
-  <p class="help-text">${tripCopy('한 장을 고르면 함께 읽을 수 있어요.','Pick one to read alongside this postcard.')}</p>
-  <div class="postcard-other-stars">${others.map(x => {
-   const star = getDust(x.dustId);
-   return `<button type="button" data-read-with="${esc(x.id)}" aria-pressed="false"><span aria-hidden="true">${speciesPortrait(star.id)}</span><b>${esc(displayCopy(star.name))}</b></button>`;
-  }).join('')}</div></section>` : '';
- storyModal('postcard',()=>openPostcard(id, withId),'모험 엽서',`<div class="postcard-pair">${postcardPaper(p)}</div>${chooser}`,()=>{
-  const pair = $('#modal .postcard-pair');
-  const buttons = [...document.querySelectorAll('#modal [data-read-with]')];
-  const readWith = (otherId, arrive) => {
-   const other = others.find(x => x.id === otherId);
-   pair.querySelector('.journal-postcard:nth-child(2)')?.remove();
-   buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.readWith === other?.id));
-   reopenPanel = () => openPostcard(id, other?.id);
-   if (!other) return;
-   pair.insertAdjacentHTML('beforeend', postcardPaper(other));
-   const card = pair.lastElementChild;
-   card.tabIndex = -1;
-   if (!arrive) return;
-   card.focus({preventScroll:true});
-    // Show both letters when they fit; otherwise start at the one just opened.
-   const target = pair.offsetHeight <= pair.closest('.modal-body').clientHeight ? pair : card;
-   target.scrollIntoView({block:'start', behavior:targetScrollBehavior(document.documentElement)});
-  };
-  if (withId) readWith(withId);
-  buttons.forEach(button => button.onclick = () => readWith(button.getAttribute('aria-pressed') === 'true' ? null : button.dataset.readWith, true));
- });
+ if (p) storyModal('postcard',()=>openPostcard(id),'모험 엽서',postcardPaper(p));
 }
 
 function readyMissionRewards(scene=lifeScene(state),now=Date.now()){

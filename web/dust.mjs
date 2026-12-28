@@ -310,12 +310,22 @@ function resumeToast(){
   toastTimer=setTimeout(dismissToast,motionMs(getComputedStyle(toastCard),'toast-read-time'));
  }
 }
+// Fit the toast to its longest line. A long message first gets the wider place above the buttons.
+function fitToast(){
+ const text=$('#toastMessage'),range=document.createRange();
+ toastCard.style.inlineSize='';toastCard.classList.remove('long-message');
+ range.selectNodeContents(text);
+ if(text.offsetHeight>2.5*parseFloat(getComputedStyle(text).lineHeight))toastCard.classList.add('long-message');
+ const spare=Math.floor(text.offsetWidth-range.getBoundingClientRect().width)-1;
+ if(spare>0)toastCard.style.inlineSize=(toastCard.offsetWidth-spare)+'px';
+}
 function toast(message,kind='notice'){
  toastRevision++;
  toastCard.dataset.kind=kind;
  toastCard.querySelector('.toast-mark').innerHTML=uiIcon(kind);
  if(!toastCard.contains(document.activeElement))toastReturnFocus=document.activeElement;
  $('#toastMessage').textContent=message;
+ fitToast();
  toastCard.classList.add('show');
  toastClose.inert=false;
  toastClose.tabIndex=0;

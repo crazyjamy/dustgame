@@ -230,19 +230,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  min-height:0;
  text-align:start;
 }
-#dustFilterResults .dust-card .dust-art {
- width:clamp(4rem,22vw,6rem);
- margin:var(--space-related) auto 0;
-}
-#dustFilterResults .dust-card p {min-height:0;margin:0}
-#dustFilterResults .dust-card.undiscovered p {
- color:var(--color-text-primary);
- margin-top:var(--space-related);
- text-wrap:balance;
- word-break:keep-all;
- overflow-wrap:break-word;
-}
-#dustFilterResults .dust-card .catalog-meta {flex-wrap:wrap}
 #collectionPanel #postcardKindPanel .story-page-nav {flex-wrap:wrap}
 @media (min-width:48rem){
  #main .collection-record-tabs button[role=tab],
@@ -318,19 +305,30 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
-/* UX 14-4: 만난 별은 카드, 아직 만나지 못한 별은 번호·실루엣만 있는 작은 칸 */
-#dustFilterResults .dust-grid-heading {
- display:flex;align-items:baseline;gap:var(--space-related);
- font-size:var(--type-section-title);font-weight:var(--type-weight-semibold);
+/* T-23: 만난 별과 미발견 별이 같은 칸을 쓴다. 휴대폰은 네 칸, 넓은 화면은 칸 수만 늘린다. */
+#main #dustFilterResults .dust-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-related)}
+@media (min-width:40rem) {
+ #main #dustFilterResults .dust-grid {grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr))}
 }
-/* QA-036: the shared #collectionPanel title margin resets the top gap, so the second group needs the panel id too. */
-#main #collectionPanel #dustFilterResults .dust-grid-heading:not(:first-child) {margin-block-start:var(--space-section)}
-#dustFilterResults .dust-grid-heading small {color:var(--color-text-secondary);font-size:var(--type-metadata);font-weight:var(--type-weight-regular)}
-#main #dustFilterResults .dust-tile-grid {grid-template-columns:repeat(auto-fill,minmax(4.25rem,1fr));gap:var(--space-related)}
-#main #dustFilterResults .dust-card.dust-tile {
- align-items:center;justify-content:center;gap:var(--space-caption);
+#main #dustFilterResults .dust-tile {
+ align-items:center;justify-content:flex-start;gap:var(--space-caption);
  padding:var(--space-related) var(--space-caption);
  min-block-size:var(--size-reading-target);
 }
-#main #dustFilterResults .dust-card.dust-tile .card-num {align-self:flex-start;font-size:var(--type-metadata)}
-#main #dustFilterResults .dust-card.dust-tile .dust-art {width:clamp(2.25rem,11vw,3rem);margin:0 auto}
+#main #dustFilterResults .dust-tile .card-num {
+ display:flex;align-items:center;justify-content:space-between;align-self:stretch;
+ padding-inline:var(--space-caption);font-size:var(--type-metadata);
+}
+#main #dustFilterResults .dust-tile .card-num .ui-icon {width:var(--text-body);height:var(--text-body);color:var(--color-reward)}
+#main #dustFilterResults .dust-tile .dust-art {width:clamp(2.25rem,11vw,3rem);margin:0 auto}
+/* 어린 별은 몸이 작게 그려지므로 실루엣과 비슷한 크기로 보이게 그림 칸을 키운다. */
+#main #dustFilterResults .dust-tile:not(.undiscovered) .dust-art {width:clamp(3rem,17vw,4.25rem);margin-block:calc(-1 * var(--space-caption))}
+#main #dustFilterResults .dust-tile .card-name {
+ max-width:100%;text-align:center;font-size:var(--text-label);font-weight:var(--type-weight-semibold);
+ line-height:var(--line-height-140);word-break:keep-all;overflow-wrap:anywhere;
+}
+/* 영어 이름은 단어가 길어 한 단계 작게 쓰고, 넘치면 하이픈으로 나눈다. */
+@media (max-width:39.99rem) {
+ #main:lang(en) #dustFilterResults .dust-tile {padding-inline:0}
+ #main:lang(en) #dustFilterResults .dust-tile .card-name {font-size:var(--text-caption);-webkit-hyphens:auto;hyphens:auto}
+}

@@ -38,7 +38,7 @@ test('catalog counts siblings once per copy and displays peak growth and distinc
  const ctx={
   state:{dusts:[{id:'a',xp:6},{id:'a',xp:1}],departedStars:{2:{star:{id:'b'}},3:{star:{id:'b'}}}},
   DUSTS:[{id:'a'},{id:'b'}],knownDust:()=>true,completedSpecies:(_,id)=>id==='b',
-  stage:x=>x,level:x=>x,dustArt:(id,s)=>id+'-xp'+s,completionLabel:()=>'완료',
+  stage:x=>x,level:x=>x,dustArt:(id,s)=>id+'-xp'+s,completionLabel:()=>'완료',uiIcon:()=>'',
   GROUPS:[],RARITIES:[],find:()=>({name:''}),displayCopy:x=>x,tripCopy:x=>x,dustFilter:'all'
  };
  vm.runInNewContext(block('function departedSpecies()', 'function renderStorage()'),ctx);
@@ -49,7 +49,7 @@ test('catalog counts siblings once per copy and displays peak growth and distinc
  ctx.dustFilter='departed';
  const departed=ctx.renderDustFilterResults();
  assert.doesNotMatch(departed,/data-detail="a"/);
- assert.match(departed,/완료 · 0마리/);
+ assert.match(departed,/0마리 · 완료/);
  assert.match(departed,/b-xp10/);
 });
 test('gold UI skips absent controls but still sums all stars for Moa',()=>{

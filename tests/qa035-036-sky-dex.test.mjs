@@ -9,8 +9,6 @@ test('QA-035: the sky plan "more" buttons use the large action role',()=>{
  assert.ok(tags.length);
  for(const t of tags)assert.match(t,/class="button secondary full action-large"/);
 });
-test('QA-036: the second dex group keeps a section gap above its heading',()=>{
- const css=read('collection-layout.css');
- assert.match(css,/#main #collectionPanel \[data-section-title\] \{[^}]*margin:0 0 var\(--space-related\);/);
- assert.match(css,/#main #collectionPanel #dustFilterResults \.dust-grid-heading:not\(:first-child\) \{margin-block-start:var\(--space-section\)\}/);
+test('QA-036: 도감은 구역 제목 없이 한 격자만 써서 제목 간격 문제가 생기지 않는다(T-23)',()=>{
+ assert.doesNotMatch(read('dust.mjs')+read('collection-layout.css'),/dust-grid-heading|dust-tile-grid/);
 });

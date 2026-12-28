@@ -546,13 +546,15 @@ function renderDustFilterResults(departed=dustFilter==='departed'?departedSpecie
   return knownDust(state,d.id)===(dustFilter==='found');
  });
  const emptyMessage=dustFilter==='grown'?tripCopy('아직 성장 완료한 별이 없어요.','No fully grown stars yet.'):dustFilter==='departed'?tripCopy('아직 배웅한 별이 없어요.','No farewells yet.'):dustFilter==='missing'?tripCopy('모든 별을 발견했어요.','You have found every star.'):tripCopy('아직 발견한 별이 없어요.','No stars found yet.');
- const card=d=>{const row=stats.get(d.id),count=row?.count??0,known=knownDust(state,d.id),complete=completedSpecies(state,d.id),xp=Math.max(complete?10:0,row?.xp??0),s=stage(xp);return `<button class="dust-card ${known?'':'undiscovered'}" data-card-surface="${known?'card':'muted'}" data-detail="${d.id}"><span class="catalog-meta"><span class="card-num" data-card-part="meta">${String(DUSTS.indexOf(d)+1).padStart(2,'0')}</span><span class="card-count" data-card-part="meta">${complete?completionLabel()+' · '+displayCopy(count+'마리'):known?displayCopy(count+'마리'):''}</span></span>${dustArt(d.id,known?s:2,known?'':'silhouette',known?level(xp):5)}${known?`<h2 data-card-part="title">${d.name}</h2>`:''}<p data-card-part="description">${known?displayCopy(find(GROUPS,d.group).name)+' · '+displayCopy(find(RARITIES,d.rarity).name):recipeHint(d.id, {preview:true})}</p></button>`};
  const num=d=>String(DUSTS.indexOf(d)+1).padStart(2,'0');
- // UX 14-4: 미발견 별은 번호와 실루엣만 있는 작은 칸으로 모은다. 단서는 칸을 누르면 여는 단서 창에서 본다.
- const tile=d=>`<button class="dust-card undiscovered dust-tile" data-card-surface="muted" data-detail="${d.id}" aria-label="${num(d)} · ${tripCopy('아직 만나지 못한 별 · 단서 보기','Not yet met · View clue')}"><span class="card-num" data-card-part="meta">${num(d)}</span>${dustArt(d.id,2,'silhouette',5)}</button>`;
- const found=list.filter(d=>knownDust(state,d.id)),missing=list.filter(d=>!knownDust(state,d.id));
- const heading=(text,count)=>found.length&&missing.length?`<h3 class="dust-grid-heading" data-section-title>${text} <small>${count}</small></h3>`:'';
- return list.length?`${found.length?`${heading(tripCopy('만난 별','Stars met'),found.length)}<div class="dust-grid">${found.map(card).join('')}</div>`:''}${missing.length?`${heading(tripCopy('아직 만나지 못한 별','Not yet met'),missing.length)}<div class="dust-grid dust-tile-grid">${missing.map(tile).join('')}</div>`:''}`:`<p class="dust-filter-empty">${emptyMessage}</p>`;
+ // T-23: 만난 별과 미발견 별을 같은 크기의 칸에 번호순으로 섞는다. 단서·마릿수·조합은 칸을 누르면 여는 상세에서 본다.
+ const tile=d=>{
+  if(!knownDust(state,d.id))return `<button class="dust-card undiscovered dust-tile" data-card-surface="muted" data-detail="${d.id}" aria-label="${num(d)} · ${tripCopy('아직 만나지 못한 별 · 단서 보기','Not yet met · View clue')}"><span class="card-num" data-card-part="meta">${num(d)}</span>${dustArt(d.id,2,'silhouette',5)}</button>`;
+  const row=stats.get(d.id),complete=completedSpecies(state,d.id),xp=Math.max(complete?10:0,row?.xp??0),name=displayCopy(d.name);
+  const label=[num(d),name,displayCopy((row?.count??0)+'마리'),complete?completionLabel():''].filter(Boolean).join(' · ');
+  return `<button class="dust-card dust-tile" data-card-surface="card" data-detail="${d.id}" aria-label="${label}"><span class="card-num" data-card-part="meta">${num(d)}${complete?uiIcon('check'):''}</span>${dustArt(d.id,stage(xp),'',level(xp))}<span class="card-name">${name}</span></button>`;
+ };
+ return list.length?`<div class="dust-grid">${list.map(tile).join('')}</div>`:`<p class="dust-filter-empty">${emptyMessage}</p>`;
 }
 
 function renderStorage(){

@@ -75,15 +75,26 @@ test('UX 14-3 상점 분류 탭은 스크롤해도 위에 고정되고 새 스�
  assert.match(readFileSync(new URL('../web/index.html',import.meta.url),'utf8'),/<link rel="stylesheet" href="shop-compact\.css\?v=/);
 });
 
-test('UX 14-4 도감 전체 보기는 만난 별 카드 뒤에 미발견 별을 번호·실루엣만 있는 작은 칸으로 모은다(기본 필터는 전체 유지)',()=>{
- const fn=block('function renderDustFilterResults(','\nfunction renderStorage');
- assert.match(fn,/const tile=d=>`<button class="dust-card undiscovered dust-tile" data-card-surface="muted" data-detail="\$\{d\.id\}"/);
- const tile=fn.slice(fn.indexOf('const tile='),fn.indexOf('\n',fn.indexOf('const tile=')));
- assert.doesNotMatch(tile,/recipeHint|<p/,'단서 문장은 칸에 넣지 않고 단서 창에서 본다');
- assert.match(fn,/found\.map\(card\)[\s\S]*missing\.map\(tile\)/);
- assert.match(src,/let [^;]*dustFilter='all'|dustFilter='all'/);
+test('T-23 별 도감은 만난 별과 미발견 별을 같은 칸에 번호순으로 섞고, 휴대폰에서 네 칸으로 보여 준다',()=>{
+ const ctx={
+  DUSTS:[1,2,3,4].map(n=>({id:'s'+n,name:'별'+n})),state:{dusts:[{id:'s2',xp:3},{id:'s2',xp:1},{id:'s4',xp:0}]},dustFilter:'all',
+  knownDust:(_,id)=>id==='s2'||id==='s4',completedSpecies:(_,id)=>id==='s4',stage:x=>x,level:x=>x,
+  dustArt:(id,_,cls)=>`[${id}${cls}]`,uiIcon:n=>`<${n}>`,completionLabel:()=>'성장 완료',displayCopy:x=>x,tripCopy:x=>x
+ };
+ vm.runInNewContext(block('function renderDustFilterResults(','\nfunction renderStorage'),ctx);
+ const ids=()=>[...ctx.renderDustFilterResults().matchAll(/data-detail="(\w+)"/g)].map(m=>m[1]);
+ const html=ctx.renderDustFilterResults();
+ assert.deepEqual(ids(),['s1','s2','s3','s4']);
+ assert.equal(html.match(/class="dust-grid"/g).length,1);
+ assert.match(html,/aria-label="02 · 별2 · 2마리"/);
+ assert.match(html,/aria-label="04 · 별4 · 1마리 · 성장 완료"[^]*<check>/);
+ assert.doesNotMatch(html,/별1|별3/,'미발견 별의 이름은 드러내지 않는다');
+ ctx.dustFilter='found';assert.deepEqual(ids(),['s2','s4']);
+ ctx.dustFilter='missing';assert.deepEqual(ids(),['s1','s3']);
+ ctx.dustFilter='grown';assert.deepEqual(ids(),['s4']);
+ assert.match(src,/dustFilter='all'/);
  const css=readFileSync(new URL('../web/collection-layout.css',import.meta.url),'utf8');
- assert.match(css,/#main #dustFilterResults \.dust-tile-grid \{grid-template-columns:repeat\(auto-fill,minmax\(4\.25rem,1fr\)\)/);
+ assert.match(css,/#main #dustFilterResults \.dust-grid \{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
 test('UX 14-2 재방문 때 생활 수첩을 자동으로 열지 않고 토스트로 알리며 모인 반짝이를 함께 알린다',()=>{

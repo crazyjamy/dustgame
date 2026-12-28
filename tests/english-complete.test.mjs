@@ -49,7 +49,7 @@ test('the detailed game guide has no sentence left behind', () => {
 test('labels joined from several parts are translated as they appear on screen', () => {
   const lines = [
     ['우주먼지 · 조용한 관찰자 · 보관 중', 'Stardust · Quiet observer · In storage'],
-    ['우주먼지 · 조용한 관찰자 · 모험 중', 'Stardust · Quiet observer · On an adventure'],
+    ['우주먼지 · 조용한 관찰자 · 모험 중', 'Stardust · Quiet observer · On an expedition'],
     ['시작 · 읽음 · 다시 읽기', 'Start · Finished · Read again'],
     ['02 · 행동 완료 · 앞의 기억을 먼저 읽어요', '02 · Action complete · Read the earlier memory first'],
     ['은하계 Lv.12 · 설치물 7종', 'Galaxy Lv.12 · Furniture types 7'],
@@ -66,5 +66,24 @@ test('requests keep one spacing: the verb, a space, then 주세요', () => {
     // 들어주다 (to grant a wish) is a single dictionary word.
     const joined = read(file).match(/[가-힣]+(?<!들어)주세요/g) || [];
     assert.deepEqual(joined, [], file);
+  }
+});
+
+test('the travel feature is always called an expedition in English', () => {
+  for (const file of readdirSync(web).filter(name => name.endsWith('.mjs') && !/^(dev-|licenses)/.test(name))) {
+    const prose = read(file).replace(/^\s*\/\/.*$/gm, '').replace("'invalid adventures'", '');
+    assert.doesNotMatch(prose, /[a-z’] adventures?\b(?=[ .,!?’'"`<])|\b(?:random|first|next|your|plan a|open|check) trips?\b(?=[ .,!?’'"`<])/i, file);
+  }
+});
+
+test('constellation chapter titles use sentence case', async () => {
+  const names = /^(?:I|I’m|M\d+|VAR|Milky|Way|Northern|Southern|Cross|Little|Big|Dipper(?:’s)?|Thuban.*)$/;
+  const {default: entries} = await import('../web/en-sky-b.mjs');
+  const titles = new Set([...read('en-sky-b.mjs').matchAll(/^(?!\w+: `)([^|\n]+)\|[^|\n]+\|[^|\n]+$/gm)].map(match => match[1]));
+  assert.ok(titles.size > 130, `only ${titles.size} titles found`);
+  assert.ok(entries.length > 0);
+  for (const title of titles) {
+    const capitals = title.split(' ').slice(1).map(word => word.replace(/^\W+|\W+$/g, '')).filter(word => /^[A-Z]/.test(word) && !names.test(word));
+    assert.deepEqual(capitals, [], title);
   }
 });

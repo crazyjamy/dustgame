@@ -35,7 +35,7 @@ Beside my name|Sirion pulled the lamp closer, wrote a name and drew a crown next
 The lamp came too close|Sirion held the lamp right up to the map. The paper shone so brightly the little dot disappeared. Selene squinted. “Which way do I go?”
 The little dot appears|Selene pushed the lamp back. Both the big dot and the little one showed. Sirion pointed out the next dots on the route, one by one.
 Turn here|On Sirion’s map an arrow stands where the crown was rubbed out. When someone asks the way, Sirion turns the map toward them. “Here’s where you’re standing.”`,
-milk:`Can someone as slow as me help on an adventure?|I’ll show you the path I found by walking slowly.
+milk:`Can someone as slow as me help on an expedition?|I’ll show you the path I found by walking slowly.
 Out of the blanket|Io woke late beside the warm module. The others had already gathered at the window. Slowly following, Io felt the floor tremble underfoot.
 The last space|One space remained on the expedition list. Io signed at the bottom and packed an empty envelope. “I’ll pick up anything that drops on the way.”
 An open envelope|Io ran to catch up and the samples spilled out. A plume rose in the distance, but there was no time to note it. Io sat down for a breath.

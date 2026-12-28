@@ -12,7 +12,7 @@ const records = {
   "별들이 고른 첫 풍경",
   "나리가 설치물을 조금 더 가꿀 수 있는 방법을 알려 주었어요. 루미는 모험에서 돌아오면 운석 표본 캡슐을 만날 때 필요한 기록도 살펴보자고 했어요. 솔라는 언젠가 보고 싶은 풍경을 지도에 그렸어요.",
   "The First View the Stars Chose",
-  "Nari showed how to improve the furnishings a little more. Lumi suggested checking the records needed to find a meteorite sample capsule after the next adventure. Sola drew a landscape they hoped to see someday."
+  "Nari showed how to improve the furnishings a little more. Lumi suggested checking the records needed to find a meteorite sample capsule after the next expedition. Sola drew a landscape they hoped to see someday."
  ],
  "4": [
   "조용한 밤의 온기",
@@ -108,7 +108,7 @@ const records = {
   "여행을 준비하는 자리",
   "루미의 지도 옆에는 작은 출발 자리가 생겼어요. 솔라는 모험을 떠나는 친구에게 돌아올 곳을 꼭 기억해 달라고 했어요.",
   "A Place to Prepare for Travel",
-  "A small departure point appeared beside Lumi’s map. Sola asked friends going on adventures to remember the place they would return to."
+  "A small departure point appeared beside Lumi’s map. Sola asked friends going on expeditions to remember the place they would return to."
  ],
  "22": [
   "돌아오기를 기다리는 일",
@@ -126,7 +126,7 @@ const records = {
   "작은 발견의 목록",
   "루미는 모험 중 만난 것들을 그림으로 남길 빈칸을 그렸어요. 솔라는 커다란 발견뿐 아니라 작은 인사도 기억에 넣고 싶었어요.",
   "A List of Little Discoveries",
-  "Lumi drew blank spaces for pictures of things encountered on adventures. Sola wanted to remember little greetings as well as big discoveries."
+  "Lumi drew blank spaces for pictures of things encountered on expeditions. Sola wanted to remember little greetings as well as big discoveries."
  ],
  "25": [
   "길 끝에서 시작하는 이야기",

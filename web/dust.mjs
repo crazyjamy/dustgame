@@ -435,7 +435,7 @@ function glowButton(){
  // 재료 자리와 목표는 빛이 켜져 새 별을 맞을 수 있을 때만 보인다.
  const needsStar=hasSpace && !state.pending;
  const label=esc(glowLabel()),star=needsStar&&checkMix(state,selection).ok?mixStar():null;
- const hint=hasSpace ? label : label+tripCopy(' · 은하계 자리가 가득 찼어요. 모험 중인 별의 귀환 자리도 포함돼요.',' · Your galaxy is full, including places saved for stars on adventures.');
+ const hint=hasSpace ? label : label+tripCopy(' · 은하계 자리가 가득 찼어요. 모험 중인 별의 귀환 자리도 포함돼요.',' · Your galaxy is full, including places saved for stars on expeditions.');
  const face=star?.known?dustArt(star.d.id,0):star?.goal?speciesPortrait(star.d.id,false):uiIcon(state.pending?'infinity':'sparkle');
  return `${needsStar&&!placementMode?birthSlots():''}<button class="birth-glow${needsStar?' needs-star':''}${star?' is-ready':''}${hasSpace?'':' room-full'}${state.pending?' busy':''}" id="glowTrigger" aria-label="${hint}" title="${hint}"><span class="glow-aura"></span><span class="glow-orbit"></span><span class="glow-glyph">${face}</span><small>${label}</small></button>`;
 }
@@ -667,7 +667,7 @@ let storageSpecies=null;
 function homeCard(d){
  const away=isAway(state,d.uid),name=esc(dustName(d));
  const place=away?tripCopy('탐험 중','Exploring'):zoneCount(state.roomLevel)>1?zoneLabel(starZone(d),tripCopy):tripCopy('은하계','Galaxy');
- const move=away?copyAction(d,'copy','survey',tripCopy('탐험 확인','View trip')):`<button class="button secondary action-compact" data-visit-star="${d.uid}" aria-label="${name} · ${tripCopy('은하계에서 보기','See in the galaxy')}">${tripCopy('보러 가기','Visit')}</button>`;
+ const move=away?copyAction(d,'copy','survey',tripCopy('탐험 확인','View expedition')):`<button class="button secondary action-compact" data-visit-star="${d.uid}" aria-label="${name} · ${tripCopy('은하계에서 보기','See in the galaxy')}">${tripCopy('보러 가기','Visit')}</button>`;
  return `<article class="storage-card" data-card-surface="row">${dustPortrait(d,journeyComplete(d))}<div><h2 data-card-part="title">${name}${copies(d.id).length>1?' #'+d.uid:''}</h2><p data-card-part="description">${finalStar(state,d)?completionLabel()+' · '+inheritedLabel():'Lv.'+level(d.xp)+' · '+displayCopy(growthName(level(d.xp)))}</p><span class="storage-story-count" data-card-part="meta">${place}</span></div><div class="storage-actions" data-card-part="actions"><button class="text-button" data-detail="${d.id}" data-detail-uid="${d.uid}" aria-label="${name} · 별 상세" title="별 상세">${uiIcon('story')}</button>${move}</div></article>`;
 }
 function speciesStars(id){
@@ -912,7 +912,7 @@ function friendshipHint(d,entries){
   return name+' · '+(pair.kind==='nap'?tripCopy('나란히 낮잠 중','Napping together'):tripCopy('그림자 놀이 중','Playing with shadows'));
  }
  if(d.stored)return tripCopy('보관함에서 쉬고 있어요.','Resting in storage.');
- if(isAway(state,d.uid))return tripCopy('탐험에서 돌아오면 친구를 만날 수 있어요.','Friends can meet after the trip.');
+ if(isAway(state,d.uid))return tripCopy('탐험에서 돌아오면 친구를 만날 수 있어요.','Friends can meet after the expedition.');
  const others=roomResidents(state).filter(other=>other.uid!==d.uid);
  if(others.length&&!others.some(x=>starZone(x)===starZone(d))){
   const other=others[0];
@@ -1526,7 +1526,7 @@ function openMerge(uid){
  ${matches.length?`<p>${t('함께 자랄 별을 골라 주세요.','Choose a star to grow with.')}</p>
  ${matches.map(x=>`<button class="sky-merge-option" data-merge-preview="${uid}:${x.uid}">${dustPortrait(x)}<span>${mergeName(x)} · Lv.${level(x.xp)}
  <small>${t('읽은 이야기 '+x.readStories.length+'편',x.readStories.length+' stories read')}</small>${mergeZone(x)}</span><b>→ Lv.${mergeResultLevel(d,x)}</b></button>`).join('')}`:
- `<p>${t('은하계에 같은 종류의 별이 하나 더 필요해요. 탐험 중인 별은 돌아온 뒤 합칠 수 있어요.','You need another star of this kind in your galaxy. Stars on trips can merge after returning.')}</p>
+ `<p>${t('은하계에 같은 종류의 별이 하나 더 필요해요. 탐험 중인 별은 돌아온 뒤 합칠 수 있어요.','You need another star of this kind in your galaxy. Stars on expeditions can merge after returning.')}</p>
  <button class="button primary" data-recipe="${d.id}">${t('탄생 재료 고르기','Choose materials')}</button>
  <button class="text-button" data-page="storage">${t('보관함 살펴보기','View storage')}</button>`}`);
 }
@@ -1754,7 +1754,7 @@ function openStarGift(uid){
  const fav=status.known?preferredMaterial(star.id):-1,place=destinations[fav];
  const route=place&&!j.stock[fav]&&!j.trip&&!pendingReturns(state)
   ?roomResidents(state).some(p=>canSendTo(p,place))
-   ?`<button type="button" class="button secondary full" data-trip-plan="${fav}">${esc(displayCopy(place.name))} · ${tripCopy('탐험 준비','Plan trip')}</button>`
+   ?`<button type="button" class="button secondary full" data-trip-plan="${fav}">${esc(displayCopy(place.name))} · ${tripCopy('탐험 준비','Plan expedition')}</button>`
    :`<p class="help-text">${esc(displayCopy(place.name))} · ${destinationCondition(place)}</p>`:'';
  const choices=destinations.map((d,i)=>{
   const stock=j.stock[i];
@@ -2478,7 +2478,7 @@ function updateAdventureUI(){
  if(!adventureDialogOpen)return;
  for(const q of state.adventures){const card=document.querySelector(`[data-traveler="${q.uid}"]`);if(!card)continue;const complete=q.end<=now,progress=Math.max(0,Math.min(1,(now-q.start)/(q.end-q.start)));card.style.setProperty('--travel-progress',String(progress));card.classList.toggle('returned',complete);card.classList.toggle('needs-review',complete);card.querySelector('[data-quest-time]').textContent=complete?'돌아왔어요!':Math.ceil((q.end-now)/1000)+'초 남음';const button=card.querySelector('[data-claim-quest]');button.disabled=!complete;button.textContent=complete?'돌아온 별 맞이하고 선물 받기':'모험 중이에요';}
 }
-async function receiveAdventure(uid){const before=structuredClone(state);const r=claimAdventure(state,uid);if(!r.ok)return toast(r.message);if(!await saveReward(before,r.dust?'keeper':null))return;greetReturningStar(r.dust,r.isNew?'find':undefined);render();if(!before.adventureCount)celebrateQuest(uiIcon('check'),tripCopy('첫 탐험 완료','First trip complete'),tripCopy('귀환 보상 획득','Rewards collected'),displayCopy(r.route.name));modal('돌아온 별 · '+esc(dustName(r.dust)),`<div class="returned-dust">${dustPortrait(r.dust,journeyComplete(r.dust))}</div><p>${r.route.name}에서 소중한 재료를 모아왔어요.</p>${r.afterword?`<section class="return-afterword"><b>이전 질문에서 이어진 새 후일담</b><p>${esc(aftermathFor(r.dust).onReturn)}</p><button class="button secondary" data-afterword="${r.dust.uid}:route">돌아온 뒤의 이야기 읽기</button></section>`:''}${rewardChips(r.route,r.rewards,false)}${r.isNew?postcardPaper(r.postcard,true):''}<button class="button secondary full" data-postcards>모은 별에서 엽서 보기 →</button><button class="button primary full" data-open-adventure>다른 모험 확인하기 ↗</button><button class="text-button detail-link return-mix" data-page="room">같이 은하계에서 쉬기</button>`);}
+async function receiveAdventure(uid){const before=structuredClone(state);const r=claimAdventure(state,uid);if(!r.ok)return toast(r.message);if(!await saveReward(before,r.dust?'keeper':null))return;greetReturningStar(r.dust,r.isNew?'find':undefined);render();if(!before.adventureCount)celebrateQuest(uiIcon('check'),tripCopy('첫 탐험 완료','First expedition complete'),tripCopy('귀환 보상 획득','Rewards collected'),displayCopy(r.route.name));modal('돌아온 별 · '+esc(dustName(r.dust)),`<div class="returned-dust">${dustPortrait(r.dust,journeyComplete(r.dust))}</div><p>${r.route.name}에서 소중한 재료를 모아왔어요.</p>${r.afterword?`<section class="return-afterword"><b>이전 질문에서 이어진 새 후일담</b><p>${esc(aftermathFor(r.dust).onReturn)}</p><button class="button secondary" data-afterword="${r.dust.uid}:route">돌아온 뒤의 이야기 읽기</button></section>`:''}${rewardChips(r.route,r.rewards,false)}${r.isNew?postcardPaper(r.postcard,true):''}<button class="button secondary full" data-postcards>모은 별에서 엽서 보기 →</button><button class="button primary full" data-open-adventure>다른 모험 확인하기 ↗</button><button class="text-button detail-link return-mix" data-page="room">같이 은하계에서 쉬기</button>`);}
 document.addEventListener('dblclick',event=>{if(event.target.closest?.('.room-dust'))event.preventDefault();});
 
 
@@ -3004,7 +3004,7 @@ function roomGestureTools(){return `<div class="room-placement">${zoneButton()}<
 function tripFurnitureEffect(destination,level){
  if(level>10)return null;
  if(level===1)return tripCopy('탐험 골드 보너스 없음','No expedition gold bonus');
- return tripCopy('배치 시 '+destination.name+' 탐험 골드 +'+(level-1),'Placed · '+displayCopy(destination.name)+' +'+(level-1)+' gold per trip');
+ return tripCopy('배치 시 '+destination.name+' 탐험 골드 +'+(level-1),'Placed · '+displayCopy(destination.name)+' +'+(level-1)+' gold per expedition');
 }
 function nextFurnitureEffect(id,level){
  if(level>=10)return null;
@@ -3143,7 +3143,7 @@ function readFurnitureChapter(id,i){
  storyModal('furniture',()=>readFurnitureChapter(id,i),esc(chapter[0]),`<div class="furniture-story-art">${furnitureArt(id,lv)}</div>
  <p class="help-text">${esc(f.name)} · ${i+1} / 10</p>
  ${storyParagraph(chapter[1],firstFurnitureRead(id+':'+i),'story-body')}
- ${id==='rug'&&i===0&&!state.adventureCount?`<button class="button secondary full" data-quest-guide="today">${tripCopy('나리와 첫 탐험 준비하기','Plan your first trip with Nari')}</button>`:''}
+ ${id==='rug'&&i===0&&!state.adventureCount?`<button class="button secondary full" data-quest-guide="today">${tripCopy('나리와 첫 탐험 준비하기','Plan your first expedition with Nari')}</button>`:''}
  ${id==='rug'?storyNote('나리의 노트',ringNotes[i]):''}
  ${id==='rug'&&i===0?storyNote('루미의 관측 노트 · 장미성운','사진 속 꽃의 가운데를 들여다보세요. 그곳에는 NGC 2244라는 별무리가 있어요. 이 별들이 내보내는 빛과 항성풍이 주변 가스를 밀어내 가운데에 빈 공간이 생겨요.',{
   source:'https://apod.nasa.gov/apod/ap240214.html',sourceLabel:'NASA에서 장미성운 사진 보기 ↗'
@@ -4244,7 +4244,7 @@ function renderPostcards() {
  const finalCards = Object.entries(state.finalObservations||{}).sort((a,b)=>b[1].at-a[1].at);
  const nariCards = prologueText.slice(0,state.nariObservation);
  const kinds = [
-  ['adventure',tripCopy('모험 엽서','Trips'),tripCopy('모험 엽서','Adventure postcards')],
+  ['adventure',tripCopy('모험 엽서','Places'),tripCopy('모험 엽서','Expedition postcards')],
   ['story',tripCopy('이야기 엽서','Stories'),tripCopy('이야기 엽서','Story postcards')],
   ['friends',tripCopy('첫 만남','Meetings')],
   ['growth',tripCopy('성장','Growth'),tripCopy('성장 이야기','Growth stories')]
@@ -4412,10 +4412,10 @@ function openFurnitureMissions(){
 function furnitureQuestNext(id){
  if(['plant','cushion','bookshelf','teacup','starlamp','prism','workbench'].includes(id))return ['data-page="collection"',tripCopy('별 도감 보기','View star collection')];
  if(['lamp','hourglass','musicbox','glassjar','starmobile','candle'].includes(id))return ['data-quest-guide="progress"',tripCopy('은하계 성장 보기','View galaxy growth')];
- if(['basket','windchime','blanket'].includes(id))return ['data-open-adventure',tripCopy('탐험 수첩 열기','Open adventure journal')];
+ if(['basket','windchime','blanket'].includes(id))return ['data-open-adventure',tripCopy('탐험 수첩 열기','Open expedition journal')];
  if(id==='wishboard')return ['data-room-memory',tripCopy('작은 쉼터의 기억 보기','View shelter memories')];
- if(id==='postbox')return ['data-postcards',tripCopy('모험 엽서 보기','View adventure postcards')];
- if(id==='terrarium')return ['data-open-adventure',tripCopy('탐험 수첩 열기','Open adventure journal')];
+ if(id==='postbox')return ['data-postcards',tripCopy('모험 엽서 보기','View expedition postcards')];
+ if(id==='terrarium')return ['data-open-adventure',tripCopy('탐험 수첩 열기','Open expedition journal')];
  const star=state.dusts.find(d=>!d.stored&&!isAway(state,d.uid));
  if(id==='rug'&&star)return [`data-detail="${star.id}" data-detail-uid="${star.uid}"`,tripCopy('별 상세보기','View star')];
  return null;
@@ -4693,7 +4693,7 @@ function shelterTutorialCard(goal=null){
  const conditions=[
   tripCopy('별 한 마리 Lv.2 달성','Raise a star to Lv.2'),
   tripCopy('은하계 Lv.3부터 일반 설치물 하나 Lv.2 강화','From galaxy Lv.3, upgrade regular furniture to Lv.2'),
-  tripCopy('루미의 모험 귀환 보상 받기','Collect an adventure return reward')
+  tripCopy('루미의 모험 귀환 보상 받기','Collect an expedition return reward')
  ];
  const checklist=conditions.map((label,i)=>{
   const done=state.roomMemory.unlocked.includes(i+1);
@@ -5065,7 +5065,7 @@ function expeditionLog(limit=EXPEDITION_PAGE_SIZE){
  const time=new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
  const history=expeditionHistory(state);
  const rows=journalDateGroups(history.slice(0,limit),e=>{
-   const kind=({random:tripCopy('랜덤 탐험','Random expedition'),chosen:tripCopy('지정 탐험','Chosen expedition'),seoul:tripCopy('서울 관측 원정','Seoul observing expedition'),distant:tripCopy('먼 하늘 원정','Distant sky expedition'),legacy:tripCopy('모험','Adventure')})[e.kind];
+   const kind=({random:tripCopy('랜덤 탐험','Random expedition'),chosen:tripCopy('지정 탐험','Chosen expedition'),seoul:tripCopy('서울 관측 원정','Seoul observing expedition'),distant:tripCopy('먼 하늘 원정','Distant sky expedition'),legacy:tripCopy('모험','Expedition')})[e.kind];
    const skyName=e.skyTarget&&practiceStories.find(s=>s.id===e.skyTarget)?.name;
    const loot=rewardGroup(e.loot.map(expeditionLootChip),tripCopy('획득한 보상','Collected rewards'));
    return notificationRow({title:displayCopy(skyName||e.destination),time:time.format(e.at),label:displayCopy(e.name)+' · '+kind,art:getDust(e.dustId)?speciesPortrait(e.dustId):uiIcon('journal'),body:`<p class="journal-line">${esc(displayCopy(e.result))}</p>${loot}`});
@@ -5232,7 +5232,7 @@ function homecomingShelfCard(placed){
  <p>${tripCopy('작은 쉼터의 기억을 복원해 받은 장식이에요.','A decoration earned by restoring the little shelter’s memories.')}</p>
  <small>${tripCopy('생산 효과 없음','No production effect')}</small>
  <details class="ui-disclosure">${disclosureSummary(tripCopy('귀환 엽서 힌트','Homecoming postcard hint'))}
-   <p>${tripCopy('걸어두고 탐험 귀환 보상을 받으면 별 세 개가 살짝 흔들려요. 처음 한 번은 〈불을 켜 둔 자리〉도 받아요. 모험 엽서 150장과 별도로 간직해요.','Collect expedition rewards while the mobile is hanging to see its three stars sway. The first time, you also receive “A Light Left On,” kept separately from the 150 adventure postcards.')}</p>
+   <p>${tripCopy('걸어두고 탐험 귀환 보상을 받으면 별 세 개가 살짝 흔들려요. 처음 한 번은 〈불을 켜 둔 자리〉도 받아요. 모험 엽서 150장과 별도로 간직해요.','Collect expedition rewards while the mobile is hanging to see its three stars sway. The first time, you also receive “A Light Left On,” kept separately from the 150 expedition postcards.')}</p>
  </details><button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" data-room-memory>${tripCopy('작은 쉼터의 기억 다시 읽기','Read shelter memories again')}</button></article>`;
 }
 function ownedFurnitureShelf(){
@@ -5529,7 +5529,7 @@ function completedSkyAction(day){
  const pet=selected(),j=journal(state);
  const button=(attr,label)=>`<button id="skyCompleteAction" class="button secondary full" ${attr}>${label}</button>`;
  if(pet&&QUESTS.some(q=>routeUnlocked(state,q.id)&&!state.life.postcards.some(p=>p.dustId===pet.id&&p.route===q.id)))
-  return button('data-trip-plan="random"',tripCopy('랜덤 탐험 준비','Plan a random trip'));
+  return button('data-trip-plan="random"',tripCopy('랜덤 탐험 준비','Plan a random expedition'));
  const unread=unreadStories(state,collectedChapters(state,day))[0];
  if(unread)return button(`data-month-origin="calendar" data-month-read="${unread.story.id}-${unread.index}"`,tripCopy('이야기 읽기','Read a story'));
  const i=destinations.findIndex((_,k)=>j.blueprints[k]&&!j.crafted[k]&&j.stock[k]>=recipeQuantity);
@@ -5551,7 +5551,7 @@ function renderSkyPlanning(){
  if(complete){
   card=`<strong>${tripCopy('별자리 88종을 모두 모았어요','All 88 constellations collected')}</strong>${day===now&&!busy?completedSkyAction(now):''}`;
  }else if(recommended){
-  const title=goal?tripCopy('내 목표 · 원정 '+goal.remaining+'회 남음','My goal · '+goal.remaining+' trips left'):tripCopy('관측 기회가 적은 별자리','Less frequent observing opportunity');
+  const title=goal?tripCopy('내 목표 · 원정 '+goal.remaining+'회 남음','My goal · '+goal.remaining+(goal.remaining===1?' expedition left':' expeditions left')):tripCopy('관측 기회가 적은 별자리','Less frequent observing opportunity');
   card=`<small data-card-part="meta">${title}</small>${skyPlanRow(recommended,day)}`;
   if(goal)card+=`<button class="text-button" data-first-sky="">${tripCopy('목표 해제','Clear goal')}</button>`;
   else if(candidate&&!busy)card+=`<button class="button secondary full action-large" data-first-sky="${candidate.id}">${tripCopy('한 종 먼저 완성하기','Finish one first')} · ${esc(displayCopy(candidate.name))}</button>`;
@@ -5689,7 +5689,7 @@ function destinationCondition(d){
  return 'Lv.'+d.level+tripCopy(' 이상',' or higher')+(d.essence?tripCopy(' · 이슬 별',' · Dew star'):'');
 }
 function blueprintClue(d){
- return tripCopy('‘'+d.quests[0]+'’ 임무에서 도안을 발견해요. 임무는 탐험 중 정해져요.','Find the design on “'+displayCopy(d.quests[0])+'”. The mission is assigned during the trip.');
+ return tripCopy('‘'+d.quests[0]+'’ 임무에서 도안을 발견해요. 임무는 탐험 중 정해져요.','Find the design on “'+displayCopy(d.quests[0])+'”. The mission is assigned during the expedition.');
 }
 function canSendTo(pet,d){
  return !!(pet && d && canVisit(d,level(pet.xp),getDust(pet.id).essence));
@@ -5705,8 +5705,8 @@ function returnNextAction(i,traveler,credited,progress,skyTarget){
  if(!j.crafted[i]){
   const missing=recipeQuantity-j.stock[i];
   const materialHint=tripCopy(d.furniture+' 제작까지 '+d.material+' '+missing+'개 남았어요.',displayCopy(d.furniture)+' needs '+missing+' more '+displayCopy(d.material)+'.');
-  if(!j.trip&&!pendingReturns(state)&&roomResidents(state).some(p=>canSendTo(p,d)))return {materialHint,main:action(`data-trip-plan="${i}"`,tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))};
-  return {materialHint,hint:j.trip||pendingReturns(state)?tripCopy('귀환 보상을 먼저 확인해 주세요.','Claim the pending return first.'):tripCopy('다음 탐험 조건 · ','Next trip requires ')+destinationCondition(d)};
+  if(!j.trip&&!pendingReturns(state)&&roomResidents(state).some(p=>canSendTo(p,d)))return {materialHint,main:action(`data-trip-plan="${i}"`,tripCopy(d.name+' 탐험 준비','Plan an expedition to '+displayCopy(d.name)))};
+  return {materialHint,hint:j.trip||pendingReturns(state)?tripCopy('귀환 보상을 먼저 확인해 주세요.','Claim the pending return first.'):tripCopy('다음 탐험 조건 · ','Next expedition requires ')+destinationCondition(d)};
  }
  const ornament=Object.keys(variants).find(id=>designLevel(state,id)>=2&&[
   ['old',designs[id],j.ornaments?.[id],designCost(designs[id])],
@@ -5717,9 +5717,9 @@ function returnNextAction(i,traveler,credited,progress,skyTarget){
  const gift=residents.sort((a,b)=>Number(b.uid===traveler?.uid)-Number(a.uid===traveler?.uid)).find(p=>{const g=giftStatus(state,p.uid);return g.eligible&&!g.done;});
  // Departure copy says when one trip is enough, or when none is needed for today's gifts.
  const giftsDone=!gift&&residents.some(p=>giftStatus(state,p.uid).eligible);
- const restHint=tripCopy('오늘 줄 수 있는 선물은 모두 전했어요. 탐험은 쉬어도 괜찮아요.','Today’s gifts are complete. There’s no need for another trip.');
+ const restHint=tripCopy('오늘 줄 수 있는 선물은 모두 전했어요. 탐험은 쉬어도 괜찮아요.','Today’s gifts are complete. There’s no need for another expedition.');
  if(j.stock[i]===0){
-  const departureHint=gift?tripCopy(d.material+' 보유 0개 · 이번 탐험 한 번이면 '+dustName(gift)+'에게 선물할 수 있어요.','You have no '+displayCopy(d.material)+'. One trip is enough for a gift to '+displayCopy(dustName(gift))+' today.'):giftsDone?restHint:undefined;
+  const departureHint=gift?tripCopy(d.material+' 보유 0개 · 이번 탐험 한 번이면 '+dustName(gift)+'에게 선물할 수 있어요.','You have no '+displayCopy(d.material)+'. One expedition is enough for a gift to '+displayCopy(dustName(gift))+' today.'):giftsDone?restHint:undefined;
   const refill=tripCopy(d.material+' 보유 0개 · 귀환 보상으로 1개를 모을 수 있어요.','Claim the return reward to collect one '+displayCopy(d.material)+'.');
   return {materialHint:gift?tripCopy(d.material+' 보유 0개 · 귀환 보상을 받으면 '+dustName(gift)+'에게 1개 선물할 수 있어요.','Claim one '+displayCopy(d.material)+' on return to give to '+displayCopy(dustName(gift))+'.'):refill,departureHint};
  }
@@ -5751,7 +5751,7 @@ function destinationCards(j){
    ${crafted?(missing.length?`<p data-card-part="meta">${tripCopy('남은 탐험 이야기 '+missing.length+'개',missing.length+' expedition stories left')}</p>`:''):`<div class="material-stamps" aria-hidden="true">${Array.from({length:recipeQuantity},(_,slot)=>slot<j.stock[i]?`<span class="filled">${icon(d.materialArt)}</span>`:'<span></span>').join('')}</div>`}
    ${ready||canPrepare?`<div class="theme-prize design-expedition">
    ${ready?`<button type="button" class="button primary full action-large" data-card-part="action" data-trip-craft="${i}">${hasFurnitureSpace(state)?tripCopy('제작하고 놓기','Craft and place'):tripCopy('제작 후 보관','Craft and store')}</button>`:''}
-   ${canPrepare?`<button type="button" class="button primary full" data-card-part="action" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan a trip to '+displayCopy(d.name)))}</button>`:''}
+   ${canPrepare?`<button type="button" class="button primary full" data-card-part="action" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan an expedition to '+displayCopy(d.name)))}</button>`:''}
    </div>`: !done&&!j.trip&&!roomResidents(state).some(p=>canSendTo(p,d))?`<p data-card-part="description">${destinationCondition(d)}</p>`:''}</article>`;
   (done?completedCards:activeCards).push(card);
  });
@@ -5769,11 +5769,11 @@ function departureOptions(pet,target){
   rewardAmount(icon(d.materialArt),displayCopy(d.material),1),
   rewardAmount(uiIcon('gold'),tripCopy('골드','Gold'),tripGold(state,target),'gold')
  ],tripCopy('예상 귀환 보상','Expected return rewards')):'';
- return `<div class="trip-destination-summary"><small data-card-part="meta">${tripCopy('탐험 목적지','Destination')}</small><strong>${d?esc(displayCopy(d.name)):tripCopy('랜덤 탐험','Random trip')}</strong>
-  ${d?`<span data-card-part="meta">${tripCopy('소요 시간 '+seconds+'초','Duration: '+seconds+' s')}</span>${rewards}`:''}<p data-card-part="description">${d?tripCopy('지정 탐험에서는 모험 엽서와 별자리 별빛을 얻지 않아요.','Chosen trips do not award adventure postcards or constellation starlight.'):tripCopy('귀환하면 서울 밤하늘의 별자리 별빛을 모아요. 새 모험 엽서도 발견할 수 있어요.','Collect starlight for the Seoul night sky on return. You may also find a new adventure postcard.')}</p>${expeditionBonusPreview({postcard:!d,includeBase:true,essenceId:d?.rewardEssence})}</div>
+ return `<div class="trip-destination-summary"><small data-card-part="meta">${tripCopy('탐험 목적지','Destination')}</small><strong>${d?esc(displayCopy(d.name)):tripCopy('랜덤 탐험','Random expedition')}</strong>
+  ${d?`<span data-card-part="meta">${tripCopy('소요 시간 '+seconds+'초','Duration: '+seconds+' s')}</span>${rewards}`:''}<p data-card-part="description">${d?tripCopy('지정 탐험에서는 모험 엽서와 별자리 별빛을 얻지 않아요.','Chosen expeditions do not award expedition postcards or constellation starlight.'):tripCopy('귀환하면 서울 밤하늘의 별자리 별빛을 모아요. 새 모험 엽서도 발견할 수 있어요.','Collect starlight for the Seoul night sky on return. You may also find a new expedition postcard.')}</p>${expeditionBonusPreview({postcard:!d,includeBase:true,essenceId:d?.rewardEssence})}</div>
   ${d?destinationDiscoveries(target,j):''}${materialHint?`<p data-card-part="description">${esc(materialHint)}</p>`:''}
   <details class="lumi-options ui-disclosure">${disclosureSummary(tripCopy('목적지 변경','Change destination'))}
-  ${tripButton(tripCopy('랜덤 탐험 · 엽서와 별빛','Random trip · Postcards and starlight'),'data-trip-plan="random"')}${menu}</details>
+  ${tripButton(tripCopy('랜덤 탐험 · 엽서와 별빛','Random expedition · Postcards and starlight'),'data-trip-plan="random"')}${menu}</details>
   ${state.dusts.length===1?'<p data-card-part="description">'+tripCopy('예정 시각에 돌아오면 골드를 다시 모아요.','Gold production resumes at the scheduled return.')+'</p>':''}
   <button data-card-part="action" class="button primary full action-large" data-trip-start="${d?target:''}">${d?tripCopy(d.name+' 탐험 시작','Set out for '+displayCopy(d.name)):tripCopy(name+' 탐험 보내기','Send '+name+' exploring')}</button>`;
 }
@@ -6117,7 +6117,7 @@ document.addEventListener('click',async e=>{
    modal('새 엽서가 도착했어요',`${postcardPaper(letter,true)}<button class="button primary full" data-close-modal>${tripCopy('귀환 결과 보기','View return results')}</button>`,undefined,{compact:true});
    returnFromPostcard=result;
   }else result();
-  if(firstReturn)celebrateQuest(uiIcon('gold'),tripCopy('첫 탐험 완료','First trip complete'),tripCopy(`골드 +${goldGain}`,`+${goldGain} gold`),displayCopy(destination.material)+' +1');
+  if(firstReturn)celebrateQuest(uiIcon('gold'),tripCopy('첫 탐험 완료','First expedition complete'),tripCopy(`골드 +${goldGain}`,`+${goldGain} gold`),displayCopy(destination.material)+' +1');
   return;
  }
  else {const action=['buy','craft','place','upgrade'].find(k=>b.hasAttribute('data-trip-'+k));if(!action)return;if(action==='place'&&!journal(state).placed[Number(a.tripPlace)]&&!hasFurnitureSpace(state))return fullFurnitureNotice();const snapshot=structuredClone(state);ok=workshop(state,action,Number(b.getAttribute('data-trip-'+action)));if(ok){if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}if(action==='upgrade'){
@@ -6365,7 +6365,7 @@ function openPracticeLibrary(){
  <button class="button secondary full" id="practiceMonthCard">${tripCopy('완성 엽서 보기','Preview completed postcard')}</button>
  ${sceneField('practiceSender',tripCopy('보낸 별','Sender'),DUSTS,DUSTS[0].id)}
  ${sceneField('practiceRoute',tripCopy('탐험 장소','Destination'),QUESTS,QUESTS[0].id)}
- <button class="button secondary full" id="practiceRouteCard">${tripCopy('모험 엽서 보기','Preview adventure postcard')}</button></div>`,()=>{
+ <button class="button secondary full" id="practiceRouteCard">${tripCopy('모험 엽서 보기','Preview expedition postcard')}</button></div>`,()=>{
   $('#practiceReadMonth').onclick=()=>readPracticeMonth(monthly.byId($('#practiceMonth').value),0);
   $('#practiceMonthCard').onclick=()=>{
    const story=monthly.byId($('#practiceMonth').value);
@@ -6374,7 +6374,7 @@ function openPracticeLibrary(){
   $('#practiceRouteCard').onclick=()=>{
    const draft=createState();draft.dusts[0].id=$('#practiceSender').value;
    const {postcard}=keepPostcard(draft,draft.dusts[0],$('#practiceRoute').value);
-   storyModal('dev-trip-card',null,tripCopy('모험 엽서 미리보기','Adventure postcard preview'),postcardPaper(postcard));
+   storyModal('dev-trip-card',null,tripCopy('모험 엽서 미리보기','Expedition postcard preview'),postcardPaper(postcard));
   };
  });
 }

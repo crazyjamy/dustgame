@@ -26,7 +26,7 @@ export default [
   [/^보유 ([\d,]+)개$/, '$1 owned'],
   [/^반짝이 ([\d,]+)개 · 재료 1개$/, 'Buy 1 material for $1 sparkles'],
   [/^✉ 새 엽서일 때만 \+(\d+)$/, '✉ +$1 for a new postcard'],
-  [/^(\d+)마리 귀환 · 루미의 모험 수첩$/, (_, n) => stars(n) + ' back · Lumi’s adventure journal'],
+  [/^(\d+)마리 귀환 · 루미의 모험 수첩$/, (_, n) => stars(n) + ' back · Lumi’s expedition journal'],
   [/^(\d+)마리 돌아왔어요!$/, (_, n) => stars(n) + (n === '1' ? ' is' : ' are') + ' back!'],
   [/^(\d+)마리 모험 중$/, (_, n) => stars(n) + ' exploring'],
   [/^(\d+)초 남음$/, '$1s left'],

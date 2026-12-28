@@ -168,7 +168,7 @@ Lv.2~6에서 이야기가 한 편씩 열려요.|One story chapter unlocks at eac
 탐험|Explore
 랜덤 탐험|Random expedition
 별자리 달력|Constellation calendar
-루미의 모험 수첩|Lumi’s adventure journal
+루미의 모험 수첩|Lumi’s expedition journal
 루미의 관측 노트|Lumi’s observing notes
 나리의 노트|Nari’s notebook
 골드 모으는 모아|Moa the gold keeper

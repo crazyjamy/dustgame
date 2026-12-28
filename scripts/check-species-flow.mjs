@@ -65,7 +65,7 @@ try{
   await load('soot');
   await p.tap('nav [data-page="collection"]');await p.waitForSelector('.dust-tile');
   assert.deepEqual(await p.$$eval('.dust-filters button',b=>b.map(e=>[e.dataset.dustFilter,Number(e.querySelector('small').textContent)])),[['all',50],['missing',47],['grown',1]]);
-  await snap('1-dex');await ok('도감','#collectionPanel .dex-summary');
+  await snap('1-dex');await ok('도감','#main .collection-record-tabs');
   await p.tap('[data-dust-filter="grown"]');assert.equal(await p.locator('.dust-tile').count(),1);
   await p.tap('.dust-tile');await p.waitForSelector('#modal .farewell-memory-card');await snap('2-departed');
   assert.equal(await p.locator('[data-species-stars]').count(),0);

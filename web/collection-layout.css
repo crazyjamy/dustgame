@@ -208,12 +208,11 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  gap:var(--space-related);
  border-bottom:0;
  padding:0;
- margin-bottom:var(--space-section);
+ margin-block:0 var(--space-related);
 }
 #collectionPanel .postcard-place {flex:1 1 10rem;width:auto}
-#collectionPanel .postcard-place .select-field {width:100%;flex:auto;max-width:22rem}
-#collectionPanel .postcard-controls .setting-switch {width:auto;gap:var(--space-related);white-space:nowrap;flex:none}
-#dustFilterResults .dust-card {
+#collectionPanel .postcard-place .select-field {width:100%;flex:auto}
+:is(#dustFilterResults,#postcardKindPanel) .dust-card {
  display:flex;
  flex-direction:column;
  align-items:stretch;
@@ -229,31 +228,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  #collectionPanel .postcard-place {flex-grow:0;flex-basis:18rem}
 }
 
-#collectionPanel .postcard-controls .setting-switch > span:first-child {flex:auto;width:auto}
-#collectionPanel .postcard-thumb {
- display:grid;
- grid-template-columns:minmax(0,1fr) auto;
- align-content:center;
- align-items:center;
- gap:var(--space-caption) var(--space-action);
- min-height:0;
- padding:var(--space-panel);
-}
-#collectionPanel .postcard-thumb > span {
- grid-column:2;
- grid-row:1 / span 2;
- align-self:center;
- margin:0;
- width:var(--size-reading-target);
- height:var(--size-reading-target);
-}
-#collectionPanel .postcard-thumb :is(b,i) {
- grid-column:1;
- margin:0;
- word-break:keep-all;
- overflow-wrap:anywhere;
-}
-#collectionPanel .postcard-thumb b:last-child {grid-row:1 / span 2}
 @media (max-width:25rem) {
  #collectionPanel .album-filters.postcard-type-switch button,
  #collectionPanel .dust-filters button.filter-choice {padding-inline:var(--space-caption)}
@@ -261,7 +235,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 @media (max-width:22rem) {
  #collectionPanel .album-filters.postcard-type-switch {gap:var(--space-caption)}
  #collectionPanel .album-filters.postcard-type-switch button {padding-inline:calc(var(--space-caption) / 2)}
- #collectionPanel .postcard-controls .setting-switch {width:100%;justify-content:space-between}
 }
 #collectionPanel .shared-record-row:has(.record-art) {gap:var(--space-action)}
 
@@ -298,7 +271,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #storagePanel .shelf-head h2 small {font-weight:var(--type-weight-regular);color:var(--color-text-secondary);white-space:nowrap}
 #storagePanel .inventory-shelf > h2 small {font-weight:var(--type-weight-regular)}
 .app-shell #storagePanel .shelf-count span {white-space:nowrap}
-.app-shell #collectionPanel .dex-summary {margin:0 0 var(--space-related);font-size:var(--text-body);line-height:var(--line-height-160)}
 .app-shell #storagePanel .shelf-count {margin:0;font-size:var(--text-body);line-height:var(--line-height-160);word-break:keep-all}
 #storagePanel .shelf-head:not(.species-shelf-head) {margin-block-end:var(--space-related)}
 :is(#collectionPanel .section-head, #storagePanel .shelf-head, #modal .species-page) .detail-link {min-height:var(--size-reading-target)}
@@ -312,33 +284,33 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #modal .species-page > [data-species-stars] {position:sticky;bottom:0;z-index:1}
 
 /* T-23: 만난 별과 미발견 별이 같은 칸을 쓴다. 휴대폰은 네 칸, 넓은 화면은 칸 수만 늘린다. */
-#main #dustFilterResults .dust-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-related)}
+#main :is(#dustFilterResults,#postcardKindPanel) .dust-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-related)}
 @media (min-width:40rem) {
- #main #dustFilterResults .dust-grid {grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr))}
+ #main :is(#dustFilterResults,#postcardKindPanel) .dust-grid {grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr))}
 }
 /* 모든 칸은 정사각형이다. 번호는 왼쪽 위에 얹고, 그림과 이름을 가운데 맞춘다. */
-#main #dustFilterResults .dust-tile {
+#main :is(#dustFilterResults,#postcardKindPanel) .dust-tile {
  position:relative;align-items:center;justify-content:center;gap:0;aspect-ratio:1;min-block-size:0;
  padding:var(--space-caption);
 }
-#main #dustFilterResults .dust-tile .card-num {
+#main :is(#dustFilterResults,#postcardKindPanel) .dust-tile .card-num {
  position:absolute;inset:var(--space-caption) var(--space-related) auto;z-index:1;
  display:flex;align-items:center;justify-content:space-between;font-size:var(--type-metadata);
 }
-#main #dustFilterResults .dust-tile .card-num .ui-icon {width:var(--text-body);height:var(--text-body);color:var(--color-reward)}
-#main #dustFilterResults .dust-tile .dust-art {width:50%;margin:var(--space-related) auto 0}
+#main :is(#dustFilterResults,#postcardKindPanel) .dust-tile .card-num .ui-icon {width:var(--text-body);height:var(--text-body);color:var(--color-reward)}
+#main :is(#dustFilterResults,#postcardKindPanel) .dust-tile .dust-art {width:50%;margin:var(--space-related) auto 0}
 /* 어린 별은 몸이 작게 그려지므로 실루엣과 비슷한 크기로 보이게 그림 칸을 키운다. */
-#main #dustFilterResults .dust-tile:not(.undiscovered) {justify-content:flex-end}
-#main #dustFilterResults .dust-tile:not(.undiscovered) .dust-art {width:68%;margin-block:0 calc(-1 * var(--space-caption))}
-#main #dustFilterResults .dust-tile .card-name {
+#main :is(#dustFilterResults,#postcardKindPanel) .dust-tile:not(.undiscovered) {justify-content:flex-end}
+#main :is(#dustFilterResults,#postcardKindPanel) .dust-tile:not(.undiscovered) .dust-art {width:68%;margin-block:0 calc(-1 * var(--space-caption))}
+#main :is(#dustFilterResults,#postcardKindPanel) .dust-tile .card-name {
  max-width:100%;text-align:center;font-size:var(--text-label);font-weight:var(--type-weight-semibold);
  line-height:var(--line-height-140);word-break:keep-all;overflow-wrap:anywhere;
 }
 /* 영어 이름은 단어가 길어 한 단계 작게 쓰고, 넘치면 하이픈으로 나눈다. */
 @media (max-width:39.99rem) {
- #main:lang(en) #dustFilterResults .dust-tile {padding-inline:0}
- #main:lang(en) #dustFilterResults .dust-tile:not(.undiscovered) .dust-art {width:56%}
- #main:lang(en) #dustFilterResults .dust-tile .card-name {font-size:var(--text-caption);-webkit-hyphens:auto;hyphens:auto;line-height:var(--line-height-120)}
+ #main:lang(en) :is(#dustFilterResults,#postcardKindPanel) .dust-tile {padding-inline:0}
+ #main:lang(en) :is(#dustFilterResults,#postcardKindPanel) .dust-tile:not(.undiscovered) .dust-art {width:56%}
+ #main:lang(en) :is(#dustFilterResults,#postcardKindPanel) .dust-tile .card-name {font-size:var(--text-caption);-webkit-hyphens:auto;hyphens:auto;line-height:var(--line-height-120)}
 }
 
 /* T-23: 다음 수집 목표. 직접 핀한 별은 카드로, 게임의 추천은 바탕 없는 한 줄로 보인다. */
@@ -462,10 +434,8 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 .theme-goal-actions {display:grid;gap:var(--space-caption);width:100%}
 #main .theme-recommend-label:has(.ui-icon) {color:var(--color-reward)}
 .theme-recommend-label .ui-icon {width:.875rem;height:.875rem;vertical-align:-.125em}
-#main #dustFilterResults .dust-tile.is-goal {box-shadow:inset 0 0 0 1px var(--color-reward-border)}
-#main #dustFilterResults .dust-tile.is-goal .card-num .ui-icon {color:var(--color-reward)}
-
-/* 만난 별 수는 한 줄에서 크기를 섞지 않고 굵기로 구분한다. */
+#main :is(#dustFilterResults,#postcardKindPanel) .dust-tile.is-goal {box-shadow:inset 0 0 0 1px var(--color-reward-border)}
+#main :is(#dustFilterResults,#postcardKindPanel) .dust-tile.is-goal .card-num .ui-icon {color:var(--color-reward)}
 
 /* 모은 별의 네 탭: 구역 제목 줄, 제목 아래 8px, 구역 사이 24px. */
 #collectionPanel .section-head {margin-block-end:var(--space-related)}
@@ -475,3 +445,15 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #collectionPanel .sky-unread > .chapter-list-row,
 #main #collectionPanel .sky-archive-list > .chapter-list-row {margin-block:0}
 #main #collectionPanel .collection-designs > [data-section-title] {margin:0}
+
+/* 추억 앨범의 엽서도 도감 칸을 쓴다. 별이 아닌 그림은 칸 가운데에 같은 크기로 둔다. */
+#main #postcardKindPanel .dust-tile .tile-art {display:grid;place-items:center;flex:1;width:50%;min-block-size:0}
+#main #postcardKindPanel .dust-tile .tile-art > * {width:100%;height:auto;max-height:100%}
+#main #postcardKindPanel .dust-tile .tile-art {font-size:var(--text-heading);line-height:var(--line-height-100)}
+#main #postcardKindPanel .dust-tile .card-name {text-wrap:balance}
+#main #postcardKindPanel .dust-tile.undiscovered:has(.card-name) {justify-content:flex-end}
+#main #postcardKindPanel .dust-tile.undiscovered .card-name {color:var(--color-text-secondary)}
+#collectionPanel .postcard-start {margin-block-end:var(--space-section)}
+#collectionPanel .postcard-start .button {margin-block-start:var(--space-action)}
+#main #collectionPanel .nari-postcard [data-section-title] {margin-block-end:var(--space-related)}
+#main #collectionPanel .nari-postcard .button {margin-block-start:0}

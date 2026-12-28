@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 
 const ui = readFileSync(new URL('../web/dust.mjs', import.meta.url), 'utf8');
 
-test('도감 위에는 만난 별 수를 두고, 필요한 필터만 보여 준다', () => {
+test('도감 위에는 필요한 필터만 보여 준다', () => {
   const block = ui.slice(ui.indexOf('function renderDustCollection('), ui.indexOf('function renderDustFilterResults('));
   const run = (found, grown, dustFilter = 'all') => {
     const ctx = {DUSTS: Array.from({length: 50}, (_, i) => ({id: i})), state: {}, dustFilter, counts: () => ({types: found}),
@@ -13,7 +13,7 @@ test('도감 위에는 만난 별 수를 두고, 필요한 필터만 보여 준�
       choiceFilters: o => o.choices.map(c => c[1] + c[2]).join('/') + '|' + o.selected};
     return vm.runInNewContext(block + ';renderDustCollection()', ctx);
   };
-  assert.match(run(11, 0), /<p class="help-text dex-summary">만난 별 11 \/ 50<\/p>[^]*전체50\/미발견39\|all/);
+  assert.match(run(11, 0), /^전체50\/미발견39\|all/, '만난 수는 필터의 수와 겹쳐 따로 쓰지 않는다');
   assert.doesNotMatch(run(11, 0), /data-quest-guide/, '나리의 추천은 나리 팝업에서 본다');
   assert.match(run(11, 2), /전체50\/미발견39\/성장 완료2/);
   assert.match(run(50, 3), /전체50\/성장 완료3/);

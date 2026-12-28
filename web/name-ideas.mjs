@@ -1,6 +1,6 @@
-import {DUSTS} from './dust-data.mjs?v=galaxy-stories-100-20261213';
-import {personality} from './dust-life.mjs?v=galaxy-stories-100-20261213';
-import {english} from './english.mjs?v=galaxy-stories-100-20261213';
+import {DUSTS} from './dust-data.mjs?v=public-growth35-20261215';
+import {personality} from './dust-life.mjs?v=public-growth35-20261215';
+import {english} from './english.mjs?v=public-growth35-20261215';
 
 // T-03: nickname ideas. Each star starts with names drawn from its own look and
 // habits, then names for its temperament. Written separately in both languages.

@@ -54,7 +54,7 @@ function episodeCard(story,index,label,buttonLabel){
     const all=availableStories(state,day).filter(s=>status(state,s,day).credits>0||notes.has(s.name)).sort((a,b)=>status(state,b,day).opened-status(state,a,day).opened);
     const row=s=>{
       const needs=seoulNeeds(state,s,day);
-      return storyRow({title:s.name,label:copy('열린 이야기','Unlocked stories')+' '+status(state,s,day).opened+'/5'+(needs?' · '+copy('별점','Points')+' '+needs.points+'/'+needs.total:''),action:'data-sky-detail="'+s.id+'"',icon:'next'});
+      return storyRow({title:s.name,label:copy('이야기','Stories')+' '+status(state,s,day).opened+'/5'+(needs?' · '+copy('별점','Points')+' '+needs.points+'/'+needs.total:''),action:'data-sky-detail="'+s.id+'"',icon:'next'});
     };
     const done=s=>status(state,s,day).cardReady&&!(seoulNeeds(state,s,day)?.remaining);
     const collecting=all.filter(s=>!done(s)), completed=all.filter(done);

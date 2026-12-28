@@ -109,12 +109,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .sky-archive + .sky-notebook {
   margin-block-start: var(--space-section);
 }
-#collectionPanel .sky-notebook > h2 {
-  margin: 0 0 var(--space-caption);
-}
-#collectionPanel .sky-notebook > p {
-  margin: 0 0 var(--space-related);
-}
 
 /* Shared typography and spacing for the four collection tabs. */
 #main #collectionPanel [data-section-title] {
@@ -270,11 +264,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  #collectionPanel .postcard-controls .setting-switch {width:100%;justify-content:space-between}
 }
 #collectionPanel .shared-record-row:has(.record-art) {gap:var(--space-action)}
-#collectionPanel .sky-notebook > h2 + p {
- font-size:var(--type-metadata);
- color:var(--color-text-secondary);
- line-height:var(--line-height-150);
-}
 
 /* Leave a gutter around feedback on the first and last row, too. */
 #main #collectionPanel .sky-archive-list { padding-inline: var(--space-panel); }
@@ -302,7 +291,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
   outline-offset: -2px;
 }
 /* T-23: 진행 수와 나리의 추천을 한 줄에 둔다. */
-#collectionPanel .dex-summary,
+#collectionPanel .section-head,
 #storagePanel .shelf-head {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related)}
 #storagePanel .shelf-head h2 {margin:0}
 #storagePanel .shelf-head .detail-link {flex:none}
@@ -311,10 +300,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 .app-shell #storagePanel .shelf-count span {white-space:nowrap}
 .app-shell #storagePanel .shelf-count {margin:0;font-size:var(--text-body);line-height:var(--line-height-160);word-break:keep-all}
 #storagePanel .shelf-head:not(.species-shelf-head) {margin-block-end:var(--space-related)}
-#collectionPanel .dex-summary {margin-block-end:var(--space-related)}
-#collectionPanel .dex-summary p {margin:0;color:var(--color-text-secondary)}
-#collectionPanel .dex-summary b {color:var(--color-text-primary);font-size:var(--type-section-title)}
-:is(#collectionPanel .dex-summary, #storagePanel .shelf-head, #modal .species-page) .detail-link {min-height:var(--size-reading-target)}
+:is(#collectionPanel .section-head, #storagePanel .shelf-head, #modal .species-page) .detail-link {min-height:var(--size-reading-target)}
 #storagePanel .species-shelf {display:grid;gap:var(--space-action)}
 #storagePanel .species-shelf :is(h2,h3)[data-section-title] {margin:0}
 #storagePanel .species-shelf-head h2:focus {outline:none}
@@ -479,4 +465,12 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #dustFilterResults .dust-tile.is-goal .card-num .ui-icon {color:var(--color-reward)}
 
 /* 만난 별 수는 한 줄에서 크기를 섞지 않고 굵기로 구분한다. */
-#main .dex-summary p b {font-size:inherit;line-height:inherit;font-weight:var(--type-weight-bold)}
+
+/* 모은 별의 네 탭: 구역 제목 줄, 제목 아래 8px, 구역 사이 24px. */
+#collectionPanel .section-head {margin-block-end:var(--space-related)}
+#main #collectionPanel .section-head [data-section-title] {margin:0;min-width:0}
+#collectionPanel .section-head .detail-link {flex:none;margin:0;margin-block:calc(-1 * var(--space-related))}
+#collectionPanel .sky-unread + .sky-archive {margin-block-start:var(--space-section)}
+#main #collectionPanel .sky-unread > .chapter-list-row,
+#main #collectionPanel .sky-archive-list > .chapter-list-row {margin-block:0}
+#main #collectionPanel .collection-designs > [data-section-title] {margin:0}

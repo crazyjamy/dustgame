@@ -94,7 +94,7 @@ export default [
   ["추천", "Recommended"],
   ["모든 테마 보기", "View all themes"],
   ["다음 별을 목표로 정하기", "Set the next star as my goal"],
-  ["테마를 완성하면 은하계를 꾸밀 장식을 받아요.", "Complete a theme to earn a decoration for your galaxy."],
+  ["완성하면 은하계 장식을 받아요.", "Complete one to earn a galaxy decoration."],
   ["돌아오는 길에 엽서를 보낼 때도 있어요.", "Your star may send a postcard on the way home."],
   ["한 번 만난 별은 기록된 조합으로 다시 만날 수 있어요.", "Use a saved recipe to meet a star again."],
   ["발견한 조합법", "Discovered recipe"],

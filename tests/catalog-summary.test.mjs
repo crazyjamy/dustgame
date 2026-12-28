@@ -13,7 +13,7 @@ test('도감 위에는 만난 별 수를 두고, 필요한 필터만 보여 준�
       choiceFilters: o => o.choices.map(c => c[1] + c[2]).join('/') + '|' + o.selected};
     return vm.runInNewContext(block + ';renderDustCollection()', ctx);
   };
-  assert.match(run(11, 0), /만난 별 <b>11<\/b> \/ 50[^]*전체50\/미발견39\|all/);
+  assert.match(run(11, 0), /<h2 [^>]*data-section-title>만난 별 <small data-card-part="meta">11\/50<\/small><\/h2>[^]*전체50\/미발견39\|all/);
   assert.doesNotMatch(run(11, 0), /data-quest-guide/, '나리의 추천은 나리 팝업에서 본다');
   assert.match(run(11, 2), /전체50\/미발견39\/성장 완료2/);
   assert.match(run(50, 3), /전체50\/성장 완료3/);
@@ -26,7 +26,7 @@ test('도감 위에는 만난 별 수를 두고, 필요한 필터만 보여 준�
 });
 
 test('collection headings and counts use shared section and metadata roles', () => {
-  for (const label of ['테마 수집','별자리 관측 기록','나리의 관측']) {
+  for (const label of ['테마 수집','별자리 관측 기록','남은 별자리','나리의 관측']) {
     const heading = ui.split('\n').find(line => line.includes("<h2 data-section-title>${tripCopy('"+label+"'"));
     assert.ok(heading, label);
     assert.match(heading, /<small data-card-part="meta">/);

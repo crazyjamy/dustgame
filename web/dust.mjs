@@ -633,7 +633,7 @@ function renderDustCollection(){
  if(missing)filters.push(['missing',tripCopy('미발견','Missing'),missing]);
  if(grown)filters.push(['grown',tripCopy('성장 완료','Grown'),grown]);
  if(!filters.some(([id])=>id===dustFilter))dustFilter='all';
- const summary=`<div class="dex-summary"><p>${tripCopy('만난 별','Stars met')} <b>${found}</b> / ${DUSTS.length}</p></div>`;
+ const summary=`<h2 class="dex-summary" data-section-title>${tripCopy('만난 별','Stars met')} <small data-card-part="meta">${found}/${DUSTS.length}</small></h2>`;
  return `${summary}${filters.length>1?choiceFilters({label:'별 도감 필터', className:'collection-filters dust-filters', attribute:'data-dust-filter', resultsId:'dustFilterResults', selected:dustFilter, choices:filters}):''}<div id="dustFilterResults">${renderDustFilterResults()}</div>`;
 }
 
@@ -4886,7 +4886,7 @@ function renderThemes(){
  const ready=THEMES.filter(t=>{const p=themeProgress(state,t.id);return p.complete&&!p.claimed;});
  const cards=renderProgressCards(THEMES.filter(t=>!ready.includes(t)),t=>state.collectionBook.claimed.includes(t.id),themeCard);
  return `${ready.length?`<section><h2 data-section-title>${tripCopy('받을 수 있는 보상','Rewards ready')}</h2><div class="theme-grid">${ready.map(themeCard).join('')}</div></section>`:''}
- <section><h2 data-section-title>${tripCopy('테마 수집','Theme collection')} <small data-card-part="meta">${state.collectionBook.claimed.length}/${THEMES.length}</small></h2><p class="collection-intro">테마를 완성하면 은하계를 꾸밀 장식을 받아요.</p><div class="theme-grid">${cards}</div></section>
+ <section><h2 data-section-title>${tripCopy('테마 수집','Theme collection')} <small data-card-part="meta">${state.collectionBook.claimed.length}/${THEMES.length}</small></h2><p class="collection-intro">완성하면 은하계 장식을 받아요.</p><div class="theme-grid">${cards}</div></section>
  <section class="collection-designs"><h2 data-section-title>${tripCopy('도안과 설치물','Designs and furniture')}</h2>${destinationCards(journal(state))}</section>`;
 }
 function themeArt(id){const shape=id==='neighbors'?'<rect x="12" y="17" width="76" height="64" rx="6" fill="#f4e6bf" stroke="#b5a477" stroke-width="4"/><g fill="#e4be6c"><circle cx="33" cy="41" r="9"/><circle cx="58" cy="41" r="9"/><circle cx="32" cy="64" r="9"/><circle cx="56" cy="64" r="9"/><circle cx="76" cy="53" r="8"/></g>':id==='forest'?'<path d="M6 18Q50 56 94 18" stroke="#a3b28b" fill="none" stroke-width="3"/><g fill="#acc58d"><ellipse cx="23" cy="38" rx="8" ry="16" transform="rotate(-30 23 38)"/><ellipse cx="50" cy="48" rx="8" ry="16"/><ellipse cx="77" cy="38" rx="8" ry="16" transform="rotate(30 77 38)"/></g>':'<circle cx="50" cy="48" r="36" fill="#e9e2bd" opacity=".3"/><path d="M64 18A32 32 0 1 0 80 66A31 31 0 0 1 64 18" fill="#e7d68f" stroke="#b6a573" stroke-width="2"/><path d="m77 20 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#cfbdde"/>';return `<svg viewBox="0 0 100 100" aria-hidden="true">${shape}</svg>`;}
@@ -5369,6 +5369,7 @@ function calendarLead(day,origin='calendar'){
  const first=Math.min(...chapters.filter(c=>c.story.id===story.id).map(c=>c.index));
  const episode=first+1;
  const row=storyRow({title:displayCopy(story.episodes[first][0]),label:displayCopy(story.name)+' · '+tripCopy(episode+'화 읽기','Read episode '+episode),unread:true,icon:'next',action:`data-month-origin="${origin}" data-month-read="${story.id}-${first}"`});
+ if(origin==='collection')return `<section class="sky-unread"><h2 data-section-title>${tripCopy('새로 열린 이야기','New stories')} <small data-card-part="meta">${chapters.length}</small></h2>${row}</section>`;
  return '<section class="trip-report sky-unread" data-card-surface="surface"><h3 data-card-part="title">'+tripCopy('새로 열린 이야기','Newly unlocked story')+(chapters.length>1?' · '+chapters.length:'')+'</h3>'+row+'</section>';
 }
 function refreshRecordStory(card){
@@ -5376,8 +5377,11 @@ function refreshRecordStory(card){
  if(old){if(html)old.outerHTML=html;else old.remove();}
  else if(html)card.querySelector('.survey-journal')?.insertAdjacentHTML('beforebegin',html);
 }
+const skyCalendarLink=()=>`<button type="button" class="text-button detail-link" data-trip-tab="sky">${tripCopy('별자리 달력','Sky calendar')}</button>`;
 function renderObservingNotebook(){
- const {notes,missingSeoul,missingOther,total,seoulCount,seoulTotal,otherCount,otherTotal}=observingNotebook(state);
+ const {notes,total}=observingNotebook(state);
+ // 기록이 없으면 빈 구역 대신 아래의 남은 별자리만 보여 준다.
+ if(!notes.length)return '';
  const english=userPrefs.language==='en';
  const rows=notes.map(({date,name,source,observation:chosenObservation})=>{
   const figure=constellationFigure(name), seoul=source==='seoul';
@@ -5390,14 +5394,11 @@ function renderObservingNotebook(){
    <h3>${tripCopy('관측 기록','Observation')} · ${origin}</h3>${observation}
    <h3>${tripCopy('짧은 이야기','Short story')}</h3><p class="observing-story">${esc(observingStories[name][english?1:0])}</p></div></details>`;
  }).join('');
- return `<section class="inventory-shelf sky-notebook"><h2 data-section-title>${tripCopy('별자리 관측 기록','Constellation observation records')} <small data-card-part="meta">${notes.length}/${total}</small></h2>
-  <p>${tripCopy('서울 밤 9시','Seoul at 9 pm')} ${seoulCount}/${seoulTotal} · ${tripCopy('같은 시각, 다른 하늘','Same time, another sky')} ${otherCount}/${otherTotal}</p>
-
-  ${recordGroup(rows,'sky-notes-group','divided','group')||`<p>${tripCopy('서울 별점을 완성하거나 다른 하늘의 비교 기록을 담아 보세요.','Complete a Seoul outline or save a comparison note.')}</p>`}
-  <button class="text-button detail-link" data-trip-tab="sky">${tripCopy('별자리 달력 보기','Open sky calendar')}</button></section>`;
+ return `<section class="inventory-shelf sky-notebook"><div class="section-head"><h2 data-section-title>${tripCopy('별자리 관측 기록','Constellation records')} <small data-card-part="meta">${notes.length}/${total}</small></h2>${skyCalendarLink()}</div>
+  ${recordGroup(rows,'sky-notes-group','divided','group')}</section>`;
 }
 function renderMissingSky(){
- const {missingSeoul,missingOther}=observingNotebook(state);
+ const {notes,missingSeoul,missingOther}=observingNotebook(state),left=missingSeoul.length+missingOther.length;
  const english=userPrefs.language==='en';
  const compareNames=(a,b)=>displayCopy(a).localeCompare(displayCopy(b),english?'en':'ko');
  const seoulRows=missingSeoul.sort((a,b)=>a.remaining-b.remaining||compareNames(a.name,b.name))
@@ -5409,7 +5410,7 @@ function renderMissingSky(){
   seoulRows.length?`<details class="sky-missing" data-card-surface="row" name="sky-missing-region" data-missing="seoul">${storyRow({title:tripCopy('서울 밤 9시','Seoul at 9 pm'),label:tripCopy('미완성','Unfinished')+' · '+missingSeoul.length,disclosure:true,icon:'next'})}${list(seoulRows)}</details>`:'',
   otherRows.length?`<details class="sky-missing" data-card-surface="row" name="sky-missing-region" data-missing="other">${storyRow({title:tripCopy('다른 하늘','Other skies'),label:tripCopy('미수집','Not collected')+' · '+missingOther.length,disclosure:true,icon:'next'})}${list(otherRows)}</details>`:''
  ],'sky-missing-group','divided','group');
- return groups?`<section class="inventory-shelf sky-missing-section"><h2 data-section-title>${tripCopy('아직 만나지 못한 별자리','Constellations yet to discover')}</h2>${groups}</section>`:'';
+ return groups?`<section class="inventory-shelf sky-missing-section"><div class="section-head"><h2 data-section-title>${tripCopy('남은 별자리','Constellations left')} <small data-card-part="meta">${left}</small></h2>${notes.length?'':skyCalendarLink()}</div>${groups}</section>`:'';
 }
 function storyProgress(name,day){
  const story=practiceStories.find(s=>s.name===name);

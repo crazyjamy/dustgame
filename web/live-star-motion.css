@@ -85,8 +85,16 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
    Selected or actively reacting stars retain their full motion. */
 /* An idle star with a still body must not keep animating its shadow independently.
    Preserve shadow breathing for the selected star and all explicit reactions. */
-.dense-life .room-dust:not(.selected,.live-emotion,.rubbing,.happy) :is(.dust-body,.dust-lift,.dust-shadow,.character-performance,.character-prop,.character-prop i,.dust-eyes,.eye-open,.eye-rest) {
+.crowded-page .room-dust:not(.selected,.live-emotion,.rubbing,.happy) :is(.dust-body,.dust-lift,.dust-shadow,.character-performance,.character-prop,.character-prop i,.dust-eyes,.eye-open,.eye-rest),
+.dense-life .room-dust[data-beyond]:not(.selected,.live-emotion,.rubbing,.happy) :is(.dust-body,.dust-lift,.dust-shadow,.character-performance,.character-prop,.character-prop i,.dust-eyes,.eye-open,.eye-rest) {
   animation:none!important;
+}
+/* On a phone the sky shows one region at a time, so breathing follows the stars in
+   that region. Wider windows show several regions together and count them all. */
+@media (min-width:600px) {
+ .dense-life .room-dust:not(.selected,.live-emotion,.rubbing,.happy) :is(.dust-body,.dust-lift,.dust-shadow,.character-performance,.character-prop,.character-prop i,.dust-eyes,.eye-open,.eye-rest) {
+  animation:none!important;
+ }
 }
 /* In a dense grid keep hit targets and their gold anchors aligned and still.
    Moving one selected star remains legible; tapping another does not chase drift. */

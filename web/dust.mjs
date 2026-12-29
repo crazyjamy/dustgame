@@ -16,6 +16,7 @@ import {fairyDirector,updateFairies,resumeCompanion,startFairyGaze,panelFairy,sh
 import {showHorizon} from './level-horizon.mjs?v=galaxy-stories-100-20261213';
 import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat,rewardSeat,createPickupGuard} from './star-directory.mjs?v=galaxy-stories-100-20261213';
 import {birthSlotNudge} from './birth-slot-room.mjs?v=galaxy-stories-100-20261213';
+import {clearSpot} from './room-clear.mjs?v=galaxy-stories-100-20261213';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=galaxy-stories-100-20261213';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {relatedZonePlan,applyRelatedZonePlan} from './related-zones.mjs?v=galaxy-stories-100-20261213';
@@ -494,9 +495,44 @@ function roomSelectionRisk(visible,scene){
  const spots=visible.map(d=>toPlanetScreen(scene.get(d.uid).spot));
  return spots.some((a,i)=>spots.slice(i+1).some(b=>Math.abs(a.x-b.x)<14&&Math.abs(a.y-b.y)<7));
 }
+// How far a star steps out from under a fixed room button, in region units.
+const clearSteps=new Map();
 function screenStar(d,entry,i){
- const p=toPlanetScreen(entry?.spot||roomSpot(state,d,i));
+ const p=toPlanetScreen(entry?.spot||roomSpot(state,d,i)),step=!state.roomPositions.dust[d.uid]&&clearSteps.get(d.uid);
+ if(step){p.x+=step.x;p.y+=step.y}
  return state.oneSky?camera.screen(p,entry?.page):p
+}
+// Measured with each region at rest, so stars do not shift while the sky is panned.
+function clearRoomButtons(field){
+ if(!field?.closest('.care-mode'))return;
+ const box=field.getBoundingClientRect(),{width,height}=box;
+ if(!width||!height)return;
+ const scene=lifeScene(state),scale=state.oneSky?camera.scale:1,range=Math.max(0,(3-1/scale)/2);
+ const measure=(selector,core=false,dx=0)=>[...field.querySelectorAll(selector)].map(e=>e.getBoundingClientRect())
+  .filter(r=>r.width&&r.height).map(r=>({core,left:r.left-box.left-dx,right:r.right-box.left-dx,top:r.top-box.top,bottom:r.bottom-box.top}));
+ placeBirthSlots();
+ const buttons=measure('#roomQuestGuide,#togglePlacement,#adventureDoor,#fairyCollect');
+ // The birth site travels with the middle region.
+ const birth=measure('.birth-glow,.birth-glow small,.birth-slot',true,state.oneSky?(1-camera.offset)*scale*width:0);
+ const stars=[...field.querySelectorAll('.room-dust[data-dust]')].map(el=>{
+  const uid=Number(el.dataset.dust),entry=scene.get(uid);
+  if(!entry)return null;
+  const page=state.oneSky?entry.page??1:1,rest=Math.max(1-range,Math.min(1+range,page)),p=toPlanetScreen(entry.spot);
+  return {el,uid,entry,rest,x:(50+(p.x-50+100*(page-rest))*scale)*width/100,y:p.y*height/100,fixed:!!state.roomPositions.dust[uid]};
+ }).filter(Boolean);
+ const before=new Map(clearSteps);clearSteps.clear();
+ for(const star of stars){
+  if(star.fixed)continue;
+  const to=clearSpot(star,{half:star.el.offsetWidth/2,blockers:star.rest===1?[...buttons,...birth]:buttons,width,height,others:stars.filter(o=>o!==star&&o.rest===star.rest)});
+  const x=(to.x-star.x)*100/width/scale,y=(to.y-star.y)*100/height;
+  star.x=to.x;star.y=to.y;
+  if(x||y)clearSteps.set(star.uid,{x,y});
+  const old=before.get(star.uid);
+  if((old?.x||0)===x&&(old?.y||0)===y)continue;
+  const at=screenStar(star.entry.d,star.entry);
+  for(const el of [star.el,field.querySelector(`[data-gold-slot="${star.uid}"]`)])if(el){el.style.left=at.x+'%';el.style.top=at.y+'%';el.style.setProperty('--room-x',at.x+'cqw');}
+  setSpeechAnchor(star.el,at.x,at.y);
+ }
 }
 function screenProp(id,p){
  return state.oneSky?camera.screen(p,propPage(state,id)):p
@@ -1203,6 +1239,7 @@ function render({resumeStorage=false}={}){quietSpeech();clearSkyMerge();playSche
   $('.topbar').insertAdjacentHTML('beforeend',`<div class="sky-beacon"><input type="range" class="sky-pan" min="0" max="100" value="50" aria-label="${tripCopy('은하계 위치','Galaxy position')}"><span aria-hidden="true"></span></div>`);
   view.style.setProperty('--mist',Math.pow((100-state.roomLevel)/99,.83));
   camera.move(view,camera.offset);
+  clearRoomButtons(view);
   camera.center(view,state.selectedUid,previousPage!=='room');
  }
  if(page==='shop'){
@@ -2757,7 +2794,7 @@ window.addEventListener('resize',()=>{
  const field=$('.one-sky');
  if(!field)return;
  clearTimeout(skyStopTimer);skySlider=null;skySwipe=null;cancelRoomInteraction();cancelScoot();cancelRide();
- camera.move(field,camera.offset);settleSky(field)
+ camera.move(field,camera.offset);clearRoomButtons(field);camera.move(field,camera.offset);settleSky(field)
 });
 window.addEventListener('pointerdown',e=>{
  if(!e.isPrimary){settleSky(skySwipe?.field);skySwipe=null;cancelRoomInteraction();return}

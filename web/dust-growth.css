@@ -1190,6 +1190,9 @@ html .dust-room :is(.keeper-character,.quest-guide) svg[data-companion][data-ges
   height: auto;
 }
 #modal .trip-return .trip-heading > div { min-width: 0; overflow-wrap: anywhere; }
+/* Two friends stand close, with room for a hop or a stretch. */
+#modal .trip-heading:has(.return-friend) .trip-avatar { overflow: visible; }
+#modal .trip-heading .return-friend { margin-inline-start: calc(-1 * var(--space-related)); }
 #modal .trip-return .return-guide {
   margin-inline-start: auto;
   flex: none;

@@ -2,6 +2,7 @@ import {speechMemory,greetingLine} from './room-speech.mjs?v=galaxy-stories-100-
 import {skyPage,convertSky,backupSky,shownStars,skyCamera,propPage,worldPoint} from './one-sky.mjs?v=galaxy-stories-100-20261213';
 import {stagePair,playMerge} from './sky-merge.mjs?v=galaxy-stories-100-20261213';
 import {lightPairs,exchange,exchanging,cancelExchange} from './light-exchange.mjs?v=galaxy-stories-100-20261213';
+import {returnFriend,greetReturn} from './return-friend.mjs?v=galaxy-stories-100-20261213';
 import {reunionPairs,reunionTurns,reunite,reuniting,cancelReunion} from './star-reunion.mjs?v=galaxy-stories-100-20261213';
 import {playDirector,playOptions,playCopy,separatePlays} from './furniture-play.mjs?v=galaxy-stories-100-20261213';
 import {playAtFurniture,cancelRide,riding} from './ring-ride.mjs?v=galaxy-stories-100-20261213';
@@ -6596,13 +6597,16 @@ document.addEventListener('click',async e=>{
    essenceGain?rewardAmount(icon(essenceId),ESSENCES.find(item=>item.id===essenceId).name,essenceGain):''
   ].filter(Boolean);
   const reaction=letter||first||credited?.opened?'find':finishedSky?'complete':undefined;
+  const friend=returnFriend(state,traveler);
+  let greeted=false;
   const result=()=>{
    const next=returnNextAction(i,traveler,credited,progress,selectedObservation?null:skyTarget);
    modal('별이 돌아왔어요',`<section class="trip-report trip-return">
     <div class="trip-return-card" data-card-surface="surface" data-card-layout="related">
      <header class="trip-heading">
       ${traveler?`<span class="trip-avatar trip-homecoming">${dustPortrait(traveler)}</span>`:''}
-      <div>${traveler?`<small data-card-part="meta">${esc(sender)}</small>`:''}<h3 data-card-part="title">${selectedObservation?esc(displayCopy(practiceStories.find(x=>x.id===skyTarget)?.name||destination.name)):destination.name}</h3></div>
+      ${friend?`<span class="trip-avatar return-friend">${dustPortrait(friend)}</span>`:''}
+      <div>${traveler?`<small data-card-part="meta">${esc(sender)}</small>`:''}<h3 data-card-part="title">${selectedObservation?esc(displayCopy(practiceStories.find(x=>x.id===skyTarget)?.name||destination.name)):destination.name}</h3>${friend?`<small data-card-part="meta">${esc(tripCopy('마중 나온 친구 ','Welcomed by ')+(friend.nickname||visitorName(friend,tripCopy,displayCopy)))}</small>`:''}</div>
       ${traveler?icon('keeper','return-guide'):''}
      </header>
      ${selectedObservation&&collected.seoulObservation?.event?`<p data-card-part="meta">${esc(selectedSkyReason(collected.seoulObservation.event,userPrefs.language==='en'))}</p>`:''}
@@ -6625,6 +6629,10 @@ document.addEventListener('click',async e=>{
     </div>
    </section>`,()=>{
     if(traveler)panelFairy($('#modal .return-guide'),'return',reaction);
+    if(friend&&!greeted&&!reduced.matches&&!userPrefs.motionReduced&&userPrefs.visualEffects){
+     greeted=true;
+     greetReturn($('#modal .trip-homecoming'),$('#modal .return-friend'),traveler,friend,motionMs(getComputedStyle($('#modal')),'guide-welcome'));
+    }
    });
   };
   if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}
@@ -6666,7 +6674,7 @@ async function switchPracticeMode(next){
  const url=new URL(location.href);url.hash='dev-mode';history.replaceState(null,'',url);
  location.reload();
 }
-const DEV_SCENE_EN={tripStar:'Choose who to send · Galaxy Lv.10',moaGestures:'Moa · 8 gestures',lumiGestures:'Lumi · 8 gestures',nariGestures:'Nari · 8 gestures',greetings:'Greetings · 6 Solas',lightPlay:'Pass a light',reunion:'Two stars reunite',furniturePlay:'Furniture play · 23 props',storageLong:'Storage · 67 stars',storagePair:'Storage · First story',skyPlanner:'Constellations · Observation planner',bondDaily:'Bonding · Everyday memories',bondGrowth:'Bonding · Growth stage',denseLife:'Bond performance · 50 stars',denseRewards:'Direct pickups · 50 stars',growthPair:'Growth goal · merge pair',growthObserve:'Growth goal · final observation',stockEmpty:'Discovery · no material',stockGiftDone:'Discovery · no material after gift',afterShort:'Discovery · one material short',afterOrnament:'Discovery · ornament ready',afterGift:'Discovery · gifts complete',shelterStart:'Tutorial · start',shelterReady:'Tutorial · before final memory',galaxy:'Galaxy level comparison',zones:'Galaxy zones · Lv.20',guest:'Today’s visitor · Lv.30',album:'Star memories',friends:'Two stars together',studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return',returnFinal:'Expedition · fifth story',returnGift:'Expedition · gift recommendation',returnAlternate:'Expedition · choose another star'};
+const DEV_SCENE_EN={tripStar:'Choose who to send · Galaxy Lv.10',moaGestures:'Moa · 8 gestures',lumiGestures:'Lumi · 8 gestures',nariGestures:'Nari · 8 gestures',greetings:'Greetings · 6 Solas',lightPlay:'Pass a light',reunion:'Two stars reunite',returnFriend:'A friend welcomes a star back',furniturePlay:'Furniture play · 23 props',storageLong:'Storage · 67 stars',storagePair:'Storage · First story',skyPlanner:'Constellations · Observation planner',bondDaily:'Bonding · Everyday memories',bondGrowth:'Bonding · Growth stage',denseLife:'Bond performance · 50 stars',denseRewards:'Direct pickups · 50 stars',growthPair:'Growth goal · merge pair',growthObserve:'Growth goal · final observation',stockEmpty:'Discovery · no material',stockGiftDone:'Discovery · no material after gift',afterShort:'Discovery · one material short',afterOrnament:'Discovery · ornament ready',afterGift:'Discovery · gifts complete',shelterStart:'Tutorial · start',shelterReady:'Tutorial · before final memory',galaxy:'Galaxy level comparison',zones:'Galaxy zones · Lv.20',guest:'Today’s visitor · Lv.30',album:'Star memories',friends:'Two stars together',studio:'Starlight Studio · Lv.10',skyEnd:'Growth map · Lv.100',companions:'Companions after final observation',farewellReady:'Ready for a companion farewell',expansion:'Galaxy expansion payments',empty:'No stars',stored:'All stars in storage',detail:'Star profile',story:'Story preview',merge:'Ready to merge',ornaments:'Furniture ornaments',farewell:'Ready for farewell',newCard:'First postcard return',repeatCard:'Repeat postcard return',returnFinal:'Expedition · fifth story',returnGift:'Expedition · gift recommendation',returnAlternate:'Expedition · choose another star'};
 // The toolbar shares the picker's English names; word-by-word fallback mixed the two languages.
 function devSceneLabel(scene){
  const ko=dev.sceneLabel(scene);
@@ -6739,7 +6747,7 @@ function openSceneMenu(){
    const showRank=['detail','merge','bondGrowth','bondDaily'].includes(mode.value);
    const levels=Array.from({length:mode.value==='merge'?5:6},(_,i)=>({id:i+1,name:'Lv.'+(i+1)+' · '+growthName(i+1)}));
    rankField.innerHTML=showRank?sceneField('devSceneRank',tripCopy('시작 레벨','Starting level'),levels,Math.min(rank,levels.length)):'';
-   entryField.innerHTML=mode.value==='reunion'?sceneField('devSceneEntry',tripCopy('처음 반겨 준 별','First to say hello'),DUSTS,getDust(entry)?entry:'soot'):mode.value==='lightPlay'?sceneField('devSceneEntry',tripCopy('빛을 돌려줄 별','Star returning the light'),DUSTS,getDust(entry)?entry:'soot'):mode.value==='story'?sceneField('devSceneEntry',tripCopy('읽을 이야기','Story entry'),dev.storyEntries(star.value),entry):mode.value==='bondDaily'?sceneField('devSceneEntry',tripCopy('교감 상황','Bonding situation'),dev.bondDailyEntries.map(x=>({id:x.id,name:tripCopy(x.ko,x.en)})),entry):'';
+   entryField.innerHTML=mode.value==='returnFriend'?sceneField('devSceneEntry',tripCopy('마중 나올 별','Star at the door'),DUSTS,getDust(entry)?entry:'soot'):mode.value==='reunion'?sceneField('devSceneEntry',tripCopy('처음 반겨 준 별','First to say hello'),DUSTS,getDust(entry)?entry:'soot'):mode.value==='lightPlay'?sceneField('devSceneEntry',tripCopy('빛을 돌려줄 별','Star returning the light'),DUSTS,getDust(entry)?entry:'soot'):mode.value==='story'?sceneField('devSceneEntry',tripCopy('읽을 이야기','Story entry'),dev.storyEntries(star.value),entry):mode.value==='bondDaily'?sceneField('devSceneEntry',tripCopy('교감 상황','Bonding situation'),dev.bondDailyEntries.map(x=>({id:x.id,name:tripCopy(x.ko,x.en)})),entry):'';
    const isGalaxy=mode.value==='galaxy';
    galaxyFields.hidden=!isGalaxy;
    $('#devOpenScene').hidden=isGalaxy;
@@ -6758,7 +6766,7 @@ function openSceneMenu(){
    }else galaxyFields.innerHTML='';
   };
   mode.onchange=()=>{
-   if(['lightPlay','reunion'].includes(mode.value)&&pick.mode!==mode.value)star.value='crumb';
+   if(['lightPlay','reunion','returnFriend'].includes(mode.value)&&pick.mode!==mode.value)star.value='crumb';
    updateFields();
   };
   star.onchange=updateFields;updateFields();
@@ -6813,7 +6821,7 @@ function showActiveScene(){
   case 'growthPair':case 'growthObserve':openQuestGuide('today');break;
   case 'storageLong':case 'storagePair':openQuestGuide('today');break;
   case 'skyPlanner':calendarDay=today();skyPlanFilter='unfinished';skyPlanWeekend=false;skyPlanExpanded=false;openTrips('sky');break;
-  case 'tripStar':case 'stockEmpty':case 'stockGiftDone':case 'afterShort':case 'afterOrnament':case 'afterGift':case 'newCard':case 'repeatCard':case 'returnFinal':case 'returnGift':case 'returnAlternate':openTrips();break;
+  case 'tripStar':case 'stockEmpty':case 'stockGiftDone':case 'afterShort':case 'afterOrnament':case 'afterGift':case 'newCard':case 'repeatCard':case 'returnFriend':case 'returnFinal':case 'returnGift':case 'returnAlternate':openTrips();break;
   case 'story':showSceneStory(scene);break;
  }
 }

@@ -59,7 +59,12 @@ const jobs=[];for(const lang of ['ko','en'])jobs.push(
  ['laterMax',lang,async h=>{const {p}=h;await h.mix();await p.waitForSelector('#mixContent');await h.snap('1-mix');await p.tap('#mixContent .mix-action [data-open-storage]');await p.waitForSelector('#storagePanel');await h.snap('2-storage');}],
  ['allDone',lang,async h=>{const {p}=h;await p.tap('nav [data-page=shop]');await p.locator('#main [data-shop-tab="materials"],#main [data-shop-tab="ingredients"],#main [data-shop-tab="recipe"]').first().tap();await p.tap('#main [data-page=mix]');await p.waitForSelector('#collectionPanel');assert.equal(await p.locator('#mixContent').count(),0,'만날 별이 없으면 도감으로 간다');await h.snap('1-collection');}],
  ['laterFound',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');}],
- ['laterFull',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');}],
+ ['laterFull',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');
+  // 은하계만 찼을 때 나리의 버튼으로 재료 창에 가고, 만난 별은 보관함으로 간다.
+  assert.match(await p.locator('#goalPanel').innerText(),lang==='ko'?/새 별은 보관함에서 지내요/:/Your new star will stay in storage/);
+  const n=(await h.read()).dusts.length;await p.locator('#goalPanel [data-recipe=soot]').first().tap();await p.waitForSelector('#mixContent');await h.snap('2-mix');
+  if(await p.locator('[data-bundle]').count())await p.tap('[data-bundle]');await p.tap('#summon:not(:disabled)');
+  await p.waitForFunction(({k,n})=>{const d=JSON.parse(localStorage.getItem(k)).dusts;return d.length===n+1&&d.at(-1).stored&&d.at(-1).id==='soot';},{k:KEY,n});}],
  ['found',lang,async h=>{const {p}=h;await h.snap('1-room');
   await h.nari();await p.waitForSelector('#goalPanel');await h.snap('2-nari');await p.tap('#modal .close');await p.waitForTimeout(500);
   await p.tap('nav [data-page=collection]');await p.tap('[data-species=crumb]');await p.waitForSelector('#modal [data-clear-target]');await h.snap('3-species');await p.tap('#modal [data-clear-target]');await p.waitForSelector('#modal [data-clear-target]',{state:'detached'});

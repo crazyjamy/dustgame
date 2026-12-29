@@ -59,6 +59,7 @@ try{
   if(kind?.startsWith('other')){
    await claims.first().click();await page.waitForTimeout(400);
    const covered=await claims.evaluateAll(list=>{const t=document.querySelector('#toast').getBoundingClientRect();
+    const m=list[1].closest('.modal-body'),b=list[1].getBoundingClientRect();m.scrollTop+=b.top+b.height/2-(t.top+t.height/2);
     const e=list.find(b=>{const r=b.getBoundingClientRect(),y=r.top+r.height/2;return y>t.top&&y<t.bottom;});
     if(!e)return null;const r=e.getBoundingClientRect();return {uid:e.dataset.claimWish,x:r.left+r.width/2,y:r.top+r.height/2};});
    assert.ok(covered,'알림 아래에 다른 줄의 버튼이 있어야 한다');

@@ -14,6 +14,9 @@ async function check(width){
  const fromStorage=process.argv.includes("--stored");
  const s=sceneState(normalizeScene({mode:'merge',star:'crumb',rank:3}));
  s.roomPositions.dust={1:{x:30,y:32},2:{x:70,y:48}};
+ // T-12: one star knows its first visitor, the other was born before that record.
+ s.nextUid=Math.max(s.nextUid,9);s.dusts[0].greeting='hop';s.dusts[1].greeting='sway';
+ delete s.dusts[0].metBy;s.dusts[1].metBy={uid:7,id:'soot',nickname:'가장먼저마중나온친구별이'};
  if(fromStorage)s.dusts[1].stored=true;
  await p.evaluate(({s,width})=>{
   localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
@@ -33,7 +36,15 @@ async function check(width){
  await p.tap('[data-merge-preview]');
  await p.tap('[data-swap-merge]');
  await p.waitForTimeout(550);
+ const lines=await p.locator('.merge-memory li').allInnerTexts();
+ assert.match(lines[0],width===1280?/^Keep #2 Sway greeting · First greeted by /:/^남을 별 #2 ‘살랑’ 인사 · 처음 반겨 준 별 .+‘가장먼저마중나온친구별이’$/);
+ assert.match(lines[1],width===1280?/^Join #1 Hop greeting$/:/^합쳐질 별 #1 ‘폴짝’ 인사$/);
+ const greets=await p.evaluate(()=>[...document.querySelectorAll('.merge-actor>.dust-art')].flatMap(e=>e.getAnimations()).filter(a=>a.id==='greeting').length);
+ assert.equal(greets,reduced?0:2);
+ const fit=await p.evaluate(()=>{const tray=document.querySelector('.merge-tray'),b=document.querySelector('[data-commit-merge]').getBoundingClientRect(),names=[...document.querySelectorAll('.merge-actor')].map(e=>e.getBoundingClientRect());return {scroll:tray.scrollHeight-tray.clientHeight,bottom:innerHeight-b.bottom,height:b.height,gap:tray.getBoundingClientRect().top-Math.max(...names.map(r=>r.bottom)),tray:tray.clientHeight};});
+ console.log(width,JSON.stringify(fit));
  await snap('pair');
+ assert.ok(fit.bottom>=0&&fit.height>=44,'합치기 버튼이 화면 안에 있어야 한다');
  if(width===1280)assert.match(await p.innerText('#skyMerge'),/Merge into #2/);
  if(width===390){
   await p.evaluate(()=>{

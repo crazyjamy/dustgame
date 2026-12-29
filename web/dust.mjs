@@ -44,7 +44,7 @@ import {LUMI_LINES} from './lumi-lines.mjs?v=public-growth35-20261215';
 import {mountFinalPostcard} from './final-postcards.mjs?v=public-growth35-20261215';
 import {chapterLevels,travelChapters,discoveryScenes} from './travel-chapters.mjs?v=public-growth35-20261215';
 import {storyNavigation,mountStoryNavigation} from './story-reader-controls.mjs?v=public-growth35-20261215';
-import {GREETINGS,greetingOf,greetingFrames,rememberWelcome,firstVisitor} from './star-greetings.mjs?v=public-growth35-20261215';
+import {GREETINGS,greetingOf,greetingFrames,rememberWelcome,firstVisitor,visitorName,greetingMemory} from './star-greetings.mjs?v=public-growth35-20261215';
 import {startWelcome} from './star-welcome.mjs?v=public-growth35-20261215';
 import {motionMs} from './motion-time.mjs?v=public-growth35-20261215';
 import {bindSelectionMotion, enterSections, enterSurface, exitSurface} from './interaction-motion.mjs?v=public-growth35-20261215';
@@ -1721,6 +1721,18 @@ document.addEventListener('click',async event=>{
  close();
  toast(action==='rest'?tripCopy('다시 보관했어요.','Returned to storage.'):tripCopy('은하계에 남겨 두었어요.','Kept in the galaxy.'));
 });
+function mergeMemory(star,role){
+ const {greeting,met}=greetingMemory(state,star,tripCopy,displayCopy);
+ return `<li><b>${role} #${star.uid}</b> ${esc(greeting)}${met?' · '+esc(met):''}</li>`;
+}
+// The two stars show their own greeting in turn, so the keeper is a face, not a number.
+function greetBeforeMerge(root,stars){
+ if(reduced.matches||!userPrefs.visualEffects)return;
+ root.querySelectorAll('.merge-actor>.dust-art').forEach((art,i)=>{
+  const duration=motionMs(getComputedStyle(art),'duration-extra-long2')*1.4;
+  art.animate(greetingFrames(stars[i]),{id:'greeting',duration,delay:duration*(.35+i),easing:'ease-in-out'});
+ });
+}
 function previewMerge(uid,otherUid,guided=null,origin=uid){
  const pair=firstSolaPair(state,uid);
  const onboarding=!guided&&pair?.includes(otherUid)&&uid!==otherUid;
@@ -1735,11 +1747,13 @@ function previewMerge(uid,otherUid,guided=null,origin=uid){
  (d.stored||other.stored)?t(mergeName(other)+'와 합쳐요. #'+uid+'의 별명과 인사, 두 별의 이야기와 골드를 남겨요. 은하계에 있던 자리를 써요.', 'Merge with '+mergeName(other)+'. Keep #'+uid+'’s name and greeting, both stories and gold, and the galaxy position.'):
  t(mergeName(other)+'와 하나가 돼요. 읽은 이야기와 쌓인 골드는 모두 남고, 별명·자리·인사는 #'+uid+'의 것을 유지해요.',
  'Merge with '+mergeName(other)+'. Keep all read stories and gold, and the name, spot and greeting of #'+uid+'.')}</p>
+ ${onboarding?'':`<ul class="merge-memory">${mergeMemory(d,t('남을 별','Keep'))}${mergeMemory(other,t('합쳐질 별','Join'))}</ul>`}
  <div class="sky-merge-row">
  ${guided?pairButton(guided,'cancel',t('취소','Cancel')):`<button class="button secondary" data-back-merge>${canSwap?t('다시 고르기','Choose again'):t('취소','Cancel')}</button>`}
  <button class="button primary" data-commit-merge disabled>${onboarding?t('솔라 키우기','Grow Sola'):t('#'+uid+'로 합치기','Merge into #'+uid)}</button></div>`,
  {uid,other:otherUid,origin,canSwap,guided,onboarding});
  stagePair(root,[d,other],x=>dustPortrait(x,journeyComplete(x),true),[t('남을 별','Keep'),t('합쳐질 별','Join')]);
+ if(!onboarding)greetBeforeMerge(root,[d,other]);
  const confirm=root.querySelector('[data-commit-merge]');
  setTimeout(()=>{confirm.disabled=false},motionMs(getComputedStyle(confirm),"command-reflection"));
 }
@@ -1753,6 +1767,7 @@ async function commitSkyMerge(session){
  if(!r.ok){render();return toast(r.message);}
  if(guided)state.storagePair={stage:'merged',id:r.dust.id,uids:[uid]};
  root.inert=true;
+ for(const art of root.querySelectorAll('.merge-actor>.dust-art'))art.getAnimations().filter(a=>a.id==='greeting').forEach(a=>a.cancel());
  if(!await saveReward(snapshot)){render();return;}
  if(skyMerge!==session)return;
  if(isIOSApp)void import('./native-merge-haptics.mjs').then(({playMergeHaptic})=>playMergeHaptic()).catch(()=>{});
@@ -1858,8 +1873,7 @@ function greetingRow(star){
  // Reduced motion has nothing to replay, so the row only names the greeting.
  const row=reduced.matches||!userPrefs.visualEffects?`<div class="star-link">${uiIcon('heart')}${words}</div>`:
   `<button type="button" class="star-link" data-card-part="action" data-star-greet aria-label="${tripCopy('내 인사 · '+ko+' · 다시 보기','My greeting · '+en+' · Replay')}">${uiIcon('heart')}${words}${uiIcon('reload')}</button>`;
- const species=first&&displayCopy(getDust(first.id).name);
- const met=first?`<p class="star-met-by"><small>${tripCopy('처음 반겨 준 별','First to say hello')}</small><strong translate="no">${esc(first.nickname?tripCopy(species+' ‘'+first.nickname+'’',first.nickname+' the '+species):species+' #'+first.uid)}</strong></p>`:'';
+ const met=first?`<p class="star-met-by"><small>${tripCopy('처음 반겨 준 별','First to say hello')}</small><strong translate="no">${esc(visitorName(first,tripCopy,displayCopy))}</strong></p>`:'';
  return `<div class="star-greeting-group" data-card-surface="group">${row}${met}</div>`;
 }
 function replayGreeting(star){

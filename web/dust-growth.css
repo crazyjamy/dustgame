@@ -1393,10 +1393,12 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 .merge-tray p,.merge-tray small{margin:0;color:var(--color-text-secondary);display:block}
 .sky-merge-row,.sky-merge-option{display:flex;align-items:center;justify-content:space-between;gap:var(--space-related)}
 .sky-merge-row .text-button{flex:none;margin:0}
-.sky-merge-row .button{flex:1;min-width:0;width:auto}
+.sky-merge-row .button{flex:1;min-width:0;width:auto;min-height:var(--size-reading-target)}
 .sky-merge-option{padding:var(--space-action);background:var(--color-surface-raised);border-radius:var(--radius-card);color:inherit;text-align:left}
 .sky-merge-option .dust-art{width:3rem;height:3rem;flex:none}
 .sky-merge-option b{margin-left:auto;white-space:nowrap}
+.merge-memory{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-caption);font-size:var(--text-label);color:var(--color-text-secondary);word-break:keep-all}
+.merge-memory b{color:var(--color-text-primary)}
 .merge-actor{position:absolute;text-align:center}
 .merge-actor>.dust-art{display:block;width:100%;height:100%;position:relative;transform-origin:center}
 .merge-actor>.merge-grown{position:absolute;inset:0;opacity:0}

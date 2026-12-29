@@ -64,6 +64,7 @@ export function sceneState(scene,now=Date.now()){
    const star={uid:s.nextUid++,id:n<6?'crumb':'soot',xp:n%2?4:0,stored:n===5,nickname:'',readStories:[]};
    s.dusts.push(star);startClock(s,star,now);
   }
+  const soot=s.dusts.at(-1);for(const star of s.dusts.slice(1,4))star.metBy={uid:soot.uid,id:soot.id,nickname:''};
   [[22,28],[50,24],[78,30],[28,56],[72,56],[0,0],[50,50]].forEach(([x,y],i)=>{if(i!==5)s.roomPositions.dust[s.dusts[i].uid]={x,y};});
   return syncCollection(initGreetings(s));
  }

@@ -44,7 +44,9 @@ try{
    await p.evaluate(({s,lang,target,sparkles})=>{
     const pref='tiny-dust-settings-v1';
     localStorage.setItem(pref,JSON.stringify({...JSON.parse(localStorage.getItem(pref)),language:lang}));
-    s.collectionBook.target=target;s.sparkles=sparkles;localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
+    s.collectionBook.target=target;s.sparkles=sparkles;
+    // 서로 다른 옛 기록을 다시 넣으므로 앞 기록의 변환 전 백업도 비운다.
+    localStorage.removeItem('tiny-dust-club-v1:pre-one-sky');localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
    },{s:state(),lang,target,sparkles});
    await p.reload({waitUntil:'load'});await p.waitForTimeout(500);
   };

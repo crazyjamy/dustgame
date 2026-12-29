@@ -1,3 +1,4 @@
+import {hasFurnitureSpace} from './furniture-space.mjs?v=galaxy-stories-100-20261213';
 import {skyPage,propPage,worldPoint,shownStars} from './one-sky.mjs?v=galaxy-stories-100-20261213';
 import {starZone,propZone} from './galaxy-zones.mjs?v=galaxy-stories-100-20261213';
 import{wishReward}from'./furniture.mjs?v=galaxy-stories-100-20261213';
@@ -157,6 +158,9 @@ export function initLife(s,now=Date.now()){
  for(const p of l.postcards)if(!lookup(p.dustId)||!['bookshelf','window','moonpath'].includes(p.route)||p.id!==p.dustId+':'+p.route||typeof p.title!=='string'||p.title.length>200||typeof p.text!=='string'||p.text.length>2000||!Number.isFinite(p.at))throw Error('invalid postcard');
  for(const key of ['memories','pairs'])if(l[key].some(x=>typeof x!=='string'||x.length>100)||new Set(l[key]).size!==l[key].length)throw Error('invalid discoveries');
  if(new Set(l.postcards.map(x=>x.id)).size!==l.postcards.length||new Set(l.journal.map(x=>x.id)).size!==l.journal.length||!l.requests||typeof l.requests!=='object'||Array.isArray(l.requests)||Object.entries(l.requests).some(([k,v])=>!/^\d+$/.test(k)||!Number.isSafeInteger(v)||v<0))throw Error('invalid life claims');
+ const plan=l.wishPlan;
+ if(plan!==undefined&&(!plan||!Number.isSafeInteger(plan.day)||plan.day<0||!plan.stars||typeof plan.stars!=='object'||Array.isArray(plan.stars)||
+    Object.entries(plan.stars).some(([uid,w])=>!/^[1-9]\d*$/.test(uid)||!w||![0,1,2].includes(w.kind)||typeof w.played!=='boolean')))throw Error('invalid daily wishes');
  if(l.welcome!==null&&(!Number.isSafeInteger(l.welcome)||!l.journal.some(x=>x.id===l.welcome)))l.welcome=null;
  initAfterwords(s);return s;
 }
@@ -189,15 +193,42 @@ export function observeLife(s,now=Date.now(),scene=null){
  return events;
 }
 export const localDay=now=>Math.floor((now+9*3600000)/86400000);
-// The caller may share a fresh scene among wishes evaluated in the same
-// synchronous refresh. Never retain it across state or placement changes.
+// Only opening Nari fixes the day's requests. Badge and scene reads stay pure.
+function suggestWish(s,d,scene){
+ const id=personality(d.id).favorite.id;
+ if(s.decorations.includes(id)||(s.ownedFurniture.includes(id)&&hasFurnitureSpace(s)))return 0;
+ return scene.size>1&&!scene.get(d.uid)?.pair?2:1;
+}
+export function planWishes(s,now=Date.now(),scene=lifeScene(s)){
+ const day=localDay(now);
+ let changed=false;
+ if(s.life.wishPlan?.day!==day){
+  s.life.wishPlan={day,stars:{}};
+  changed=true;
+ }
+ const stars=s.life.wishPlan.stars;
+ for(const {d} of scene.values()){
+  if(stars[d.uid])continue;
+  stars[d.uid]={kind:suggestWish(s,d,scene),played:false};
+  changed=true;
+ }
+ return changed;
+}
+export function finishWishPlay(s,d,id,day,now=Date.now()){
+ const plan=s.life.wishPlan,w=plan?.stars[d.uid];
+ if(day!==localDay(now)||plan?.day!==day||w?.kind!==0||w.played||s.life.requests[d.uid]===day||
+    personality(d.id).favorite.id!==id||!nearFavorite(s,d))return false;
+ w.played=true;
+ return true;
+}
 export function smallWish(s,d,now=Date.now(),scene=null){
- const day=localDay(now),p=personality(d.id);let kind=(day+d.uid)%3;
+ const day=localDay(now),p=personality(d.id),plan=s.life.wishPlan;
  const current=scene??lifeScene(s),entry=current.get(d.uid);
- if(kind===2&&current.size<2)kind=1;
- const text=kind===0?`${p.favorite.name} 곁에 있고 싶어.`:kind===1?'오늘은 햇살이 드는 창가에 있고 싶어.':'다른 친구와 가까이 있고 싶어.';
- const ready=kind===0?!!entry?.near:kind===1?!!entry&&dist(entry.spot,{x:68,y:22})<=14:!!entry?.pair;
- return {day,kind,text,ready,done:s.life.requests[d.uid]===day,reward:wishReward(s)};
+ const wish=plan?.day===day?plan.stars[d.uid]:null;
+ const kind=wish?.kind??suggestWish(s,d,current);
+ const text=kind===0?`${p.favorite.name}에서 놀고 싶어.`:kind===1?'오늘은 햇살이 드는 창가에 있고 싶어.':'다른 친구와 가까이 있고 싶어.';
+ const ready=kind===0?!!wish?.played:kind===1?!!entry&&dist(entry.spot,{x:68,y:22})<=14:!!entry?.pair;
+ return {day,kind,text,near:!!entry?.near,ready,done:s.life.requests[d.uid]===day,reward:wishReward(s)};
 }
 export function claimWish(s,uid,now=Date.now()){
  initLife(s,now);const d=residents(s).find(x=>x.uid===uid);if(!d)return {ok:false,message:'은하계에서 함께하는 별의 부탁을 들어주세요.'};const w=smallWish(s,d,now);if(w.done||!w.ready)return {ok:false,message:w.done?'오늘의 고마움은 이미 받았어요.':'원하는 자리로 옮겨주면 고마움을 전할 거예요.'};

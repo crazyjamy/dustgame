@@ -931,6 +931,7 @@ export const patterns = [
   [/^(.+)의 친구와 다시 만나기$/, 'Meet another star like $1'],
   [/^(.+) 두 마리를 합쳐 첫 이야기 열기$/, 'Merge two $1 stars to unlock the first chapter'],
   [/^(.+)와 같은 종류의 친구 만나기$/, 'Meet another star like $1'],
+  [/^(.+)에서 놀고 싶어\.$/, 'I’d like to play at the $1.'],
   [/^(.+) 곁에 있고 싶어\.$/, 'I’d like to sit beside the $1.'],
   [/^(.+)의 오래된 자리$/, '$1’s familiar spot'],
   [/^(.+)의 작은 고마움$/, 'A little thank-you from $1'],

@@ -4,7 +4,7 @@ import {sceneState,normalizeScene} from '../web/dev-scenes.mjs';
 import {restore,mergeDust} from '../web/dust-engine.mjs';
 import {snapshotChanged,encodeSave,decodeSave} from '../web/save-files.mjs';
 import {defaultPreferences} from '../web/player-settings.mjs';
-import {roomSpot,smallWish,claimWish,storyCompanion} from '../web/dust-life.mjs';
+import {planWishes,roomSpot,smallWish,claimWish,storyCompanion} from '../web/dust-life.mjs';
 import {placeBeside} from '../web/room-layout.mjs';
 import {viewZone,setStarZone,starZone,visibleDrops} from '../web/galaxy-zones.mjs';
 import {dropDailySparkles,collectDailySparkle} from '../web/daily-sparkles.mjs';
@@ -39,7 +39,7 @@ test('stale writers notice progress even when only a single unlisted field chang
 test('first click places an earlier or later arrival beside the destination after reflow',()=>{
  for(const reverse of [false,true])for(const fixed of [false,true]){
   const s=scene(),d=s.dusts[0],other=s.dusts[2];
-  s.dusts=reverse?[other,d]:[d,other];s.decorations=[];setStarZone(other,1);
+  s.dusts=reverse?[other,d]:[d,other];s.decorations=[];s.ownedFurniture=[];setStarZone(other,1);planWishes(s,day);
   if(fixed)s.roomPositions.dust[other.uid]={x:94,y:52};
   const before=roomSpot(s,other);
   assert.equal(smallWish(s,d,day).ready,false);

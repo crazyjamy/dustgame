@@ -420,12 +420,15 @@ test('설정과 상점에서 같은 성장 카드와 접힌 단계 목록, 둥�
  assert.match(css,/#roomList \.expansion-gains strong \{\s*color: var\(--color-action-primary\)/);
 });
 
-test('성장 지도는 보조 정보부터 주요 제목까지 공통 글자 크기를 단계별로 적용한다',()=>{
+test('성장 지도는 공통 글자 크기를 유지하고 카드와 행의 간격을 구분한다',()=>{
  const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
- assert.match(css,/#roomList\[data-compact\] \{\s*--type-metadata: var\(--text-body\);\s*--type-item-title: var\(--text-title-small\);[^}]*gap: var\(--space-panel\)/);
+ const stack=css.split('#modal #roomList[data-compact] {')[1].split('}')[0];
+ assert.doesNotMatch(stack,/--type-(metadata|item-title):/);
+ assert.match(stack,/gap: var\(--space-panel\)/);
+ assert.match(css,/\.galaxy-plan,\.galaxy-links\) \{\s*margin-block-start: calc\(var\(--space-related\) - var\(--space-panel\)\)/);
  for(const part of ['.growth-prices > button','.growth-prize > button','.expansion-gains']){
-  assert.ok(css.split('#roomList '+part+' {').slice(1).some(rule=>rule.split('}')[0].includes('font-size: var(--type-reading)')),part);
+  assert.ok(css.split('#roomList '+part+' {').slice(1).some(rule=>rule.split('}')[0].includes('font-size: var(--text-body)')),part);
  }
- assert.match(css,/\[data-story-section="galaxy-expansion"\] > summary b \{[^}]*font-size: var\(--text-title\)/);
+ assert.match(css,/\[data-story-section="galaxy-expansion"\] > summary b \{[^}]*font-size: var\(--type-section-title\)/);
  assert.match(css,/\.galaxy-milestones span \{ min-width: 0; white-space: nowrap;/);
 });

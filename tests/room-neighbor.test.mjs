@@ -46,9 +46,10 @@ test('away, stored, nursery, other zones and favorite furniture are skipped',()=
  assert.ok(trip.ok);
  assert.equal(nearestFriend(s,1).uid,2);
  assert.ok(claimAdventure(s,3,trip.quest.end).ok);
- assert.equal(nearestFriend(s,1),null);
- s.selectedUid=1;
+ assert.equal(s.selectedUid,1);
  assert.equal(nearestFriend(s,1).uid,3);
+ s.selectedUid=3;
+ assert.equal(nearestFriend(s,1),null);
 });
 test('all profiles turn eyes before the body, then reset without drift',()=>{
  for(const d of DUSTS)for(const rank of [3,4,5,6])for(const direction of [-1,1]){

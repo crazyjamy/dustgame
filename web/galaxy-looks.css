@@ -129,13 +129,14 @@
 #modal #roomList .room-decades .gl-chapter {
   display: grid;
   gap: 0;
-  padding-block-start: var(--space-related);
+  padding-block-start: 0;
   border-block-start: 1px solid var(--color-border-subtle);
 }
 #modal #roomList .room-decades .gl-chapter .gl-stop {
-  padding-block: var(--space-related);
+  padding-block: var(--space-action);
   gap: var(--space-related);
 }
+#modal #roomList .room-decades .gl-chapter .gl-stop:last-child { padding-block-end: 0; }
 #modal #roomList .room-decades .gl-chapter .gl-stop + .gl-stop {
   border-block-start: 1px solid var(--color-border-subtle);
 }
@@ -229,10 +230,6 @@
 #modal #roomList .room-map-section-title {
   margin: 0 0 var(--space-related);
   font-size: var(--type-item-title);
-}
-#modal #roomList .room-decades .gl-chapter {
-  padding-block-start: 0;
-  border-block-start: 0;
 }
 #modal #roomList .room-decades details.room-past-chapters {
   min-inline-size: 0;
@@ -468,10 +465,6 @@
 #modal #roomList .galaxy-links { border-block-start: 1px solid var(--color-border-subtle); }
 #modal #roomList:has(.galaxy-archive[open]) [data-growth-result] [data-room-story] { display: none; }
 
-#modal #roomList .galaxy-plan .room-decades {
-  margin: 0;
-  padding: 0;
-}
 #modal #roomList .galaxy-plan > .ui-disclosure-summary > span {
   text-align: start;
   word-break: keep-all;
@@ -626,8 +619,13 @@
 #modal #roomList .growth-path small { color: var(--color-action-primary); }
 #modal#modal #roomList .galaxy-plan > .room-decades {
   padding: var(--space-related) var(--space-panel);
-  margin: 0;
+  margin: var(--space-related) 0 0;
 }
+/* Consecutive level rows share a divider. Their padding supplies both sides. */
+#modal #roomList .galaxy-plan .growth-timeline { gap: 0; }
+#modal #roomList .galaxy-plan .growth-step:not(:last-child)::after { bottom: 0; }
+#modal #roomList .galaxy-plan .growth-levels td:last-child { text-wrap: balance; }
+#modal #roomList .galaxy-plan .growth-levels thead th:nth-child(2) { padding-inline: 0; }
 #modal#modal #roomList .galaxy-rewards .growth-prize {
   margin-block-start: var(--space-related);
 }

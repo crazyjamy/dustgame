@@ -27,6 +27,12 @@ test('home stars are drawn larger without changing their tap area or the close-u
 });
 test('the idle birth light has no visible words but keeps its name; other states still explain themselves',()=>{
  const glow=app.slice(app.indexOf('function glowButton'),app.indexOf('function glowButton')+2200);
- assert.match(glow,/\$\{needsStar&&!mixCount\(\)\?'':`<small>\$\{label\}<\/small>`\}<\/button>/);
+ assert.match(glow,/\$\{needsStar&&!mixCount\(\)&&!first\?'':`<small>\$\{label\}<\/small>`\}<\/button>/);
  assert.match(glow,/id="glowTrigger" aria-label="\$\{hint\}" title="\$\{hint\}"/);
+});
+test('a newcomer is told to tap the light until the first star is met',()=>{
+ assert.match(app,/function firstMeeting\(\)\{return !firstSteps\(state\)\[0\]\.done;\}/);
+ assert.match(app,/firstMeeting\(\)\?tripCopy\('빛을 눌러 새 별 만나기','Tap the light to meet a star'\)/);
+ assert.match(app,/은하계 가운데 빛을 누르면 새 별이 태어나요\./);assert.doesNotMatch(app,/새 별 만나기를 눌러요/);
+ assert.match(read('collection-layout.css'),/needs-star:not\(\.is-ready,\.is-calling,\.is-first\) \.glow-aura/,'처음에는 빛을 약하게 하지 않는다');
 });

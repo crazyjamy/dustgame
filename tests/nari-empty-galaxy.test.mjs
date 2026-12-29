@@ -146,7 +146,7 @@ test('rendered Nari and empty-home buttons lead into existing free-mix, pending,
   ui.followGoal();
   assert.deepEqual(ui.selection(),{group:'',rarity:'',essence:''});
   assert.equal(ui.destination(),'room','팝업 없이 은하계의 빛으로 보낸다');assert.equal(ui.dialog(),null);
-  assert.match(ui.renderEmptyRoom(),/id="glowTrigger"[^]*랜덤으로 만나기/);
+  assert.match(ui.renderEmptyRoom(),/id="glowTrigger"[^]*(랜덤으로|새 별) 만나기/);
   assert.ok(mix(s,ui.selection(),now).ok);
   const waiting=render(s);assert.match(waiting.goalPanelContent(),/data-next-goal disabled>탄생 기다리기/);
   assert.match(waiting.renderEmptyRoom(),/data-next-goal disabled>탄생 기다리기/);

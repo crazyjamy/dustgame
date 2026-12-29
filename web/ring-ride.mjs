@@ -11,29 +11,30 @@ export function ridingScale(diameter,ringWidth){
  return Math.max(.48,Math.min(.64,ringWidth*.27/diameter));
 }
 
-let stop;
-export function riding(){return !!stop;}
-export function cancelRide(){stop?.();}
+const active=new Set();
+export function riding(){return active.size>0;}
+export function cancelRide(){for(const stop of active)stop();}
 
 export function playAtFurniture(host,svg,ms,still,id,onComplete){
- cancelRide();
- if(!host.isConnected||!ms)return;
+ if(!host.isConnected||!ms||active.size>=2||host.matches('.ring-rider,.light-friend'))return false;
+ let cleanup;
+ const stop=()=>{if(active.delete(stop))cleanup();};
  if(still){
   host.classList.add('greeting-smile');
-  const timer=setTimeout(cancelRide,ms);
-  stop=()=>{stop=null;clearTimeout(timer);host.classList.remove('greeting-smile');};
-  return;
+  const timer=setTimeout(stop,ms);
+  cleanup=()=>{clearTimeout(timer);host.classList.remove('greeting-smile');};
+  active.add(stop);return true;
  }
  const matrix=svg?.getScreenCTM();
- if(!matrix)return;
+ if(!matrix)return false;
  host.classList.add('ring-rider','greeting-smile');
  host.dataset.playingAt=id;
  // Cancellation removes the motion without announcing a completed game.
- const finish=()=>{cancelRide();onComplete?.()};
+ const finish=()=>{if(active.has(stop)){stop();onComplete?.()}};
  if(id!=='rug'){
   const clear=performMove(host,svg,id,ms,finish);
-  stop=()=>{stop=null;clear();delete host.dataset.playingAt;host.classList.remove('ring-rider','greeting-smile');};
-  return;
+  cleanup=()=>{clear();delete host.dataset.playingAt;host.classList.remove('ring-rider','greeting-smile');};
+  active.add(stop);return true;
  }
  const body=host.querySelector('.dust-body').getBoundingClientRect();
  const x=body.left+body.width/2,y=body.top+body.height/2;
@@ -64,12 +65,12 @@ export function playAtFurniture(host,svg,ms,still,id,onComplete){
   scale:String(scale),offset:[0,join,.5,leave,1][i],easing:'ease-in-out'
  })),{duration});
  const rim=svg.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration,easing:'ease-in-out'});
- stop=()=>{
-  stop=null;
+ cleanup=()=>{
   delete host.dataset.playingAt;
   orbit.onfinish=null;
   orbit.cancel();size.cancel();rim.cancel();
   host.classList.remove('ring-rider','greeting-smile');
  };
  orbit.onfinish=finish;
+ active.add(stop);return true;
 }

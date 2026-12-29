@@ -49,25 +49,40 @@ export function playOptions(scene,props){
  return options;
 }
 
-// One session-wide clock. A larger collection never produces a busier sky.
+// Screen-space bounds include the trip from each star to its destination.
+// Leave room on both sides for the orbit, light arc and returning star.
+export function separatePlays(a,b){
+ if(a.id===b.id&&a.id!=='light')return false;
+ if([a.d.uid,a.other?.uid].some(uid=>uid!=null&&(uid===b.d.uid||uid===b.other?.uid)))return false;
+ const x=a.bounds,y=b.bounds;
+ return Math.hypot(Math.max(0,x.left-y.right,y.left-x.right),Math.max(0,x.top-y.bottom,y.top-x.bottom))>=120;
+}
+
+export const PLAY_INTERVAL=40000;
 export function playDirector(random=Math.random){
- let idleAt=0,againAt=0,turn=0;
+ let idleAt=0,againAt=0,turn=0,lastLight=false;
  const props=new Map(),stars=new Map();
  return {
   pause(now){idleAt=now+10000;},
   ready(now){return now>=idleAt&&now>=againAt;},
-  lightTurn(){return turn?props.get('light')!==turn:random()<.5;},
-  played(now,{id,d,other}){
-   againAt=now+120000;
-   props.set(id,++turn);
-   stars.set(d.uid,turn);
-   if(other)stars.set(other.uid,turn);
+  lightTurn(){return turn?!lastLight:random()<.5;},
+  played(now,first,second){
+   againAt=now+PLAY_INTERVAL;
+   lastLight=first.id==='light';
+   turn++;
+   for(const {id,d,other} of second?[first,second]:[first]){
+    props.set(id,turn);
+    stars.set(d.uid,turn);
+    if(other)stars.set(other.uid,turn);
+   }
   },
   choose(options,preferredUid){
-   const last=x=>Math.max(stars.get(x.d.uid)||0,stars.get(x.other?.uid)||0);
+   const last=d=>stars.get(d.uid)||0;
+   const oldest=x=>Math.min(last(x.d),last(x.other??x.d));
+   const newest=x=>Math.max(last(x.d),last(x.other??x.d));
    const order=(a,b)=>Number(b.d.uid===preferredUid)-Number(a.d.uid===preferredUid)||
-    (props.get(a.id)||0)-(props.get(b.id)||0)||
-    last(a)-last(b)||(stars.get(a.d.uid)||0)-(stars.get(b.d.uid)||0)||a.distance-b.distance||a.d.uid-b.d.uid;
+    oldest(a)-oldest(b)||newest(a)-newest(b)||
+    (props.get(a.id)||0)-(props.get(b.id)||0)||a.distance-b.distance||a.d.uid-b.d.uid;
    return options.reduce((best,next)=>!best||order(next,best)<0?next:best,undefined);
   }
  };

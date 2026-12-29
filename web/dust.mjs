@@ -2,7 +2,7 @@ import {speechMemory,greetingLine} from './room-speech.mjs?v=galaxy-stories-100-
 import {skyPage,convertSky,backupSky,shownStars,skyCamera,propPage,worldPoint} from './one-sky.mjs?v=galaxy-stories-100-20261213';
 import {stagePair,playMerge} from './sky-merge.mjs?v=galaxy-stories-100-20261213';
 import {lightPairs,exchange,exchanging,cancelExchange} from './light-exchange.mjs?v=galaxy-stories-100-20261213';
-import {playDirector,playOptions,playCopy} from './furniture-play.mjs?v=galaxy-stories-100-20261213';
+import {playDirector,playOptions,playCopy,separatePlays} from './furniture-play.mjs?v=galaxy-stories-100-20261213';
 import {playAtFurniture,cancelRide,riding} from './ring-ride.mjs?v=galaxy-stories-100-20261213';
 import {storageSearchField,bindStorageSearch} from './storage-search.mjs?v=galaxy-stories-100-20261213';
 import {rememberFairyVisit,familiarFairy} from './fairy-visits.mjs?v=galaxy-stories-100-20261213';
@@ -2858,16 +2858,19 @@ document.addEventListener('keydown',event=>{
  if(r.ok){if(state.oneSky)state.oneSky[el.dataset.roomItem][el.dataset.roomId]=local.page;const p=state.oneSky?camera.screen(toPlanetScreen(r.position),local.page):toPlanetScreen(r.position);setItemAnchor(el,p.x,p.y);el.classList.add('positioned');save();updateLifeView();}
 });
 function onScreen(d){return !state.oneSky||!!document.querySelector('.room-dust[data-dust="'+d.uid+'"]:not([data-beyond])')}
-function nearbyPlay(scene,item){
- if(page!=='room'||placementMode||finishVisit||!userPrefs.visualEffects)return;
- const visible=new Map([...scene].filter(([,v])=>starZone(v.d)===currentZone(state)&&onScreen(v.d)).map(([uid,v])=>[uid,{...v,spot:v.world||v.spot}]));
+function nearbyOptions(scene,item){
+ if(page!=='room'||placementMode||finishVisit||!userPrefs.visualEffects)return [];
+ const visible=new Map([...scene].filter(([,v])=>starZone(v.d)===currentZone(state)&&(!item||onScreen(v.d))).map(([uid,v])=>[uid,{...v,spot:v.world||v.spot}]));
  const props=Array.from(item?[item]:document.querySelectorAll('.care-mode .decor[data-room-id]'),el=>{
   const id=el.dataset.roomId;
   const spot=state.roomPositions.furniture[id]||DEFAULT_DECOR[id]||
    fromPlanetScreen({x:parseFloat(el.style.left),y:parseFloat(el.style.top)});
   return {id,spot:el.hasAttribute('data-beyond')?null:worldPoint(spot,propPage(state,id))};
  });
- return playSchedule.choose(playOptions(visible,props),item?selected()?.uid:undefined);
+ return playOptions(visible,props);
+}
+function nearbyPlay(scene,item){
+ return playSchedule.choose(nearbyOptions(scene,item),selected()?.uid);
 }
 function tryIdlePlay(scene,now){
  if(page!=='room'||placementMode||skySwipe||skySlider||$('.one-sky[data-scrolling]')||skyMerge||roomDrag||finishVisit||exchanging()||riding()||reduced.matches||
@@ -2877,24 +2880,42 @@ function tryIdlePlay(scene,now){
  }
  if(!playSchedule.ready(now)||liveMotionKind()||$('.room-playfield .scooting,.scoot-words,.sky-visit,.room-dust.happy,.room-dust.rubbing'))return;
  if(document.hidden)return;
- const furniture=nearbyPlay(scene);
- if(!furniture||playSchedule.lightTurn()){
-  const field=$('.care-mode .room-playfield');
-  const choices=lightPairs(new Map([...scene].filter(([,v])=>onScreen(v.d))),currentZone(state));
-  // Skip overlapping stars without starving another visible pair.
-  for(let tries=0;field&&choices.length&&tries<3;tries++){
-   const pair=playSchedule.choose(choices);
-   const host=d=>field.querySelector('.room-dust[data-dust="'+d.uid+'"]');
-   const a=host(pair.d),b=host(pair.other);
-   if(exchange(a,b,motionMs(getComputedStyle(field),'guide-welcome')*1.6,pair)){
-    playSchedule.played(now,pair);return;
-   }
-   choices.splice(choices.indexOf(pair),1);
+ const field=$('.care-mode .room-playfield');
+ if(!field)return;
+ const visible=new Map([...scene].filter(([,v])=>onScreen(v.d)));
+ const options=[...nearbyOptions(visible),...lightPairs(visible,currentZone(state))];
+ const boxes=new Map();
+ function box(selector){
+  if(!boxes.has(selector))boxes.set(selector,field.querySelector(selector)?.getBoundingClientRect());
+  return boxes.get(selector);
+ }
+ const host=d=>field.querySelector('.room-dust[data-dust="'+d.uid+'"]');
+ const body=d=>box('.room-dust[data-dust="'+d.uid+'"] .dust-body');
+ const candidates=[];
+ for(const choice of options){
+  const a=body(choice.d),b=choice.other?body(choice.other):box('.decor[data-room-id="'+choice.id+'"] svg');
+  if([a,b].some(r=>!r?.width||!r.height||r.right<=0||r.left>=innerWidth||r.bottom<=0||r.top>=innerHeight))continue;
+  choice.bounds={left:Math.min(a.left,b.left),right:Math.max(a.right,b.right),top:Math.min(a.top,b.top),bottom:Math.max(a.bottom,b.bottom)};
+  candidates.push(choice);
+ }
+ const light=playSchedule.lightTurn();
+ function begin(pool,secondary){
+  while(pool.length){
+   const choice=playSchedule.choose(pool);
+   const ok=choice.other?exchange(host(choice.d),host(choice.other),motionMs(getComputedStyle(field),'guide-welcome')*1.6,choice):
+    startFurniturePlay(choice,{automatic:true,secondary});
+   if(ok)return choice;
+   pool.splice(pool.indexOf(choice),1);
   }
  }
- if(furniture)startFurniturePlay(furniture,true);
+ const first=begin(candidates.filter(c=>!!c.other===light),false)||begin(candidates.filter(c=>!!c.other!==light),false);
+ if(!first)return;
+ const second=begin(candidates.filter(c=>separatePlays(first,c)),true);
+ playSchedule.played(now,first,second);
 }
-function startFurniturePlay(choice,automatic=false,guided=false){
+// Two rides can finish in the same frame. Serialize their existing wish saves.
+let wishSaves=Promise.resolve();
+function startFurniturePlay(choice,{automatic=false,guided=false,secondary=false}={}){
  const {id,d}=choice;
  const host=$('.care-mode .room-dust[data-dust="'+d.uid+'"]');
  const item=$('.care-mode .decor[data-room-id="'+id+'"]');
@@ -2907,15 +2928,26 @@ function startFurniturePlay(choice,automatic=false,guided=false){
   if(!guided)item.focus({preventScroll:true});
  }
  const day=state.life.wishPlan?.day;
- const complete=()=>{if(day!==undefined)completePlayWish(d,id,day,guided);};
+ const session=state;
+ const complete=()=>{
+  if(session.life.wishPlan?.stars[d.uid]?.kind!==0)return;
+  wishSaves=wishSaves.then(()=>{if(session===state)return completePlayWish(d,id,day,guided);}).catch(console.error);
+ };
  if(!userPrefs.visualEffects){complete();return;}
- playSchedule.played(Date.now(),choice);
- quietSpeech();
  const line=playCopy(id,tripCopy,true);
- playAtFurniture(host,item.querySelector('svg'),motionMs(getComputedStyle(host),'guide-welcome'),reduced.matches,id,()=>{sayInSky(d,line);complete();});
- playLiveMotion(host,d,'idle','happy',reduced.matches);
+ const started=playAtFurniture(host,item.querySelector('svg'),motionMs(getComputedStyle(host),'guide-welcome'),reduced.matches,id,()=>{
+  if(!secondary)sayInSky(d,line);
+  complete();
+ });
+ if(!started)return false;
+ if(!automatic)playSchedule.played(Date.now(),choice);
+ if(!secondary){
+  quietSpeech();
+  playLiveMotion(host,d,'idle','happy',reduced.matches);
+ }
  if(reduced.matches)complete();
  if(reduced.matches&&spoken.line(d,line))toast(displayCopy(dustName(d))+' · '+line);
+ return true;
 }
 function clearFurnitureActions(){
  const card=document.getElementById('furnitureActions');
@@ -4265,7 +4297,7 @@ async function placeForWish(uid,day){
  field.querySelector(`[data-dust="${uid}"]`)?.scrollIntoView({block:'center',behavior:'instant'});
  // Closing Nari and scrolling both interrupt an existing ride. Start after both settle.
  do{await new Promise(requestAnimationFrame);}while($('#modal').dataset.motionPhase==='exit');
- if(field.isConnected&&state.selectedUid===uid&&nearFavorite(state,d))startFurniturePlay({id:favorite,d},false,true);
+ if(field.isConnected&&state.selectedUid===uid&&nearFavorite(state,d))startFurniturePlay({id:favorite,d},{guided:true});
 }
 async function completePlayWish(d,id,day,guided){
  const before=structuredClone(state);

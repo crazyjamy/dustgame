@@ -22,7 +22,8 @@
   --action-hover: var(--color-button-primary-hover);
   --action-pressed: var(--color-button-primary-pressed);
 }
-:is(#main, #modal) .button.reward {
+/* :not(.text-button) keeps this as strong as the shared neutral rule above (QA-046). */
+:is(#main, #modal) .button.reward:not(.text-button) {
   --action-bg: var(--color-reward);
   --action-fg: var(--color-on-reward);
   --action-hover: var(--color-reward-hover);

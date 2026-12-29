@@ -551,11 +551,13 @@ function mixStar(){
  const known=knownDust(state,d.id),goal=state.collectionBook.target===d.id;
  return {d,known,goal,name:known||goal?displayCopy(d.name):tripCopy('아직 모르는 별','Undiscovered star')};
 }
+// 새 별을 한 번도 만나지 않았을 때. 첫 만남이 끝나면 다시 나오지 않는다.
+function firstMeeting(){return !firstSteps(state)[0].done;}
 function glowLabel(){
  if(state.pending)return tripCopy('별이 태어나는 중','A star is forming');
  if(!hasHomeSpace(state))return tripCopy('새 별 만나기','Meet a new star');
  const count=mixCount(),check=checkMix(state,selection),star=mixStar();
- if(!count)return tripCopy('랜덤으로 만나기','Meet a surprise star');
+ if(!count)return firstMeeting()?tripCopy('빛을 눌러 새 별 만나기','Tap the light to meet a star'):tripCopy('랜덤으로 만나기','Meet a surprise star');
  if(check.ok&&count<3)return tripCopy('고른 재료로 만나기','Meet a matching star');
  if(check.ok)return star.known||star.goal?tripCopy(star.name+' 만나기','Meet '+star.name):tripCopy('모르는 별 만나기','Meet an unknown star');
  if(check.reason==='essence')return tripCopy('정수도 고르기','Add an essence');
@@ -567,10 +569,12 @@ function glowButton(){
  // 작은 빛 셋은 빛이 켜져 새 별을 맞을 수 있을 때만 보인다.
  const needsStar=hasSpace && !state.pending;
  const label=esc(glowLabel()),star=needsStar&&checkMix(state,selection).ok?mixStar():null;
+ const first=needsStar&&!mixCount()&&firstMeeting();
  const hint=hasSpace ? label : label+tripCopy(' · 은하계 자리가 가득 찼어요. 모험 중인 별의 귀환 자리도 포함돼요.',' · Your galaxy is full, including places saved for stars on expeditions.');
  // 재료를 고르기 전에는 빛만 둔다. 이름은 aria-label과 도움말로 읽는다(2026-12-29 담당자 결정).
+ // 처음 하는 사람에게만 빛을 밝히고 누르는 곳이라고 적는다.
  const face=star?.known?dustArt(star.d.id,0):star?.goal?speciesPortrait(star.d.id,false):uiIcon(state.pending?'infinity':'sparkle');
- return `${placementMode||!hasSpace&&!state.pending?'':birthSlots()}<button class="birth-glow${needsStar?' needs-star':''}${star?' is-ready':''}${hasSpace?'':' room-full'}${state.pending?' busy':''}" id="glowTrigger" aria-label="${hint}" title="${hint}"><span class="glow-aura"></span><span class="glow-orbit"></span><span class="glow-glyph">${face}</span>${needsStar&&!mixCount()?'':`<small>${label}</small>`}</button>`;
+ return `${placementMode||!hasSpace&&!state.pending?'':birthSlots()}<button class="birth-glow${needsStar?' needs-star':''}${first?' is-first':''}${star?' is-ready':''}${hasSpace?'':' room-full'}${state.pending?' busy':''}" id="glowTrigger" aria-label="${hint}" title="${hint}"><span class="glow-aura"></span><span class="glow-orbit"></span><span class="glow-glyph">${face}</span>${needsStar&&!mixCount()&&!first?'':`<small>${label}</small>`}</button>`;
 }
 // 작은 빛 셋이 가운데 빛으로 모인다. 고른 재료는 그 빛 위에 보이고, 태어날 때 함께 합쳐진다.
 let mergingMix=null;
@@ -5493,7 +5497,7 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
     <ul class="first-day-list">
      <li><span aria-hidden="true">${uiIcon("heart")}</span><div><b>쓰다듬기</b><p>별을 선택하고 별 상세를 열어 살살 쓰다듬어요.</p></div></li>
      <li><span aria-hidden="true">${uiIcon("move")}</span><div><b>합치기와 이동</b><p>${tripCopy('테두리가 나타날 때까지 길게 누른 뒤 같은 종류의 별 위에 놓으면 합쳐져 레벨이 올라요. 빈 곳에 놓으면 이동해요.','Hold until the outline appears, then drag onto a star of the same species to merge and level up. Drop onto an empty spot to move.')}</p></div></li>
-     <li><span aria-hidden="true">${uiIcon("sparkle")}</span><div><b>새 별 만나기</b><p>${tripCopy("새 별 만나기를 눌러요. 재료 없이 랜덤으로 만나거나 세 재료를 조합해요.","Tap Meet a new star. Meet a random star without materials, or combine three materials.")}</p></div></li>
+     <li><span aria-hidden="true">${uiIcon("sparkle")}</span><div><b>새 별 만나기</b><p>${tripCopy("은하계 가운데 빛을 누르면 새 별이 태어나요. 둘레의 작은 빛 셋에 재료를 놓으면 원하는 별을 만날 수 있어요.","Tap the light in the middle of your galaxy to meet a new star. Place materials in the three small lights around it to choose which star you meet.")}</p></div></li>
     </ul>
    </section>
    <section class="first-day-guide" data-first-day-page hidden>

@@ -2269,7 +2269,7 @@ function goldBubble(d,amount){
  return `<button type="button" class="gold-bubble" data-collect-gold="${d.uid}" aria-label="${esc(dustName(d))} 골드 ${amount} 받기">${collectibleGoldArt()}</button>`;
 }
 function selectedIncome(){
- return `<button class="compact-income" data-economy aria-label="골드 생산량과 가격 안내" title="골드 생산량과 가격 안내"><strong id="selectedGoldTimer">${uiIcon('gold')}${uiIcon('clock')}<span id="goldTimerValue"></span></strong></button>`;
+ return `<span class="compact-income" role="img"><strong id="selectedGoldTimer">${uiIcon('gold')}${uiIcon('clock')}<span id="goldTimerValue"></span></strong></span>`;
 }
 function updateGoldUI(reposition=false){
  const slots=document.querySelectorAll('[data-gold-slot]');
@@ -2317,8 +2317,8 @@ function updateGoldUI(reposition=false){
   timer.classList.toggle('gold-ready',Boolean(p.cycles));
   const value=$('#goldTimerValue'),label=p.cycles?String(p.amount):seconds+'초';
   if(value.textContent!==label)value.textContent=label;
-  const button=timer.closest('button'),accessible=p.cycles?`${p.amount} 골드 받기 가능 · 골드 안내`:`${seconds}초 뒤 골드 · 골드 안내`;
-  if(button.getAttribute('aria-label')!==accessible)button.setAttribute('aria-label',accessible);
+  const income=timer.closest('.compact-income'),accessible=p.cycles?`${p.amount} 골드 받기 가능`:`${seconds}초 뒤 골드`;
+  if(income.getAttribute('aria-label')!==accessible)income.setAttribute('aria-label',accessible);
  }
  return seatOrigin;
 }
@@ -3395,8 +3395,12 @@ function cushionUpgradePreview(id,lv){
 }
 function furnitureCard(f){
  const owned=state.ownedFurniture.includes(f.id), on=installed(state,f.id);
- // UX 14-3: 아직 얻지 않은 설치물은 한 줄로 보여 주고, 줄을 누르면 획득 퀘스트, 오른쪽 아이콘은 이야기를 연다.
- if(!owned){const name=esc(displayCopy(f.name));return `<article class="furniture-card furniture-card-compact" data-card-surface="row"><button type="button" class="furniture-compact-main" data-card-part="action" data-quest-guide="furniture:${f.id}" aria-label="${name} · ${tripCopy('획득 퀘스트 보기','View quest')}"><span class="furniture-compact-art" style="--furniture-color:${f.color}">${furnitureArt(f.id,1)}</span><span class="furniture-compact-copy"><b data-card-part="title">${f.name}</b><span class="effect-badge">${furnitureEffect(state,f.id)}</span></span>${uiIcon('next')}</button><button type="button" class="text-button furniture-compact-story" data-furniture-story="${f.id}:0" aria-label="${name} · ${tripCopy('이야기 보기','View stories')}" title="${tripCopy('이야기 보기','View stories')}">${uiIcon('story')}</button></article>`;}
+ // 아직 얻지 않은 설치물은 획득 조건을 줄에 바로 적고, 조건을 채웠을 때만 받기 버튼을 둔다. 오른쪽 아이콘은 이야기를 연다.
+ if(!owned){
+  const name=esc(displayCopy(f.name)),{condition,ready}=furnitureQuest(state,f.id);
+  const claim=hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store');
+  return `<article class="furniture-card furniture-card-compact" data-card-surface="row"><div class="furniture-compact-main"><span class="furniture-compact-art" style="--furniture-color:${f.color}">${furnitureArt(f.id,1)}</span><div class="furniture-compact-copy"><b data-card-part="title">${f.name}</b><span class="effect-badge">${furnitureEffect(state,f.id)}</span>${ready?'':`<p data-card-part="description">${esc(displayCopy(condition))}</p>`}</div></div>${ready?`<button type="button" class="button reward action-compact furniture-compact-claim" data-card-part="action" data-claim-furniture="${f.id}" aria-label="${name} · ${claim}">${tripCopy('받기','Claim')}</button>`:''}<button type="button" class="text-button furniture-compact-story" data-furniture-story="${f.id}:0" aria-label="${name} · ${tripCopy('이야기 보기','View stories')}" title="${tripCopy('이야기 보기','View stories')}">${uiIcon('story')}</button></article>`;
+ }
  const lv=furnitureLevel(state,f.id), price=upgradeCost(state,f.id);
  let growth='';
  if(owned){
@@ -4960,6 +4964,7 @@ function furnitureMissions(quests){
 async function receiveFurniture(id){
  const fromToday=!!$('#goalPanel');
  const fromDetail=!!$('.furniture-quest-detail');
+ const fromShop=page==='shop'&&!$('#modal:not(.hidden)');
  const snapshot=structuredClone(state);
  const reward=claimFurnitureQuest(state,id);
  if(!reward.ok)return toast(reward.message);
@@ -4968,6 +4973,7 @@ async function receiveFurniture(id){
  guides.signal('mission',performance.now());
  if(id==='rug')readFurnitureChapter(id,0);
  else if(fromDetail)openFurnitureQuest(id);
+ else if(fromShop)$('#shopPanel').focus({preventScroll:true});
  else openQuestGuide(fromToday?'today':'furniture');
  const where=installed(state,id)?tripCopy('은하계에 놓았어요','Placed in your galaxy'):tripCopy('자리가 가득 차서 보관했어요','No free slots. Sent to storage');
  if(id==='rug'||fromToday)celebrateQuest(furnitureArt(id),tripCopy('설치물 획득','Furniture received'),displayCopy(reward.furniture.name),where,0,'furniture');
@@ -5786,15 +5792,14 @@ function windowStory(id=windowStoryId){
  const choices=practiceStories.filter(s=>s.id===active?.id||monthStatus(state,s,day).credits>0||notes.has(s.name));
  const story=choices.find(s=>s.id===id)||active||choices[0];
  const locked=currentRoom(state).theme<1;
- if(locked)return storyModal('window',()=>windowStory(),tripCopy('별빛 창가','Starlit window'), `<section class="trip-report" data-card-surface="surface"><h3 data-card-part="title">${tripCopy('은하계 Lv.10에서 열려요','Opens at Galaxy Lv.10')}</h3><p data-card-part="description">${tripCopy('햇무리 성운에 도착하면 멀리서 관측한 별자리도 창가에서 볼 수 있어요.','Reach the Sun Halo Nebula to view distant constellations here.')}</p><button data-card-part="action" class="button secondary full" data-trip-tab="sky">${tripCopy('별자리 달력 보기','View sky calendar')}</button></section>`);
+ if(locked)return toast(tripCopy('별빛 창가는 은하계 Lv.10에서 열려요.','The starlit window opens at Galaxy Lv.10.'));
  if(!story)return openTrips('sky');
  windowStoryId=story.id;
  const p=monthStatus(state,story,day),figure=constellationFigure(story.name);
  const lit=figure?(isSeoulFigure(story.name)?state.nightSky?.counts?.[story.name]||0:Math.max(notes.has(story.name)?figure[1].length:0,Math.floor(figure[1].length*p.opened/5))):0;
  const options=choices.map(s=>`<option value="${s.id}" ${s.id===story.id?'selected':''}>${esc(displayCopy(s.name))}</option>`).join('');
  const episodes=story.episodes.map(([title],i)=>storyStep(i<p.opened,{title,label:tripCopy((i+1)+'화', 'Episode '+(i+1)),available:i<p.opened,action:`data-month-origin="window" data-month-read="${story.id}-${i}"`})).join('');
- const targets=!journal(state).trip&&selected()?distantChooser():'';
- storyModal('window',()=>windowStory(),tripCopy('별빛 창가','Starlit window'),`<section class="trip-report" data-card-surface="surface"><label for="windowStoryChoice">${tripCopy('관측한 별자리','Observed constellations')}</label><div class="select-field"><select id="windowStoryChoice">${options}</select></div><div class="window-constellation">${figure?art(figure,lit):''}</div><h3 data-card-part="title">${esc(displayCopy(story.name))}</h3><p data-card-part="description">${p.opened}/5 · ${tripCopy('열린 이야기','Stories unlocked')}</p><ol class="growth-timeline" role="list">${episodes}</ol>${p.cardReady?`<button data-card-part="action" class="button primary full" data-month-origin="window" data-month-card="${story.id}">${tripCopy('완성 엽서 읽기','Read completed postcard')}</button>`:''}<button data-card-part="action" class="button secondary full" data-trip-tab="sky">${tripCopy('별자리 달력','Sky calendar')}</button></section><section class="trip-report" data-card-surface="surface"><h3 data-card-part="title">${tripCopy('먼 하늘 관측 탐험','Distant sky expedition')}</h3><p data-card-part="description">${tripCopy('현재 관측 조건을 충족하는 지역으로 별을 보내요. 귀환하면 해당 별자리 이야기의 별빛을 하나 얻어요.','Send a star to a suitable observing region. Each return earns one starlight for that constellation.')}</p>${journal(state).trip?`<button data-card-part="action" class="button secondary full" data-trip-tab="trip">${tripCopy('탐험 진행 보기','View expedition')}</button>`:targets||`<p data-card-part="description">${tripCopy('지금 관측할 수 있는 새로운 먼 하늘이 없어요.','No new distant sky is available right now.')}</p>`}</section>`);
+ storyModal('window',()=>windowStory(),tripCopy('별빛 창가','Starlit window'),`<section class="trip-report" data-card-surface="surface"><label for="windowStoryChoice">${tripCopy('관측한 별자리','Observed constellations')}</label><div class="select-field"><select id="windowStoryChoice">${options}</select></div><div class="window-constellation">${figure?art(figure,lit):''}</div><h3 data-card-part="title">${esc(displayCopy(story.name))}</h3><p data-card-part="description">${p.opened}/5 · ${tripCopy('열린 이야기','Stories unlocked')}</p>${p.opened<5?`<p data-card-part="description">${tripCopy('탐험에서 이 별자리의 별빛을 모으면 다음 이야기가 열려요.','Gather this constellation’s starlight on expeditions to unlock the next story.')}</p>`:''}<ol class="growth-timeline" role="list">${episodes}</ol>${p.cardReady?`<button data-card-part="action" class="button primary full" data-month-origin="window" data-month-card="${story.id}">${tripCopy('완성 엽서 읽기','Read completed postcard')}</button>`:''}</section>`);
 }
 
 function skyButton(){

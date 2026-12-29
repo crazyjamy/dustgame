@@ -57,27 +57,29 @@
 #main #shopPanel .furniture-compact-main {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-action);
   min-block-size: var(--size-reading-target); padding: var(--space-related);
-  border: 0; background: none; color: inherit; text-align: start; font: inherit; cursor: pointer;
 }
 #main #shopPanel .furniture-compact-art { flex: 0 0 auto; display: grid; place-items: center; inline-size: calc(var(--size-furniture-art) * 1.4); block-size: calc(var(--size-furniture-art) * 1.4); }
 #main #shopPanel .furniture-compact-art > svg { inline-size: 100%; block-size: 100%; }
 #main #shopPanel .furniture-compact-copy { flex: 1; min-width: 0; display: grid; gap: var(--space-caption); justify-items: start; }
 #main #shopPanel .furniture-compact-copy > b { font-size: var(--type-item-title); font-weight: var(--type-weight-semibold); }
-#main #shopPanel .furniture-compact-main > .ui-icon { flex: 0 0 auto; color: var(--color-text-secondary); }
+#main #shopPanel .furniture-compact-copy > p { margin: 0; color: var(--color-text-secondary); font-size: var(--type-metadata); line-height: var(--line-height-150); word-break: keep-all; }
+#main #shopPanel .furniture-compact-claim { flex: 0 0 auto; width: auto; margin: 0; }
 #main #shopPanel .furniture-compact-story {
   flex: 0 0 var(--size-reading-target); min-inline-size: var(--size-reading-target);
   min-block-size: var(--size-reading-target); display: grid; place-items: center;
   padding: 0; border-radius: var(--radius-button);
   color: var(--color-button-on-neutral); background: var(--color-button-neutral);
 }
-#main #shopPanel .furniture-compact-main { border-radius: var(--radius-button); }
 #main #shopPanel .furniture-card-compact button:focus-visible { outline: 2px solid var(--color-focus); }
 @media (hover: hover) {
-  #main #shopPanel .furniture-compact-main:hover { background: var(--color-surface-tag); }
   #main #shopPanel .furniture-compact-story:hover { color: var(--color-text-primary); background: var(--color-button-neutral-hover); }
 }
 #main #shopPanel .furniture-compact-story:active { background: var(--color-button-neutral-pressed); }
 @media (max-width: 360px) {
   #main #shopPanel .furniture-compact-main { gap: var(--space-related); }
+  /* 영어는 이름과 효과가 길어 받기 버튼을 글 아래로 내린다. */
+  :lang(en) #main #shopPanel .furniture-card-compact:has(> .furniture-compact-claim) { flex-wrap: wrap; }
+  :lang(en) #main #shopPanel .furniture-card-compact:has(> .furniture-compact-claim) > .furniture-compact-main { flex-basis: calc(100% - var(--size-reading-target) - var(--space-related)); }
+  :lang(en) #main #shopPanel .furniture-compact-claim { order: 1; margin-inline-start: auto; }
 }
 #main .shop-tabs [role="tab"] { word-break: keep-all; }

@@ -118,16 +118,6 @@ test('favorite and news grouped rows keep the same parent-card corners',()=>{
  assert.ok(css.includes('.star-news-group > button.star-link:first-child'));
 });
  
-test('locked starlight window is a flat notice while the calendar action remains intact',()=>{
- const locked=ui.slice(ui.indexOf("if(locked)return storyModal('window'"),ui.indexOf("if(!story)return openTrips('sky')"));
- assert.match(locked,/<section class="trip-report" data-card-surface="surface"><h3 data-card-part="title">.*<\/h3><p data-card-part="description">.*<\/p><button data-card-part="action" class="button secondary full" data-trip-tab="sky">.*<\/button><\/section>/);
- const target='[data-card-surface="surface"]:has(> h3:first-child + p + button[data-trip-tab="sky"]:last-child)';
- assert.ok(css.includes(target+' {'));
- const rule=css.slice(css.indexOf(target+' {'),css.indexOf(target+' {')+400);
- assert.match(rule,/gap: var\(--space-related\);[^}]*text-align: start;[^}]*box-shadow: none;/s);
- assert.ok(css.includes(target+' > .button {'));
-});
-
 test('shared list markup supplies the same roles as card styles and feedback',()=>{
  for(const disclosure of [true,false]) {
    const row=storyRow({title:'Story',disclosure});

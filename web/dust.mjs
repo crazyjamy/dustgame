@@ -2880,7 +2880,7 @@ function tryIdlePlay(scene,now){
  const furniture=nearbyPlay(scene);
  if(!furniture||playSchedule.lightTurn()){
   const field=$('.care-mode .room-playfield');
-  const choices=lightPairs(scene,currentZone(state)).filter(p=>onScreen(p.d)&&onScreen(p.other));
+  const choices=lightPairs(new Map([...scene].filter(([,v])=>onScreen(v.d))),currentZone(state));
   // Skip overlapping stars without starving another visible pair.
   for(let tries=0;field&&choices.length&&tries<3;tries++){
    const pair=playSchedule.choose(choices);

@@ -34,6 +34,7 @@ test('loading and importing old postcards retitle only the matching cards and re
   const state = createState(time);
   const sola = state.dusts[0];
   const sirion = {id:'star',uid:2};
+  state.nextUid = 3;
   for (const [star, route, oldTitle] of [[sola,'bookshelf','잎맥 사이의 길'],[sirion,'bookshelf','잎맥 사이의 길'],[sola,'window','직접 붙인 제목']]) {
     const {postcard} = keepPostcard(state, star, route, time);
     postcard.title = oldTitle;

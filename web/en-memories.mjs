@@ -660,6 +660,7 @@ export default [
   ["새 이야기","New story"],
   ["읽은 후일담","Read epilogue"],
   ["새 후일담","New epilogue"],
+  ["이 별이 보낸 엽서","Postcard from this star"],
   ["같은 종류의 별이 함께 모은 엽서","Postcards collected by stars of this kind"],
   ["설치물 Lv.3에서 남긴 추억","A memory made at furniture Lv.3"],
   ["함께 지낸 친구","An old friend"],

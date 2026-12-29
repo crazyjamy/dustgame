@@ -30,7 +30,7 @@ export function giveGreeting(s,star){
  star.greeting=chooseGreeting(everyStar(s).filter(d=>d.id===star.id&&d.uid!==star.uid),star);
 }
 
-const validName=name=>typeof name==='string'&&Array.from(name).length<=12&&!/[\u0000-\u001f\u007f<>]/u.test(name);
+export const validName=name=>typeof name==='string'&&Array.from(name).length<=12&&!/[\u0000-\u001f\u007f<>]/u.test(name);
 function validMeeting(s,star){
  const m=star.metBy;
  return !!m&&typeof m==='object'&&Number.isSafeInteger(m.uid)&&m.uid>0&&m.uid<s.nextUid&&m.uid!==star.uid&&

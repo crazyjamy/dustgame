@@ -227,6 +227,7 @@ export default [
   ["다음 단서 ·", "Next clue ·"],
   ["추가 발견은 천천히 해도 괜찮아요. 성장 이야기는 기존 레벨대로 열려요.", "Take your time exploring. Growth chapters unlock as your star levels up."],
   ["편", "chapters"],
+  ["이 별이 보낸 엽서예요.", "This star sent this postcard."],
   ["같은 종류의 별이 함께 모은 엽서예요.", "Stars of the same kind share this postcard collection."],
   ["은하계에 남은 변화", "Changes in your galaxy"],
   ["함께 쓴 기록 넘기기", "Browse shared memories"],

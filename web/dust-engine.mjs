@@ -1,3 +1,4 @@
+import {initPostcardSenders} from './postcard-sender.mjs?v=public-growth35-20261215';
 import {validateSky} from './one-sky.mjs?v=public-growth35-20261215';
 import {giveGreeting,initGreetings} from './star-greetings.mjs?v=public-growth35-20261215';
 import {restoreFairyVisits} from './fairy-visits.mjs?v=public-growth35-20261215';
@@ -32,7 +33,7 @@ export function restore(raw,now=Date.now(),{allowEmpty=false}={}){const s=JSON.p
  restoreOtherSkyNotes(s);restoreSeoulObservations(s);
  if(s.starGifts!==undefined)initStarGifts(s);validateVariants(s);
  restoreFairyVisits(s);
- initFinalObservations(s);initGreetings(s);
+ initFinalObservations(s);initGreetings(s);initPostcardSenders(s);
  updatePostcardTitles(s.life);validateSky(s);
  return s;
 }

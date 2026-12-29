@@ -91,7 +91,8 @@ async function check(kind,width){
   if(!await page.locator('[data-claim-wish]').first().isVisible())await page.click('[data-story-section=guide-rewards] summary');
   await page.click('[data-claim-wish]');
   await page.waitForFunction(()=>Object.keys(JSON.parse(localStorage.getItem('tiny-dust-club-v1')).life.requests).length>0);
-  await panel('.receipt-guide svg','shy','nari-card-wave');
+  await page.locator('#toast.show').waitFor();
+  assert.equal(await page.locator('.quest-receipt').count(),0);
   await close();
   await mood('nari','shy');
   await page.locator('[data-celebrating] .fairy-expression').waitFor();

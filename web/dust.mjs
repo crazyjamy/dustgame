@@ -3587,7 +3587,7 @@ function roomPaymentControls(room,showSlot=true,brief=false) {
  }).join(brief?`<small>${tripCopy('또는','or')}</small>`:'');
  if(brief)return `<div class="room-payment" data-card-layout="related">
   <div class="room-payment-options growth-prices" data-card-part="actions">${buttons}</div>
-  <details class="ui-disclosure growth-balance" data-story-section="balances">${disclosureSummary(tripCopy('보유 재화','Balance'),'',true)}
+  <details class="ui-disclosure growth-balance" data-story-section="balances">${disclosureSummary(tripCopy('보유 재화 보기','View balance'),'',true)}
    <p data-card-part="meta">${currencies.map(key=>roomPriceText(key,state[key])).join(' · ')}</p>
   </details></div>`;
  return `<div class="room-payment" data-card-layout="related"><span data-card-part="meta">${label}</span><div class="room-payment-options" data-card-part="actions">${buttons}</div></div>`;
@@ -3647,11 +3647,15 @@ function currentGalaxyDetails(r,shop=false){
 }
 function expansionCard(r,next,steps,brief=false){
  const target=currentRoom({...state,roomLevel:next.level});
- const change=(label,before,after)=>before===after?'':brief&&typeof before==='number'?`<span>${label} +${after-before}</span>`:`<span>${label} ${before} → ${after}</span>`;
+ const change=(label,before,after,delta=brief)=>{
+  if(before===after)return '';
+  const value=typeof before==='number'&&delta?'+'+(after-before):before+' → '+after;
+  return brief?`<span>${label} <strong>${value}</strong></span>`:`<span>${label} ${value}</span>`;
+ };
  const changes=[
   change(tripCopy('별 자리','Star spaces'),r.capacity,target.capacity),
   change(tripCopy('설치물 자리','Furniture slots'),furnitureLimit(r.level),furnitureLimit(target.level)),
-  target.storage>r.storage?'<span>'+tripCopy('보관함','Storage')+' +'+(target.storage-r.storage)+'</span>':'',
+  change(tripCopy('보관함','Storage'),r.storage,target.storage,true),
   change(tripCopy('골드 보상','Gold bonus'),r.bonus+'%',target.bonus+'%')
  ];
  const unlocks=growthUnlocks(next.level,steps);
@@ -3659,10 +3663,14 @@ function expansionCard(r,next,steps,brief=false){
  const summary=unlocks.length?tripCopy('새 기능 '+unlocks.length+'개와 이야기',unlocks.length+' unlock'+(unlocks.length===1?'':'s')+' and a story'):tripCopy('새 이야기 1편','New story');
  unlocks.push(tripCopy('이야기 · ','Story · ')+esc(galaxyStoryTitle(story)));
  if(story.chapter)unlocks.push(tripCopy('읽고 받는 보상 · ','Story reward · ')+esc(displayCopy(story.chapter.reward)));
- return `<section class="galaxy-expansion" data-card-layout="related" data-card-surface="row">
-  <header data-expansion-sky><small data-card-part="meta">${tripCopy('다음 확장','Next expansion')}</small><h3 data-card-part="title">Lv.${target.level} · ${esc(displayCopy(target.name))}</h3></header>
-  <div class="expansion-gains" data-card-part="description">${changes.join('')}</div>
-  <details class="ui-disclosure" data-story-section="galaxy-expansion">${disclosureSummary(summary,'',true)}<ul class="room-next-unlocks">${unlocks.map(label=>`<li>${label}</li>`).join('')}</ul></details>
+ const heading=brief?tripCopy('Lv.'+target.level+' 확장','Expand to Lv.'+target.level):summary;
+ const label=brief?tripCopy('새 이야기 +1','New story +1'):'';
+ if(brief)unlocks.unshift('Lv.'+target.level+' · '+esc(displayCopy(target.name)));
+ const info=`<details class="ui-disclosure" data-story-section="galaxy-expansion">${disclosureSummary(heading,label,true)}<ul class="room-next-unlocks">${unlocks.map(label=>`<li>${label}</li>`).join('')}</ul></details>`;
+ const gains=`<div class="expansion-gains" data-card-part="description">${changes.join('')}</div>`;
+ const sky=brief?'':`<header data-expansion-sky><small data-card-part="meta">${tripCopy('다음 확장','Next expansion')}</small><h3 data-card-part="title">Lv.${target.level} · ${esc(displayCopy(target.name))}</h3></header>`;
+ return `<section class="galaxy-expansion" data-card-layout="related" data-card-surface="${brief?'card':'row'}">
+  ${brief?info+gains:sky+gains+info}
   ${roomPaymentControls(next,false,brief)}
  </section>`;
 }
@@ -3687,8 +3695,9 @@ function pendingGalaxyRewards(){
 }
 function galaxyRewardCards(pending){
  const card=c=>`<div class="growth-prize" data-card-layout="related">
+  <header><b>${tripCopy('이야기 보상','Story reward')}</b><small data-card-part="meta">Lv.${c.level} · ${esc(displayCopy(c.title))}</small></header>
   <span aria-hidden="true">${ornamentArt(c.level)}</span>
-  <div><small data-card-part="meta">Lv.${c.level} · ${esc(displayCopy(c.title))}</small>
+  <div>
   <b>${esc(displayCopy(c.reward)).split(' · ').join('<br>')}</b></div>
   <button class="button reward action-compact" data-card-part="action" data-room-reward="${c.level}" aria-label="${esc(displayCopy(c.reward))} · ${tripCopy('받고 놓기','Claim &amp; place')}">${tripCopy('받고 놓기','Claim &amp; place')}</button>
  </div>`;
@@ -3698,7 +3707,7 @@ function galaxyRewardCards(pending){
   ${pending.slice(1).map(card).join('')}
  </details>`:'');
 }
-function galaxyStoryRows(compact,pending){
+function galaxyStoryRows(pending){
  const {firstUnread,read,unlocked}=galaxyStoryProgress(state);
  const progress=tripCopy(read+'/'+unlocked+'편 읽음',read+'/'+unlocked+' read');
  const shortcuts=[];
@@ -3718,7 +3727,7 @@ function galaxyStoryRows(compact,pending){
  const archive=`<details class="ui-disclosure galaxy-archive" data-story-section="galaxy-stories">
   ${disclosureSummary(tripCopy('성장 이야기','Growth stories'),progress,true)}${groups}
  </details>`;
- return `<section class="galaxy-stories" data-story-list-origin="galaxy-stories" data-card-surface="${compact?'row':'card'}" data-card-layout="action">
+ return `<section class="galaxy-stories" data-story-list-origin="galaxy-stories" data-card-surface="card" data-card-layout="action">
   ${archive}${recordGroup(shortcuts,'galaxy-shortcuts')}
  </section>`;
 }
@@ -3738,7 +3747,7 @@ function galaxyMilestone(level,steps){
   <div class="galaxy-milestones">${points.join('')}</div>
  </div>`;
 }
-function roomListContent(compact=false){
+function roomListContent(){
  const steps=growthSteps();
  const r=currentRoom(state),next=ROOMS[state.roomLevel];
  const summary=currentGalaxyDetails(r);
@@ -3747,16 +3756,16 @@ function roomListContent(compact=false){
  const pending=pendingGalaxyRewards();
  const finalStatus=next?'':`<p class="room-map-final" data-card-part="title">${tripCopy('마지막 은하계에 도착했어요','You reached the final galaxy')}</p>`;
  const legacy=state.roomGrowth.legacyRoutes?'<p class="room-legacy-note" data-card-part="meta">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':'';
- const overview=galaxyRewardCards(pending)+goals+summary+expansion+finalStatus+galaxyStoryRows(compact,pending)+legacy;
- const stages=galaxyStages(r,steps,compact);
+ const overview=galaxyRewardCards(pending)+goals+expansion+finalStatus+galaxyStoryRows(pending)+summary+legacy;
+ const stages=galaxyStages(r,steps);
  const actions=recordGroup([
   r.level>=styleLevel?storyRow({surface:'row',title:tripCopy('별빛 공방 열기','Open Starlight Studio'),action:'data-studio',icon:'next'}):'',
   r.level>=skyLevel?storyRow({surface:'row',title:tripCopy('나만의 별자리','My constellation'),action:'data-my-sky',icon:'next'}):'',
   !next&&hasUpgradeableFurniture(state)?storyRow({surface:'row',title:tripCopy('보유 설치물 보기','View owned furniture'),action:'data-storage-tab="furniture"',icon:'next'}):''
- ],'galaxy-links','divided',compact?'row':'group');
+ ],'galaxy-links','divided','row');
  return overview+stages+actions;
 }
-function galaxyStages(r,steps,compact){
+function galaxyStages(r,steps){
  const chapters=[{level:0,name:'작은 쉼터'},...ROOM_CHAPTERS];
  const chapterRange=c=>[c.level||1,c.level===100?100:c.level===0?9:c.level+9];
  const past=chapters.filter(c=>chapterRange(c)[1]<r.level&&(!c.level||state.roomGrowth.claimed.includes(c.level)));
@@ -3786,20 +3795,19 @@ function galaxyStages(r,steps,compact){
  const pastRows=history?`<details class="ui-disclosure room-past-chapters" data-story-section="galaxy-past">${disclosureSummary(tripCopy('지난 성장 단계','Past growth stages'),'',true)}${history}</details>`:'';
  const title=r.level<99?tripCopy('성장 단계와 확장 비용','Growth stages and costs'):tripCopy('성장 단계와 장식','Growth stages and decorations');
  const body=future+pastRows;
- if(compact)return `<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-plan">${disclosureSummary(title,'',true)}<div class="room-decades" data-card-surface="group">${body}</div></details>`;
- return `<section class="room-decades" data-card-surface="group"><h3 class="room-map-section-title" data-card-part="title">${title}</h3>${body}</section>`;
+ return `<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-plan">${disclosureSummary(title,'',true)}<div class="room-decades" data-card-surface="group">${body}</div></details>`;
 }
 function openRooms(){
- settingsPage('은하계 성장 지도',`<div id="roomList">${roomListContent()}</div>`);
+ settingsPage('은하계 성장 지도',`<div id="roomList" data-compact>${roomListContent()}</div>`);
  roomDialogOpen=true;
  reopenPanel=()=>openRooms();
  $('.modal-card').classList.add('rooms-dialog');
  paintExpansion($('#roomList'));
 }
 function showExpansionResult(previous){
- const anchor=roomDialogOpen?$('#roomList .rooms-intro'):$('.shop-galaxy-body');
+ const anchor=roomDialogOpen?$('#roomList .galaxy-expansion, #roomList .room-map-final'):$('.shop-galaxy-body');
  if(!anchor)return;
- anchor.insertAdjacentHTML(roomDialogOpen?'afterend':'afterbegin',expansionReceipt(previous));
+ anchor.insertAdjacentHTML(roomDialogOpen?'beforebegin':'afterbegin',expansionReceipt(previous));
  const root=roomDialogOpen?$('#roomList'):anchor;
  const result=root.querySelector('[data-growth-result]');
  root.querySelector('.room-map-final')?.remove();
@@ -3821,7 +3829,7 @@ function refreshRooms(){
  if(!roomDialogOpen||!list)return;
  const opened=new Set(Array.from(list.querySelectorAll('details[open][data-story-section]'),el=>el.dataset.storySection));
  const origin=document.activeElement?.closest('[data-story-section]')?.dataset.storySection;
- list.innerHTML=roomListContent(list.hasAttribute('data-compact'));
+ list.innerHTML=roomListContent();
  for(const el of list.querySelectorAll('details[data-story-section]')){
   el.open=opened.has(el.dataset.storySection);
   if(el.dataset.storySection===origin)el.querySelector('[data-room-decor]')?.focus({preventScroll:true});
@@ -5291,8 +5299,8 @@ function openMemoryGrowth(){
  return openMix();
 }
 function missionProgress(){
- return `<section class="mission-progress" data-card-surface="group" id="missionProgress" tabindex="-1" aria-label="${tripCopy('은하계 진행도','Galaxy progress')}">
-  <div id="roomList" data-compact>${roomListContent(true)}</div>
+ return `<section class="mission-progress" id="missionProgress" tabindex="-1" aria-label="${tripCopy('은하계 진행도','Galaxy progress')}">
+  <div id="roomList" data-compact>${roomListContent()}</div>
  </section>`;
 }
 function shelterTutorialCard(goal=null){

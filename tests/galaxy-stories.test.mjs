@@ -80,13 +80,13 @@ test('Nari and the map share one episode list with separate unread and claim sta
  const {english}=await import('../web/english.mjs');
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const code=source.slice(source.indexOf('function galaxyStoryTitle('),source.indexOf('function roomListContent('));
- for(const compact of [false,true])for(const en of [false,true]){
+ for(const en of [false,true]){
   const state=createState(0);
   state.roomLevel=20;
   const context={ornamentArt:()=>"",esc:x=>x,state,ROOM_CHAPTERS,galaxyStory,galaxyStoryGroups,galaxyStoryProgress,galaxyStoryRead,
    storyRow,storyStep,recordGroup,disclosureSummary,displayCopy:en?english:x=>x,tripCopy:(ko,eng)=>en?eng:ko};
-  const render=Function(...Object.keys(context),code+';return compact=>{const pending=pendingGalaxyRewards();return galaxyRewardCards(pending)+galaxyStoryRows(compact,pending)}')(...Object.values(context));
-  const summary=()=>render(compact).replace(/<details class="ui-disclosure galaxy-archive"[\s\S]*<\/details>/,'');
+  const render=Function(...Object.keys(context),code+';return ()=>{const pending=pendingGalaxyRewards();return galaxyRewardCards(pending)+galaxyStoryRows(pending)}')(...Object.values(context));
+  const summary=()=>render().replace(/<details class="ui-disclosure galaxy-archive"[\s\S]*<\/details>/,'');
   for(let n=1;n<=20;n++)if(n!==10&&n!==20)readGalaxyStory(state,n);
   assert.match(summary(),/data-room-story="10" data-galaxy-next-story/);
   assert.doesNotMatch(summary(),/data-story-reward-ready/);
@@ -96,7 +96,7 @@ test('Nari and the map share one episode list with separate unread and claim sta
   assert.doesNotMatch(summary(),/galaxy-rewards/);
   readGalaxyStory(state,20);
   const before=structuredClone(state);
-  const html=render(compact);
+  const html=render();
   assert.deepEqual(state,before);
   assert.match(summary(),/galaxy-rewards/);
   assert.equal(summary().match(/data-room-reward=/g).length,2);
@@ -105,9 +105,9 @@ test('Nari and the map share one episode list with separate unread and claim sta
   if(en)assert.doesNotMatch(html,/[가-힣]/);
   assert.ok(claimRoomChapter(state,10).ok);
   assert.doesNotMatch(summary(),/galaxy-rewards|data-room-reward="10"/);
-  assert.match(render(compact),en?/Reward claimed/:/보상 받음/);
+  assert.match(render(),en?/Reward claimed/:/보상 받음/);
   assert.ok(claimRoomChapter(state,20).ok);
-  assert.doesNotMatch(render(compact),/galaxy-shortcuts|data-story-reward-ready|data-room-reward=/);
+  assert.doesNotMatch(render(),/galaxy-shortcuts|data-story-reward-ready|data-room-reward=/);
  }
 });
 

@@ -10,5 +10,5 @@ test('stored-star return and final observation buttons use the large action size
   const tokens=readFileSync(new URL('../web/color-tokens.css',import.meta.url),'utf8');
   assert.match(tokens,/--size-action-large:\s*3rem/);
   const theme=readFileSync(new URL('../web/galaxy-theme.css',import.meta.url),'utf8');
-  assert.match(theme,/:is\(#main,#modal\) \.button\.action-large \{\s*min-block-size: var\(--size-action-large\)/);
+  assert.match(theme,/:is\(#main,#modal,#skyMerge\) \.button\.action-large \{\s*min-block-size: var\(--size-action-large\)/);
 });

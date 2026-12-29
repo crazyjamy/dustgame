@@ -524,3 +524,48 @@
 #main .shop-galaxy-body [data-growth-result] [data-room-story] {
   padding-inline: 0;
 }
+
+/* Growth rows. A disclosure inside a padded card gets a rounded feedback surface around its text. */
+:is(#main#main,#modal#modal) .ui-disclosure > .ui-disclosure-summary[data-card-item] {
+  margin-inline: calc(-1 * var(--space-related));
+  padding-inline: var(--space-related);
+  border-radius: var(--radius-field);
+}
+/* Nari's growth screen is one card: full-width rows, one divider between sections, one row height and arrow. */
+#modal#modal #missionProgress { overflow: clip; }
+#modal#modal #missionProgress #roomList[data-compact] > .galaxy-current { margin: 0; padding: 0; }
+#modal#modal #roomList[data-compact] > .galaxy-current > :not(summary) { margin-inline: var(--space-panel); }
+#modal#modal #roomList[data-compact] :is(.galaxy-current,.galaxy-rewards,.galaxy-archive,.galaxy-plan) > .ui-disclosure-summary {
+  margin-inline: 0;
+  padding: var(--space-action) var(--space-panel);
+  min-height: var(--size-action-large);
+  border-radius: var(--radius-flat);
+}
+#modal#modal #roomList[data-compact] .ui-disclosure-summary > span > b {
+  font-size: var(--type-item-title);
+  font-weight: var(--type-weight-bold);
+  line-height: var(--line-height-145);
+}
+#modal#modal #roomList[data-compact] :is(.ui-disclosure-summary,.chapter-list-row) > .ui-icon {
+  flex: 0 0 var(--space-panel);
+  inline-size: var(--space-panel);
+  block-size: var(--space-panel);
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+#modal#modal #roomList[data-compact] > .galaxy-expansion { margin-block: var(--space-related) 0; }
+#modal#modal #roomList[data-compact] > .galaxy-stories { padding-block-start: var(--space-panel); }
+#modal#modal #roomList[data-compact] :is(.galaxy-shortcuts,.galaxy-links) {
+  padding-inline: 0;
+  background: transparent;
+  border-radius: var(--radius-flat);
+}
+#modal#modal #roomList[data-compact] :is(.galaxy-shortcuts,.galaxy-links) > .chapter-list-row {
+  padding: var(--space-action) var(--space-panel);
+  min-height: var(--size-action-large);
+}
+#modal#modal #roomList[data-compact] .galaxy-shortcuts + .galaxy-archive:not([open]) { border-block-start: 1px solid var(--color-border-subtle); }
+#modal#modal #roomList[data-compact] > .gl-road { margin-block: 0; border-block-start: 1px solid var(--color-border-subtle); }
+#modal#modal #roomList[data-compact] > .gl-road > .gl-stop { padding-block: 0 var(--space-panel); border-block-start: 0; }
+#modal#modal #roomList[data-compact] > .galaxy-plan { padding: 0; }
+#modal#modal #roomList[data-compact] > .galaxy-plan > .room-decades { margin-inline: var(--space-panel); }

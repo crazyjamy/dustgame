@@ -390,7 +390,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 
 /* 은하계에서 바로 만나기. 작은 빛 셋이 가운데로 모이고, 고른 재료는 그 빛 위에 얹힌다. */
 .dust-room .birth-slot {
- --slot-x:0rem;--slot-y:-4.75rem;position:absolute;z-index:5;left:calc(50% + var(--slot-x));top:calc(50% + clamp(28px,6%,42px) + var(--slot-y));translate:-50% -50%;
+ --slot-x:0rem;--slot-y:-4.75rem;position:absolute;z-index:5;left:calc(50% + var(--slot-x) + var(--slot-nudge-x,0px));top:calc(50% + clamp(28px,6%,42px) + var(--slot-y) + var(--slot-nudge-y,0px));translate:-50% -50%;
  display:grid;place-items:center;min-width:var(--size-reading-target);min-height:var(--size-reading-target);margin:0;padding:0;border:0;background:none;color:var(--color-reward);cursor:pointer;
 }
 .dust-room .birth-slot.is-group {--slot-x:-4.25rem;--slot-y:-2.25rem}
@@ -404,7 +404,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 .dust-room .birth-slot.is-merging {pointer-events:none;animation:birth-merge var(--motion-duration-extra-long4) var(--motion-easing-gesture) both}
 .dust-room .birth-slot.is-merging > small {display:none}
 @keyframes birth-gather {to {transform:translate(calc(var(--slot-x) * -.28),calc(var(--slot-y) * -.28))}}
-@keyframes birth-merge {70% {opacity:1} to {opacity:0;transform:translate(calc(var(--slot-x) * -1),calc(var(--slot-y) * -1)) scale(.5)}}
+@keyframes birth-merge {70% {opacity:1} to {opacity:0;transform:translate(calc((var(--slot-x) + var(--slot-nudge-x,0px)) * -1),calc((var(--slot-y) + var(--slot-nudge-y,0px)) * -1)) scale(.5)}}
 :is(.reduce-motion,.simple-effects) .birth-spark {animation:none}
 :is(.reduce-motion,.simple-effects) .dust-room .birth-slot.is-merging {display:none}
 @media (prefers-reduced-motion:reduce) {.birth-spark {animation:none} .dust-room .birth-slot.is-merging {display:none}}

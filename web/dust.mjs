@@ -94,6 +94,7 @@ import{QUESTS,isAway,adventureRewards,claimAdventure,selectDust,roomResidents}fr
 import{icon,collectibleGoldArt,furnitureArt as baseFurnitureArt}from'./icons.mjs?v=public-growth35-20261215';
 import{uiIcon,bindIconFeedback}from'./ui-icons.mjs?v=public-growth35-20261215';
 import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat,rewardSeat,createPickupGuard} from './star-directory.mjs?v=public-growth35-20261215';
+import {birthSlotNudge} from './birth-slot-room.mjs?v=public-growth35-20261215';
 
 bindIconFeedback();
 for (const placeholder of document.querySelectorAll('[data-ui-icon]')) {
@@ -3876,7 +3877,24 @@ function clearDockSeat(host){
  }
  setSpeechAnchor(host,parseFloat(host.style.left),parseFloat(host.style.top));
 }
+// QA-044: keep each birth slot off placed decor and the other room controls (birth-slot-room.mjs).
+function placeBirthSlots(){
+ const field=$('.dust-room .room-playfield');
+ const slots=field?[...field.querySelectorAll('.birth-slot')]:[];
+ if(!slots.length)return;
+ for(const el of slots){el.style.removeProperty('--slot-nudge-x');el.style.removeProperty('--slot-nudge-y');}
+ const box=r=>({left:r.left,right:r.right,top:r.top,bottom:r.bottom});
+ const bounds=box(field.getBoundingClientRect());
+ const fixed=[...field.querySelectorAll('.decor,.birth-glow')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).map(box);
+ for(const el of slots){
+  const others=slots.filter(o=>o!==el).map(o=>box(o.getBoundingClientRect()));
+  const [dx,dy]=birthSlotNudge(box(el.getBoundingClientRect()),[...fixed,...others],bounds);
+  if(dx)el.style.setProperty('--slot-nudge-x',dx+'px');
+  if(dy)el.style.setProperty('--slot-nudge-y',dy+'px');
+ }
+}
 function placeRoomPickups(production=null){
+ placeBirthSlots();
  const layer=$('.care-mode #dailySparkleDrops');
  if(!layer){pickupObserver?.disconnect();observedDock=null;return;}
  const field=layer.closest('.room-playfield');

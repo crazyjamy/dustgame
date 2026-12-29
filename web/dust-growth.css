@@ -1392,7 +1392,8 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 .merge-tray{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,32rem);max-height:46dvh;overflow:auto;overscroll-behavior:contain;pointer-events:auto;display:grid;gap:var(--space-related);padding:var(--space-panel);padding-bottom:calc(var(--space-panel) + env(safe-area-inset-bottom));background:var(--color-surface-panel);border-radius:var(--radius-card) var(--radius-card) var(--radius-flat) var(--radius-flat);overflow-wrap:anywhere}
 .merge-tray p,.merge-tray small{margin:0;color:var(--color-text-secondary);display:block}
 .sky-merge-row,.sky-merge-option{display:flex;align-items:center;justify-content:space-between;gap:var(--space-related)}
-.sky-merge-row .text-button{flex:none;margin:0}
+/* QA-043: the tray's text action keeps the 44px touch target, and the bottom menu hides while the tray is open, like a popup. */
+.sky-merge-row .text-button{flex:none;margin:0;min-width:var(--size-reading-target);min-height:var(--size-reading-target)}
 .sky-merge-row .button{flex:1;min-width:0;width:auto;min-height:var(--size-reading-target)}
 .sky-merge-option{padding:var(--space-action);background:var(--color-surface-raised);border-radius:var(--radius-card);color:inherit;text-align:left}
 .sky-merge-option .dust-art{width:3rem;height:3rem;flex:none}
@@ -1409,6 +1410,7 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 #skyMerge[data-phase=playing] :is(.merge-tray,.merge-actor>span:not(.dust-art)),.care-mode .room-dust.merge-source{visibility:hidden;pointer-events:none}
 body:has(.merge-actor) .care-mode .room-dust:not(.merge-source){opacity:.4}
 body:has(#skyMerge) :is(.life-bubble,.care-dock){visibility:hidden}
+body:has(#skyMerge) .app-shell > .navigation{visibility:hidden;pointer-events:none}
 #skyMerge.result-above .merge-tray{top:calc(env(safe-area-inset-top) + 4rem);bottom:auto;border-radius:var(--radius-card)}
 
 /* The horizon moves more slowly than the foreground. */

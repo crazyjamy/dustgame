@@ -408,3 +408,11 @@ test('studio cover keeps the equipped look visible and uses only the shared titl
  assert.match(html,/galaxy-looks\.css\?v=[^"]*studio-cover-20261213/);
  assert.match(html,/dust\.mjs\?v=[^"]*studio-cover-20261213/);
 });
+
+test('성장 보상과 목표의 정렬선, 확장 행 높이와 이야기 경계에 공통 간격을 쓴다',()=>{
+ const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
+ assert.match(css,/#roomList\[data-compact\] :is\(\.growth-prize,\.growth-path\) \{\s*margin: var\(--space-related\) var\(--space-panel\)/);
+ assert.match(css,/:is\(\.growth-prize,\.growth-path\):first-child \{\s*margin-block-start: var\(--space-panel\)/);
+ assert.match(css,/\.galaxy-expansion \.ui-disclosure-summary\[data-card-item\] \{\s*min-height: var\(--size-action-large\);\s*padding-block: var\(--space-action\)/);
+ assert.match(css,/#roomList\[data-compact\] > \.galaxy-stories \{ padding-block-start: 0;/);
+});

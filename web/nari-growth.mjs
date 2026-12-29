@@ -1,7 +1,7 @@
 import {DUSTS} from './dust-data.mjs?v=galaxy-stories-100-20261213';
 import {mergeCandidates,unlockedStories} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
 import {roomResidents,isAway} from './adventures.mjs?v=galaxy-stories-100-20261213';
-import {ROOMS,hasHomeSpace} from './rooms.mjs?v=galaxy-stories-100-20261213';
+import {ROOMS,hasHomeSpace,hasStorageSpace} from './rooms.mjs?v=galaxy-stories-100-20261213';
 import {pendingReturns} from './star-trips.mjs?v=galaxy-stories-100-20261213';
 import {completedSpecies,farewellStatus} from './star-lifecycle.mjs?v=galaxy-stories-100-20261213';
 import {storagePair} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
@@ -58,9 +58,10 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
    const complete=completedSpecies(s,selected.id);
    const needs=materialNeeds(s,selected.id);
    const have=needs.filter(n=>!n.missing).length;
-   const full=!hasHomeSpace(s),known=book.discovered.includes(selected.id),clueOnly=full&&!known;
+   // 은하계만 찼으면 새 별은 보관함으로 간다. 둘 다 찼을 때만 자리를 먼저 비우라고 한다.
+   const full=!hasHomeSpace(s)&&!hasStorageSpace(s),known=book.discovered.includes(selected.id),clueOnly=full&&!known;
    task=goal('clue',complete?t(name+'의 기록',name+' · Memories'):t(name+' 만나기','Meet '+name),
-    complete?t('함께한 기록을 펼쳐 봐요.','Revisit your memories.'):!hasHomeSpace(s)?t('별 자리가 가득 찼어요. 자리를 먼저 준비해요.','Your galaxy is full. Make room first.'):have===needs.length?t('조합에 필요한 재료가 모두 있어요.','All ingredients are ready.'):t('부족한 재료를 확인하고 채워요.','See what is missing and fill it.'),
+    complete?t('함께한 기록을 펼쳐 봐요.','Revisit your memories.'):full?t('은하계와 보관함이 가득 찼어요. 자리를 먼저 준비해요.','Your galaxy and storage are full. Make room first.'):!hasHomeSpace(s)?t('새 별은 보관함에서 지내요.','Your new star will stay in storage.'):have===needs.length?t('조합에 필요한 재료가 모두 있어요.','All ingredients are ready.'):t('부족한 재료를 확인하고 채워요.','See what is missing and fill it.'),
     complete?t('기록 보기','View memories'):clueOnly?t('별 단서 보기','View star clues'):t(name+' 만나러 가기','Go meet '+name),
     complete?'data-final-archive="'+selected.id+'"':clueOnly?'data-detail="'+selected.id+'"':'data-recipe="'+selected.id+'"');
    if(!complete)Object.assign(task,{needs,full});

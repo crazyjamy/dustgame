@@ -5,7 +5,7 @@ import {nextGoal} from '../web/progression.mjs';
 import {growthGoals} from '../web/nari-growth.mjs';
 import {claimFurnitureQuest} from '../web/furniture-quests.mjs';
 import {readRoomMemory} from '../web/room-memory.mjs';
-import {ROOM_CHAPTERS} from '../web/rooms.mjs';
+import {ROOM_CHAPTERS,hasHomeSpace,hasStorageSpace} from '../web/rooms.mjs';
 import {THEMES} from '../web/collection-book.mjs';
 
 const now=Date.now();
@@ -102,4 +102,20 @@ test('Moa and expansion are re-evaluated against the current balance',()=>{
  assert.equal(options(s)[0].missing,80);
  s.fairyOwned=true;
  assert.ok(!actions(s).includes('shop'));
+});
+test('A full galaxy still leads to the pinned star while storage has room',()=>{
+ const s=player(),add=stored=>s.dusts.push({...s.dusts[0],id:'pink',uid:s.nextUid++,xp:0,readStories:[],stored});
+ s.collectionBook.target='soot';
+ assert.match(options(s)[0].attr,/data-recipe="soot"/);
+ while(hasHomeSpace(s))add(false);
+ assert.ok(hasStorageSpace(s));
+ let task=options(s).find(g=>g.chosen);
+ assert.equal(task.description,'새 별은 보관함에서 지내요.');
+ assert.match(task.attr,/data-recipe="soot"/);
+ assert.equal(task.full,false);
+ while(hasStorageSpace(s))add(true);
+ task=options(s).find(g=>g.chosen);
+ assert.match(task.description,/은하계와 보관함이 가득/);
+ assert.match(task.attr,/data-detail="soot"/);
+ assert.equal(task.full,true);
 });

@@ -432,3 +432,11 @@ test('성장 지도는 공통 글자 크기를 유지하고 카드와 행의 간
  assert.match(css,/\[data-story-section="galaxy-expansion"\] > summary b \{[^}]*font-size: var\(--type-section-title\)/);
  assert.match(css,/\.galaxy-milestones span \{ min-width: 0; white-space: nowrap;/);
 });
+
+test('성장 단계 제목과 펼친 카드 간격은 8px 토큰을 쓰고 구분선 양쪽에 여백을 중복하지 않는다',()=>{
+ const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
+ assert.match(css,/\.galaxy-plan > \.room-decades \{[^}]*margin: var\(--space-related\) 0 0;/);
+ assert.match(css,/\.galaxy-plan \.growth-timeline \{ gap: 0;/);
+ assert.match(css,/\.galaxy-plan \.growth-step:not\(:last-child\)::after \{ bottom: 0;/);
+ assert.match(css,/\.room-decades \.gl-chapter \.gl-stop \{\s*padding-block: var\(--space-action\);/);
+});

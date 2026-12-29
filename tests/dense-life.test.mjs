@@ -45,7 +45,7 @@ test('DEV dense scene has all fifty unique stars and isolated practice data, no 
 test('idle stars rest by region on a phone and by the whole sky on wider windows',()=>{
  const css=src('live-star-motion.css'),ui=src('dust.mjs');
  const quiet=':not(.selected,.live-emotion,.rubbing,.happy) :is(';
- assert.match(ui,/density>9\?'crowded-page'/);
+ assert.match(ui,/density>12\?'crowded-page'/);
  const wide=css.indexOf('@media (min-width:600px) {\n .dense-life .room-dust'+quiet);
  assert.ok(wide>0);
  for(const scope of ['.crowded-page .room-dust','.dense-life .room-dust[data-beyond]','.dense-life .room-dust']){

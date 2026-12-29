@@ -2644,7 +2644,11 @@ function updateAdventureUI(){
  if(!adventureDialogOpen)return;
  for(const q of state.adventures){const card=document.querySelector(`[data-traveler="${q.uid}"]`);if(!card)continue;const complete=q.end<=now,progress=Math.max(0,Math.min(1,(now-q.start)/(q.end-q.start)));card.style.setProperty('--travel-progress',String(progress));card.classList.toggle('returned',complete);card.classList.toggle('needs-review',complete);card.querySelector('[data-quest-time]').textContent=complete?'돌아왔어요!':Math.ceil((q.end-now)/1000)+'초 남음';const button=card.querySelector('[data-claim-quest]');button.disabled=!complete;button.textContent=complete?'돌아온 별 맞이하고 선물 받기':'모험 중이에요';}
 }
-async function receiveAdventure(uid){const before=structuredClone(state);const r=claimAdventure(state,uid);if(!r.ok)return toast(r.message);if(!await saveReward(before,r.dust?'keeper':null))return;greetReturningStar(r.dust,r.isNew?'find':undefined);render();if(!before.adventureCount)celebrateQuest(uiIcon('check'),tripCopy('첫 탐험 완료','First expedition complete'),tripCopy('귀환 보상 획득','Rewards collected'),displayCopy(r.route.name));modal('돌아온 별 · '+esc(dustName(r.dust)),`<div class="returned-dust">${dustPortrait(r.dust,journeyComplete(r.dust))}</div><p>${r.route.name}에서 소중한 재료를 모아왔어요.</p>${r.afterword?`<section class="return-afterword"><b>이전 질문에서 이어진 새 후일담</b><p>${esc(aftermathFor(r.dust).onReturn)}</p><button class="button secondary" data-afterword="${r.dust.uid}:route">돌아온 뒤의 이야기 읽기</button></section>`:''}${rewardChips(r.route,r.rewards,false)}${r.isNew?postcardPaper(r.postcard,true):''}<button class="button secondary full" data-postcards>모은 별에서 엽서 보기 →</button><button class="button primary full" data-open-adventure>다른 모험 확인하기 ↗</button><button class="text-button detail-link return-mix" data-page="room">같이 은하계에서 쉬기</button>`);}
+function visitReturnedStar(star){
+ if(!star||star.stored||isAway(state,star.uid))return '';
+ return `<button class="button secondary full" data-card-part="action" data-visit-star="${star.uid}">${esc(tripCopy('돌아온 별 보러 가기','Visit the returning star'))}</button>`;
+}
+async function receiveAdventure(uid){const before=structuredClone(state);const r=claimAdventure(state,uid);if(!r.ok)return toast(r.message);if(!await saveReward(before,r.dust?'keeper':null))return;greetReturningStar(r.dust,r.isNew?'find':undefined);render();if(!before.adventureCount)celebrateQuest(uiIcon('check'),tripCopy('첫 탐험 완료','First expedition complete'),tripCopy('귀환 보상 획득','Rewards collected'),displayCopy(r.route.name));modal('돌아온 별 · '+esc(dustName(r.dust)),`<div class="returned-dust">${dustPortrait(r.dust,journeyComplete(r.dust))}</div><p>${r.route.name}에서 소중한 재료를 모아왔어요.</p>${r.afterword?`<section class="return-afterword"><b>이전 질문에서 이어진 새 후일담</b><p>${esc(aftermathFor(r.dust).onReturn)}</p><button class="button secondary" data-afterword="${r.dust.uid}:route">돌아온 뒤의 이야기 읽기</button></section>`:''}${rewardChips(r.route,r.rewards,false)}${r.isNew?postcardPaper(r.postcard,true):''}${visitReturnedStar(r.dust)}<button class="button secondary full" data-postcards>모은 별에서 엽서 보기 →</button><button class="button primary full" data-open-adventure>다른 모험 확인하기 ↗</button><button class="text-button detail-link return-mix" data-page="room">같이 은하계에서 쉬기</button>`);}
 document.addEventListener('dblclick',event=>{if(event.target.closest?.('.room-dust'))event.preventDefault();});
 
 
@@ -6580,6 +6584,7 @@ document.addEventListener('click',async e=>{
      <progress aria-label="별빛 진행률" max="5" value="${progress.credits}"></progress>
     </div>`:''}
     <div class="trip-return-actions" data-card-part="actions" data-story-list-origin="sky-expedition">
+     ${visitReturnedStar(traveler)}
      ${next.main?`<button class="button primary full" data-card-part="action" ${next.main.attr}>${esc(next.main.label)}</button>`:''}
      ${next.secondary?`<button class="text-button detail-link" ${next.secondary.attr}>${esc(next.secondary.label)}</button>`:''}
      ${next.hint?`<p data-card-part="description">${esc(next.hint)}</p>`:''}

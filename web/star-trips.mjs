@@ -1,7 +1,7 @@
 import {today,seoulSkyOptions,seoulObservationEvents} from './constellation.mjs?v=galaxy-stories-100-20261213';
 import {editions,seoulNeeds,creditSeoulReturn} from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
 import {dustName} from './dust-character.mjs?v=galaxy-stories-100-20261213';
-import {isAway} from './adventures.mjs?v=galaxy-stories-100-20261213';
+import {isAway,keepViewedStar} from './adventures.mjs?v=galaxy-stories-100-20261213';
 import {setPropZone} from './galaxy-zones.mjs?v=galaxy-stories-100-20261213';
 import {lockProduction} from './economy.mjs?v=galaxy-stories-100-20261213';
 import {syncReceiver} from './receiver.mjs?v=galaxy-stories-100-20261213';
@@ -107,6 +107,7 @@ export function collectTrip(s,now=Date.now(),random=Math.random){
  s.materials.essence[essence]+=basketEssenceBonus(activeLevel(s,'basket'));
  s.sparkles+=third(activeLevel(s,'blanket'))+takeFirstExpeditionBonus(s,now);
  j.counts[t.q]++;j.stock[i]++;s.gold+=tripGold(s,i);j.trip=null;
+ keepViewedStar(s,pet);
  appendExpeditionReturn(s,{at:now,dust:pet,kind:t.seoulObservation?'seoul':t.skyTarget?'distant':t.chosen?'chosen':'random',destination:destinations[i].name,skyTarget:t.skyTarget,result:destinations[i].quests[t.q%2],loot:[{label:'골드',amount:s.gold-before.gold},{label:destinations[i].material,amount:1},{label:'반짝이',amount:s.sparkles-before.sparkles},{key:'essence',id:essence,amount:s.materials.essence[essence]-beforeEssence}]});
  if(t.seoulObservation)return {seoulObservation:creditSeoulReturn(s,t,pet?dustName(pet):'별',today(now),pet?.id)};
  return true;

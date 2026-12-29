@@ -53,6 +53,12 @@ export function adventureRewards(s,route,partySize=1,starLevel=1){
   sparkles:route.sparkles+third(activeLevel(s,'blanket'))+bonus
  };
 }
+// Resolve selection only after removing the trip from the away list.
+export function keepViewedStar(s,traveler){
+ const home=roomResidents(s);
+ if(home.some(d=>d.uid===s.selectedUid))return;
+ s.selectedUid=(home.find(d=>d.uid===traveler?.uid)||home[0])?.uid??null;
+}
 export function claimAdventure(s,uid,now=Date.now()){
  const q=s.adventures.find(x=>x.uid===uid);if(!q||now<q.end)return {ok:false,message:'아직 모험 중이에요. 조금만 기다려 주세요.'};
  const d=s.dusts.find(x=>x.uid===uid),route=QUESTS.find(x=>x.id===q.route);
@@ -60,7 +66,8 @@ export function claimAdventure(s,uid,now=Date.now()){
  rewards.sparkles+=takeFirstExpeditionBonus(s,now);
  for(const [key,id,amount]of rewards.materials)s.materials[key][id]+=amount;
  syncReceiver(s,now);lockProduction(s,d,now);
- s.sparkles+=rewards.sparkles;s.adventureCount++;s.adventures=s.adventures.filter(x=>x.uid!==uid);d.goldAt=now+d.goldRemaining;s.selectedUid=uid;
+ s.sparkles+=rewards.sparkles;s.adventureCount++;s.adventures=s.adventures.filter(x=>x.uid!==uid);d.goldAt=now+d.goldRemaining;
+ keepViewedStar(s,d);
  const letter=keepPostcard(s,d,route.id,now);
  const afterword=recordAfterwordReturn(s,d,route.id,now);
  if(letter.isNew){const bonus=activeLevel(s,'postbox');s.sparkles+=bonus;rewards.sparkles+=bonus;}

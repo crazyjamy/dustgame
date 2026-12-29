@@ -36,3 +36,33 @@ test('UX labels use the actual quest, actual ornament target, placement and acti
  assert.match(source,/tripGold\(state,i\)-d\.gold/);
  assert.match(source,/!known\?\x60<p data-card-part="description">\$\{esc\(blueprintClue\(d\)\)\}/);
 });
+
+test('Legacy rewards preserve a resident by UID even for identical stars, with one payout across reload',async()=>{
+ const {startAdventure,claimAdventure}=await import('../web/adventures.mjs');
+ const {createState}=await import('../web/dust-engine.mjs');
+ const s=createState(now);
+ const other={...s.dusts[0],uid:s.nextUid++};
+ s.dusts.push(other);
+ assert.ok(startAdventure(s,1,'bookshelf',now).ok);
+ assert.equal(s.selectedUid,other.uid);
+ assert.ok(claimAdventure(s,1,now+20000).ok);
+ const loaded=restore(JSON.stringify(s),now+20000);
+ assert.equal(loaded.selectedUid,other.uid);
+ const before=structuredClone(loaded);
+ assert.equal(claimAdventure(loaded,1,now+20000).ok,false);
+ assert.deepEqual(loaded,before);
+});
+
+test('Missing, away or stored selection falls back to the returning star, never pays twice',()=>{
+ for(const invalid of ['missing','away','stored']){
+  const s=sceneState(normalizeScene({mode:'returnAlternate'}),now);
+  if(invalid==='missing')s.selectedUid=999;
+  if(invalid==='away')s.adventures.push({uid:s.selectedUid,end:now+1000});
+  if(invalid==='stored')s.dusts[1].stored=true;
+  assert.ok(collectTrip(s,now,()=>0));
+  assert.equal(s.selectedUid,s.dusts[0].uid);
+  const before=structuredClone(s);
+  assert.equal(collectTrip(s,now),false);
+  assert.deepEqual(s,before);
+ }
+});

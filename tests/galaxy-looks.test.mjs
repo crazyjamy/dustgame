@@ -420,3 +420,13 @@ test('설정과 상점에서 같은 성장 카드와 접힌 단계 목록, 둥�
  assert.match(css,/\.galaxy-expansion \.ui-disclosure-summary\[data-card-item\] \{\s*min-height: var\(--size-action-large\);\s*padding-block: var\(--space-action\)/);
  assert.match(css,/#roomList \.expansion-gains strong \{\s*color: var\(--color-action-primary\)/);
 });
+
+test('성장 지도는 보조 정보부터 주요 제목까지 공통 글자 크기를 단계별로 적용한다',()=>{
+ const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
+ assert.match(css,/#roomList\[data-compact\] \{\s*--type-metadata: var\(--text-body\);\s*--type-item-title: var\(--text-title-small\);[^}]*gap: var\(--space-panel\)/);
+ for(const part of ['.growth-prices > button','.growth-prize > button','.expansion-gains']){
+  assert.ok(css.split('#roomList '+part+' {').slice(1).some(rule=>rule.split('}')[0].includes('font-size: var(--type-reading)')),part);
+ }
+ assert.match(css,/\[data-story-section="galaxy-expansion"\] > summary b \{[^}]*font-size: var\(--text-title\)/);
+ assert.match(css,/\.galaxy-milestones span \{ min-width: 0; white-space: nowrap;/);
+});

@@ -13,6 +13,7 @@ import {updateMoa} from './moa-gestures.mjs?v=galaxy-stories-100-20261213';
 import {fairyDirector,updateFairies,resumeCompanion,startFairyGaze,panelFairy,showMood,shopMoaMood} from './fairy-moods.mjs?v=galaxy-stories-100-20261213';
 import {showHorizon} from './level-horizon.mjs?v=galaxy-stories-100-20261213';
 import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat,rewardSeat,createPickupGuard} from './star-directory.mjs?v=galaxy-stories-100-20261213';
+import {birthSlotNudge} from './birth-slot-room.mjs?v=galaxy-stories-100-20261213';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=galaxy-stories-100-20261213';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {relatedZonePlan,applyRelatedZonePlan} from './related-zones.mjs?v=galaxy-stories-100-20261213';
@@ -3876,7 +3877,24 @@ function clearDockSeat(host){
  }
  setSpeechAnchor(host,parseFloat(host.style.left),parseFloat(host.style.top));
 }
+// QA-044: keep each birth slot off placed decor and the other room controls (birth-slot-room.mjs).
+function placeBirthSlots(){
+ const field=$('.dust-room .room-playfield');
+ const slots=field?[...field.querySelectorAll('.birth-slot')]:[];
+ if(!slots.length)return;
+ for(const el of slots){el.style.removeProperty('--slot-nudge-x');el.style.removeProperty('--slot-nudge-y');}
+ const box=r=>({left:r.left,right:r.right,top:r.top,bottom:r.bottom});
+ const bounds=box(field.getBoundingClientRect());
+ const fixed=[...field.querySelectorAll('.decor,.birth-glow')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).map(box);
+ for(const el of slots){
+  const others=slots.filter(o=>o!==el).map(o=>box(o.getBoundingClientRect()));
+  const [dx,dy]=birthSlotNudge(box(el.getBoundingClientRect()),[...fixed,...others],bounds);
+  if(dx)el.style.setProperty('--slot-nudge-x',dx+'px');
+  if(dy)el.style.setProperty('--slot-nudge-y',dy+'px');
+ }
+}
 function placeRoomPickups(production=null){
+ placeBirthSlots();
  const layer=$('.care-mode #dailySparkleDrops');
  if(!layer){pickupObserver?.disconnect();observedDock=null;return;}
  const field=layer.closest('.room-playfield');

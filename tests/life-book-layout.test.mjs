@@ -28,7 +28,7 @@ test('return journal puts pending gifts before the story and keeps history separ
 test('life records use reading size and one inset at date boundaries',()=>{
  const css=read('notebook-layout.css');
  assert.match(css,/\.life-dialog \.notification-row \.journal-line \{\s*font-size: var\(--type-reading\)/);
- assert.match(css,/\.journal-section \.journal-date \{[^}]*font-weight: var\(--type-weight-regular\)/);
+ assert.match(css,/\.life-dialog \.journal-section, \.survey-journal\) \.journal-date \{[^}]*font-weight: var\(--type-weight-regular\)/);
  assert.match(css,/\.notification-row:first-child \{ padding-block-start: 0/);
  assert.match(css,/\.notification-row:last-child \{ padding-block-end: 0/);
  assert.match(css,/\.journal-reward > \.button.reward \{\s*--action-bg: var\(--color-reward\)/);

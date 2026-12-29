@@ -131,17 +131,17 @@ async function scene(width){
  assert.match(await row.innerText(),/타이탄/);
  await p.locator('#modal [data-distant-start]').first().click();await p.waitForSelector('#modal .trip-heading');
  assert.match(await p.locator('#modal .trip-heading').first().innerText(),/타이탄/);
- // The starlight window offers the same pictures and the same star row.
+ // The starlight window only shows stories; trips are sent from Lumi's notebook.
  await p.click('#modal .close');await start();await p.click('#modal .close');
  await p.waitForTimeout(500);await p.evaluate(()=>document.querySelector('[data-starlight-window]').click());await p.waitForSelector('#windowStoryChoice');
- assert.equal(await p.locator('#modal .distant-tile').count(),3);
+ assert.equal(await p.locator('#modal :is(.distant-tile,[data-distant-start],[data-trip-tab])').count(),0);
+ await p.click('#modal .close');await start();
  await p.locator('#modal .distant-tile').nth(2).click();const sky=await p.locator('#modal .distant-tile[aria-pressed="true"]').getAttribute('data-distant-pick');
- await p.locator('.distant-more').click();await p.locator('.distant-grid .distant-tile').nth(5).click();await p.waitForSelector('#windowStoryChoice');
+ await p.locator('.distant-more').click();await p.locator('.distant-grid .distant-tile').nth(5).click();await row.waitFor();
  assert.notEqual(await p.locator('#modal .distant-tile[aria-pressed="true"]').getAttribute('data-distant-pick'),sky);
- await p.click('[data-trip-who]');await p.locator('[data-trip-who-pick]').nth(1).click();await p.waitForSelector('#windowStoryChoice');
+ await p.click('[data-trip-who]');await p.locator('[data-trip-who-pick]').nth(1).click();await row.waitFor();
  assert.match(await row.innerText(),/타이탄/);
- if(process.env.CAPTURE_DIR){await p.evaluate(()=>document.querySelector('.distant-stage').scrollIntoView({block:'start'}));await p.waitForTimeout(400);await p.screenshot({path:process.env.CAPTURE_DIR+'/window-'+width+'.png'});}
- await p.locator('#modal [data-distant-start]').click();await p.waitForSelector('#modal .trip-heading');
+ await p.locator('#modal [data-distant-start]').first().click();await p.waitForSelector('#modal .trip-heading');
  assert.match(await p.locator('#modal .trip-heading').first().innerText(),/타이탄/);
  assert.deepEqual(errors,[]);console.log('scene',width,'ok');await p.close();
 }

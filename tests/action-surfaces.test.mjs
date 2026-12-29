@@ -21,11 +21,14 @@ test('furniture shelf distinguishes upgrade, available ornament and placement',(
  assert.match(src,/text-button detail-link card-footer-action/);
 });
 
-test('shop furniture: unowned items are one-line rows (quest on row, stories on side icon), owned cards keep the footer (UX 14-3)',()=>{
+test('shop furniture: unowned rows show the condition, claim only when ready, stories on side icon, owned cards keep the footer (UX 14-3)',()=>{
  const src=read('dust.mjs').split('function furnitureCard(f){')[1].split('function shelfHeader')[0];
  const compact=src.slice(src.indexOf('if(!owned)'),src.indexOf('const lv=furnitureLevel'));
  assert.match(compact,/class="furniture-card furniture-card-compact" data-card-surface="row"/);
- assert.match(compact,/class="furniture-compact-main" data-card-part="action" data-quest-guide="furniture:\$\{f\.id\}"/);
+ assert.match(compact,/<div class="furniture-compact-main">/);
+ assert.doesNotMatch(compact,/data-quest-guide/);
+ assert.match(compact,/\$\{ready\?'':`<p data-card-part="description">\$\{esc\(displayCopy\(condition\)\)\}<\/p>`\}/);
+ assert.match(compact,/\$\{ready\?`<button [^`]*data-claim-furniture="\$\{f\.id\}"[^`]*`:''\}/);
  assert.match(compact,/class="text-button furniture-compact-story" data-furniture-story="\$\{f\.id\}:0"/);
  assert.match(compact,/uiIcon\('story'\)/);
  const style=read('shop-compact.css');

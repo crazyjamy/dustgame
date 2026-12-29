@@ -42,8 +42,18 @@ test('DEV dense scene has all fifty unique stars and isolated practice data, no 
  assert.equal(sceneState(normalizeScene({mode:'denseLife'}),now).starTrips.stock[0],5);
 });
 
-test('dense idle shadows are static with the body, without suppressing selected or reacting shadows',()=>{
- const css=src('live-star-motion.css'),rule=css.match(/\.dense-life \.room-dust:not\(\.selected,\.live-emotion,\.rubbing,\.happy\) :is\(([^)]+)\)\s*\{\s*animation:none!important;/);
- assert.ok(rule);assert.ok(rule[1].split(',').includes('.dust-shadow'));
- assert.ok(rule[1].split(',').includes('.dust-body'));
+test('idle stars rest by region on a phone and by the whole sky on wider windows',()=>{
+ const css=src('live-star-motion.css'),ui=src('dust.mjs');
+ const quiet=':not(.selected,.live-emotion,.rubbing,.happy) :is(';
+ assert.match(ui,/density>9\?'crowded-page'/);
+ const wide=css.indexOf('@media (min-width:600px) {\n .dense-life .room-dust'+quiet);
+ assert.ok(wide>0);
+ for(const scope of ['.crowded-page .room-dust','.dense-life .room-dust[data-beyond]','.dense-life .room-dust']){
+  const at=css.indexOf(scope+quiet);assert.ok(at>=0,scope);
+  const parts=css.slice(at+(scope+quiet).length).split(')')[0].split(',');
+  for(const part of ['.dust-body','.dust-shadow','.eye-open'])assert.ok(parts.includes(part),scope+part);
+ }
+ // The only unscoped dense rule left keeps the host and its pickup still.
+ assert.equal(css.split('.dense-life .room-dust'+quiet).length-1,1);
+ assert.match(css,/\.dense-life \.room-dust:not\(\.selected,\.live-emotion,\.rubbing,\.happy\),\n\.dense-life [^{]+\+ \.gold-slot \{\n  animation:none!important;/);
 });

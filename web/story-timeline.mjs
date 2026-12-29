@@ -27,8 +27,9 @@ function escapeText(value) {
 }
 
 // Shared disclosure header, preserving native keyboard and touch interaction.
-export function disclosureSummary(title, label='') {
-  return `<summary class="ui-disclosure-summary"><span><b>${escapeText(title)}</b>${label?`<small>${escapeText(label)}</small>`:''}</span>${uiIcon('next')}</summary>`;
+// item: the summary is a list row, so it shares the hover and press feedback of card rows.
+export function disclosureSummary(title, label='', item=false) {
+  return `<summary class="ui-disclosure-summary"${item?' data-card-item':''}><span><b>${escapeText(title)}</b>${label?`<small>${escapeText(label)}</small>`:''}</span>${uiIcon('next')}</summary>`;
 }
 
 // Read-only notification row: trusted rendered art/body/actions, escaped identity and metadata.

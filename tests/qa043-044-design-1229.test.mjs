@@ -11,6 +11,20 @@ test('QA-043: the merge tray cancel keeps a 44px target and the bottom menu hide
  assert.match(growth,/body:has\(#skyMerge\) \.app-shell > \.navigation\{visibility:hidden;pointer-events:none\}/);
 });
 
+test('QA-043: the native iOS tab bar hides for the merge tray too',()=>{
+ const bridge=readFileSync(new URL('../mobile/tab-bar.mjs',import.meta.url),'utf8');
+ assert.match(bridge,/isVisible = \(\) =>[^;]*&& !document\.getElementById\('skyMerge'\);/);
+ assert.match(bridge,/observer\.observe\(document\.body, \{ \.\.\.classChanges, childList: true \}\);/);
+});
+
+test('QA-043: merge tray buttons use the shared action surfaces and sizes',()=>{
+ const actions=css('action-surfaces.css'),app=css('dust.mjs');
+ assert.match(actions,/:is\(#main#main, #modal#modal, #startup, #skyMerge#skyMerge\) \.button/);
+ assert.match(css('galaxy-theme.css'),/:is\(#main,#modal,#skyMerge\) \.button\.action-large \{/);
+ const trays=app.slice(app.indexOf('function openMerge('),app.indexOf('function pairButton('))+app.slice(app.indexOf('function previewMerge('),app.indexOf('guides.signal(\'merge\''));
+ for(const [tag] of trays.matchAll(/<button class="button [^>]*>/g))assert.match(tag,/action-large/);
+});
+
 test('QA-044: a birth slot steps off a decor it covers and stays put otherwise',()=>{
  const bounds={left:0,top:92,right:320,bottom:501};
  // 320×568 guest scene before the fix: rarity slot over the Solar Wind Detector.

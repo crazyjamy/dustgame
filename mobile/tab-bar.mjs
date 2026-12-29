@@ -9,7 +9,9 @@ async function startTabBar() {
   const buttons = Array.from(nav.querySelectorAll('button[data-page]'));
   const tabBar = registerPlugin(pluginName);
   const isVisible = () => !document.body.classList.contains('modal-open')
-    && !document.documentElement.matches('.desk-open, .booting');
+    && !document.documentElement.matches('.desk-open, .booting')
+    // QA-043: the merge tray sits on the sky instead of in a popup, so it has no modal-open class.
+    && !document.getElementById('skyMerge');
 
   let previous;
   async function update() {
@@ -55,7 +57,8 @@ async function startTabBar() {
   }
   const observer = new MutationObserver(sync);
   const classChanges = { attributeFilter: ['class'] };
-  observer.observe(document.body, classChanges);
+  // The merge tray is added to and removed from body directly.
+  observer.observe(document.body, { ...classChanges, childList: true });
   observer.observe(document.documentElement, classChanges);
   observer.observe(nav, { subtree: true, attributeFilter: ['class', 'aria-label'] });
   // Catch any navigation or modal change while the native bar was mounting.

@@ -99,7 +99,7 @@
 :is(#main,#modal) .chapter-list-row.is-locked { background: var(--color-surface-disabled); }
 
 /* Action size is independent of the existing primary, secondary and reward colors. */
-:is(#main,#modal) .button.action-large {
+:is(#main,#modal,#skyMerge) .button.action-large {
   min-block-size: var(--size-action-large);
   padding-block: var(--space-related);
   font-size: var(--text-body);

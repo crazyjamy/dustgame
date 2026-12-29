@@ -1722,8 +1722,11 @@ html.desk-open .app-shell > :is(.topbar, .navigation, footer) { display: none; }
   color: var(--color-text-primary);
 }
 @media (max-width: 700px) {
+  /* Phones use the full width so a short sentence stays on one line. */
   #toast {
     inset-inline: 12px;
+    inline-size: auto;
+    max-inline-size: min(26rem, calc(100% - 24px));
   }
 }
 @media (prefers-reduced-motion: reduce) {

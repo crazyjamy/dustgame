@@ -400,12 +400,12 @@ function holdSpeech(){
  const reach=12,a=el&&toastCard.getBoundingClientRect(),b=el&&el.getBoundingClientRect();
  document.body.classList.toggle('toast-over-speech',!!el&&b.width>0&&a.left<b.right&&a.right>b.left&&a.top-reach<b.bottom&&a.bottom+reach>b.top);
 }
-// Fit the toast to its longest line. A long message first gets the wider place above the buttons.
+// Wide screens fit the toast to its longest line. Phones keep the full width set in CSS.
 function fitToast(){
  const text=$('#toastMessage'),range=document.createRange();
- toastCard.style.inlineSize='';toastCard.classList.remove('long-message');
+ toastCard.style.inlineSize='';
+ if(matchMedia('(max-width: 700px)').matches)return;
  range.selectNodeContents(text);
- if(text.offsetHeight>2.5*parseFloat(getComputedStyle(text).lineHeight))toastCard.classList.add('long-message');
  const spare=Math.floor(text.offsetWidth-range.getBoundingClientRect().width)-1;
  if(spare>0)toastCard.style.inlineSize=(toastCard.offsetWidth-spare)+'px';
 }
@@ -1714,11 +1714,11 @@ function openMerge(uid){
  if(!matches.length&&firstSola(state)?.uid===uid)return prepareFirstStory(uid);
  mergeTray(`<div class="sky-merge-row"><b>${mergeName(d)} · Lv.${level(d.xp)}</b><button class="text-button" data-dismiss-merge>${t('취소','Cancel')}</button></div>
  ${matches.length?`<p>${t('함께 자랄 별을 골라 주세요.','Choose a star to grow with.')}</p>
- ${matches.map(x=>`<button class="sky-merge-option" data-merge-preview="${uid}:${x.uid}">${dustPortrait(x)}<span>${mergeName(x)} · Lv.${level(x.xp)}
- <small>${t('읽은 이야기 '+x.readStories.length+'편',x.readStories.length+' stories read')}</small>${mergeZone(x)}</span><b>→ Lv.${mergeResultLevel(d,x)}</b></button>`).join('')}`:
+ <div class="sky-merge-options">${matches.map(x=>`<button class="sky-merge-option" data-merge-preview="${uid}:${x.uid}">${dustPortrait(x)}<span>${mergeName(x)} · Lv.${level(x.xp)}
+ <small>${t('읽은 이야기 '+x.readStories.length+'편',x.readStories.length+' stories read')}</small>${mergeZone(x)}</span><b>→ Lv.${mergeResultLevel(d,x)}</b></button>`).join('')}</div>`:
  `<p>${t('은하계에 같은 종류의 별이 하나 더 필요해요. 탐험 중인 별은 돌아온 뒤 합칠 수 있어요.','You need another star of this kind in your galaxy. Stars on expeditions can merge after returning.')}</p>
- <button class="button primary" data-recipe="${d.id}">${t('탄생 재료 고르기','Choose materials')}</button>
- <button class="text-button" data-page="storage">${t('보관함 살펴보기','View storage')}</button>`}`);
+ <div class="sky-merge-row"><button class="button secondary action-large" data-page="storage">${t('보관함 살펴보기','View storage')}</button>
+ <button class="button primary action-large" data-recipe="${d.id}">${t('탄생 재료 고르기','Choose materials')}</button></div>`}`);
 }
 function pairButton(p,action,label,primary=false){
  return `<button class="button ${primary?'primary':'secondary'} full action-large" data-pair-action="${action}" data-pair-key="${pairKey(p)}">${label}</button>`;
@@ -1807,8 +1807,8 @@ function previewMerge(uid,otherUid,guided=null,origin=uid){
  'Merge with '+mergeName(other)+'. Keep all read stories and gold, and the name, spot and greeting of #'+uid+'.')}</p>
  ${onboarding?'':`<ul class="merge-memory">${mergeMemory(d,t('남을 별','Keep'))}${mergeMemory(other,t('합쳐질 별','Join'))}</ul>`}
  <div class="sky-merge-row">
- ${guided?pairButton(guided,'cancel',t('취소','Cancel')):`<button class="button secondary" data-back-merge>${canSwap?t('다시 고르기','Choose again'):t('취소','Cancel')}</button>`}
- <button class="button primary" data-commit-merge disabled>${onboarding?t('솔라 키우기','Grow Sola'):t('#'+uid+'로 합치기','Merge into #'+uid)}</button></div>`,
+ ${guided?pairButton(guided,'cancel',t('취소','Cancel')):`<button class="button secondary action-large" data-back-merge>${canSwap?t('다시 고르기','Choose again'):t('취소','Cancel')}</button>`}
+ <button class="button primary action-large" data-commit-merge disabled>${onboarding?t('솔라 키우기','Grow Sola'):t('#'+uid+'로 합치기','Merge into #'+uid)}</button></div>`,
  {uid,other:otherUid,origin,canSwap,guided,onboarding});
  stagePair(root,[d,other],x=>dustPortrait(x,journeyComplete(x),true),[t('남을 별','Keep'),t('합쳐질 별','Join')]);
  if(!onboarding)greetBeforeMerge(root,[d,other]);
@@ -1841,8 +1841,8 @@ async function commitSkyMerge(session){
  <p>${t('새 이야기 · ','New story · ')}${esc(displayCopy(chapter.title))}</p>
  ${rewards.length?'<small>'+rewards.join(' · ')+'</small>':''}
  <div class="sky-merge-row">${p?pairButton(p,'rest',t('다시 보관','Store'))+pairButton(p,'keep',t('은하계에 두기','Keep here'))+pairButton(p,'read',t('첫 이야기','Read'),true):
- `<button class="button secondary" data-dismiss-merge>${t('나중에','Later')}</button>
- <button class="button primary" data-chapter="${uid}:${r.chapter}">${onboarding?t('첫 이야기 읽기','First story'):t('새 이야기 읽기','Read story')}</button>`}</div>`);
+ `<button class="button secondary action-large" data-dismiss-merge>${t('나중에','Later')}</button>
+ <button class="button primary action-large" data-chapter="${uid}:${r.chapter}">${onboarding?t('첫 이야기 읽기','First story'):t('새 이야기 읽기','Read story')}</button>`}</div>`);
  const survivor=$('.care-mode .room-dust[data-dust="'+uid+'"] .dust-body');
  if(survivor&&survivor.getBoundingClientRect().bottom>result.firstElementChild.getBoundingClientRect().top)
   result.classList.add('result-above');
@@ -3646,7 +3646,7 @@ function currentGalaxyDetails(r,shop=false){
  const title=shop?tripCopy('현재 은하계 상세','Current galaxy details'):'Lv.'+r.level+' · '+displayCopy(r.name);
  const label=shop?'':tripCopy('별 자리 ','Star spaces ')+used+' / '+r.capacity;
  const spaces=[tripCopy('빈자리 '+free,free+(free===1?' free space':' free spaces')),away&&tripCopy('귀환 자리 '+away+'개 포함',away+' reserved for return'),tripCopy('설치물 자리 ','Furniture slots ')+placedCount(state)+' / '+furnitureLimit(r.level),tripCopy('보관함 '+r.storage+'자리',r.storage+' storage spaces'),tripCopy('골드 보상','Gold bonus')+' +'+r.bonus+'%',tripCopy('최고 Lv.100','Max Lv.100')];
- return `<details class="ui-disclosure rooms-intro galaxy-current" data-card-surface="row">${disclosureSummary(title,label)}<p data-card-part="meta">${spaces.filter(Boolean).join(' · ')}</p></details>`;
+ return `<details class="ui-disclosure rooms-intro galaxy-current" data-card-surface="row">${disclosureSummary(title,label,true)}<p data-card-part="meta">${spaces.filter(Boolean).join(' · ')}</p></details>`;
 }
 function expansionCard(r,next,steps){
  const target=currentRoom({...state,roomLevel:next.level});
@@ -3665,7 +3665,7 @@ function expansionCard(r,next,steps){
  return `<section class="galaxy-expansion" data-card-layout="related" data-card-surface="row">
   <header data-expansion-sky><small data-card-part="meta">${tripCopy('다음 확장','Next expansion')}</small><h3 data-card-part="title">Lv.${target.level} · ${esc(displayCopy(target.name))}</h3></header>
   <div class="expansion-gains" data-card-part="description">${changes.join('')}</div>
-  <details class="ui-disclosure" data-story-section="galaxy-expansion">${disclosureSummary(summary)}<ul class="room-next-unlocks">${unlocks.map(label=>`<li>${label}</li>`).join('')}</ul></details>
+  <details class="ui-disclosure" data-story-section="galaxy-expansion">${disclosureSummary(summary,'',true)}<ul class="room-next-unlocks">${unlocks.map(label=>`<li>${label}</li>`).join('')}</ul></details>
   ${roomPaymentControls(next,false)}
  </section>`;
 }
@@ -3689,7 +3689,7 @@ function galaxyStoryRows(compact){
  const {firstUnread,read,unlocked,unread}=galaxyStoryProgress(state);
  const pending=ROOM_CHAPTERS.filter(c=>c.level<=unlocked&&galaxyStoryRead(state,c.level)&&!state.roomGrowth.claimed.includes(c.level));
  const progress=unread?tripCopy(read+' / '+unlocked+'편 읽음',read+' / '+unlocked+' read'):tripCopy(unlocked+'편 모두 읽음',unlocked===1?'1 / 1 read':'All '+unlocked+' read');
- const header=`<header class="galaxy-story-heading"><h3 data-card-part="title">${tripCopy('은하계 성장 이야기','Galaxy growth stories')}</h3><span data-card-part="meta">${progress}</span></header>`;
+ const header=`<header class="galaxy-story-heading"><h3 data-section-title>${tripCopy('은하계 성장 이야기','Galaxy growth stories')}</h3><span data-card-part="meta">${progress}</span></header>`;
  const shortcuts=[];
  if(firstUnread){
   const episode=galaxyEpisode(firstUnread);
@@ -3698,7 +3698,7 @@ function galaxyStoryRows(compact){
  const rewardRows=pending.map(c=>storyRow({...galaxyEpisode(c.level),surface:'row'}));
  if(pending.length===1)shortcuts.push(rewardRows[0]);
  if(pending.length>1)shortcuts.push(`<details class="ui-disclosure galaxy-rewards" data-story-section="galaxy-rewards">
-  ${disclosureSummary(tripCopy('받을 이야기 보상 '+pending.length+'개',pending.length+' rewards available'))}
+  ${disclosureSummary(tripCopy('받을 이야기 보상 '+pending.length+'개',pending.length+' rewards available'),'',true)}
   ${recordGroup(rewardRows)}
  </details>`);
  const groups=galaxyStoryGroups(state).map(({lo,hi,levels,read})=>{
@@ -3710,7 +3710,7 @@ function galaxyStoryRows(compact){
   </details>`;
  }).join('');
  const archive=`<details class="ui-disclosure galaxy-archive" data-story-section="galaxy-stories">
-  ${disclosureSummary(tripCopy('전체 이야기 보기','All stories'))}${groups}
+  ${disclosureSummary(tripCopy('전체 이야기 보기','All stories'),'',true)}${groups}
  </details>`;
  return `<section class="galaxy-stories" data-story-list-origin="galaxy-stories" data-card-surface="${compact?'row':'card'}" data-card-layout="action">
   ${header}${recordGroup(shortcuts,'galaxy-shortcuts')}${archive}
@@ -3761,10 +3761,10 @@ function galaxyStages(r,steps,compact){
  const timeline=rows=>{const items=rows.map(chapterRow).join('');return items?`<ol class="growth-timeline" role="list">${items}</ol>`:'';};
  const future=timeline(upcoming),history=timeline(past);
  if(!future&&!history)return '';
- const pastRows=history?`<details class="ui-disclosure room-past-chapters" data-story-section="galaxy-past">${disclosureSummary(tripCopy('지난 성장 단계','Past growth stages'))}${history}</details>`:'';
+ const pastRows=history?`<details class="ui-disclosure room-past-chapters" data-story-section="galaxy-past">${disclosureSummary(tripCopy('지난 성장 단계','Past growth stages'),'',true)}${history}</details>`:'';
  const title=r.level<99?tripCopy('성장 단계와 확장 비용','Growth stages and costs'):tripCopy('성장 단계와 장식','Growth stages and decorations');
  const body=future+pastRows;
- if(compact)return `<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-plan">${disclosureSummary(title)}<div class="room-decades" data-card-surface="group">${body}</div></details>`;
+ if(compact)return `<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-plan">${disclosureSummary(title,'',true)}<div class="room-decades" data-card-surface="group">${body}</div></details>`;
  return `<section class="room-decades" data-card-surface="group"><h3 class="room-map-section-title" data-card-part="title">${title}</h3>${body}</section>`;
 }
 function openRooms(){

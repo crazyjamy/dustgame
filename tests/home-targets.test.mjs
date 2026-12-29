@@ -29,9 +29,8 @@ test('furniture expands only its hit area around the existing center',()=>{
 test('on mobile the return toast clears the full Nari target and spacing while the room is open',()=>{
   const mobile=css.slice(css.indexOf('@media (max-width: 700px)'));
   assert.match(mobile,/:root\.room-open,\s*\.room-playfield\s*\{[^}]*--quest-guide-height:/);
-  // 좌우를 같은 폭으로 비워 가운데를 지키고, 긴 글은 버튼 줄 위로 올린다.
-  assert.match(mobile,/:has\(#roomQuestGuide\) #toast\s*\{\s*max-inline-size: calc\(100% - 2 \* \(var\(--quest-guide-inset\) \+ var\(--quest-guide-height\) \+ var\(--space-related\)\)\)/);
-  assert.match(mobile,/#toast\.long-message\s*\{[^}]*margin-block-end: var\(--toast-room-lift\)/);
+  // 화면 폭을 쓰는 토스트가 나리와 배치 버튼을 가리지 않게 그 줄 위로 올린다.
+  assert.match(mobile,/:has\(#roomQuestGuide\) #toast \{ margin-block-end: var\(--toast-room-lift\); \}/);
   // 배치 중에는 짧은 글도 완료·미리보기 버튼 위에 둔다.
   assert.match(css,/:has\(\.placement-mode\):has\(#main\) #toast\s*\{[^}]*margin-block-end: var\(--toast-room-lift\)/);
 });

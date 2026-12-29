@@ -24,9 +24,9 @@ function readySave(){
  return s;
 }
 try{
- await Promise.all([[390,'ko'],[320,'ko'],[390,'en'],[320,'en'],[1280,'ko'],[390,'ko','reduced'],[390,'ko','failed'],[390,'ko','covered'],[320,'en','covered'],[390,'ko','end']].map(async([width,locale,kind])=>{
+ await Promise.all([[390,'ko'],[320,'ko'],[390,'en'],[320,'en'],[1280,'ko'],[390,'ko','reduced'],[390,'ko','failed'],[390,'ko','covered'],[320,'en','covered'],[390,'ko','end'],[320,'ko','other'],[320,'ko','other-reduced'],[320,'en','other']].map(async([width,locale,kind])=>{
   const name=[width,locale,kind].filter(Boolean).join(' ');
-  const mobile=width<768,page=await browser.newPage({viewport:{width,height:mobile?740:800},isMobile:mobile,hasTouch:mobile,locale,reducedMotion:kind==='reduced'?'reduce':'no-preference'});
+  const mobile=width<768,page=await browser.newPage({viewport:{width,height:kind?.startsWith('other')?568:mobile?740:800},isMobile:mobile,hasTouch:mobile,locale,reducedMotion:kind?.endsWith('reduced')?'reduce':'no-preference'});
   page.setDefaultTimeout(12000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   if(!process.argv[2])await page.route('**/*',route=>{
@@ -55,6 +55,22 @@ try{
   // 알림이 뜨는 높이에 버튼이 있을 때, 목록 맨 끝에서 받을 때도 막히지 않아야 한다.
   if(kind==='covered')await claims.first().evaluate(e=>{e.closest('.modal-body').scrollTop+=e.getBoundingClientRect().top-(innerHeight-124);});
   if(kind==='end')await claims.first().evaluate(e=>{const m=e.closest('.modal-body');m.scrollTop=m.scrollHeight;});
+  // 알림이 떠 있는 동안 그 아래에 가려진 다른 줄의 버튼을 눌러도 받아진다. 닫기 버튼은 계속 눌린다.
+  if(kind?.startsWith('other')){
+   await claims.first().click();await page.waitForTimeout(400);
+   const covered=await claims.evaluateAll(list=>{const t=document.querySelector('#toast').getBoundingClientRect();
+    const e=list.find(b=>{const r=b.getBoundingClientRect(),y=r.top+r.height/2;return y>t.top&&y<t.bottom;});
+    if(!e)return null;const r=e.getBoundingClientRect();return {uid:e.dataset.claimWish,x:r.left+r.width/2,y:r.top+r.height/2};});
+   assert.ok(covered,'알림 아래에 다른 줄의 버튼이 있어야 한다');
+   await press(covered.x,covered.y);
+   await page.locator(`#goalPanel [data-claim-wish="${covered.uid}"]`).waitFor({state:'detached',timeout:1000});
+   assert.equal((await read()).sparkles,start+6);
+   await page.waitForTimeout(300);
+   const x=await page.locator('#toastDismiss').boundingBox();await press(x.x+x.width/2,x.y+x.height/2);
+   await page.waitForFunction(()=>!document.querySelector('#toast').classList.contains('show'));
+   assert.equal((await read()).sparkles,start+6);
+   assert.deepEqual(errors,[]);await page.close();console.log(name,'가려진 줄 받기·닫기 통과');return;
+  }
   const order=kind==='end'?'last':'first';
   let taps=0;const t0=Date.now();
   for(let i=0;i<COUNT;i++){

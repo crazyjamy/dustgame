@@ -1346,7 +1346,7 @@ galaxy-theme-2.css | #goalPanel .goal-funds | gap | 8px
 galaxy-theme-2.css | #goalPanel .goal-outcome div | gap | 4px
 galaxy-theme-2.css | #goalPanel .goal-outcome | gap | 10px
 galaxy-theme-2.css | #goalPanel .goal-outcome | padding | 12px
-galaxy-theme-3.css | #main .upgrade-card .effect-badge | margin-bottom | 6px
+galaxy-theme-2.css | #main .upgrade-card .effect-badge | margin-bottom | 6px
 galaxy-theme-2.css | #modal #missionCollection .target-actions | gap | 8px
 galaxy-theme-2.css | #modal #missionCollection .target-complete > p | font-size | 16px
 galaxy-theme-2.css | #modal #missionCollection .target-description | font-size | 14px

@@ -1425,3 +1425,4 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
   overflow-wrap: anywhere;
 }
 #main .upgrade-card .room-capacity { color: var(--color-text-primary); }
+#main .upgrade-card .effect-badge { margin-bottom: 6px; }

@@ -51,11 +51,12 @@ export function lightPairs(scene,zone){
 }
 
 // A soft stroke with a fading tail. No collectible sprite, button or touch target.
-let stop;
-export const exchanging=()=>!!stop;
-export const cancelExchange=()=>stop?.();
+const active=new Set();
+export const exchanging=()=>active.size>0;
+export const cancelExchange=()=>{for(const stop of active)stop()};
 export function exchange(a,b,ms,pair){
- if(stop||!ms||!a?.isConnected||!b?.isConnected||a===b)return false;
+ if(active.size>=2||!ms||!a?.isConnected||!b?.isConnected||a===b)return false;
+ if([a,b].some(el=>el.matches('.light-friend,.ring-rider')))return false;
  const hosts=[a,b],points=hosts.map(host=>{
   const r=host.querySelector('.dust-body').getBoundingClientRect();
   return {x:r.left+r.width/2,y:r.top+r.height/2,r:Math.min(r.width,r.height)/2};
@@ -74,8 +75,8 @@ export function exchange(a,b,ms,pair){
  }
  const later=(f,t)=>timers.push(setTimeout(f,ms*t));
  const animate=(el,frames,start,duration)=>animations.push(el.animate(frames,{duration:duration*ms,delay:start*ms,easing:'ease-in-out'}));
- stop=()=>{
-  stop=null;timers.forEach(clearTimeout);animations.forEach(x=>x.cancel());svg.remove();
+ const stop=()=>{
+  active.delete(stop);timers.forEach(clearTimeout);animations.forEach(x=>x.cancel());svg.remove();
   for(const el of hosts){
    el.classList.remove('light-friend');
    restFace(el);
@@ -118,6 +119,7 @@ export function exchange(a,b,ms,pair){
  animate(a.querySelector('.dust-lift'),[rest,{rotate:side*9+'deg',translate:side*3+'px -2px'},rest],0,.23);
  respond(b,reply,-side,.31,.27);
  respond(a,first,side,.71,.285);
- later(cancelExchange,1);
+ active.add(stop);
+ later(stop,1);
  return true;
 }

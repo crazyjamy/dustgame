@@ -35,11 +35,11 @@ test('light and furniture share the same quiet time and remember both partners',
  assert.equal(clock.lightTurn(),false);
  clock.played(0,{id:'rug',d:a});
  assert.equal(clock.lightTurn(),true);
- assert.equal(clock.ready(119999),false);
- assert.equal(clock.ready(120000),true);
- clock.played(120000,first);
+ assert.equal(clock.ready(39999),false);
+ assert.equal(clock.ready(40000),true);
+ clock.played(40000,first);
  assert.equal(clock.lightTurn(),false);
- assert.equal(clock.ready(239999),false);
+ assert.equal(clock.ready(79999),false);
  assert.equal(clock.choose([first,{...first,d:b,other:c},next]),next);
  assert.equal(clock.choose([{id:'rug',d:b,distance:5},{id:'rug',d:c,distance:14}]).d,c);
 });
@@ -57,9 +57,9 @@ test('the first choice is balanced, then the two activities alternate',()=>{
   assert.equal(clock.lightTurn(),n<.5);
   for(let i=0;i<4;i++){
    const light=clock.lightTurn();
-   clock.played(120000*i,{id:light?'light':'plant',d:{uid:1}});
+   clock.played(40000*i,{id:light?'light':'plant',d:{uid:1}});
    assert.equal(clock.lightTurn(),!light);
-   assert.equal(clock.ready(120000*i+119999),false);
+   assert.equal(clock.ready(40000*i+39999),false);
   }
  }
 });

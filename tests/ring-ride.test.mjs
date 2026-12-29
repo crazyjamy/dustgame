@@ -4,7 +4,7 @@ import {createState} from '../web/dust-engine.mjs';
 import {lifeScene} from '../web/dust-life.mjs';
 import {ringPoint,ridingScale} from '../web/ring-ride.mjs';
 
-import {playDirector,playOptions,playIds,playCopy} from '../web/furniture-play.mjs';
+import {playDirector,separatePlays,playOptions,playIds,playCopy} from '../web/furniture-play.mjs';
 import {DUSTS} from '../web/dust-data.mjs';
 import {FURNITURE} from '../web/economy.mjs';
 import {FAVORITES,personality} from '../web/dust-life.mjs';
@@ -52,8 +52,8 @@ test('one clock across all props, including manual play and switching zones',()=
  assert.equal(clock.ready(14000),true);
  clock.played(14000,{id:'lamp',d:{uid:1}});
  clock.pause(18000);
- assert.equal(clock.ready(133999),false);
- assert.equal(clock.ready(134000),true);
+ assert.equal(clock.ready(53999),false);
+ assert.equal(clock.ready(54000),true);
 });
 test('all 50 species keep exactly their favourite and all 23 props have distinct actions',()=>{
  const spot={x:50,y:66};
@@ -70,20 +70,40 @@ test('all 50 species keep exactly their favourite and all 23 props have distinct
   assert.deepEqual(playOptions(lifeScene(s),[{id:'trip-0',spot:{x:12,y:80}}]),[]);
  }
 });
-test('a duplicate does not monopolize a single prop or push other props out',()=>{
+test('longest resting star goes first, using furniture history for ties',()=>{
  const clock=playDirector();
  const choices=[1,2,3].map(uid=>({id:'rug',d:{uid,id:'crumb'},distance:uid}));
  choices.push({id:'plant',d:{uid:4,id:'sprout'},distance:5});
  const turns=[];
  for(let n=0;n<6;n++){
   const choice=clock.choose(choices);
-  turns.push(choice.d.uid);clock.played(n*120000,choice);
+  turns.push(choice.d.uid);clock.played(n*40000,choice);
  }
- assert.deepEqual(turns,[1,4,2,4,3,4]);
+ assert.deepEqual(turns,[1,4,2,3,1,4]);
  assert.equal(clock.choose(choices.slice(0,3),2).d.uid,2);
 });
 test('the art shrinks to fit the rim and retains a readable minimum',()=>{
  assert.equal(ridingScale(20,100),.64);
  assert.equal(ridingScale(50,100),.54);
  assert.equal(ridingScale(90,90),.48);
+});
+test('parallel play respects the whole screen path, unique stars and unique furniture',()=>{
+ const a={id:'rug',d:{uid:1},bounds:{left:0,top:0,right:100,bottom:50}};
+ const b={id:'plant',d:{uid:2},bounds:{left:220,top:0,right:300,bottom:50}};
+ assert.ok(separatePlays(a,b));
+ assert.ok(!separatePlays(a,{...b,bounds:{...b.bounds,left:219}}));
+ assert.ok(!separatePlays(a,{...b,id:'rug'}));
+ assert.ok(!separatePlays(a,{...b,id:'light',other:a.d}));
+ const first={...a,id:'light',other:{uid:3}},second={...b,id:'light',other:{uid:4}};
+ assert.ok(separatePlays(first,second));
+ assert.ok(!separatePlays(first,{...second,other:first.other}));
+ const clock=playDirector();
+ clock.played(500,first,second);
+ assert.equal(clock.lightTurn(),false);
+ assert.ok(!clock.ready(40499));
+ assert.ok(clock.ready(40500));
+ const fresh={...first,other:{uid:5}};
+ assert.equal(clock.choose([first,second,fresh]),fresh);
+ clock.played(41000,a,second);
+ assert.ok(clock.lightTurn());
 });

@@ -25,6 +25,8 @@ await Promise.all([[320,568,'en'],[375,667,'ko'],[390,844,'en'],[390,844,'ko'],[
  const dot=await p.locator('#roomQuestGuide .quest-reward-dot').evaluate(e=>[e.textContent,e.getBoundingClientRect().width,getComputedStyle(e).backgroundColor].join()).catch(()=>'없음');
  if(dot!==',8,rgb(241, 211, 151)')fail('나리 점 '+dot);
  if(!/\d/.test(await p.locator('#roomQuestGuide').getAttribute('aria-label')))fail('나리 이름에 개수 없음');
+ const glow=await p.locator('#glowTrigger').evaluate(e=>[e.innerText.trim(),e.getAttribute('aria-label')]);
+ if(glow[0]||!/(랜덤으로 만나기|Meet a surprise star)/.test(glow[1]))fail('탄생 빛 '+glow);
  await tap(1);
  if(await p.locator('#dustPopup [data-store]').count())fail('선택 창에 보관이 남음');
  if(!await p.locator('#dustPopup .button.primary[data-open-merge]').count())fail('짝이 있는데 강조 없음');

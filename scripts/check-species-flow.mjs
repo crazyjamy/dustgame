@@ -87,7 +87,7 @@ try{
   const hidden=()=>p.waitForSelector('#modal.hidden',{state:'attached'});
   const picked=()=>p.$$eval('#mixContent [data-pick][aria-pressed="true"]',e=>e.map(x=>x.dataset.value));
   const mains=()=>p.locator('#mixContent .button.primary').count();
-  const glow=()=>p.locator('#glowTrigger small').innerText();
+  const glow=()=>p.locator('#glowTrigger').evaluate(e=>e.querySelector('small')?.innerText??e.getAttribute('aria-label'));
   // 은하계의 글자와 자리: 서로, 그리고 별의 말풍선과 겹치지 않고 화면 안에 있다.
   const sky=async label=>{const bad=await p.evaluate(()=>{const box=e=>e.getBoundingClientRect(),out=[],items=[...document.querySelectorAll('.birth-slot,#glowTrigger')];
     const near=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;

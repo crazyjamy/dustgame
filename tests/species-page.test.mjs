@@ -59,7 +59,7 @@ test('은하계에는 작은 빛 셋만 보이고, 고른 재료는 그 위에 �
   {state,selection,placementMode,nextGoalStar,materialNeeds,recipe,knownDust,GROUPS,RARITIES,ESSENCES,checkMix:()=>check,remainingSpecies:()=>[1],hasHomeSpace:()=>space,hasStorageSpace:()=>true,
    find:(a,id)=>a.find(x=>x.id===id),icon:()=>'',dustArt:id=>'[별 '+id+']',speciesPortrait:id=>'[그림자 '+id+']',tripCopy:x=>x,displayCopy:x=>x,esc:x=>x,uiIcon:x=>'['+x+']'});
  const free=run(goalState(null,['crumb']));
- assert.equal(free.match(/data-birth-slot/g).length,3);assert.equal(free.match(/birth-spark/g).length,3);assert.doesNotMatch(free.replace(/aria-label="[^"]*"/g,''),/그룹|희귀도|정수/,'빈 빛에는 이름을 붙이지 않는다');assert.match(free,/<small>랜덤으로 만나기<\/small><\/button>$/);
+ assert.equal(free.match(/data-birth-slot/g).length,3);assert.equal(free.match(/birth-spark/g).length,3);assert.doesNotMatch(free.replace(/aria-label="[^"]*"/g,''),/그룹|희귀도|정수/,'빈 빛에는 이름을 붙이지 않는다');assert.doesNotMatch(free,/<small>/,'고르기 전에는 빛만 보인다(2026-12-29 담당자 결정)');assert.match(free,/id="glowTrigger" aria-label="랜덤으로 만나기"/);
  assert.doesNotMatch(free,/birth-goal|그림자/,'목표가 없으면 추천도 띄우지 않는다');
  assert.doesNotMatch(run(goalState('soot',['crumb'])),/움브라|그림자|부족/,'목표는 재료 창에서만 보인다');
  const ready=run(goalState('soot',['crumb']),{selection:soot});

@@ -69,6 +69,17 @@ export function firstVisitor(s,star){
  return {uid:m.uid,id:m.id,nickname:now?now.nickname||'':m.nickname};
 }
 
+// One line per star: the greeting it does, then who greeted it first if known.
+export function visitorName(first,t,copy){
+ const species=copy(DUSTS.find(d=>d.id===first.id).name);
+ return first.nickname?t(species+' ‘'+first.nickname+'’',first.nickname+' the '+species):species+' #'+first.uid;
+}
+export function greetingMemory(s,star,t,copy){
+ const [ko,en]=GREETINGS[greetingOf(star)],first=firstVisitor(s,star);
+ return {greeting:t('‘'+ko+'’ 인사',en+' greeting'),
+  met:first?t('처음 반겨 준 별 '+visitorName(first,t,copy),'First greeted by '+visitorName(first,t,copy)):''};
+}
+
 const low='50% 85%',rest={translate:'0 0',rotate:'0deg',scale:'1 1',transformOrigin:low};
 const pose=(offset,change)=>({...rest,...change,offset});
 const frames={

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createState,mix,finishMix,mergeDust,migrateCats,restore} from '../web/dust-engine.mjs';
 import {DUSTS} from '../web/dust-data.mjs';
 import {normalizeScene,sceneState} from '../web/dev-trip-scenes.mjs';
-import {GREETINGS,firstVisitor,giveGreeting,greetingFrames,greetingOf,initGreetings,rememberWelcome,speciesGreeting} from '../web/star-greetings.mjs';
+import {GREETINGS,firstVisitor,greetingMemory,giveGreeting,greetingFrames,greetingOf,initGreetings,rememberWelcome,speciesGreeting} from '../web/star-greetings.mjs';
 
 const six=Object.keys(GREETINGS);
 const copy=s=>JSON.parse(JSON.stringify(s));
@@ -79,4 +79,16 @@ test('the DEV scene shows six Solas with six greetings and loads again',()=>{
  const s=restore(JSON.stringify(sceneState(normalizeScene({mode:'greetings'}))));
  assert.equal(new Set(s.dusts.filter(d=>d.id==='crumb').map(greetingOf)).size,6);
  assert.equal(s.dusts.filter(d=>d.id==='crumb').length,6);
+});
+test('T-12 the merge screen tells each star apart and never invents a first visitor',()=>{
+ const s=createState(),friend=add(s,'soot'),old=add(s),child=add(s);
+ old.greeting='hop';child.greeting='sway';rememberWelcome(child,friend);
+ const ko=a=>a,en=(a,b)=>b,copy=name=>name;
+ assert.deepEqual(greetingMemory(s,old,ko,copy),{greeting:'‘폴짝’ 인사',met:''});
+ assert.match(greetingMemory(s,child,ko,copy).met,/^처음 반겨 준 별 .+ #2$/);
+ friend.nickname='콩이';
+ assert.match(greetingMemory(s,child,ko,copy).met,/‘콩이’$/);
+ const line=greetingMemory(s,child,en,copy);
+ assert.equal(line.greeting,'Sway greeting');assert.match(line.met,/^First greeted by 콩이 the /);
+ const before=JSON.stringify(s);greetingMemory(s,child,ko,copy);assert.equal(JSON.stringify(s),before);
 });

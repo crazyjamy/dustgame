@@ -3,17 +3,20 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {sceneState,normalizeScene} from '../web/dev-trip-scenes.mjs';
 import {lifeScene,localDay,personality,nearFavorite,roomSpot,companionship,smallWish,observeLife,claimWish} from '../web/dust-life.mjs';
+import {hasFurnitureSpace} from '../web/furniture-space.mjs';
 import {wishReward} from '../web/furniture.mjs';
 import {setStarZone,setPropZone} from '../web/galaxy-zones.mjs';
 import {roomResidents} from '../web/adventures.mjs';
 const now=Date.UTC(2026,11,16),dayMs=86400000;
 function fixture(count){const s=sceneState(normalizeScene({mode:'denseLife'}),now);s.dusts=s.dusts.slice(0,count);s.nextUid=51;return s;}
-// Previous single-wish semantics, using individual location & relation queries.
+// Independent single-wish semantics, using individual location & relation queries.
 function reference(s,d,t){
- const day=localDay(t),p=personality(d.id);let kind=(day+d.uid)%3;if(kind===2&&roomResidents(s).length<2)kind=1;
- const text=kind===0?`${p.favorite.name} 곁에 있고 싶어.`:kind===1?'오늘은 햇살이 드는 창가에 있고 싶어.':'다른 친구와 가까이 있고 싶어.';
- const ready=kind===0?nearFavorite(s,d):kind===1?roomResidents(s).some(x=>x.uid===d.uid)&&Math.hypot(roomSpot(s,d).x-68,roomSpot(s,d).y-22)<=14:!!companionship(s,d);
- return {day,kind,text,ready,done:s.life.requests[d.uid]===day,reward:wishReward(s)};
+ const day=localDay(t),p=personality(d.id);
+ const kind=s.decorations.includes(p.favorite.id)||(s.ownedFurniture.includes(p.favorite.id)&&hasFurnitureSpace(s))?0:
+  roomResidents(s).length>1&&!companionship(s,d)?2:1;
+ const text=kind===0?`${p.favorite.name}에서 놀고 싶어.`:kind===1?'오늘은 햇살이 드는 창가에 있고 싶어.':'다른 친구와 가까이 있고 싶어.';
+ const ready=kind===0?false:kind===1?roomResidents(s).some(x=>x.uid===d.uid)&&Math.hypot(roomSpot(s,d).x-68,roomSpot(s,d).y-22)<=14:!!companionship(s,d);
+ return {day,kind,text,near:nearFavorite(s,d),ready,done:s.life.requests[d.uid]===day,reward:wishReward(s)};
 }
 for(const n of [0,1,9,24,50])test(`same snapshot preserves all wishes for ${n} stars across days, placement, storage and expeditions`,()=>{
  const s=fixture(n);

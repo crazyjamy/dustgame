@@ -85,7 +85,7 @@ import{ROOM_MEMORY,syncRoomMemory,memoryProgress,readRoomMemory,toggleMemoryDeco
 import{firstSteps,nextGoal,goldOverview}from'./progression.mjs?v=public-growth35-20261215';
 import{unlockGalaxy,furnitureQuest,claimFurnitureQuest}from'./furniture-quests.mjs?v=public-growth35-20261215';
 import{HOLD_MS,beginGesture,advanceGesture,armGesture,shouldPlace,insideAdventureGate}from'./room-gestures.mjs?v=public-growth35-20261215';
-import{keepPostcard,personality,roomSpot,nearFavorite,companionship,storyCompanion,lifeScene,personalCareMoment,recipeHint,observeLife,smallWish,claimWish,resumeLife,readLife,journalCards,groupJournalHistory}from'./dust-life.mjs?v=public-growth35-20261215';
+import{keepPostcard,personality,roomSpot,nearFavorite,companionship,storyCompanion,lifeScene,personalCareMoment,recipeHint,observeLife,smallWish,planWishes,finishWishPlay,claimWish,resumeLife,readLife,journalCards,groupJournalHistory}from'./dust-life.mjs?v=public-growth35-20261215';
 import{roomCapacity,storageCapacity,homeCount,hasHomeSpace,hasStorageSpace,storedCount,currentRoom,ROOM_CHAPTERS,readRoomChapter,claimRoomChapter,equipRoomDecor,roomGuest,claimRoomGuest,routeUnlocked,routeUnlockLevel}from'./rooms.mjs?v=public-growth35-20261215';
 import{FURNITURE_STORIES,MAX_FURNITURE_LEVEL,upgradeGalaxy,canUpgrade,hasUpgradeableFurniture,third,furnitureCategory,activeLevel,furnitureLevel,furnitureEffect,upgradeCost,firstExpeditionBonus,basketEssenceBonus}from'./furniture.mjs?v=public-growth35-20261215';
 import{DEFAULT_DECOR,placeBeside,moveRoomItem,insideKeeper,toPlanetScreen,fromPlanetScreen}from'./room-layout.mjs?v=public-growth35-20261215';
@@ -2253,7 +2253,7 @@ document.addEventListener('click',async e=>{if(Date.now()<suppressRoomClickUntil
   panel.querySelector('summary')?.focus({preventScroll:true});
   panel.scrollIntoView({block:'center',behavior:'instant'});
  }
-}else if(b.dataset.claimWish){const before=structuredClone(state);const r=claimWish(state,Number(b.dataset.claimWish));if(r.ok){if(!await saveReward(before,'nari'))return;guides.signal('mission',performance.now(),'wish');refreshDailyWishes(Number(b.dataset.claimWish));celebrateQuest(uiIcon('sparkle'),tripCopy('별의 고마움','A star’s thanks'),tripCopy(`반짝이 +${r.amount}`,`+${r.amount} sparkles`),tripCopy(`보유 반짝이 ${before.sparkles} → ${state.sparkles}`,`Sparkles ${before.sparkles} → ${state.sparkles}`),r.amount,'wish');}else{updateGoalUI();toast(r.message);}}else if(b.dataset.placeWish)placeForWish(Number(b.dataset.placeWish));else if(b.hasAttribute('data-open-rooms')){openRooms();}else if(b.dataset.roomStory)readFromStoryRow(b,()=>roomStory(Number(b.dataset.roomStory)-1));else if(b.dataset.claimFurniture)receiveFurniture(b.dataset.claimFurniture);else if(b.dataset.upgradeFurniture){const snapshot=structuredClone(state),r=upgradeFurniture(state,b.dataset.upgradeFurniture);if(!r.ok)return toast(r.message);if(!await save(true)){state=snapshot;return toast(tripCopy('저장하지 못했어요.','Could not save.'));}refreshFurnitureUpgrade(b);
+}else if(b.dataset.claimWish){const before=structuredClone(state);const r=claimWish(state,Number(b.dataset.claimWish));if(r.ok){if(!await saveReward(before,'nari'))return;guides.signal('mission',performance.now(),'wish');refreshDailyWishes(Number(b.dataset.claimWish));celebrateQuest(uiIcon('sparkle'),tripCopy('별의 고마움','A star’s thanks'),tripCopy(`반짝이 +${r.amount}`,`+${r.amount} sparkles`),tripCopy(`보유 반짝이 ${before.sparkles} → ${state.sparkles}`,`Sparkles ${before.sparkles} → ${state.sparkles}`),r.amount,'wish');}else{updateGoalUI();toast(r.message);}}else if(b.dataset.placeWish)placeForWish(Number(b.dataset.placeWish),Number(b.dataset.wishDay));else if(b.hasAttribute('data-open-rooms')){openRooms();}else if(b.dataset.roomStory)readFromStoryRow(b,()=>roomStory(Number(b.dataset.roomStory)-1));else if(b.dataset.claimFurniture)receiveFurniture(b.dataset.claimFurniture);else if(b.dataset.upgradeFurniture){const snapshot=structuredClone(state),r=upgradeFurniture(state,b.dataset.upgradeFurniture);if(!r.ok)return toast(r.message);if(!await save(true)){state=snapshot;return toast(tripCopy('저장하지 못했어요.','Could not save.'));}refreshFurnitureUpgrade(b);
  if(!snapshot.roomMemory.unlocked.includes(2)&&state.roomMemory.unlocked.includes(2)){
   celebrateQuest(furnitureArt(b.dataset.upgradeFurniture,r.level),tripCopy('강화 완료','Upgrade complete'),displayCopy(FURNITURE.find(f=>f.id===b.dataset.upgradeFurniture).name)+' Lv.'+r.level,tripCopy('쉼터의 기억 조각을 열었어요','Shelter memory piece unlocked'));
  }else toast('Lv.'+r.level+' · 설치물의 새 이야기가 열렸어요.');}else if(b.dataset.furnitureStory){furnitureBook(b.dataset.furnitureStory.split(':')[0]);}else if(b.dataset.furnitureIndex){const [id,index]=b.dataset.furnitureIndex.split(':');furnitureBook(id,Number(index));}else if(b.dataset.furnitureChapter){const [id,index]=b.dataset.furnitureChapter.split(':');readFurnitureChapter(id,Number(index));}else if(b.id==='buyFairy'){const before=structuredClone(state);const r=buyFairy(state);if(!r.ok)return toast(r.message);if(!await saveReward(before))return;render();toast('요정 모아가 은하계에 찾아왔어요. 모아를 눌러 골드를 모두 받아요.');}else if(b.id==='fairyCollect')earnGold(null,b,e);else if(b.dataset.collectGold)claimRoomPickup(b,e,()=>earnGold(Number(b.dataset.collectGold),b,e));else if(b.dataset.storageTab){storageTab=b.dataset.storageTab;storageSpecies=null;if(page==='storage'&&!b.closest('#modal'))render();else go('storage');document.getElementById('storage-tab-'+storageTab)?.focus({preventScroll:true});}else if(b.dataset.shopTab){shopTab=b.dataset.shopTab;render();document.getElementById('shop-tab-'+shopTab)?.focus({preventScroll:true});}else if(b.hasAttribute('data-shop-materials')){shopTab='materials';go('shop')}else if(b.hasAttribute('data-upgrade-room')){const snapshot=structuredClone(state),r=upgradeRoom(state,b.dataset.upgradeRoom,Number(b.dataset.targetLevel));if(!r.ok)return toast(r.message);if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요.','Could not save.'));return;}render();refreshRooms();if(!showExpansionResult(currentRoom(snapshot)))toast('Lv.'+state.roomLevel+' · '+currentRoom(state).name+tripCopy(' · 새로운 은하계 이야기가 열렸어요.',' · New galaxy story unlocked.'))}else if(b.dataset.furniture){const snapshot=structuredClone(state);const r=toggleFurniture(state,b.dataset.furniture);if(!r.ok)return r.reason==='full'?fullFurnitureNotice():toast(r.message);if(!await save(true)){state=snapshot;return toast(tripCopy('저장하지 못했어요.','Could not save.'));}render();followShelfMove('[data-furniture="'+b.dataset.furniture+'"]');toast(r.placed?'설치물을 놓았어요. 효과가 적용돼요.':tripCopy('설치물을 보관했어요.','Furniture stored.'),'check')}else if(b.dataset.buyMaterial){const [key,id]=b.dataset.buyMaterial.split(':');const before=structuredClone(state);const r=buyMaterial(state,key,id);if(!r.ok)return toast(r.message);if(!await saveReward(before))return;render();toast('조합 재료 1개를 받았어요.','recipe')}else if(b.hasAttribute('data-open-storage'))openStorage();else if(b.dataset.store)archiveDust(Number(b.dataset.store));else if(b.dataset.takeOut)bringBack(Number(b.dataset.takeOut));else if(b.dataset.finalConfirm)confirmObservation(Number(b.dataset.finalConfirm));else if(b.dataset.farewellConfirm)confirmFarewell(Number(b.dataset.farewellConfirm));else if(b.dataset.inviteStar)confirmInvite(Number(b.dataset.inviteStar));else if(b.hasAttribute('data-invite-catalog'))openInviteCatalog();else if(b.dataset.choiceStore)choiceStore(Number(b.dataset.choiceStore));else if(b.dataset.companionMemory){const [id,uid]=b.dataset.companionMemory.split(':');openCompanionArchive(id,Number(uid));}else if(b.dataset.finalArchive)openFinalArchive(b.dataset.finalArchive);else if(b.dataset.nariObserve)openPrologue(Number(b.dataset.nariObserve));else if(b.dataset.nariObserved)collectPrologue(Number(b.dataset.nariObserved));else if(b.dataset.finalObservation)openFinalObservation(Number(b.dataset.finalObservation));else if(b.dataset.sharedStory)sharedStoryBook(Number(b.dataset.sharedStory));else if(b.dataset.sharedEntry){const [uid,key]=b.dataset.sharedEntry.split('|');readFromStoryRow(b,()=>sharedStoryEntry(Number(uid),key));}else if(b.dataset.recordClue)followRecordClue(Number(b.dataset.recordClue));else if(b.dataset.afterword){const [uid,kind]=b.dataset.afterword.split(':');readFromStoryRow(b,()=>afterwordBook(Number(uid),kind||'favorite'));}else if(b.dataset.afterwordRoom)returnFromAfterword(Number(b.dataset.afterwordRoom));else if(b.dataset.storyFriend)placeStoryFriend(Number(b.dataset.storyFriend));else if(b.dataset.storyRoute)openStoryRoute(Number(b.dataset.storyRoute));else if(b.dataset.story)storyBook(Number(b.dataset.story));else if(b.dataset.storyList)storyList(Number(b.dataset.storyList));else if(b.dataset.chapter){const [uid,index]=b.dataset.chapter.split(':').map(Number);storyBook(uid,index)}else if(b.dataset.page){const changed=page!==b.dataset.page;go(b.dataset.page,!!b.closest('.navigation'));if(changed&&b.closest('.navigation'))animateNavigation(b);}else if(b.dataset.dust){if(e.detail>1||Date.now()<suppressDustClickUntil)return;focusRoomDust(Number(b.dataset.dust),true,true)}else if(b.dataset.findInstallation)findFavoriteInstallation(b.dataset.findInstallation);else if(b.dataset.detail)detail(b.dataset.detail,Number(b.dataset.detailUid)||null);else if(b.dataset.copy){const d=state.dusts.find(x=>x.uid===Number(b.dataset.copy));if(d&&isAway(state,d.uid)){if(state.deskRun?.uid===d.uid)openSurvey();else openAdventures();return;}if(d?.stored)bringBack(d.uid);else if(d){state.selectedUid=d.uid;viewZone(state,starZone(d));save();close();go('room')}}else if(b.id==='recipeToggle'){mixJournal=!mixJournal;refreshMix('recipeToggle');$('.modal-body').scrollTo({top:0});}else if(b.dataset.recipe){const d=getDust(b.dataset.recipe);if(mixDialogOpen){selection=recipeOf(d);mixJournal=false;refreshMix('recipeToggle');}else prepareRecipe(d);}else if(b.dataset.mixGoal){const d=getDust(b.dataset.mixGoal);selection=sameRecipe(d,selection)?emptyMix():recipeOf(d);refreshMix('mixGoal');if(page==='room')render();}else if(b.dataset.pick){const key=b.dataset.pick;selection[key]=selection[key]===b.dataset.value?'':b.dataset.value;refreshMix(b.id);if(page==='room')render();}else if(b.id==='clearMix'){selection=emptyMix();refreshMix('pick-daily');if(page==='room')render();}else if(b.id==='placeMix')showGlow();else if(b.dataset.birthSlot){openMix();$('#modal .mix-choice[data-pick="'+b.dataset.birthSlot+'"]')?.focus({preventScroll:true});}else if(b.id==='glowTrigger')birthHere();else if(b.hasAttribute('data-open-adventure')||b.id==='adventureDoor')openAdventures();else if(b.dataset.claimQuest)receiveAdventure(Number(b.dataset.claimQuest));else if(b.id==='summon')await startBirth();else if(b.id==='settings')settings();else if(b.id==='guide')guide()});
@@ -2912,7 +2912,7 @@ function tryIdlePlay(scene,now){
  }
  if(furniture)startFurniturePlay(furniture,true);
 }
-function startFurniturePlay(choice,automatic=false){
+function startFurniturePlay(choice,automatic=false,guided=false){
  const {id,d}=choice;
  const host=$('.care-mode .room-dust[data-dust="'+d.uid+'"]');
  const item=$('.care-mode .decor[data-room-id="'+id+'"]');
@@ -2922,13 +2922,17 @@ function startFurniturePlay(choice,automatic=false){
   if(rect.bottom<=0||rect.top>=innerHeight||host.matches('.happy,.rubbing,.scooting,:active'))return;
  }else{
   if(host.classList.contains('scooting'))cancelScoot(host);
-  item.focus({preventScroll:true});
+  if(!guided)item.focus({preventScroll:true});
  }
+ const day=state.life.wishPlan?.day;
+ const complete=()=>{if(day!==undefined)completePlayWish(d,id,day,guided);};
+ if(!userPrefs.visualEffects){complete();return;}
  playSchedule.played(Date.now(),choice);
  quietSpeech();
  const line=playCopy(id,tripCopy,true);
- playAtFurniture(host,item.querySelector('svg'),motionMs(getComputedStyle(host),'guide-welcome'),reduced.matches,id,()=>sayInSky(d,line));
+ playAtFurniture(host,item.querySelector('svg'),motionMs(getComputedStyle(host),'guide-welcome'),reduced.matches,id,()=>{sayInSky(d,line);complete();});
  playLiveMotion(host,d,'idle','happy',reduced.matches);
+ if(reduced.matches)complete();
  if(reduced.matches&&spoken.line(d,line))toast(displayCopy(dustName(d))+' · '+line);
 }
 function clearFurnitureActions(){
@@ -4213,19 +4217,18 @@ function renderProgressCards(items,isComplete,renderCard,group){
 function wishRow({d,w}){
  const item=personality(d.id).favorite;
  const favorite=item.id;
- const wishText=userPrefs.language==='en'?["I’d like to sit by the "+displayCopy(item.name)+'.',"I’d like a sunny spot by the window today.","I’d like to be close to another star."][w.kind]:w.text;
+ const wishText=userPrefs.language==='en'?["I’d like to play at the "+displayCopy(item.name)+'.',"I’d like a sunny spot by the window today.","I’d like to be close to another star."][w.kind]:w.text;
  const installationLink=!w.done&&!w.ready&&w.kind===0&&!state.decorations.includes(favorite);
  let action;
  if(w.done)action='<small data-card-part="meta">✓ 완료</small>';
  else if(w.ready)action=`<button data-card-part="action" class="button reward action-compact" data-claim-wish="${d.uid}">고마움 받기 · ✧ ${w.reward}</button>`;
- else if(installationLink){
-  action=state.ownedFurniture.includes(favorite)
-   ?`<button data-card-part="action" class="text-button detail-link wish-installation-link" data-cozy-place="${d.uid}">보관한 설치물 보기</button>`
-   :`<button data-card-part="action" class="text-button detail-link wish-installation-link" data-quest-guide="furniture:${favorite}">획득 퀘스트 보기</button>`;
+ else if(installationLink&&!hasFurnitureSpace(state)){
+  action=`<button data-card-part="action" class="text-button detail-link wish-installation-link" data-cozy-place="${d.uid}">보관한 설치물 보기</button>`;
  }else{
-  action=`<button data-card-part="action" class="button secondary action-accent action-compact" data-place-wish="${d.uid}">${['설치물 곁에 놓기','창가에 놓기','친구 곁에 놓기'][w.kind]}</button>`;
+  const play=installationLink?tripCopy('설치하고 놀기','Place and play'):w.near?tripCopy('바로 놀기','Play now'):tripCopy('곁으로 가서 놀기','Move and play');
+  action=`<button data-card-part="action" class="button secondary action-accent action-compact" data-place-wish="${d.uid}" data-wish-day="${w.day}">${[play,'창가에 놓기','친구 곁에 놓기'][w.kind]}</button>`;
  }
- return `<article class="daily-wish nari-row${w.done?' progress-complete':''}${w.ready&&!w.done?' needs-review':''}"><span class="nari-art" data-card-part="media" aria-hidden="true">${dustPortrait(d)}</span><div><b data-card-part="title">${esc(dustName(d))}</b><p data-card-part="description">“${esc(wishText)}”</p>${installationLink?action:''}</div>${installationLink?'':action}</article>`;
+ return `<article class="daily-wish nari-row${w.done?' progress-complete':''}${w.ready&&!w.done?' needs-review':''}"><span class="nari-art" data-card-part="media" aria-hidden="true">${dustPortrait(d)}</span><div><b data-card-part="title">${esc(dustName(d))}</b><p data-card-part="description">“${esc(wishText)}”</p></div>${action}</article>`;
 }
 function dailyWishesContent(wishes){
  if(!wishes.length)return '';
@@ -4247,21 +4250,53 @@ function refreshDailyWishes(uid){
  }
  if(tab)tab.scrollTop=scrollTop;
 }
-async function placeForWish(uid){
+async function placeForWish(uid,day){
  const d=roomResidents(state).find(x=>x.uid===uid);
- if(!d)return;
+ if(!d||committing)return;
  const wish=smallWish(state,d),favorite=personality(d.id).favorite.id;
- if(wish.kind===0&&!state.decorations.includes(favorite))return findFavoriteInstallation(favorite);
+ if(wish.day!==day||wish.done||wish.ready)return updateGoalUI();
+ if(wish.kind===2&&!nearbyCandidate(d))return toast(tripCopy('친구가 돌아오면 함께 놓아 주세요.','Try again when a friend returns.'));
+ if(wish.kind===0&&!state.decorations.includes(favorite)&&!hasFurnitureSpace(state))return fullFurnitureNotice();
  const ok=await commitPlacement(()=>{
   if(wish.kind===2)return placeBeside(state,d,nearbyCandidate(d));
-  const zone=wish.kind===0?propZone(state,favorite):starZone(d);
+  if(wish.kind===1)return moveRoomItem(state,'dust',uid,68,22).ok&&viewZone(state,starZone(d));
+  if(!state.decorations.includes(favorite)&&!toggleFurniture(state,favorite).ok)return false;
+  state.selectedUid=uid;
+  const zone=propZone(state,favorite);
+  if(!nearFavorite(state,d)){
+   const a=state.roomPositions.furniture[favorite]||DEFAULT_DECOR[favorite];
+   if(state.oneSky)state.oneSky.dust[uid]=propPage(state,favorite);
+   setStarZone(d,zone);
+   if(!moveRoomItem(state,'dust',uid,Math.max(8,Math.min(92,a.x-8)),Math.min(90,a.y+7)).ok)return false;
+  }
+  return viewZone(state,zone);
+ },()=>wish.kind===0?nearFavorite(state,d):smallWish(state,d).ready);
+ if(!ok)return;
+ if(wish.kind!==0){refreshDailyWishes(uid);toast(tripCopy('원하는 자리에 놓았어요.','Placed just where they wished.'),'check');return;}
+ go('room');
+ const field=$('.room-playfield');
+ if(state.oneSky){
   const a=state.roomPositions.furniture[favorite]||DEFAULT_DECOR[favorite];
-  if(state.oneSky&&wish.kind===0)state.oneSky.dust[uid]=propPage(state,favorite);
-  const target=wish.kind===0?{x:Math.max(8,Math.min(92,a.x-8)),y:Math.min(90,a.y+7)}:{x:68,y:22};
-  setStarZone(d,zone);
-  return moveRoomItem(state,'dust',d.uid,target.x,target.y).ok&&viewZone(state,zone);
- },()=>smallWish(state,d).ready);
- if(ok){refreshDailyWishes(uid);toast(tripCopy('원하는 자리에 놓았어요.','Placed just where they wished.'),'check');}
+  camera.move(field,propPage(state,favorite)+(a.x-50)/100);
+  placeRoomPickups();
+ }
+ field.querySelector(`[data-dust="${uid}"]`)?.scrollIntoView({block:'center',behavior:'instant'});
+ // Closing Nari and scrolling both interrupt an existing ride. Start after both settle.
+ do{await new Promise(requestAnimationFrame);}while($('#modal').dataset.motionPhase==='exit');
+ if(field.isConnected&&state.selectedUid===uid&&nearFavorite(state,d))startFurniturePlay({id:favorite,d},false,true);
+}
+async function completePlayWish(d,id,day,guided){
+ const before=structuredClone(state);
+ if(!finishWishPlay(state,d,id,day)||!await saveReward(before))return;
+ updateLifeView();
+ if(!guided||page!=='room'||!$('#modal').classList.contains('hidden'))return;
+ openQuestGuide();
+ const claim=$(`#goalPanel [data-claim-wish="${d.uid}"]`);
+ if(claim){
+  claim.closest('details').open=true;
+  claim.focus();
+  claim.scrollIntoView({block:'center',behavior:'instant'});
+ }
 }
 function updateLifeView(scene=null,now=Date.now()){if(page!=='room')return;
  if(!placementMode&&state.roomLevel>=guestLevel){
@@ -4792,6 +4827,7 @@ function openQuestGuide(focusSection){
  const title=active==='today'?'별빛 임무지기 나리':tripCopy('은하계 성장','Galaxy growth');
  let html;
  if(active==='today'){
+  if(planWishes(state))save();
   goalHTML=goalPanelContent();
   html=`<section id="goalPanel" tabindex="-1">${goalHTML}</section>`;
  }else{
@@ -4971,6 +5007,7 @@ function updateGoalUI(){
  const panel=$('#goalPanel');
  if(!panel)return;
  syncGoalPanel(panel);
+ if(planWishes(state))save();
  const html=goalPanelContent();
  if(html===goalHTML)return;
  const expanded=[...panel.querySelectorAll('details[open][data-story-section]')].map(el=>el.dataset.storySection);

@@ -1929,7 +1929,7 @@ function openStarGift(uid){
 // 목표를 정하거나 풀어도 보던 창과 테마 노트에 그대로 머문다.
 function changeGoal(button,target){
  const id=target||button.dataset.clearTarget,card=button.closest('.theme-card')?.id,inDialog=!!button.closest('#modal');
- setCollectionTarget(state,target);save();
+ setCollectionTarget(state,target);nariChoice=null;save();
  if(page==='collection')render();
  if(inDialog){
   if(knownDust(state,id))speciesPage(id);else detail(id);
@@ -4855,7 +4855,6 @@ function openQuestGuide(focusSection){
  const title=active==='today'?'별빛 임무지기 나리':tripCopy('은하계 성장','Galaxy growth');
  let html;
  if(active==='today'){
-  nariChoice=null;
   if(planWishes(state))save();
   goalHTML=goalPanelContent();
   html=`<section id="goalPanel" tabindex="-1">${goalHTML}</section>`;
@@ -4954,9 +4953,13 @@ function goalPanelContent(){
  const base=nextGoal(state);
  const journey=firstJourney(state,base);
  const goals=journey?[]:growthGoals(state,base,tripCopy,displayCopy);
- const index=Math.max(0,goals.findIndex(g=>g.action===nariChoice));
- const goal=goals[index]||base;
- const other=goals.length>1?goals[(index+1)%goals.length]:null;
+ const ready=goals.find(g=>g.action==='return');
+ const goal=goals.find(g=>g.action===nariChoice)||(ready&&goals.find(g=>g.chosen))||goals[0]||base;
+ // Keep the return reachable without cycling through it again.
+ const tasks=goals.filter(g=>g!==ready);
+ const other=goal===ready?tasks[0]:
+  tasks.length>1?tasks[(tasks.indexOf(goal)+1)%tasks.length]:null;
+ const returnLink=ready&&goal!==ready?`<button class="button secondary full" data-open-adventure>${esc(ready.cta)}</button>`:'';
  const gather=goal.currency==='sparkles'&&goal.missing>0;
  const choice=goal.currency==='choice'?ROOMS[state.roomLevel]:null;
  const short=choice&&state.gold<choice.goldCost&&state.sparkles<choice.cost;
@@ -5019,7 +5022,7 @@ function goalPanelContent(){
  const wishTitle=tripCopy('오늘의 부탁','Today’s wishes');
  // 지금 할 일이 이미 그 별 이야기면 같은 별을 두 번 보여 주지 않는다.
  const star=!goals.length||goal.action==='discover'||goal.chosen&&nextGoalStar(state)?.pinned?'':goalRow();
- return currentGoal+star+
+ return currentGoal+returnLink+star+
   fold('rewards',onlyThanks?'heart':'sparkle',rewardTitle,todayRewards(rewards),null,null,rewardNote)+
   fold('wishes','heart',wishTitle,dailyWishesContent(wishes),claimed,rewards.wishes.length)+
   fold('memory','story',tripCopy('쉼터의 기억 조각','Shelter memory pieces'),shelterTutorialCard(alreadyReward?null:goal),memoryProgress(state).pieces,3);

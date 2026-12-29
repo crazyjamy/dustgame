@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
 const part=(a,b)=>source.slice(source.indexOf('function '+a+'('),source.indexOf('function '+b+'('));
-function render(goal,rewards={},state={}){
+function render(goal,rewards={},state={},goals=[],nariChoice=null){
  const ctx={state,readyMissionRewards:()=>({count:0,furniture:[],chapters:[],wishes:[],...rewards}),
- nextGoal:()=>goal,esc:t=>t,tripCopy:t=>t,uiIcon:()=>"",icon:()=>'',storyParagraph:t=>t,firstJourney:()=>null,growthGoals:()=>[],displayCopy:t=>t,memoryProgress:()=>({pieces:0}),
+ nextGoal:()=>goal,esc:t=>t,tripCopy:t=>t,uiIcon:()=>"",icon:()=>'',storyParagraph:t=>t,firstJourney:()=>null,growthGoals:()=>goals,nariChoice,growthView:()=>({}),ornamentArt:null,themeArt:null,homecomingMobileArt:null,goalRow:()=>"",nextGoalStar:()=>null,displayCopy:t=>t,memoryProgress:()=>({pieces:0}),
  hasFurnitureSpace:()=>true,furnitureArt:()=>'',taskRowGroup:rows=>rows.join(''),wishRow:()=>'<button data-claim-wish></button>',
  dailyWishesContent:rows=>rows.length?'remaining:'+rows.length:'',shelterTutorialCard:()=>'',sparkleTask:()=>({cta:'별 쓰다듬기'}),
  ROOMS:[{cost:30,goldCost:100}],roomCostText:()=> 'cost'};
@@ -39,4 +39,17 @@ test('Mixed rewards identify and list thanks before other rewards',()=>{
  const ready={w:{ready:true}};
  const html=render({action:'room',title:'성장'},{count:2,furniture:[{f:{id:'lamp',name:'항법 비콘'}}],wishes:[ready],thanks:[ready]});
  assert.match(html,/받을 보상 2개[\s\S]*고마움 1건 포함[\s\S]*data-claim-wish[\s\S]*data-claim-furniture/);
+});
+
+test('Chosen goals stay ahead of a separate return link during the visit',()=>{
+ const ready={action:'return',title:'Back',cta:'View rewards',attr:'data-open-adventure'};
+ const clue={action:'clue',chosen:true,title:'My clue',cta:'Meet'};
+ const task={action:'upgrade',title:'Upgrade',cta:'View upgrade'};
+ const panel=(choice,goals=[ready,clue,task])=>render(task,{},{},goals,choice);
+ assert.match(panel(),/My clue[\s\S]*data-nari-next="upgrade"[\s\S]*data-open-adventure>View rewards/);
+ assert.match(panel('upgrade'),/Upgrade[\s\S]*data-nari-next="clue"[\s\S]*View rewards/);
+ assert.doesNotMatch(panel('upgrade',[clue,task]),/View rewards/);
+ assert.match(panel('gone'),/My clue/);
+ assert.match(panel(null,[ready,task]),/Back/);
+ assert.equal(panel(null,[ready,task]).match(/data-open-adventure/g).length,1);
 });

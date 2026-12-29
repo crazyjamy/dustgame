@@ -198,6 +198,8 @@ export function sceneState(scene,now=Date.now()){
  }else{
   const other={uid:s.nextUid++,id:'crumb',xp:0,stored:false,nickname:'',readStories:[]};
   startClock(s,other,now);s.dusts.push(other);syncCollection(s);s.selectedUid=other.uid;
+  // Past the tutorial, with an explicit collection goal and a pending return.
+  s.adventureCount=1;d.readStories=[0];s.ownedFurniture=['rug'];s.collectionBook.target='soot';
   j.blueprints[1]=true;
   depart(s,d,scene.rank,getDust(d.id).essence,()=>0,now-120000,1);
  }

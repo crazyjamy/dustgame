@@ -4,12 +4,12 @@ import {uiIcon} from './ui-icons.mjs?v=galaxy-stories-100-20261213';
 import {furnitureArt, icon} from './icons.mjs?v=galaxy-stories-100-20261213';
 
 // Only artwork produced by the game's renderers is passed as markup.
-export function postcardCard({title, body, sender, about, color, portrait = '', stamp = uiIcon('mail'), context = '', date = '', isNew = false}) {
+export function postcardCard({title, body, sender, signature = '', about, color, portrait = '', stamp = uiIcon('mail'), context = '', date = '', isNew = false}) {
   return `<article class="journal-postcard star-record-card has-foil${isNew ? ' is-new' : ''}"${color ? ` style="--record-color:${escapeText(color)}"` : ''}>
     <header><div>${context ? `<small>${escapeText(context)}</small>` : ''}<h3>${escapeText(title)}</h3></div>
       <span class="postcard-stamp" aria-hidden="true">${stamp}</span></header>
     <p class="postcard-body">${escapeText(body)}</p>
-    <footer><span class="postcard-signature">${portrait ? `<span class="sender-portrait" aria-hidden="true">${portrait}</span>` : ''}<span>${escapeText(sender)} 보냄</span></span>
+    <footer><span class="postcard-signature">${portrait ? `<span class="sender-portrait" aria-hidden="true">${portrait}</span>` : ''}${signature ? `<span translate="no">${escapeText(signature)}</span>` : `<span>${escapeText(sender)} 보냄</span>`}</span>
       ${date ? `<small>${escapeText(date)}</small>` : ''}</footer>
     ${about ? `<details class="postcard-about"><summary>보낸 별의 소개</summary><p>${escapeText(about.story)}</p><p data-star-speech>“${escapeText(about.quote)}”</p></details>` : ''}
   </article>`;

@@ -1,4 +1,5 @@
 import {validateSky} from './one-sky.mjs?v=galaxy-stories-100-20261213';
+import {initPostcardSenders} from './postcard-sender.mjs?v=galaxy-stories-100-20261213';
 import {giveGreeting,initGreetings} from './star-greetings.mjs?v=galaxy-stories-100-20261213';
 import {restoreFairyVisits} from './fairy-visits.mjs?v=galaxy-stories-100-20261213';
 import {setStarZone,currentZone,starZone,viewZone,rememberDropZone} from './galaxy-zones.mjs?v=galaxy-stories-100-20261213';
@@ -32,7 +33,7 @@ export function restore(raw,now=Date.now(),{allowEmpty=false}={}){const s=JSON.p
  restoreOtherSkyNotes(s);restoreSeoulObservations(s);
  if(s.starGifts!==undefined)initStarGifts(s);validateVariants(s);
  restoreFairyVisits(s);
- initFinalObservations(s);initGreetings(s);
+ initFinalObservations(s);initGreetings(s);initPostcardSenders(s);
  updatePostcardTitles(s.life);validateSky(s);
  return s;
 }

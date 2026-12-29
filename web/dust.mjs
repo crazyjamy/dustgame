@@ -568,8 +568,9 @@ function glowButton(){
  const needsStar=hasSpace && !state.pending;
  const label=esc(glowLabel()),star=needsStar&&checkMix(state,selection).ok?mixStar():null;
  const hint=hasSpace ? label : label+tripCopy(' · 은하계 자리가 가득 찼어요. 모험 중인 별의 귀환 자리도 포함돼요.',' · Your galaxy is full, including places saved for stars on expeditions.');
+ // 재료를 고르기 전에는 빛만 둔다. 이름은 aria-label과 도움말로 읽는다(2026-12-29 담당자 결정).
  const face=star?.known?dustArt(star.d.id,0):star?.goal?speciesPortrait(star.d.id,false):uiIcon(state.pending?'infinity':'sparkle');
- return `${placementMode||!hasSpace&&!state.pending?'':birthSlots()}<button class="birth-glow${needsStar?' needs-star':''}${star?' is-ready':''}${hasSpace?'':' room-full'}${state.pending?' busy':''}" id="glowTrigger" aria-label="${hint}" title="${hint}"><span class="glow-aura"></span><span class="glow-orbit"></span><span class="glow-glyph">${face}</span><small>${label}</small></button>`;
+ return `${placementMode||!hasSpace&&!state.pending?'':birthSlots()}<button class="birth-glow${needsStar?' needs-star':''}${star?' is-ready':''}${hasSpace?'':' room-full'}${state.pending?' busy':''}" id="glowTrigger" aria-label="${hint}" title="${hint}"><span class="glow-aura"></span><span class="glow-orbit"></span><span class="glow-glyph">${face}</span>${needsStar&&!mixCount()?'':`<small>${label}</small>`}</button>`;
 }
 // 작은 빛 셋이 가운데 빛으로 모인다. 고른 재료는 그 빛 위에 보이고, 태어날 때 함께 합쳐진다.
 let mergingMix=null;

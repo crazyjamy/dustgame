@@ -25,3 +25,8 @@ test('home stars are drawn larger without changing their tap area or the close-u
  assert.match(css,/\.room-dust \.dust-art > svg \{ scale: var\(--home-star-scale\); \}/);
  assert.match(css,/\.touch-focus \.room-dust\[data-touch-phase\] \.dust-art > svg \{ scale: 1; \}/);
 });
+test('the idle birth light has no visible words but keeps its name; other states still explain themselves',()=>{
+ const glow=app.slice(app.indexOf('function glowButton'),app.indexOf('function glowButton')+2200);
+ assert.match(glow,/\$\{needsStar&&!mixCount\(\)\?'':`<small>\$\{label\}<\/small>`\}<\/button>/);
+ assert.match(glow,/id="glowTrigger" aria-label="\$\{hint\}" title="\$\{hint\}"/);
+});

@@ -38,7 +38,7 @@ export function journeyCard(s,journey,goal,t,esc){
  const title=star?t(dustName(star)+'의 첫 이야기',dustName(star)+'’s first story'):story?t('별의 첫 이야기','A star’s first story'):t('루미와 첫 탐험','First expedition with Lumi');
  const pending=story&&s.pending&&['birth','duplicate'].includes(goal.action);
  const reward=claim?(hasFurnitureSpace(s)?t('받아서 놓기','Claim and place'):t('받아서 보관','Claim and store')):'';
- const full=['duplicate','match-stored'].includes(goal.action)&&!hasHomeSpace(s);
+ const full=story&&['duplicate','match-stored'].includes(goal.action)&&!hasHomeSpace(s);
  const cta=claim?reward:pending?t('탄생 기다리기','Waiting for a star'):full?t('별 자리 정하기','Make room for a star'):
   story&&done===2?t('합칠 두 별 확인하기','Review the pair'):story&&done===3?t('첫 이야기 읽기','Read the first story'):story?goal.cta:
   done===2?t('귀환 보상 보기','View return rewards'):done===1?t('탐험 소식 보기','Check expedition progress'):t('탐험 수첩 열기','Open expedition journal');

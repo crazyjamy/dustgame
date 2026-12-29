@@ -164,6 +164,7 @@ export function initLife(s,now=Date.now()){
  if(l.welcome!==null&&(!Number.isSafeInteger(l.welcome)||!l.journal.some(x=>x.id===l.welcome)))l.welcome=null;
  initAfterwords(s);return s;
 }
+const withAnd=name=>name+((name.charCodeAt(name.length-1)-44032)%28?'과':'와');
 function record(s,kind,title,text,now){const e={id:s.life.nextId++,kind,title,text,at:now,seen:false};s.life.journal.unshift(e);s.life.journal=s.life.journal.slice(0,120);return e;}
 function discoverAfterword(s,d,kind,now,other){
  const entry=addAfterword(s,d,kind,now,other);if(!entry)return null;
@@ -188,7 +189,7 @@ export function observeLife(s,now=Date.now(),scene=null){
    if(storyOther){const e=discoverAfterword(s,d,'friend',now,storyOther);if(e)events.push(e);}
   }
   if(near&&(s.furnitureLevels[p.favorite.id]||1)>=3&&!s.life.memories.includes(key)){s.life.memories.push(key);events.push(record(s,'favorite',lookup(d.id).name+'의 오래된 자리',p.favorite.memory,now));}
-  if(pair){const key=[d.uid,pair.other.uid].sort((a,b)=>a-b).join(':');if(!s.life.pairs.includes(key)){s.life.pairs.push(key);const meeting=record(s,'friend','둘이 함께한 첫 순간',`${lookup(d.id).name}와 ${lookup(pair.other.id).name}, ${pair.kind==='nap'?'서로의 온기에 기대어 나란히 잠들었어요.':'서로의 그림자를 따라 빙글빙글 놀았어요.'}`,now);meeting.pairKey=key;events.push(meeting);}}
+  if(pair){const key=[d.uid,pair.other.uid].sort((a,b)=>a-b).join(':');if(!s.life.pairs.includes(key)){s.life.pairs.push(key);const meeting=record(s,'friend','둘이 함께한 첫 순간',`${withAnd(lookup(d.id).name)} ${lookup(pair.other.id).name}, ${pair.kind==='nap'?'서로의 온기에 기대어 나란히 잠들었어요.':'서로의 그림자를 따라 빙글빙글 놀았어요.'}`,now);meeting.pairKey=key;events.push(meeting);}}
  }
  return events;
 }
@@ -284,6 +285,12 @@ export function resumeLife(s,now=Date.now()){
  s.life.welcome=entry.id;
  return entry;
 }
+// Saved meetings keep their text; only the particle after the first name is corrected on display.
+function tidyMeeting(e){
+ if(e.kind!=='friend'||e.storyUid)return e;
+ const text=e.text.replace(/^(.+)[과와] (?=[^,]+, 서로의 )/,(_,name)=>withAnd(name)+' ');
+ return text===e.text?e:{...e,text};
+}
 export function journalCards(entries){
  const meetings=entries.filter(e=>e.kind==='friend'&&!e.storyUid);
  const linked=new Map(),hidden=new Set();
@@ -293,7 +300,7 @@ export function journalCards(entries){
    if(meeting.at!==story.at||meeting.seen!==story.seen)return false;
    if(meeting.pairKey&&story.pairKey)return meeting.pairKey===story.pairKey;
    // Older records identify the participants in the first clause of the encounter.
-   const names=meeting.text.split(',')[0].split('와 ');
+   const names=meeting.text.split(',')[0].split(/[과와] /);
    const title=story.title.split(' · ')[1];
    return names.length===2&&names.some((name,i)=>['과','와'].some(p=>title===name+p+' '+names[1-i]));
   });
@@ -303,7 +310,7 @@ export function journalCards(entries){
   linked.get(meeting).push(story);
   hidden.add(story);
  }
- return entries.filter(e=>!hidden.has(e)).map(e=>linked.has(e)?{...e,linkedStories:linked.get(e)}:e);
+ return entries.filter(e=>!hidden.has(e)).map(e=>tidyMeeting(linked.has(e)?{...e,linkedStories:linked.get(e)}:e));
 }
 export function groupJournalHistory(entries,visibleStories=[]){
  // Return stories render unique lines, including for saves without participant IDs.

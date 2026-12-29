@@ -282,7 +282,6 @@
 #modal .galaxy-stories[data-card-surface="card"] { padding: var(--space-panel); }
 #modal #roomList[data-compact] .galaxy-stories {
   gap: 0;
-  padding-block-start: var(--space-action);
   border-block-start: 1px solid var(--color-border-subtle);
 }
 #modal #roomList[data-compact] .growth-summary {
@@ -548,8 +547,25 @@
   color: var(--color-text-secondary);
   opacity: 1;
 }
-#modal#modal #roomList[data-compact] > .galaxy-expansion { margin-block: var(--space-related) 0; }
-#modal#modal #roomList[data-compact] > .galaxy-stories { padding-block-start: var(--space-panel); }
+#modal#modal #roomList[data-compact] > .galaxy-expansion {
+  margin-block: var(--space-related) 0;
+  padding-block-end: 0;
+}
+#modal#modal #roomList .galaxy-expansion .ui-disclosure-summary[data-card-item] {
+  min-height: var(--size-action-large);
+  padding-block: var(--space-action);
+}
+#modal#modal #roomList .galaxy-expansion .room-payment:has(.growth-prices) {
+  padding-block-start: var(--space-action);
+  gap: var(--space-related);
+}
+#modal#modal #roomList .galaxy-expansion .growth-prices {
+  margin: 0;
+}
+#modal#modal #roomList .growth-balance > p {
+  margin: 0 0 var(--space-action);
+}
+#modal#modal #roomList[data-compact] > .galaxy-stories { padding-block-start: 0; }
 #modal#modal #roomList[data-compact] :is(.galaxy-shortcuts,.galaxy-links) {
   padding-inline: 0;
   background: transparent;
@@ -565,11 +581,18 @@
 #modal#modal #roomList[data-compact] > .galaxy-plan { padding: 0; }
 #modal#modal #roomList[data-compact] > .galaxy-plan > .room-decades { margin-inline: var(--space-panel); }
 #modal #roomList :is(.growth-prize,.growth-path) {
-  margin: var(--space-related);
-  padding: var(--space-action);
+  margin: 0;
+  padding: var(--space-action) var(--space-panel);
   border-radius: var(--radius-card);
   text-align: start;
   background: color-mix(in srgb,var(--color-action-primary) 10%,var(--color-surface-page));
+}
+/* The compact map has a shared outer surface. The standalone map already has a grid gap. */
+#modal #roomList[data-compact] :is(.growth-prize,.growth-path) {
+  margin: var(--space-related) var(--space-panel);
+}
+#modal #roomList[data-compact] > :is(.growth-prize,.growth-path):first-child {
+  margin-block-start: var(--space-panel);
 }
 #modal #roomList .growth-prize {
   display: grid;
@@ -587,9 +610,14 @@
 }
 #modal #roomList :is(.growth-prize,.growth-path) b {
   display: block;
-  font-size: var(--text-body);
+  margin-block-start: var(--space-caption);
+  font-size: var(--type-item-title);
+  line-height: var(--line-height-145);
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+#modal #roomList :is(.growth-prize,.growth-path) small {
+  display: block;
 }
 #modal #roomList .growth-path > div {
   display: flex;
@@ -646,7 +674,12 @@
   stroke-width: 1.5;
   --furniture-highlight: color-mix(in srgb,var(--color-action-primary) 22%,transparent);
 }
+@media (max-width: 420px) {
+  #modal:lang(en) #roomList .growth-prize { grid-template-columns: auto minmax(0,1fr); }
+  #modal:lang(en) #roomList .growth-prize > button { grid-column: 1 / -1; width: 100%; }
+}
 @media (max-width: 360px) {
+  #modal #roomList [data-expansion-sky] { padding: var(--space-action) var(--space-panel); }
   #modal #roomList .growth-prize { grid-template-columns: auto minmax(0,1fr); }
   #modal #roomList .growth-prize > button { grid-column: 1 / -1; width: 100%; }
   #modal #roomList .room-payment-options.growth-prices { grid-template-columns: minmax(0,1fr); text-align: center; }

@@ -93,7 +93,8 @@ export function cancelScoot(host=null){
  }
 }
 
-function sayLine(field,host,text,target,ms){
+// clear keeps the line off a speaker that is moving while it talks.
+export function sayLine(field,host,text,target,ms,clear=0){
  field.querySelector('.scoot-words')?.remove();
  clearTimeout(wordTimer);
  const el=document.createElement('span');
@@ -105,7 +106,7 @@ function sayLine(field,host,text,target,ms){
   .map(r=>({left:r.left-box.left,right:r.right-box.left,top:r.top-box.top,bottom:r.bottom-box.top}));
  const base=Math.max(6,Math.min(box.width-w-6,target.x-w/2));
  let best;
- for(const x of [base,Math.max(6,base-w/3),Math.min(box.width-w-6,base+w/3)])for(const lift of [20,32,46,62,80]){
+ for(const x of [base,Math.max(6,base-w/3),Math.min(box.width-w-6,base+w/3)])for(const lift of [20,32,46,62,80].filter(n=>n>=Math.min(80,clear))){
   for(const y of [target.y-lift-h,target.y+lift]){
    if(y<6||y+h>box.height-6)continue;
    const cost=rects.reduce((n,r)=>n+(x<r.right&&x+w>r.left&&y<r.bottom&&y+h>r.top?100:0),0)+lift+(y>target.y?18:0)+Math.abs(x-base)*.8;

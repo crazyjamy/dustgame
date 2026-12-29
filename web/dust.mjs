@@ -3,6 +3,7 @@ import {speechMemory,greetingLine} from './room-speech.mjs?v=public-growth35-202
 import {skyPage,convertSky,backupSky,shownStars,skyCamera,propPage,worldPoint} from './one-sky.mjs?v=public-growth35-20261215';
 import {stagePair,playMerge} from './sky-merge.mjs?v=public-growth35-20261215';
 import {lightPairs,exchange,exchanging,cancelExchange} from './light-exchange.mjs?v=public-growth35-20261215';
+import {reunionPairs,reunionTurns,reunite,reuniting,cancelReunion} from './star-reunion.mjs?v=public-growth35-20261215';
 import {playDirector,playOptions,playCopy,separatePlays} from './furniture-play.mjs?v=public-growth35-20261215';
 import {playAtFurniture,cancelRide,riding} from './ring-ride.mjs?v=public-growth35-20261215';
 import {nameIdeas} from './name-ideas.mjs?v=public-growth35-20261215';
@@ -178,6 +179,7 @@ for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=
 // Do not queue missed idle poses while the room is in the background.
 document.addEventListener('visibilitychange',()=>guides.touch(performance.now()));
 const playSchedule=playDirector();
+const reunions=reunionTurns();
 let nextIdleEmotion=Date.now()+12000,pendingEmotionReturn=null,idleSerial=0;
 const idleRotation=createIdleRotation();
 let collectionTab='dust',shopTab='furniture',storageTab='stars',adventureDialogOpen=false;
@@ -1177,7 +1179,7 @@ async function petDetail(dust){
  return result;
 }
 let pendingHomecomingSway=false;
-function render({resumeStorage=false}={}){quietSpeech();clearSkyMerge();playSchedule.pause(Date.now());finishVisit?.();cancelExchange();cancelRide();cancelScoot();cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();
+function render({resumeStorage=false}={}){quietSpeech();clearSkyMerge();playSchedule.pause(Date.now());finishVisit?.();cancelExchange();cancelReunion();cancelRide();cancelScoot();cancelRoomTouch();stopLiveMotion();if(dustPopupUid!==null&&(page!=='room'||placementMode||selected()?.uid!==dustPopupUid))hideDustPopup();
  const newDrops=page==='room'&&!saveBlocked?dropDailySparkles(state,Date.now(),d=>roomSpot(state,d)):[];
  if(newDrops.length)save();
  deskScene?.dispose();deskScene=null;cancelRoomInteraction();if(page==='explore'&&!state.deskRun)page='room';document.documentElement.classList.toggle('desk-open',page==='explore');document.documentElement.classList.toggle('room-open',page==='room');const c=counts();renderHeader();$('#sparkles').textContent=walletCount(state.sparkles);$('#gold').textContent=walletCount(state.gold);$('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);$('#storageCount').textContent=c.stored;
@@ -1535,7 +1537,7 @@ function focusModal(){
 }
 function modal(title,html,after,{keepSeen=false,story=false,compact=false,deferPanel=false,openList=stepBack}={}){
  clearSkyMerge();
- finishVisit?.();cancelExchange();cancelRide();cancelRoomTouch();stopLiveMotion();
+ finishVisit?.();cancelExchange();cancelReunion();cancelRide();cancelRoomTouch();stopLiveMotion();
  if(!story&&!restoringStory&&storyPanel)endStoryNavigation();
  reopenPanel=null;
  returnFromPostcard=null;storyEffects.reset({keepSeen});cancelRoomInteraction();roomDialogOpen=false;adventureDialogOpen=false;mixDialogOpen=false;hideTooltip();const dialog=$('#modal');
@@ -2704,7 +2706,7 @@ function panSky(field,offset){
     ?'calc(50% - var(--speech-width) / 2)':bubble.offsetLeft+'px';
   }
   field.setAttribute('data-scrolling','');
-  cancelScoot();cancelExchange();cancelRide();finishVisit?.();hideDustPopup();
+  cancelScoot();cancelExchange();cancelReunion();cancelRide();finishVisit?.();hideDustPopup();
  }
  playSchedule.pause(Date.now());
  camera.move(field,offset);
@@ -2766,7 +2768,7 @@ window.addEventListener('pointerdown',e=>{
   return
  }
  if(!field||field.hasAttribute('data-wide')||e.button!==0||e.target.closest('#dustPopup,.room-placement,.sky-merge-tray')||skyMerge)return;
- cancelExchange();cancelRide();
+ cancelExchange();cancelReunion();cancelRide();
  skySwipe={field,id:e.pointerId,x:e.clientX,y:e.clientY,offset:camera.offset};
 },true);
 window.addEventListener('pointermove',e=>{
@@ -2893,7 +2895,7 @@ function nearbyPlay(scene,item){
  return playSchedule.choose(nearbyOptions(scene,item),selected()?.uid);
 }
 function tryIdlePlay(scene,now){
- if(page!=='room'||placementMode||skySwipe||skySlider||$('.one-sky[data-scrolling]')||skyMerge||roomDrag||finishVisit||exchanging()||riding()||reduced.matches||
+ if(page!=='room'||placementMode||skySwipe||skySlider||$('.one-sky[data-scrolling]')||skyMerge||roomDrag||finishVisit||exchanging()||reuniting()||riding()||reduced.matches||
     !userPrefs.visualEffects||dustPopupUid!==null||!$('#modal').classList.contains('hidden')||
     $('.room-playfield.touch-focus,.room-playfield .care-dock,.room-playfield [data-touch-phase],.room-playfield .press-pending,.room-playfield .moving-item')){
   playSchedule.pause(now);return;
@@ -2903,7 +2905,7 @@ function tryIdlePlay(scene,now){
  const field=$('.care-mode .room-playfield');
  if(!field)return;
  const visible=new Map([...scene].filter(([,v])=>onScreen(v.d)));
- const options=[...nearbyOptions(visible),...lightPairs(visible,currentZone(state))];
+ const options=[...nearbyOptions(visible),...lightPairs(visible,currentZone(state)),...reunions.open(reunionPairs(visible,currentZone(state)))];
  const boxes=new Map();
  function box(selector){
   if(!boxes.has(selector))boxes.set(selector,field.querySelector(selector)?.getBoundingClientRect());
@@ -2922,15 +2924,21 @@ function tryIdlePlay(scene,now){
  function begin(pool,secondary){
   while(pool.length){
    const choice=playSchedule.choose(pool);
-   const ok=choice.other?exchange(host(choice.d),host(choice.other),motionMs(getComputedStyle(field),'guide-welcome')*1.6,choice):
+   const ok=choice.id==='reunion'?reunite(host(choice.d),host(choice.other),motionMs(getComputedStyle(field),'guide-welcome')*2.8,choice,userPrefs.language,()=>reunions.finished(choice)):
+    choice.other?exchange(host(choice.d),host(choice.other),motionMs(getComputedStyle(field),'guide-welcome')*1.6,choice):
     startFurniturePlay(choice,{automatic:true,secondary});
    if(ok)return choice;
    pool.splice(pool.indexOf(choice),1);
   }
  }
- const first=begin(candidates.filter(c=>!!c.other===light),false)||begin(candidates.filter(c=>!!c.other!==light),false);
+ // A reunion has its own words, so nothing else plays beside it.
+ const meeting=begin(candidates.filter(c=>c.id==='reunion'),false);
+ if(meeting){reunions.started();playSchedule.played(now,meeting);return;}
+ const plays=candidates.filter(c=>c.id!=='reunion');
+ const first=begin(plays.filter(c=>!!c.other===light),false)||begin(plays.filter(c=>!!c.other!==light),false);
  if(!first)return;
- const second=begin(candidates.filter(c=>separatePlays(first,c)),true);
+ reunions.other();
+ const second=begin(plays.filter(c=>separatePlays(first,c)),true);
  playSchedule.played(now,first,second);
 }
 // Two rides can finish in the same frame. Serialize their existing wish saves.
@@ -4505,7 +4513,7 @@ async function updateDailySparkleUI(){
 
 function tickStarEmotion(){
  const now=Date.now();
- if(document.hidden||!userPrefs.visualEffects||placementMode||roomDrag||finishVisit||exchanging()||riding()||liveMotionKind()||now<nextIdleEmotion)return;
+ if(document.hidden||!userPrefs.visualEffects||placementMode||roomDrag||finishVisit||exchanging()||reuniting()||riding()||liveMotionKind()||now<nextIdleEmotion)return;
  const modalOpen=!$('#modal').classList.contains('hidden');
  if(modalOpen){
   const host=$('#modal .pet-portrait');
@@ -4532,7 +4540,7 @@ function tickStarEmotion(){
 }
 function quietStarInput(event){
  playSchedule.pause(Date.now());
- cancelExchange();cancelRide();
+ cancelExchange();cancelReunion();cancelRide();
  cancelNeighbor();
  const quiet=quietInteraction(event.type,liveMotionKind(),Date.now());
  if(quiet.stop&&liveMotionKind()!=='pet')stopLiveMotion();
@@ -4541,16 +4549,17 @@ function quietStarInput(event){
 document.addEventListener('pointerdown',quietStarInput,true);
 document.addEventListener('keydown',quietStarInput,true);
 document.addEventListener('scroll',quietStarInput,{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{playSchedule.pause(Date.now());if(document.hidden){cancelExchange();cancelRide();cancelRoomTouch();stopLiveMotion();}});
+document.addEventListener('visibilitychange',()=>{playSchedule.pause(Date.now());if(document.hidden){cancelExchange();cancelReunion();cancelRide();cancelRoomTouch();stopLiveMotion();}});
 document.addEventListener('click',e=>{if(e.target.closest('.pet-portrait')&&liveMotionKind()!=='gift'){stopLiveMotion();nextIdleEmotion=Math.max(nextIdleEmotion,Date.now()+12000);}},true);
-systemReduced.addEventListener('change',()=>{cancelExchange();cancelRide();cancelRoomTouch();stopLiveMotion()});
+systemReduced.addEventListener('change',()=>{cancelExchange();cancelReunion();cancelRide();cancelRoomTouch();stopLiveMotion()});
 window.addEventListener('resize',cancelExchange);
+window.addEventListener('resize',cancelReunion);
 window.addEventListener('resize',cancelNeighbor);
-window.addEventListener('pagehide',()=>{cancelExchange();cancelRide();cancelRoomTouch();stopLiveMotion()});
+window.addEventListener('pagehide',()=>{cancelExchange();cancelReunion();cancelRide();cancelRoomTouch();stopLiveMotion()});
 // T-20: neighbours that cover each other step aside. Display only; nothing here is saved.
 function scootCrowdedStars(scene){
  const field=$('.care-mode .room-playfield');
- if(page!=='room'||!field||document.hidden||skySwipe||skySlider||field.hasAttribute('data-scrolling')||skyMerge||roomDrag||finishVisit||exchanging()||riding()||dustPopupUid!==null||liveMotionKind()||
+ if(page!=='room'||!field||document.hidden||skySwipe||skySlider||field.hasAttribute('data-scrolling')||skyMerge||roomDrag||finishVisit||exchanging()||reuniting()||riding()||dustPopupUid!==null||liveMotionKind()||
     field.matches('.touch-focus')||$('#furnitureActions')||!$('#modal').classList.contains('hidden'))return;
  const visible=roomResidents(state).filter(d=>starZone(d)===currentZone(state)&&onScreen(d));
  tickScoot({field,selectedUid:selected()?.uid,dense:visible.length>9,language:userPrefs.language,
@@ -6705,10 +6714,10 @@ function openSceneMenu(){
    const showRank=['detail','merge','bondGrowth','bondDaily'].includes(mode.value);
    const levels=Array.from({length:mode.value==='merge'?5:6},(_,i)=>({id:i+1,name:'Lv.'+(i+1)+' · '+growthName(i+1)}));
    rankField.innerHTML=showRank?sceneField('devSceneRank',tripCopy('시작 레벨','Starting level'),levels,Math.min(rank,levels.length)):'';
-   entryField.innerHTML=mode.value==='lightPlay'?sceneField('devSceneEntry',tripCopy('빛을 돌려줄 별','Star returning the light'),DUSTS,getDust(entry)?entry:'soot'):mode.value==='story'?sceneField('devSceneEntry',tripCopy('읽을 이야기','Story entry'),dev.storyEntries(star.value),entry):mode.value==='bondDaily'?sceneField('devSceneEntry',tripCopy('교감 상황','Bonding situation'),dev.bondDailyEntries.map(x=>({id:x.id,name:tripCopy(x.ko,x.en)})),entry):'';
+   entryField.innerHTML=mode.value==='reunion'?sceneField('devSceneEntry',tripCopy('처음 반겨 준 별','First to say hello'),DUSTS,getDust(entry)?entry:'soot'):mode.value==='lightPlay'?sceneField('devSceneEntry',tripCopy('빛을 돌려줄 별','Star returning the light'),DUSTS,getDust(entry)?entry:'soot'):mode.value==='story'?sceneField('devSceneEntry',tripCopy('읽을 이야기','Story entry'),dev.storyEntries(star.value),entry):mode.value==='bondDaily'?sceneField('devSceneEntry',tripCopy('교감 상황','Bonding situation'),dev.bondDailyEntries.map(x=>({id:x.id,name:tripCopy(x.ko,x.en)})),entry):'';
   };
   mode.onchange=()=>{
-   if(mode.value==='lightPlay'&&pick.mode!=='lightPlay')star.value='crumb';
+   if(['lightPlay','reunion'].includes(mode.value)&&pick.mode!==mode.value)star.value='crumb';
    updateFields();
   };
   star.onchange=updateFields;updateFields();
@@ -6727,7 +6736,7 @@ function startScene(input){
  clearTimeout(happyTimer);
  happyUid=null;
  if(scene.mode!=='story')state=migrateSky(dev.sceneState(scene),true);
- if(gestureScenes[scene.mode]||scene.mode==='greetings'||scene.mode==='tripStar'||scene.mode==='lightPlay'||scene.mode==='denseLife'||scene.mode==='denseRewards'||scene.mode==='bondGrowth'||scene.mode==='bondDaily'){placementMode=false;hidePlacementStars=false;}
+ if(gestureScenes[scene.mode]||scene.mode==='greetings'||scene.mode==='tripStar'||scene.mode==='lightPlay'||scene.mode==='reunion'||scene.mode==='denseLife'||scene.mode==='denseRewards'||scene.mode==='bondGrowth'||scene.mode==='bondDaily'){placementMode=false;hidePlacementStars=false;}
  activeScene=scene;
  saveBlocked=false;damagedRaw=null;migrationBackupFailed=false;offlineReturn=false;
  selection={group:'',rarity:'',essence:''};
@@ -6741,7 +6750,7 @@ function showActiveScene(){
  if(!scene)return openSceneMenu();
  const d=state.dusts.find(d=>d.id===scene.star);
  switch(scene.mode){
-  case 'moaGestures':case 'lumiGestures':case 'nariGestures':case 'shelterStart':case 'shelterReady':case 'bondDaily':case 'bondGrowth':case 'denseLife':case 'denseRewards':case 'greetings':case 'lightPlay':case 'zones':case 'guest':break;
+  case 'moaGestures':case 'lumiGestures':case 'nariGestures':case 'shelterStart':case 'shelterReady':case 'bondDaily':case 'bondGrowth':case 'denseLife':case 'denseRewards':case 'greetings':case 'lightPlay':case 'reunion':case 'zones':case 'guest':break;
   case 'album':postcardBook();break;
   case 'friends':if(d)sharedStoryBook(d.uid);break;
   case 'studio':openStudio();break;

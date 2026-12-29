@@ -68,7 +68,8 @@ export function playDirector(random=Math.random){
   lightTurn(){return turn?!lastLight:random()<.5;},
   played(now,first,second){
    againAt=now+PLAY_INTERVAL;
-   lastLight=first.id==='light';
+   // A reunion is an extra. Light and furniture keep taking turns around it.
+   if(first.id!=='reunion')lastLight=first.id==='light';
    turn++;
    for(const {id,d,other} of second?[first,second]:[first]){
     props.set(id,turn);

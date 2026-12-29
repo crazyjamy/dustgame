@@ -290,7 +290,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
   font-weight: var(--type-weight-regular); text-align: start; word-break: keep-all; overflow-wrap: anywhere;
 }
 /* 날짜는 제목보다 먼저 읽히지 않게 본문 굵기로 둔다. */
-#modal .life-dialog .journal-section .journal-date { line-height: var(--line-height-150); font-weight: var(--type-weight-regular); }
+#modal :is(.life-dialog .journal-section, .survey-journal) .journal-date { line-height: var(--line-height-150); font-weight: var(--type-weight-regular); }
 #modal .life-dialog .away-more { margin: var(--space-panel) calc(-1 * var(--space-panel)) 0; padding: var(--space-related) var(--space-panel) 0; }
 #modal .life-dialog .away-more[open] > .away-stories { margin-block-start: var(--space-related); }
 #modal .life-dialog .journal-claims > .journal-reward {

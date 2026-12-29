@@ -19,13 +19,29 @@ export function lightProfile(id){
  return {color,ink:dark?ramp[2][1]:color,style,beats:beats[style]};
 }
 
-// lifeScene already applies the friend distance, storage, expedition and zone rules.
-// Reuse its pairs rather than doing a second neighbour search in a full room.
+// QA-042: automatic places are about 20 apart, wider than the 14 used for a
+// friendship. Without a friend in the scene, light may reach the nearest star.
+export const LIGHT_REACH=30;
+function nearestStar(scene,v,zone){
+ let best=null,gap=LIGHT_REACH;
+ for(const x of scene.values()){
+  if(x===v||(x.d.zone??0)!==zone||!x.world||!v.world)continue;
+  const far=Math.hypot(x.world.x-v.world.x,x.world.y-v.world.y);
+  if(far<=gap&&(!best||far<gap)){best=x.d;gap=far;}
+ }
+ return best;
+}
+// lifeScene already applies the storage, expedition and zone rules. Pass only
+// the stars in view, so a friend beyond the edge does not take the turn.
+// This pair is for the scene alone: friendships, stories and journal keep 14.
 export function lightPairs(scene,zone){
  const options=[],seen=new Set();
- for(const {d,pair} of scene.values()){
-  const other=pair?.other;
-  if(!other||d.uid===other.uid||(d.zone??0)!==zone||scene.get(other.uid)?.d!==other||(other.zone??0)!==zone)continue;
+ for(const v of scene.values()){
+  const {d,pair}=v;
+  if((d.zone??0)!==zone)continue;
+  const friend=pair?.other,here=friend&&friend.uid!==d.uid&&scene.get(friend.uid)?.d===friend&&(friend.zone??0)===zone;
+  const other=here?friend:nearestStar(scene,v,zone);
+  if(!other)continue;
   const key=[Math.min(d.uid,other.uid),Math.max(d.uid,other.uid)].join('/');
   if(seen.has(key))continue;
   seen.add(key);

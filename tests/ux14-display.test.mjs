@@ -115,7 +115,8 @@ test('UX 14-5 길 찾기: 모바일 하단 메뉴는 아이콘만, 별 선택 �
  assert.match(readFileSync(new URL('../web/index.html',import.meta.url),'utf8'),/wayfinding\.css\?v=ux14-5c/);
  assert.match(css,/@media \(max-width: 640px\)\s*\{\s*#dustPopup \.compact-actions \.dock-caption \{ display: none;/);
  const dock=block('function careDock(','\n}');
- for(const c of ["tripCopy('상세','Profile')","tripCopy('보관','Store')","tripCopy('합치기','Merge')"])assert.ok(dock.includes(c),c);
+ for(const c of ["tripCopy('상세','Profile')","tripCopy('합치기','Merge')"])assert.ok(dock.includes(c),c);
+ assert.ok(!dock.includes('data-store'),'보관은 별 상세에만 둔다(2026-12-29 담당자 결정)');
  const header=block('function renderHeader(','\n}');
  assert.match(header,/nav\.classList\.toggle\('has-reward',ready>0\)/);
  assert.match(src,/class="text-button detail-link favorite-inline-action" data-card-part="action" data-cozy-place/);

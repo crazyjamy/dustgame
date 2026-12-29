@@ -1508,3 +1508,9 @@ html:not(.reduce-motion) .galaxy-sky:has(+ .app-shell .one-sky:not([data-wide]))
  position:absolute;z-index:31;left:50%;translate:-50% 0;pointer-events:none;
  width:max-content;max-width:min(88cqw,280px);font-size:var(--text-body);
 }
+
+/* 홈의 주인공은 별이다. 그림만 키우고 누르는 영역과 자리는 그대로 둔다.
+   별을 눌러 가까이 볼 때(touch-focus)는 이미 크게 보이므로 더 키우지 않는다. */
+.dust-room { --home-star-scale: 1.25; }
+.dust-room .room-dust .dust-art > svg { scale: var(--home-star-scale); }
+.room-playfield.touch-focus .room-dust[data-touch-phase] .dust-art > svg { scale: 1; }

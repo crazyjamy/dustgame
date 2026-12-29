@@ -1622,7 +1622,7 @@ galaxy-theme-2.css | #modal .theme-clue-link | gap | 10px
 galaxy-theme-2.css | #modal .related-themes .text-button | min-height | 44px
 galaxy-theme-2.css | .dust-card .catalog-meta | gap | .5rem
 galaxy-theme-2.css | :is(#main, #modal, #dustPopup) .effect-badge | padding | 4px 9px
-galaxy-theme-3.css | #main .upgrade-card .effect-badge | margin-bottom | 6px
+galaxy-theme-2.css | #main .upgrade-card .effect-badge | margin-bottom | 6px
 galaxy-theme-3.css | #main .furniture-card > .furniture-heading | padding | 16px 20px 0
 galaxy-theme-3.css | #modal .quest-guide-dialog #furnitureMissions .daily-wish | gap | var(--space-related) 12px
 galaxy-theme-3.css | #modal .quest-guide-dialog #furnitureMissions .daily-wish | padding | 12px

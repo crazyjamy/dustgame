@@ -259,20 +259,15 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline-color: var
   0%, 100% { transform: rotate(0); }
   50% { transform: rotate(var(--wing-tilt)) scaleX(.8); }
 }
-.quest-guide .quest-reward-count {
+.quest-guide .quest-reward-dot {
   position: absolute;
-  inset-block-start: -5px;
-  inset-inline-end: -5px;
-  min-width: 19px;
-  padding: 1px 4px;
-  border-radius: var(--radius-pill);
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: var(--space-related);
+  height: var(--space-related);
+  border-radius: var(--radius-circle);
   background: var(--color-reward);
-  color: var(--color-on-reward);
-  font-size: 11px;
-  line-height: 17px;
-  font-style: normal;
-  font-weight: var(--type-weight-bold);
-  text-align: center;
+  box-shadow: 0 0 0 2px var(--color-surface-page);
 }
 #modal .mission-ready-notice {
   display: flex;

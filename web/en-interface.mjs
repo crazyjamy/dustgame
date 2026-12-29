@@ -72,7 +72,7 @@ export default [
   ["⌂ 은하계와 설치물", "⌂ Your galaxy and its furniture"],
   ["반짝이로 은하계를 넓히면 별이 머물 자리가 늘어요.", "Expand your galaxy with sparkles to make room for more stars."],
   ["나리의 ‘성장’ 탭에서 다음 레벨과 이야기 보상을 확인해요.", "Open Growth in Nari’s journal to see the next level and its story rewards."],
-  ["은하계에서 별을 선택한 뒤 ‘보관하기’를 누르세요.", "Select a star in your galaxy, then choose Store."],
+  ["별 상세에서 ‘보관하기’를 누르세요.", "Open a star’s profile, then choose Store."],
   ["받으면 행성 고리가 은하계에 바로 놓여요.", "Claim the Planet Ring to place it in your galaxy."],
   ["루미에게서 랜덤 탐험 보상을 받으면 별빛 하나가 켜져요.", "Collect a random expedition reward from Lumi to light one star."],
   ["그룹·희귀도·정수를 하나씩 골라 원하는 별의 조합을 준비해요.", "Choose a group, a rarity and an essence to prepare a recipe for the star you want."],

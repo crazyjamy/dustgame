@@ -28,11 +28,11 @@ export const bondDailyEntries=[
  {id:'completeMemory',ko:'성장 이야기 5편 완료 · Lv.6',en:'All five growth stories read · Lv.6'}
 ];
 export const bondDailyPhase=scene=>scene.entry==='baseline'?0:scene.entry==='thirdDay'?2:scene.entry==='ordinary'||['friendMemory','afterword','routeMemory','completeMemory'].includes(scene.entry)?1:3;
-const extra={tripStar:'원정 보낼 별 고르기 · 은하계 Lv.10',greetings:'별마다 다른 인사 · 솔라 6마리',lightPlay:'빛 주고받기',reunion:'처음 인사한 두 별의 재회',storageLong:'보관함 · 별 67마리',storagePair:"보관함 · 첫 이야기",skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리',denseRewards:'직접 수령 · 별 50마리'};
+const extra={tripStar:'원정 보낼 별 고르기 · 은하계 Lv.10',greetings:'별마다 다른 인사 · 솔라 6마리',lightPlay:'빛 주고받기',reunion:'처음 인사한 두 별의 재회',returnFriend:'돌아온 별을 반기는 친구',storageLong:'보관함 · 별 67마리',storagePair:"보관함 · 첫 이야기",skyPlanner:'별자리 · 선택 관측과 수집 일정',bondDaily:'교감 표현 · 일상과 기억',bondGrowth:'교감 표현 · 성장 단계',denseLife:'교감 성능 · 별 50마리',denseRewards:'직접 수령 · 별 50마리'};
 export const sceneNames={...base.sceneNames,...extra};
 export function normalizeScene(input){
  if(!input||!Object.hasOwn(extra,input.mode))return base.normalizeScene(input);
- if(['lightPlay','reunion'].includes(input.mode))return {mode:input.mode,star:getDust(input.star)?input.star:'crumb',rank:4,entry:getDust(input.entry)?input.entry:'soot'};
+ if(['lightPlay','reunion','returnFriend'].includes(input.mode))return {mode:input.mode,star:getDust(input.star)?input.star:'crumb',rank:4,entry:getDust(input.entry)?input.entry:'soot'};
  if(input.mode==='bondDaily'){
   const scene=base.normalizeScene({...input,mode:'detail'});
   const entry=bondDailyEntries.some(e=>e.id===input.entry)?input.entry:'ordinary';
@@ -44,6 +44,13 @@ export function normalizeScene(input){
 export function sceneLabel(scene){return ['bondGrowth','bondDaily'].includes(scene?.mode)?DUSTS.find(x=>x.id===scene.star).name+' Lv.'+scene.rank+' · '+extra[scene.mode]:scene&&Object.hasOwn(extra,scene.mode)?extra[scene.mode]:base.sceneLabel(scene);}
 export function sceneState(scene,now=Date.now()){
  if(!Object.hasOwn(extra,scene.mode))return base.sceneState(scene,now);
+ if(scene.mode==='returnFriend'){
+  const s=base.sceneState({...scene,mode:'repeatCard'},now),d=s.dusts[0];
+  const friend={uid:s.nextUid++,id:scene.entry,xp:6,stored:false,nickname:'',readStories:[]};
+  s.dusts.push(friend);startClock(s,friend,now);
+  d.metBy={uid:friend.uid,id:friend.id,nickname:''};s.adventureCount=1;
+  return syncCollection(initGreetings(s));
+ }
  const s=base.sceneState({...scene,mode:'detail'},now),d=s.dusts[0],j=journal(s);
  if(scene.mode==='tripStar'){
   // Lv.10 opens distant skies. Each star can reach a different set of places.

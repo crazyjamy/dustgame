@@ -521,8 +521,6 @@
   min-width: 0;
 }
 #modal #roomList[data-compact] {
-  --type-metadata: var(--text-body);
-  --type-item-title: var(--text-title-small);
   display: grid;
   grid-template-columns: minmax(0,1fr);
   gap: var(--space-panel);
@@ -531,6 +529,9 @@
   margin: 0;
   padding: 0;
   border: 0;
+}
+#modal#modal #roomList[data-compact] > :is(.galaxy-current,.galaxy-plan) + :is(.galaxy-plan,.galaxy-links) {
+  margin-block-start: calc(var(--space-related) - var(--space-panel));
 }
 #modal#modal #roomList[data-compact] > .galaxy-current > :not(summary) { margin-inline: var(--space-panel); }
 #modal#modal #roomList[data-compact] :is(.galaxy-current,.galaxy-rewards,.galaxy-archive,.galaxy-plan) > .ui-disclosure-summary {
@@ -561,6 +562,7 @@
 }
 #modal#modal #roomList[data-compact] > .galaxy-expansion {
   margin: 0;
+  gap: 0;
   padding: var(--space-related) var(--space-panel);
 }
 #modal#modal #roomList .galaxy-expansion [data-story-section="galaxy-expansion"] > summary > span {
@@ -581,9 +583,9 @@
 }
 #modal #roomList .expansion-gains {
   color: var(--color-text-reading);
-  font-size: var(--type-reading);
+  font-size: var(--text-body);
   gap: var(--space-related) var(--space-panel);
-  padding-block-end: var(--space-caption);
+  padding-block-end: var(--space-action);
 }
 #modal #roomList .expansion-gains span { white-space: nowrap; }
 #modal#modal #roomList .galaxy-expansion .growth-balance > summary {
@@ -594,7 +596,7 @@
   flex: none;
 }
 #modal#modal #roomList[data-compact] .growth-balance > summary.ui-disclosure-summary > span > b {
-  font-size: var(--type-reading);
+  font-size: var(--text-body);
   font-weight: var(--type-weight-semibold);
 }
 #modal#modal #roomList .growth-balance > p { text-align: center; }
@@ -609,10 +611,15 @@
 #modal#modal #roomList .growth-prize header b {
   margin: 0;
   color: var(--color-reward);
-  font-size: var(--type-reading);
+  font-size: var(--type-item-title);
   white-space: nowrap;
 }
 #modal#modal #roomList .growth-prize > div b { margin: 0; }
+#modal #roomList .growth-prize strong {
+  color: var(--color-reward);
+  font-size: var(--type-section-title);
+  white-space: nowrap;
+}
 #modal#modal #roomList .growth-path {
   background: radial-gradient(ellipse at top right,color-mix(in srgb,var(--color-action-primary) 24%,transparent),transparent 80%),var(--color-surface-raised);
 }
@@ -629,7 +636,7 @@
   padding-block: var(--space-action);
 }
 #modal#modal #roomList .galaxy-expansion .room-payment:has(.growth-prices) {
-  padding-block-start: var(--space-panel);
+  padding-block-start: var(--space-action);
   gap: var(--space-related);
 }
 #modal#modal #roomList .galaxy-expansion .growth-prices {
@@ -664,7 +671,7 @@
   display: grid;
   grid-template-columns: auto minmax(0,1fr) auto;
   align-items: center;
-  gap: var(--space-action);
+  gap: var(--space-related) var(--space-action);
   color: var(--color-reward);
   background: color-mix(in srgb,var(--color-reward) 10%,var(--color-surface-page));
 }
@@ -692,9 +699,9 @@
 }
 #modal #roomList .growth-path .galaxy-milestones {
   gap: 0;
-  margin-top: var(--space-panel);
+  margin-top: var(--space-action);
   justify-content: space-between;
-  font-size: var(--type-metadata);
+  font-size: var(--text-label);
   color: var(--color-text-secondary);
 }
 .galaxy-milestones span { position: relative; flex: 1; text-align: center; }
@@ -728,32 +735,35 @@
 }
 #modal#modal #roomList .growth-prices > button {
   height: 100%;
-  padding-block: var(--space-action);
-  font-size: var(--type-reading);
+  padding-block: var(--space-related);
+  font-size: var(--text-body);
   font-weight: var(--type-weight-semibold);
 }
 #modal#modal #roomList .growth-prices > button:disabled :is(span,small) {
   color: var(--color-text-reading);
 }
 #modal#modal #roomList .growth-prize > button {
-  font-size: var(--type-reading);
+  font-size: var(--text-body);
   min-height: var(--size-action-large);
 }
 #modal#modal #roomList[data-compact] :is(small,[data-card-part="meta"]) {
   font-size: var(--type-metadata);
   line-height: var(--line-height-150);
 }
-#modal#modal #roomList[data-compact] :is(.growth-path,.growth-prize) > div b,
+#modal#modal #roomList[data-compact] .growth-prices button small {
+  font-size: var(--text-label);
+}
+#modal#modal #roomList[data-compact] .growth-path > div b,
 #modal#modal #roomList[data-compact] [data-story-section="galaxy-expansion"] > summary b {
   text-wrap: balance;
-  font-size: var(--text-title);
+  font-size: var(--type-section-title);
   line-height: var(--line-height-140);
 }
 #modal#modal #roomList .growth-path > div:first-child { gap: var(--space-action); }
 #modal#modal #roomList .growth-prices button > span { word-break: keep-all; }
 #modal#modal #roomList .chapter-list-row b { font-size: var(--type-item-title); }
 #modal#modal #roomList :is(.gl-goals,.room-next-unlocks,.room-chapter-body > p) {
-  font-size: var(--type-reading);
+  font-size: var(--text-body);
   line-height: var(--line-height-160);
 }
 #modal #roomList .galaxy-milestones span { min-width: 0; white-space: nowrap; }
@@ -790,8 +800,4 @@
   #modal#modal #roomList .growth-prize { grid-template-columns: auto minmax(0,1fr); }
   #modal #roomList .growth-prize > button { grid-column: 1 / -1; width: 100%; }
   #modal #roomList .room-payment-options.growth-prices { grid-template-columns: minmax(0,1fr); text-align: center; }
-}
-/* Both buttons spell out the currency. Keep the full amount together on narrow phones. */
-@media (min-width: 375px) and (max-width: 405px) {
-  #modal #roomList .growth-prices .ui-icon { display: none; }
 }

@@ -93,6 +93,7 @@ test('Nari and the map share one episode list with separate unread and claim sta
   readGalaxyStory(state,10);
   assert.match(summary(),/data-room-story="20" data-galaxy-next-story/);
   assert.match(summary(),/data-room-reward="10"/);
+  assert.ok(summary().includes(en?'<strong>×3</strong>':'<strong>3개</strong>'));
   assert.doesNotMatch(summary(),/galaxy-rewards/);
   readGalaxyStory(state,20);
   const before=structuredClone(state);

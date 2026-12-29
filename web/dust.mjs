@@ -3707,7 +3707,7 @@ function galaxyRewardCards(pending){
   <header><b>${tripCopy('이야기 보상','Story reward')}</b><small data-card-part="meta">Lv.${c.level} · ${esc(displayCopy(c.title))}</small></header>
   <span aria-hidden="true">${ornamentArt(c.level)}</span>
   <div>
-  <b>${esc(displayCopy(c.reward)).split(' · ').join('<br>')}</b></div>
+  <b>${esc(displayCopy(c.reward)).split(' · ').join('<br>').replace(/×[0-9]+|[0-9]+개/g,'<strong>$&</strong>')}</b></div>
   <button class="button reward action-compact" data-card-part="action" data-room-reward="${c.level}" aria-label="${esc(displayCopy(c.reward))} · ${tripCopy('받고 놓기','Claim &amp; place')}">${tripCopy('받고 놓기','Claim &amp; place')}</button>
  </div>`;
  if(!pending.length)return '';

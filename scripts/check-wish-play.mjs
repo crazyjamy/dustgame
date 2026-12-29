@@ -66,7 +66,10 @@ try{
   if(near)assert.deepEqual((await read()).roomPositions.dust[1],state.roomPositions.dust[1]);
   const before=(await read()).sparkles;
   await claim.click();
-  await page.locator('.quest-receipt').waitFor();
+  // 부탁의 고마움은 화면을 덮지 않고 알림으로만 알린다.
+  await page.locator('#toast.show[data-kind=sparkle]').waitFor();
+  assert.match(await page.locator('#toastMessage').innerText(),/반짝이 3개를 받았어요|Collected 3 sparkles/);
+  assert.equal(await page.locator('.quest-receipt').count(),0);
   assert.equal((await read()).sparkles,before+3);
   await page.reload();
   await click('#beginPlaying');

@@ -70,6 +70,30 @@
 }
 :is(#main, #modal, #skyMerge) .button.primary:not(.text-button)::after { content: none; }
 
+/* Full-width actions wrap instead of shrinking their label or hit area.
+   Compact icons, tabs and the reader controls keep their own dimensions. */
+:is(#main, #modal, #skyMerge) button.button.full:is(.primary,.reward,.secondary):not(.action-compact,.action-icon,.text-button) {
+  min-block-size: var(--size-reading-target);
+  padding: var(--space-related) var(--space-panel);
+  font-size: var(--text-body);
+  line-height: var(--line-height-145);
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+:is(#main, #modal, #skyMerge) button.button.full:is(.primary,.reward,.action-large):not(.action-compact,.action-icon,.text-button) {
+  min-block-size: var(--size-action-large);
+}
+:is(#main, #modal) button.text-button:is([data-clear-target],[data-collect-target],[data-fold-goals],[data-shared-story],[data-recipe],#detailMix) {
+  min-block-size: var(--size-reading-target);
+  min-inline-size: var(--size-reading-target);
+}
+:is(#main, #modal) button.text-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
 /* Shop story entry uses the same full-width card footer as all themes. */
 #main #shopPanel .furniture-card > .furniture-story-footer {
   gap: var(--space-related);

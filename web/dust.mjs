@@ -2024,7 +2024,7 @@ function showStarGrowth(d,star){
   else if(other)hint=tripCopy('같은 별 두 마리가 은하계에 함께 있어야 해요.','Both matching stars need to be home.');
   else hint=tripCopy('같은 별 두 마리를 합치면 자라요.','Merge two matching stars to grow.');
  }
- storyModal('star-growth',()=>showStarGrowth(d,star),tripCopy('성장·조합','Growth & recipe'),`<div class="star-growth-body"><div class="growth-owner">${esc(star?dustName(star):d.name)} ${rank?`<small>Lv.${rank}</small>`:''}</div><section><h3>${esc(heading)}</h3>${hint?`<p>${esc(hint)}</p>`:''}<div class="star-stages">${starStages(d,rank)}</div></section><section><header><h3>발견한 조합법</h3><small>${tripCopy('보유 / 필요','Owned / needed')}</small></header><div class="star-materials">${starMaterials(d)}</div>${completedRecipeBook()}</section>${completedSpecies(state,d.id)?archiveButton(d.id):`<button class="button primary full" data-recipe="${d.id}">${uiIcon('recipe')} ${recipeActionLabel(d)}</button>`}</div>`,()=>$('.modal-card').classList.add('star-growth-dialog'));
+ storyModal('star-growth',()=>showStarGrowth(d,star),tripCopy('성장·조합','Growth & recipe'),`<div class="star-growth-body"><div class="growth-owner">${esc(star?dustName(star):d.name)} ${rank?`<small>Lv.${rank}</small>`:''}</div><section><h3>${esc(heading)}</h3>${hint?`<p>${esc(hint)}</p>`:''}<div class="star-stages">${starStages(d,rank)}</div></section><section><header><h3>발견한 조합법</h3><small>${tripCopy('보유 / 필요','Owned / needed')}</small></header><div class="star-materials">${starMaterials(d)}</div>${completedRecipeBook()}</section>${completedSpecies(state,d.id)?archiveButton(d.id):`<button class="button primary full action-large" data-recipe="${d.id}">${uiIcon('recipe')} ${recipeActionLabel(d)}</button>`}</div>`,()=>$('.modal-card').classList.add('star-growth-dialog'));
 }
 function greetingRow(star){
  const [ko,en]=GREETINGS[greetingOf(star)],first=firstVisitor(state,star);
@@ -2058,8 +2058,11 @@ function openStarGift(uid){
  const j=journal(state),name=esc(star.nickname||displayCopy(getDust(star.id).name));
  const title=tripCopy(name+'에게 선물하기','Give '+name+' a gift');
  const fav=status.known?preferredMaterial(star.id):-1,place=destinations[fav];
- const route=place&&!j.stock[fav]&&!j.trip&&!pendingReturns(state)
-  ?roomResidents(state).some(p=>canSendTo(p,place))
+ const empty=j.stock.every(n=>n<1);
+ const suggest=place&&!j.stock[fav]&&!j.trip&&!pendingReturns(state);
+ const canPlan=suggest&&roomResidents(state).some(p=>canSendTo(p,place));
+ const route=suggest
+  ?canPlan
    ?`<button type="button" class="button secondary full" data-trip-plan="${fav}">${esc(displayCopy(place.name))} · ${tripCopy('탐험 준비','Plan expedition')}</button>`
    :`<p class="help-text">${esc(displayCopy(place.name))} · ${destinationCondition(place)}</p>`:'';
  const choices=destinations.map((d,i)=>{
@@ -2072,9 +2075,14 @@ function openStarGift(uid){
  storyModal('star-gift',()=>openStarGift(uid),title,`<form id="giftForm" class="star-gift-form">
   <p>${tripCopy('하루 한 번, 탐험 재료 1개를 건넬 수 있어요.','Give one expedition material per day.')}</p>
   <div role="radiogroup" aria-label="${tripCopy('선물할 재료','Gift material')}" data-card-surface="group">${choices}</div>
-  ${route}<p id="giftWarning" class="help-text" role="status">${j.stock.every(n=>n<1)?tripCopy('탐험이나 작은 상점에서 재료를 모을 수 있어요.','Collect materials on expeditions or in the little shop.'):''}</p>
-  <button id="giftConfirm" class="button primary full" type="submit" disabled>${tripCopy('재료 1개 선물하기','Give 1 material')}</button>
+  ${empty?`<p class="help-text">${tripCopy('선물할 재료가 없어요. 탐험이나 작은 상점에서 모을 수 있어요.','No gift materials yet. Collect them on expeditions or in the little shop.')}</p>`:''}
+  ${route}
+  ${empty?(canPlan?'':`<button type="button" class="button secondary full" data-open-adventure>${tripCopy('탐험 수첩 열기','Open expedition journal')}</button>`):
+  `<p id="giftWarning" class="help-text" role="status">${tripCopy('선물할 재료를 골라 주세요.','Choose a material to give.')}</p>
+  <button id="giftConfirm" class="button primary full action-large" type="submit" aria-describedby="giftWarning" disabled>${tripCopy('재료 1개 선물하기','Give 1 material')}</button>`}
+
  </form>`,()=>{
+  if(empty)return;
   const form=$('#giftForm'),confirm=$('#giftConfirm'),warning=$('#giftWarning');
   form.onchange=()=>{const v=form.querySelector(':checked');if(!v)return;const i=Number(v.value);confirm.disabled=false;warning.textContent=reserveWarning(state,i,1)?tripCopy('선물 후 '+(j.stock[i]-1)+'개 남아요. '+destinations[i].furniture+' 제작에는 3개가 필요해요.','After gifting: '+(j.stock[i]-1)+' left. '+displayCopy(destinations[i].furniture)+' needs 3 to craft.'):tripCopy('선물 후 '+(j.stock[i]-1)+'개 남아요.',(j.stock[i]-1)+' left after gifting.');};
   form.onsubmit=async e=>{e.preventDefault();const choice=form.querySelector(':checked');if(!choice||confirm.disabled)return;confirm.disabled=true;const snapshot=structuredClone(state),result=giveStarGift(state,uid,Number(choice.value));if(!result.ok){confirm.disabled=false;return;}if(!await save(true)){state=snapshot;confirm.disabled=false;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}guides.signal('gift',performance.now());render();detail(star.id,uid);
@@ -5275,7 +5283,7 @@ function openFurnitureQuest(id){
  ${owned?`<small class="done">${uiIcon('check')}${tripCopy('획득 완료','Collected')}</small>`:''}</div></div>
  <p class="requirement">${esc(displayCopy(condition))}</p>
  ${next?`<button type="button" class="button primary full action-large" data-card-part="action" ${next[0]}>${esc(next[1])}</button>`:''}
- ${ready?`<button class="button reward full" data-card-part="action" data-claim-furniture="${id}">${hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store')}</button>`:''}
+ ${ready?`<button class="button reward full action-large" data-card-part="action" data-claim-furniture="${id}">${hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store')}</button>`:''}
  </section>`);
  $('.modal-card').classList.add('quest-guide-dialog','furniture-quest-dialog');
 }
@@ -5742,7 +5750,7 @@ function renderThemes(){
   }).join('');
   let action='';
   if(p.claimed)action=`<button class="button secondary full" data-card-part="action" data-theme-decor="${t.id}">${placed?tripCopy('장식 보관하기','Store decoration'):tripCopy('은하계에 다시 놓기','Place in galaxy')}</button>`;
-  else if(p.complete)action=`<button class="button reward full" data-card-part="action" data-claim-theme="${t.id}">${tripCopy('장식 받기','Claim decoration')}</button>`;
+  else if(p.complete)action=`<button class="button reward full action-large" data-card-part="action" data-claim-theme="${t.id}">${tripCopy('장식 받기','Claim decoration')}</button>`;
   else if(pinned)action=`<div class="theme-goal-actions"><button class="button secondary full" data-card-part="action" data-recipe="${recommended}">${esc(displayCopy(getDust(recommended).name))+' · '+recipeActionLabel(getDust(recommended),tripCopy('재료 채우기','Fill in materials'))}</button><button class="text-button" data-clear-target="${recommended}">${tripCopy('목표 해제','Clear goal')}</button></div>`;
   else action=`<button class="text-button" data-collect-target="${recommended}"><span>${esc(getDust(recommended).name)}</span> · <span>${tripCopy('수집 목표로 정하기','Set as my goal')}</span></button>`;
   return `<article id="theme-card-${t.id}" tabindex="-1" class="theme-card${p.claimed?' progress-complete':''}${p.complete&&!p.claimed?' needs-review':''}" data-card-surface="card" style="--theme-color:${t.color}">
@@ -6298,7 +6306,7 @@ function renderOtherSky(day,now){
 function calendarTripAction(){
  if(journal(state).trip)return '';
  const label=tripCopy('별빛 모으러 가기','Explore for starlight');
- return `<button class="button primary full action-large" data-trip-plan="random">${label}</button>`;
+ return `<button class="button secondary full" data-trip-plan="random">${label}</button>`;
 }
 function distantCalendarAction(name,day){
  const story=practiceStories.find(s=>s.name===name);
@@ -6405,7 +6413,7 @@ function completedSkyAction(day){
  const unread=unreadStories(state,collectedChapters(state,day))[0];
  if(unread)return button(`data-month-origin="calendar" data-month-read="${unread.story.id}-${unread.index}"`,tripCopy('이야기 읽기','Read a story'));
  const i=destinations.findIndex((_,k)=>j.blueprints[k]&&!j.crafted[k]&&j.stock[k]>=recipeQuantity);
- if(i>=0)return button(`data-trip-design="${i}"`,tripCopy('제작하러 가기','Go to crafting'));
+ if(i>=0)return button(`data-trip-design="${i}"`,tripCopy('제작 도안 보기','View design'));
  return button('data-sky-collection="stories"',tripCopy('수집 기록 보기','View collection'));
 }
 function renderSkyPlanning(){
@@ -6646,7 +6654,7 @@ function destinationCards(j){
    ${crafted?(missing.length?`<p data-card-part="meta">${tripCopy('남은 탐험 이야기 '+missing.length+'개',missing.length+' expedition stories left')}</p>`:''):`<div class="material-stamps" aria-hidden="true">${Array.from({length:recipeQuantity},(_,slot)=>slot<j.stock[i]?`<span class="filled">${icon(d.materialArt)}</span>`:'<span></span>').join('')}</div>`}
    ${ready||canPrepare?`<div class="theme-prize design-expedition">
    ${ready?`<button type="button" class="button primary full action-large" data-card-part="action" data-trip-craft="${i}">${hasFurnitureSpace(state)?tripCopy('제작하고 놓기','Craft and place'):tripCopy('제작 후 보관','Craft and store')}</button>`:''}
-   ${canPrepare?`<button type="button" class="button primary full" data-card-part="action" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan an expedition to '+displayCopy(d.name)))}</button>`:''}
+   ${canPrepare?`<button type="button" class="button secondary full" data-card-part="action" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan an expedition to '+displayCopy(d.name)))}</button>`:''}
    </div>`: !done&&!j.trip&&!roomResidents(state).some(p=>canSendTo(p,d))?`<p data-card-part="description">${destinationCondition(d)}</p>`:''}</article>`;
   (done?completedCards:activeCards).push(card);
  });
@@ -6770,7 +6778,7 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
  if(tab==='trip'){
   const survey=state.deskRun?`<button class="button secondary full" data-trip-tab="survey">${uiIcon('survey','action-glyph')}${tripCopy('직접 탐사 이어가기','Resume field survey')}</button>`:'';
   const legacy=legacyTravelers(state.adventures.filter(q=>q.end>now));
-  if(tripReady)body=`<section class="trip-report" data-card-surface="surface"><h3 data-card-part="title">${tripCopy('별이 돌아왔어요','A star has returned')}</h3><button data-card-part="action" class="button reward full" data-trip-tab="discover">${tripCopy('귀환 보상 보기','View return rewards')}</button></section>`;
+  if(tripReady)body=`<section class="trip-report" data-card-surface="surface"><h3 data-card-part="title">${tripCopy('별이 돌아왔어요','A star has returned')}</h3><button data-card-part="action" class="button secondary action-accent full" data-trip-tab="discover">${tripCopy('귀환 보상 보기','View return rewards')}</button></section>`;
   body=(state.deskRun&&!ready?survey:'')+body+lumiDistantCard(distantTarget)+(state.deskRun&&ready?survey:'')+legacy;
  }else if(tab==='discover'){
   const rewards=(tripReady?body:'')+legacyTravelers(state.adventures.filter(q=>q.end<=now));

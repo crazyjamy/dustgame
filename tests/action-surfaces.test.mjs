@@ -51,3 +51,14 @@ test('disabled action surfaces and shortage metadata stay readable',()=>{
 test('shop artwork background has no elliptical lighting',()=>{
  assert.match(read('action-surfaces.css'),/#main #shopPanel \.furniture-card \.furniture-picture \{ background: transparent; \}/);
 });
+
+test('return overview navigates, only the claim spends the pending reward',()=>{
+ const src=read('dust.mjs');
+ assert.match(src,/class="button secondary action-accent full" data-trip-tab="discover"/);
+ assert.match(src,/class="button reward full action-large" data-trip-collect/);
+ assert.match(src,/class="button secondary full" data-card-part="action" data-trip-plan=/);
+ assert.match(src,/class="button primary full action-large" data-trip-start=/);
+ const css=read('action-surfaces.css');
+ assert.match(css,/button\.button\.full:is\(\.primary,\.reward,\.action-large\)[^{]+\{\s*min-block-size: var\(--size-action-large\)/);
+ assert.match(css,/button\.text-button:focus-visible\s*\{\s*outline: 2px solid var\(--color-focus\)/);
+});

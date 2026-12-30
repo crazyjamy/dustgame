@@ -3773,12 +3773,13 @@ function expansionReceipt(previous){
   ${link}
  </section>`;
 }
-function currentGalaxyDetails(r,shop=false){
+function currentGalaxyDetails(r,shop=false,hasNext=false){
  const {used,free,away}=starSpaceCounts(r);
  const title=tripCopy('현재 은하계 상세','Current galaxy details');
  const label=shop?'':tripCopy('별 자리 ','Star spaces ')+used+' / '+r.capacity;
  const spaces=[tripCopy('빈자리 '+free,free+(free===1?' free space':' free spaces')),away&&tripCopy('귀환 자리 '+away+'개 포함',away+' reserved for return'),tripCopy('설치물 자리 ','Furniture slots ')+placedCount(state)+' / '+furnitureLimit(r.level),tripCopy('보관함 '+r.storage+'자리',r.storage+' storage spaces'),tripCopy('골드 보상','Gold bonus')+' +'+r.bonus+'%',tripCopy('최고 Lv.100','Max Lv.100')];
  if(!shop)return `<div class="growth-path" data-card-surface="card">
+  ${hasNext?'<div class="galaxy-milestones" aria-hidden="true"><i></i></div>':''}
   <div class="galaxy-current"><header><b data-card-part="title"><span aria-current="step">Lv.${r.level}</span> · ${esc(displayCopy(r.name))}</b><small data-card-part="meta">${label}</small></header>
   <p data-card-part="meta">${spaces.filter(Boolean).join(' · ')}</p></div></div>`;
  return `<details class="ui-disclosure rooms-intro galaxy-current" data-card-surface="row">${disclosureSummary(title,label,true)}<p data-card-part="meta">${spaces.filter(Boolean).join(' · ')}</p></details>`;
@@ -3908,13 +3909,12 @@ function roomListContent(){
  const r=currentRoom(state),next=ROOMS[state.roomLevel];
  const milestone=galaxyMilestone(r,steps);
  const immediate=next&&milestone?.target===next.level;
- const bridge=next?`<div class="galaxy-milestones" aria-hidden="true">${uiIcon('next')}</div>`:'';
  const expansion=next?expansionCard(r,next,steps,true,immediate?milestone:null):'';
  const later=milestone&&!immediate?milestone.html:'';
  const pending=pendingGalaxyRewards();
  const finalStatus=next?'':`<p class="room-map-final" data-card-part="title">${tripCopy('마지막 은하계에 도착했어요','You reached the final galaxy')}</p>`;
  const legacy=state.roomGrowth.legacyRoutes?'<p class="room-legacy-note" data-card-part="meta">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':'';
- const overview=galaxyRewardCards(pending)+currentGalaxyDetails(r)+bridge+expansion+finalStatus+galaxyStoryRows(pending)+later+legacy;
+ const overview=galaxyRewardCards(pending)+currentGalaxyDetails(r,false,!!next)+expansion+finalStatus+galaxyStoryRows(pending)+later+legacy;
  const decor=galaxyDecorations();
  const actions=recordGroup([
   r.level>=styleLevel?storyRow({surface:'row',title:tripCopy('별빛 공방 열기','Open Starlight Studio'),action:'data-studio',icon:'next'}):'',

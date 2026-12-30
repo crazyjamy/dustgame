@@ -82,7 +82,6 @@ try{
    await page.locator('[data-commit-merge]').waitFor();
   }else if(scene==='memory'){
    if(await page.locator('.nari-deck').count())await page.click('.nari-deck > summary');
-   if(await page.locator('.deck-more [data-memory-chapter]').count())await page.click('.deck-more > summary');
    await page.locator('.nari-current-goal [data-memory-chapter="5"]').click();
    await page.locator('.quest-receipt').waitFor();
   }else if(scene==='trip'){

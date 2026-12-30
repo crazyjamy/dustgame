@@ -61,7 +61,7 @@ test('closed deck shows the entire chosen goal and keeps extra actions reachable
  const summary=html.split('</summary>')[0];
  assert.match(summary,/Umbra[\s\S]*data-recipe="soot"[\s\S]*class="nari-deck"[^>]*data-layers="3">[\s\S]*다른 목표 3개/);
  assert.doesNotMatch(summary,/Rosetta|Upgrade|deck-preview|<details open/);
- assert.match(html,/data-recipe="soot"[\s\S]*data-detail="pink"[\s\S]*deck-more[\s\S]*Storage[\s\S]*data-fold-goals/);
- assert.doesNotMatch(html,/goal-row|data-nari-next/);
+ assert.match(html,/data-recipe="soot"[\s\S]*data-detail="pink"[\s\S]*Storage[\s\S]*data-fold-goals/);
+ assert.doesNotMatch(html,/goal-row|data-nari-next|deck-more|guide-more/);
  assert.equal(html.match(/nari-current-goal/g).length,4);
 });

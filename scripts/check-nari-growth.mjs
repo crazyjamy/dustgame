@@ -47,7 +47,6 @@ try{
    const toggle=page.locator('.nari-deck:not([open]) > summary');
    if(await toggle.isVisible())await toggle.click();
    card=page.locator('[data-goal="'+action+'"]');
-   if(await card.evaluate(e=>!!e.closest('.deck-more:not([open])')))await click('.deck-more > summary');
    await card.scrollIntoViewIfNeeded();
   };
   const check=async name=>{
@@ -62,7 +61,10 @@ try{
   await preview.waitFor();
   assert.equal(await page.locator('.nari-current-goal:visible').count(),1);
   await show('clue');
-  assert.equal(await page.locator('.nari-current-goal:visible').count(),3);
+  const total=await page.locator('.nari-current-goal').count();
+  assert.ok(total>3);
+  assert.equal(await page.locator('.nari-current-goal:visible').count(),total);
+  assert.equal(await page.locator('.nari-deck details').count(),0);
   await show('discover');
   assert.equal(await card.locator('[data-detail=pink]').count(),1);
   await click('[data-fold-goals]');

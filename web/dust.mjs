@@ -5095,17 +5095,13 @@ function goalPanelContent(){
  }
  const cards=ordered.map(goalCard);
  const {alreadyReward,ringClaim}=cards[0];
- const extra=cards.length-3;
- const renderCards=items=>items.map(c=>c.html).join('');
- const more=extra>0?`<details class="deck-more" data-story-section="guide-more"><summary>${tripCopy('목표 '+extra+'개 더 보기',extra+' more '+(extra===1?'goal':'goals'))}${uiIcon('next')}</summary>
- <div class="deck-list">${renderCards(cards.slice(3))}</div></details>`:'';
  const closeLabel=tripCopy('접기','Collapse');
  const remaining=cards.length-1;
  const currentGoal=!remaining?cards[0].html:`<div class="nari-stack">${cards[0].html}
  <details class="nari-deck" data-story-section="guide-deck" data-layers="${Math.min(3,cards.length)}">
  <summary><span class="deck-closed-label">${tripCopy('다른 목표 '+remaining+'개',remaining+' other '+(remaining===1?'goal':'goals'))}</span>
  <span class="deck-open-label">${tripCopy('다른 목표 접기','Hide other goals')}</span>${uiIcon('next')}</summary>
- <div class="deck-list">${renderCards(cards.slice(1,3))}${more}
+ <div class="deck-list">${cards.slice(1).map(card=>card.html).join('')}
  <button class="text-button" data-fold-goals>${closeLabel}${uiIcon('next')}</button></div></details></div>`;
  const fold=(id,glyph,label,body,value,total,note='')=>body?`<details class="ui-disclosure" data-story-section="guide-${id}">
  <summary class="ui-disclosure-summary"><span class="guide-symbol">${uiIcon(glyph)}</span>
@@ -5132,11 +5128,6 @@ function syncGoalPanel(panel){
  nextGoalDeadline=goalDeadline(Date.now());
  panel.classList.toggle('journey-established',firstSteps(state).every(step=>step.done));
 }
-document.addEventListener('toggle',({target:deck})=>{
- if(!deck.matches?.('.nari-deck')||!deck.isConnected)return;
- const more=deck.querySelector('.deck-more');
- if(!deck.open&&more)more.open=false;
-},true);
 function updateGoalUI(){
  const panel=$('#goalPanel');
  if(!panel)return;

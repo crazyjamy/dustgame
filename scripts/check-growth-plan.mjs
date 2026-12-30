@@ -84,6 +84,7 @@ try{
   await shot('archive');
   await click('.galaxy-archive > summary');
   await path.locator('p').waitFor();
+  assert.equal(await path.locator('p').evaluate(e=>getComputedStyle(e).wordBreak),'keep-all');
   await click('#roomList [data-story-section=galaxy-expansion] > summary');
   await page.locator('#roomList .room-next-unlocks').waitFor();
   await shot('details');

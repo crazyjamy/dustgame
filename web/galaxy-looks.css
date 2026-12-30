@@ -825,5 +825,6 @@
 #modal #roomList .growth-path .galaxy-current > p {
   margin: var(--space-related) 0 0;
   line-height: var(--line-height-160);
-  text-wrap: pretty;
+  word-break: keep-all;
+  text-wrap: balance;
 }

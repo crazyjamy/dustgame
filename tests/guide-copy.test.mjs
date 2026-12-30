@@ -4,7 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 const web=new URL('../web/',import.meta.url);
 const ui=readFileSync(new URL('dust.mjs',web),'utf8');
 test('게임 설명의 엽서 위치는 모은 별의 실제 탭 이름과 같다',()=>{
- const [,ko,en]=ui.match(/\['postcards','mail',tripCopy\('([^']+)','([^']+)'\)\]/);
+ const [,ko,en]=ui.match(/\['postcards',tripCopy\('([^']+)','([^']+)'\)\]/);
  assert.ok(ui.includes(`받은 엽서는 모은 별의 ‘${ko}’에서 다시 볼 수 있어요.`));
  assert.ok(ui.includes(`Find your postcards in Collection → ${en}.`));
 });

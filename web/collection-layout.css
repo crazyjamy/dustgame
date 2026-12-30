@@ -617,7 +617,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  width:var(--space-section);height:var(--space-section);color:var(--color-primary-fixed);
 }
 :is(#main #postcardKindPanel .album-section,#modal #roomList .galaxy-archive) .album-line b {
- font-size:var(--type-item-title);font-weight:var(--type-weight-semibold);overflow-wrap:anywhere;
+ font-size:var(--type-item-title);font-weight:var(--type-weight-bold);overflow-wrap:anywhere;
 }
 :is(#main #postcardKindPanel .album-section,#modal #roomList .galaxy-archive) .album-line [data-icon=next] {
  width:var(--text-title);height:var(--text-title);

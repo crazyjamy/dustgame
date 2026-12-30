@@ -592,7 +592,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 }
 #goalPanel .nari-deck summary::-webkit-details-marker { display:none; }
 #goalPanel .nari-deck > summary {
- position:relative; justify-content:center; gap:var(--space-related);
+ font-size:var(--text-body); font-weight:var(--type-weight-semibold); position:relative; justify-content:center; gap:var(--space-related);
  padding-inline:var(--space-panel); padding-bottom:var(--space-caption);
  background:var(--color-surface-raised); color:var(--color-text-secondary);
  border-radius:var(--radius-flat) var(--radius-flat) var(--radius-card) var(--radius-card);
@@ -805,3 +805,10 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 
 #modal :is(.settings-records, .economy-book section) > p { word-break:keep-all; }
 #modal .life-dialog .empty-life { font-size:var(--text-body); line-height:var(--line-height-160); word-break:keep-all; }
+
+/* 라이선스 목록도 다른 화면과 같은 펼침 줄과 왼쪽 제목을 쓴다. */
+#modal .license-dialog .license-group h3 { text-align:start; }
+#modal .license-dialog .license-item > summary { display:flex; align-items:center; justify-content:space-between; gap:var(--space-action); list-style:none; }
+#modal .license-dialog .license-item > summary::-webkit-details-marker { display:none; }
+#modal .license-dialog .license-item > summary > span { min-width:0; }
+#modal .license-dialog .license-item > summary > .ui-icon { flex:none; width:var(--size-icon-default); height:var(--size-icon-default); }

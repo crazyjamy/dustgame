@@ -43,7 +43,7 @@ test('QA-023 안내 말풍선은 커서가 실제로 움직일 때만 띄워 창
 
 test('UX 14-3 은하계 확장 카드는 한 줄 요약으로 접히고 펼친 상태는 다시 그려도 유지된다',()=>{
  const card=block('function shopGalaxyCard(','\nfunction studioCover');
- assert.match(card,/<details class="shop-galaxy-disclosure" \$\{shopGalaxyOpen\?'open':''\}>/);
+ assert.match(card,/<details class="shop-galaxy-disclosure" data-disclosure="card" \$\{shopGalaxyOpen\?'open':''\}>/);
  assert.match(card,/<summary class="shop-galaxy-line">/);
  assert.ok(card.indexOf('expansionCard(room,next,growthSteps())')>card.indexOf('</summary>'),'결제 버튼은 펼친 영역 안');
  assert.match(src,/let shopGalaxyOpen=false;/);

@@ -183,3 +183,63 @@
   box-shadow: none;
 }
 #modal [data-card-list=cards] > [data-card-item] { padding-inline: var(--space-panel); }
+
+/* 화면 탭은 모두 이 모양 하나를 쓴다: 글자만, 14px, 높이 48px, 같은 밑줄. 상점의 상단 고정과 배경은 shop-compact.css가 맡는다. */
+:is(#main#main, #modal#modal) .page-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-caption);
+  border-bottom: 1px solid var(--color-glass-edge);
+}
+:is(#main#main, #modal#modal) .page-tabs > button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-caption);
+  min-inline-size: 0;
+  min-block-size: var(--size-action-large);
+  margin: 0;
+  padding: var(--space-related) var(--space-caption);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-tab);
+  background: none;
+  box-shadow: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--type-weight-medium);
+  line-height: var(--line-height-150);
+  text-align: center;
+  white-space: normal;
+  word-break: keep-all;
+}
+:is(#main#main, #modal#modal) .page-tabs > button:is([aria-selected="true"], [aria-pressed="true"]) {
+  border-bottom-color: var(--color-accent-highlight);
+  color: var(--color-text-primary);
+  font-weight: var(--type-weight-bold);
+}
+@media (hover: hover) {
+  :is(#main#main, #modal#modal) .page-tabs > button:is([aria-selected="false"], [aria-pressed="false"]):hover {
+    border-bottom-color: var(--color-border-control);
+    color: var(--color-text-primary);
+  }
+}
+@media (min-width: 48rem) {
+  #main#main .page-tabs { gap: var(--space-panel); }
+  #main#main .page-tabs > button { flex-grow: 0; }
+}
+
+/* 펼치는 줄은 두 가지뿐이다. 카드 전체가 펼침 줄이면 data-disclosure="card"(16px·700·최소 56px),
+   카드 안의 한 줄이면 아래 안쪽형(14px·600·최소 44px). 아이콘과 진행 막대가 있으면 내용만큼 높아진다. */
+:is(#main#main, #modal#modal, #modal#modal #roomList[data-compact]) [data-disclosure="card"][data-disclosure] > summary { min-block-size: 3.5rem; }
+:is(#main#main, #modal#modal) [data-disclosure="card"] > summary :is(b, h3) {
+  font-size: var(--type-item-title);
+  font-weight: var(--type-weight-bold);
+}
+:is(#main#main, #modal#modal) :is(.ui-disclosure:not([data-disclosure]), .journey-history, .memory-guide, .license-item, .postcard-about) > summary {
+  min-block-size: var(--size-reading-target);
+  font-size: var(--text-body);
+  font-weight: var(--type-weight-semibold);
+}
+:is(#main#main, #modal#modal) .license-item > summary small { font-size: var(--type-metadata); }

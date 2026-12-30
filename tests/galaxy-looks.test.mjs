@@ -447,7 +447,7 @@ test('설정과 상점에서 같은 성장 카드와 둥근 행을 사용한다'
  const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
  const app=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  assert.equal(app.split('<div id="roomList" data-compact>${roomListContent()}</div>').length-1,2);
- assert.match(app,/<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-plan">/);
+ assert.match(app,/<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-plan" data-disclosure="card">/);
  assert.match(css,/#roomList\[data-compact\] :is\(button,summary\)\[data-card-item\] \{\s*border-radius: var\(--radius-field\)/);
  assert.match(css,/\.expansion-preview \{[^}]*gap: var\(--space-caption\)/);
  assert.match(css,/\.expansion-gains strong \{\s*color: var\(--color-action-primary\)/);

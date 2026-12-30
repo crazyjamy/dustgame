@@ -190,6 +190,7 @@
   --space-caption: .25rem;
   --space-related: .5rem;
   --space-action: .75rem;
+  --space-story-paragraph: .875rem;
   --space-panel: 1rem;
   --space-action-row-outset: var(--space-related);
   --space-section: 1.5rem;

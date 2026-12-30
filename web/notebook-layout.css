@@ -690,17 +690,18 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 :is(#main,#modal) .growth-timeline .chapter-list-row small,
 #main #albumRecords .chapter-list-row small { font-size: var(--text-label); }
 
+#modal .story-reader-page p.story-body { line-height: var(--line-height-175); }
+#modal .observation-note > p.observation-copy { line-height: var(--line-height-185); }
 #modal .story-reader-page p.story-body,
 #modal .observation-note > p.observation-copy {
   font-size: var(--type-reading);
-  line-height: var(--line-height-185);
   text-align: start;
   word-break: keep-all;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 #modal .story-reader-page .story-body .story-passage { display: block; }
-#modal .story-reader-page .story-body .story-passage + .story-passage { margin-block-start: var(--space-panel); }
+#modal .story-reader-page .story-body .story-passage + .story-passage { margin-block-start: var(--space-story-paragraph); }
 #modal .modal-body .observation-note > h3 {
   font-size: var(--type-item-title);
   margin-block-end: var(--space-action);

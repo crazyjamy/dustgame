@@ -31,6 +31,16 @@ try{
   assert.ok(await page.locator('.modal-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   if(process.env.SHOTS)await page.screenshot({path:resolve(process.env.SHOTS,name+width+locale+'.png')});
  };
+ const checkTypography=async()=>{
+  const metrics=await page.locator('#modal p.story-body').evaluate(body=>{
+   const style=getComputedStyle(body);
+   const gaps=[...body.querySelectorAll('.story-passage + .story-passage')].map(el=>getComputedStyle(el).marginBlockStart);
+   return {font:style.fontSize,line:style.lineHeight,gaps};
+  });
+  assert.equal(metrics.font,'16px');
+  assert.equal(metrics.line,'28px');
+  assert.ok(metrics.gaps.length>0&&metrics.gaps.every(gap=>gap==='14px'),JSON.stringify(metrics));
+ };
  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
  await page.goto(process.argv[2]||'http://design.test/index.html');
  await click('#beginPlaying');
@@ -45,6 +55,7 @@ try{
  await click(row);
  const note=page.locator('#modal .observation-note');
  await note.waitFor();
+ await checkTypography();
  await shot('story');
  const observation=await note.innerText();
  assert.match(observation,/NASA/);
@@ -63,6 +74,7 @@ try{
  await click('#album-category-growth');
  await click('[data-album-entry="1"]');
  await note.waitFor();
+ await checkTypography();
  await page.locator('.modal-body').evaluate(el=>el.scrollTop=el.scrollHeight);
  await shot('album');
  const bottom=(await note.boundingBox());

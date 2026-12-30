@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {resolve,sep} from 'node:path';
 import {existsSync} from 'node:fs';
 import {chromium} from 'playwright-core';
+import {claimFurnitureQuest} from '../web/furniture-quests.mjs';
+import {journal} from '../web/star-trips.mjs';
 import {createState} from '../web/dust-engine.mjs';
 import {PREFS_KEY,defaultPreferences} from '../web/player-settings.mjs';
 
@@ -21,7 +23,9 @@ try{
  const s=createState(Date.now());
  Object.assign(s,{roomLevel:3,adventureCount:1,fairyOwned:true,gold:100});
  Object.assign(s.dusts[0],{xp:4,readStories:[0]});
+ assert.ok(claimFurnitureQuest(s,'rug').ok);
  if(width===320){s.materials.essence.moon=0;s.materials.essence.leaf=0;}
+ if(width!==320)journal(s).stock[0]=2;
  await page.addInitScript(([key,prefs,s])=>{
   localStorage.setItem(key,JSON.stringify(prefs));
   if(!localStorage.getItem('tiny-dust-club-v1'))localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
@@ -30,11 +34,24 @@ try{
  const shot=async name=>{
   await page.waitForTimeout(300);
   assert.ok(await page.locator('.modal-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  const actions=await page.locator('#modal button.button.full:visible').evaluateAll(items=>items.map(el=>{
+   const r=el.getBoundingClientRect(),style=getComputedStyle(el);
+   return {text:el.innerText,h:r.height,font:style.fontSize,large:el.matches('.primary,.reward,.action-large'),overflow:el.scrollWidth-el.clientWidth};
+  }));
+  for(const a of actions){
+   assert.ok(a.h>=(a.large?48:44)&&a.font==='14px'&&a.overflow<=1,JSON.stringify({width,locale,name,a}));
+  }
   if(process.env.SHOTS)await page.screenshot({path:resolve(process.env.SHOTS,name+width+locale+'.png')});
  };
  await page.goto(process.argv[2]||'http://design.test/index.html');
  await click('#beginPlaying');
  await page.waitForTimeout(650);
+ await click('#roomQuestGuide');
+ await shot('goals');
+ await click('#goalPanel .nari-deck > summary');
+ assert.equal(await page.locator('.deck-list .nari-current-goal > .primary').count(),0);
+ await shot('more');
+ await click('#modal .close');
  await click('#adventureDoor');
  await click('.lumi-options summary');
  const choices=page.locator('.lumi-options [data-trip-plan]');
@@ -59,6 +76,23 @@ try{
  await page.locator('.room-dust[data-dust="1"]').tap({force:true});
  await click('#dustPopup [data-detail]');
  await shot('profile');
+ await click('[data-star-gift="1"]');
+ await page.waitForSelector('#giftForm');
+ await shot('gift');
+ if(width===320){
+  assert.equal(await page.locator('#giftConfirm').count(),0);
+  await click('#giftForm [data-open-adventure]');
+  await page.waitForSelector('.trip-book');
+  await click('#modal .close');
+  await page.waitForTimeout(450);
+  await page.locator('.room-dust[data-dust="1"]').tap({force:true});
+  await click('#dustPopup [data-detail]');
+ }else{
+  assert.ok(await page.locator('#giftConfirm').isDisabled());
+  await click('#giftForm input:enabled');
+  assert.ok(await page.locator('#giftConfirm').isEnabled());
+  await click('#modal [data-story-back]');
+ }
  await click('[data-star-growth]');
  await shot('growth');
  const recipe=page.locator('.star-growth-body [data-recipe="crumb"]');
@@ -99,6 +133,7 @@ try{
  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
  assert.ok(!after.collectionBook.target&&!after.pending);
  assert.equal(after.sparkles,s.sparkles);
+ assert.equal(journal(after).stock[0],width===320?0:2);
  assert.deepEqual(errors,[]);
  console.log('PASS',width,locale);
  await page.close();

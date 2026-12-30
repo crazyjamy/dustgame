@@ -49,7 +49,7 @@ export function journeyCard(s,journey,goal,t,esc){
   done===3?t('첫 이야기를 읽으면 행성 고리가 열려요.','Read the story to unlock the Planet Ring.'):''):
   done===2?t('별이 돌아왔어요. 선물을 확인해요!','Your star is back with gifts!'):done===1?t('창을 닫아도 탐험은 계속돼요.','The expedition continues even while the game is closed.'):
   t('수첩에서 탐험할 별을 골라요.','Choose a star in the journal.');
- const button=`<button class="button full ${claim?'reward':'primary'}" data-card-part="action" ${action} ${pending?'disabled':''}>${esc(cta)}</button>`;
+ const button=`<button class="button full action-large ${claim?'reward':'primary'}" data-card-part="action" ${action} ${pending?'disabled':''}>${esc(cta)}</button>`;
  const timer=journey.end?`<span data-return-time="${journey.end}">${timeLeft(journey.end,Date.now(),t)}</span> `:'';
  const later=!story&&done===1?`<button class="text-button detail-link journey-later" data-close-modal>${t('은하계로 돌아가기','Back to the galaxy')}</button>`:
   claim&&!s.adventureCount?`<button class="text-button detail-link journey-later" data-open-adventure>${t('먼저 탐험하기','Explore first')}</button>`:'';

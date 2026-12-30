@@ -121,6 +121,38 @@
 }
 #collectionPanel .design-expedition :is(h3,h4,p,ul,button) { margin-block: 0; }
 
+#modal .star-detail:has(.travel-origin) .compact-name h2 {
+  max-width: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#modal .travel-origin {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-related);
+  text-align: start;
+}
+#modal .travel-origin .furniture-art { width: 4em; height: 4em; }
+#modal .travel-origin h3 { margin: 0; font-size: var(--text-body-large); }
+#modal .travel-origin p {
+  margin: var(--space-caption) 0 0;
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-160);
+  text-wrap: pretty;
+}
+#modal .travel-origin + .chapter-list-row { margin-block: var(--space-panel); }
+#modal .travel-origin + .chapter-list-row > .record-art { flex: none; }
+#modal .travel-origin + .chapter-list-row > span + span { flex: 1; min-width: 0; }
+#modal .travel-unlock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-caption);
+  color: var(--color-text-secondary);
+  margin: var(--space-related) 0;
+}
+#modal .travel-unlock .ui-icon { width: var(--size-icon-small); height: var(--size-icon-small); }
 #modal .travel-guide {
   display: grid;
   gap: var(--space-section);
@@ -129,20 +161,17 @@
   background: var(--color-surface-panel);
   text-align: start;
 }
-#modal .travel-guide section,
 #modal .travel-guide ul { display: grid; gap: var(--space-action); }
 #modal .travel-guide :is(h3, p, dl, dd, ul) { margin: 0; }
-#modal .travel-guide h3 { font-size: var(--text-body-large); }
 #modal .travel-guide dl {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--space-caption) var(--space-related);
   font-size: var(--text-body);
 }
-#modal .travel-guide dt,
-#modal .travel-guide section p { color: var(--color-text-secondary); }
+#modal .travel-guide dt { color: var(--color-text-secondary); }
 #modal .travel-guide ul { padding-inline-start: 1.2em; }
-#modal .travel-guide + .chapter-list-row { margin-block: var(--space-section); }
+#modal .travel-guide:has(+ .journey-cue) { margin-bottom: var(--space-panel); }
 
 #collectionPanel .design-heading { flex: 1; min-width: 0; }
 #collectionPanel .design-name {

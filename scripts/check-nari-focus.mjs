@@ -56,7 +56,7 @@ try{
   await page.waitForTimeout(reduced?200:650);
   const info=await page.locator('#goalPanel').evaluate(el=>{
    const body=el.closest('.modal-body'),bounds=body.getBoundingClientRect();
-   const buttons=el.querySelectorAll(':scope > section > button:is(.primary,.reward)');
+   const buttons=el.querySelectorAll(':scope > section > button:is(.primary,.reward), :scope > .nari-deck > summary');
    const button=buttons[0],r=button.getBoundingClientRect();
    return {buttons:buttons.length,top:Math.round(r.top-bounds.top),space:Math.round(bounds.bottom-r.bottom),
     height:Math.round(r.height),overflow:body.scrollWidth-body.clientWidth,scroll:body.scrollTop,label:button.innerText};
@@ -79,8 +79,10 @@ try{
    await page.locator('#modal.hidden').waitFor({state:'attached'});await page.waitForFunction(()=>document.activeElement.id==='glowTrigger');
   }else if(scene==='pair'){
    await page.locator('#goalPanel [data-next-goal]').click();
-   await page.locator('[data-confirm-merge]').waitFor();
+   await page.locator('[data-commit-merge]').waitFor();
   }else if(scene==='memory'){
+   if(await page.locator('.nari-deck').count())await page.click('.nari-deck > summary');
+   if(await page.locator('.deck-more [data-memory-chapter]').count())await page.click('.deck-more > summary');
    await page.locator('.nari-current-goal [data-memory-chapter="5"]').click();
    await page.locator('.quest-receipt').waitFor();
   }else if(scene==='trip'){

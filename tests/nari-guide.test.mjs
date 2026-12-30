@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
 const part=(a,b)=>source.slice(source.indexOf('function '+a+'('),source.indexOf('function '+b+'('));
-function render(goal,rewards={},state={},goals=[],nariChoice=null){
+function render(goal,rewards={},state={},goals=[]){
  const ctx={state,readyMissionRewards:()=>({count:0,furniture:[],chapters:[],wishes:[],...rewards}),
- nextGoal:()=>goal,esc:t=>t,tripCopy:t=>t,uiIcon:()=>"",icon:()=>'',storyParagraph:t=>t,firstJourney:()=>null,growthGoals:()=>goals,nariChoice,growthView:()=>({}),ornamentArt:null,themeArt:null,homecomingMobileArt:null,displayCopy:t=>t,memoryProgress:()=>({pieces:0}),
+ nextGoal:()=>goal,esc:t=>t,tripCopy:t=>t,uiIcon:()=>"",icon:()=>'',storyParagraph:t=>t,firstJourney:()=>null,growthGoals:()=>goals,growthView:()=>({}),ornamentArt:null,themeArt:null,homecomingMobileArt:null,displayCopy:t=>t,memoryProgress:()=>({pieces:0}),
  hasFurnitureSpace:()=>true,furnitureArt:()=>'',taskRowGroup:rows=>rows.join(''),wishRow:()=>'<button data-claim-wish></button>',
  dailyWishesContent:rows=>rows.length?'remaining:'+rows.length:'',shelterTutorialCard:()=>'',sparkleTask:()=>({cta:'별 쓰다듬기'}),
  ROOMS:[{cost:30,goldCost:100}],roomCostText:()=> 'cost'};
@@ -45,23 +45,23 @@ test('Chosen goals stay ahead of a separate return link during the visit',()=>{
  const ready={action:'return',title:'Back',cta:'View rewards',attr:'data-open-adventure'};
  const clue={action:'clue',chosen:true,title:'My clue',cta:'Meet'};
  const task={action:'upgrade',title:'Upgrade',cta:'View upgrade'};
- const panel=(choice,goals=[ready,clue,task])=>render(task,{},{},goals,choice);
- assert.match(panel(),/My clue[\s\S]*data-nari-next="upgrade"[\s\S]*data-open-adventure>View rewards/);
- assert.match(panel('upgrade'),/Upgrade[\s\S]*data-nari-next="clue"[\s\S]*View rewards/);
- assert.doesNotMatch(panel('upgrade',[clue,task]),/View rewards/);
- assert.match(panel('gone'),/My clue/);
- assert.match(panel(null,[ready,task]),/Back/);
- assert.equal(panel(null,[ready,task]).match(/data-open-adventure/g).length,1);
+ const panel=(goals=[ready,clue,task])=>render(task,{},{},goals);
+ assert.match(panel(),/My clue[\s\S]*data-goal="upgrade"[\s\S]*data-open-adventure>View rewards/);
+ assert.doesNotMatch(panel([clue,task]),/View rewards/);
+ assert.match(panel([ready,task]),/Back/);
+ assert.equal(panel([ready,task]).match(/data-open-adventure/g).length,1);
+ assert.doesNotMatch(panel([clue]),/nari-deck/);
 });
 
-test('one upper goal at a time, even with a reward and a different suggested star',()=>{
+test('closed deck previews only the chosen goal and keeps extra actions reachable',()=>{
  const reward={action:'upgrade',title:'Upgrade',cta:'Upgrade'};
  const clue={action:'clue',chosen:true,title:'Umbra',cta:'Meet',attr:'data-recipe="soot"'};
  const suggestion={action:'discover',title:'Rosetta',cta:'Clues',attr:'data-detail="pink"'};
- const panel=choice=>render(reward,{}, {},[reward,clue,suggestion],choice);
- assert.match(panel(),/Umbra[\s\S]*data-recipe="soot"/);
- assert.doesNotMatch(panel(),/Rosetta|goal-row/);
- assert.match(panel('discover'),/Rosetta[\s\S]*data-detail="pink"/);
- assert.doesNotMatch(panel('discover'),/Umbra|goal-row/);
- assert.equal(panel('discover').match(/nari-current-goal/g).length,1);
+ const html=render(reward,{}, {},[reward,clue,suggestion,{action:'storage',title:'Storage'}]);
+ const summary=html.split('</summary>')[0];
+ assert.match(summary,/class="nari-deck"[^>]*data-layers="3">[\s\S]*Umbra/);
+ assert.doesNotMatch(summary,/Rosetta|Upgrade|<button|<details open/);
+ assert.match(html,/data-recipe="soot"[\s\S]*data-detail="pink"[\s\S]*deck-more[\s\S]*Storage[\s\S]*data-fold-goals/);
+ assert.doesNotMatch(html,/goal-row|data-nari-next/);
+ assert.equal(html.match(/nari-current-goal/g).length,4);
 });

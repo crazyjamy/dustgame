@@ -61,6 +61,7 @@ const jobs=[];for(const lang of ['ko','en'])jobs.push(
  ['laterFound',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');}],
  ['laterFull',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');
   // 은하계만 찼을 때 나리의 버튼으로 재료 창에 가고, 만난 별은 보관함으로 간다.
+  if(await p.locator('.nari-deck').count())await p.tap('.nari-deck > summary');
   assert.match(await p.locator('#goalPanel').innerText(),lang==='ko'?/새 별은 보관함에서 지내요/:/Your new star will stay in storage/);
   const n=(await h.read()).dusts.length;await p.locator('#goalPanel [data-recipe=soot]').first().tap();await p.waitForSelector('#mixContent');await h.snap('2-mix');
   if(await p.locator('[data-bundle]').count())await p.tap('[data-bundle]');await p.tap('#summon:not(:disabled)');

@@ -46,8 +46,13 @@ try{
   await page.goto(process.argv[2]||'http://design.test/index.html');
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
   const click=async s=>page.locator(s).first().click();
-  const card=page.locator('.nari-current-goal');
+  let card;
   const check=async name=>{
+   const action=({chapter:'room-chapter',ready:'room-chapter',last:'memory',theme:'theme-ready'})[name];
+   card=page.locator('[data-goal="'+action+'"]');
+   if(await page.locator('.nari-deck:not([open])').count())await click('.nari-deck > summary');
+   if(await card.evaluate(e=>!!e.closest('.deck-more:not([open])')))await click('.deck-more > summary');
+   await card.scrollIntoViewIfNeeded();
    await page.waitForTimeout(500);
    console.log(width,name,(await card.innerText()).replaceAll('\n',' '));
    assert.equal(await card.evaluate(e=>e.scrollWidth-e.clientWidth),0);

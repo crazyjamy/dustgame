@@ -36,10 +36,10 @@ async function check([width,locale,full=false]){
  await page.waitForTimeout(800);
  if(await page.locator('#beginPlaying').isVisible())await click('#beginPlaying');
  await click('#roomQuestGuide');
- // Nari's own card, reached with the existing "Another task" button.
- const card=page.locator('.nari-current-goal'),find=async selector=>{
+ const card=page.locator('[data-goal=repeat]'),find=async selector=>{
   let steps=0;
-  while(steps<9&&!await card.locator(selector).count()){await click('[data-nari-next]');steps++;}
+  if(await page.locator('.nari-deck:not([open])').count()){await click('.nari-deck > summary');steps++;}
+  if(await page.locator('.deck-more:not([open]) [data-goal=repeat]').count()){await click('.deck-more > summary');steps++;}
   assert.equal(await card.locator(selector).count(),1,selector);
   return steps;
  };
@@ -48,7 +48,7 @@ async function check([width,locale,full=false]){
  await fits();await page.waitForTimeout(300);await shot(full?'full':'today');
  if(full){
   assert.match(await card.innerText(),locale==='ko'?/다른 별을 보관해 자리를 만들어요/:/Store another star to make room/);
-  await click('.nari-current-goal [data-open-storage]');
+  await click('[data-goal=repeat] [data-open-storage]');
   await page.locator('#storagePanel').waitFor();
   assert.deepEqual(errors,[]);
   console.log('OK',width,locale,'full galaxy, steps',steps);

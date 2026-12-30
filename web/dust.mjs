@@ -6931,6 +6931,9 @@ document.addEventListener('click',async e=>{
   const story=credited?.story||(selectedObservation?practiceStories.find(x=>x.id===skyTarget):null);
   const progress=(!chosenTrip||skyTarget)&&story&&monthStatus(state,story,day);
   const firstReturn=snapshot.adventureCount===0;
+  // A new episode or the last observation point alone may not complete the constellation.
+  const completedSky=completedSkyCount(state,day)>completedSkyCount(snapshot,day);
+  const showLumi=!!traveler&&(firstReturn||first||completedSky);
   const goldGain=state.gold-before.gold;
   const sparkleGain=state.sparkles-before.sparkles;
   const essenceGain=state.materials.essence[essenceId]-before.essence;
@@ -6954,7 +6957,7 @@ document.addEventListener('click',async e=>{
       ${traveler?`<span class="trip-avatar trip-homecoming">${dustPortrait(traveler)}</span>`:''}
       ${friend?`<span class="trip-avatar return-friend">${dustPortrait(friend)}</span>`:''}
       <div><h3 data-card-part="title">${esc(heading)}</h3>${friend?`<small data-card-part="meta">${esc(tripCopy('마중 나온 친구 · ','Welcomed by ')+(friend.nickname||visitorName(friend,tripCopy,displayCopy)))}</small>`:''}</div>
-      ${traveler?icon('keeper','return-guide'):''}
+      ${showLumi?icon('keeper','return-guide'):''}
      </header>
      ${selectedObservation&&collected.seoulObservation?.event?`<p data-card-part="meta">${esc(selectedSkyReason(collected.seoulObservation.event,userPrefs.language==='en'))}</p>`:''}
      ${storyParagraph(tripDiscoveries[quest],true,'return-story')}
@@ -6971,7 +6974,7 @@ document.addEventListener('click',async e=>{
      ${next.hint?`<p data-card-part="description">${esc(next.hint)}</p>`:''}
     </div>`:''}
    </section>`,()=>{
-    if(traveler)panelFairy($('#modal .return-guide'),'return',reaction);
+    if(showLumi)panelFairy($('#modal .return-guide'),'return',completedSky?'complete':reaction);
     if(friend&&!greeted&&!reduced.matches&&!userPrefs.motionReduced&&userPrefs.visualEffects){
      greeted=true;
      greetReturn($('#modal .trip-homecoming'),$('#modal .return-friend'),traveler,friend,motionMs(getComputedStyle($('#modal')),'guide-welcome'));

@@ -541,19 +541,19 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 
 /* Memories: postcards and expandable story categories. */
 #main #collectionPanel .album-filters.postcard-type-switch button {flex:1 1 0}
-#main #postcardKindPanel .album-line {
+:is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line {
  display:flex;align-items:center;gap:var(--space-related);width:100%;box-sizing:border-box;
  min-height:var(--size-reading-target);padding:var(--space-panel);margin:0;
  color:var(--color-text-primary);background:none;border:0;border-radius:var(--radius-button);
  text-align:start;cursor:pointer;font-size:var(--text-body);line-height:var(--line-height-150);
 }
-#main #postcardKindPanel .album-line b,
+:is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line b,
 #main .album-expeditions>b {font-size:var(--text-body-large);font-weight:var(--type-weight-bold)}
-#main #postcardKindPanel .album-line small {margin-inline-start:auto;color:var(--color-text-secondary);white-space:nowrap;font-size:var(--text-body);font-variant-numeric:tabular-nums}
-#main #postcardKindPanel .album-line .ui-icon {flex:none;color:var(--color-action-primary)}
-#main #postcardKindPanel .album-line [data-icon=next] {color:var(--color-text-secondary)}
-#main #postcardKindPanel .album-line [data-icon=gift] {color:var(--color-reward)}
-#main #postcardKindPanel .album-line .unread-dot {background:var(--color-reward);flex:none}
+:is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line small {margin-inline-start:auto;color:var(--color-text-secondary);white-space:nowrap;font-size:var(--text-body);font-variant-numeric:tabular-nums}
+:is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line .ui-icon {flex:none;color:var(--color-action-primary)}
+:is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line [data-icon=next] {color:var(--color-text-secondary)}
+:is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line [data-icon=gift] {color:var(--color-reward)}
+:is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line .unread-dot {background:var(--color-reward);flex:none}
 #storyPostcards {margin-block-end:var(--space-panel)}
 #storyPostcards summary::-webkit-details-marker {display:none}
 #storyPostcards summary [data-icon=next] {margin-inline-start:auto}
@@ -563,7 +563,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main .album-expeditions>b {display:block;margin-block-end:var(--space-related)}
 #main .album-letters {display:grid;gap:var(--space-section);margin-block:var(--space-panel) var(--space-section)}
 #main .album-letters .route-postcards {margin:0}
-#main #albumRecords .album-galaxy-heading {
+:is(#main #albumRecords,#modal #roomList .map-records) .album-galaxy-heading {
  display:flex;
  align-items:center;
  justify-content:space-between;
@@ -573,7 +573,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  font-size:var(--text-body);
  font-variant-numeric:tabular-nums;
 }
-#main #galaxyAlbumRange {
+:is(#main #galaxyAlbumRange,#modal #galaxyMapRange) {
  min-height:var(--size-reading-target);
  max-width:100%;
  border:1px solid var(--color-border-subtle);
@@ -592,63 +592,63 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  content:"";display:block;margin-inline:var(--space-panel);
  border-block-start:1px solid var(--color-card-edge);
 }
-#main #postcardKindPanel .album-section .album-line {
+:is(#main #postcardKindPanel .album-section,#modal #roomList .galaxy-archive) .album-line {
  position:relative;isolation:isolate;background:transparent;gap:var(--space-action);
 }
-#main #postcardKindPanel .album-section .album-line::before {
+:is(#main #postcardKindPanel .album-section,#modal #roomList .galaxy-archive) .album-line::before {
  content:"";position:absolute;z-index:-1;inset:var(--space-related);border-radius:var(--radius-button);pointer-events:none;
 }
-#main #postcardKindPanel .album-section .album-line:is(:focus-visible,:active)::before {background:var(--color-surface-hover)}
+:is(#main #postcardKindPanel .album-section,#modal #roomList .galaxy-archive) .album-line:is(:focus-visible,:active)::before {background:var(--color-surface-hover)}
 @media(hover:hover){
- #main #postcardKindPanel .album-section .album-line:hover::before {background:var(--color-surface-hover)}
+ :is(#main #postcardKindPanel .album-section,#modal #roomList .galaxy-archive) .album-line:hover::before {background:var(--color-surface-hover)}
 }
-#main #postcardKindPanel .album-section .guide-symbol {
+:is(#main #postcardKindPanel .album-section,#modal #roomList .galaxy-archive) .guide-symbol {
  display:grid;place-items:center;flex:none;
  width:var(--size-reading-target);height:var(--size-reading-target);
  border-radius:var(--radius-button);background:var(--color-guide-symbol-surface);
 }
-#main #postcardKindPanel .guide-symbol .ui-icon {
+:is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .guide-symbol .ui-icon {
  width:var(--space-section);height:var(--space-section);color:var(--color-primary-fixed);
 }
-#main #postcardKindPanel .album-section .album-line b {
+:is(#main #postcardKindPanel .album-section,#modal #roomList .galaxy-archive) .album-line b {
  font-size:var(--type-item-title);font-weight:var(--type-weight-semibold);overflow-wrap:anywhere;
 }
-#main #postcardKindPanel .album-section .album-line [data-icon=next] {
+:is(#main #postcardKindPanel .album-section,#modal #roomList .galaxy-archive) .album-line [data-icon=next] {
  width:var(--text-title);height:var(--text-title);
 }
 @media(max-width:22rem){
- #main #postcardKindPanel .album-section .album-line {gap:var(--space-related)}
- #main #postcardKindPanel .album-section .album-line small {font-size:var(--text-label)}
+ :is(#main #postcardKindPanel .album-section,#modal #roomList .galaxy-archive) .album-line {gap:var(--space-related)}
+ :is(#main #postcardKindPanel .album-section,#modal #roomList .galaxy-archive) .album-line small {font-size:var(--text-label)}
 }
-#main #postcardKindPanel .album-line[aria-expanded=true] [data-icon=next] {transform:rotate(90deg)}
-#main #albumRecords {padding:0 var(--space-related) var(--space-related)}
-#main #albumRecords .album-galaxy-heading {padding-inline:var(--space-related);margin-block-end:var(--space-related);gap:var(--space-panel)}
-#main #albumRecords progress {flex:1 1 var(--size-reading-target);min-width:0;width:0;appearance:none;height:var(--space-caption);border:0;border-radius:var(--radius-pill);overflow:hidden;background:var(--color-border-subtle)}
-#main #albumRecords progress::-webkit-progress-bar {background:var(--color-border-subtle)}
-#main #albumRecords progress::-webkit-progress-value {background:var(--color-action-primary);border-radius:var(--radius-pill)}
-#main #albumRecords progress::-moz-progress-bar {background:var(--color-action-primary);border-radius:var(--radius-pill)}
-#main #albumRecords .album-episode small .material-icon {width:var(--space-section);height:var(--space-section)}
-#main #albumRecords .album-episode {
+:is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line[aria-expanded=true] [data-icon=next] {transform:rotate(90deg)}
+:is(#main #albumRecords,#modal #roomList .map-records) {padding:0 var(--space-related) var(--space-related)}
+:is(#main #albumRecords,#modal #roomList .map-records) .album-galaxy-heading {padding-inline:var(--space-related);margin-block-end:var(--space-related);gap:var(--space-panel)}
+:is(#main #albumRecords,#modal #roomList .map-records) progress {flex:1 1 var(--size-reading-target);min-width:0;width:0;appearance:none;height:var(--space-caption);border:0;border-radius:var(--radius-pill);overflow:hidden;background:var(--color-border-subtle)}
+:is(#main #albumRecords,#modal #roomList .map-records) progress::-webkit-progress-bar {background:var(--color-border-subtle)}
+:is(#main #albumRecords,#modal #roomList .map-records) progress::-webkit-progress-value {background:var(--color-action-primary);border-radius:var(--radius-pill)}
+:is(#main #albumRecords,#modal #roomList .map-records) progress::-moz-progress-bar {background:var(--color-action-primary);border-radius:var(--radius-pill)}
+:is(#main #albumRecords,#modal #roomList .map-records) .album-episode small .material-icon {width:var(--space-section);height:var(--space-section)}
+:is(#main #albumRecords,#modal #roomList .map-records) .album-episode {
  display:flex;align-items:center;gap:var(--space-related);width:100%;min-height:var(--size-reading-target);
  background:none;border:0;border-radius:var(--radius-button);padding:var(--space-action) var(--space-related);
  font-size:var(--text-body);line-height:var(--line-height-150);font-weight:var(--type-weight-medium);
  color:var(--color-text-primary);text-align:start;cursor:pointer;
 }
-#main #albumRecords .album-episode:is(:hover,:focus-visible) {background:var(--color-surface-hover)}
-#main #albumRecords .album-episode .unread-dot {flex:none;background:var(--color-reward)}
-#main #albumRecords .album-episode small {
+:is(#main #albumRecords,#modal #roomList .map-records) .album-episode:is(:hover,:focus-visible) {background:var(--color-surface-hover)}
+:is(#main #albumRecords,#modal #roomList .map-records) .album-episode .unread-dot {flex:none;background:var(--color-reward)}
+:is(#main #albumRecords,#modal #roomList .map-records) .album-episode small {
  display:inline-flex;align-items:center;gap:var(--space-caption);margin-inline-start:auto;
  color:var(--color-text-secondary);font-size:var(--text-label);white-space:nowrap;
 }
-#main #albumRecords .album-episode[data-story-reward-ready] small {color:var(--color-reward)}
-#main #albumRecords .album-episode [data-icon=next] {flex:none;color:var(--color-text-secondary)}
-#main #albumRecords .album-episode :not(small)+[data-icon=next] {margin-inline-start:auto}
+:is(#main #albumRecords,#modal #roomList .map-records) .album-episode[data-story-reward-ready] small {color:var(--color-reward)}
+:is(#main #albumRecords,#modal #roomList .map-records) .album-episode [data-icon=next] {flex:none;color:var(--color-text-secondary)}
+:is(#main #albumRecords,#modal #roomList .map-records) .album-episode :not(small)+[data-icon=next] {margin-inline-start:auto}
 #main #albumRecords .album-entries {display:grid;gap:var(--space-related)}
 #main #albumRecords .album-entries > .chapter-list-row {
  width:100%;min-width:0;margin:0;padding:var(--space-action) var(--space-related);
  border:0;border-radius:var(--radius-button);background:transparent;box-shadow:none;
 }
-#main #albumRecords .album-episode + .album-episode {margin-block-start:var(--space-related)}
+:is(#main #albumRecords,#modal #roomList .map-records) .album-episode + .album-episode {margin-block-start:var(--space-related)}
 #main #collectionPanel .sky-missing ul {padding-block:var(--space-related)}
 #main #collectionPanel .sky-missing li {
  padding-block:var(--space-action);border-color:var(--color-card-edge);

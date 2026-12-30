@@ -608,7 +608,7 @@
 #modal#modal #roomList .growth-path {
   background: radial-gradient(ellipse at top right,color-mix(in srgb,var(--color-action-primary) 24%,transparent),transparent 80%),var(--color-surface-raised);
 }
-#modal #roomList .growth-path small { color: var(--color-action-primary); }
+#modal #roomList .growth-unlock small { color: var(--color-action-primary); }
 #modal#modal #roomList .galaxy-plan > .room-decades {
   padding: var(--space-related) var(--space-panel);
   margin: var(--space-related) 0 0;
@@ -662,13 +662,13 @@
   color: var(--color-reward);
   background: color-mix(in srgb,var(--color-reward) 10%,var(--color-surface-page));
 }
-#modal #roomList :is(.growth-prize,.growth-path) svg:not(.ui-icon) {
+#modal #roomList :is(.growth-prize,.growth-unlock) svg:not(.ui-icon) {
   display: block;
   width: 40px;
   height: 40px;
   flex-shrink: 0;
 }
-#modal #roomList :is(.growth-prize,.growth-path) b {
+#modal #roomList :is(.growth-prize,.growth-unlock) b {
   display: block;
   margin-block-start: var(--space-caption);
   font-size: var(--type-item-title);
@@ -676,45 +676,38 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-#modal #roomList :is(.growth-prize,.growth-path) small {
+#modal #roomList :is(.growth-prize,.growth-unlock) small {
   display: block;
 }
-#modal #roomList .growth-path > div {
+#modal #roomList .growth-unlock {
   display: flex;
   align-items: center;
-  gap: var(--space-related);
+  gap: var(--space-action);
+  text-align: start;
 }
-#modal #roomList .growth-path .galaxy-milestones {
-  gap: 0;
-  margin-top: var(--space-action);
-  justify-content: space-between;
-  font-size: var(--text-label);
-  color: var(--color-text-secondary);
+#modal #roomList .galaxy-expansion .growth-unlock {
+  padding-block: var(--space-related) var(--space-action);
+  border-block-start: 1px solid var(--color-border-subtle);
 }
-.galaxy-milestones span { position: relative; flex: 1; text-align: center; }
-.galaxy-milestones span::before {
+#modal #roomList .galaxy-milestones {
+  display: grid;
+  justify-items: center;
+  margin-block: calc(-1 * var(--space-panel));
+  color: var(--color-action-primary);
+  pointer-events: none;
+}
+#modal #roomList .galaxy-milestones::before {
   content: "";
-  display: block;
-  margin: 0 auto var(--space-related);
-  width: 10px;
-  height: 10px;
-  border-radius: var(--radius-circle);
+  width: 2px;
+  height: var(--space-panel);
   background: currentColor;
 }
-.galaxy-milestones span:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 4px;
-  left: calc(50% + 5px);
-  width: calc(100% - 10px);
-  height: 2px;
-  background: var(--color-border-subtle);
+#modal #roomList .galaxy-milestones .ui-icon {
+  width: var(--space-panel);
+  height: var(--space-panel);
+  margin-block-start: calc(-1 * var(--space-action));
+  transform: rotate(90deg);
 }
-.galaxy-milestones :is(.past,.now) { color: var(--color-action-primary); }
-.galaxy-milestones .past:not(:last-child)::after { background: currentColor; }
-.galaxy-milestones .now::before { box-shadow: 0 0 8px currentColor; }
-.galaxy-milestones .goal { color: var(--color-reward); }
-.galaxy-milestones .goal::before { border-radius: var(--radius-flat); transform: rotate(45deg); }
 #modal#modal #roomList .growth-prices > button {
   height: 100%;
   padding-block: var(--space-related);
@@ -735,39 +728,24 @@
 #modal#modal #roomList[data-compact] .growth-prices button small {
   font-size: var(--text-label);
 }
-#modal#modal #roomList[data-compact] .growth-path > div b,
+#modal#modal #roomList[data-compact] .growth-path .galaxy-current b,
 #modal#modal #roomList[data-compact] [data-story-section="galaxy-expansion"] > summary b {
   text-wrap: balance;
   font-size: var(--type-section-title);
   line-height: var(--line-height-140);
 }
-#modal#modal #roomList .growth-path > div:first-of-type { gap: var(--space-action); }
 #modal#modal #roomList .growth-prices button > span { word-break: keep-all; }
 #modal#modal #roomList .chapter-list-row b { font-size: var(--type-item-title); }
 #modal#modal #roomList :is(.gl-goals,.room-next-unlocks,.room-chapter-body > p) {
   font-size: var(--text-body);
   line-height: var(--line-height-160);
 }
-#modal #roomList .galaxy-milestones span { min-width: 0; white-space: nowrap; }
-#modal #roomList .galaxy-milestones :is(.goal,.now) { font-weight: var(--type-weight-bold); }
-/* Long runs retain every dot and reserve labels for the current and target levels. */
-#modal #roomList .galaxy-milestones:has(> :nth-child(6)) :is(.past,.future) { visibility: hidden; }
-#modal #roomList .galaxy-milestones span::before,
-#modal #roomList .galaxy-milestones span::after { visibility: visible; }
-#modal #roomList .galaxy-milestones:has(> :nth-child(6)) { padding-inline: var(--space-panel); }
-#modal #roomList .galaxy-milestones:has(> :nth-child(6)) span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-#modal #roomList .galaxy-archive > summary > span {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-caption);
-}
-#modal #roomList .growth-path .furniture-art {
+#modal #roomList .galaxy-archive > summary { list-style: none; }
+#modal #roomList .galaxy-archive > summary::-webkit-details-marker { display: none; }
+#modal #roomList .galaxy-archive > summary::after { content: none; }
+#modal #roomList .galaxy-archive[open] > summary [data-icon=next] { transform: rotate(90deg); }
+#modal#modal #roomList > .galaxy-stories { padding: 0; gap: 0; }
+#modal #roomList .growth-unlock .furniture-art {
   stroke: var(--color-action-primary);
   stroke-width: 1.5;
   --furniture-highlight: color-mix(in srgb,var(--color-action-primary) 22%,transparent);
@@ -777,7 +755,6 @@
   #modal:lang(en) #roomList .growth-prize > button { grid-column: 1 / -1; width: 100%; }
 }
 @media (max-width: 374px) {
-  #modal #roomList .galaxy-milestones:has(> :nth-child(5)) .past { visibility: hidden; }
   #modal#modal #roomList .growth-prize { grid-template-columns: auto minmax(0,1fr); }
   #modal #roomList .growth-prize > button { grid-column: 1 / -1; width: 100%; }
 }
@@ -805,15 +782,15 @@
   font-size: var(--text-label);
   color: var(--color-text-secondary);
 }
-#modal#modal #roomList[data-compact] .growth-path > .galaxy-current {
-  margin-block: calc(-1 * var(--space-related)) var(--space-action);
-  border-block-end: 1px solid var(--color-border-subtle);
-}
-#modal#modal #roomList[data-compact] .growth-path > .galaxy-current > summary {
-  padding-inline: 0;
+#modal #roomList .growth-path .galaxy-current header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-caption) var(--space-action);
 }
 #modal #roomList .growth-path .galaxy-current > p {
-  margin: 0 0 var(--space-action);
+  margin: var(--space-related) 0 0;
   line-height: var(--line-height-160);
+  text-wrap: pretty;
 }
-#modal #roomList .growth-path .galaxy-current summary small { color: var(--color-text-secondary); }

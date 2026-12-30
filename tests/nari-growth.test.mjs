@@ -6,7 +6,8 @@ import {growthGoals} from '../web/nari-growth.mjs';
 import {claimFurnitureQuest} from '../web/furniture-quests.mjs';
 import {readRoomMemory} from '../web/room-memory.mjs';
 import {ROOM_CHAPTERS,hasHomeSpace,hasStorageSpace} from '../web/rooms.mjs';
-import {THEMES} from '../web/collection-book.mjs';
+import {DUSTS} from '../web/dust-data.mjs';
+import {THEMES,materialNeeds} from '../web/collection-book.mjs';
 
 const now=Date.now();
 function player(){
@@ -310,4 +311,55 @@ test('Claims, crafting and a resident story precede discovery without displacing
  s.collectionBook.target=null;
  s.dusts[0].readStories.push(1);
  assert.equal(actions(s)[0],'discover');
+});
+
+test('An unaffordable clue yields to owned materials, then to reading, without changing a pin',()=>{
+ const s=player();
+ s.sparkles=0;s.fairyOwned=false;
+ for(const group of Object.values(s.materials))for(const id in group)group[id]=0;
+ assert.equal(actions(s)[0],'galaxy-story');
+ assert.ok(actions(s).includes('discover'));
+ for(const {key,id,need} of materialNeeds(s,'pink'))s.materials[key][id]=need;
+ const before=structuredClone(s);
+ assert.equal(options(s)[0].attr,'data-detail="pink"');
+ assert.deepEqual(s,before);
+ s.collectionBook.target='soot';
+ assert.equal(options(s)[0].attr,'data-recipe="soot"');
+ s.collectionBook.target=null;s.sparkles=100;
+ assert.equal(options(s)[0].attr,'data-detail="soot"');
+});
+test('After discovery, one remaining star replaces completed observations without duplicating story actions',()=>{
+ const s=player();
+ s.roomLevel=100;
+ s.roomGrowth.read=s.roomGrowth.claimed=ROOM_CHAPTERS.map(c=>c.level);
+ s.roomGrowth.storyRead=Array.from({length:100},(_,i)=>i+1).filter(n=>n%10);
+ s.collectionBook.discovered=DUSTS.map(d=>d.id);
+ s.collectionBook.claimed=THEMES.map(t=>t.id);
+ s.finalObservations=Object.fromEntries(DUSTS.slice(1).map(d=>[d.id,{}]));
+ s.collectionBook.target='soot';
+ const before=structuredClone(s);
+ const next=options(s)[0];
+ assert.equal(next.action,'growth-detail');
+ assert.deepEqual(next.progress,[49,50]);
+ assert.match(next.attr,/data-detail="crumb" data-detail-uid="1"/);
+ assert.deepEqual(s,before);
+ const star=s.dusts[0];
+ star.xp=10;
+ assert.equal(actions(s)[0],'read');
+ assert.ok(!actions(s).includes('growth-detail'));
+ star.readStories=[0,1,2,3,4];
+ assert.equal(actions(s)[0],'farewell');
+ s.finalObservations.crumb={};
+ assert.ok(!actions(s).includes('farewell'));
+ assert.ok(actions(s).includes('galaxy-complete'));
+ s.roomGrowth.storyRead.pop();
+ assert.equal(actions(s)[0],'galaxy-story');
+ assert.ok(!actions(s).includes('galaxy-complete'));
+ s.roomGrowth.storyRead.push(99);
+ s.roomGrowth.claimed=s.roomGrowth.claimed.slice(0,-1);
+ assert.equal(actions(s)[0],'room-chapter');
+ assert.ok(!actions(s).includes('galaxy-complete'));
+ s.roomGrowth.claimed.push(100);
+ s.dusts=[];
+ assert.deepEqual(actions(s),['galaxy-complete','recall']);
 });

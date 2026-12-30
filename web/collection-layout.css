@@ -579,7 +579,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #postcardKindPanel .album-section .guide-symbol {
  display:grid;place-items:center;flex:none;
  width:var(--size-reading-target);height:var(--size-reading-target);
- border-radius:var(--radius-button);background:var(--color-surface-inset);
+ border-radius:var(--radius-button);background:var(--color-guide-symbol-surface);
 }
 #main #postcardKindPanel .guide-symbol .ui-icon {
  width:var(--space-section);height:var(--space-section);color:var(--color-primary-fixed);

@@ -480,10 +480,10 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 #goalPanel .quest-path li.step-now {color:var(--color-text-primary);font-weight:var(--type-weight-bold)}
 #goalPanel :is(.quest-chapters,.quest-path,.quest-supplies) .ui-icon {width:18px;height:18px}
 .quest-supplies li {
- background:var(--color-surface-inset);border-radius:var(--radius-button);padding:var(--space-related) var(--space-caption);
+ background:var(--color-guide-symbol-surface);border-radius:var(--radius-button);padding:var(--space-related) var(--space-caption);
 }
 .quest-supplies li span {position:relative;display:grid;place-items:center}
-#modal #goalPanel .quest-supplies .material-icon {width:36px;height:36px;--furniture-outline:var(--color-quest-lavender);stroke-width:1.5}
+#modal #goalPanel .quest-supplies .material-icon {width:36px;height:36px;--furniture-outline:var(--color-quest-lavender);stroke-width:1.5;opacity:1}
 .quest-supplies .ui-icon {position:absolute;right:-8px;bottom:0;border-radius:var(--radius-circle);background:var(--color-success-surface);color:var(--color-quest-mint)}
 .quest-supplies b {color:var(--color-text-primary)}
 #modal #goalPanel .quest-supplies small {font-size:var(--type-metadata);color:var(--color-quest-mint)}

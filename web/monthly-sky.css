@@ -569,7 +569,7 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #modal .sky-planner :is(h3,h4,p),#modal .sky-plan-detail :is(h3,p),#modal .sky-selected-records h3 {margin:0}
 .sky-plan-recommended {display:grid;min-inline-size:0;}
 .sky-plan-recommended > small {color:var(--color-quest-mint);font-size:var(--text-meta);}
-.sky-plan-disclosure[open] {display:grid;gap:var(--space-action);}
+.sky-plan-content { display:grid; gap:var(--space-panel); padding-top:var(--space-related); min-width:0; }
 .sky-plan-filters {display:flex;gap:var(--space-related);flex-wrap:wrap;align-items:center;min-inline-size:0;}
 .sky-plan-filters .select-field {margin:0;min-inline-size:0;flex:1 1 7rem;}
 .sky-plan-filters select {width:100%;text-overflow:ellipsis;max-inline-size:100%;min-block-size:var(--size-reading-target);}
@@ -594,21 +594,30 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #modal .sky-regions {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:var(--space-action);
-  margin-block-start:var(--space-action);
+  gap:var(--space-caption);
+  padding:var(--space-caption);
+  border-radius:var(--radius-field);
+  background:var(--color-surface-panel);
 }
-#modal .sky-regions button {
+#modal .sky-regions .filter-choice {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:var(--space-caption);
   min-height:var(--size-reading-target);
-  background:transparent;
+  padding:var(--space-caption);
   border:0;
-  border-bottom:2px solid transparent;
+  border-radius:var(--radius-segment);
   color:var(--color-text-secondary);
+  background:transparent;
   font-size:var(--text-body);
 }
-#modal .sky-regions button[aria-pressed=true] {
-  border-color:var(--color-primary-fixed);
+#modal .sky-regions small {font-size:var(--type-metadata)}
+#modal .sky-regions [aria-pressed=true] {
+  background:var(--color-glass-active);
   color:var(--color-text-primary);
-  font-weight:var(--type-weight-bold);
+  font-weight:var(--type-weight-semibold);
 }
 #skySelectedRecords:empty {display:none;}
 .dev-toolbar [data-moa-choice] {
@@ -648,7 +657,7 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #modal .distant-more { display:block; margin-inline:auto; min-block-size:var(--size-reading-target); }
 
 /* Keep dates aligned even when the English name wraps. */
-#modal #skyPlanner .sky-plan-row {gap:var(--space-related);padding:var(--space-related) 0;background:transparent;border-radius:var(--radius-flat)}
+#modal #skyPlanner .sky-plan-row {gap:var(--space-related);padding:var(--space-related) var(--space-action);background:transparent}
 #skyPlanner .sky-plan-row > span {gap:var(--space-caption)}
 #skyPlanner .sky-plan-stats,#skyPlanner .sky-plan-stats span {
  display:flex;align-items:center;gap:var(--space-caption);font-variant-numeric:tabular-nums;
@@ -664,4 +673,9 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #modal #skyPlanner :is(.sky-plan-region,.sky-plan-rows) {padding:0;margin:0;background:transparent;box-shadow:none}
 #modal #skyPlanner [data-first-sky] {display:flex;align-items:center;justify-content:center;gap:var(--space-related);margin:var(--space-related) 0 0;min-height:var(--size-action-large)}
 #modal #skyPlanner .sky-plan-filters {margin:0}
-#modal #skyPlanner :is([data-sky-more],.sky-plan-row):is(:hover,:focus-visible) {background:var(--color-surface-hover)}
+#modal #skyPlanner .sky-plan-rows {display:grid;gap:var(--space-caption)}
+#modal #skyPlanner .sky-plan-rows .sky-plan-row {margin:0}
+#modal #skyPlanner :is([data-sky-more],.sky-plan-row,.filter-choice[aria-pressed=false]):focus-visible {background:var(--color-surface-hover)}
+@media (hover:hover) {
+  #modal #skyPlanner :is([data-sky-more],.sky-plan-row,.filter-choice[aria-pressed=false]):hover {background:var(--color-surface-hover)}
+}

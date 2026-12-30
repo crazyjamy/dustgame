@@ -20,7 +20,7 @@ test('page bodies do not repeat the header back control',()=>{
 
 function harness(){
  const classes=new Set(['hidden']),log=[],stack=[{}];
- let pop;
+ let pop,album=false;
  const dialog={classList:{contains:c=>classes.has(c)},dataset:{}};
  const history={get state(){return stack.at(-1);},pushState:s=>stack.push(s),
   back(){stack.pop();queueMicrotask(()=>pop());}};
@@ -29,10 +29,11 @@ function harness(){
   +ui.slice(ui.indexOf('function endStoryNavigation(){'),ui.indexOf('// Capture the originating control before reading'))
   +ui.slice(ui.indexOf('// The header arrow, Escape'),ui.indexOf('// Opens a page that remembers'))
   +';this.api={stepBack,syncBackStep,releaseBackStep,storyParents};';
- const ctx={$:()=>dialog,history,queueMicrotask,window:{addEventListener:(_,fn)=>pop=fn},
+ const ctx={$:selector=>selector==='#albumRecords'?album:dialog,
+  changeAlbumKind(kind){album=false;log.push(kind);ctx.api.syncBackStep();},history,queueMicrotask,window:{addEventListener:(_,fn)=>pop=fn},
   restoreMemoryOrigin(){},close(){classes.add('hidden');log.push('close');ctx.api.releaseBackStep();}};
  vm.runInNewContext(code,ctx);
- return {...ctx.api,log,stack,open(){classes.delete('hidden');ctx.api.syncBackStep();},close:ctx.close,
+ return {...ctx.api,log,stack,expand(){album=true;ctx.api.syncBackStep();},open(){classes.delete('hidden');ctx.api.syncBackStep();},close:ctx.close,
   browserBack:()=>{history.back();return settle();}};
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
@@ -68,4 +69,16 @@ test('the header close button is end-aligned so its icon meets the content edge'
  assert.match(rule[1],/justify-self:\s*end/);
  assert.match(rule[1],/margin-inline-end:\s*calc\(-1 \* var\(--space-action\)\)/);
  assert.match(css,/#modal \.modal-heading \.story-back \{ margin-inline-start: calc\(-1 \* var\(--space-action\)\); \}/);
+});
+
+test('Back closes the reader, then folds the album without leaving the game',async()=>{
+ const h=harness();
+ h.expand();h.open();
+ assert.equal(h.stack.length,2);
+ await h.browserBack();
+ assert.deepEqual(h.log,['close']);
+ assert.equal(h.stack.length,2);
+ await h.browserBack();
+ assert.deepEqual(h.log,['close','stories']);
+ assert.equal(h.stack.length,1);
 });

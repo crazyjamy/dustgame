@@ -50,7 +50,18 @@ try{
   await progress('2/4');
   await click('[data-next-goal]');
   await click('[data-commit-merge]');
-  await click('#skyMerge [data-chapter]');
+  if(width===375||width===320){
+   await page.waitForSelector('#skyMerge [data-chapter]');
+   await page.reload();
+   await page.waitForTimeout(650);
+   if(await page.locator('#beginPlaying').isVisible())await click('#beginPlaying');
+   await click('#roomQuestGuide');
+   await progress('3/4');
+   const track=page.locator('.nari-track');
+   assert.equal(await track.locator('.journey-history:not([open]) li.is-done').count(),3);
+   await shot('first-read');
+   await click('.nari-track [data-next-goal]');
+  }else await click('#skyMerge [data-chapter]');
   await click('[data-quest-guide=today]');
   await progress('4/4');
   await page.mouse.move(1,1);

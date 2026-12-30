@@ -6463,7 +6463,7 @@ function calendar(){
  <div class="sky-date-picker"><div class="sky-date-actions"><button type="button" class="button secondary sky-today-button" data-sky-day="${now}" ${day===now?'disabled':''}>${tripCopy('오늘','Today')}</button><input type="date" aria-label="${tripCopy('관측 날짜 변경','Change observation date')}" min="0001-01-01" max="9999-12-31" value="${day}" id="skyDate"></div></div>
  <div class="sky-five-days" role="group" aria-label="${tripCopy('관측 날짜','Observation date')}">${cells}</div></div>
  ${renderSkyPlanning()}
- <details class="ui-disclosure sky-compare-toggle" data-story-section="sky-compare">
+ <details class="ui-disclosure sky-compare-toggle" data-story-section="sky-compare" data-disclosure="card" data-card-surface="card">
   ${disclosureSummary(tripCopy('같은 시각, 다른 하늘','Same time, another sky'))}
   ${renderOtherSky(day,now)}
  </details>
@@ -6568,7 +6568,8 @@ function renderSkyPlanning(resultsOnly=false){
  const group=(key,title,items)=>{
   if(!items.length)return recommended?'':`<p data-card-part="description">${tripCopy('이날 관측할 수 있는 별자리가 없어요.','No constellations available on this date.')}</p>`;
   const limit=skyPlanLimits[key];
-  return `<section class="sky-plan-region" data-region="${key}">${recordGroup(items.slice(0,limit).map(skyPlanRow),'sky-plan-rows sky-record-rows','divided')}${items.length>limit?`<button type="button" class="button secondary full action-large" data-sky-more="${key}" aria-label="${esc(title)} · ${tripCopy('더 보기','Show more')} ${limit}/${items.length}">${uiIcon('more')}${tripCopy('더 보기','Show more')} <small>${limit}/${items.length}</small></button>`:''}</section>`;
+  const progress=(limit+(recommended?1:0))+'/'+rows.length;
+  return `<section class="sky-plan-region" data-region="${key}">${recordGroup(items.slice(0,limit).map(skyPlanRow),'sky-plan-rows sky-record-rows','divided')}${items.length>limit?`<button type="button" class="button secondary full action-large" data-sky-more="${key}" aria-label="${esc(title)} · ${tripCopy('더 보기','Show more')} ${progress}">${uiIcon('more')}${tripCopy('더 보기','Show more')} <small>${progress}</small></button>`:''}</section>`;
  };
  const remaining=rows.filter(x=>x.id!==recommended?.id);
  const seoul=tripCopy('서울 하늘','Seoul skies'),distant=tripCopy('먼 하늘','Distant skies');

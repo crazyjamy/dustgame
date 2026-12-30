@@ -40,14 +40,15 @@ export function blueprintCard(destination, {index, discovered, stock, required, 
   const requirements = [name, `Lv.${level} 이상`];
  if (essence) requirements.push(ESSENCES.find(item => item.id === essence).name + ' 정수 별');
  requirements.push(`‘${quests[0]}’ 완료`);
- const clue = discovered ? '' : clueNote(requirements.join(' · '), '도안 단서');
+ // 상태 줄이 이미 ‘미발견 도안’이라 단서에 이름표를 다시 붙이지 않고, 도안을 찾기 전에는 누를 수 없는 제작 버튼도 두지 않는다.
+ const clue = discovered ? '' : `<p class="blueprint-clue" data-card-part="description">${sentenceMarkup(requirements.join(' · '))}</p>`;
   return `<article class="blueprint-card" data-card-surface="card" data-card-layout="action">
     <header><span class="blueprint-art" data-card-part="media" aria-hidden="true">${furnitureArt(art, 1)}</span><div>
       <small data-card-part="meta">${uiIcon(ready ? 'check' : discovered ? 'bag' : 'lock')}${status}</small><h3 data-card-part="title">${escapeText(furniture)}</h3>
     </div></header>
     ${clue}
     ${materialRow}
-    ${craftAction}
+    ${discovered ? craftAction : ''}
   </article>`;
 }
 

@@ -121,6 +121,7 @@
 }
 #main .furniture-grid > .blueprint-card { display: flex; flex-direction: column; }
 #main .furniture-grid > .blueprint-card .recipe-material { margin-block-start: auto; }
+:is(#main, #modal) .blueprint-card .blueprint-clue { margin: 0; font-size: var(--text-body); line-height: var(--line-height-160); word-break: keep-all; color: var(--color-text-secondary); }
 .blueprint-card .material-quantity { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
 :is(#main, #modal) .blueprint-card .button { margin: 0; min-height: var(--size-reading-target); }
 :is(#main, #modal) .blueprint-card .button.action-large { min-height: var(--size-action-large); }

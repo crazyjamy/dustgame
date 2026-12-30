@@ -661,3 +661,10 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #albumRecords .album-entries > .chapter-list-row:is(:hover,:focus-visible) {background:var(--color-surface-hover)}
 #main #collectionPanel > .sky-missing-section:first-child {margin-block-start:0}
 #main #albumRecords :is([data-album-entry],.album-episode) {scroll-margin-block-end:calc(var(--size-reading-target) + var(--space-section))}
+
+/* 진행 숫자는 카드 배경 위에 바로 놓고, 탐험 조건은 재료 칸과 떨어뜨린다. */
+#main #collectionPanel .theme-progress { background:transparent; }
+#collectionPanel .theme-card p { word-break:keep-all; }
+#collectionPanel .theme-prize > .full { margin-block-start:0; }
+#collectionPanel .design-list .theme-card-title + p { margin-block-start:var(--space-related); }
+#collectionPanel .design-condition { margin-block-start:var(--space-action); }

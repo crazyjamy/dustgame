@@ -49,8 +49,10 @@ test('postcard titles, messages, signatures and profile text stay literal', () =
 test('blueprints use the same clue and craft conditions at both entry points', () => {
   for (const [discovered, stock, ready] of [[false,3,false], [true,2,false], [true,3,true]]) {
     const card = blueprintCard(destinations[1], {index:1, discovered, stock, required:recipeQuantity});
-    assert.equal(card.includes('class="journey-cue"'), !discovered);
-    assert.equal(/data-trip-craft="1"[^>]*disabled/.test(card), !ready);
+    assert.equal(card.includes('class="blueprint-clue"'), !discovered);
+    assert.doesNotMatch(card, /도안 단서/);
+    assert.equal(card.includes('data-trip-craft="1"'), discovered);
+    assert.equal(/data-trip-craft="1"[^>]*disabled/.test(card), discovered && !ready);
     assert.ok(card.includes('보유 ' + stock + ' / 필요 3'));
     if (!discovered) assert.ok(card.includes('이슬 정수 별'));
   }

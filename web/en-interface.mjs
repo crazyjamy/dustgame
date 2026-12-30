@@ -735,7 +735,7 @@ export default [
   ["생산 간격", "Production interval"],
   ["지금 받을 양", "Ready now"],
   ["은하계에 쉬는 별이 오면 현재 생산량이 여기에 표시돼요.", "Current production appears when a star settles in your galaxy."],
-  ["50종 기본 생산표 펼치기", "See base rates for all 50 species"],
+  ["50종 기본 생산표", "See base rates for all 50 species"],
   ["설치물 획득 · 업그레이드", "Unlocking and upgrading furniture"],
   ["퀘스트 설치물은 Lv.1로 받아 같은 비용표에 따라 Lv.10까지 강화해요. 제작 설치물은 별도 비용을 사용하고, 귀가의 별모빌은 강화하지 않아요. 회수·재배치는 무료예요.", "Quest furniture starts at Lv.1 and shares an upgrade cost table up to Lv.10. Crafted furniture has separate costs; the Homecoming Star Mobile cannot be upgraded. Storing and placing furniture is free."],
   ["획득 퀘스트", "Unlock quest"],

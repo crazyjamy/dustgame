@@ -6590,19 +6590,24 @@ function travelDetail(i){
  ];
  const open=records.filter(entry=>entry.available).length;
  const name=displayCopy(j.crafted[i]?d.furniture:d.name);
- const ornament=j.crafted[i]?ornamentControls(d.art,level,true):'';
- const caption=tripCopy('열린 이야기 '+open+' / '+records.length,'Stories unlocked '+open+' / '+records.length);
+ const unread=records.filter(entry=>entry.available&&!entry.read).length;
+ const caption=tripCopy(open+' / '+records.length+'편 열림',open+' / '+records.length+' unlocked')
+  +(unread?tripCopy(' · 안 읽음 '+unread+'편',' · '+unread+' unread'):'');
+ const discoveries=records.slice(0,d.quests.length).some(entry=>!entry.available)?destinationDiscoveries(i,j):'';
+ const ornament=!j.crafted[i]?'':level>=2?ornamentControls(d.art,level,true):
+  `<p class="travel-unlock" data-card-part="meta">${uiIcon('lock')}${tripCopy('Lv.2부터 장식 제작 가능','Craft ornaments at Lv.2')}</p>`;
  storyModal('travel-detail',()=>travelDetail(i),esc(name),`
-  <div class="furniture-story-art">${tripFurnitureArt(i,level||1)}</div>
-  <div class="travel-guide">
-   <section><h3>${tripCopy('탐험 정보','Expedition details')}</h3>
-    <dl><dt>${tripCopy('탐험 장소','Destination')}</dt><dd>${esc(displayCopy(d.name))}</dd>
-     <dt>${tripCopy('탐험 재료','Material')}</dt><dd>${esc(displayCopy(d.material))}</dd>
-     <dt>${tripCopy('탐험 조건','Requirements')}</dt><dd>${destinationCondition(d)}</dd></dl>
-    <p>${notes[i]}</p></section>
-   ${destinationDiscoveries(i,j)}
+  <div class="travel-origin">
+   ${tripFurnitureArt(i,level||1)}
+   <div><h3>${esc(displayCopy(j.crafted[i]?d.name:d.furniture))}</h3><p>${notes[i]}</p></div>
   </div>
-  ${storyRow({title:displayCopy('함께 쓴 이야기'),label:caption,action:`data-travel-book="${i}"`,icon:'next'})}
+  ${storyRow({title:displayCopy('함께 쓴 이야기'),label:caption,action:`data-travel-book="${i}"`,icon:'next',artwork:uiIcon('story'),unread:!!unread})}
+  <div class="travel-guide">
+   <dl>${j.crafted[i]&&level>=2?`<dt>${tripCopy('효과','Effect')}</dt><dd>${esc(tripFurnitureEffect(d,level))}</dd>`:''}
+    <dt>${tripCopy('재료','Material')}</dt><dd>${esc(displayCopy(d.material))} · ${tripCopy(j.stock[i]+'개 보유',j.stock[i]+' owned')}</dd>
+    <dt>${tripCopy('탐험 조건','Requires')}</dt><dd>${destinationCondition(d)}</dd></dl>
+   ${discoveries}
+  </div>
   ${ornament}`);
  const title=$('#modalTitle'),identity=title.parentElement;
  identity.classList.add('star-identity');

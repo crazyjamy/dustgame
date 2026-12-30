@@ -1819,15 +1819,18 @@ function mergePreparation(d){
  if(!quote){
   const check=checkMix(state,recipe);
   if(!check.ok)return {html:message(displayCopy(check.message))};
-  return action(t('조합하러 가기','Review recipe'),()=>openMix(recipe),
-   message(t('탄생 재료가 모두 준비됐어요.','All materials are ready.')));
  }
  const names={group:GROUPS,rarity:RARITIES,essence:ESSENCES};
- const rows=quote.needs.map(n=>{
+ const items=quote?quote.needs:materialNeeds(state,d.id);
+ const rows=items.map(n=>{
   const name=displayCopy(find(names[n.key],n.id).name);
-  return `<li>${icon(n.id)}<span>${esc(name)}</span><b>${t(n.missing+'개',String(n.missing))}</b></li>`;
+  const amount=quote?n.missing:n.need;
+  return `<li>${icon(n.id)}<span>${esc(name)}</span><b>${t(amount+'개',String(amount))}</b></li>`;
  }).join('');
- const body=`<div class="merge-needs"><p>${t('부족한 탄생 재료','Missing materials')}</p><ul>${rows}</ul></div>`;
+ const heading=quote?t('부족한 탄생 재료','Missing materials')
+  :uiIcon('check')+t('탄생 재료 준비 완료','Materials ready');
+ const body=`<div class="merge-needs${quote?'':' is-ready'}"><p>${heading}</p><ul>${rows}</ul></div>`;
+ if(!quote)return action(t('조합하러 가기','Review recipe'),()=>openMix(recipe),body);
  const lack=quote.total-state.sparkles;
  if(lack>0)return action(t('반짝이 모으기','Collect sparkles'),()=>sparkleTask().run(),
   body+message(t('구매에 반짝이 '+lack+'개가 더 필요해요.','You need '+lack+' more sparkles.')));

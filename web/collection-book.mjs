@@ -18,11 +18,19 @@ export function initCollection(s){
 }
 export function setCollectionTarget(s,id){if(id!==null&&!DUSTS.some(d=>d.id===id))return false;s.collectionBook.target=id;return true;}
 export function targetDust(s){return DUSTS.find(d=>d.id===s.collectionBook.target)||DUSTS.find(d=>d.id===THEMES.flatMap(t=>t.members).find(id=>!knownDust(s,id)))||DUSTS.find(d=>!knownDust(s,d.id))||null;}
+// Read-only: Nari can preview another star without synchronizing or changing the book.
+export function suggestedStar(s){
+ const target=s.collectionBook.target;
+ const missing=id=>id!==target&&!knownDust(s,id);
+ const near=THEMES.filter(t=>t.members.includes(target));
+ const id=[...near,...THEMES].flatMap(t=>t.members).find(missing);
+ return DUSTS.find(d=>d.id===id)||DUSTS.find(d=>missing(d.id));
+}
 // 핀은 직접 정했고 아직 만나지 못한 별에만 붙는다. 만나고 나면 같은 테마의 다음 별을 추천한다.
 export function nextGoalStar(s){
  const target=s.collectionBook.target,missing=id=>!knownDust(s,id),pinned=!!target&&missing(target);
  const near=target?THEMES.filter(t=>t.members.includes(target)):[];
- const id=pinned?target:[...near,...THEMES].flatMap(t=>t.members).find(missing)||DUSTS.find(d=>missing(d.id))?.id;
+ const id=pinned?target:suggestedStar(s)?.id;
  if(!id)return null;
  const theme=(near.find(t=>t.members.includes(id))||THEMES.find(t=>t.members.includes(id)));
  return {dust:DUSTS.find(d=>d.id===id),pinned,theme:theme?themeProgress(s,theme.id):null};

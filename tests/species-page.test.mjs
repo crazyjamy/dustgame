@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {nextGoalStar,materialNeeds,THEMES} from '../web/collection-book.mjs';
-import {recipeHint} from '../web/dust-life.mjs';
 import {DUSTS,GROUPS,RARITIES,ESSENCES} from '../web/dust-data.mjs';
 import {recipe} from '../web/dust-engine.mjs';
 import {knownDust} from '../web/collection-book.mjs';
@@ -42,17 +41,6 @@ test('핀은 직접 정한 미발견 별에만 붙고, 만난 뒤에는 같은 �
  assert.equal(nextGoalStar(goalState(null,DUSTS.map(d=>d.id))),null);
 });
 
-test('나리의 목표 줄: 핀한 별은 재료를 채우고, 추천만 한 별은 단서를 연다',()=>{
- const run=state=>vm.runInNewContext(block('function goalRow(','let mixJournal')+';goalRow()',
-  {state,nextGoalStar,materialNeeds,recipeHint,tripCopy:x=>x,displayCopy:x=>x,esc:x=>x,speciesPortrait:()=>'',uiIcon:x=>'['+x+']'});
- const pinned=run(goalState('soot',['crumb']));
- assert.match(pinned,/is-pinned[^]*data-recipe="soot"[^]*\[pin\]다음 수집 목표[^]*움브라[^]*작은 이웃들 1\s\/\s5 · 재료 4개 부족[^]*만나러 가기/);
- const suggested=run(goalState(null,['crumb']));
- assert.match(suggested,/data-detail="soot"[^]*추천하는 별/);
- assert.doesNotMatch(suggested,/is-pinned|data-recipe|\[pin\]/,'추천만으로 조합을 알려 주지 않는다');
- assert.equal(run(goalState('soot',['crumb'],{pending:{}})),'');
-});
-
 test('은하계에는 작은 빛 셋만 보이고, 고른 재료는 그 위에 얹힌다',()=>{
  const none={group:'',rarity:'',essence:''},soot={group:'daily',rarity:'rare',essence:'leaf'};
  const run=(state,{selection=none,space=true,placementMode=false,check={ok:true}}={})=>vm.runInNewContext(block('const MIX_PARTS=','function showGlow(')+';glowButton()',
@@ -79,7 +67,7 @@ test('목표를 정해도 보던 화면에 머물고, 따로 있던 별 단서 �
 });
 
 test('조합 재료 창은 상황마다 큰 버튼을 하나만 보여 준다',()=>{
- const run=(check,quote,count,{sparkles=100,full=false,home=true,roomLevel=1}={})=>vm.runInNewContext(block('function mixAction(','// 직접 핀한 별은')+';mixAction(check,quote,count)',
+ const run=(check,quote,count,{sparkles=100,full=false,home=true,roomLevel=1}={})=>vm.runInNewContext(block('function mixAction(','let mixJournal')+';mixAction(check,quote,count)',
   {check,quote,count,state:{sparkles,roomLevel,pending:null},mixFull:()=>full,hasHomeSpace:()=>home,ROOMS:{length:50},tripCopy:x=>x,esc:x=>x,sparkleTask:()=>({cta:'별 쓰다듬기'})});
  const quote={needs:[{missing:1},{missing:3}],gross:27,total:27,discount:0},short={ok:false,reason:'short'};
  const cases=[[run({ok:true},null,0),/id="placeMix" disabled>재료 놓기/],[run({ok:true},null,1),/id="placeMix" >재료 놓기/],[run({ok:false},null,2),/id="placeMix" disabled>/],[run({ok:true},null,3),/id="placeMix" >재료 놓기/],

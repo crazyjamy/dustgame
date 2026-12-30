@@ -3785,7 +3785,7 @@ function expansionCard(r,next,steps,map=false,milestone=galaxyMilestone(r,steps)
  ];
  const unlocks=growthUnlocks(next.level,steps).filter(item=>item!==immediate?.title);
  const story=galaxyStory(next.level);
- unlocks.push(tripCopy('이야기 · ','Story · ')+esc(galaxyStoryTitle(story)));
+ unlocks.push(tripCopy('열리는 이야기 · ','Story unlock · ')+esc(galaxyStoryTitle(story)));
  if(story.chapter)unlocks.push(tripCopy('읽고 받는 보상 · ','Story reward · ')+esc(displayCopy(story.chapter.reward)));
  if(r.name!==target.name)unlocks.unshift(esc(displayCopy(target.name)));
  const items=`<ul class="room-next-unlocks">${unlocks.map(label=>`<li>${label}</li>`).join('')}</ul>`;

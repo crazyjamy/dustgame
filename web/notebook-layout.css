@@ -622,5 +622,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 }
 #modal .trip-return .return-design small { color:var(--color-brand-primary); font-size:var(--text-body); }
 #modal .trip-return .return-design p { width:100%; font-size:var(--text-body); line-height:var(--line-height-160); }
-#modal .trip-return .return-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-related); }
-#modal .trip-return .return-links button { min-height:var(--size-reading-target); max-width:100%; overflow-wrap:anywhere; }
+#modal .trip-return .trip-heading h3 { word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
+#modal .trip-return .return-design .button { margin:var(--space-related) 0 0; }
+#modal .trip-return :is(.return-design,.trip-return-actions) .button.action-large { min-height:var(--size-action-large); font-size:var(--text-body); }
+#modal .trip-return .return-design [role="status"] { display:flex; align-items:center; gap:var(--space-related); min-height:var(--size-reading-target); }

@@ -23,9 +23,16 @@ export function storyParagraph(body, firstRead=false, className='') {
   let content = parts.join('');
   if (className === 'story-body' && parts.length > 2) {
     const passages = [];
-    for (let start = 0; start < parts.length; start += 2) {
-      passages.push(`<span class="story-passage">${parts.slice(start, start + 2).join('')}</span>`);
-    }
+    // Keep a quoted exchange together, including when the segmenter splits it.
+    let start = 0, inQuote = false;
+    sentences.forEach((sentence, i) => {
+      for (const mark of sentence.match(/[“”"]/g) || []) {
+        inQuote = mark === '"' ? !inQuote : mark === '“';
+      }
+      if (i + 1 < parts.length && (i === start || inQuote)) return;
+      passages.push(`<span class="story-passage">${parts.slice(start, i + 1).join('')}</span>`);
+      start = i + 1;
+    });
     content = passages.join('');
   }
   return `<p${classes ? ` class="${escapeText(classes)}"` : ''}>${content}</p>`;

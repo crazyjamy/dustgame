@@ -658,3 +658,65 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 #modal .furniture-quest-detail :is(.requirement,button) {margin:0}
 #modal .furniture-quest-detail .done { display:flex; align-items:center; gap:var(--space-caption); }
 #modal .memory-book .memory-reward {padding:0; text-align:start}
+
+#modal .shared-record-section > header { margin-block-end: var(--space-action); }
+#modal .shared-record-section > header small,
+#modal .shared-book-profile p { font-size: var(--text-label); }
+#modal .shared-story-dialog .growth-step.is-locked .chapter-list-row { min-height: var(--size-reading-target); }
+
+/* Keep the chapter title primary and the unlock condition on one row when it fits. */
+:is(#main,#modal) .growth-timeline .chapter-list-row > span,
+#main #albumRecords .chapter-list-row > span:last-of-type {
+  min-width: 0;
+  gap: var(--space-caption);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+:is(#main,#modal) .growth-timeline .chapter-list-row b,
+#main #albumRecords .chapter-list-row b {
+  font-size: var(--type-item-title);
+  line-height: var(--line-height-150);
+}
+:is(#main,#modal) .growth-timeline .chapter-list-row.is-locked b {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--type-weight-regular);
+}
+:is(#main,#modal) .growth-timeline .chapter-list-row small,
+#main #albumRecords .chapter-list-row small { font-size: var(--text-label); }
+
+#modal .story-reader-page p.story-body,
+#modal .observation-note > p.observation-copy {
+  font-size: var(--type-reading);
+  line-height: var(--line-height-185);
+  text-align: start;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+#modal .story-reader-page .story-body .story-passage { display: block; }
+#modal .story-reader-page .story-body .story-passage + .story-passage { margin-block-start: var(--space-panel); }
+#modal .modal-body .observation-note > h3 {
+  font-size: var(--type-item-title);
+  margin-block-end: var(--space-action);
+}
+#modal .modal-body .observation-note > a[href] {
+  margin-block-start: var(--space-related);
+  font-size: var(--text-body);
+}
+#modal .journal-postcard > header small { margin-block-end: var(--space-related); }
+#modal .journal-postcard > header h3 {
+  margin: 0;
+  font-size: var(--type-section-title);
+  line-height: var(--line-height-150);
+}
+#modal .journal-postcard > p.postcard-body {
+  font-size: var(--type-reading);
+  line-height: var(--line-height-185);
+}
+#modal .journal-postcard > header small,
+#modal .journal-postcard > footer small { font-size: var(--text-label); }
+#modal .journal-postcard > footer { padding-block-start: var(--space-panel); }
+#modal .story-reader-page:has(.observation-note) > .story-page-nav.reader-navigation {
+  margin-block-start: var(--space-related);
+}

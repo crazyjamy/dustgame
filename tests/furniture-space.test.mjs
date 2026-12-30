@@ -1,3 +1,4 @@
+import {uiIcon} from '../web/ui-icons.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState,restore} from '../web/dust-engine.mjs';
@@ -55,8 +56,13 @@ test('Korean and English controls keep storage, removal and the mobile available
  const section=(start,end)=>src.split('function '+start)[1].split('function '+end)[0];
  const code=['furnitureSpaceText','shelfHeader','furnitureMissionRow'].map(name=>'function '+name+section(name,'')).join('\n');
  for(const lang of ['ko','en']){
-  const ui=Function('state','tripCopy','esc','furnitureArt',...Object.keys(slots),code+';return {shelfHeader,furnitureSpaceText,furnitureMissionRow}')(full(),(ko,en)=>lang==='ko'?ko:en,x=>x,()=>'',...Object.values(slots));
+  const ui=Function('state','tripCopy','esc','furnitureArt','uiIcon','displayCopy',...Object.keys(slots),code+';return {shelfHeader,furnitureSpaceText,furnitureMissionRow}')(full(),(ko,en)=>lang==='ko'?ko:en,x=>x,()=>'',uiIcon,x=>x,...Object.values(slots));
   assert.equal(ui.furnitureSpaceText(),(lang==='ko'?'설치물 자리':'Slots')+' 2 / 2');
+  const store=ui.shelfHeader('a','',true,'data-furniture="rug"',2);
+  assert.match(store,/data-icon="storage"/);
+  assert.ok(store.includes('aria-label="a · '+(lang==='ko'?'보관하기':'Store')+'"'));
+  assert.match(ui.shelfHeader('a','',false,'data-memory-decor'),/data-icon="home"/);
+  assert.ok(ui.shelfHeader('a','',false,'data-trip-place="0"',1).includes(lang==='ko'?'>자리 가득 참<':'>No free slots<'));
   assert.match(ui.shelfHeader('a','',false,'data-trip-place="0"',1),/disabled/);
   assert.doesNotMatch(ui.shelfHeader('a','',true,'data-furniture="rug"',2),/disabled/);
   assert.doesNotMatch(ui.shelfHeader('a','',false,'data-memory-decor'),/disabled/);

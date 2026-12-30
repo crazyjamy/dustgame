@@ -1,5 +1,14 @@
 #collectionPanel .sky-archive h2 small{color:var(--color-text-secondary);font-size:var(--type-metadata)}
-#storagePanel .storage-actions [data-take-out]{white-space:nowrap}
+#storagePanel .inventory-shelf-card{gap:0}
+#storagePanel .inventory-card-header{margin-bottom:var(--space-related);flex-wrap:nowrap}
+#storagePanel .inventory-card-identity{min-width:0;overflow-wrap:anywhere}
+#storagePanel .inventory-shelf-card details{border-top:0;margin-top:var(--space-related)}
+#storagePanel .inventory-card-header .button:disabled{flex:none;white-space:nowrap}
+#storagePanel .inventory-card-header .button:enabled,
+#storagePanel .storage-actions [data-take-out]{
+  flex:none;width:var(--size-reading-target);min-height:var(--size-reading-target);padding:0;
+}
+#storagePanel :is(.inventory-card-header .button,[data-take-out]) .ui-icon{width:1.25rem;height:1.25rem}
 #storagePanel .inventory-shelf-card details .shelf-growth{margin-top:var(--space-related)}
 
 #collectionPanel #postcardKindPanel .chapter-list-row b{overflow-wrap:anywhere}

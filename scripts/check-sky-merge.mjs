@@ -9,7 +9,7 @@ async function check(width){
  p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',r=>r.request().method()==='GET'&&r.request().url().startsWith(url)?r.continue():r.abort());
  await p.goto(url,{waitUntil:'domcontentloaded'});
- await p.tap('#beginPlaying');await p.waitForTimeout(650);
+ await p.click('#beginPlaying');await p.waitForTimeout(650);
  const snap=async id=>{if(process.env.CAPTURE_DIR)await p.screenshot({path:process.env.CAPTURE_DIR+'/'+width+'-'+id+'.png'})};
  const fromStorage=process.argv.includes("--stored");
  const s=sceneState(normalizeScene({mode:'merge',star:'crumb',rank:3}));
@@ -25,6 +25,15 @@ async function check(width){
  await p.reload({waitUntil:'domcontentloaded'});await p.waitForTimeout(900);
  const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
  try{
+ await p.tap('.room-dust[data-dust="1"]');
+ await p.tap('[data-open-merge="1"]');
+ const close=p.locator('.merge-heading [data-dismiss-merge]');
+ assert.equal(await close.getAttribute('aria-label'),width===1280?'Close':'닫기');
+ assert.equal(await close.locator('[data-icon="close"]').count(),1);
+ const rect=await close.boundingBox();
+ assert.ok(rect.width>=44&&rect.height>=44);
+ await close.tap();
+ assert.equal(await p.locator('#skyMerge').count(),0);
  await p.tap('.room-dust[data-dust="1"]');
  await p.tap('[data-open-merge="1"]');
  await snap('list');

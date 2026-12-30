@@ -350,9 +350,9 @@ test('only the guide lists all level costs and unlocks, the map keeps earned dec
    }
    assert.match(card(html),/growth-prices/);
    assert.doesNotMatch(html,/growth-balance|보유 재화 보기|View balance/);
-   assert.match(html,/class="growth-path"[^>]*>\s*<div class="galaxy-current"/);
+   assert.match(html,/class="growth-path"[^>]*>\s*<div class="galaxy-milestones"/);
    if(level===3&&t===ko)assert.equal(html.split('열 제어 모듈 획득 임무').length-1,1);
-   assert.match(html,/class="galaxy-milestones"[^>]*>[\s\S]*?<\/div><section class="galaxy-expansion"/);
+   assert.match(html,/class="galaxy-milestones" aria-hidden="true"><i><\/i><\/div>\s*<div class="galaxy-current"[\s\S]*?<\/div><section class="galaxy-expansion"/);
    if(level===3&&t===ko)assert.match(card(html),/열 제어 모듈 획득 임무/);
    assert.ok(html.indexOf('growth-path')<html.indexOf('data-upgrade-room'));
    assert.ok(html.includes('aria-current="step">Lv.'+level+'<'));
@@ -404,7 +404,7 @@ test('growth-map history disclosures use one common chevron and flat rows',()=>{
  assert.match(css,/details\.room-past-chapters > summary > span \{[^}]*flex: 1 1 auto;[^}]*text-align: start;/s);
  assert.match(css,/details\.room-past-chapters > summary::after \{[^}]*content: none;[^}]*display: none;/s);
  const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
- assert.match(html,/galaxy-looks\.css\?v=[^"]+disclosure-qa-shelter-tutorial-nari-story-inset-receipt-cover-edge-rows7-path29"/);
+ assert.match(html,/galaxy-looks\.css\?v=[^"]+disclosure-qa-shelter-tutorial-nari-story-inset-receipt-cover-edge-rows7-path29-ring"/);
 });
 
 test('은하계 성장의 접힘 행은 다른 행과 같은 반응, 여백, 화살표를 쓴다',()=>{
@@ -449,7 +449,7 @@ test('성장 지도는 공통 글자 크기를 유지하고 카드와 행의 간
   assert.ok(css.split('#roomList '+part+' {').slice(1).some(rule=>rule.split('}')[0].includes('font-size: var(--text-body)')),part);
  }
  assert.match(css,/\[data-story-section="galaxy-expansion"\] > summary b \{[^}]*font-size: var\(--type-section-title\)/);
- assert.match(css,/\.galaxy-milestones \.ui-icon \{[^}]*rotate\(90deg\)/);
+ assert.match(css,/\.galaxy-milestones i \{[^}]*animation: galaxy-current-ring/);
 });
 
 test('성장 단계 제목과 펼친 카드 간격은 8px 토큰을 쓰고 구분선 양쪽에 여백을 중복하지 않는다',()=>{

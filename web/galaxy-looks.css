@@ -689,24 +689,57 @@
   padding-block: var(--space-related) var(--space-action);
   border-block-start: 1px solid var(--color-border-subtle);
 }
+/* The track follows the height of the current card, including wrapped text. */
+#modal #roomList .growth-path:has(.galaxy-milestones) {
+  position: relative;
+  overflow: visible;
+  padding-inline-start: calc(var(--space-panel) + var(--space-section));
+}
+#modal #roomList .growth-path + .galaxy-expansion > details > summary > span {
+  padding-inline-start: var(--space-section);
+}
 #modal #roomList .galaxy-milestones {
-  display: grid;
-  justify-items: center;
-  margin-block: calc(-1 * var(--space-panel));
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: calc(var(--space-panel) + var(--space-caption));
+  inset-block-start: calc(var(--space-panel) + var(--type-section-title) * var(--line-height-140) / 2);
+  inset-block-end: calc(-1 * (var(--space-panel) + var(--space-related) + var(--size-action-large) / 2));
+  width: 2px;
   color: var(--color-action-primary);
+  background: linear-gradient(currentColor, color-mix(in srgb,currentColor 28%,transparent));
   pointer-events: none;
 }
-#modal #roomList .galaxy-milestones::before {
+#modal #roomList .galaxy-milestones::before,
+#modal #roomList .galaxy-milestones::after,
+#modal #roomList .galaxy-milestones i {
   content: "";
-  width: 2px;
-  height: var(--space-panel);
+  position: absolute;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  border-radius: var(--radius-pill);
+  width: var(--space-related);
+  height: var(--space-related);
   background: currentColor;
 }
-#modal #roomList .galaxy-milestones .ui-icon {
-  width: var(--space-panel);
-  height: var(--space-panel);
-  margin-block-start: calc(-1 * var(--space-action));
-  transform: rotate(90deg);
+#modal #roomList .galaxy-milestones::before {
+  width: var(--space-action);
+  height: var(--space-action);
+  box-shadow: 0 0 0 var(--space-caption) color-mix(in srgb,currentColor 18%,transparent);
+}
+#modal #roomList .galaxy-milestones::after {
+  inset-block-start: 100%;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  background: var(--color-surface-raised);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion,.simple-effects) #roomList .galaxy-milestones i {
+    animation: galaxy-current-ring var(--motion-story-shimmer) var(--motion-easing-settle) infinite;
+  }
+}
+@keyframes galaxy-current-ring {
+  from { transform: scale(1.5); opacity: .42; }
+  80%, to { transform: scale(3); opacity: 0; }
 }
 #modal#modal #roomList .growth-prices > button {
   height: 100%;

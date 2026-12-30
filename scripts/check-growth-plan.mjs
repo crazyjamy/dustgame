@@ -9,7 +9,7 @@ import {PREFS_KEY,defaultPreferences} from '../web/player-settings.mjs';
 const root=resolve('web');
 const browser=await chromium.launch({channel:'chrome'});
 try{
- for(const [width,locale] of [[474,'ko'],[320,'ko'],[320,'en'],[1280,'en']]){
+ for(const [width,locale] of [[474,'ko'],[375,'ko'],[320,'ko'],[320,'en'],[1280,'en']]){
   const reduced=width===320;
   const page=await browser.newPage({hasTouch:width<500,viewport:{width,height:740},locale,reducedMotion:reduced?'reduce':'no-preference'});
   page.setDefaultTimeout(12000);
@@ -33,7 +33,7 @@ try{
   await page.addInitScript(([key,prefs,s])=>{
    localStorage.setItem(key,JSON.stringify(prefs));
    if(!localStorage.getItem('tiny-dust-club-v1'))localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
-  },[PREFS_KEY,{...defaultPreferences(),language:locale},state]);
+  },[PREFS_KEY,{...defaultPreferences(),language:locale,visualEffects:width!==375},state]);
   await page.goto(process.argv[2]||'http://design.test/index.html');
   const click=s=>page.locator(s).first()[width<500?'tap':'click']();
   await click('#beginPlaying');
@@ -67,7 +67,16 @@ try{
   assert.equal(await path.locator('summary').count(),0);
   assert.equal(await page.locator('#roomList .galaxy-expansion .growth-unlock').count(),1);
   const [top,line,bottom]=await Promise.all(['.growth-path','.galaxy-milestones','.galaxy-expansion'].map(selector=>page.locator('#roomList '+selector).boundingBox()));
-  assert.ok(top.y+top.height<=line.y+1&&line.y+line.height<=bottom.y+1,JSON.stringify({top,line,bottom}));
+  const [current,next]=await Promise.all(['.galaxy-current b','.galaxy-expansion summary b'].map(selector=>page.locator('#roomList '+selector).boundingBox()));
+  assert.ok(Math.abs(line.y-current.y-current.height/2)<3&&Math.abs(line.y+line.height-next.y-next.height/2)<3,JSON.stringify({current,line,next}));
+  assert.ok(line.x+12<Math.min(current.x,next.x)&&top.y+top.height<bottom.y);
+  const ring=await page.locator('.galaxy-milestones').evaluate(e=>({
+   dots:['::before','::after'].map(p=>parseFloat(getComputedStyle(e,p).width)),
+   frames:e.querySelector('i').getAnimations().find(a=>a.animationName==='galaxy-current-ring')?.effect.getKeyframes().map(k=>k.transform)
+  }));
+  assert.ok(ring.dots[0]>ring.dots[1]&&ring.dots[1]>0);
+  if(reduced||width===375)assert.equal(ring.frames,undefined);
+  else assert.ok(ring.frames.includes('scale(1.5)')&&ring.frames.includes('scale(3)'));
   await click('.galaxy-archive > summary');
   await page.locator('.galaxy-archive progress').waitFor();
   assert.equal(await page.locator('.galaxy-archive .album-episode').count(),3);

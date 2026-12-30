@@ -24,7 +24,7 @@ async function run([w,lang]){
  await p.evaluate(()=>document.querySelector('[data-starlight-window]').click());await p.waitForSelector('#windowStoryChoice');await p.waitForTimeout(400);await shot(p,'window');
  assert.equal(await p.locator('#modal :is([data-trip-tab],[data-distant-start],[data-distant-pick])').count(),0);
  assert.ok(await p.locator('#modal .growth-timeline > *').count()===5);await p.locator('#modal .close').tap();
- await p.evaluate(()=>document.querySelector('.app-shell [data-badge]').click());await p.waitForSelector('#modal [data-distant-start]');
+ await p.evaluate(()=>document.querySelector('.app-shell [data-badge]').click());await p.click('[data-trip-mode=observe]');await p.click('[data-trip-region=distant]');await p.waitForSelector('#modal [data-distant-start]');
  assert.equal(await p.locator('#modal [data-trip-tab="sky"]').count(),1);await p.locator('#modal .close').tap();await p.waitForTimeout(400);
  // 대기 시간은 눌러도 아무 창도 열지 않고, 별 선택 창도 닫히지 않는다
  await p.locator('.room-dust').first().tap({force:true});await p.waitForSelector('#dustPopup .compact-income');await p.waitForTimeout(700);

@@ -44,13 +44,21 @@ test('chosen destination preview uses dispatch duration and matching furniture g
  const j=journal(state);j.crafted[1]=true;j.levels[1]=3;j.placed[1]=true;
  const preview=vm.createContext({...ctx,state,journal,tripDuration,tripGold,canSendTo:()=>true,tripButton:()=>'',dustName:()=>'타이탄',disclosureSummary:()=>''});
  vm.runInContext(source.slice(source.indexOf('function destinationDiscoveries('),source.indexOf('function travelDetail(')),preview);
- vm.runInContext(source.slice(source.indexOf('function destinationChoice('),source.indexOf('function lumiDistantCard(')),preview);
+ vm.runInContext(source.slice(source.indexOf('function destinationChoice('),source.indexOf('function openTrips(')),preview);
  const html=vm.runInContext('departureOptions(state.dusts[0],1)',preview);
  assert.match(html,/data-trip-plan="1" aria-pressed="true"/);
- assert.match(html,/data-trip-plan="random" aria-pressed="false"/);
+ assert.doesNotMatch(html,/data-trip-plan="random"/);
  assert.equal((html.match(/aria-pressed="true"/g)||[]).length,1);
  assert.match(html,/소요 시간 43.65초/);
  assert.match(html,/감람석 결정 \+1/);assert.match(html,/골드 \+10/);
+ const random=vm.runInContext('departureRewards(state.dusts[0],null)',preview);
+ const observation=vm.runInContext('departureRewards(state.dusts[0],null,true)',preview);
+ for(const rewards of [random,observation]){
+  assert.match(rewards,/골드 \+5–10/);
+  assert.match(rewards,/탐험 재료 \+1/);
+ }
+ assert.match(random,/새 엽서일 때/);
+ assert.doesNotMatch(observation+html,/새 엽서일 때/);
  assert.ok(depart(state,state.dusts[0],3,'dew',()=>0,100000,1));
  assert.equal(j.trip.end,143650);
  const gold=state.gold;assert.ok(collectTrip(state,j.trip.end));assert.equal(state.gold-gold,10);

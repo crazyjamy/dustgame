@@ -10,7 +10,7 @@ test('the starlight window keeps only observed constellations; trips and the cal
  assert.match(win,/if\(locked\)return toast\(/);
  assert.match(win,/windowStoryChoice/);assert.match(win,/data-month-read/);assert.match(win,/data-month-card/);
  // 원정과 달력은 루미의 탐험 수첩에 그대로 있다.
- assert.match(ui,/const options=!locked&&!busy&&pet\?distantChooser\(\):'';/);
+ assert.match(ui,/observing\?observationPicker\(pet,target,pick\)/);
 });
 test('the gold timer is a label, and the growth and gold guide stays in settings',()=>{
  const income=body('function selectedIncome(','function updateGoldUI(');

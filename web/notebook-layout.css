@@ -4,6 +4,7 @@
   margin-block: var(--space-related);
 }
 #modal .furniture-story-status + .journey-cue { margin-block: 0 var(--space-panel); }
+#modal .furniture-story-rest { margin: var(--space-action) 0 0; font-size: var(--type-metadata); line-height: var(--line-height-150); color: var(--color-text-secondary); }
 #modal .furniture-story-status ~ .growth-timeline { margin-block-start: var(--space-panel); }
 
 #modal .quest-guide-dialog #goalPanel { gap: var(--space-action); }

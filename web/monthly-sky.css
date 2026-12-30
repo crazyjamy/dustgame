@@ -387,6 +387,10 @@
 #modal .sky-view > :is(.sky-calendar,.sky-planner,.detail-link),
 #modal #skySelectedRecords .sky-selected-records {margin-block:0}
 #modal .sky-calendar {padding:0;background:transparent}
+#modal .sky-browse { margin-block-start:var(--space-panel); }
+#modal details.sky-browse.ui-disclosure > summary.ui-disclosure-summary { padding-inline:var(--space-panel); }
+#modal #seoulTrip { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-action); }
+#modal #seoulTrip > :is(h3,p,.button) { margin:0; }
 #modal .sky-browse-body {
   display:grid;
   gap:var(--space-panel);

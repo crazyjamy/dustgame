@@ -43,12 +43,13 @@ test('calendar detail links reuse one shared chevron and figure sizing excludes 
  assert.match(style,/\.sky-day-figure \.detail-link\s*\{[^}]*word-break:keep-all/);
 });
 
-test('daily notes start closed and story counts retain accessible context',()=>{
+test('only the nested comparison note starts open and story counts retain accessible context',()=>{
  const source=read('dust.mjs');
  const calendar=source.slice(source.indexOf('function skyProgress('),source.indexOf('function skyPlanDateLabel('));
  assert.match(calendar,/skyNote\('other',otherSkyReason\(/);
  assert.match(calendar,/skyNote\('seoul',skyReason\(/);
- assert.match(calendar,/<details class="ui-disclosure sky-note" data-story-section="sky-note-\$\{key\}">/);
+ assert.ok(calendar.includes("key==='other'?' open':''"));
+ assert.match(calendar,/<details class="ui-disclosure sky-compare-toggle" data-story-section="sky-compare">/);
  assert.equal(calendar.slice(0,calendar.indexOf('function skyNote')).match(/aria-label="\$\{label\}"/g).length,2);
  assert.match(calendar,/전체 이야기 진행 /);
 });

@@ -1,0 +1,59 @@
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+const url=process.argv[2]||'http://127.0.0.1:8965/';
+const browser=await chromium.launch({channel:'chrome'});
+async function check(width,locale){
+ const p=await browser.newPage({viewport:{width,height:width===320?640:844},locale,isMobile:width<1000,hasTouch:true,reducedMotion:'reduce'});
+ const errors=[];
+ p.setDefaultTimeout(10000);
+ p.on('pageerror',e=>errors.push(e.message));
+ await p.route('**/*',r=>r.request().method()==='GET'&&r.request().url().startsWith(url)?r.continue():r.abort());
+ await p.goto(url,{waitUntil:'domcontentloaded'});
+ await p.click('#beginPlaying');await p.waitForTimeout(650);
+ await p.evaluate(locale=>{
+  const k='tiny-dust-settings-v1',prefs=JSON.parse(localStorage.getItem(k));
+  prefs.language=locale;localStorage.setItem(k,JSON.stringify(prefs));
+ },locale);
+ await p.reload({waitUntil:'domcontentloaded'});await p.waitForTimeout(650);
+ const snap=async id=>{if(process.env.CAPTURE_DIR)await p.screenshot({path:process.env.CAPTURE_DIR+'/'+width+locale+id+'.png'})};
+ try{
+  await p.click('#adventureDoor');
+  await p.click('#modal [data-trip-tab="sky"]');
+  const planner=p.locator('#skyPlanner'),summary=planner.locator('summary');
+  const top=async()=>{await planner.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await p.waitForTimeout(350)};
+  await top();await snap('closed');
+  const arrow=()=>summary.locator('[data-icon="next"]').evaluate(e=>[e.getBoundingClientRect().width,getComputedStyle(e).transform]);
+  const closed=await arrow();
+  const setGoal=planner.locator('[data-first-sky]:not([data-first-sky=""])');
+  if(await setGoal.count()){
+   await setGoal.click();
+   await planner.locator('[data-first-sky=""]').click();
+   await setGoal.waitFor();
+  }
+  await summary.click();await top();await snap('open');
+  const opened=await arrow();
+  assert.equal(closed[0],20);assert.notEqual(closed[1],opened[1]);
+  const row=planner.locator('.sky-plan-rows .sky-plan-row').first();
+  assert.match(await row.getAttribute('aria-label'),/Stories|이야기/);
+  assert.equal(await row.locator('[data-icon="story"]').count(),1);
+  assert.equal((await row.locator('[data-icon="next"]').boundingBox()).width,20);
+  assert.ok(await planner.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await planner.locator('[data-sky-more="seoul"]').click();
+  assert.equal(await planner.locator('[data-region="seoul"] .sky-plan-row').count(),10);
+  assert.ok(await p.locator('.sky-plan-rows button:focus').count());
+  await p.selectOption('#skyPlanFilter','available');
+  await p.selectOption('#skyPlanFilter','all');
+  await p.check('#skyPlanWeekend');
+  await top();await snap('weekend');
+  assert.ok(await p.isChecked('#skyPlanWeekend'));
+  await row.click();await p.waitForSelector('.sky-story-detail');
+  assert.equal((await p.locator('#modal [data-story-back] [data-icon="previous"]').first().boundingBox()).width,20);
+  await p.click('#modal [data-story-back]');await planner.waitFor();
+  assert.deepEqual(errors,[]);console.log('PASS',width,locale);
+ }catch(e){await snap('fail');console.log(width,errors,(await p.locator('body').innerText()).slice(-190));throw e}
+ finally{await p.close()}
+}
+try{
+ await Promise.all([check(390,'ko'),check(320,'en')]);
+ await Promise.all([check(320,'ko'),check(1280,'en')]);
+}finally{await browser.close()}

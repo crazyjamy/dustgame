@@ -4,7 +4,7 @@ export function storyNavigation(copy, previous, next, label, position, count) {
   const location = copy(label + ' · 열린 ' + count + '편 중 ' + position + '번째',
     label + ' · ' + position + ' of ' + count + ' unlocked');
   function arrow(direction, action, name) {
-    return `<button type="button" class="button reader-arrow reader-${direction}" ${action || 'disabled'} aria-label="${name}" title="${name}">${uiIcon(direction)}</button>`;
+    return `<button type="button" class="button reader-arrow reader-${direction}" ${action || 'disabled'} aria-label="${name}" title="${name}">${uiIcon(direction==='next'?'pageNext':'pageBack')}</button>`;
   }
   return `<nav class="story-page-nav reader-navigation" data-reader-controls aria-label="${location}">
     ${arrow('previous', previous, copy('이전 편','Previous entry'))}

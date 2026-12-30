@@ -1,3 +1,4 @@
+import {uiIcon} from './ui-icons.mjs?v=public-growth35-20261215';
 // Each text file ships with the game so native players can read the notices offline.
 const sections = [
   {
@@ -91,7 +92,7 @@ export function showLicenses(modal, language) {
   const loading = label(['원문을 불러오는 중…', 'Loading notice…']);
   const retry = label(['원문을 불러오지 못했어요. 닫았다가 다시 펼쳐 주세요.', 'Could not load the notice. Close and reopen this item to try again.']);
   function item({name, license, description, links = [], file}) {
-    const sources = links.map(([text, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label(text)} ↗</a>`).join('');
+    const sources = links.map(([text, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label(text)} ${uiIcon('arrow')}</a>`).join('');
     return `<details class="player-options license-item" data-card-surface="group">
       <summary>${label(name)}${license ? ` <small>${license}</small>` : ''}</summary>
       <p>${label(description)}</p>

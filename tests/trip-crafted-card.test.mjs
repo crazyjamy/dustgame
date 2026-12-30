@@ -12,7 +12,7 @@ function card(s,i){return render(s).match(new RegExp('<article id="lumi-place-'+
 test('each uncrafted blueprint shows required recipe; crafted cards show only stock and remaining discoveries',()=>{
  for(let i=0;i<destinations.length;i++){
   const s=createState(),j=journal(s);j.blueprints[i]=true;j.stock[i]=3;
-  assert.match(card(s,i),/보유 3 \/ 필요 3/);assert.match(card(s,i),/material-stamps/);
+  assert.match(card(s,i),/3 \/ 3개/);assert.match(card(s,i),/material-stamps/);
   assert.ok(workshop(s,'craft',i));const html=card(s,i);assert.match(html,/보유 0개/);assert.doesNotMatch(html,/필요 3|material-stamps|탐험 골드 \+0/);assert.match(html,/남은 탐험 이야기 2개/);assert.match(html,/강화하면 탐험 골드 증가/);
   j.counts[2*i]=j.counts[2*i+1]=1;assert.doesNotMatch(card(s,i),/남은 탐험 이야기/);
  }

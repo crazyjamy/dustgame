@@ -799,3 +799,20 @@
   #modal #roomList .growth-prize > button { grid-column: 1 / -1; width: 100%; }
   #modal #roomList .room-payment-options.growth-prices { grid-template-columns: minmax(0,1fr); text-align: center; }
 }
+
+#modal#modal #roomList .room-decades details.room-plan-more {
+  padding: 0;
+  background: transparent;
+}
+#modal#modal #roomList .room-plan-more > summary {
+  padding-inline: 0;
+  min-block-size: var(--size-primary-touch-target);
+  color: var(--color-action-primary);
+}
+#modal#modal #roomList .room-plan-more > summary > span { flex: 1; text-align: start; }
+#modal#modal #roomList .room-plan-more > summary::after { content: none; }
+#modal#modal #roomList .room-plan-more > summary { margin-inline-start: 0; }
+#modal#modal #roomList .room-decades > .room-plan-more > summary {
+  padding-inline-start: calc(var(--space-panel) + var(--space-related));
+}
+#modal#modal #roomList .room-plan-more > summary b { font-size: var(--text-body); }

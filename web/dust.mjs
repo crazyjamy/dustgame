@@ -3924,27 +3924,33 @@ function galaxyStages(r,steps){
  const chapterRange=c=>[c.level||1,c.level===100?100:c.level===0?9:c.level+9];
  const past=chapters.filter(c=>chapterRange(c)[1]<r.level&&(!c.level||state.roomGrowth.claimed.includes(c.level)));
  const upcoming=chapters.filter(c=>chapterRange(c)[1]>=r.level);
+ const nearest=upcoming.find(c=>chapterRange(c)[1]>=r.level+2);
  const chapterRow=c=>{
-  const [lo,hi]=chapterRange(c),open=r.level>=lo,claimed=c.level&&state.roomGrowth.claimed.includes(c.level),current=r.level>=lo&&r.level<=hi;
+  const [lo,hi]=chapterRange(c),open=r.level>=lo,claimed=c.level&&state.roomGrowth.claimed.includes(c.level);
   // The next level is fully covered in the expansion card; past unlocks are not repeated.
   const unlocks=chapterGoals(steps,Math.max(lo,r.level+2),hi);
-  const costs=growthLevelTable(lo,hi,r.level);
+  const table=growthLevelTable(lo,hi,r.level);
+  const start=table?Math.max(lo,r.level+2):lo;
+  const costs=table?`<details class="ui-disclosure room-plan-more" data-story-section="costs-${lo}">${disclosureSummary(tripCopy('레벨별 자리 수와 비용','Spaces and costs by level'),'',true)}${table}</details>`:'';
   const equipped=state.roomGrowth.decor===c.level;
   const decorLabel=equipped?tripCopy('장식 넣어두기','Store decoration'):tripCopy('보상 장식 놓기','Place reward decoration');
   const actions=claimed?`<button class="button secondary" data-card-part="action" data-room-decor="${equipped?0:c.level}">Lv.${c.level} · ${decorLabel}</button>`:'';
-  const label=claimed&&equipped?tripCopy('장식 사용 중','Decoration placed'):current?tripCopy('현재','Current'):open?tripCopy('수령 완료','Reward claimed'):tripCopy('예정','Upcoming');
+  const label=claimed&&equipped?tripCopy('장식 사용 중','Decoration placed'):claimed?tripCopy('수령 완료','Reward claimed'):null;
   const reward=lo>r.level+1&&c.reward?`<p data-card-part="description">${tripCopy("이야기 보상","Story reward")} · ${esc(displayCopy(c.reward))}</p>`:'';
-  const body=unlocks+costs+reward+(actions?`<div class="room-chapter-actions" data-card-part="actions">${actions}</div>`:'');
-  const header={surface:'row',title:`Lv.${lo}${hi>lo?'–'+hi:''} · ${displayCopy(c.name)}`,label,icon:'next',disclosure:true};
+  const body=unlocks+reward+costs+(actions?`<div class="room-chapter-actions" data-card-part="actions">${actions}</div>`:'');
+  const header={surface:'row',title:`Lv.${start}${hi>start?'–'+hi:''} · ${displayCopy(c.name)}`,label,icon:'next',disclosure:true};
   // Story rewards are reached from their episodes above.
   if(!body)return '';
-  return storyStep(open,`<details data-card-surface="row" data-story-section="room-${lo}">
+  return storyStep(open,`<details data-card-surface="row" data-story-section="room-${lo}"${c===nearest?' open':''}>
    ${storyRow(header)}
    <div class="room-chapter-body" data-card-layout="action">${body}</div>
   </details>`);
  };
  const timeline=rows=>{const items=rows.map(chapterRow).join('');return items?`<ol class="growth-timeline" role="list">${items}</ol>`:'';};
- const future=timeline(upcoming),history=timeline(past);
+ const later=upcoming.filter(c=>c.level>r.level+2);
+ const nearby=timeline(upcoming.filter(c=>c.level<=r.level+2));
+ const more=later.length?`<details class="ui-disclosure room-plan-more" data-story-section="galaxy-later">${disclosureSummary(tripCopy(`Lv.${later[0].level}부터 보기`,`From Lv.${later[0].level}`),'',true)}${timeline(later)}</details>`:'';
+ const future=nearby+more,history=timeline(past);
  if(!future&&!history)return '';
  const pastRows=history?`<details class="ui-disclosure room-past-chapters" data-story-section="galaxy-past">${disclosureSummary(tripCopy('지난 성장 단계','Past growth stages'),'',true)}${history}</details>`:'';
  const title=r.level<99?tripCopy('성장 단계와 확장 비용','Growth stages and costs'):tripCopy('성장 단계와 장식','Growth stages and decorations');

@@ -94,3 +94,50 @@ test('못 모은 엽서는 누를 수 없는 빈 엽서로만 보인다',async()
  assert.doesNotMatch(tile(true),/<button|data-detail/);assert.match(tile(true),/솔라/);
  assert.doesNotMatch(tile(false),/솔라/,'미발견 별의 이름은 드러내지 않는다');
 });
+
+import {readFileSync} from 'node:fs';
+import {ROOMS,ROOM_CHAPTERS,claimRoomChapter} from '../web/rooms.mjs';
+import {galaxyStory,galaxyStoryRead,readGalaxyStory,galaxyStoryProgress,galaxyStoryGroups} from '../web/galaxy-stories.mjs';
+import {choiceFilters} from '../web/journal-components.mjs';
+import {storyRow,recordGroup} from '../web/story-timeline.mjs';
+
+const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
+function renderGrowth(state,options={}){
+ const ctx={state,ROOMS,ROOM_CHAPTERS,galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,
+  choiceFilters,storyRow,recordGroup,albumArtwork:()=>'',albumPageSize:10,albumPage:0,
+  growthAlbumKind:'galaxy',galaxyAlbumStart:null,tripCopy:k=>k,displayCopy:x=>x,...options};
+ const code=ui.slice(ui.indexOf('function albumRecords('),ui.indexOf('function readAlbum('))
+  +ui.slice(ui.indexOf('function galaxyStoryTitle('),ui.indexOf('function galaxyRewardCards('));
+ return Function(...Object.keys(ctx),code+";return albumRecords('growth')")(...Object.values(ctx));
+}
+test('growth album keeps star pages separate and lists only unlocked galaxy levels',()=>{
+ const s=createState(0);
+ const stars=renderGrowth(s,{growthAlbumKind:'stars',albumEntries:()=>Array(11).fill({title:'Star'}),albumPage:1});
+ assert.match(stars,/data-album-entry="10"/);
+ assert.doesNotMatch(stars,/data-album-galaxy/);
+ assert.doesNotMatch(renderGrowth(s),/data-album-galaxy="2"|<select/);
+ s.roomLevel=12;
+ const latest=renderGrowth(s,{galaxyAlbumStart:91});
+ assert.match(latest,/12 \/ 100편 열림/);
+ assert.deepEqual([...latest.matchAll(/data-album-galaxy="(\d+)"/g)].map(m=>+m[1]),[11,12]);
+ assert.ok(!latest.includes(galaxyStory(13).title));
+ s.roomLevel=100;
+ const before=JSON.stringify(s);
+ const levels=Array.from({length:10},(_,i)=>renderGrowth(s,{galaxyAlbumStart:i*10+1}))
+  .flatMap(html=>[...html.matchAll(/data-album-galaxy="(\d+)"/g)].map(m=>+m[1]));
+ assert.deepEqual(levels,ROOMS.map(r=>r.level));
+ assert.equal(JSON.stringify(s),before);
+});
+test('album reflects shared chapter rewards across restores and languages',()=>{
+ const s=createState(0);s.roomLevel=10;
+ assert.match(renderGrowth(s),/새 이야기 · 보상 있음/);
+ readGalaxyStory(s,10);
+ assert.match(renderGrowth(s),/data-story-reward-ready/);
+ assert.equal(claimRoomChapter(s,10).ok,true);
+ const saved=restore(JSON.stringify(s),0);
+ const html=renderGrowth(saved,{tripCopy:(_,e)=>e,displayCopy:english});
+ assert.match(html,/Galaxy growth/);
+ assert.match(html,/Reward claimed/);
+ assert.doesNotMatch(html,/data-story-reward-ready/);
+ assert.equal(claimRoomChapter(saved,10).ok,false);
+});

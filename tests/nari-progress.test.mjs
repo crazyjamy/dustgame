@@ -88,3 +88,44 @@ test('Out-of-order story reads put the check on the chapter actually read',()=>{
  const story=view(s,'read');
  assert.match(story.path,/step-done[\s\S]*step-now">2<\/span><span class="step-done/);
 });
+
+test('Ordinary galaxy pages share the archive cursor and retire without a reward',()=>{
+ const s=player();
+ s.roomLevel=4;
+ s.roomGrowth.storyRead=[1,3];
+ const before=structuredClone(s);
+ const page=options(s).find(g=>g.action==='galaxy-story');
+ assert.equal(page.attr,'data-room-story="2"');
+ assert.deepEqual(page.progress,[2,4]);
+ assert.equal(view(s,'galaxy-story').prize,undefined);
+ assert.deepEqual(s,before);
+ s.roomGrowth.storyRead.push(2);
+ assert.equal(options(s)[0].attr,'data-room-story="4"');
+ s.roomGrowth.storyRead.push(4);
+ assert.ok(!options(s).some(g=>g.action==='galaxy-story'));
+});
+
+test('Reading a later milestone first leads to its own reward then the earlier unread milestone',()=>{
+ const s=player();
+ s.roomLevel=20;
+ readRoomChapter(s,20);
+ assert.equal(options(s)[0].chapter,20);
+ assert.match(view(s,'room-chapter').prize,/art-20/);
+ assert.ok(claimRoomChapter(s,20).ok);
+ assert.equal(options(s)[0].attr,'data-room-story="10"');
+ assert.ok(!claimRoomChapter(s,20).ok);
+});
+
+test('Expansion reflects the actual sky limit, next milestone and final level',()=>{
+ const s=player();
+ s.oneSky={home:0,storage:0};
+ s.roomLevel=9;
+ assert.match(view(s,'room').hint,/별 자리 \+2.*햇살 정수 3개/);
+ s.roomLevel=25;
+ assert.equal(view(s,'room').hint,'새 이야기 1편');
+ s.roomLevel=100;
+ s.roomGrowth.read=Array.from({length:10},(_,i)=>10*(i+1));
+ s.roomGrowth.claimed=[...s.roomGrowth.read];
+ s.roomGrowth.storyRead=Array.from({length:100},(_,i)=>i+1).filter(n=>n%10);
+ assert.ok(!options(s).some(g=>['room','galaxy-story','room-chapter'].includes(g.action)));
+});

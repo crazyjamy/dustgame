@@ -65,3 +65,10 @@ test('closed deck shows the entire chosen goal and keeps extra actions reachable
  assert.doesNotMatch(html,/goal-row|data-nari-next|deck-more|guide-more/);
  assert.equal(html.match(/nari-current-goal/g).length,4);
 });
+
+test('After the first journey even an unfunded expansion opens the map for both payment options',()=>{
+ const goal={action:'room',currency:'choice',title:'성장',attr:'data-quest-guide="progress"'};
+ const html=render(goal,{}, {roomLevel:0,gold:0,sparkles:0},[goal]);
+ assert.match(html,/data-quest-guide="progress"/);
+ assert.doesNotMatch(html,/data-guide-pet/);
+});

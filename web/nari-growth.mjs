@@ -2,7 +2,8 @@ import {recipeHint} from './dust-life.mjs?v=public-growth35-20261215';
 import {DUSTS} from './dust-data.mjs?v=public-growth35-20261215';
 import {mergeCandidates,unlockedStories} from './dust-engine.mjs?v=public-growth35-20261215';
 import {roomResidents,isAway} from './adventures.mjs?v=public-growth35-20261215';
-import {ROOMS,hasHomeSpace,hasStorageSpace} from './rooms.mjs?v=public-growth35-20261215';
+import {galaxyStory,galaxyStoryProgress,galaxyStoryRead} from './galaxy-stories.mjs?v=public-growth35-20261215';
+import {ROOM_CHAPTERS,ROOMS,hasHomeSpace,hasStorageSpace} from './rooms.mjs?v=public-growth35-20261215';
 import {pendingReturns} from './star-trips.mjs?v=public-growth35-20261215';
 import {completedSpecies,farewellStatus} from './star-lifecycle.mjs?v=public-growth35-20261215';
 import {storagePair} from './storage-pair.mjs?v=public-growth35-20261215';
@@ -39,8 +40,12 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   storedPair.stage==='offer'?t('함께 자랄 같은 종류의 별 두 마리가 있어요.','Two stars of the same kind can grow together.'):t('시작한 두 별의 성장을 이어가요.','Continue the pair’s growth.'),
   t('보관함에서 보기','View in storage'),'data-open-storage');
  if(storedPair&&storedPair.stage!=='offer')add(pairTask);
- const chapter=base.action==='room-chapter';
- if(chapter&&s.roomGrowth.read.includes(base.chapter))add(base);
+ // A later chapter may already have a reward even when earlier pages are unread.
+ const chapters=ROOM_CHAPTERS.filter(c=>c.level<=s.roomLevel&&!s.roomGrowth.claimed.includes(c.level));
+ const ready=chapters.find(c=>galaxyStoryRead(s,c.level));
+ const chapter=ready||chapters[0];
+ const chapterGoal=chapter&&{action:'room-chapter',chapter:chapter.level,attr:'data-room-story="'+chapter.level+'"'};
+ if(ready)add(chapterGoal);
  function starTask(stars){
   const ready=stars.find(d=>farewellStatus(s,d)==='ready');
   const story=stars.find(d=>unread(d)!==undefined);
@@ -75,11 +80,22 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   if(task)add({...task,chosen:true});
  }
  const hasChosen=list.some(g=>g.chosen);
- if(!hasChosen)add(suggestion);
- if(chapter)add(base);
+ if(chapter&&!ready)add(chapterGoal);
+ const progress=!chapter&&galaxyStoryProgress(s);
+ const newest=progress&&progress.firstUnread===s.roomLevel&&s.roomLevel>1;
+ if(!hasChosen&&!newest)add(suggestion);
  const next=ROOMS[s.roomLevel];
- const expansion=next&&{id:'room',action:'room',title:t('은하계 Lv.'+next.level+'로 확장하기','Expand to galaxy Lv.'+next.level),currency:'choice',cta:t('확장 비용 보기','View expansion cost'),attr:'data-quest-guide="progress"'};
+ const expansion=next&&{id:'room',action:'room',title:t('은하계 Lv.'+next.level+' 확장','Expand to galaxy Lv.'+next.level),currency:'choice',cta:t('확장 비용 보기','View expansion cost'),attr:'data-quest-guide="progress"'};
  if(s.roomLevel===1||!hasHomeSpace(s))add(expansion);
+ if(!chapter){
+  const {firstUnread,read,unlocked}=progress;
+  if(firstUnread){
+   const story=galaxyStory(firstUnread);
+   const title=story.enTitle?t(story.title,story.enTitle):copy(story.title);
+   add(goal('galaxy-story','Lv.'+firstUnread+' · '+title,'',t('이야기 읽기','Read story'),
+    'data-room-story="'+firstUnread+'"',[read,unlocked]));
+  }
+ }
  if(s.roomLevel>=2&&!s.fairyOwned&&s.sparkles>=FAIRY_PRICE){
   add(goal('shop',t('모아 만나기','Meet Moa'),
    t('반짝이 '+FAIRY_PRICE+'개로 골드 모두 받기를 열어요.','Unlock gold collection for '+FAIRY_PRICE+' sparkles.'),
@@ -109,7 +125,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
  if(!hasHomeSpace(s)&&!repeat?.full)add(goal('storage',t('별 자리 만들기','Make room for a star'),t('은하계 별 찾기에서 쉴 별을 골라요.','Find a galaxy star to move into storage.'),t('보관함 열기','Open storage'),'data-open-storage'));
  add(expansion);
  // When a target is active, place the suggestion after the other available goals.
- if(hasChosen)add(suggestion);
+ if(hasChosen||newest)add(suggestion);
  if(base.id==='collection'&&!selected&&!discovery)add(base);
  return list;
 }

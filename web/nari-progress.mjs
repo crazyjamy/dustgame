@@ -1,5 +1,6 @@
 import {GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=public-growth35-20261215';
-import {ROOM_CHAPTERS,ROOMS} from './rooms.mjs?v=public-growth35-20261215';
+import {galaxyStoryRead} from './galaxy-stories.mjs?v=public-growth35-20261215';
+import {ROOM_CHAPTERS,ROOMS,currentRoom} from './rooms.mjs?v=public-growth35-20261215';
 import {icon} from './icons.mjs?v=public-growth35-20261215';
 import {uiIcon} from './ui-icons.mjs?v=public-growth35-20261215';
 
@@ -49,9 +50,12 @@ export function growthView(state,goal,t,copy,esc,art){
    const name=copy(ingredients[missing.key].find(item=>item.id===missing.id).name);
    view.hint=t(name+' '+missing.missing+'개가 더 필요해요.','You need '+missing.missing+' more · '+name);
   }
+ }else if(goal.action==='galaxy-story'){
+  view.kicker=t('은하계 성장 이야기','Galaxy story');
+  view.hint='';
  }else if(goal.action==='room-chapter'){
   const chapter=ROOM_CHAPTERS.find(c=>c.level===goal.chapter);
-  const ready=state.roomGrowth.read.includes(chapter.level);
+  const ready=galaxyStoryRead(state,chapter.level);
   view.title=copy(chapter.title);
   view.kicker=ready?t('이야기 완료','Story complete'):t('은하계 성장 이야기','Galaxy story');
   view.path=checkpoints(['Lv.'+chapter.level,t('읽기','Read'),t('수령','Claim')],ready?2:1,t,esc);
@@ -88,9 +92,11 @@ export function growthView(state,goal,t,copy,esc,art){
   view.path=`<div class="quest-payment">${cost('gold',t('골드','Gold'),state.gold,next.goldCost)}
    <small>${t('또는','or')}</small>${cost('sparkle',t('반짝이','Sparkles'),state.sparkles,next.cost)}</div>`;
   view.hideMeter=true;
-  view.hint=state.gold>=next.goldCost||state.sparkles>=next.cost
-   ?t('둘 중 하나로 별 자리 두 칸을 열어요.','Use either currency to add two spaces.')
-   :t('골드를 모으거나 별을 쓰다듬어 반짝이를 얻어요.','Collect gold or pet a star for sparkles.');
+  const spaces=currentRoom({...state,roomLevel:next.level}).capacity-currentRoom(state).capacity;
+  const reward=ROOM_CHAPTERS.find(c=>c.level===next.level);
+  const benefit=spaces>0?t('별 자리 +'+spaces+' · ','Star spaces +'+spaces+' · '):'';
+  view.hint=benefit+(reward?t('이야기 보상 · ','Story reward · ')+copy(reward.reward):t('새 이야기 1편','1 new story'));
+  view.cta=t('은하계 확장 보기','View expansion');
  }else if(goal.action==='return'){
   view.path=checkpoints([t('출발','Sent'),t('귀환','Returned'),t('보상 받기','Claim')],2,t,esc);
   view.hint='';

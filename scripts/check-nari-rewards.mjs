@@ -71,10 +71,9 @@ try{
   };
   await check('chapter');
   assert.equal(await card.locator('.step-done').count(),1);
-  await click('.nari-current-goal [data-next-goal]');
+  await click('.nari-current-goal [data-room-story="10"]');
   await page.locator('[data-room-reward="10"]').waitFor();
-  await click('#modal .close');
-  await guide();
+  await click('[data-story-back]');
   await check('ready');
   assert.equal(await card.locator('.step-done').count(),2);
   const amount=(await read()).materials.essence.spark;

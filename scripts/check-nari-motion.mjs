@@ -71,7 +71,7 @@ try{
   if(animated)assert.notEqual(start.rings[0],end.rings[0]);
   if(process.env.SHOTS)await p.screenshot({path:resolve(process.env.SHOTS,width+'-'+mode+'-rest.png')});
   if(mode==='normal'){
-   await p.click('.nari-deck > summary');await p.click('.nari-deck > summary');await p.waitForTimeout(570);
+   await p.click('[data-fold-goals]');await p.click('.nari-deck > summary');await p.waitForTimeout(570);
    assert.equal((await snapshot()).smile,0);
   }
   await p.click('#modal .close');

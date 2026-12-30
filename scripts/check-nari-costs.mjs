@@ -6,6 +6,7 @@ import {chromium} from 'playwright-core';
 import {createState} from '../web/dust-engine.mjs';
 import {PREFS_KEY,defaultPreferences} from '../web/player-settings.mjs';
 
+import {readRoomMemory} from '../web/room-memory.mjs';
 import {ROOMS} from '../web/rooms.mjs';
 import {claimFurnitureQuest} from '../web/furniture-quests.mjs';
 const root=resolve('web');
@@ -32,6 +33,8 @@ try{
   state.fairyOwned=true;
   Object.assign(state.dusts[0],{xp:2,readStories:[0]});
   assert.ok(claimFurnitureQuest(state,'rug').ok);
+  state.furnitureLevels.rug=2;
+  for(let i=0;i<3;i++)assert.ok(readRoomMemory(state,i).ok);
   const next=ROOMS[level];
   state.gold=level===3?470:next.goldCost-(goldReady?0:1);
   state.sparkles=level===3?0:next.cost-(sparklesReady?0:1);
@@ -46,6 +49,30 @@ try{
   await click('#roomQuestGuide');
   const card=page.locator('[data-goal=room]');
   if(!await card.isVisible())await click('.nari-deck > summary');
+  const footer=page.locator('[data-fold-goals]');
+  const checkFooter=async()=>{
+   await footer.waitFor();
+   const rect=await footer.evaluate(button=>{
+    const card=button.closest('.modal-card'),body=card.querySelector('.modal-body').getBoundingClientRect();
+    const bar=button.parentElement.getBoundingClientRect(),r=button.getBoundingClientRect();
+    return {top:r.top,clear:body.bottom<=bar.top+1&&r.height>=44&&Math.abs(bar.bottom-card.getBoundingClientRect().bottom)<=2};
+   });
+   assert.ok(rect.clear,JSON.stringify(rect));
+   return rect.top;
+  };
+  await page.waitForTimeout(450);
+  const top=await checkFooter();
+  const memory=page.locator('[data-goal=memory]');
+  await memory.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const lines=await memory.locator('.quest-chapters i').evaluateAll(segments=>segments.map(i=>{
+   const r=i.getBoundingClientRect();
+   return [getComputedStyle(i).backgroundColor,getComputedStyle(i.previousElementSibling).backgroundColor,
+    Math.abs(i.previousElementSibling.getBoundingClientRect().right-r.left)<1&&Math.abs(i.nextElementSibling.getBoundingClientRect().left-r.right)<1&&r.width>0];
+  }));
+  assert.equal(lines.length,4);
+  assert.ok(lines.every(([color,prev,joined],index)=>joined&&(color===prev)===(index<2)),JSON.stringify(lines));
+  if(process.env.SHOTS)await page.screenshot({path:resolve(process.env.SHOTS,'progress-'+width+locale+level+'.png')});
   await card.scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
   if(process.env.SHOTS)await card.screenshot({path:resolve(process.env.SHOTS,'cost-'+width+locale+level+'.png')});
@@ -67,12 +94,18 @@ try{
   for(const b of await buttons.all())assert.equal(await b.getAttribute('aria-describedby'),await b.locator('..').locator('h3').getAttribute('id'));
   await click('[data-story-section=guide-memory] > summary');
   await click('.memory-guide > summary');
+  assert.equal(await checkFooter(),top);
   const fold='.nari-deck > summary';
-  for(const selector of ['[data-fold-goals]',fold]){
-   if(selector===fold)await click(fold);
-   await click(selector);
+  for(const keyboard of [false,true]){
+   if(keyboard){
+    await page.locator(fold).press('Enter');
+    await page.locator('.deck-list button:focus').waitFor({timeout:2500});
+   }
+   assert.equal(await page.locator(fold).isVisible(),false);
+   await click('[data-fold-goals]');
    await page.waitForTimeout(450);
    assert.equal(await page.locator('.nari-deck[open]').count(),0);
+   assert.equal(await footer.isVisible(),false);
    assert.equal(await page.locator('.memory-guide[open]').count(),1);
    assert.equal(await page.locator('[data-goal]:visible').count(),1);
    assert.ok(await page.locator('.nari-stack > .nari-current-goal').evaluate(c=>{

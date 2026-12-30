@@ -465,6 +465,10 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 }
 .quest-chapters {display:grid;gap:var(--space-related);color:var(--color-text-secondary);font-size:var(--type-metadata)}
 .quest-chapters > div {display:flex;align-items:center;justify-content:space-between}
+.quest-chapters > div[aria-hidden] > i {
+ flex:1; height:2px; background:var(--color-progress-track);
+}
+.quest-chapters .step-done + i:has(+ .step-done) {background:var(--color-quest-mint)}
 .quest-chapters b {font-variant-numeric:tabular-nums;color:var(--color-text-primary)}
 #goalPanel :is(.quest-chapters,.quest-path) span {
  display:grid;place-items:center;border-radius:var(--radius-circle);width:28px;height:28px;
@@ -522,7 +526,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 .quest-cost b .ui-icon {color:var(--color-primary-fixed)}
 .quest-cost:not(.funded) span {color:var(--color-quest-peach)}
 .quest-cost.funded {background:var(--color-surface-tag)}
-.quest-cost.funded span .ui-icon {
+.quest-cost.funded [data-icon="check"] {
  background:var(--color-quest-mint);color:var(--color-surface-panel);border-radius:var(--radius-circle);
 }
 .quest-medal > .furniture-art {--furniture-outline:var(--color-quest-peach);--furniture-surface:var(--color-quest-lavender)}
@@ -565,7 +569,12 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 }
 #goalPanel .nari-deck:not([open]) > summary {margin-bottom:var(--space-related);}
 #goalPanel .nari-deck[data-layers="3"]:not([open]) > summary {margin-bottom:var(--space-panel);}
-#goalPanel .nari-deck[open] > summary {margin-bottom:var(--space-action);}
+/* The list already animates below. Native visibility transitions defer keyboard focus. */
+#goalPanel .nari-deck::details-content {transition:none}
+#goalPanel .nari-deck[open] > summary {display:none}
+#modal #goalPanel .nari-stack:has(.nari-deck[open]) > .nari-current-goal {
+ margin-bottom:var(--space-action); padding-bottom:var(--space-panel); border-radius:var(--radius-card);
+}
 #goalPanel .nari-deck:not([open]) > summary::before,
 #goalPanel .nari-deck[data-layers="3"]:not([open]) > summary::after {
  content:""; position:absolute; pointer-events:none; inset:100% 5% auto;
@@ -575,16 +584,25 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 #goalPanel .nari-deck[data-layers="3"]:not([open]) > summary::after {
  inset:calc(100% + var(--space-related) + 1px) 10% auto; background:var(--color-surface-container-high);
 }
-#goalPanel .nari-deck[open] .deck-closed-label,
-#goalPanel .nari-deck:not([open]) .deck-open-label { display:none; }
 #goalPanel .nari-deck summary > svg { flex:none; transform:rotate(90deg); }
-#goalPanel .nari-deck [data-fold-goals] > svg,
-#goalPanel .nari-deck[open] > summary > svg { transform:rotate(-90deg); }
+#modal .nari-fold-bar [data-fold-goals] > svg { transform:rotate(-90deg); }
 #goalPanel .deck-list {display:grid; gap:var(--space-action); grid-template-columns:minmax(0,1fr);}
 #modal #goalPanel .deck-list .guide-intro:not(:has(.guide-fairy)) {grid-template-columns:minmax(0,1fr);}
 #modal #goalPanel .deck-list .nari-current-goal {margin:0;}
-#modal #goalPanel [data-fold-goals] {display:flex; gap:var(--space-related); align-items:center; justify-content:center; margin:0; min-height:var(--size-reading-target);}
+/* Keep the fold action outside the scrolling body so it never covers a card. */
+.nari-fold-bar {display:none}
+#modal .quest-guide-dialog:has(.nari-deck[open]) > .nari-fold-bar {
+ display:flex; flex:0 0 auto; justify-content:center;
+ padding:var(--space-caption) var(--space-dialog) calc(var(--space-caption) + env(safe-area-inset-bottom));
+ border-top:1px solid var(--color-border-subtle);
+}
+#modal .nari-fold-bar [data-fold-goals] {
+ display:flex; gap:var(--space-related); align-items:center; justify-content:center;
+ width:100%; min-height:var(--size-reading-target); margin:0;
+ font-size:var(--type-item-title); color:var(--color-primary-fixed); border-radius:var(--radius-button);
+}
 @media (hover:hover){
+ #modal .nari-fold-bar [data-fold-goals]:hover,
  #modal #goalPanel .nari-deck summary:hover {background:var(--color-surface-hover);}
 }
 @media (prefers-reduced-motion:no-preference){

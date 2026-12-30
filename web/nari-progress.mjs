@@ -37,7 +37,7 @@ function chapters(goal,t){
   const active=i===(goal.nextIndex??read);
   return `<span class="${done?'step-done':active?'step-now':''}">${done?uiIcon('check'):i+1}</span>`;
  });
- return `<div class="quest-chapters"><div>${caption} <b>${read}/${total}</b></div><div aria-hidden="true">${dots.join('')}</div></div>`;
+ return `<div class="quest-chapters"><div>${caption} <b>${read}/${total}</b></div><div aria-hidden="true">${dots.join('<i></i>')}</div></div>`;
 }
 
 export function growthView(state,goal,t,copy,esc,art){
@@ -96,8 +96,8 @@ export function growthView(state,goal,t,copy,esc,art){
   view.title=goal.title;
   const cost=(symbol,label,have,need)=>{
    const ready=have>=need;
-   return `<div class="quest-cost${ready?' funded':''}"><b>${uiIcon(symbol)}${label}</b>
-    <span>${ready?uiIcon('check'):''}${Math.min(need,have)}/${need}</span></div>`;
+   return `<div class="quest-cost${ready?' funded':''}"><b>${uiIcon(symbol)}${label}${ready?uiIcon('check'):''}</b>
+    <span>${Math.min(need,have)}/${need}</span></div>`;
   };
   view.path=`<div class="quest-payment">${cost('gold',t('골드','Gold'),state.gold,next.goldCost)}
    <small>${t('또는','or')}</small>${cost('sparkle',t('반짝이','Sparkles'),state.sparkles,next.cost)}</div>`;

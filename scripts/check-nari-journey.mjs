@@ -49,8 +49,8 @@ try{
   await click('#roomQuestGuide');
   await progress('2/4');
   await click('[data-next-goal]');
-  await click('[data-confirm-merge]');
-  await click('[data-chapter]');
+  await click('[data-commit-merge]');
+  await click('#skyMerge [data-chapter]');
   await click('[data-quest-guide=today]');
   await progress('4/4');
   await page.mouse.move(1,1);

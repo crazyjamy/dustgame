@@ -166,5 +166,5 @@ test('Nari uses the supply palette for expansion costs and marks only funded cur
  const style=file('notebook-layout.css');
  assert.match(style,/\.quest-cost \{[^}]*background:color-mix\(in srgb,var\(--color-primary\) 9%,var\(--color-surface-raised\)\)/);
  assert.match(style,/\.quest-cost:not\(\.funded\) span \{color:var\(--color-quest-peach\)/);
- assert.match(style,/\.quest-cost\.funded span \.ui-icon \{\s*background:var\(--color-quest-mint\)/);
+ assert.match(style,/\.quest-cost\.funded \[data-icon="check"\] \{\s*background:var\(--color-quest-mint\)/);
 });

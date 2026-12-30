@@ -87,7 +87,7 @@ test('Out-of-order story reads put the check on the chapter actually read',()=>{
  s.collectionBook.target=s.dusts[0].id;
  Object.assign(s.dusts[0],{xp:6,readStories:[0,2]});
  const story=view(s,'read');
- assert.match(story.path,/step-done[\s\S]*step-now">2<\/span><span class="step-done/);
+ assert.match(story.path,/step-done[\s\S]*step-now">2<\/span><i><\/i><span class="step-done/);
 });
 
 test('Ordinary galaxy pages share the archive cursor and retire without a reward',()=>{

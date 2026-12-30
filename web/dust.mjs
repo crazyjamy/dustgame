@@ -1784,6 +1784,11 @@ function mergeTray(html,options={}){
   if(!btn||skyMerge?.root!==root||skyMerge.busy)return;
   const {uid,other,origin}=skyMerge;
   if(btn.hasAttribute('data-dismiss-merge'))clearSkyMerge();
+  else if(btn.hasAttribute('data-merge-next')){
+   const run=skyMerge.prepare;
+   clearSkyMerge();
+   run();
+  }
   else if(btn.hasAttribute('data-back-merge'))backFromMerge();
   else if(btn.hasAttribute('data-swap-merge'))previewMerge(other,uid,null,origin);
   else if(btn.hasAttribute('data-commit-merge'))commitSkyMerge(skyMerge);
@@ -1799,6 +1804,40 @@ document.addEventListener('click',e=>{
  const uid=Number(option.dataset.skyPair);
  close();go('room');focusRoomDust(uid);openMerge(uid)
 });
+function mergePreparation(d){
+ const t=tripCopy,star=getDust(d.id),recipe=recipeOf(star);
+ const away=state.dusts.find(x=>x.id===d.id&&x.xp<10&&!finalStar(state,x)&&isAway(state,x.uid));
+ const action=(label,run,body='')=>({html:body+`<button type="button" class="button primary full action-large" data-merge-next>${label}</button>`,run});
+ const message=text=>`<p>${esc(text)}</p>`;
+ if(away)return action(t('탐험 확인','View expedition'),()=>state.deskRun?.uid===away.uid?openSurvey():openAdventures(),
+  message(t('같은 종류의 별이 돌아오면 합칠 수 있어요.','You can merge when the matching star returns.')));
+ if(state.pending)return {html:message(t('별이 태어나는 중이에요.','A star is forming.'))};
+ if(mixFull())return action(t('자리 확인','Check space'),()=>openMix(recipe),
+  message(t('은하계와 보관함이 가득 찼어요.','Your galaxy and storage are full.')));
+ const quote=bundleQuote(state,recipe);
+ if(!quote){
+  const check=checkMix(state,recipe);
+  if(!check.ok)return {html:message(displayCopy(check.message))};
+  return action(t('조합하러 가기','Review recipe'),()=>openMix(recipe),
+   message(t('탄생 재료가 모두 준비됐어요.','All materials are ready.')));
+ }
+ const names={group:GROUPS,rarity:RARITIES,essence:ESSENCES};
+ const rows=quote.needs.map(n=>{
+  const name=displayCopy(find(names[n.key],n.id).name);
+  return `<li>${icon(n.id)}<span>${esc(name)}</span><b>${t(n.missing+'개',String(n.missing))}</b></li>`;
+ }).join('');
+ const body=`<div class="merge-needs"><p>${t('부족한 탄생 재료','Missing materials')}</p><ul>${rows}</ul></div>`;
+ const lack=quote.total-state.sparkles;
+ if(lack>0)return action(t('반짝이 모으기','Collect sparkles'),()=>sparkleTask().run(),
+  body+message(t('구매에 반짝이 '+lack+'개가 더 필요해요.','You need '+lack+' more sparkles.')));
+ const discount=quote.discount?message(t('모아 할인 · 반짝이 '+quote.discount+'개','Moa discount · '+quote.discount+' sparkles')):'';
+ return action(paymentLabel('sparkle',quote.total,state.sparkles,t('부족분 구매','Buy missing items'),t),async()=>{
+  if(committing||saveConflict)return;
+  const before=structuredClone(state);
+  if(!buyBundle(state,recipe,JSON.stringify(quote)))return openMerge(d.uid);
+  if(await saveReward(before)){render();openMerge(d.uid);}
+ },body+discount);
+}
 function openMerge(uid){
  const pair=firstSolaPair(state,uid);
  if(pair)return previewMerge(...pair);
@@ -1806,16 +1845,13 @@ function openMerge(uid){
  if(!d||d.stored||isAway(state,uid))return toast('은하계에 있는 별을 골라 주세요.');
  const matches=mergeCandidates(state,uid),t=tripCopy;
  if(!matches.length&&firstSola(state)?.uid===uid)return prepareFirstStory(uid);
- const away=!matches.length&&state.dusts.some(x=>x.id===d.id&&x.xp<10&&!finalStar(state,x)&&isAway(state,x.uid));
+ const preparation=matches.length?null:mergePreparation(d);
  const closeLabel=t('닫기','Close');
  mergeTray(`<header class="sky-merge-row merge-heading"><b>${mergeName(d)} · Lv.${level(d.xp)}</b>
  <button type="button" class="text-button close-icon-only" data-dismiss-merge aria-label="${closeLabel}" title="${closeLabel}">${uiIcon('close')}</button></header>
  ${matches.length?`<p>${t('함께 자랄 별을 골라 주세요.','Choose a star to grow with.')}</p>
  <div class="sky-merge-options">${matches.map(x=>`<button class="sky-merge-option" data-merge-preview="${uid}:${x.uid}">${dustPortrait(x)}<span>${mergeName(x)} · Lv.${level(x.xp)}
- <small>${t('읽은 이야기 '+x.readStories.length+'편',x.readStories.length+' stories read')}</small>${mergeZone(x)}</span><b>→ Lv.${mergeResultLevel(d,x)}</b></button>`).join('')}</div>`:
- `<p>${away?t('같은 종류의 별이 돌아오면 합칠 수 있어요.','You can merge when the matching star returns.'):t('같은 종류의 별이 하나 더 필요해요.','You need one more star of the same kind.')}</p>
- <div class="sky-merge-row"><button class="button secondary action-large" data-page="storage">${uiIcon('storage')}${t('보관함','Storage')}</button>
- <button class="button primary action-large" data-recipe="${d.id}">${t('탄생 재료','Materials')}</button></div>`}`);
+ <small>${t('읽은 이야기 '+x.readStories.length+'편',x.readStories.length+' stories read')}</small>${mergeZone(x)}</span><b>→ Lv.${mergeResultLevel(d,x)}</b></button>`).join('')}</div>`:preparation.html}`,{prepare:preparation?.run});
 }
 function pairButton(p,action,label,primary=false){
  return `<button class="button ${primary?'primary':'secondary'} full action-large" data-pair-action="${action}" data-pair-key="${pairKey(p)}">${label}</button>`;

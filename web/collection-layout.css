@@ -512,3 +512,44 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 }
 #collectionPanel .postcard-start {margin-block-end:var(--space-section)}
 #collectionPanel .postcard-start .button {margin-block-start:var(--space-action)}
+
+/* Growth is one album category, with independent star pages and galaxy level ranges. */
+#main #collectionPanel .growth-choice {
+ width:100%;
+ margin-block-end:var(--space-panel);
+}
+#main #collectionPanel .growth-choice button.filter-choice {
+ flex:1 1 0;
+ font-size:var(--text-body);
+}
+#main #growthRecords .album-galaxy-heading {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:var(--space-related);
+ margin-block-end:var(--space-action);
+ font-size:var(--text-body);
+ font-variant-numeric:tabular-nums;
+}
+#main #growthRecords .album-galaxy-heading small {
+ font-size:var(--type-metadata);
+ color:var(--color-text-secondary);
+}
+#main #galaxyAlbumRange {
+ min-height:var(--size-reading-target);
+ max-width:100%;
+ border:1px solid var(--color-border-subtle);
+ border-radius:var(--radius-field);
+ background:var(--color-surface-raised);
+ color:var(--color-text-primary);
+ font:inherit;
+ padding-inline:var(--space-related);
+}
+#main #growthRecords .album-galaxy-list .chapter-list-row small {
+ font-size:var(--type-metadata);
+ line-height:var(--line-height-150);
+ color:var(--color-text-secondary);
+}
+#main #growthRecords .album-galaxy-list .is-unread small { color:var(--color-action-primary); }
+#main #growthRecords .album-galaxy-list [data-story-reward-ready] small { color:var(--color-reward); }

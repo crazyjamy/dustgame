@@ -418,7 +418,7 @@ test('growth-map history disclosures use one common chevron and flat rows',()=>{
  assert.match(css,/details\.room-past-chapters > summary > span \{[^}]*flex: 1 1 auto;[^}]*text-align: start;/s);
  assert.match(css,/details\.room-past-chapters > summary::after \{[^}]*content: none;[^}]*display: none;/s);
  const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
- assert.match(html,/galaxy-looks\.css\?v=[^"]+disclosure-qa-shelter-tutorial-nari-story-inset-receipt-cover-edge-rows7-path29-ring4"/);
+ assert.match(html,/galaxy-looks\.css\?v=[^"]+disclosure-qa-shelter-tutorial-nari-story-inset-receipt-cover-edge-rows7-path29-ring4-check13"/);
 });
 
 test('은하계 성장의 접힘 행은 다른 행과 같은 반응, 여백, 화살표를 쓴다',()=>{
@@ -472,4 +472,15 @@ test('성장 단계 제목과 펼친 카드 간격은 8px 토큰을 쓰고 구�
  assert.match(css,/\.galaxy-plan \.growth-timeline \{ gap: 0;/);
  assert.match(css,/\.galaxy-plan \.growth-step:not\(:last-child\)::after \{ bottom: 0;/);
  assert.match(css,/\.room-decades \.gl-chapter \.gl-stop \{\s*padding-block: var\(--space-action\);/);
+});
+
+test('the studio shows one SVG check on the preview selection, independent of ownership',()=>{
+ const s=createState(0);
+ s.roomLevel=10;
+ for(const id of ['default','lilac']){
+  const html=studioView(s,'sky',id,false,ko);
+  assert.equal(html.match(/gl-selected/g)?.length,1);
+  assert.ok(html.includes('data-look-pick="'+id+'" aria-pressed="true"'));
+  assert.match(html,/aria-pressed="true" data-equipped="(?:true|false)"><svg class="ui-icon gl-selected" data-icon="check"/);
+ }
 });

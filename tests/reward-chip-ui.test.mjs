@@ -67,6 +67,7 @@ test('destination mission clues distinguish unlock, repeat, legacy designs and c
   assert.ok(render().includes(d.furniture+' 도안'));
   j.counts[2*i+1]=3;
   assert.match(render(),/1 \/ 2/);
+  assert.match(render(),/data-icon="check"/);
   j.crafted[i]=true;
   assert.ok(!render().includes(d.furniture+' 도안'));
   j.crafted[i]=false;

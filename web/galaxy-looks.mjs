@@ -1,3 +1,4 @@
+import {uiIcon} from './ui-icons.mjs?v=galaxy-stories-100-20261213';
 import {priceLabel} from './price-label.mjs?v=galaxy-stories-100-20261213';
 import {escapeText} from './story-text.mjs?v=galaxy-stories-100-20261213';
 import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=galaxy-stories-100-20261213';
@@ -78,7 +79,7 @@ export function studioView(s,group,id,confirm,t){
  const options=[null,...items].map(x=>{
   const key=x?.id||'default',equipped=key===active;
   const label=equipped?t('사용 중','In use'):!x||owned.includes(key)?t('소장 중','Owned'):priceLabel('gold',x.cost,t);
-  return `<button type="button" data-look-pick="${key}" aria-pressed="${id===key}" data-equipped="${equipped}"><span class="gl-sample">${skyArt(x?{[group]:key}:{})}</span><span class="gl-name">${title(x)}<small>${label}</small></span></button>`;
+  return `<button type="button" data-look-pick="${key}" aria-pressed="${id===key}" data-equipped="${equipped}">${id===key?uiIcon('check','gl-selected'):''}<span class="gl-sample">${skyArt(x?{[group]:key}:{})}</span><span class="gl-name">${title(x)}<small>${label}</small></span></button>`;
  }).join('');
  const canAfford=s.gold>=price;
  const summary=price?canAfford?t('구매 후 ','After purchase ')+money(s.gold-price):t('부족한 금액 ','Short by ')+money(price-s.gold):t('무료로 변경할 수 있어요.','Switch for free.');

@@ -54,6 +54,7 @@ const paths = {
  eye: visibilityEye(false),
  eyeOff: visibilityEye(true),
  move: '<g data-motion="tile"><path d="M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></g>',
+ incomplete: '<circle cx="12" cy="12" r="8"/>',
  check: '<path data-motion="trace" d="m4 12 5 5L20 6" pathLength="1"/>',
  merge: '<circle data-motion="in-left" cx="5.5" cy="12" r="3.5"/><circle data-motion="in-right" cx="18.5" cy="12" r="3.5"/><path d="M12 9.5v5m-2.5-2.5h5"/>',
  survey: '<circle cx="12" cy="12" r="9"/><path data-motion="turn" d="M12 2v5m0 10v5M2 12h5m10 0h5"/>',
@@ -82,6 +83,11 @@ const paths = {
  upload: '<path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/><path data-motion="lift" d="M12 15V3m-5 5 5-5 5 5"/>',
  volume: '<path d="M3 9.5h3.7l4.1-3.7c.7-.6 1.5-.1 1.5.7v11c0 .9-.8 1.3-1.5.7l-4.1-3.7H3Z"/><path data-motion="sound-wave" pathLength="1" d="M15.5 9c1.8 1.6 1.8 4.4 0 6"/><path data-motion="sound-wave" pathLength="1" style="--icon-delay:var(--motion-icon-stagger)" d="M18.4 6.2c3.8 3 3.8 8.6 0 11.6"/>',
 };
+
+// The input owns focus, label activation and keyboard state. Only the artwork changes.
+export function checkControl(attributes){
+ return `<span class="choice-check"><input type="checkbox" ${attributes}>${uiIcon('check')}</span>`;
+}
 
 export function uiIcon(name, className = '') {
  const shape = paths[name];

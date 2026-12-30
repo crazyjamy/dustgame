@@ -76,3 +76,60 @@
  :is(#modal,.postcard-controls) .select-field:has(select:open)::after {rotate:-90deg}
  :is(#modal,.postcard-controls) .select-field > select {padding-inline-end:calc(var(--size-icon-default) + var(--space-action))}
 }
+
+/* Preserve native labels, Space/arrow keys and form values. */
+#modal .choice-check {
+  position:relative;display:inline-grid;place-items:center;flex:none;
+  width:var(--size-icon-default);height:var(--size-icon-default);
+}
+#modal .choice-check input,#modal .gift-choice input[type="radio"] {
+  appearance:none;box-sizing:border-box;padding:0;margin:0;
+  width:var(--size-icon-default);height:var(--size-icon-default);
+  border:1px solid var(--color-text-secondary);background:var(--color-surface-inset);
+  border-radius:var(--radius-option);cursor:pointer;
+}
+#modal .choice-check input:checked {
+  background:var(--color-action-primary);border-color:var(--color-action-primary);
+}
+#modal .choice-check .ui-icon {
+  position:absolute;width:var(--size-icon-default);height:var(--size-icon-default);
+  color:var(--color-action-on-primary);pointer-events:none;visibility:hidden;
+}
+#modal .choice-check input:checked + .ui-icon {visibility:visible}
+#modal .gift-choice input[type="radio"] {border-radius:var(--radius-circle)}
+#modal .gift-choice input[type="radio"]:checked {
+  border-color:var(--color-action-primary);
+  background:radial-gradient(circle,var(--color-action-primary) 42%,transparent 45%);
+}
+#modal .gift-choice input[type="radio"]:disabled {cursor:default;border-color:var(--color-border-subtle)}
+#modal .choice-check input:focus-visible {outline:2px solid var(--color-focus);outline-offset:2px}
+@media (forced-colors:active) {
+  #modal .choice-check input,#modal .gift-choice input[type="radio"] {appearance:auto}
+  #modal .choice-check .ui-icon {display:none}
+}
+@supports (appearance:base-select) {
+  :is(#modal,.postcard-controls) .select-field option:checked::checkmark {
+    content:"";width:var(--size-icon-default);height:var(--size-icon-default);
+    background:currentColor;
+    mask:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m4 12 5 5L20 6' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+  }
+}
+#modal .guide-list p > b,#modal .furniture-quest-card.progress-complete > small,
+#modal .trip-discoveries-guide li small,#main .desk-objectives > span {
+  display:flex;align-items:center;gap:var(--space-caption);
+}
+#modal .guide-list p > b {gap:var(--space-related);font-size:var(--type-item-title);line-height:var(--line-height-145)}
+#modal .guide-list b .ui-icon {width:var(--size-icon-default);height:var(--size-icon-default);flex:none}
+#modal :is(.furniture-quest-card.progress-complete,.trip-discoveries-guide li small,.quest-sparkles) .ui-icon,
+#main .desk-objectives .ui-icon {
+  width:var(--size-icon-small);height:var(--size-icon-small);flex:none;vertical-align:middle;
+}
+#modal :is(.furniture-quest-card.progress-complete,.trip-discoveries-guide) [data-icon="check"],
+#main .desk-objectives [data-icon="check"] {color:var(--color-success-text)}
+#modal .desk-return-seal .ui-icon {width:1em;height:1em}
+#main .room-fairy .fairy-ready-icon {display:none;position:absolute;top:calc(-1 * var(--space-related));right:0;color:var(--color-currency-gold);pointer-events:none}
+#main .room-fairy[data-badge="◉"] .fairy-ready-icon {display:block}
+#main .room-fairy[data-badge="◉"]::after {content:none}
+#main .move-ready::before {
+  content:"";background:var(--color-surface-inset) center / var(--size-icon-default) no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3' stroke='%23d0d8e0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+}

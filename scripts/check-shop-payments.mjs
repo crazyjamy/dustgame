@@ -59,6 +59,11 @@ try{
   await click('.gl-cover[data-studio]');
   assert.equal(await page.locator('[data-look-pick=lilac] [data-icon=gold]').count(),1);
   await click('[data-look-pick=lilac]');
+  assert.equal(await page.locator('.gl-options .gl-selected').count(),1);
+  const mark=page.locator('[data-look-pick=lilac] [data-icon=check]');
+  assert.ok(await mark.isVisible());
+  assert.equal((await mark.boundingBox()).width,20);
+  if(process.env.SHOTS)await page.locator('.gl-options').screenshot({path:resolve(process.env.SHOTS,'looks'+width+locale+'.png')});
   await check('[data-look-action=lilac]','gold','15,000','studio');
   if(ready){
    await click('[data-look-action=lilac]');

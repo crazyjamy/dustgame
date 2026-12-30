@@ -40,6 +40,14 @@ try{
    }else{
     await p.click('[data-star-gift]');
     await p.locator('.gift-choice').first().click();
+    const first=p.locator('.gift-choice input[type=radio]').first();
+    assert.ok(await first.isChecked());
+    await first.press('ArrowDown');
+    assert.ok(await p.locator('.gift-choice input[type=radio]').nth(1).isChecked());
+    await p.keyboard.press('ArrowUp');
+    assert.ok(await first.isChecked());
+    if(process.env.SHOTS)await p.waitForTimeout(300);
+    if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/gift'+width+locale+'.png'});
     await p.click('#giftConfirm');
     await p.waitForSelector('.pet-portrait');
     assert.equal((await saved()).starTrips.stock[0],5);

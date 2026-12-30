@@ -147,3 +147,10 @@ test('Nari category icons use a tinted background without changing the page inse
   assert.match(file(style),/\.guide-symbol\s*\{[^}]*background:\s*var\(--color-guide-symbol-surface\)/);
  }
 });
+
+test('Nari supplies share the guide tint while missing and collected counts keep distinct colors',()=>{
+ const style=file('notebook-layout.css');
+ assert.match(style,/\.quest-supplies li\s*\{[^}]*background:\s*var\(--color-guide-symbol-surface\)/);
+ assert.match(style,/\.quest-supplies small\s*\{[^}]*color:var\(--color-quest-mint\)/);
+ assert.match(style,/\.quest-supplies \.needs-item small\s*\{[^}]*color:var\(--color-quest-peach\)/);
+});

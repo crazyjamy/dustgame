@@ -76,3 +76,16 @@ test('조합 재료 창은 상황마다 큰 버튼을 하나만 보여 준다',(
   [run({ok:false},null,0,{full:true}),/data-open-rooms>성장 지도 보기/],[run({ok:false},null,0,{full:true,roomLevel:50}),/data-open-storage>보관함 보기/]];
  for(const [html,expected] of cases){assert.match(html,expected);assert.equal(html.match(/<button/g).length,1);}
 });
+
+test('수집 전에는 이름을 숨기고 목표로 정한 뒤에는 재료 상태에 맞춰 안내한다',()=>{
+ const d=DUSTS.find(v=>v.id==='soot'),state=goalState(null,['crumb']);
+ const render=vm.runInNewContext(block('function recipeActionLabel(','function speciesPage(')+block('function collectionClue(','function detail(id,')+';collectionClue',
+  {state,tripCopy:k=>k,uiIcon:()=>'',clueNote:text=>text,recipeHint:()=> '단서',materialNeeds});
+ assert.match(render(d),/단서[^]*수집 목표로 정하기/);
+ assert.doesNotMatch(render(d),/움브라|data-recipe/);
+ state.collectionBook.target=d.id;
+ assert.match(render(d),/목표 해제[^]*부족한 재료 보기[^]*직접 재료 고르기/);
+ for(const n of materialNeeds(state,d.id))state.materials[n.key][n.id]=n.need;
+ assert.match(render(d),/재료 채우기/);
+ assert.doesNotMatch(render(d),/부족한 재료|움브라/);
+});

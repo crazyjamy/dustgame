@@ -44,8 +44,11 @@ test('chosen destination preview uses dispatch duration and matching furniture g
  const j=journal(state);j.crafted[1]=true;j.levels[1]=3;j.placed[1]=true;
  const preview=vm.createContext({...ctx,state,journal,tripDuration,tripGold,canSendTo:()=>true,tripButton:()=>'',dustName:()=>'타이탄',disclosureSummary:()=>''});
  vm.runInContext(source.slice(source.indexOf('function destinationDiscoveries('),source.indexOf('function travelDetail(')),preview);
- vm.runInContext(source.slice(source.indexOf('function departureOptions('),source.indexOf('function lumiDistantCard(')),preview);
+ vm.runInContext(source.slice(source.indexOf('function destinationChoice('),source.indexOf('function lumiDistantCard(')),preview);
  const html=vm.runInContext('departureOptions(state.dusts[0],1)',preview);
+ assert.match(html,/data-trip-plan="1" aria-pressed="true"/);
+ assert.match(html,/data-trip-plan="random" aria-pressed="false"/);
+ assert.equal((html.match(/aria-pressed="true"/g)||[]).length,1);
  assert.match(html,/소요 시간 43.65초/);
  assert.match(html,/감람석 결정 \+1/);assert.match(html,/골드 \+10/);
  assert.ok(depart(state,state.dusts[0],3,'dew',()=>0,100000,1));

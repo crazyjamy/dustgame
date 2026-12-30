@@ -403,16 +403,33 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 @media (prefers-reduced-motion:reduce) {.dust-room .birth-glow.is-calling .glow-aura {animation:none}}
 .goal-note {display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-caption);margin:0;color:var(--color-text-secondary);font-size:var(--text-body);line-height:var(--line-height-155)}
 .goal-note .ui-icon {width:1.125rem;height:1.125rem;flex:none;color:var(--color-reward)}
-#modal .detail-collect-target [data-clear-target] {display:block;width:100%;min-height:var(--size-reading-target);font-size:var(--text-body);line-height:var(--line-height-160);text-align:center}
-/* 단서 창: 단서 → 목표 → 직접 조합을 24px로 나누고, 안에서는 설명과 버튼을 12px로 묶는다. */
+/* Keep the clue and its hint together, followed by the two ways to combine. */
+#modal .star-detail .detail-collect-target {
+ display:grid;
+ gap:var(--space-action);
+ text-align:start;
+ word-break:keep-all;
+ overflow-wrap:anywhere;
+}
 #modal .star-detail .detail-collect-target > * {margin:0}
-#modal .star-detail .detail-collect-target > :first-child {padding:0}
-#modal .star-detail .detail-collect-target > .button {min-height:var(--size-action-large)}
-#modal .star-detail .detail-collect-target > :is(p,.goal-note) {font-size:var(--text-body);line-height:var(--line-height-160)}
-#modal .star-detail .detail-collect-target > :first-child + * {margin-block-start:var(--space-section)}
-#modal .star-detail .detail-collect-target > .goal-note + .button,
-#modal .star-detail .detail-collect-target > p + #detailMix {margin-block-start:var(--space-action)}
-#modal .star-detail .detail-collect-target > p:not(.goal-note) {margin-block-start:var(--space-section)}
+#modal .star-detail .detail-collect-target > .journey-cue {padding:0}
+#modal .detail-collect-target .journey-cue-text {
+ font-size:var(--type-reading);
+ line-height:var(--line-height-175);
+ color:var(--color-text-reading);
+}
+#modal .detail-collect-target .journey-cue > span {font-size:var(--text-label)}
+#modal .star-detail .detail-collect-target > p:not(.journey-cue) {
+ text-align:start;
+ font-size:var(--text-body);
+ line-height:var(--line-height-160);
+ color:var(--color-text-secondary);
+}
+#modal .detail-collect-target .goal-note {gap:var(--space-related)}
+#modal .detail-collect-target [data-clear-target] {margin-inline-start:auto}
+#modal .detail-collect-target .text-button {min-height:var(--size-reading-target);font-size:var(--text-body)}
+#modal .detail-collect-target .button {min-height:var(--size-action-large)}
+#modal .detail-collect-target #detailMix {justify-self:center}
 .species-page h3,.species-shelf h3 {line-height:var(--line-height-145)}
 #main #storagePanel .species-shelf h3[data-section-title] {font-size:var(--type-item-title)}
 #main .theme-goal-actions .text-button {font-size:var(--text-label)}

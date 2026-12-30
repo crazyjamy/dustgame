@@ -3898,10 +3898,11 @@ function expansionCard(r,next,steps,brief=false,milestone){
  const summary=unlocks.length?tripCopy('새 기능 '+unlocks.length+'개와 이야기',unlocks.length+' unlock'+(unlocks.length===1?'':'s')+' and a story'):tripCopy('새 이야기 1편','New story');
  unlocks.push(tripCopy('이야기 · ','Story · ')+esc(galaxyStoryTitle(story)));
  if(story.chapter)unlocks.push(tripCopy('읽고 받는 보상 · ','Story reward · ')+esc(displayCopy(story.chapter.reward)));
- const heading=brief?tripCopy('Lv.'+target.level+' 확장','Expand to Lv.'+target.level):summary;
- const label=brief?tripCopy('새 이야기 +1','New story +1'):'';
  if(brief&&r.name!==target.name)unlocks.unshift(esc(displayCopy(target.name)));
- const info=`<details class="ui-disclosure" data-story-section="galaxy-expansion">${disclosureSummary(heading,label,true)}<ul class="room-next-unlocks">${unlocks.map(label=>`<li>${label}</li>`).join('')}</ul></details>`;
+ const items=`<ul class="room-next-unlocks">${unlocks.map(label=>`<li>${label}</li>`).join('')}</ul>`;
+ const info=brief
+  ?`<header class="expansion-preview"><b data-card-part="title">${tripCopy('Lv.'+target.level+' 확장','Expand to Lv.'+target.level)}</b>${items}</header>`
+  :`<details class="ui-disclosure" data-story-section="galaxy-expansion">${disclosureSummary(summary,'',true)}${items}</details>`;
  const gains=`<div class="expansion-gains" data-card-part="description">${changes.join('')}</div>`;
  const sky=brief?'':`<header data-expansion-sky><small data-card-part="meta">${tripCopy('다음 확장','Next expansion')}</small><h3 data-card-part="title">Lv.${target.level} · ${esc(displayCopy(target.name))}</h3></header>`;
  return `<section class="galaxy-expansion" data-card-layout="related" data-card-surface="${brief?'card':'row'}">

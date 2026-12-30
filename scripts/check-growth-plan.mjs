@@ -51,6 +51,7 @@ try{
   assert.equal(await page.locator('#missionProgress [data-story-section=galaxy-plan]').count(),0);
   await click('#missionProgress .galaxy-archive > summary');
   await page.locator('#missionProgress .map-records').scrollIntoViewIfNeeded();
+  await page.locator('#missionProgress .expansion-preview .room-next-unlocks').waitFor();
   await shot('nari');
   await click('#missionProgress .map-records [data-room-story="2"]');
   await click('[data-story-back]');
@@ -67,7 +68,7 @@ try{
   assert.equal(await path.locator('summary').count(),0);
   assert.equal(await page.locator('#roomList .galaxy-expansion .growth-unlock').count(),1);
   const [top,line,bottom]=await Promise.all(['.growth-path','.galaxy-milestones','.galaxy-expansion'].map(selector=>page.locator('#roomList '+selector).boundingBox()));
-  const [current,next]=await Promise.all(['.galaxy-current b','.galaxy-expansion summary b'].map(selector=>page.locator('#roomList '+selector).boundingBox()));
+  const [current,next]=await Promise.all(['.galaxy-current b','.galaxy-expansion .expansion-preview b'].map(selector=>page.locator('#roomList '+selector).boundingBox()));
   assert.ok(Math.abs(line.y-current.y-current.height/2)<3&&Math.abs(line.y+line.height-next.y-next.height/2)<3,JSON.stringify({current,line,next}));
   assert.ok(line.x+12<Math.min(current.x,next.x)&&top.y+top.height<bottom.y);
   const ring=await page.locator('.galaxy-milestones').evaluate(e=>({
@@ -85,7 +86,7 @@ try{
   await click('.galaxy-archive > summary');
   await path.locator('p').waitFor();
   assert.equal(await path.locator('p').evaluate(e=>getComputedStyle(e).wordBreak),'keep-all');
-  await click('#roomList [data-story-section=galaxy-expansion] > summary');
+  assert.equal(await page.locator('#roomList .galaxy-expansion details').count(),0);
   await page.locator('#roomList .room-next-unlocks').waitFor();
   await shot('details');
   assert.equal(await path.evaluate(e=>e.scrollWidth-e.clientWidth),0);

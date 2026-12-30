@@ -77,7 +77,10 @@ test('Expansion previews check both alternatives independently without spending 
   Object.assign(s,{gold,sparkles});
   const cost=view(s,'room');
   assert.equal(cost.path.match(/ funded/g)?.length??0,n);
-  assert.match(cost.path,/또는/);
+  assert.match(cost.path,/aria-label="확장 비용 · 골드 또는 반짝이"/);
+  assert.doesNotMatch(cost.path,/>또는<|<button/);
+  assert.equal(cost.path.match(/부족/g)?.length??0,2-n);
+  assert.equal(cost.path.match(/확장 가능/g)?.length??0,n);
   assert.deepEqual([s.gold,s.sparkles],[gold,sparkles]);
  }
 });

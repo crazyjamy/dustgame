@@ -1,3 +1,4 @@
+import {priceLabel} from './price-label.mjs?v=public-growth35-20261215';
 import {GROUPS,RARITIES,ESSENCES} from './dust-data.mjs?v=public-growth35-20261215';
 import {galaxyStoryRead} from './galaxy-stories.mjs?v=public-growth35-20261215';
 import {ROOM_CHAPTERS,ROOMS,currentRoom} from './rooms.mjs?v=public-growth35-20261215';
@@ -75,7 +76,7 @@ export function growthView(state,goal,t,copy,esc,art){
   view.kicker=t('다음 설치물','Next furnishing');
  }else if(goal.action==='upgrade'){
   view.hint='';
-  view.prize=prize(art.furniture(goal.item,goal.lv+1),t('강화 비용 · '+goal.price+'골드','Upgrade · '+goal.price+' gold'),goal.benefit);
+  view.prize=prize(art.furniture(goal.item,goal.lv+1),t('강화 비용 ','Upgrade cost ')+priceLabel('gold',goal.price,t),goal.benefit);
  }else if(goal.action==='memory'||goal.action==='read'){
   view.path=chapters(goal,t);
   view.hideMeter=true;
@@ -94,13 +95,15 @@ export function growthView(state,goal,t,copy,esc,art){
  }else if(goal.action==='room'&&goal.currency==='choice'){
   const next=ROOMS[state.roomLevel];
   view.title=goal.title;
-  const cost=(symbol,label,have,need)=>{
+  const cost=(symbol,have,need)=>{
    const ready=have>=need;
-   return `<div class="quest-cost${ready?' funded':''}"><b>${uiIcon(symbol)}${label}${ready?uiIcon('check'):''}</b>
-    <span>${Math.min(need,have)}/${need}</span></div>`;
+   const gap=(need-have).toLocaleString('en-US');
+   const status=ready?t('확장 가능','Ready'):t(gap+' 부족','Need '+gap+' more');
+   return `<div class="quest-cost${ready?' funded':''}"><b>${priceLabel(symbol,need,t)}</b>
+    <small>${ready?uiIcon('check'):''}${status}</small></div>`;
   };
-  view.path=`<div class="quest-payment">${cost('gold',t('골드','Gold'),state.gold,next.goldCost)}
-   <small>${t('또는','or')}</small>${cost('sparkle',t('반짝이','Sparkles'),state.sparkles,next.cost)}</div>`;
+  view.path=`<div class="quest-payment" role="group" aria-label="${t('확장 비용 · 골드 또는 반짝이','Expansion cost in gold or sparkles')}">
+   ${cost('gold',state.gold,next.goldCost)}${cost('sparkle',state.sparkles,next.cost)}</div>`;
   view.hideMeter=true;
   const spaces=currentRoom({...state,roomLevel:next.level}).capacity-currentRoom(state).capacity;
   const reward=ROOM_CHAPTERS.find(c=>c.level===next.level);

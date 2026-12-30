@@ -76,11 +76,13 @@ try{
   assert.equal(await costs.count(),2);
   for(const [i,have,need,ready] of [[0,state.gold,next.goldCost,goldReady],[1,state.sparkles,next.cost,sparklesReady]]){
    const row=costs.nth(i);
-   assert.equal(await row.locator('span').innerText(),have+'/'+need);
+   assert.equal(await row.locator('.currency-price').innerText(),need.toLocaleString('en-US'));
+   const gap=(need-have).toLocaleString('en-US');
+   assert.equal(await row.locator('small').innerText(),ready?(locale==='ko'?'확장 가능':'Ready'):(locale==='ko'?gap+' 부족':'Need '+gap+' more'));
    assert.equal(await row.locator('[data-icon=check]').count(),Number(ready));
    assert.equal(await row.evaluate(el=>el.classList.contains('funded')),ready);
    assert.ok(await row.evaluate(el=>{
-    const line=el.querySelector('span'),label=el.querySelector('b');
+    const line=el.querySelector('small'),label=el.querySelector('b');
     return getComputedStyle(el).backgroundColor!==getComputedStyle(el.closest('[data-goal]')).backgroundColor&&
      getComputedStyle(label).backgroundColor==='rgba(0, 0, 0, 0)'&&line.scrollWidth<=line.clientWidth&&
      line.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(line).lineHeight))+1;

@@ -248,3 +248,36 @@
   width: var(--size-icon-default);
   height: var(--size-icon-default);
 }
+
+:is(#main,#modal) .payment-label,
+:is(#main,#modal) .currency-price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-caption);
+  font-variant-numeric: tabular-nums;
+}
+:is(#main,#modal) .payment-label {
+  width: 100%;
+  flex-wrap: wrap;
+  column-gap: var(--space-related);
+  line-height: var(--line-height-140);
+}
+:is(#main,#modal) .currency-price { white-space: nowrap; }
+:is(#main,#modal) .currency-price .ui-icon {
+  width: var(--size-icon-small);
+  height: var(--size-icon-small);
+  flex: none;
+}
+:is(#main,#modal) .currency-price [data-icon="gold"] { color: var(--color-currency-gold); }
+:is(#main,#modal) .currency-price [data-icon="sparkle"] { color: var(--color-currency-sparkle); }
+
+:is(#main,#modal) .payment-label.is-short,
+#main :is([data-buy-material],[data-trip-buy]) .payment-label {
+  flex-direction: column;
+  row-gap: 0;
+}
+:is(#main,#modal) .payment-label.is-short > span:last-child {
+  font-size: var(--text-label);
+  font-weight: var(--type-weight-regular);
+}

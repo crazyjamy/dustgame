@@ -6388,7 +6388,7 @@ function renderOtherSky(day,now){
   <h4 id="otherSkyTitle" tabindex="-1">${esc(displayCopy(figure[0]))}</h4>
   <p data-card-part="meta">${otherSkyView(day,figure,english)}</p>${story?skyProgress(story,monthStatus(state,story,now).opened):''}</div></div>${skyNote('other',otherSkyReason(day,figure,english))}
   ${day===now?distantCalendarAction(figure[0],now):''}
-  ${saved?`<button data-card-part="action" type="button" class="text-button" data-sky-collection="${esc(figure[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`
+  ${saved?`<button data-card-part="action" type="button" class="text-button detail-link" data-sky-collection="${esc(figure[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`
    :day===now?`<button data-card-part="action" type="button" class="button secondary full" data-other-sky="${day}" data-figure="${esc(figure[0])}">${tripCopy('비교 기록 담기','Save comparison note')}</button>`
    :`<p data-card-part="description">${tripCopy('비교 기록은 당일에만 담을 수 있어요.','Comparison notes can only be saved on the day.')}</p>`}</div>`;
 }
@@ -6453,7 +6453,7 @@ function calendar(){
     ${skyProgress(story,opened,!!current)}</div>
   </div>
   ${action}
-  ${complete?`<button data-card-part="action" type="button" class="${action?'text-button':'button primary full action-large'}" data-sky-collection="${esc(f[0])}">${tripCopy('기록과 이야기 보기','View records and stories')}</button>`:''}
+  ${complete?`<button data-card-part="action" type="button" class="${action?'text-button detail-link':'button primary full action-large'}" data-sky-collection="${esc(f[0])}">${tripCopy('기록과 이야기 보기','View records and stories')}</button>`:''}
   ${skyNote('seoul',skyReason(day,f,userPrefs.language==='en',entry && !entry.figure))}
   ${entry?'<p data-card-part="meta" class="sky-day-record">함께한 별 · '+entry.names.map(esc).join(', ')+(entry.letters?' · 엽서 '+entry.letters+'장':'')+'</p>':''}
  </div>
@@ -6523,7 +6523,7 @@ function selectedSkyRecords(day){
   const when=e.day+' '+e.hour+':00'+(e.receivedDay!==e.day?' · '+tripCopy('수령 ','Received ')+e.receivedDay:'');
   return storyRow({title:displayCopy(e.name),label:when+' · '+tripCopy('원정 ','Returns ')+e.returns,action:`data-sky-plan="${story.id}"`,icon:'next'});
  });
- return `<section class="trip-report sky-selected-records" data-card-surface="group"><h3 data-card-part="title">${tripCopy('선택 관측 기록','Selected observation records')}</h3>${recordGroup(rows,'','divided')}</section>`;
+ return `<section class="trip-report sky-selected-records" data-card-surface="group"><h3 data-card-part="title">${tripCopy('선택 관측 기록','Selected observation records')}</h3>${recordGroup(rows,'sky-record-rows','divided')}</section>`;
 }
 function skyBusyAction(primary=false){
  const t=journal(state).trip;
@@ -6556,7 +6556,7 @@ function renderSkyPlanning(resultsOnly=false){
  const group=(key,title,items)=>{
   if(!items.length)return `<p data-card-part="description">${tripCopy('조건에 맞는 다른 별자리가 없어요.','No other constellations match these filters.')}</p>`;
   const limit=skyPlanLimits[key];
-  return `<section class="sky-plan-region" data-region="${key}">${recordGroup(items.slice(0,limit).map(skyPlanRow),'sky-plan-rows','spaced')}${items.length>limit?`<button type="button" class="button secondary full action-large" data-sky-more="${key}" aria-label="${esc(title)} · ${tripCopy('더 보기','Show more')} ${limit}/${items.length}">${uiIcon('more')}${tripCopy('더 보기','Show more')} <small>${limit}/${items.length}</small></button>`:''}</section>`;
+  return `<section class="sky-plan-region" data-region="${key}">${recordGroup(items.slice(0,limit).map(skyPlanRow),'sky-plan-rows sky-record-rows','divided')}${items.length>limit?`<button type="button" class="button secondary full action-large" data-sky-more="${key}" aria-label="${esc(title)} · ${tripCopy('더 보기','Show more')} ${limit}/${items.length}">${uiIcon('more')}${tripCopy('더 보기','Show more')} <small>${limit}/${items.length}</small></button>`:''}</section>`;
  };
  const remaining=rows.filter(x=>x.id!==recommended?.id);
  const seoul=tripCopy('서울 하늘','Seoul skies'),distant=tripCopy('먼 하늘','Distant skies');
@@ -6575,7 +6575,7 @@ function renderSkyPlanning(resultsOnly=false){
 
  const option=(key,ko,en)=>`<option value="${key}" ${skyPlanFilter===key?'selected':''}>${tripCopy(ko,en)}</option>`;
  return `<section id="skyPlanner" class="trip-report sky-planner" data-card-surface="group"><h3 data-card-part="title">${tripCopy('관측할 별자리','Plan an observation')}</h3>
- ${card?`<div class="sky-plan-recommended" data-story-list-origin="sky-expedition">${card}</div>`:''}
+ ${card?`<div class="sky-plan-recommended sky-record-rows" data-story-list-origin="sky-expedition">${card}</div>`:''}
  <details class="ui-disclosure sky-plan-disclosure" ${skyPlanExpanded?'open':''}>${disclosureSummary(tripCopy('관측 일정','Observing schedule'))}
  <div class="sky-plan-content">
  <div class="sky-plan-filters"><div class="select-field"><select id="skyPlanFilter" aria-label="${tripCopy('수집 상태','Collection status')}">${option('unfinished','미완성','Unfinished')}${option('available','선택일 관측 가능','On selected date')}${option('all','전체','All')}</select></div><label class="sky-weekend-filter">${checkControl('id="skyPlanWeekend"'+(skyPlanWeekend?' checked':''))} ${tripCopy('주말만','Weekends only')}</label></div>

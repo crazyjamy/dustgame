@@ -251,24 +251,30 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 
 /* Leave a gutter around feedback on the first and last row, too. */
 #main #collectionPanel .sky-archive-list { padding-inline: var(--space-panel); }
+#modal .sky-view .sky-record-rows,
 #main #collectionPanel .sky-archive-list,
 #main #collectionPanel :is(.sky-notes-group, .sky-missing-group) {
   display: grid;
   gap: var(--space-related);
   padding-block: var(--space-related);
 }
+#modal .sky-view .sky-record-rows > button.chapter-list-row,
 #main #collectionPanel .sky-archive-list > button.chapter-list-row,
 #main #collectionPanel :is(.sky-notes-group, .sky-missing-group) > details[data-card-surface="row"] {
   min-inline-size: 0;
   border-block-start: 0;
 }
+#modal .sky-view .sky-record-rows > button.chapter-list-row,
 #main #collectionPanel .sky-archive-list > button.chapter-list-row,
 #main #collectionPanel :is(.sky-notes-group, .sky-missing-group) > details > summary.chapter-list-row {
   box-sizing: border-box;
   inline-size: calc(100% + 2 * var(--space-action-row-outset));
-  margin-inline: calc(0px - var(--space-action-row-outset));
   padding: var(--space-action) var(--space-action-row-outset);
   border-radius: var(--radius-button);
+}
+#main #collectionPanel .sky-archive-list > button.chapter-list-row,
+#main #collectionPanel :is(.sky-notes-group, .sky-missing-group) > details > summary.chapter-list-row {
+  margin-inline: calc(0px - var(--space-action-row-outset));
 }
 #main #collectionPanel :is(.sky-notes-group, .sky-missing-group) > details > summary:focus-visible {
   outline: 2px solid var(--color-focus);

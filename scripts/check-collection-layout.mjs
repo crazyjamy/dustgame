@@ -79,6 +79,19 @@ async function run([width,lang,kind]){
    await p.selectOption('#postcardPlace','all');await p.waitForTimeout(200);list=await tiles();same(list,cols);assert.equal(list.length,50*QUESTS.length);await shot('all-places');
   }
   assert.equal(await p.locator('.album-filters [role=tab]').count(),2);
+  await p.tap('#postcard-tab-stories');
+  const row=p.locator('#album-category-galaxy');
+  const metrics=await row.evaluate(e=>{
+   const r=e.getBoundingClientRect(),i=e.querySelector('.guide-symbol').getBoundingClientRect();
+   const hover=getComputedStyle(e,'::before');
+   return [r.height,i.width,i.height,i.left-r.left,i.top-r.top,hover.inset,hover.borderRadius];
+  });
+  assert.deepEqual(metrics,[76,44,44,16,16,'8px','12px'],'이야기 분류와 강조 여백');
+  await row.tap();
+  const gaps=await p.locator('.album-episode + .album-episode').evaluateAll(rows=>rows.map(e=>e.getBoundingClientRect().top-e.previousElementSibling.getBoundingClientRect().bottom));
+  assert.ok(gaps.length&&gaps.every(g=>g===8),'은하계 이야기 행 사이 8px');
+  await p.tap('#postcard-tab-adventure');
+
   await p.tap('#storyPostcards summary');await p.waitForTimeout(500);await shot('story');list=await tiles('#storyPostcards');same(list,2);assert.equal(list.length,kind==='rich'?4:1);
   assert.equal(await p.locator('#storyPostcards .unread-dot').count(),kind==='rich'?0:1);
   await p.tap('[data-nari-observe]');await p.waitForSelector('#modal .journal-postcard',{timeout:3000});

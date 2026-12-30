@@ -1,3 +1,4 @@
+import {paymentLabel,priceLabel} from './price-label.mjs?v=galaxy-stories-100-20261213';
 import {speechMemory,greetingLine} from './room-speech.mjs?v=galaxy-stories-100-20261213';
 import {skyPage,convertSky,backupSky,shownStars,skyCamera,propPage,worldPoint} from './one-sky.mjs?v=galaxy-stories-100-20261213';
 import {stagePair,playMerge} from './sky-merge.mjs?v=galaxy-stories-100-20261213';
@@ -640,7 +641,7 @@ function mixAction(check,quote,count){
  if(mixFull())return state.roomLevel<ROOMS.length?main('data-open-rooms',tripCopy('성장 지도 보기','View growth map')):main('data-open-storage',tripCopy('보관함 보기','View storage'));
  if(quote){
   const missing=quote.needs.reduce((n,item)=>n+item.missing,0),lack=quote.total-state.sparkles;
-  return lack>0?main('data-guide-pet',sparkleTask().cta):main(`data-bundle="${esc(JSON.stringify(quote))}"`,tripCopy('부족한 재료 '+missing+'개 구매 · 반짝이 '+quote.total,'Buy '+missing+' missing · '+quote.total+' sparkles'));
+  return lack>0?main('data-guide-pet',sparkleTask().cta):main(`data-bundle="${esc(JSON.stringify(quote))}"`,paymentLabel('sparkle',quote.total,state.sparkles,tripCopy('부족한 재료 '+missing+'개 구매','Buy '+missing+' missing items'),tripCopy));
  }
  // 은하계가 차 있으면 새 별은 보관함으로 가므로 이 창에서 바로 만난다.
  if(!hasHomeSpace(state))return main(`id="summon" ${check.ok?'':'disabled'}`,count?tripCopy('조합하기','Combine'):tripCopy('랜덤으로 만나기','Meet a surprise star'));
@@ -2736,7 +2737,17 @@ document.addEventListener('click',event=>{
  const b=event.target.closest('[data-studio]');
  if(b&&!b.disabled)openStudio();
 });
-function renderShop(){const room=currentRoom(state),next=ROOMS[state.roomLevel];return `${shopGalaxyCard(room,next)}${fairyShopCard()}<div class="collection-tabs shop-tabs" role="tablist" aria-label="상점 분류">${[['furniture','은하계 꾸미기'],['materials','조합 재료'],['trip','탐험 재료']].map(([id,label])=>`<button id="shop-tab-${id}" role="tab" data-shop-tab="${id}" aria-selected="${shopTab===id}" aria-controls="shopPanel" tabindex="${shopTab===id?0:-1}" class="${shopTab===id?'active':''}">${uiIcon({furniture:'shop',materials:'recipe',trip:'bag'}[id],'action-glyph')}${label}</button>`).join('')}</div><section id="shopPanel" role="tabpanel" tabindex="0" aria-labelledby="shop-tab-${shopTab}">${shopTab==='furniture'?`${studioCover()}${choiceFilters({label:'설치물 효과 필터', className:'furniture-filters', attribute:'data-furniture-filter', resultsId:'furnitureFilterResults', selected:furnitureFilter, choices:[['all','모두'],['sparkles','반짝이'],['gold','골드'],['adventure','모험']]})}<div class="furniture-grid" id="furnitureFilterResults">${renderFurnitureFilterResults()}</div>`:shopTab==='trip'?tripShop():`<p class="shop-note help-text">그룹·희귀도·정수를 하나씩 골라 원하는 별의 조합을 준비해요.</p>${[['group',GROUPS,'그룹'],['rarity',RARITIES,'희귀도'],['essence',ESSENCES,'정수']].map(([key,items,title])=>`<section class="shop-materials" data-card-surface="group"><h2 data-section-title>${title}</h2><div>${items.map(x=>{const price=materialPrice(key,x.id,state);return `<article class="material-card" data-card-surface="row">${icon(x.id)}<h3 data-card-part="title">${x.name}</h3><p data-card-part="meta">보유 ${state.materials[key][x.id]}개</p><button class="button secondary action-compact" data-card-part="action" data-buy-material="${key}:${x.id}" ${state.sparkles<price?'disabled':''}>${uiIcon('cart','action-glyph')}반짝이 ${price}개 · 재료 1개</button></article>`;}).join('')}</div></section>`).join('')}<button class="button primary full action-large" data-page="mix">재료 조합하러 가기 →</button>`}</section>`;}
+function materialPurchase(name,price,currency,attr){
+ const gold=currency==='gold',balance=gold?state.gold:state.sparkles;
+ const missing=price-balance;
+ const cost=roomPriceText(gold?'gold':'sparkles',price);
+ const label=tripCopy(name+' 1개 구매','Buy 1 '+displayCopy(name))+' · '+cost
+  +(missing>0?tripCopy(' · '+missing+' 부족',' · Need '+missing+' more'):'');
+ return `<button class="button secondary action-compact" data-card-part="action" ${attr} aria-label="${esc(label)}" ${missing>0?'disabled':''}>
+  ${paymentLabel(currency,price,balance,tripCopy('1개 구매','Buy 1'),tripCopy)}
+ </button>`;
+}
+function renderShop(){const room=currentRoom(state),next=ROOMS[state.roomLevel];return `${shopGalaxyCard(room,next)}${fairyShopCard()}<div class="collection-tabs shop-tabs" role="tablist" aria-label="상점 분류">${[['furniture','은하계 꾸미기'],['materials','조합 재료'],['trip','탐험 재료']].map(([id,label])=>`<button id="shop-tab-${id}" role="tab" data-shop-tab="${id}" aria-selected="${shopTab===id}" aria-controls="shopPanel" tabindex="${shopTab===id?0:-1}" class="${shopTab===id?'active':''}">${uiIcon({furniture:'shop',materials:'recipe',trip:'bag'}[id],'action-glyph')}${label}</button>`).join('')}</div><section id="shopPanel" role="tabpanel" tabindex="0" aria-labelledby="shop-tab-${shopTab}">${shopTab==='furniture'?`${studioCover()}${choiceFilters({label:'설치물 효과 필터', className:'furniture-filters', attribute:'data-furniture-filter', resultsId:'furnitureFilterResults', selected:furnitureFilter, choices:[['all','모두'],['sparkles','반짝이'],['gold','골드'],['adventure','모험']]})}<div class="furniture-grid" id="furnitureFilterResults">${renderFurnitureFilterResults()}</div>`:shopTab==='trip'?tripShop():`<p class="shop-note help-text">그룹·희귀도·정수를 하나씩 골라 원하는 별의 조합을 준비해요.</p>${[['group',GROUPS,'그룹'],['rarity',RARITIES,'희귀도'],['essence',ESSENCES,'정수']].map(([key,items,title])=>`<section class="shop-materials" data-card-surface="group"><h2 data-section-title>${title}</h2><div>${items.map(x=>{const price=materialPrice(key,x.id,state);return `<article class="material-card" data-card-surface="row">${icon(x.id)}<h3 data-card-part="title">${x.name}</h3><p data-card-part="meta">보유 ${state.materials[key][x.id]}개</p>${materialPurchase(x.name,price,'sparkle',`data-buy-material="${key}:${x.id}"`)}</article>`;}).join('')}</div></section>`).join('')}<button class="button primary full action-large" data-page="mix">재료 조합하러 가기 →</button>`}</section>`;}
 
 
 function renderHeader(){
@@ -2892,7 +2903,7 @@ function updateShopMoa(){
 }
 function fairyShopCard(){
  if(state.fairyOwned)return '';
- return `<section class="fairy-shop-card" data-card-surface="card"><div class="fairy-portrait">${icon('fairy')}</div><div><h2 data-card-part="title">골드 모으는 요정, 모아</h2><span class="effect-badge">골드 한 번에 수령</span></div><button class="button primary" data-card-part="action" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>반짝이 ${FAIRY_PRICE}개 · 요정 데려오기</button></section>`;
+ return `<section class="fairy-shop-card" data-card-surface="card"><div class="fairy-portrait">${icon('fairy')}</div><div><h2 data-card-part="title">골드 모으는 요정, 모아</h2><span class="effect-badge">골드 한 번에 수령</span></div><button class="button primary" data-card-part="action" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>${paymentLabel('sparkle',FAIRY_PRICE,state.sparkles,tripCopy('모아 영입','Invite Moa'),tripCopy)}</button></section>`;
 }
 
 function setSpeechAnchor(el,x,y){if(el.dataset.roomItem==='dust'){el.style.setProperty('--room-x',x+'cqw');el.dataset.speechBelow=String(speechBelow(y,!!$('.birth-slot')));}}
@@ -3280,7 +3291,7 @@ function refreshFurnitureUpgrade(button){
    const level=crafted?journal(state).levels[Number(other.dataset.tripUpgrade)]:furnitureLevel(state,other.dataset.upgradeFurniture);
    const price=crafted?tripUpgradePrice(level):upgradeCost(state,other.dataset.upgradeFurniture);
    other.disabled=state.gold<price;
-   other.textContent=upgradeLabel(level,price);
+   other.innerHTML=upgradeLabel(level,price);
   }
   const designId=trip?destinations[id].art:id;
   const next=document.querySelector(selector+':enabled')||document.querySelector(`[data-design="${designId}"]`)||document.querySelector(trip?`[data-trip-story="${id}"]`:`[data-furniture-story^="${id}:"]`);
@@ -3600,10 +3611,7 @@ function upgradePreview(id,level,current,next){
  return title?effect+tripCopy(' · 새 이야기 〈'+title+'〉',' · New story: '+displayCopy(title)):effect;
 }
 function upgradeLabel(level,price){
- const cost=price.toLocaleString(userPrefs.language);
- const missing=(price-state.gold).toLocaleString(userPrefs.language);
- const action=state.gold<price?tripCopy(missing+'골드 부족',missing+' gold short'):tripCopy('Lv.'+(level+1)+'로 강화','Upgrade to Lv.'+(level+1));
- return tripCopy(cost+'골드',cost+' gold')+' · '+action;
+ return paymentLabel('gold',price,state.gold,tripCopy('Lv.'+(level+1)+' 강화','Upgrade to Lv.'+(level+1)),tripCopy);
 }
 function upgradeLock(level,price){
  const target=upgradeGalaxy[level+1];
@@ -6023,7 +6031,7 @@ function ornamentControls(id,level,detail=false,upgrade='',shelf=false){
 function ornamentPrice({material,cost,gold,stock}){
  const destination=destinations[material];
  const name=displayCopy(destination.material);
- const price=tripCopy(name+' '+cost+'개 · '+gold+'골드',name+' × '+cost+' · '+gold+' gold');
+ const materialCost=tripCopy(name+' '+cost+'개',name+' × '+cost);
  const remaining=tripCopy('제작 후 재료 '+(stock-cost)+'개 · '+(state.gold-gold).toLocaleString('ko')+'골드',
   'After crafting · '+(stock-cost)+' left · '+(state.gold-gold).toLocaleString('en')+' gold');
  const missing=[];
@@ -6038,7 +6046,7 @@ function ornamentPrice({material,cost,gold,stock}){
   hint+=tripCopy('제작 후 '+(stock-cost)+'개 남아요. '+destination.furniture+' 제작에는 3개가 필요해요.',
    (stock-cost)+' left after crafting. '+displayCopy(destination.furniture)+' needs 3.');
  }
- return `<p data-card-part="description">${esc(price)}</p>
+ return `<p data-card-part="description">${esc(materialCost)} · ${priceLabel('gold',gold,tripCopy)}</p>
   ${hint?`<p class="ornament-hint">${esc(hint)}</p>`:`<p data-card-part="meta">${esc(remaining)}</p>`}`;
 }
 function ornamentRow(id,level,selected,option){
@@ -6047,8 +6055,8 @@ function ornamentRow(id,level,selected,option){
  const label=active?tripCopy('장착 중','Equipped'):owned?tripCopy('무료로 장착','Equip for free'):tripCopy('제작하고 장착','Craft and equip');
  return `<div class="variant-preview" data-card-surface="row">
   ${furnitureArt(id,level,choice)}
-  <div><h3 data-card-part="title">${esc(name)}</h3>${owned?'':ornamentPrice(option)}</div>
-  <button type="button" class="button secondary full ${available&&!active?'action-accent':''}" data-variant-choice="${choice}" aria-label="${esc(name+' · '+label)}" ${active||!available?'disabled':''}>${label}</button>
+  <div id="variant-info-${choice}"><h3 data-card-part="title">${esc(name)}</h3>${owned?'':ornamentPrice(option)}</div>
+  <button type="button" class="button secondary full ${available&&!active?'action-accent':''}" data-variant-choice="${choice}" aria-describedby="variant-info-${choice}" aria-label="${esc(name+' · '+label)}" ${active||!available?'disabled':''}>${label}</button>
  </div>`;
 }
 function showDesign(id){
@@ -6108,7 +6116,7 @@ function blueprintList(j) {
 }
 function tripShop(){
  const j=journal(state);
- const materials=destinations.map((d,i)=>`<article class="material-card" data-card-surface="row">${icon(d.materialArt)}<h3 data-card-part="title">${d.material}</h3><p data-card-part="meta">보유 ${j.stock[i]}개</p>${tripButton(d.price+' '+d.color+' · 1개 구매','data-trip-buy="'+i+'"',(i?state.sparkles:state.gold)>=d.price,true)}</article>`).join('');
+ const materials=destinations.map((d,i)=>`<article class="material-card" data-card-surface="row">${icon(d.materialArt)}<h3 data-card-part="title">${d.material}</h3><p data-card-part="meta">보유 ${j.stock[i]}개</p>${materialPurchase(d.material,d.price,i?'sparkle':'gold',`data-trip-buy="${i}"`)}</article>`).join('');
  return `<section class="shop-materials" data-card-surface="group"><h2 data-section-title>탐험 재료</h2><div>${materials}</div></section><section class="inventory-shelf"><h2>설치물 제작</h2><div class="furniture-grid">${blueprintList(j)}</div></section>`;
 
 }

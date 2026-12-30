@@ -85,6 +85,9 @@ try{
   const upgrade=page.locator('#storagePanel [data-upgrade-furniture=rug]');
   await upgrade.waitFor();
   assert.ok(await upgrade.isEnabled());
+  assert.equal(await upgrade.locator('.currency-price').innerText(),'100');
+  assert.equal(await upgrade.locator('[data-icon=gold]').count(),1);
+  assert.ok(await upgrade.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   assert.equal((await read()).gold,100);
   const confirm=width===375;
   if(confirm){

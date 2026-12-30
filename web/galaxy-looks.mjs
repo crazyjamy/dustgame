@@ -1,3 +1,4 @@
+import {priceLabel} from './price-label.mjs?v=galaxy-stories-100-20261213';
 import {escapeText} from './story-text.mjs?v=galaxy-stories-100-20261213';
 import {zoneCount,currentZone,zoneTitle} from './galaxy-zones.mjs?v=galaxy-stories-100-20261213';
 import {guestLevel} from './guest-memories.mjs?v=galaxy-stories-100-20261213';
@@ -76,12 +77,12 @@ export function studioView(s,group,id,confirm,t){
  const title=x=>x?t(x.ko,x.en):t('기본','Default');
  const options=[null,...items].map(x=>{
   const key=x?.id||'default',equipped=key===active;
-  const label=equipped?t('사용 중','In use'):!x||owned.includes(key)?t('소장 중','Owned'):money(x.cost);
+  const label=equipped?t('사용 중','In use'):!x||owned.includes(key)?t('소장 중','Owned'):priceLabel('gold',x.cost,t);
   return `<button type="button" data-look-pick="${key}" aria-pressed="${id===key}" data-equipped="${equipped}"><span class="gl-sample">${skyArt(x?{[group]:key}:{})}</span><span class="gl-name">${title(x)}<small>${label}</small></span></button>`;
  }).join('');
  const canAfford=s.gold>=price;
  const summary=price?canAfford?t('구매 후 ','After purchase ')+money(s.gold-price):t('부족한 금액 ','Short by ')+money(price-s.gold):t('무료로 변경할 수 있어요.','Switch for free.');
- const action=id===active?t('사용 중','In use'):price?money(price)+t(' · 구매하기',' · Buy'):t('적용하기','Apply');
+ const action=id===active?t('사용 중','In use'):price?`<span class="payment-label">${priceLabel('gold',price,t)}${t('구매하기','Buy')}</span>`:t('적용하기','Apply');
  return `<section class="gl-studio" data-card-surface="group" data-card-layout="related">
   <div class="gl-tabs" role="group" aria-label="${t('꾸미기 분류','Categories')}">${tabs}</div>
   <div class="gl-preview" aria-live="polite" aria-atomic="true">${skyArt(preview)}<small data-card-part="meta" translate="no">${s.oneSky?t('은하계','Galaxy'):escapeText(zoneTitle(s,currentZone(s),t))} · ${id===active?t('사용 중','In use'):t('미리보기','Preview')}</small><strong data-card-part="title">${title(chosen)}</strong></div>

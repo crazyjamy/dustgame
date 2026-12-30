@@ -1,3 +1,4 @@
+import {paymentLabel} from '../web/price-label.mjs';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -44,9 +45,9 @@ test('Nari and the English invite button agree on the new price',()=>{
 test('the shop shows the invitation until purchase and hides the whole card for returning owners',()=>{
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const definition=source.slice(source.indexOf('function fairyShopCard()')).split('\nfunction ',1)[0];
- const card=new Function('state','FAIRY_PRICE','icon','tripCopy',definition+';return fairyShopCard()');
+ const card=new Function('state','FAIRY_PRICE','icon','tripCopy','paymentLabel',definition+';return fairyShopCard()');
  const s=createState(now);
- const render=state=>card(state,FAIRY_PRICE,()=>'',ko=>ko);
+ const render=state=>card(state,FAIRY_PRICE,()=>'',ko=>ko,paymentLabel);
  s.sparkles=79;
  assert.match(render(s),/id="buyFairy" disabled/);
  s.sparkles=80;

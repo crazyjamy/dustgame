@@ -165,6 +165,6 @@ test('Nari mutes only collected materials and keeps completion badges legible',(
 test('Nari uses the supply palette for expansion costs and marks only funded currencies',()=>{
  const style=file('notebook-layout.css');
  assert.match(style,/\.quest-cost \{[^}]*background:color-mix\(in srgb,var\(--color-primary\) 9%,var\(--color-surface-raised\)\)/);
- assert.match(style,/\.quest-cost:not\(\.funded\) span \{color:var\(--color-quest-peach\)/);
+ assert.match(style,/\.quest-cost:not\(\.funded\) small \{color:var\(--color-quest-peach\)/);
  assert.match(style,/\.quest-cost\.funded \[data-icon="check"\] \{\s*background:var\(--color-quest-mint\)/);
 });

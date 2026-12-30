@@ -1,3 +1,4 @@
+import {paymentLabel} from '../web/price-label.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -68,11 +69,11 @@ test('목표를 정해도 보던 화면에 머물고, 따로 있던 별 단서 �
 
 test('조합 재료 창은 상황마다 큰 버튼을 하나만 보여 준다',()=>{
  const run=(check,quote,count,{sparkles=100,full=false,home=true,roomLevel=1}={})=>vm.runInNewContext(block('function mixAction(','let mixJournal')+';mixAction(check,quote,count)',
-  {check,quote,count,state:{sparkles,roomLevel,pending:null},mixFull:()=>full,hasHomeSpace:()=>home,ROOMS:{length:50},tripCopy:x=>x,esc:x=>x,sparkleTask:()=>({cta:'별 쓰다듬기'})});
+  {paymentLabel,check,quote,count,state:{sparkles,roomLevel,pending:null},mixFull:()=>full,hasHomeSpace:()=>home,ROOMS:{length:50},tripCopy:x=>x,esc:x=>x,sparkleTask:()=>({cta:'별 쓰다듬기'})});
  const quote={needs:[{missing:1},{missing:3}],gross:27,total:27,discount:0},short={ok:false,reason:'short'};
  const cases=[[run({ok:true},null,0),/id="placeMix" disabled>재료 놓기/],[run({ok:true},null,1),/id="placeMix" >재료 놓기/],[run({ok:false},null,2),/id="placeMix" disabled>/],[run({ok:true},null,3),/id="placeMix" >재료 놓기/],
   [run({ok:true},null,0,{home:false}),/id="summon" >랜덤으로 만나기/],[run({ok:true},null,3,{home:false}),/id="summon" >조합하기/],
-  [run(short,quote,3),/data-bundle[^]*부족한 재료 4개 구매 · 반짝이 27/],[run(short,quote,3,{sparkles:7}),/data-guide-pet>별 쓰다듬기/],
+  [run(short,quote,3),/data-bundle[^]*반짝이 27개[^]*부족한 재료 4개 구매/],[run(short,quote,3,{sparkles:7}),/data-guide-pet>별 쓰다듬기/],
   [run({ok:false},null,0,{full:true}),/data-open-rooms>성장 지도 보기/],[run({ok:false},null,0,{full:true,roomLevel:50}),/data-open-storage>보관함 보기/]];
  for(const [html,expected] of cases){assert.match(html,expected);assert.equal(html.match(/<button/g).length,1);}
 });

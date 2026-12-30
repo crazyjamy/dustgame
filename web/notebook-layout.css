@@ -515,16 +515,16 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
   stroke-dasharray:1;animation:draw-check var(--motion-check-complete) both;
  }
 }
-.quest-payment {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--space-related);align-items:center}
+.quest-payment {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-related)}
 .quest-cost {
  display:grid;gap:var(--space-caption);padding:var(--space-related) var(--space-caption);
  background:color-mix(in srgb,var(--color-primary) 9%,var(--color-surface-raised));border-radius:var(--radius-button);
  font-size:var(--type-metadata);color:var(--color-text-secondary);font-variant-numeric:tabular-nums;
 }
-.quest-cost :is(b,span) {display:flex;align-items:center;justify-content:center;gap:var(--space-caption);overflow-wrap:anywhere}
+.quest-cost :is(b,small) {display:flex;align-items:center;justify-content:center;gap:var(--space-caption);overflow-wrap:anywhere}
 .quest-cost .ui-icon {width:16px;height:16px;flex:none}
-.quest-cost b .ui-icon {color:var(--color-primary-fixed)}
-.quest-cost:not(.funded) span {color:var(--color-quest-peach)}
+.quest-cost small {font-size:var(--text-label);line-height:var(--line-height-140)}
+.quest-cost:not(.funded) small {color:var(--color-quest-peach)}
 .quest-cost.funded {background:var(--color-surface-tag)}
 .quest-cost.funded [data-icon="check"] {
  background:var(--color-quest-mint);color:var(--color-surface-panel);border-radius:var(--radius-circle);

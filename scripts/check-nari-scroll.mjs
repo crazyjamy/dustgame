@@ -27,7 +27,9 @@ try{
      const bounds=await body.boundingBox();
      const x=Math.round(bounds.x+bounds.width*0.6),y=Math.round(bounds.y+bounds.height*0.85);
      await p.mouse.move(x,y);
-     for(let i=0;i<4;i++){
+     // The guide includes the entire economy reference after the level table.
+     const attempts=await body.evaluate(e=>Math.ceil(e.scrollHeight/e.clientHeight)*2+2);
+     for(let i=0;i<attempts;i++){
       if(width<768){
        const touch=(type,dy)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:y-dy}]});
        await touch('touchStart',0);
@@ -39,10 +41,10 @@ try{
      }
      const metrics=await body.evaluate(e=>[getComputedStyle(e).overflowY,e.scrollTop,e.scrollHeight-e.clientHeight,e.scrollWidth-e.clientWidth]);
      console.log(width,label,metrics);
-     if(process.env.SHOTS)await p.screenshot({path:'/tmp/'+process.env.SHOTS+label+width+'.png'});
+     if(process.env.SHOTS)await p.screenshot({path:resolve(process.env.SHOTS,label+width+'.png')});
      if(metrics[0]!=='auto'||metrics[1]<metrics[2]-1||metrics[3]>1||(label!=='clues'&&metrics[2]<=0))process.exitCode=1;
     };
-    if(process.env.SHOTS)await p.screenshot({path:'/tmp/'+process.env.SHOTS+'start'+width+'.png'});
+    if(process.env.SHOTS)await p.screenshot({path:resolve(process.env.SHOTS,'start'+width+'.png')});
     await click('[data-story-section=guide-wishes] summary');
     await click('[data-story-section=guide-memory] summary');
     await scroll('nari');await close();

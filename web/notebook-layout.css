@@ -589,3 +589,47 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 }
 @keyframes nari-unfold {from {opacity:0;transform:translateY(-10px)}}
 #goalPanel .nari-deck:not([open]) > .deck-list { display:none; }
+
+/* Nari's shelter: show the current action, keep the three milestones on demand. */
+#modal #goalPanel .shelter-memory-card.mission-section {
+ padding:0 0 var(--space-action); gap:var(--space-caption);
+ background:transparent; box-shadow:none; text-align:start;
+}
+#modal #goalPanel .memory-next {
+ display:grid; gap:var(--space-action); padding-block:var(--space-related);
+ word-break:keep-all; overflow-wrap:anywhere; line-height:var(--line-height-160);
+}
+#modal #goalPanel .memory-next button { margin:0; }
+#modal #goalPanel .memory-overview,
+#modal #goalPanel .memory-guide summary {
+ display:flex; align-items:center; gap:var(--space-related); padding:0;
+ color:var(--color-link); font-size:var(--text-body); cursor:pointer;
+ min-height:var(--size-reading-target); list-style:none;
+}
+#modal #goalPanel .memory-overview small {
+ margin-inline-start:auto; font-size:var(--text-body); color:var(--color-text-secondary);
+}
+#modal #goalPanel .memory-guide { margin:0; }
+#modal #goalPanel .memory-guide summary { color:var(--color-text-secondary); justify-content:space-between; }
+.memory-guide summary::-webkit-details-marker { display:none; }
+#modal #goalPanel .memory-guide[open] summary .ui-icon { transform:rotate(90deg); }
+#modal #goalPanel .memory-conditions { border:0; }
+#modal #goalPanel .memory-condition {
+ font-size:var(--text-body); line-height:var(--line-height-160); align-items:center; word-break:keep-all; overflow-wrap:anywhere;
+}
+#modal #goalPanel .memory-condition.is-complete small,
+#modal #goalPanel .nari-done { color:var(--color-quest-mint); }
+#modal #goalPanel :is(.memory-guide,.nari-done) .ui-icon {width:18px;height:18px}
+#modal #goalPanel .quest-supplies :is(b,small),
+#modal #goalPanel .quest-preview small { font-size:var(--text-body); }
+#modal #goalPanel .nari-row p,
+#modal #furnitureMissions .furniture-quest-card p,
+#modal .furniture-quest-detail .requirement {
+ font-size:var(--text-body); line-height:var(--line-height-165); word-break:keep-all; overflow-wrap:anywhere;
+}
+#modal .quest-guide-dialog .furniture-quest-detail {
+ margin:0; padding:0; gap:var(--space-panel); text-align:start;
+}
+#modal .furniture-quest-detail :is(.requirement,button) {margin:0}
+#modal .furniture-quest-detail .done { display:flex; align-items:center; gap:var(--space-caption); }
+#modal .memory-book .memory-reward {padding:0; text-align:start}

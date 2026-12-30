@@ -75,7 +75,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
     complete?t('함께한 기록을 펼쳐 봐요.','Revisit your memories.'):full?t('은하계와 보관함이 가득 찼어요. 자리를 먼저 준비해요.','Your galaxy and storage are full. Make room first.'):!hasHomeSpace(s)?t('새 별은 보관함에서 지내요.','Your new star will stay in storage.'):have===needs.length?t('조합에 필요한 재료가 모두 있어요.','All ingredients are ready.'):t('부족한 재료를 확인하고 채워요.','See what is missing and fill it.'),
     complete?t('기록 보기','View memories'):clueOnly?t('별 단서 보기','View star clues'):t(name+' 만나러 가기','Go meet '+name),
     complete?'data-final-archive="'+selected.id+'"':clueOnly?'data-detail="'+selected.id+'"':'data-recipe="'+selected.id+'"');
-   if(!complete)Object.assign(task,{needs,full});
+   if(!complete)Object.assign(task,{needs,full,storeNew:!hasHomeSpace(s)&&!full});
   }
   if(task)add({...task,chosen:true});
  }

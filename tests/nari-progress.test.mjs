@@ -44,7 +44,8 @@ test('A missing supply does not mark later available ingredients as missing',()=
  const before=structuredClone(s);
  const clue=view(s,'clue');
  assert.match(clue.path,/has-item[\s\S]*needs-item[\s\S]*has-item/);
- assert.match(clue.hint,/더 필요해요/);
+ assert.equal(clue.hint,'');
+ assert.match(clue.path,/개 부족/);
  assert.deepEqual(s,before);
 });
 test('Shelter progress counts the final chapter separately from the three pieces',()=>{
@@ -128,4 +129,13 @@ test('Expansion reflects the actual sky limit, next milestone and final level',(
  s.roomGrowth.claimed=[...s.roomGrowth.read];
  s.roomGrowth.storyRead=Array.from({length:100},(_,i)=>i+1).filter(n=>n%10);
  assert.ok(!options(s).some(g=>['room','galaxy-story','room-chapter'].includes(g.action)));
+});
+test('every missing ingredient shows its own shortage and full-storage guidance survives',()=>{
+ const s=player();s.collectionBook.target='soot';
+ const task=options(s).find(g=>g.action==='clue');
+ task.needs.forEach(n=>{n.have=0;n.missing=n.need;});
+ const v=growthView(s,task,ko,identity,identity,art);
+ assert.equal((v.path.match(/개 부족/g)||[]).length,3);
+ assert.equal(v.hint,'');
+ for(const prop of ['full','storeNew'])assert.equal(growthView(s,{...task,[prop]:true},ko,identity,identity,art).hint,undefined);
 });

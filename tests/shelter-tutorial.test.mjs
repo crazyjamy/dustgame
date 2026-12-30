@@ -22,7 +22,7 @@ test('tutorial is explicitly shown only in Today; growth panel never repeats it'
 test('matching Today recommendation suppresses only the duplicate action and keeps objectives',()=>{
  const state=createState(0);readRoomMemory(state,0);
  let ui=surface(state);
- assert.match(ui.shelterTutorialCard({action:'merge'}),/별 한 마리 Lv.2 달성/);
+ assert.match(ui.shelterTutorialCard({action:'merge'}),/별 하나를 Lv.2까지 키우기/);
  assert.doesNotMatch(ui.shelterTutorialCard({action:'merge'}),/data-memory-grow/);
  assert.doesNotMatch(ui.shelterTutorialCard({action:'birth'}),/data-memory-grow/);
  assert.match(ui.shelterTutorialCard({action:'shop'}),/data-memory-grow/);
@@ -58,4 +58,18 @@ test('return after tutorial actions points to Today and handles completion witho
  assert.match(restoreCode,/querySelector\('#goalPanel'\)/);
  assert.match(source,/const memoryTarget=.*querySelector\('#goalPanel'\)/);
  assert.match(source,/data-room-memory>\$\{tripCopy\('작은 쉼터의 기억 다시 읽기'/);
+});
+test('two pieces and one read story lead to reading before the remaining upgrade',()=>{
+ const s=createState(0);s.dusts[0].xp=2;s.adventureCount=1;readRoomMemory(s,0);
+ const ui=surface(s),card=()=>ui.shelterTutorialCard();
+ assert.match(card(),/같은 구름에서 태어난 별[\s\S]*data-memory-chapter="2"[\s\S]*1 \/ 5편 읽음/);
+ assert.doesNotMatch(card(),/미완료|✓ 완료|다음 할 일|data-page="shop"|<details[^>]* open/);
+ assert.equal((card().match(/role="listitem"/g)||[]).length,3);
+ readRoomMemory(s,1);
+ assert.match(card(),/은하계 Lv.3부터[\s\S]*data-page="shop"/);
+ s.roomLevel=3;
+ assert.match(card(),/data-quest-guide="furniture"/);
+ s.ownedFurniture.push('rug');
+ assert.match(card(),/data-nari-upgrade="rug"/);
+ assert.match(surface(s,'en').shelterTutorialCard(),/Preview upgrade/);
 });

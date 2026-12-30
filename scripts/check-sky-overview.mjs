@@ -5,7 +5,7 @@ import {defaultPreferences,PREFS_KEY} from '../web/player-settings.mjs';
 import {journal} from '../web/star-trips.mjs';
 const url=process.argv[2]||'http://127.0.0.1:8965/';
 const browser=await chromium.launch({channel:'chrome'});
-async function run(width,locale){
+async function run(width,locale,purchase=false){
  const p=await browser.newPage({viewport:{width,height:780},locale,hasTouch:width<900,reducedMotion:'reduce'});
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));
@@ -31,6 +31,23 @@ async function run(width,locale){
  j.counts[0]=j.counts[1]=j.levels[0]=1;
  const fit=async sel=>assert.ok(await p.locator(sel).first().evaluate(el=>el.scrollWidth<=el.clientWidth+1),sel);
  const click=async sel=>p.locator(sel).first().click();
+ if(purchase){
+  state.gold=15006;
+  await load(state);
+  await click('.navigation [data-page=shop]');
+  await click('.gl-cover[data-studio]');
+  await click('[data-look-pick=lilac]');
+  await click('[data-look-action=lilac]');
+  await click('[data-look-commit=lilac]');
+  await p.waitForSelector('[data-look-pick=lilac][data-equipped=true]:focus');
+  await click('[data-look-pick=default]');
+  await click('[data-look-action=default]');
+  await p.waitForSelector('[data-look-pick=default][data-equipped=true]:focus');
+  assert.deepEqual(errors,[]);
+  console.log(width,locale,'purchase and apply focus OK');
+  await p.close();
+  return;
+ }
  await load(state);
  await click('#adventureDoor');
  await click('#modal [data-trip-tab=sky]');
@@ -38,14 +55,20 @@ async function run(width,locale){
  await p.waitForTimeout(400);
  await snap('sky');
  await fit('.sky-calendar');
- assert.equal(await p.locator('.sky-note:not([open])').count(),2);
+ assert.equal(await p.locator('[data-story-section="sky-note-seoul"]:not([open])').count(),1);
+ assert.equal(await p.locator('.sky-compare-toggle:not([open]) #otherSkyCard .sky-note[open]').count(),1);
+ assert.ok(await p.locator('.sky-five-days button').evaluateAll(days=>days.length===5&&days.every(b=>b.scrollWidth<=b.clientWidth)));
+ await fit('.sky-five-days');
+ console.log(width,await p.evaluate(()=>[getComputedStyle(document.querySelector('.sky-five-days small')).fontSize,getComputedStyle(document.querySelector('#skyPlanner')).padding]));
  const progress=p.locator('.sky-feature [data-sky-detail]');
  assert.match(await progress.getAttribute('aria-label'),/전체 이야기 진행 0\/5|Story progress 0\/5/);
  assert.equal((await progress.innerText()).trim(),'0/5');
  await click('.sky-note summary');
  await p.waitForSelector('.sky-note .observation-copy');
  await click('.sky-compare-toggle summary');
- await click('#otherSkyCard .sky-note summary');
+ await p.waitForSelector('#otherSkyCard .sky-note .observation-copy');
+ await p.locator('#otherSkyCard').scrollIntoViewIfNeeded();
+ await snap('comparison');
  assert.equal(await p.locator('.sky-note[open]').count(),2);
  await click('[data-other-sky]');
  await p.waitForSelector('#otherSkyCard [data-sky-collection]');
@@ -93,4 +116,4 @@ async function run(width,locale){
  console.log(width,locale,'OK');
  await p.close();
 }
-try{await Promise.all([run(390,'ko'),run(320,'en')])}finally{await browser.close()}
+try{await Promise.all([run(390,'ko'),run(320,'en'),run(390,'ko',true),run(320,'en',true)])}finally{await browser.close()}

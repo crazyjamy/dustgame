@@ -456,6 +456,7 @@ html.room-open .app-shell > #devHomeTools + #main { grid-row:3; }
   background: var(--color-button-accent);
   color: var(--color-button-on-accent);
 }
+#modal .sky-five-days small {font-size:var(--type-metadata)}
 .sky-five-days i {width:5px;height:5px;border-radius:var(--radius-card)}
 .sky-five-days .has-record {background:var(--color-action-primary)}
 
@@ -559,6 +560,7 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 @media(max-width:360px){#modal .sky-date-picker {flex-wrap:wrap}#modal .sky-date-actions {flex:1 1 auto}}
 
 /* Additional observing choices reuse the calendar card, disclosure and shared record rows. */
+#modal .sky-planner {padding:var(--space-panel)}
 #modal .sky-planner,#modal .sky-plan-detail,#modal .sky-selected-records {
  display:grid;
  gap:var(--space-action);

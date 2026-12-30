@@ -2736,7 +2736,7 @@ function openStudio(group='sky',pick=null,confirm=false){
    const before=structuredClone(state);
    if(!changeLook(state,group,id,!!a.lookCommit))return openStudio(group);
    if(!await save(true)){state=before;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}
-   render();openStudio(group);
+   render();openStudio(group,id);
    toast(state.oneSky?tripCopy('은하계에 적용했어요.','Applied to your galaxy.'):a.lookCommit?tripCopy('소장하고 현재 공간에 적용했어요.','Purchased and applied to this zone.'):tripCopy('현재 공간에 적용했어요.','Applied to this zone.'),'check');
   };
  };
@@ -2746,6 +2746,7 @@ function openStudio(group='sky',pick=null,confirm=false){
   const panel=$('.gl-studio');
   const focus=confirm?'[data-look-cancel]':pick?'[data-look-pick="'+id+'"]':'[data-look-tab="'+group+'"]';
   panel.querySelector(focus)?.focus({preventScroll:true});
+  if(pick&&!confirm)panel.querySelector(focus)?.scrollIntoView({block:'nearest'});
   const body=panel.closest('.modal-body');
   if(body&&(confirm||!pick))body.scrollTop=0;
  }else storyModal('galaxy-studio',null,title,content,bind);
@@ -6374,7 +6375,7 @@ function skyProgress(story,opened,link=false){
   `<span class="sky-story-count" role="img" aria-label="${label}">${content}</span>`;
 }
 function skyNote(key,text){
- return `<details class="ui-disclosure sky-note" data-story-section="sky-note-${key}">
+ return `<details class="ui-disclosure sky-note" data-story-section="sky-note-${key}"${key==='other'?' open':''}>
   ${disclosureSummary(tripCopy('루미의 관측 노트','Lumi’s observing notes'))}
   ${storyParagraph(text,false,'observation-copy')}</details>`;
 }
@@ -6574,7 +6575,7 @@ document.addEventListener('change',e=>{
  if(other){
   const expanded=other.querySelector('.sky-note')?.open;
   other.outerHTML=renderOtherSky(calendarDay||today(),today());
-  if(expanded)$('#otherSkyCard .sky-note').open=true;
+  $('#otherSkyCard .sky-note').open=expanded;
  }
  skyPlanExpanded=true;skyPlanLimits={seoul:5,distant:5};refreshSkyPlanning('#skyPlanWeekend');}
 });

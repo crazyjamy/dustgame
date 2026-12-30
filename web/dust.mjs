@@ -6543,7 +6543,7 @@ function completedSkyAction(day){
  if(i>=0)return button(`data-trip-design="${i}"`,tripCopy('제작 도안 보기','View design'));
  return button('data-sky-collection="stories"',tripCopy('수집 기록 보기','View collection'));
 }
-function renderSkyPlanning(){
+function renderSkyPlanning(resultsOnly=false){
  const now=today(),day=calendarDay||now;
  const count=completedSkyCount(state,now),complete=count===practiceStories.length;
  const all=skyPlan(state,day,{weekend:skyPlanWeekend,filter:'all'});
@@ -6553,6 +6553,15 @@ function renderSkyPlanning(){
  const goal=first&&all.find(x=>x.id===state.firstSkyGoal);
  const candidate=first&&!goal&&firstSkyCandidate(all,unlocked);
  const recommended=goal||candidate||rows.find(x=>x.remaining&&x.option&&(x.seoul||unlocked));
+ const group=(key,title,items)=>{
+  if(!items.length)return `<p data-card-part="description">${tripCopy('조건에 맞는 다른 별자리가 없어요.','No other constellations match these filters.')}</p>`;
+  const limit=skyPlanLimits[key];
+  return `<section class="sky-plan-region" data-region="${key}">${recordGroup(items.slice(0,limit).map(skyPlanRow),'sky-plan-rows','spaced')}${items.length>limit?`<button type="button" class="button secondary full action-large" data-sky-more="${key}" aria-label="${esc(title)} · ${tripCopy('더 보기','Show more')} ${limit}/${items.length}">${uiIcon('more')}${tripCopy('더 보기','Show more')} <small>${limit}/${items.length}</small></button>`:''}</section>`;
+ };
+ const remaining=rows.filter(x=>x.id!==recommended?.id);
+ const seoul=tripCopy('서울 하늘','Seoul skies'),distant=tripCopy('먼 하늘','Distant skies');
+ const results=skyPlanRegion==='seoul'?group('seoul',seoul,remaining.filter(x=>x.seoul)):group('distant',distant,remaining.filter(x=>!x.seoul));
+ if(resultsOnly)return results;
  const busy=day===now&&!!journal(state).trip;
  let card='';
  if(complete){
@@ -6564,22 +6573,16 @@ function renderSkyPlanning(){
   else if(candidate&&!busy)card+=`<button class="button secondary full action-large" data-first-sky="${candidate.id}">${uiIcon('flag')}${tripCopy('목표로 설정','Set goal')}</button>`;
  }
 
- const group=(key,title,items)=>{
-  if(!items.length)return `<p data-card-part="description">${tripCopy('조건에 맞는 다른 별자리가 없어요.','No other constellations match these filters.')}</p>`;
-  const limit=skyPlanLimits[key];
-  return `<section class="sky-plan-region" data-region="${key}">${recordGroup(items.slice(0,limit).map(skyPlanRow),'sky-plan-rows','divided')}${items.length>limit?`<button type="button" class="button secondary full action-large" data-sky-more="${key}" aria-label="${esc(title)} · ${tripCopy('더 보기','Show more')} ${limit}/${items.length}">${uiIcon('more')}${tripCopy('더 보기','Show more')} <small>${limit}/${items.length}</small></button>`:''}</section>`;
- };
- const remaining=rows.filter(x=>x.id!==recommended?.id);
  const option=(key,ko,en)=>`<option value="${key}" ${skyPlanFilter===key?'selected':''}>${tripCopy(ko,en)}</option>`;
  return `<section id="skyPlanner" class="trip-report sky-planner" data-card-surface="group"><h3 data-card-part="title">${tripCopy('관측할 별자리','Plan an observation')}</h3>
  ${card?`<div class="sky-plan-recommended" data-story-list-origin="sky-expedition">${card}</div>`:''}
  <details class="ui-disclosure sky-plan-disclosure" ${skyPlanExpanded?'open':''}>${disclosureSummary(tripCopy('관측 일정','Observing schedule'))}
+ <div class="sky-plan-content">
  <div class="sky-plan-filters"><div class="select-field"><select id="skyPlanFilter" aria-label="${tripCopy('수집 상태','Collection status')}">${option('unfinished','미완성','Unfinished')}${option('available','선택일 관측 가능','On selected date')}${option('all','전체','All')}</select></div><label class="sky-weekend-filter">${checkControl('id="skyPlanWeekend"'+(skyPlanWeekend?' checked':''))} ${tripCopy('주말만','Weekends only')}</label></div>
- <div class="sky-regions" role="group" aria-label="${tripCopy('관측 지역','Sky region')}">
-  <button type="button" data-sky-region="seoul" aria-pressed="${skyPlanRegion==='seoul'}">${tripCopy('서울 하늘','Seoul skies')}</button>
-  <button type="button" data-sky-region="distant" aria-pressed="${skyPlanRegion==='distant'}">${tripCopy('먼 하늘','Distant skies')}${unlocked?'':' · Lv.10'}</button>
+ ${choiceFilters({label:tripCopy('관측 지역','Sky region'),className:'sky-regions',attribute:'data-sky-region',resultsId:'skyRegionResults',selected:skyPlanRegion,
+  choices:[['seoul',seoul],['distant',distant,unlocked?undefined:'Lv.10']]})}
+ <div id="skyRegionResults">${results}</div>
  </div>
- ${skyPlanRegion==='seoul'?group('seoul',tripCopy('서울 하늘','Seoul skies'),remaining.filter(x=>x.seoul)):group('distant',tripCopy('먼 하늘','Distant skies'),remaining.filter(x=>!x.seoul))}
  </details>
  </section>`;
 }
@@ -6970,9 +6973,13 @@ document.addEventListener('click',async e=>{
   return;
  }
  if(a.skyRegion){
+  if(a.skyRegion===skyPlanRegion)return;
   skyPlanRegion=a.skyRegion;
   skyPlanExpanded=true;
-  return refreshSkyPlanning('[data-sky-region][aria-pressed="true"]');
+  for(const option of b.closest('.selection-filters').querySelectorAll('.filter-choice'))
+   option.setAttribute('aria-pressed',String(option===b));
+  $('#skyRegionResults').innerHTML=renderSkyPlanning(true);
+  return;
  }
  if(a.skyMore){if(!Object.hasOwn(skyPlanLimits,a.skyMore))return;skyPlanLimits[a.skyMore]+=5;skyPlanExpanded=true;return refreshSkyPlanning(`.sky-plan-region[data-region="${a.skyMore}"] [data-sky-plan]:nth-child(${skyPlanLimits[a.skyMore]-4})`);}
  if('skyTrip' in a)return openTrips(j.trip&&j.trip.end<=Date.now()?'discover':'trip');

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const url=process.argv[2]||'http://127.0.0.1:8965/';
 const browser=await chromium.launch({channel:'chrome'});
 async function check(width,locale){
- const p=await browser.newPage({viewport:{width,height:width===320?640:844},locale,isMobile:width<1000,hasTouch:true,reducedMotion:'reduce'});
+ const p=await browser.newPage({viewport:{width,height:width===320?640:844},locale,isMobile:width<1000,hasTouch:width<1000,reducedMotion:'reduce'});
  const errors=[];
  p.setDefaultTimeout(10000);
  p.on('pageerror',e=>errors.push(e.message));
@@ -38,6 +38,26 @@ async function check(width,locale){
   assert.equal(await row.locator('[data-icon="story"]').count(),1);
   assert.equal((await row.locator('[data-icon="next"]').boundingBox()).width,20);
   assert.ok(await planner.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  const regions=planner.locator('.selection-filters.sky-regions');
+  const distant=regions.locator('[data-sky-region=distant]');
+  assert.equal(await distant.getAttribute('aria-controls'),'skyRegionResults');
+  assert.ok(await regions.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  if(width>=1000){
+   for(const [control,name] of [[distant,'filter'],[row,'row']]){
+    const before=await control.evaluate(el=>getComputedStyle(el).backgroundColor);
+    await control.hover();
+    await p.waitForTimeout(350);
+    const style=await control.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).borderRadius]);
+    console.log(name,before,style);
+    assert.notEqual(style[0],before);
+    assert.ok(parseFloat(style[1])>0);
+    await snap(name);
+   }
+  }
+  await distant.press('Enter');
+  await planner.locator('[data-region=distant]').waitFor();
+  assert.ok(await distant.evaluate(el=>el===document.activeElement&&el.getAttribute('aria-pressed')==='true'));
+  await regions.locator('[data-sky-region=seoul]').press('Space');
   await planner.locator('[data-sky-more="seoul"]').click();
   assert.equal(await planner.locator('[data-region="seoul"] .sky-plan-row').count(),10);
   assert.ok(await p.locator('.sky-plan-rows button:focus').count());

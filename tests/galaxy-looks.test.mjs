@@ -212,8 +212,8 @@ test('reject invalid zone names and forged equipment on import',()=>{
 test('growth map uses one group around chapter rows and common card parts for actions',()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const map=src.slice(src.indexOf('function roomListContent'),src.indexOf('function openRooms'));
- assert.match(map,/currentGalaxyDetails\(r\)/);
- assert.match(map,/expansionCard\(r,next,steps,true\)/);
+ assert.match(map,/galaxyMilestone\(r,steps\)/);
+ assert.match(map,/expansionCard\(r,next,steps,true,/);
  assert.match(map,/room-decades" data-card-surface="group"/);
  assert.match(map,/details data-card-surface="row".*data-story-section/);
  assert.match(map,/storyRow\(header\)/);
@@ -260,7 +260,10 @@ test('studio cover keeps the equipped look visible and uses only the shared titl
   const s=scene('studio');
   const cover=Function('state','wardrobe','looks','styleLevel','skyArt','tripCopy','uiIcon',code+';return studioCover()')(s,wardrobe,looks,styleLevel,skyArt,t,id=>'<i data-icon="'+id+'"></i>');
   assert.match(cover,/gl-cover-copy.*gl-cover-title" data-card-part="title"/);
-  assert.match(cover,/data-icon="planet".*data-icon="next"/);
+  assert.match(cover,/data-icon="edit".*data-icon="next"/);
+  const locked=Function('state','wardrobe','looks','styleLevel','skyArt','tripCopy','uiIcon',code+';return studioCover()')({...s,roomLevel:3},wardrobe,looks,styleLevel,skyArt,t,id=>'<i data-icon="'+id+'"></i>');
+  assert.match(locked,/data-icon="lock".*Lv\.10/);
+  assert.doesNotMatch(locked,/data-studio|<button|data-icon="next"/);
   assert.doesNotMatch(cover,/gl-haze/);
   assert.match(src,/showHorizon\(main\.querySelector\('\.gl-cover'\),currentRoom\(state\)\)/);
   for(const item of looks){
@@ -286,7 +289,7 @@ test('studio cover keeps the equipped look visible and uses only the shared titl
  assert.match(html,/dust\.mjs\?v=[^"]*studio-cover-20261213/);
 });
 
-test('focused growth map keeps only future planning rows and each actionable unlock in one place',async()=>{
+test('only the guide lists all level costs and unlocks, the map keeps earned decorations',async()=>{
  const {ROOMS,currentRoom}=await import('../web/rooms.mjs');
  const {chapterGoals}=await import('../web/galaxy-looks.mjs');
  const {storyRow,storyStep,recordGroup,disclosureSummary}=await import('../web/story-timeline.mjs');
@@ -297,7 +300,7 @@ test('focused growth map keeps only future planning rows and each actionable unl
   const state=scene('skyEnd');state.roomLevel=level;state.roomGrowth.claimed=ROOM_CHAPTERS.filter(c=>c.level<level&&c.level%20===0).map(c=>c.level);
   const before=JSON.stringify(state);
   const values={furnitureArt:id=>`<svg data-item="${id}"></svg>`,ornamentArt:()=>"",skyLevel,hasUpgradeableFurniture,galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
-  const html=Function(...Object.keys(values),code+';return roomListContent()')(...Object.values(values));
+  const [html,guide]=Function(...Object.keys(values),code+';return [roomListContent(),galaxyStages()]')(...Object.values(values));
 
   const shopSource=src.slice(src.indexOf('function shopGalaxyCard('),src.indexOf('function studioCover('));
   const renderShop=Function(...Object.keys(values),'shopGalaxyOpen',code+shopSource+';return shopGalaxyCard(currentRoom(state),ROOMS[state.roomLevel])');
@@ -330,14 +333,20 @@ test('focused growth map keeps only future planning rows and each actionable unl
    const keys=[...page.matchAll(/data-story-section="([^"]+)"/g)].map(m=>m[1]);
    assert.equal(new Set(keys).size,keys.length);
    const costs=[...page.matchAll(/<th scope="row">Lv\.(\d+)<\/th>/g)].map(m=>+m[1]);
-   assert.deepEqual(costs,Array.from({length:Math.max(0,99-level)},(_,i)=>level+2+i));
+   assert.deepEqual(costs,[]);
   }
-  if(level<99)assert.match(html,/data-story-section="galaxy-plan"/);
+  assert.doesNotMatch(html+shop,/data-story-section="galaxy-plan"|growth-levels|gl-stop/);
+  assert.equal((html.match(/data-room-decor=/g)||[]).length,state.roomGrowth.claimed.length);
+  assert.doesNotMatch(guide,/data-room-decor|data-upgrade-room|NaN|undefined/);
+  assert.match(guide,/data-story-section="galaxy-plan"/);
   if(level<100){
    const card=page=>page.split('<section class="galaxy-expansion"')[1].split('</section>')[0];
    assert.match(card(html),/data-card-surface="card"/);
    assert.match(card(shop),/Pay with gold or sparkles|골드 또는 반짝이/);
    assert.match(card(html),/growth-prices/);
+   assert.doesNotMatch(html,/growth-balance|보유 재화 보기|View balance/);
+   assert.match(html,/class="growth-path"[^>]*>\s*<details class="ui-disclosure rooms-intro galaxy-current"/);
+   if(level===3&&t===ko)assert.equal(html.split('열 제어 모듈 획득 임무').length-1,1);
    assert.ok(html.indexOf('growth-path')<html.indexOf('data-upgrade-room'));
    assert.ok(html.includes('aria-current="step">Lv.'+level+'<'));
    if(level===10)assert.match(html,/data-item="glassjar"/);
@@ -362,8 +371,8 @@ test('focused growth map keeps only future planning rows and each actionable unl
     assert.match(result,t===ko?/설치물 자리 \+1/:/Furniture slots \+1/);
    }
   }
-  const planning=[...html.matchAll(/<th scope="row">Lv\.(\d+)<\/th>/g)].map(m=>Number(m[1]));
-  assert.deepEqual(planning,Array.from({length:Math.max(0,99-level)},(_,i)=>level+2+i));
+  const planning=[...guide.matchAll(/<th scope="row">Lv\.(\d+)</g)].map(m=>Number(m[1]));
+  assert.deepEqual(planning.sort((a,b)=>a-b),Array.from({length:100},(_,i)=>i+1));
   const archive=html.split('data-story-section="galaxy-stories">')[1].split('class="galaxy-shortcuts')[0];
   assert.deepEqual([...archive.matchAll(/data-room-story="(\d+)"/g)].map(m=>Number(m[1])),Array.from({length:level},(_,i)=>i+1));
   assert.equal((archive.match(/class="growth-timeline"/g)||[]).length,Math.ceil(level/10));
@@ -374,8 +383,8 @@ test('focused growth map keeps only future planning rows and each actionable unl
   assert.equal(html.includes('data-storage-tab="furniture"'),level===100&&hasUpgradeableFurniture(state));
   assert.equal(html.includes('data-studio'),level>=10);
   assert.equal(html.includes('data-my-sky'),level>=90);
-  const goalLevels=[...html.matchAll(/class="gl-stop" data-card-layout="action"><b data-card-part="meta">Lv\.(\d+)<\/b>/g)].map(m=>Number(m[1]));
-  assert.deepEqual(goalLevels,steps(t).filter(([l])=>l>level+1).map(([l])=>l));
+  const goalLevels=[...guide.matchAll(/class="gl-stop" data-card-layout="action"><b data-card-part="meta">Lv\.(\d+)<\/b>/g)].map(m=>Number(m[1]));
+  assert.deepEqual(goalLevels.sort((a,b)=>a-b),steps(t).map(([l])=>l));
   if(level===3){assert.match(html,t===ko?/별 자리 <strong>\+2/:/Star spaces <strong>\+2/);assert.match(html,t===ko?/설치물 자리 <strong>\+1/:/Furniture slots <strong>\+1/);assert.doesNotMatch(html,/Lv\.2<\/b>|Lv\.3<\/b>/);}
   assert.equal(JSON.stringify(state),before);
  }
@@ -393,7 +402,7 @@ test('growth-map history disclosures use one common chevron and flat rows',()=>{
 test('은하계 성장의 접힘 행은 다른 행과 같은 반응, 여백, 화살표를 쓴다',()=>{
  const read=f=>readFileSync(new URL('../web/'+f,import.meta.url),'utf8'),css=read('galaxy-looks.css'),app=read('dust.mjs');
  assert.match(read('story-timeline.mjs'),/<summary class="ui-disclosure-summary"\$\{item\?' data-card-item':''\}>/);
- // 보유 재화, 현재 은하계, 다음 확장, 받을 보상, 전체 이야기, 지난 단계, 성장 단계, 비용표, 이후 구간
+ // 현재 은하계, 다음 확장, 받을 보상, 전체 이야기, 지난 단계, 성장 단계, 비용표, 이후 구간, 보상 장식
  assert.equal((app.match(/\$\{disclosureSummary\([^\n]*?,true\)\}/g)||[]).length,9);
  assert.match(css,/\.ui-disclosure-summary\[data-card-item\] \{[^}]*border-radius: var\(--radius-field\)/);
  assert.match(css,/:is\(\.galaxy-current,\.galaxy-rewards,\.galaxy-archive,\.galaxy-plan\) > \.ui-disclosure-summary \{[^}]*padding: var\(--space-action\) var\(--space-panel\);\s*min-height: var\(--size-action-large\)/);
@@ -411,7 +420,7 @@ test('remaining furniture upgrades include stored and legacy crafted items regar
  s.starTrips.crafted[1]=true;s.starTrips.levels[1]=9;assert.equal(hasUpgradeableFurniture(s),true);
 });
 
-test('설정과 상점에서 같은 성장 카드와 접힌 단계 목록, 둥근 행을 사용한다',()=>{
+test('설정과 상점에서 같은 성장 카드와 둥근 행을 사용한다',()=>{
  const css=readFileSync(new URL('../web/galaxy-looks.css',import.meta.url),'utf8');
  const app=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  assert.equal(app.split('<div id="roomList" data-compact>${roomListContent()}</div>').length-1,2);

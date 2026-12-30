@@ -12,6 +12,8 @@ for(const [position,count] of [[1,1],[1,3],[2,3],[3,3]]){
     assert.equal(buttons[0].includes('data-prev'),position>1);
     assert.equal(buttons[2].includes('data-next'),position<count);
     assert.match(buttons[1],/data-reader-list/);
+    assert.match(buttons[1],/aria-label="Story list · /);
+    assert.match(html,/data-icon="journal"[^>]+aria-hidden="true".*<\/svg>List<\/span>/s);
     assert.ok(html.includes(`${position} / ${count}`));
   });
 }

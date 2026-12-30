@@ -81,7 +81,7 @@ test('수집 전에는 이름을 숨기고 목표로 정한 뒤에는 재료 상
  const d=DUSTS.find(v=>v.id==='soot'),state=goalState(null,['crumb']);
  const render=vm.runInNewContext(block('function recipeActionLabel(','function speciesPage(')+block('function collectionClue(','function detail(id,')+';collectionClue',
   {state,tripCopy:k=>k,uiIcon:()=>'',clueNote:text=>text,recipeHint:()=> '단서',materialNeeds});
- assert.match(render(d),/단서[^]*수집 목표로 정하기/);
+ assert.match(render(d),/단서[^]*목표 설정/);
  assert.doesNotMatch(render(d),/움브라|data-recipe/);
  state.collectionBook.target=d.id;
  assert.match(render(d),/목표 해제[^]*부족한 재료 보기[^]*직접 재료 고르기/);

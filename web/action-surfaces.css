@@ -251,3 +251,26 @@
 #modal .shared-record-reader .story-body + .shared-detail-return {
   margin-block-start: 0;
 }
+
+#modal .reader-navigation[data-reader-controls] > .reader-list {
+  padding-inline: var(--space-caption);
+}
+#modal .reader-list > span,
+#modal .room-chapter-actions,
+#modal .trip-return-actions button:has(.ui-icon),
+#modal .nari-current-goal button:has(> .ui-icon),
+:is(#main,#modal) button[data-collect-target] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-related);
+}
+#modal .reader-list > span { gap: var(--space-caption); }
+#modal .room-chapter-actions { flex-direction: column; }
+#modal .room-chapter-actions button { width: 100%; }
+#modal .reader-count { white-space: nowrap; }
+:is(#main,#modal) :is([data-collect-target],.reader-list,.trip-return-actions button,.nari-current-goal button) .ui-icon {
+  flex: none;
+  width: var(--size-icon-default);
+  height: var(--size-icon-default);
+}

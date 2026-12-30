@@ -8,8 +8,8 @@ export function storyNavigation(copy, previous, next, label, position, count) {
   }
   return `<nav class="story-page-nav reader-navigation" data-reader-controls aria-label="${location}">
     ${arrow('previous', previous, copy('이전 편','Previous entry'))}
-    <button type="button" class="button reader-list" data-reader-list>
-      <span>${copy('이야기 목록','Story list')}</span><small class="reader-count">${position} / ${count}</small>
+    <button type="button" class="button reader-list" data-reader-list aria-label="${copy('이야기 목록','Story list')} · ${position} / ${count}">
+      <span>${uiIcon('journal')}${copy('목록','List')}</span><small class="reader-count">${position} / ${count}</small>
     </button>
     ${arrow('next', next, copy('다음 편','Next entry'))}
   </nav>`;

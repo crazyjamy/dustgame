@@ -581,18 +581,6 @@
   padding-block-end: var(--space-action);
 }
 #modal #roomList .expansion-gains span { white-space: nowrap; }
-#modal#modal #roomList .galaxy-expansion .growth-balance > summary {
-  justify-content: center;
-  color: var(--color-text-secondary);
-}
-#modal#modal #roomList .growth-balance > summary > span {
-  flex: none;
-}
-#modal#modal #roomList[data-compact] .growth-balance > summary.ui-disclosure-summary > span > b {
-  font-size: var(--text-body);
-  font-weight: var(--type-weight-semibold);
-}
-#modal#modal #roomList .growth-balance > p { text-align: center; }
 #modal#modal #roomList .growth-prize header {
   display: flex;
   align-items: center;
@@ -640,9 +628,6 @@
 #modal#modal #roomList .galaxy-expansion .growth-prices {
   margin: 0;
 }
-#modal#modal #roomList .growth-balance > p {
-  margin: 0 0 var(--space-action);
-}
 #modal#modal #roomList[data-compact] > .galaxy-stories { padding: 0; border: 0; }
 #modal#modal #roomList[data-compact] :is(.galaxy-shortcuts,.galaxy-links) {
   padding-inline: 0;
@@ -673,7 +658,7 @@
   color: var(--color-reward);
   background: color-mix(in srgb,var(--color-reward) 10%,var(--color-surface-page));
 }
-#modal #roomList :is(.growth-prize,.growth-path) svg {
+#modal #roomList :is(.growth-prize,.growth-path) svg:not(.ui-icon) {
   display: block;
   width: 40px;
   height: 40px;
@@ -757,7 +742,7 @@
   font-size: var(--type-section-title);
   line-height: var(--line-height-140);
 }
-#modal#modal #roomList .growth-path > div:first-child { gap: var(--space-action); }
+#modal#modal #roomList .growth-path > div:first-of-type { gap: var(--space-action); }
 #modal#modal #roomList .growth-prices button > span { word-break: keep-all; }
 #modal#modal #roomList .chapter-list-row b { font-size: var(--type-item-title); }
 #modal#modal #roomList :is(.gl-goals,.room-next-unlocks,.room-chapter-body > p) {
@@ -776,7 +761,6 @@
   flex-direction: column;
   align-items: center;
 }
-#modal #roomList .growth-balance > summary { color: var(--color-text-secondary); }
 #modal #roomList .galaxy-archive > summary > span {
   display: flex;
   flex: 1;
@@ -816,3 +800,22 @@
   padding-inline-start: calc(var(--space-panel) + var(--space-related));
 }
 #modal#modal #roomList .room-plan-more > summary b { font-size: var(--text-body); }
+
+#modal .economy-book #roomList :is(details,p) { margin: 0; }
+#modal .economy-book #roomList .growth-levels td small {
+  display: block;
+  font-size: var(--text-label);
+  color: var(--color-text-secondary);
+}
+#modal#modal #roomList[data-compact] .growth-path > .galaxy-current {
+  margin-block: calc(-1 * var(--space-related)) var(--space-action);
+  border-block-end: 1px solid var(--color-border-subtle);
+}
+#modal#modal #roomList[data-compact] .growth-path > .galaxy-current > summary {
+  padding-inline: 0;
+}
+#modal #roomList .growth-path .galaxy-current > p {
+  margin: 0 0 var(--space-action);
+  line-height: var(--line-height-160);
+}
+#modal #roomList .growth-path .galaxy-current summary small { color: var(--color-text-secondary); }

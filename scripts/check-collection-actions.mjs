@@ -111,6 +111,7 @@ try{
  await shot('hint');
  assert.doesNotMatch(await page.locator('.detail-collect-target').innerText(),/움브라|Umbra/);
  const id=await page.locator('[data-collect-target]').first().getAttribute('data-collect-target');
+ assert.equal(await page.locator('.detail-collect-target [data-collect-target] [data-icon=pin]').count(),1);
  await click('[data-collect-target]');
  await page.waitForSelector('.detail-collect-target [data-recipe="'+id+'"]');
  await shot('goal');

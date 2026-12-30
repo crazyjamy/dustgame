@@ -65,6 +65,10 @@ try{
  await page.locator('.modal-body').evaluate(el=>el.scrollTop=el.scrollHeight);
  await shot('note');
  assert.deepEqual((await saved()).dusts[0].readStories,[0,1]);
+ const listButton=page.locator('[data-reader-list]');
+ assert.equal(await listButton.locator('[data-icon=journal]').count(),1);
+ assert.match(await listButton.getAttribute('aria-label'),/이야기 목록|Story list/);
+ assert.ok(await listButton.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.clientHeight>=42));
  await click('[data-reader-list]');
  await page.waitForSelector(row);
  await click('#modal .close');

@@ -51,7 +51,6 @@ try{
    const action=({chapter:'room-chapter',ready:'room-chapter',last:'memory',theme:'theme-ready'})[name];
    card=page.locator('[data-goal="'+action+'"]');
    if(await page.locator('.nari-deck:not([open])').count())await click('.nari-deck > summary');
-   if(await card.evaluate(e=>!!e.closest('.deck-more:not([open])')))await click('.deck-more > summary');
    await card.scrollIntoViewIfNeeded();
    await page.waitForTimeout(500);
    console.log(width,name,(await card.innerText()).replaceAll('\n',' '));

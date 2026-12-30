@@ -39,7 +39,6 @@ async function check([width,locale,full=false]){
  const card=page.locator('[data-goal=repeat]'),find=async selector=>{
   let steps=0;
   if(await page.locator('.nari-deck:not([open])').count()){await click('.nari-deck > summary');steps++;}
-  if(await page.locator('.deck-more:not([open]) [data-goal=repeat]').count()){await click('.deck-more > summary');steps++;}
   assert.equal(await card.locator(selector).count(),1,selector);
   return steps;
  };

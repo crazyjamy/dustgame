@@ -6,15 +6,17 @@ test('daily Seoul and other sky share one surface and preserve observation actio
  const source=read('dust.mjs'),style=read('monthly-sky.css');
  assert.match(source,/<section class="sky-day-comparison"[^\n]*\n <div class="sky-day-summary" data-card-layout="action">/);
  assert.match(source,/<div class="sky-day-summary" id="otherSkyCard" data-card-layout="action">/);
- assert.match(source,/\$\{renderOtherSky\(day,now\)\}\n <\/section>\n<\/section>/);
+ assert.match(source,/<details class="ui-disclosure sky-compare-toggle" data-story-section="sky-compare">[^]*?\$\{renderOtherSky\(day,now\)\}\n <\/details>/);
  assert.match(source,/data-other-sky="\$\{day\}"/);
- assert.match(style,/\.sky-day-summary \+ \.sky-day-summary\s*\{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
+ assert.match(style,/\.sky-day-comparison > \.sky-compare-toggle\s*\{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
  assert.match(style,/\.sky-day-comparison\s*\{[^}]*background: var\(--color-surface-raised\)/s);
 });
 test('calendar distinguishes date-scoped actions from cross-date archive and refreshes after reading',()=>{
  const source=read('dust.mjs');
  assert.match(source,/day===now\?distantCalendarAction/);
- assert.match(source,/day===now && .*calendarTripAction\(\)/);
+ assert.match(source,/const more=day===now&&.*opened<5/);
+ assert.match(source,/\$\{more\?.*calendarTripAction\(\)/);
+ assert.match(source,/art\(f,n,true\)/);
  assert.match(source,/sky-today-button" data-sky-day="\$\{now\}"/);
  assert.match(source,/collectionTab==='sky'\?skyCollection\(\)/);
  assert.match(source,/if\(skyView\)skyView\.outerHTML=renderSky\(\)/);
@@ -31,7 +33,7 @@ test('calendar displays a single date field and links to the collection',()=>{
 
 test('calendar detail links reuse one shared chevron and figure sizing excludes icons',()=>{
  const source=read('dust.mjs'), style=read('monthly-sky.css'), shared=read('galaxy-theme.css');
- const calendar=source.slice(source.indexOf('function calendar(){'),source.indexOf('function skyPlanDateLabel('));
+ const calendar=source.slice(source.indexOf('function skyProgress('),source.indexOf('function skyPlanDateLabel('));
  const links=[...calendar.matchAll(/<button class="text-button detail-link[^"]*"[^>]*>[\s\S]*?<\/button>/g)];
  assert.equal(links.length,1);
  for(const [link] of links)assert.doesNotMatch(link,/uiIcon\('next'\)|<svg/);
@@ -41,13 +43,14 @@ test('calendar detail links reuse one shared chevron and figure sizing excludes 
  assert.match(style,/\.sky-day-figure \.detail-link\s*\{[^}]*word-break:keep-all/);
 });
 
-test('both comparison targets use the shared always-open Lumi observation note',()=>{
- const source=read('dust.mjs'), style=read('monthly-sky.css');
- const calendar=source.slice(source.indexOf('function renderOtherSky('),source.indexOf('function skyPlanDateLabel('));
- assert.match(calendar,/observationNote\(otherSkyReason\(/);
- assert.match(calendar,/observationNote\(skyReason\(/);
- assert.doesNotMatch(calendar,/sky-observation-info/);
- assert.match(style,/sky-day-summary > \.observation-note/);
+test('daily notes start closed and story counts retain accessible context',()=>{
+ const source=read('dust.mjs');
+ const calendar=source.slice(source.indexOf('function skyProgress('),source.indexOf('function skyPlanDateLabel('));
+ assert.match(calendar,/skyNote\('other',otherSkyReason\(/);
+ assert.match(calendar,/skyNote\('seoul',skyReason\(/);
+ assert.match(calendar,/<details class="ui-disclosure sky-note" data-story-section="sky-note-\$\{key\}">/);
+ assert.equal(calendar.slice(0,calendar.indexOf('function skyNote')).match(/aria-label="\$\{label\}"/g).length,2);
+ assert.match(calendar,/전체 이야기 진행 /);
 });
 test('explicit action size variants preserve shared colors and touch targets',()=>{
  const source=read('dust.mjs'), style=read('galaxy-theme.css'), tokens=read('color-tokens.css');
@@ -76,7 +79,7 @@ test('comparison summary controls its own spacing and places record before actio
  const calendar=source.slice(source.indexOf('function calendar(){'),source.indexOf('function skyPlanDateLabel('));
  assert.ok(calendar.indexOf('class="sky-day-record"') < calendar.indexOf('${calendarTripAction()}'));
  assert.match(css,/\.sky-day-comparison > \.sky-day-summary\s*\{[^}]*gap: var\(--space-action\)/);
- assert.match(css,/\.sky-day-summary > :is\(h3,p,\.observation-note,\.button,\.text-button\)\s*\{\s*margin: 0/);
+ assert.match(css,/\.sky-day-summary > :is\(h3,p,\.sky-note,\.button,\.text-button\)\s*\{\s*margin: 0/);
 });
 
 test("Records shows survey history and designs live in Collections",()=>{

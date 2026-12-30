@@ -95,13 +95,14 @@ test('expansion text counts returning stars, shows both payment outcomes in both
   s.dusts.push({...s.dusts[0],uid:2,stored:true});s.starTrips={trip:{uid:1}};
   const ui=Function('state','userPrefs','tripCopy','uiIcon','homeCount','isAway','furnitureLimit','placedCount','esc','displayCopy',code+';return {currentGalaxyDetails,roomPaymentControls,roomCostText}')(s,{language},(ko,en)=>language==='ko'?ko:en,()=>'',homeCount,isAway,furnitureLimit,placedCount,x=>x,x=>x);
   const text=ui.currentGalaxyDetails(ROOMS[4]);
-  assert.match(text,/1 \/ 10[^]*9[^]*1/);
+  assert.match(text,/1 \/ 10[^]*(귀환 자리 1개 포함|1 reserved for return)/);
+  assert.doesNotMatch(text,/빈자리|free spaces|최고 Lv|Max Lv/);
   const html=ui.roomPaymentControls(ROOMS[5]);
   assert.match(html,/data-upgrade-room="gold"[\s\S]+100[\s\S]+data-upgrade-room="sparkles"[^>]*disabled/);
   assert.match(ui.roomCostText(ROOMS[5]),/4,800.*1,500/);
   assert.ok(hasHomeSpace(s));
   assert.ok(upgradeRoom(s,'gold',6).ok);
   assert.equal(s.gold,100);assert.equal(s.sparkles,1499);
-  assert.match(ui.currentGalaxyDetails(ROOMS[5]),/1 \/ 12[^]*11[^]*1/);
+  assert.match(ui.currentGalaxyDetails(ROOMS[5]),/1 \/ 12[^]*(귀환 자리 1개 포함|1 reserved for return)/);
  }
 });

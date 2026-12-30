@@ -11,7 +11,7 @@ import {claimFurnitureQuest} from '../web/furniture-quests.mjs';
 const root=resolve('web');
 const browser=await chromium.launch({channel:'chrome'});
 try{
- for(const [width,locale] of [[375,'ko'],[320,'en'],[1280,'en']]){
+ await Promise.all([[375,'ko'],[320,'en'],[1280,'en']].map(async ([width,locale])=>{
   const reduced=width===320;
   const page=await browser.newPage({hasTouch:width<500,viewport:{width,height:740},locale,reducedMotion:reduced?'reduce':'no-preference'});
   page.setDefaultTimeout(12000);
@@ -45,10 +45,12 @@ try{
   const show=async action=>{
    const card=page.locator('[data-goal="'+action+'"]');
    await card.waitFor({state:'attached'});
-   if(!await card.isVisible())await click('.nari-deck > summary');
+   if(await card.evaluate(e=>!!e.closest('details:not([open])')))await click('.nari-deck:not([open]) > summary');
+   await card.waitFor({state:'visible'});
    await card.scrollIntoViewIfNeeded();
    assert.equal(await card.evaluate(e=>e.scrollWidth-e.clientWidth),0);
    const label=await card.innerText();
+   assert.ok(label.trim());
    if(locale==='en')assert.doesNotMatch(label,/[가-힣]/);
    console.log(width,label.replaceAll('\n',' '));
   };
@@ -115,5 +117,5 @@ try{
   assert.deepEqual(errors,[]);
   console.log('OK',width,locale);
   await page.close();
- }
+ }));
 }finally{await browser.close()}

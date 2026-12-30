@@ -40,6 +40,7 @@ function chapters(goal,t){
 
 export function growthView(state,goal,t,copy,esc,art){
  const view={};
+ if(goal.action==='discover')view.kicker=t('추천하는 별','Suggested star');
  const prize=(image,label,name)=>`<div class="quest-preview"><span aria-hidden="true">${image}</span><div><small>${label}</small><b>${esc(name)}</b></div></div>`;
  if(goal.needs){
   view.path=supplies(goal.needs,copy,esc);

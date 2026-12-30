@@ -1,3 +1,4 @@
+import {recipeHint} from './dust-life.mjs?v=galaxy-stories-100-20261213';
 import {DUSTS} from './dust-data.mjs?v=galaxy-stories-100-20261213';
 import {mergeCandidates,unlockedStories} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
 import {roomResidents,isAway} from './adventures.mjs?v=galaxy-stories-100-20261213';
@@ -6,7 +7,7 @@ import {pendingReturns} from './star-trips.mjs?v=galaxy-stories-100-20261213';
 import {completedSpecies,farewellStatus} from './star-lifecycle.mjs?v=galaxy-stories-100-20261213';
 import {storagePair} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {repeatStarGoal} from './repeat-star.mjs?v=galaxy-stories-100-20261213';
-import {THEMES,materialNeeds,targetDust} from './collection-book.mjs?v=galaxy-stories-100-20261213';
+import {THEMES,materialNeeds,suggestedStar} from './collection-book.mjs?v=galaxy-stories-100-20261213';
 import {memoryProgress,ROOM_MEMORY} from './room-memory.mjs?v=galaxy-stories-100-20261213';
 import {FAIRY_PRICE,FURNITURE} from './economy.mjs?v=galaxy-stories-100-20261213';
 import {canUpgrade,furnitureLevel,upgradeCost} from './furniture.mjs?v=galaxy-stories-100-20261213';
@@ -29,6 +30,10 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
  if(!s.ownedFurniture.length||base.id==='story'||base.id==='birth')return [];
  const book=s.collectionBook;
  const selected=DUSTS.find(d=>d.id===book.target);
+ const discovery=!s.pending&&hasHomeSpace(s)&&suggestedStar(s);
+ const suggestion=discovery&&goal('discover',t(copy(discovery.name)+' 만나기','Meet '+copy(discovery.name)),
+  copy(recipeHint(discovery.id,{preview:true})),
+  t('별 단서 보기','View star clues'),'data-detail="'+discovery.id+'"');
  const storedPair=storagePair(s);
  const pairTask=storedPair&&goal('storage',t('보관함의 두 별','A pair in storage'),
   storedPair.stage==='offer'?t('함께 자랄 같은 종류의 별 두 마리가 있어요.','Two stars of the same kind can grow together.'):t('시작한 두 별의 성장을 이어가요.','Continue the pair’s growth.'),
@@ -54,7 +59,8 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   if(!task&&matches.some(d=>d.stored))task=goal('storage',t(name+' 만나기','Find '+name),hasHomeSpace(s)?t('보관함에서 꺼낼 수 있어요.','Bring this star back from storage.'):t('다른 별을 먼저 보관해 자리를 만들어요.','Store another star to free a spot.'),t('보관함 열기','Open storage'),'data-open-storage');
   const away=matches.find(d=>isAway(s,d.uid));
   if(!task&&away)task=goal('away',t(name+'의 소식',name+' · Away'),t('돌아온 뒤 성장을 이어가요.','Continue growing after the return.'),t('소식 보기','Check progress'),s.deskRun?.uid===away.uid?'data-open-survey':'data-open-adventure');
-  if(!task){
+  // Once met, keep real follow-up tasks but don't ask to meet the same star again.
+  if(!task&&(!book.discovered.includes(selected.id)||(!discovery&&completedSpecies(s,selected.id)))){
    const complete=completedSpecies(s,selected.id);
    const needs=materialNeeds(s,selected.id);
    const have=needs.filter(n=>!n.missing).length;
@@ -66,8 +72,10 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
     complete?'data-final-archive="'+selected.id+'"':clueOnly?'data-detail="'+selected.id+'"':'data-recipe="'+selected.id+'"');
    if(!complete)Object.assign(task,{needs,full});
   }
-  add({...task,chosen:true});
+  if(task)add({...task,chosen:true});
  }
+ const hasChosen=list.some(g=>g.chosen);
+ if(!hasChosen)add(suggestion);
  if(chapter)add(base);
  const next=ROOMS[s.roomLevel];
  const expansion=next&&{id:'room',action:'room',title:t('은하계 Lv.'+next.level+'로 확장하기','Expand to galaxy Lv.'+next.level),currency:'choice',cta:t('확장 비용 보기','View expansion cost'),attr:'data-quest-guide="progress"'};
@@ -98,14 +106,10 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
  if(base.id==='fairy')add(base);
  const repeat=repeatStarGoal(s,t,copy);
  if(repeat)add(goal('repeat',repeat.title,repeat.label,repeat.cta,repeat.attr));
- const discovery=!selected&&!s.pending&&hasHomeSpace(s)&&targetDust(s);
- if(discovery){
-  const name=copy(discovery.name);
-  add(goal('discover',t(name+' 만나기','Meet '+name),t('아직 만나지 못한 별의 단서를 살펴봐요.','Look for clues to an undiscovered star.'),
-   t('별 단서 보기','View star clues'),'data-detail="'+discovery.id+'"',[book.discovered.length,DUSTS.length]));
- }
  if(!hasHomeSpace(s)&&!repeat?.full)add(goal('storage',t('별 자리 만들기','Make room for a star'),t('은하계 별 찾기에서 쉴 별을 골라요.','Find a galaxy star to move into storage.'),t('보관함 열기','Open storage'),'data-open-storage'));
  add(expansion);
+ // When a target is active, only show the suggestion via “Another task”.
+ if(hasChosen)add(suggestion);
  if(base.id==='collection'&&!selected&&!discovery)add(base);
  return list;
 }

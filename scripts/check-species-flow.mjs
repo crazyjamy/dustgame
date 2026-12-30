@@ -120,8 +120,9 @@ try{
   await p.tap('[data-collection-tab="dust"]');await p.waitForSelector('.dust-tile.is-goal');await snap('7-dex-goal');
   await p.tap('nav [data-page="room"]');await p.waitForTimeout(300);
   await p.evaluate(()=>document.querySelector('#roomQuestGuide').click());await p.waitForSelector('#goalPanel');await snap('8-nari');await ok('나리','#goalPanel');
-  for(let n=0;n<8&&!await p.locator('#goalPanel .goal-row').count();n++)await p.tap('[data-nari-next]');
-  assert.equal(await p.locator('#goalPanel .goal-row.is-pinned').count(),1);await snap('9-nari-goal');await ok('나리 목표','#goalPanel');
+  assert.equal(await p.locator('#goalPanel .goal-row').count(),0);
+  assert.equal(await p.locator('#goalPanel .nari-current-goal [data-recipe="soot"]').count(),1);
+  await snap('9-nari-goal');await ok('나리 목표','#goalPanel');
   await p.tap('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});
   assert.equal(await glow(),lang==='en'?'Meet a surprise star':'랜덤으로 만나기','목표가 있어도 재료를 놓기 전에는 랜덤이다');
   assert.equal(await p.locator('.room-playfield .silhouette').count(),0,'목표는 재료 창에서만 보인다');await snap('10-pinned');

@@ -646,18 +646,6 @@ function mixAction(check,quote,count){
  if(!hasHomeSpace(state))return main(`id="summon" ${check.ok?'':'disabled'}`,count?tripCopy('조합하기','Combine'):tripCopy('랜덤으로 만나기','Meet a surprise star'));
  return main(`id="placeMix" ${count&&check.ok?'':'disabled'}`,tripCopy('재료 놓기','Place materials'));
 }
-// 직접 핀한 별은 카드로, 게임이 고른 추천은 단서만 연다. 랜덤 만남의 확률은 바꾸지 않는다.
-function goalRow(){
- const next=state.pending?null:nextGoalStar(state);
- if(!next)return '';
- const {dust:d,pinned,theme}=next,name=esc(displayCopy(d.name));
- const row=(attr,label,hint,end)=>`<button type="button" class="goal-row${pinned?' is-pinned':''}" data-card-part="action" ${attr}="${d.id}">${speciesPortrait(d.id,false)}<span class="goal-copy"><small>${label}</small><strong>${name}</strong><span>${hint}</span></span>${end}</button>`;
- if(!pinned)return row('data-detail',tripCopy('추천하는 별','Suggested star'),esc(displayCopy(recipeHint(d.id,{preview:true}))),uiIcon('next'));
- const short=materialNeeds(state,d.id).reduce((n,item)=>n+item.missing,0);
- const progress=theme?esc(displayCopy(theme.theme.name))+' '+theme.found.length+'\u00a0/\u00a0'+theme.theme.members.length+' · ':'';
- const ready=short?tripCopy('재료 '+short+'개 부족',short+' materials short'):tripCopy('재료 준비됨','Materials ready');
- return row('data-recipe',uiIcon('pin')+tripCopy('다음 수집 목표','Next goal'),progress+ready,`<span class="goal-state">${tripCopy('만나러 가기','Go meet')}</span>`);
-}
 let mixJournal=false;
 // 재료 12가지를 접지 않고 한 화면에 모두 보여 준다. 다시 누르면 고르지 않은 상태로 돌아간다.
 function mixPart([key,items,label]){
@@ -5214,7 +5202,9 @@ function goalPanelContent(){
  const journey=firstJourney(state,base);
  const goals=journey?[]:growthGoals(state,base,tripCopy,displayCopy);
  const ready=goals.find(g=>g.action==='return');
- const goal=goals.find(g=>g.action===nariChoice)||(ready&&goals.find(g=>g.chosen))||goals[0]||base;
+ // Keep one task in the header. Browsing alternatives never changes the catalog pin.
+ const chosen=goals.find(g=>g.chosen);
+ const goal=goals.find(g=>g.action===nariChoice)||chosen||goals[0]||base;
  // Keep the return reachable without cycling through it again.
  const tasks=goals.filter(g=>g!==ready);
  const other=goal===ready?tasks[0]:
@@ -5280,9 +5270,7 @@ function goalPanelContent(){
  const rewardTitle=onlyThanks?tripCopy(`받을 고마움 ${readyCount}건`,`Wish rewards · ${readyCount}`):
   tripCopy(`받을 보상 ${rewards.count}개`,`Ready to claim · ${rewards.count}`);
  const wishTitle=tripCopy('오늘의 부탁','Today’s wishes');
- // 지금 할 일이 이미 그 별 이야기면 같은 별을 두 번 보여 주지 않는다.
- const star=!goals.length||goal.action==='discover'||goal.chosen&&nextGoalStar(state)?.pinned?'':goalRow();
- return currentGoal+returnLink+star+
+ return currentGoal+returnLink+
   fold('rewards',onlyThanks?'heart':'sparkle',rewardTitle,todayRewards(rewards),null,null,rewardNote)+
   fold('wishes','heart',wishTitle,dailyWishesContent(wishes),claimed,rewards.wishes.length)+
   fold('memory','story',tripCopy('쉼터의 기억 조각','Shelter memory pieces'),shelterTutorialCard(alreadyReward?null:goal),memoryProgress(state).pieces,3);

@@ -6,7 +6,7 @@ const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
 const part=(a,b)=>source.slice(source.indexOf('function '+a+'('),source.indexOf('function '+b+'('));
 function render(goal,rewards={},state={},goals=[],nariChoice=null){
  const ctx={state,readyMissionRewards:()=>({count:0,furniture:[],chapters:[],wishes:[],...rewards}),
- nextGoal:()=>goal,esc:t=>t,tripCopy:t=>t,uiIcon:()=>"",icon:()=>'',storyParagraph:t=>t,firstJourney:()=>null,growthGoals:()=>goals,nariChoice,growthView:()=>({}),ornamentArt:null,themeArt:null,homecomingMobileArt:null,goalRow:()=>"",nextGoalStar:()=>null,displayCopy:t=>t,memoryProgress:()=>({pieces:0}),
+ nextGoal:()=>goal,esc:t=>t,tripCopy:t=>t,uiIcon:()=>"",icon:()=>'',storyParagraph:t=>t,firstJourney:()=>null,growthGoals:()=>goals,nariChoice,growthView:()=>({}),ornamentArt:null,themeArt:null,homecomingMobileArt:null,displayCopy:t=>t,memoryProgress:()=>({pieces:0}),
  hasFurnitureSpace:()=>true,furnitureArt:()=>'',taskRowGroup:rows=>rows.join(''),wishRow:()=>'<button data-claim-wish></button>',
  dailyWishesContent:rows=>rows.length?'remaining:'+rows.length:'',shelterTutorialCard:()=>'',sparkleTask:()=>({cta:'별 쓰다듬기'}),
  ROOMS:[{cost:30,goldCost:100}],roomCostText:()=> 'cost'};
@@ -52,4 +52,16 @@ test('Chosen goals stay ahead of a separate return link during the visit',()=>{
  assert.match(panel('gone'),/My clue/);
  assert.match(panel(null,[ready,task]),/Back/);
  assert.equal(panel(null,[ready,task]).match(/data-open-adventure/g).length,1);
+});
+
+test('one upper goal at a time, even with a reward and a different suggested star',()=>{
+ const reward={action:'upgrade',title:'Upgrade',cta:'Upgrade'};
+ const clue={action:'clue',chosen:true,title:'Umbra',cta:'Meet',attr:'data-recipe="soot"'};
+ const suggestion={action:'discover',title:'Rosetta',cta:'Clues',attr:'data-detail="pink"'};
+ const panel=choice=>render(reward,{}, {},[reward,clue,suggestion],choice);
+ assert.match(panel(),/Umbra[\s\S]*data-recipe="soot"/);
+ assert.doesNotMatch(panel(),/Rosetta|goal-row/);
+ assert.match(panel('discover'),/Rosetta[\s\S]*data-detail="pink"/);
+ assert.doesNotMatch(panel('discover'),/Umbra|goal-row/);
+ assert.equal(panel('discover').match(/nari-current-goal/g).length,1);
 });

@@ -59,13 +59,13 @@ test('The selected star leads to its actual story, merge preview or resting plac
 });
 test('Only an affordable regular upgrade can unlock the missing shelter piece',()=>{
  const s=player();
- assert.equal(options(s)[0].attr,'data-nari-upgrade="rug"');
+ assert.equal(options(s).find(g=>g.action==='upgrade').attr,'data-nari-upgrade="rug"');
  s.gold=99;
  assert.ok(!actions(s).includes('upgrade'));
  s.gold=100;s.roomLevel=2;
  assert.ok(!actions(s).includes('upgrade'));
  s.roomLevel=3;s.furnitureLevels.rug=2;
- assert.equal(actions(s)[0],'memory');
+ assert.ok(actions(s).includes('memory'));
  assert.ok(!actions(s).includes('upgrade'));
 });
 test('First trip, empty room and a full room keep their own recovery paths',()=>{
@@ -96,10 +96,10 @@ test('Theme and discovery suggestions track unclaimed rewards and pending births
 test('Moa and expansion are re-evaluated against the current balance',()=>{
  const s=player();
  s.roomLevel=2;s.fairyOwned=false;s.sparkles=80;
- assert.equal(actions(s)[0],'shop');
+ assert.ok(actions(s).includes('shop'));
  assert.ok(actions(s).includes('room'));
  s.sparkles=0;
- assert.equal(options(s)[0].missing,80);
+ assert.equal(options(s).find(g=>g.action==='shop').missing,80);
  s.fairyOwned=true;
  assert.ok(!actions(s).includes('shop'));
 });
@@ -118,4 +118,23 @@ test('A full galaxy still leads to the pinned star while storage has room',()=>{
  assert.match(task.description,/은하계와 보관함이 가득/);
  assert.match(task.attr,/data-detail="soot"/);
  assert.equal(task.full,true);
+});
+
+test('Nari recommends a clue in the main card without replacing a chosen star or changing the save',()=>{
+ const s=player();
+ assert.equal(options(s)[0].attr,'data-detail="soot"');
+ s.collectionBook.target='soot';
+ const before=structuredClone(s);
+ const candidates=options(s);
+ assert.equal(candidates.at(-1).progress,undefined);
+ assert.equal(candidates[0].attr,'data-recipe="soot"');
+ assert.equal(candidates.at(-1).attr,'data-detail="pink"');
+ assert.equal(candidates.filter(g=>g.action==='discover').length,1);
+ assert.deepEqual(s,before);
+ s.collectionBook.discovered.push('soot');
+ assert.equal(options(s)[0].attr,'data-detail="pink"');
+ assert.ok(!actions(s).includes('clue'));
+ assert.equal(s.collectionBook.target,'soot');
+ s.pending={};
+ assert.ok(!actions(s).includes('clue'));
 });

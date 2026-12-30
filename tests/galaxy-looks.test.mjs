@@ -342,7 +342,12 @@ test('only the guide lists all level costs and unlocks, the map keeps earned dec
   if(level<100){
    const card=page=>page.split('<section class="galaxy-expansion"')[1].split('</section>')[0];
    assert.match(card(html),/data-card-surface="card"/);
-   assert.match(card(shop),/Pay with gold or sparkles|골드 또는 반짝이/);
+   for(const page of [shop,html]){
+    const buttons=card(page).split('class="room-payment"')[1];
+    assert.doesNotMatch(buttons,/또는|>or<|Pay with gold or sparkles/);
+    assert.match(buttons,/role="group" aria-label=/);
+    assert.equal((buttons.match(/<button /g)||[]).length,2);
+   }
    assert.match(card(html),/growth-prices/);
    assert.doesNotMatch(html,/growth-balance|보유 재화 보기|View balance/);
    assert.match(html,/class="growth-path"[^>]*>\s*<details class="ui-disclosure rooms-intro galaxy-current"/);

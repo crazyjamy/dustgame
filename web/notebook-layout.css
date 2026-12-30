@@ -400,7 +400,6 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 .nari-track li > span {width:24px;height:24px;display:grid;place-items:center;flex:none;border-radius:var(--radius-circle);background:var(--color-surface-inset);font-size:var(--type-metadata)}
 .nari-track li:not(:last-child)::after {content:'';position:absolute;left:12px;top:calc(50% + 12px);height:var(--space-related);border-inline-start:2px dotted var(--color-progress-track)}
 .nari-track li.is-done::after {border-inline-start-style:solid;border-color:var(--color-quest-mint)}
-.nari-track li.is-done > span {color:var(--color-quest-mint);background:var(--color-success-surface)}
 .nari-track li .ui-icon {width:16px;height:16px}
 .nari-track li.is-next {color:var(--color-text-primary);font-weight:var(--type-weight-bold)}
 .nari-track li.is-next > span {background:var(--color-action-primary);color:var(--color-text-primary)}
@@ -471,8 +470,10 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
  display:grid;place-items:center;border-radius:var(--radius-circle);width:28px;height:28px;
  font-size:var(--type-metadata);background:var(--color-surface-inset);color:var(--color-text-secondary);
 }
-#goalPanel :is(.quest-path .step-done span,.quest-chapters .step-done) {
- background:var(--color-success-surface);color:var(--color-quest-mint);
+/* Keep the check visible even when the collected material is muted. */
+.nari-track li.is-done > span,
+#goalPanel :is(.quest-path .step-done span,.quest-chapters .step-done,.quest-supplies .has-item .ui-icon) {
+ background:var(--color-quest-mint);color:var(--color-surface-panel);
 }
 #goalPanel :is(.quest-path .step-now span,.quest-chapters .step-now) {
  background:var(--color-quest-lavender);color:var(--color-surface-inset);font-weight:var(--type-weight-bold);
@@ -480,13 +481,16 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 #goalPanel .quest-path li.step-now {color:var(--color-text-primary);font-weight:var(--type-weight-bold)}
 #goalPanel :is(.quest-chapters,.quest-path,.quest-supplies) .ui-icon {width:18px;height:18px}
 .quest-supplies li {
- background:var(--color-guide-symbol-surface);border-radius:var(--radius-button);padding:var(--space-related) var(--space-caption);
+ background:var(--color-surface-tag);border-radius:var(--radius-button);padding:var(--space-related) var(--space-caption);
 }
+.quest-supplies .needs-item {background:color-mix(in srgb,var(--color-primary) 9%,var(--color-surface-raised))}
 .quest-supplies li span {position:relative;display:grid;place-items:center}
-#modal #goalPanel .quest-supplies .material-icon {width:36px;height:36px;--furniture-outline:var(--color-quest-lavender);stroke-width:1.5;opacity:1}
-.quest-supplies .ui-icon {position:absolute;right:-8px;bottom:0;border-radius:var(--radius-circle);background:var(--color-success-surface);color:var(--color-quest-mint)}
-.quest-supplies b {color:var(--color-text-primary)}
-#modal #goalPanel .quest-supplies small {font-size:var(--type-metadata);color:var(--color-quest-mint)}
+#modal #goalPanel .quest-supplies .material-icon {width:36px;height:36px;--furniture-outline:var(--color-primary-fixed);stroke-width:1.5;opacity:1}
+.quest-supplies .ui-icon {position:absolute;right:-8px;bottom:0;border-radius:var(--radius-circle)}
+#modal #goalPanel .quest-supplies .has-item .material-icon {--furniture-outline:var(--color-text-secondary);filter:grayscale(1);opacity:.65}
+#modal #goalPanel .quest-supplies .has-item b {color:var(--color-text-secondary)}
+.quest-supplies .needs-item b {color:var(--color-text-primary)}
+#modal #goalPanel .quest-supplies small {font-size:var(--type-metadata);color:var(--color-text-secondary)}
 #modal #goalPanel .quest-supplies .needs-item small {color:var(--color-quest-peach)}
 .quest-preview {
  display:flex;align-items:center;gap:var(--space-action);padding:var(--space-action);

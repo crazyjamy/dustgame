@@ -142,12 +142,34 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
  const storage=()=>goal('storage',t('보관한 별 데려오기','Bring a star back'),t('보관함에서 함께할 별을 골라요.','Choose a star from storage.'),t('보관함 열기','Open storage'),'data-open-storage');
  const expedition=expeditionGoal(s,residents,t,copy,now);
  if(expedition?.action==='return')add(expedition);
+ // A later chapter may already have a reward even when earlier pages are unread.
+ const chapters=ROOM_CHAPTERS.filter(c=>c.level<=s.roomLevel&&!s.roomGrowth.claimed.includes(c.level));
+ const ready=chapters.find(c=>galaxyStoryRead(s,c.level));
+ const chapter=ready||chapters[0];
+ const chapterGoal=chapter&&{action:'room-chapter',chapter:chapter.level,attr:'data-room-story="'+chapter.level+'"'};
+ const progress=!chapter&&galaxyStoryProgress(s);
+ function addUnreadStory(){
+  if(!progress)return;
+  const {firstUnread,read,unlocked}=progress;
+  if(firstUnread){
+   const story=galaxyStory(firstUnread);
+   const title=story.enTitle?t(story.title,story.enTitle):copy(story.title);
+   add(goal('galaxy-story','Lv.'+firstUnread+' · '+title,'',t('이야기 읽기','Read story'),
+    'data-room-story="'+firstUnread+'"',[read,unlocked]));
+  }
+ }
  if(!residents.length){
   if(expedition?.traveler){
    expedition.chosen=s.dusts.some(d=>d.uid===expedition.traveler&&d.id===s.collectionBook.target);
    add(expedition);
   }
   if(s.dusts.some(d=>d.stored)&&hasHomeSpace(s))add(storage());
+  // A trip or a stored star should not lock the galaxy archive.
+  if(s.ownedFurniture.length){
+   add(chapterGoal);
+   addUnreadStory();
+   add(milestone);
+  }
   return list;
  }
  if(!s.ownedFurniture.length||base.id==='story'||base.id==='birth')return [];
@@ -162,11 +184,6 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   storedPair.stage==='offer'?t('함께 자랄 같은 종류의 별 두 마리가 있어요.','Two stars of the same kind can grow together.'):t('시작한 두 별의 성장을 이어가요.','Continue the pair’s growth.'),
   t('보관함에서 보기','View in storage'),'data-open-storage');
  if(storedPair&&storedPair.stage!=='offer')add(pairTask);
- // A later chapter may already have a reward even when earlier pages are unread.
- const chapters=ROOM_CHAPTERS.filter(c=>c.level<=s.roomLevel&&!s.roomGrowth.claimed.includes(c.level));
- const ready=chapters.find(c=>galaxyStoryRead(s,c.level));
- const chapter=ready||chapters[0];
- const chapterGoal=chapter&&{action:'room-chapter',chapter:chapter.level,attr:'data-room-story="'+chapter.level+'"'};
  if(ready)add(chapterGoal);
  function starTask(stars){
   const ready=stars.find(d=>!completedSpecies(s,d.id)&&farewellStatus(s,d)==='ready');
@@ -227,7 +244,6 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
  if(expedition?.chosen)add(expedition);
  const hasChosen=list.some(g=>g.chosen);
 
- const progress=!chapter&&galaxyStoryProgress(s);
  const newest=progress&&progress.firstUnread===s.roomLevel&&s.roomLevel>1;
  // Keep the last discovery and its theme prize together, with just one action.
  let lastMember;
@@ -257,15 +273,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
  add(personal);
  if(!hasChosen&&!newest&&!blocked)add(otherStar);
  if(!blocked)add(lastMember);
- if(!chapter){
-  const {firstUnread,read,unlocked}=progress;
-  if(firstUnread){
-   const story=galaxyStory(firstUnread);
-   const title=story.enTitle?t(story.title,story.enTitle):copy(story.title);
-   add(goal('galaxy-story','Lv.'+firstUnread+' · '+title,'',t('이야기 읽기','Read story'),
-    'data-room-story="'+firstUnread+'"',[read,unlocked]));
-  }
- }
+ addUnreadStory();
  // Once the catalog is full, focus on a remaining species instead of repeating a general clue.
  if(!personal&&!storedPair&&!hasChosen&&!s.pending&&book.discovered.length===DUSTS.length){
   const growth=collectionGrowthGoal(selected?{...s,collectionBook:{...book,target:null}}:s);

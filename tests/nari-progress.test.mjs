@@ -156,3 +156,48 @@ test('Ready clue supplies speak for themselves without hiding capacity or merge 
   assert.equal(growthView(s,{...clue,...extra},ko,identity,identity,art).hint,undefined);
  }
 });
+
+test('A stored or traveling last star keeps its return path and the next galaxy story',()=>{
+ for(const stored of [true,false]){
+  const s=player();
+  if(stored)s.dusts[0].stored=true;
+  else s.starTrips={trip:{uid:1,end:Date.now()+60000}};
+  const first=stored?'storage':'away';
+  assert.equal(options(s)[0].action,first);
+  assert.equal(options(s).filter(g=>g.chapter===10).length,1);
+  readRoomChapter(s,10);
+  assert.match(view(s,'room-chapter').prize,/받을 보상/);
+  assert.ok(claimRoomChapter(s,10).ok);
+  assert.equal(options(s)[0].action,first);
+  assert.equal(options(s).find(g=>g.action==='galaxy-story').attr,'data-room-story="1"');
+  assert.ok(!options(s).some(g=>g.action==='room-chapter'));
+ }
+});
+
+test('Nari follows every expansion, read and one-time reward through a restored Lv.100 save',async()=>{
+ const {readGalaxyStory,galaxyStoryProgress}=await import('../web/galaxy-stories.mjs');
+ const {upgradeRoom}=await import('../web/economy.mjs');
+ const {restore}=await import('../web/dust-engine.mjs');
+ let s=player();
+ s.roomLevel=1;
+ s.gold=s.sparkles=1e8;
+ for(let n=1;n<=100;n++){
+  if(n>1)assert.ok(upgradeRoom(s,n%2?'gold':'sparkles',n).ok);
+  const stories=()=>options(s).filter(g=>['galaxy-story','room-chapter'].includes(g.action));
+  assert.deepEqual(stories().map(g=>g.attr),['data-room-story="'+n+'"']);
+  assert.ok(readGalaxyStory(s,n));
+  assert.equal(galaxyStoryProgress(s).read,n);
+  if(n%10===0){
+   assert.equal(stories()[0].chapter,n);
+   assert.ok(claimRoomChapter(s,n).ok);
+   s=restore(JSON.stringify(s),Date.now());
+   const before=structuredClone(s);
+   assert.equal(claimRoomChapter(s,n).ok,false);
+   assert.deepEqual(s,before);
+  }
+  assert.deepEqual(stories(),[]);
+  assert.equal(options(s).filter(g=>g.action==='room').length,Number(n<100));
+ }
+ assert.equal(s.roomGrowth.claimed.length,10);
+ assert.equal(galaxyStoryProgress(s).read,100);
+});

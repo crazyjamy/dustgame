@@ -299,7 +299,7 @@ test('only the guide lists all level costs and unlocks, the map keeps earned dec
  for(const t of [ko,en])for(let level=1;level<=100;level++){
   const state=scene('skyEnd');state.roomLevel=level;state.roomGrowth.claimed=ROOM_CHAPTERS.filter(c=>c.level<level&&c.level%20===0).map(c=>c.level);
   const before=JSON.stringify(state);
-  const values={galaxyMapStart:null,albumDot:"*",icon:()=>"",furnitureArt:id=>`<svg data-item="${id}"></svg>`,ornamentArt:()=>"",skyLevel,hasUpgradeableFurniture,galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
+  const values={roomResidents:()=>[{}],galaxyMapStart:null,albumDot:"*",icon:()=>"",furnitureArt:id=>`<svg data-item="${id}"></svg>`,ornamentArt:()=>"",skyLevel,hasUpgradeableFurniture,galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,state,userPrefs:{language:t===ko?'ko':'en'},tripCopy:t,uiIcon:()=>'',ROOMS,ROOM_CHAPTERS,QUESTS,routeUnlockLevel,FURNITURE,unlockGalaxy,upgradeGalaxy,furnitureLimit,roadmap,roadView,chapterGoals,currentRoom,placedCount,storyStep,storyRow,recordGroup,disclosureSummary,styleLevel,starSpaceCounts:r=>({used:1,free:r.capacity-1,away:0}),starSpaceText:r=>'1 / '+r.capacity,mySkyEntry:()=>level>=90?'<button data-my-sky>My sky</button>':'',esc:x=>String(x),displayCopy:t===ko?x=>x:english};
   const [html,guide]=Function(...Object.keys(values),code+';return [roomListContent(),galaxyStages()]')(...Object.values(values));
 
   const shopSource=src.slice(src.indexOf('function shopGalaxyCard('),src.indexOf('function studioCover('));
@@ -314,6 +314,7 @@ test('only the guide lists all level costs and unlocks, the map keeps earned dec
     assert.equal(summary.includes(t===ko?'반짝이 2,400개':'2,400 sparkles'),onlySparkles);
     assert.equal(summary.includes(t===ko?'9,720골드':'9,720 gold'),!onlySparkles);
     assert.equal((view.match(/data-upgrade-room=/g)||[]).length,2);
+    assert.equal(view.includes('data-guide-pet'),gold<next.goldCost&&sparkles<next.cost);
    }
   }
   assert.doesNotMatch(shop,/galaxy-current|rooms-intro|현재 은하계 상세|Current galaxy details/);
@@ -349,7 +350,8 @@ test('only the guide lists all level costs and unlocks, the map keeps earned dec
     const buttons=card(page).split('class="room-payment"')[1];
     assert.doesNotMatch(buttons,/또는|>or<|Pay with gold or sparkles/);
     assert.match(buttons,/role="group" aria-label=/);
-    assert.equal((buttons.match(/<button /g)||[]).length,2);
+    assert.equal((buttons.match(/data-upgrade-room=/g)||[]).length,2);
+    assert.equal(buttons.includes('data-guide-pet'),state.gold<ROOMS[level].goldCost&&state.sparkles<ROOMS[level].cost);
    }
    assert.match(card(html),/growth-prices/);
    assert.doesNotMatch(card(html),/<details|<summary|새 이야기 \+1|New story \+1/);

@@ -13,7 +13,7 @@ const root=resolve('web');
 const browser=await chromium.launch({channel:'chrome'});
 try{
  for(const [width,locale,level,goldReady,sparklesReady] of [
-  [320,'ko',99,true,true],[320,'en',99,false,true],[375,'ko',3,false,false],
+  [320,'ko',99,true,true],[320,'en',99,false,true],[375,'ko',3,false,false],[320,'en',9,false,false],
   [375,'ko',99,true,false],[1280,'en',99,true,true]
  ]){
   const reduced=width===320;
@@ -50,6 +50,8 @@ try{
   if(!await page.locator('.shop-galaxy-disclosure[open]').count())await click('.shop-galaxy-line');
   for(const root of ['#main','#roomList']){
    if(root==='#roomList')await click('#main [data-quest-guide=progress]');
+   const gather=page.locator(root+' .galaxy-expansion [data-guide-pet]');
+   assert.equal(await gather.count(),Number(!goldReady&&!sparklesReady));
    const pair=page.locator(root+' .growth-prices');
    await pair.waitFor();
    await pair.scrollIntoViewIfNeeded();
@@ -74,6 +76,31 @@ try{
     assert.match(await button.getAttribute('aria-label'),key==='gold'?/골드|gold/:/반짝이|sparkles/);
     assert.match(await button.innerText(),ready?/확장 후|After:/:/부족|Need/);
    }
+  }
+  if(!goldReady&&!sparklesReady){
+   const before=await read();
+   await click('#roomList .galaxy-expansion [data-guide-pet]');
+   await page.locator('.pet-portrait').waitFor();
+   const opened=await read();
+   assert.equal(opened.roomLevel,before.roomLevel);
+   assert.equal(opened.sparkles,before.sparkles);
+   assert.equal(opened.gold,before.gold);
+   const portrait=page.locator('.pet-portrait');
+   await portrait.scrollIntoViewIfNeeded();
+   await page.waitForTimeout(400);
+   const rect=await portrait.boundingBox(),x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+   await page.mouse.move(x-16,y);
+   await page.mouse.down();
+   await page.mouse.move(x+16,y,{steps:5});
+   await page.mouse.move(x-16,y,{steps:5});
+   await page.mouse.up();
+   await page.waitForFunction(n=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).sparkles>n,before.sparkles);
+   await click('#modal [data-story-back]');
+   const ready=(await read()).sparkles>=next.cost;
+   await page.locator('#roomList .growth-prices').waitFor();
+   assert.equal(await page.locator('#roomList [data-upgrade-room=sparkles]').isEnabled(),ready);
+   assert.equal(await page.locator('#roomList .galaxy-expansion [data-guide-pet]').count(),Number(!ready));
+   if(level===9)assert.ok(ready);
   }
   if(goldReady||sparklesReady){
    const currency=sparklesReady?'sparkles':'gold';

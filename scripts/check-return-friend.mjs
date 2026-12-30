@@ -10,7 +10,7 @@ async function check([name,width,language='ko',nickname='']){
  const errors=[],p=await browser.newPage({viewport:{width,height:width===320?568:844},isMobile:width<1000,hasTouch:true,reducedMotion:name==='reduced'?'reduce':'no-preference'});
  p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',r=>r.request().method()==='GET'&&r.request().url().startsWith(url)?r.continue():r.abort());
- await p.goto(url,{waitUntil:'domcontentloaded'});await p.tap('#beginPlaying');await p.waitForTimeout(650);
+ await p.goto(url,{waitUntil:'domcontentloaded'});if(await p.locator('#beginPlaying:visible').count())await p.tap('#beginPlaying');await p.waitForTimeout(650);
  const s=sceneState(normalizeScene({mode:'returnFriend',star:'crumb',entry:'soot'}));
  s.dusts[1].nickname=nickname;
  if(name==='alone')s.dusts[1].stored=true;
@@ -20,12 +20,14 @@ async function check([name,width,language='ko',nickname='']){
   localStorage.setItem('tiny-dust-settings-v1',JSON.stringify({version:1,volume:35,sound:false,visualEffects:true,introSeen:true,motionReduced:false,language}));
  },{s,language});
  await p.reload({waitUntil:'domcontentloaded'});await p.waitForTimeout(900);
- await p.evaluate(()=>{const b=document.createElement('button');b.dataset.tripCollect='';document.querySelector('#main').append(b);b.click();});
+ await p.click('#adventureDoor');await p.click('[data-trip-collect]');
  await p.waitForSelector('#modal .trip-return');
+ assert.ok((await p.innerText('.trip-heading h3')).includes(language==='en'?'Sola':'솔라'));
+ assert.equal(await p.locator('.trip-return .material-stamps').count(),0);
  const count=await p.locator('#modal .return-friend').count();
  const moving=()=>p.evaluate(()=>[...document.querySelectorAll('#modal .trip-homecoming,#modal .return-friend')].map(e=>e.firstElementChild.getAnimations().filter(a=>!(a instanceof CSSAnimation)).map(a=>({delay:a.effect.getTiming().delay,duration:a.effect.getTiming().duration}))));
  if(name==='alone'){
-  assert.equal(count,0);assert.equal(await p.locator('#modal .trip-heading [data-card-part=meta]').count(),1);
+  assert.equal(count,0);assert.equal(await p.locator('#modal .trip-heading [data-card-part=meta]').count(),0);
  }else{
   assert.equal(count,1);
   if(name==='first'){assert.equal(await p.locator('.quest-receipt').count(),1);assert.equal((await moving()).flat().length,0);await p.locator('.quest-receipt').click();await p.waitForTimeout(300);}

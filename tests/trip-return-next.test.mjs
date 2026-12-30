@@ -73,3 +73,23 @@ test('departure copy says one trip is enough or none is needed, and return copy 
  const departure=ui.slice(ui.indexOf('function departureOptions('),ui.indexOf('function tripReach('));
  assert.match(departure,/next\.departureHint\?\?next\.materialHint/);
 });
+test('return links to the exact unlocked episode and labels it in both languages',()=>{
+ const {s}=setup(),story={id:'Cep',episodes:[['첫 편'],['오늘의 불빛']]};
+ for(const en of [false,true]){
+  const next=vm.runInNewContext(body+'\nreturnNextAction',{state:s,journal,destinations,recipeQuantity,tripCopy:(k,e)=>en?e:k,displayCopy:()=> 'Today’s light'});
+  const action=next(0,s.dusts[0],{opened:true,story},{opened:2},'Cep').main;
+  assert.match(action.attr,/data-month-read="Cep-1"/);
+  assert.equal(action.label,en?'Read episode 2 · Today’s light':'2화 〈오늘의 불빛〉 읽기');
+ }
+});
+test('return shows one design hint appropriate to discovery, stock and crafting',()=>{
+ const code=ui.slice(ui.indexOf('function returnDesignNote('),ui.indexOf('function canSendTo('));
+ const note=vm.runInNewContext(code+'\nreturnDesignNote',{recipeQuantity,displayCopy:x=>x,esc:x=>x,tripCopy:k=>k,blueprintClue:()=> '단서'});
+ const d=destinations[0],first=note(d,2,true,false,true);
+ assert.match(first,/작은 돌의자.*도안 발견.*암석 조각 1개/);
+ assert.doesNotMatch(first,/보유|필요|material-stamps/);
+ assert.match(note(d,2,false,false,false),/단서/);
+ assert.match(note(d,3,true,false,false),/제작할 수/);
+ assert.doesNotMatch(note(d,4,true,false,false),/도안 발견|더 모으면/);
+ assert.equal(note(d,3,true,true,false),'');
+});

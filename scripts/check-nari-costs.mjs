@@ -50,18 +50,14 @@ try{
   const card=page.locator('[data-goal=room]');
   if(!await card.isVisible())await click('.nari-deck > summary');
   const footer=page.locator('[data-fold-goals]');
-  const checkFooter=async()=>{
-   await footer.waitFor();
-   const rect=await footer.evaluate(button=>{
-    const card=button.closest('.modal-card'),body=card.querySelector('.modal-body').getBoundingClientRect();
-    const bar=button.parentElement.getBoundingClientRect(),r=button.getBoundingClientRect();
-    return {top:r.top,clear:body.bottom<=bar.top+1&&r.height>=44&&Math.abs(bar.bottom-card.getBoundingClientRect().bottom)<=2};
-   });
-   assert.ok(rect.clear,JSON.stringify(rect));
-   return rect.top;
-  };
   await page.waitForTimeout(450);
-  const top=await checkFooter();
+  assert.equal(await footer.count(),1);
+  assert.ok(await footer.evaluate(button=>{
+   const body=button.closest('.modal-body'),last=button.previousElementSibling;
+   const r=button.getBoundingClientRect();
+   return button.matches('.deck-list > :last-child')&&last.matches('.nari-current-goal')&&
+    r.top>=last.getBoundingClientRect().bottom&&r.top>=body.getBoundingClientRect().bottom&&r.height>=44;
+  }));
   const memory=page.locator('[data-goal=memory]');
   await memory.scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
@@ -94,7 +90,13 @@ try{
   for(const b of await buttons.all())assert.equal(await b.getAttribute('aria-describedby'),await b.locator('..').locator('h3').getAttribute('id'));
   await click('[data-story-section=guide-memory] > summary');
   await click('.memory-guide > summary');
-  assert.equal(await checkFooter(),top);
+  await footer.evaluate(button=>button.scrollIntoView({block:"end",behavior:"instant"}));
+  await page.waitForTimeout(300);
+  assert.ok(await footer.evaluate(button=>{
+   const body=button.closest('.modal-body').getBoundingClientRect(),r=button.getBoundingClientRect();
+   return r.top>=body.top-1&&r.bottom<=body.bottom+1&&button.previousElementSibling.getBoundingClientRect().bottom<=r.top;
+  }));
+  if(process.env.SHOTS)await page.screenshot({path:resolve(process.env.SHOTS,'end-'+width+locale+level+'.png')});
   const fold='.nari-deck > summary';
   for(const keyboard of [false,true]){
    if(keyboard){

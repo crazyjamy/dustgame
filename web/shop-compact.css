@@ -16,7 +16,6 @@
 #main .shop-galaxy-disclosure[open] > .shop-galaxy-line .shop-galaxy-price { display: none; }
 #main .shop-galaxy-disclosure > .shop-galaxy-body { padding: 0 var(--space-panel) var(--space-panel); }
 #main .shop-galaxy-fold > .shop-galaxy-body:empty { display: none; }
-#main .shop-galaxy-disclosure > .card-footer-action { border-top: 1px solid var(--color-border-subtle); }
 
 #main .fairy-shop-card { padding-block: var(--space-action); }
 

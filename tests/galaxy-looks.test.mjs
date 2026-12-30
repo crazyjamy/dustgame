@@ -358,7 +358,8 @@ test('only the guide lists all level costs and unlocks, the map keeps earned dec
    assert.ok(content(shop));
    assert.equal(content(shop),content(html));
    assert.doesNotMatch(card(shop),/<details|<summary/);
-   if(level===3&&t===ko)assert.match(card(html),/이야기 · 조용한 밤의 온기/);
+   assert.equal((card(html).match(t===ko?/열리는 이야기 · /g:/Story unlock · /g)||[]).length,1);
+   if(level===3&&t===ko)assert.match(card(html),/열리는 이야기 · 조용한 밤의 온기/);
    if(galaxyStory(level+1).chapter)assert.match(card(html),t===ko?/읽고 받는 보상/:/Story reward/);
    assert.doesNotMatch(html,/growth-balance|보유 재화 보기|View balance/);
    assert.match(html,/class="growth-path"[^>]*>\s*<div class="galaxy-milestones"/);

@@ -51,6 +51,14 @@ try{
   assert.equal(await shop.locator('.shop-galaxy-price').isVisible(),false);
   await shop.locator('.growth-unlock').waitFor();
   await page.waitForTimeout(450);
+  const footer=shop.locator('[data-quest-guide=progress]');
+  const divider=await footer.evaluate(el=>{
+   const button=getComputedStyle(el),line=getComputedStyle(el,'::before');
+   return {border:button.borderTopWidth,visible:line.content!=='none'&&line.backgroundColor!=='rgba(0, 0, 0, 0)',height:el.getBoundingClientRect().height};
+  });
+  assert.equal(divider.border,'0px');
+  assert.ok(divider.visible&&divider.height>=44);
+  assert.match(await shop.locator('.expansion-preview').innerText(),locale==='ko'?/열리는 이야기 · 조용한 밤의 온기/:/Story unlock · /);
   await shot('shop-open');
   const preview=await shop.locator('.galaxy-expansion').innerText();
   await click('[data-quest-guide="progress"]:visible');

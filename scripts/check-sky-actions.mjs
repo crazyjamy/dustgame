@@ -65,6 +65,9 @@ async function check(width,locale,finished){
    await p.clock.fastForward(30000);
    await click('[data-sky-trip]');
    await click('[data-trip-collect]');
+   const letter='#modal .modal-body .primary[data-close-modal]';
+   await p.waitForSelector('.trip-return, '+letter);
+   if(await p.locator(letter).isVisible())await click(letter);
    await p.waitForSelector('.trip-return');
    await click('#modal .close');
    await click('#adventureDoor');

@@ -22,5 +22,5 @@ test('the gold timer is a label, and the growth and gold guide stays in settings
 test('claiming from the shop stays in the shop',()=>{
  const receive=body('async function receiveFurniture(','function sparkleTask(');
  assert.match(receive,/fromShop=page==='shop'&&!\$\('#modal:not\(\.hidden\)'\)/);
- assert.ok(receive.indexOf('else if(fromShop)')<receive.indexOf("openQuestGuide(fromToday?'today':'furniture')"));
+ assert.ok(receive.indexOf('else if(fromShop)')<receive.indexOf("openQuestGuide('furniture')"));
 });

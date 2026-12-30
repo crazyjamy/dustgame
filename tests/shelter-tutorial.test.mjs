@@ -73,3 +73,16 @@ test('two pieces and one read story lead to reading before the remaining upgrade
  assert.match(card(),/data-nari-upgrade="rug"/);
  assert.match(surface(s,'en').shelterTutorialCard(),/Preview upgrade/);
 });
+test('Only matching deck actions replace shelter shortcuts, preserving the book and checklist',()=>{
+ const s=createState(0),card=attr=>surface(s).shelterTutorialCard({action:'clue'},[{attr}]);
+ assert.doesNotMatch(card('data-memory-chapter="1"'),/memory-next/);
+ assert.match(card('data-memory-chapter="1"'),/data-room-memory[\s\S]*memory-conditions/);
+ assert.match(card('data-memory-chapter="2"'),/memory-next/);
+ readRoomMemory(s,0);
+ s.dusts[0].xp=2;
+ readRoomMemory(s,1);
+ s.roomLevel=3;
+ s.ownedFurniture.push('rug');
+ assert.doesNotMatch(card('data-nari-upgrade="rug"'),/memory-next/);
+ assert.match(card('data-nari-upgrade="trip-0"'),/data-nari-upgrade="rug"/);
+});

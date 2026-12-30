@@ -5302,7 +5302,7 @@ function goalPanelContent(){
  return currentGoal+returnLink+
   fold('rewards',onlyThanks?'heart':'sparkle',rewardTitle,todayRewards(rewards),null,null,rewardNote)+
   fold('wishes','heart',wishTitle,dailyWishesContent(wishes),claimed,rewards.wishes.length)+
-  fold('memory','story',tripCopy('쉼터의 기억 조각','Shelter memory pieces'),shelterTutorialCard(alreadyReward?null:goal),memoryProgress(state).pieces,3);
+  fold('memory','story',tripCopy('쉼터의 기억 조각','Shelter memory pieces'),shelterTutorialCard(alreadyReward?null:goal,alternatives),memoryProgress(state).pieces,3);
 }
 function syncGoalPanel(panel){
  nextGoalDeadline=goalDeadline(Date.now());
@@ -5459,7 +5459,7 @@ function memoryTask(step){
  }
  return [t('루미에게 모험 귀환 보상 받기','Collect an expedition reward from Lumi'),t('탐험 수첩 열기','Open expedition journal'),'data-open-adventure'];
 }
-function shelterTutorialCard(goal=null){
+function shelterTutorialCard(goal=null,alternatives=[]){
  const memory=memoryProgress(state);
  if(memory.complete)return '';
  const t=tripCopy,step=memory.next;
@@ -5480,7 +5480,8 @@ function shelterTutorialCard(goal=null){
  const [title,button,target]=memory.canRead
   ?[displayCopy(ROOM_MEMORY[step].title),step===0?t('첫 이야기 읽기','Read first story'):step===4?t('마지막 이야기 읽기','Read final story'):t('이어서 읽기','Continue reading'),`data-memory-chapter="${step+1}"`]
   :memoryTask(step);
- const nextAction=sameGoal?'':`<div class="memory-next"><b>${esc(title)}</b>
+ const inDeck=alternatives.some(g=>g.attr===target);
+ const nextAction=sameGoal||inDeck?'':`<div class="memory-next"><b>${esc(title)}</b>
   <button type="button" class="button primary full action-large" data-card-part="action" ${target}>${button}</button></div>`;
  return `<section class="shelter-memory-card mission-section" aria-label="${t('튜토리얼','Tutorial')}">
   ${nextAction}

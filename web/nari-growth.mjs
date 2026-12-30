@@ -107,7 +107,12 @@ function furnitureGoals(s,t,copy,add){
 export function growthGoals(s,base,t,copy,now=Date.now()){
  if(!s.adventureCount||!s.dusts.length)return [];
  const list=[];
- const add=g=>{if(g&&!list.some(item=>item.action===g.action))list.push(g);};
+ const add=g=>{
+  if(!g)return;
+  const index=list.findIndex(item=>item.action===g.action);
+  if(index<0)list.push(g);
+  else if(g.chosen)list[index]=g;
+ };
  const residents=roomResidents(s).sort((a,b)=>Number(b.uid===s.selectedUid)-Number(a.uid===s.selectedUid));
  const storage=()=>goal('storage',t('보관한 별 데려오기','Bring a star back'),t('보관함에서 함께할 별을 골라요.','Choose a star from storage.'),t('보관함 열기','Open storage'),'data-open-storage');
  const expedition=expeditionGoal(s,residents,t,copy,now);
@@ -196,9 +201,9 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   }
   if(task)add({...task,chosen:true});
  }
- if(expedition?.action==='trip-craft'||expedition?.chosen)add(expedition);
+ if(expedition?.chosen)add(expedition);
  const hasChosen=list.some(g=>g.chosen);
- if(chapter&&!ready)add(chapterGoal);
+
  const progress=!chapter&&galaxyStoryProgress(s);
  const newest=progress&&progress.firstUnread===s.roomLevel&&s.roomLevel>1;
  // Keep the last discovery and its theme prize together, with just one action.
@@ -218,11 +223,16 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   }
  }
  const otherStar=suggestion&&suggestion.attr!==lastMember?.attr?suggestion:null;
- if(!hasChosen&&!newest)add(otherStar);
- add(lastMember);
+ // Claims and finished preparations come before new suggestions.
+ if(expedition?.action==='trip-craft')add(expedition);
+ if(chapter&&!ready)add(chapterGoal);
  const next=ROOMS[s.roomLevel];
  const expansion=next&&{id:'room',action:'room',title:t('은하계 Lv.'+next.level+' 확장','Expand to galaxy Lv.'+next.level),currency:'choice',cta:t('확장 비용 보기','View expansion cost'),attr:'data-quest-guide="progress"'};
  if(s.roomLevel===1||!hasHomeSpace(s))add(expansion);
+ // Keep a new galaxy story ahead of discovery, but leave older pages in the deck.
+ if(!storedPair||storedPair.stage==='offer')add(starTask(residents));
+ if(!hasChosen&&!newest)add(otherStar);
+ add(lastMember);
  if(!chapter){
   const {firstUnread,read,unlocked}=progress;
   if(firstUnread){
@@ -242,7 +252,6 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
  const memory=memoryProgress({...s,roomMemory:structuredClone(s.roomMemory)});
  if(!memory.complete&&memory.canRead)add(goal('memory',t('작은 쉼터의 기억','Shelter memories'),t('다음 이야기 · '+ROOM_MEMORY[memory.next].title,'Next chapter · '+copy(ROOM_MEMORY[memory.next].title)),t('이야기 읽기','Read story'),'data-memory-chapter="'+(memory.next+1)+'"',[memory.read,ROOM_MEMORY.length]));
  furnitureGoals(s,t,copy,add);
- if(!storedPair||storedPair.stage==='offer')add(starTask(residents));
  add(pairTask);
  if(base.id==='fairy')add(base);
  const repeat=repeatStarGoal(s,t,copy);

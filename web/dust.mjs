@@ -1565,6 +1565,12 @@ function rememberStoryParent(dialog,focused=document.activeElement){
   const scope=section?current.querySelector('[data-story-section="'+CSS.escape(section)+'"]'):current;
   const matchingButton=focusKey&&Array.from(scope?.querySelectorAll('button')||[]).find(b=>b.dataset[focusKey[0]]===focusKey[1]);
   let target=focused?.isConnected&&current.contains(focused)?focused:matchingButton;
+  if(focused?.closest('#goalPanel')&&focusKey?.[0]==='roomStory'){
+   target=current.querySelector('[data-room-reward="'+focusKey[1]+'"]')
+    ||current.querySelector('[data-goal="galaxy-story"] button, [data-goal="room-chapter"] button')
+    ||current.querySelector('[data-goal="room"] button')||current.querySelector('.nari-current-goal button');
+   if(target?.closest('details:not([open])'))target=target.closest('details').querySelector('summary');
+  }
   if(focused?.closest('.galaxy-shortcuts')){
    // A read or claim can remove the shortcut or collapse the reward list to one row.
    const shortcuts=current.querySelector('.galaxy-shortcuts');
@@ -3968,7 +3974,8 @@ function openGalaxyStory(n,fromAlbum=storyPanel==='room-chapter'&&!!lastFocus?.h
  const reward=c?`<p data-card-part="description">${tripCopy("이야기 보상","Story reward")} · ${esc(displayCopy(c.reward))}</p>${n===70?'<p>조합 단서 · 반짝 그룹 + 희귀 재료 + 별가루 8개. 작은 별의 온기를 따라가 보세요.</p>':''}<button data-card-part="action" class="button reward full" data-room-reward="${n}" ${claimed?'disabled':''}>${claimed?'✓ 보상 받음':'이야기 보상 받고 장식 놓기'}</button>`:'';
  const tutorial=n===1?`<button data-card-part="action" class="button secondary full" data-room-memory>${state.roomMemory.claimed?tripCopy('작은 쉼터의 기억 다시 읽기','Read shelter memories again'):tripCopy('튜토리얼 · 작은 쉼터의 기억','Tutorial · Memories of the little shelter')}</button>`:'';
  const body=c?(fieldPage(roomPage(n),firstRead)||storyParagraph(c.body,firstRead,'story-body')):storyParagraph(story.enBody?tripCopy(story.body,story.enBody):story.body,firstRead,'story-body');
- storyModal('room-chapter',()=>openGalaxyStory(n,fromAlbum),galaxyStoryTitle(story),cover+body+reward+tutorial+nav,null,fromAlbum?null:{
+ const fromNari=storyPanel==='nari'||(storyPanel==='room-chapter'&&storyParents.at(-1)?.key==='nari');
+ storyModal('room-chapter',()=>openGalaxyStory(n,fromAlbum),galaxyStoryTitle(story),cover+body+reward+tutorial+nav,null,fromAlbum||fromNari?null:{
   key:'settings:은하계 성장 지도',
   open:()=>openRooms(),
   origin:'galaxy-stories',
@@ -5071,7 +5078,7 @@ function openPostcard(id) {
 
 function readyMissionRewards(scene=lifeScene(state),now=Date.now()){
  const furniture=FURNITURE.map(f=>furnitureQuest(state,f.id)).filter(q=>q.ready);
- const chapters=ROOM_CHAPTERS.filter(c=>c.level<=state.roomLevel&&state.roomGrowth.read.includes(c.level)&&!state.roomGrowth.claimed.includes(c.level));
+ const chapters=pendingGalaxyRewards();
  const wishes=Array.from(scene.values(),({d})=>({d,w:smallWish(state,d,now,scene)}));
  const thanks=wishes.filter(({w})=>w.ready&&!w.done);
  return {furniture,chapters,wishes,thanks,count:furniture.length+chapters.length+thanks.length};
@@ -5214,7 +5221,7 @@ function goalPanelContent(){
   const gather=goal.currency==='sparkles'&&goal.missing>0;
   const choice=goal.currency==='choice'?ROOMS[state.roomLevel]:null;
   const short=choice&&state.gold<choice.goldCost&&state.sparkles<choice.cost;
-  const pet=gather||short;
+  const pet=gather||(short&&!goals.length);
   const waiting=goal.action==='birth'&&state.pending;
   let {title,cta}=goal;
   let hint=goal.reward||goal.description;

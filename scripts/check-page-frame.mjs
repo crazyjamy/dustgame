@@ -40,6 +40,7 @@ async function run(name,steps,lang,width){
    for(const e of scope.querySelectorAll('.filter-choice'))if(e.checkVisibility()&&e.scrollWidth>e.clientWidth+1)out.push('필터 글자 넘침 '+e.innerText);
    for(const l of scope.querySelectorAll('[role=tablist]:not(.album-filters)'))if(!l.matches('.page-tabs'))out.push('공통 탭 아님 '+l.className);
    for(const e of scope.querySelectorAll('details.ui-disclosure > summary,[data-disclosure=card] > summary')){if(!e.checkVisibility())continue;const card=e.parentElement.dataset.disclosure==='card',t=e.querySelector('b')||e,v=css(t,'font-size')+'/'+css(t,'font-weight'),h=e.getBoundingClientRect().height;if(v!==(card?'16px/700':'14px/600')||h<(card?56:44))out.push('펼침 줄 '+v+' '+h+' '+e.innerText.slice(0,16));}
+   const tabs=!card&&scope.querySelector('.page-tabs');if(tabs&&tabs.getBoundingClientRect().top>90)out.push('탭이 맨 위가 아님 '+tabs.getBoundingClientRect().top);
    probe.remove();return out;
   });
   for(const b of bad)fails.push(id+' '+b);
@@ -48,4 +49,14 @@ async function run(name,steps,lang,width){
 }
 const jobs=[['ko',390],['en',320]].flatMap(([l,w])=>Object.entries(PAGES).map(([n,s])=>[n,s,l,w]));for(const n of ['nari','studio','window','economy'])jobs.push([n,PAGES[n],'ko',1280]);
 const total=jobs.length;await Promise.all(Array.from({length:5},async()=>{for(let j;j=jobs.shift();)await run(...j);}));
+{ // 골드 버튼은 확장·모아가 있는 탭을 열고, 아래 메뉴는 마지막 탭을 기억한다.
+ const p=await browser.newPage({viewport:{width:390,height:844}}),tab=()=>p.locator('.shop-tabs [aria-selected=true]').getAttribute('data-shop-tab');
+ await p.addInitScript(([K,s])=>localStorage.setItem(K,s),[KEY,save]);await p.goto(url);if(await p.locator('#beginPlaying:visible').count())await p.click('#beginPlaying');await p.waitForSelector('.room-dust');
+ const hit=s=>p.evaluate(s=>document.querySelector(s).click(),s);
+ await hit('nav [data-page=shop]');await hit('[data-shop-tab=materials]');if(await p.locator('.shop-galaxy-fold,.fairy-shop-card').count())fails.push('재료 탭에 확장·모아 카드');
+ await hit('nav [data-page=room]');await hit('nav [data-page=shop]');if(await tab()!=='materials')fails.push('메뉴가 마지막 탭을 잊음 '+await tab());
+ await hit('nav [data-page=room]');await hit('.gold-wallet');if(await tab()!=='furniture')fails.push('골드 버튼이 다른 탭을 엶 '+await tab());
+ if(await p.locator('#shopPanel > .shop-galaxy-fold').count()!==1)fails.push('꾸미기 탭에 확장 카드 없음');
+ await p.close();
+}
 await browser.close();for(const f of fails)console.log('FAIL',f);assert.equal(fails.length,0);console.log('page frame ok',total);

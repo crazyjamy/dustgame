@@ -87,3 +87,6 @@
   #main:lang(en) .furniture-filters.selection-filters { display: flex; }
   #main:lang(en) .furniture-filters.selection-filters > .filter-choice { flex: 1 1 auto; }
 }
+
+/* 확장과 모아 카드는 ‘은하계 꾸미기’ 탭의 첫 줄이다. 탭은 다른 메뉴처럼 화면 맨 위에 둔다. */
+#main #shopPanel > :is(.upgrade-card, .fairy-shop-card) { margin-block: 0 var(--space-action); }

@@ -19,18 +19,18 @@ async function check(width,locale){
  try{
   await p.click('#adventureDoor');
   await p.click('#modal [data-trip-tab="sky"]');
-  const planner=p.locator('#skyPlanner'),summary=planner.locator('summary');
+  const planner=p.locator('#skyPlanner'),summary=p.locator('.sky-browse > summary');
   const top=async()=>{await planner.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await p.waitForTimeout(350)};
-  await top();await snap('closed');
+  assert.equal(await planner.isVisible(),false);await snap('closed');
   const arrow=()=>summary.locator('[data-icon="next"]').evaluate(e=>[e.getBoundingClientRect().width,getComputedStyle(e).transform]);
-  const closed=await arrow();
+  const closed=await arrow();await summary.click();
   const setGoal=planner.locator('[data-first-sky]:not([data-first-sky=""])');
   if(await setGoal.count()){
    await setGoal.click();
    await planner.locator('[data-first-sky=""]').click();
    await setGoal.waitFor();
   }
-  await summary.click();await top();await snap('open');
+  await top();await snap('open');
   const opened=await arrow();
   assert.equal(closed[0],20);assert.notEqual(closed[1],opened[1]);
   const row=planner.locator('.sky-plan-rows .sky-plan-row').first();

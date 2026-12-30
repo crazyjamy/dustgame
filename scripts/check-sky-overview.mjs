@@ -55,6 +55,9 @@ async function run(width,locale,purchase=false){
  await p.waitForTimeout(400);
  await snap('sky');
  await fit('.sky-calendar');
+ assert.equal(await p.locator('.sky-calendar .primary:visible').count(),1);
+ assert.equal(await p.locator('#skyPlanner:visible,#skyDate:visible,.sky-compare-toggle:visible,#skySelectedRecords:visible').count(),0);
+ await click('.sky-browse > summary');
  assert.equal(await p.locator('[data-story-section="sky-note-seoul"]:not([open])').count(),1);
  assert.equal(await p.locator('.sky-compare-toggle:not([open]) #otherSkyCard .sky-note[open]').count(),1);
  assert.ok(await p.locator('.sky-five-days button').evaluateAll(days=>days.length===5&&days.every(b=>b.scrollWidth<=b.clientWidth)));
@@ -74,6 +77,11 @@ async function run(width,locale,purchase=false){
  await p.waitForSelector('#otherSkyCard [data-sky-collection]');
  await click('.sky-five-days [aria-pressed=false]');
  assert.equal(await p.locator('.sky-feature [data-sky-detail],.sky-calendar [data-trip-plan]').count(),0);
+ await click('.sky-browse > summary');
+ await p.waitForSelector('.sky-calendar [data-trip-plan]');
+ assert.ok(await p.locator('.sky-browse > summary:focus').count());
+ await click('.sky-browse > summary');
+ await click('.sky-five-days [aria-pressed=false]');
  await click('.sky-today-button');
  await progress.click();
  await p.waitForSelector('.sky-story-detail');

@@ -14,7 +14,9 @@ async function check(width,locale,finished){
  p.setDefaultTimeout(6500);
  const day=today(),s=createState(Date.now());
  const story=activeStory(s,day);
- if(finished){
+ if(finished==='direct'){
+  s.dusts.push({...s.dusts[0],uid:2,id:'pink'});s.nextUid=3;
+ }else if(finished){
   for(let i=0;i<5;i++){
    creditReturn(s,'솔라',day,s.dusts[0].id);
    markChapterRead(s,story,i,day);
@@ -36,7 +38,29 @@ async function check(width,locale,finished){
  try{
   await click('#beginPlaying');
   await click('#adventureDoor');
+  if(finished==='direct'){
+   const select=p.locator('#seoulTarget');
+   await select.waitFor();
+   await snap('explore');
+   assert.equal(await p.locator('[data-seoul-start]').count(),0);
+   const id=(await select.selectOption({index:1}))[0];
+   await click('#seoulTrip [data-trip-who]');
+   await click('[data-trip-who-pick="2"]');
+   assert.equal(await select.inputValue(),id);
+   const send=p.locator('#seoulTrip [data-seoul-start]');
+   assert.equal(await send.getAttribute('data-seoul-start'),id);
+   assert.equal(await send.getAttribute('data-observation-day'),day);
+   await send.scrollIntoViewIfNeeded();
+   await snap('direct');
+   assert.ok(await p.locator('#seoulTrip').evaluate(el=>el.scrollWidth<=el.clientWidth));
+   await send.click();
+   await p.waitForSelector('.trip-heading');
+   assert.equal(await p.locator('#seoulTarget').count(),0);
+   assert.deepEqual(errors,[]);
+   console.log(width,locale,'direct OK');return;
+  }
   await sky();
+  assert.ok(await p.locator('.sky-browse[data-disclosure=card] > summary[data-card-surface=card]').evaluate(el=>el.offsetHeight>=56&&getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'));
   if(finished){
    await snap('complete');
    assert.equal(await p.locator('.sky-calendar .card-footer-action[data-sky-collection]:visible').count(),1);
@@ -86,5 +110,5 @@ async function check(width,locale,finished){
  finally{await p.close()}
 }
 try{
- for(const finished of [false,true])await Promise.all([check(390,'ko',finished),check(320,'en',finished)]);
+ for(const finished of ['direct',false,true])await Promise.all([check(390,'ko',finished),check(320,'en',finished)]);
 }finally{await browser.close()}

@@ -294,3 +294,20 @@ test('Post-tutorial upgrades respect money, level gates, placement and unchanged
  assert.equal(upgrade().price,250);
  assert.match(upgrade().benefit,/반짝이 \+2/);
 });
+
+test('Claims, crafting and a resident story precede discovery without displacing a pin',()=>{
+ const s=player(),theme=THEMES[0];
+ s.dusts[0].xp=4;
+ s.collectionBook.discovered=[...theme.members];
+ s.starTrips={stock:[3,0,0],blueprints:[true,false,false],crafted:[false,false,false],trip:null};
+ assert.deepEqual(actions(s).slice(0,4),['theme-ready','trip-craft','read','discover']);
+ s.collectionBook.claimed.push(theme.id);
+ s.starTrips.crafted[0]=true;
+ assert.equal(actions(s)[0],'read');
+ s.collectionBook.target='crumb';
+ assert.equal(options(s)[0].chosen,true);
+ assert.equal(actions(s).filter(a=>a==='read').length,1);
+ s.collectionBook.target=null;
+ s.dusts[0].readStories.push(1);
+ assert.equal(actions(s)[0],'discover');
+});

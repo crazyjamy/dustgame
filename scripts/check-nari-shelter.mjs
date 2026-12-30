@@ -54,7 +54,9 @@ try{
  await shot('checklist');
  assert.equal(await page.locator('.memory-condition.is-complete').count(),2);
  assert.deepEqual((await saved()).roomMemory.read,[0]);
- await click('.memory-next [data-memory-chapter="2"]');
+ assert.equal(await page.locator('#goalPanel [data-memory-chapter="2"]').count(),1);
+ await click('.nari-deck > summary');
+ await click('.deck-list [data-memory-chapter="2"]');
  await page.waitForSelector('.memory-chapter');
  await click('[data-reader-list]');
  await page.waitForSelector('.memory-book .growth-timeline');
@@ -65,7 +67,9 @@ try{
  await click('#roomQuestGuide');await click(memory+' > summary');
  await page.locator('.memory-guide').scrollIntoViewIfNeeded();
  await shot('task');
- await click('.memory-next [data-nari-upgrade=rug]');
+ assert.equal(await page.locator('#goalPanel [data-nari-upgrade=rug]').count(),1);
+ await click('.nari-deck > summary');
+ await click('.deck-list [data-nari-upgrade=rug]');
  await page.waitForSelector('#storagePanel [data-upgrade-furniture=rug]');
  assert.equal((await saved()).gold,100);
  assert.deepEqual(errors,[]);

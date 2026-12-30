@@ -13,7 +13,8 @@ const PAGES={
  dex:[book],species:[book,'.dust-card'],themes:[book,'[data-collection-tab=themes]'],storage:[store],storedFurniture:[store,'[data-storage-tab=furniture]'],
  nari:['[data-quest-guide]'],trip:['.app-shell [data-badge]'],sky:['.app-shell [data-badge]','#modal [data-trip-tab=sky]'],log:['.app-shell [data-badge]','#modal [data-trip-tab=discover]'],
  settings:['#settings'],guide,quickStart:[...guide,'#modal [data-quick-start]'],help:[...guide,'#guide'],economy:[...guide,'[data-economy]'],effects:[...guide,'#furnitureEffectsSettings'],sound:['#settings','#soundSettings'],licenses:['#settings','#licenses'],
- growthMap:['#settings','[data-open-rooms]'],star,growth:[...star,'#modal [data-star-growth]'],gift:[...star,'#modal [data-star-gift]'],story:[...star,'#modal [data-shared-entry]'],window:['[data-starlight-window]'],journal:['[data-life-book]']
+ growthMap:['#settings','[data-open-rooms]'],star,growth:[...star,'#modal [data-star-growth]'],gift:[...star,'#modal [data-star-gift]'],story:[...star,'#modal [data-shared-entry]'],window:['[data-starlight-window]'],journal:['[data-life-book]'],
+ dexSky:[book,'[data-collection-tab=sky]'],album:[book,'[data-collection-tab=postcards]']
 };
 const browser=await chromium.launch({channel:'chrome'}),fails=[];
 async function run(name,steps,lang,width){
@@ -35,6 +36,10 @@ async function run(name,steps,lang,width){
    for(const e of scope.querySelectorAll('.detail-link'))if(e.checkVisibility()){if(css(e,'font-size')!=='14px')out.push('링크 크기 '+css(e,'font-size')+' '+e.innerText.slice(0,20));if(css(e,'color')!==token('color','--color-link'))out.push('링크 색 '+e.innerText.slice(0,20));}
    for(const e of scope.querySelectorAll('.needs-review.theme-card,.needs-review:is([data-card-surface=card],[data-card-surface=group])'))if(e.checkVisibility()&&css(e,'border-top-left-radius')!==token('border-top-left-radius','--radius-card'))out.push('보상 카드 모서리');
    const plan=scope.querySelector('.economy-book .galaxy-plan');if(plan&&css(plan,'background-color')!==token('background-color','--color-surface-raised'))out.push('펼침 줄 카드 면');
+   for(const e of scope.querySelectorAll('.page-tabs > button')){const v=[css(e,'font-size'),css(e,'min-height'),css(e,'border-bottom-width'),!!e.querySelector('svg')].join();if(v!=='14px,48px,2px,false')out.push('탭 모양 '+v);const on=e.matches('[aria-selected=true],[aria-pressed=true]');if(on&&css(e,'border-bottom-color')!==token('color','--color-accent-highlight'))out.push('탭 밑줄 '+css(e,'border-bottom-color'));if(e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().height>49)out.push('탭 글자 넘침 '+e.innerText);}
+   for(const e of scope.querySelectorAll('.filter-choice'))if(e.checkVisibility()&&e.scrollWidth>e.clientWidth+1)out.push('필터 글자 넘침 '+e.innerText);
+   for(const l of scope.querySelectorAll('[role=tablist]:not(.album-filters)'))if(!l.matches('.page-tabs'))out.push('공통 탭 아님 '+l.className);
+   for(const e of scope.querySelectorAll('details.ui-disclosure > summary,[data-disclosure=card] > summary')){if(!e.checkVisibility())continue;const card=e.parentElement.dataset.disclosure==='card',t=e.querySelector('b')||e,v=css(t,'font-size')+'/'+css(t,'font-weight'),h=e.getBoundingClientRect().height;if(v!==(card?'16px/700':'14px/600')||h<(card?56:44))out.push('펼침 줄 '+v+' '+h+' '+e.innerText.slice(0,16));}
    probe.remove();return out;
   });
   for(const b of bad)fails.push(id+' '+b);

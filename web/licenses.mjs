@@ -94,7 +94,7 @@ export function showLicenses(modal, language) {
   function item({name, license, description, links = [], file}) {
     const sources = links.map(([text, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label(text)} ${uiIcon('arrow')}</a>`).join('');
     return `<details class="player-options license-item" data-card-surface="group">
-      <summary>${label(name)}${license ? ` <small>${license}</small>` : ''}</summary>
+      <summary><span>${label(name)}${license ? ` <small>${license}</small>` : ''}</span>${uiIcon('next')}</summary>
       <p>${label(description)}</p>
       ${sources ? `<div class="license-links">${sources}</div>` : ''}
       ${file ? `<pre data-notice="assets/${file}" lang="en" translate="no" tabindex="0" aria-label="${label(name)}"></pre>` : ''}

@@ -12,3 +12,10 @@ test('카드 아래 링크와 이동 링크는 같은 모양(detail-link)을 쓴
  for(const [,c] of src.matchAll(/class="([^"]*\b(?:card-footer-action|distant-more)\b[^"]*)"/g))assert.match(c,/\bdetail-link\b/,c);
  assert.doesNotMatch(read('star-detail.css'),/card-footer-action::after\s*\{\s*content:\s*none/);
 });
+test('화면 탭은 page-tabs 하나로 그리고 아이콘을 넣지 않는다',()=>{
+ const src=read('dust.mjs')+read('galaxy-looks.mjs');
+ assert.equal((src.match(/class="page-tabs[ "]/g)||[]).length,5);
+ for(const [,c] of src.matchAll(/class="([^"]*)" role="tablist"/g))assert.match(c,/^page-tabs |album-filters/);
+ for(const id of ['collection-tab-','storage-tab-','shop-tab-']){const at=src.indexOf('<button id="'+id);assert.doesNotMatch(src.slice(at,src.indexOf('</button>',at)),/uiIcon/);}
+ assert.match(read('card-surfaces.css'),/\[data-disclosure="card"\]\[data-disclosure\] > summary \{ min-block-size: 3\.5rem; \}/);
+});

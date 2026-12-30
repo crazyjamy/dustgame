@@ -701,8 +701,8 @@ function openMix(preset=null){if(!remainingSpecies(state).length){close();collec
 function refreshMix(focusId=null){if(!mixDialogOpen||!$('#mixContent'))return;$('#mixContent').innerHTML=mixContent();$('#modalTitle').textContent=mixJournal?tripCopy('조합 수첩','Recipe journal'):tripCopy('조합 재료','Materials');if(focusId)$('#'+focusId)?.focus({preventScroll:true});}
 function renderMix(){return renderRoom();}
 function renderCollection(){
- const tabs=[['dust','collection',tripCopy('별 도감','Stars')],['sky','story',tripCopy('별자리','Sky')],['postcards','mail',tripCopy('추억 앨범','Memories')],['themes','sparkle',tripCopy('수집','Sets')]];
- return `<div class="collection-switch collection-record-tabs" role="tablist" aria-label="모은 기록">${tabs.map(([id,glyph,label,count])=>`<button id="collection-tab-${id}" role="tab" data-collection-tab="${id}" aria-selected="${collectionTab===id}" aria-controls="collectionPanel" tabindex="${collectionTab===id?0:-1}" class="${collectionTab===id?'active':''}">${uiIcon(glyph)}<span class="tab-label">${label}</span>${count===undefined?'':`<small>${count}</small>`}</button>`).join('')}</div><section id="collectionPanel" role="tabpanel" tabindex="0" aria-labelledby="collection-tab-${collectionTab}">${collectionTab==='dust'?renderDustCollection():collectionTab==='themes'?renderThemes():collectionTab==='sky'?skyCollection():renderPostcards()}</section>`;
+ const tabs=[['dust',tripCopy('별 도감','Stars')],['sky',tripCopy('별자리','Sky')],['postcards',tripCopy('추억 앨범','Memories')],['themes',tripCopy('수집','Sets')]];
+ return `<div class="page-tabs collection-switch collection-record-tabs" role="tablist" aria-label="모은 기록">${tabs.map(([id,label])=>`<button id="collection-tab-${id}" role="tab" data-collection-tab="${id}" aria-selected="${collectionTab===id}" aria-controls="collectionPanel" tabindex="${collectionTab===id?0:-1}" class="${collectionTab===id?'active':''}">${label}</button>`).join('')}</div><section id="collectionPanel" role="tabpanel" tabindex="0" aria-labelledby="collection-tab-${collectionTab}">${collectionTab==='dust'?renderDustCollection():collectionTab==='themes'?renderThemes():collectionTab==='sky'?skyCollection():renderPostcards()}</section>`;
 }
 
 let albumPage=0;
@@ -851,9 +851,9 @@ function renderDustFilterResults(){
 function renderStorage(){
  const tabs=[['stars','쉬고 있는 별'],['furniture','보유 설치물']].map(([id,label])=>{
   const active=id===storageTab;
-  return `<button id="storage-tab-${id}" role="tab" data-storage-tab="${id}" aria-selected="${active}" aria-controls="storagePanel" tabindex="${active?0:-1}" class="${active?'active':''}">${uiIcon(id==='stars'?'collection':'storage','action-glyph')}${label}</button>`;
+  return `<button id="storage-tab-${id}" role="tab" data-storage-tab="${id}" aria-selected="${active}" aria-controls="storagePanel" tabindex="${active?0:-1}" class="${active?'active':''}">${label}</button>`;
  }).join('');
- return `<div class="collection-tabs" role="tablist" aria-label="보관함 분류">${tabs}</div><section id="storagePanel" role="tabpanel" aria-labelledby="storage-tab-${storageTab}">${storageTab==='stars'?storedStars():ownedFurnitureShelf()}</section>`;
+ return `<div class="page-tabs collection-tabs" role="tablist" aria-label="보관함 분류">${tabs}</div><section id="storagePanel" role="tabpanel" aria-labelledby="storage-tab-${storageTab}">${storageTab==='stars'?storedStars():ownedFurnitureShelf()}</section>`;
 }
 let storageSearchView=null;
 function storedCard(d,numbered){const info=getDust(d.id),num=d.uid;return `<article class="storage-card" data-card-surface="row">${dustPortrait(d,journeyComplete(d))}<div><h2 data-card-part="title">${esc(dustName(d))}${numbered||copies(d.id).length>1?' #'+num:''}</h2><p data-card-part="description">${finalStar(state,d)?completionLabel()+' · '+inheritedLabel():'Lv.'+level(d.xp)+' · '+displayCopy(growthName(level(d.xp)))}</p><span class="storage-story-count" data-card-part="meta">이야기 ${unlockedStories(d)} / 5</span></div><div class="storage-actions" data-card-part="actions">${level(d.xp)>=5?`<button class="text-button" data-rename="${d.uid}" aria-label="${esc(dustName(d))} · 별명 짓기" title="별명 짓기">${uiIcon('edit')}</button>`:''}<button class="text-button" data-detail="${d.id}" data-detail-uid="${d.uid}" aria-label="${esc(dustName(d))} · 별 상세" title="별 상세">${uiIcon('story')}</button><button class="button primary action-compact" data-take-out="${d.uid}" aria-label="${esc(dustName(d))} · 꺼내서 키우기" title="꺼내서 키우기">${uiIcon('home')}</button></div></article>`}
@@ -2700,7 +2700,7 @@ function shopGalaxyCard(room,next) {
  const useSparkles=!next.goldCost||(state.gold<next.goldCost&&state.sparkles>=next.cost);
  const price=useSparkles?roomPriceText('sparkles',next.cost):roomPriceText('gold',next.goldCost);
  const title=tripCopy('은하계 Lv.'+next.level+' 확장','Galaxy expansion · Lv.'+next.level);
- return `<section class="upgrade-card shop-galaxy-fold" data-card-surface="card"><details class="shop-galaxy-disclosure" ${shopGalaxyOpen?'open':''}>
+ return `<section class="upgrade-card shop-galaxy-fold" data-card-surface="card"><details class="shop-galaxy-disclosure" data-disclosure="card" ${shopGalaxyOpen?'open':''}>
   <summary class="shop-galaxy-line">${uiIcon('planet')}<span><b data-card-part="title">${title}</b><small class="shop-galaxy-price" data-card-part="meta">${price}</small></span>${uiIcon('next')}</summary>
   <div class="shop-galaxy-body">${expansionCard(room,next,growthSteps())}</div>
   ${guide}
@@ -2766,7 +2766,7 @@ function materialPurchase(name,price,currency,attr){
   ${paymentLabel(currency,price,balance,tripCopy('1개 구매','Buy 1'),tripCopy)}
  </button>`;
 }
-function renderShop(){const room=currentRoom(state),next=ROOMS[state.roomLevel];return `${shopGalaxyCard(room,next)}${fairyShopCard()}<div class="collection-tabs shop-tabs" role="tablist" aria-label="상점 분류">${[['furniture','은하계 꾸미기'],['materials','조합 재료'],['trip','탐험 재료']].map(([id,label])=>`<button id="shop-tab-${id}" role="tab" data-shop-tab="${id}" aria-selected="${shopTab===id}" aria-controls="shopPanel" tabindex="${shopTab===id?0:-1}" class="${shopTab===id?'active':''}">${uiIcon({furniture:'shop',materials:'recipe',trip:'bag'}[id],'action-glyph')}${label}</button>`).join('')}</div><section id="shopPanel" role="tabpanel" tabindex="0" aria-labelledby="shop-tab-${shopTab}">${shopTab==='furniture'?`${studioCover()}${choiceFilters({label:'설치물 효과 필터', className:'furniture-filters', attribute:'data-furniture-filter', resultsId:'furnitureFilterResults', selected:furnitureFilter, choices:[['all','모두'],['sparkles','반짝이'],['gold','골드'],['adventure','모험']]})}<div class="furniture-grid" id="furnitureFilterResults">${renderFurnitureFilterResults()}</div>`:shopTab==='trip'?tripShop():`${[['group',GROUPS,'그룹'],['rarity',RARITIES,'희귀도'],['essence',ESSENCES,'정수']].map(([key,items,title])=>`<section class="shop-materials" data-card-surface="group"><h2 data-section-title>${title}</h2><div>${items.map(x=>{const price=materialPrice(key,x.id,state);return `<article class="material-card" data-card-surface="row">${icon(x.id)}<h3 data-card-part="title">${x.name}</h3><p data-card-part="meta">보유 ${state.materials[key][x.id]}개</p>${materialPurchase(x.name,price,'sparkle',`data-buy-material="${key}:${x.id}"`)}</article>`;}).join('')}</div></section>`).join('')}<button class="button primary full action-large" data-page="mix">재료 조합하러 가기</button>`}</section>`;}
+function renderShop(){const room=currentRoom(state),next=ROOMS[state.roomLevel];return `${shopGalaxyCard(room,next)}${fairyShopCard()}<div class="page-tabs collection-tabs shop-tabs" role="tablist" aria-label="상점 분류">${[['furniture',tripCopy('은하계 꾸미기','Decor')],['materials',tripCopy('조합 재료','Materials')],['trip',tripCopy('탐험 재료','Expedition')]].map(([id,label])=>`<button id="shop-tab-${id}" role="tab" data-shop-tab="${id}" aria-selected="${shopTab===id}" aria-controls="shopPanel" tabindex="${shopTab===id?0:-1}" class="${shopTab===id?'active':''}">${label}</button>`).join('')}</div><section id="shopPanel" role="tabpanel" tabindex="0" aria-labelledby="shop-tab-${shopTab}">${shopTab==='furniture'?`${studioCover()}${choiceFilters({label:'설치물 효과 필터', className:'furniture-filters', attribute:'data-furniture-filter', resultsId:'furnitureFilterResults', selected:furnitureFilter, choices:[['all','모두'],['sparkles','반짝이'],['gold','골드'],['adventure','모험']]})}<div class="furniture-grid" id="furnitureFilterResults">${renderFurnitureFilterResults()}</div>`:shopTab==='trip'?tripShop():`${[['group',GROUPS,'그룹'],['rarity',RARITIES,'희귀도'],['essence',ESSENCES,'정수']].map(([key,items,title])=>`<section class="shop-materials" data-card-surface="group"><h2 data-section-title>${title}</h2><div>${items.map(x=>{const price=materialPrice(key,x.id,state);return `<article class="material-card" data-card-surface="row">${icon(x.id)}<h3 data-card-part="title">${x.name}</h3><p data-card-part="meta">보유 ${state.materials[key][x.id]}개</p>${materialPurchase(x.name,price,'sparkle',`data-buy-material="${key}:${x.id}"`)}</article>`;}).join('')}</div></section>`).join('')}<button class="button primary full action-large" data-page="mix">재료 조합하러 가기</button>`}</section>`;}
 
 
 function renderHeader(){
@@ -3975,7 +3975,7 @@ function galaxyStoryRows(pending){
   const label=galaxyStory(firstUnread).chapter?tripCopy('읽고 보상 받기','Read for reward'):null;
   shortcuts.push(storyRow({...episode,label,surface:'row',action:episode.action+' data-galaxy-next-story'}));
  }
- const archive=`<details class="ui-disclosure galaxy-archive" data-story-section="galaxy-stories">
+ const archive=`<details class="ui-disclosure galaxy-archive" data-disclosure="card" data-story-section="galaxy-stories">
   <summary class="album-line"><span class="guide-symbol">${uiIcon('planet')}</span><b>${tripCopy('성장 이야기','Growth stories')}</b><small>${progress}</small>${uiIcon('next')}</summary>
   <div class="map-records">${galaxyEpisodes(galaxyMapStart,true)}</div>
  </details>`;
@@ -4044,7 +4044,7 @@ function galaxyStages(){
  const more=later.length?`<details class="ui-disclosure room-plan-more" data-story-section="galaxy-later">${disclosureSummary(tripCopy(`Lv.${later[0].level}부터 보기`,`From Lv.${later[0].level}`),'',true)}${timeline(later)}</details>`:'';
  const history=past.length?`<details class="ui-disclosure room-past-chapters" data-story-section="galaxy-past">${disclosureSummary(tripCopy('지난 성장 단계','Past growth stages'),'',true)}${timeline(past)}</details>`:'';
  const title=tripCopy('성장 단계와 확장 비용','Growth stages and costs');
- return `<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-plan">${disclosureSummary(title,'',true)}<div class="room-decades" data-card-surface="group">${nearby}${more}${history}</div></details>`;
+ return `<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-plan" data-disclosure="card">${disclosureSummary(title,'',true)}<div class="room-decades" data-card-surface="group">${nearby}${more}${history}</div></details>`;
 }
 function openRooms(){
  settingsPage('은하계 성장 지도',`<div id="roomList" data-compact>${roomListContent()}</div>`);
@@ -5113,7 +5113,7 @@ function albumPostcards(fresh){
  const nari=prologueText.slice(0,state.nariObservation+1);
  const monthlyCards=completedPostcards(state,today());
  const finals=Object.entries(state.finalObservations||{}).sort((a,b)=>b[1].at-a[1].at);
- return `<details id="storyPostcards" class="ui-disclosure" ${storyCardsOpen?'open':''}>
+ return `<details id="storyPostcards" class="ui-disclosure" data-disclosure="card" ${storyCardsOpen?'open':''}>
   <summary class="album-line">${uiIcon('mail')}<b>${tripCopy('이야기 엽서','Story postcards')}</b>${fresh?albumDot:''}${uiIcon('next')}</summary>
   <div class="album-letters">${storyPostcardList(nari,monthlyCards,finals)}</div>
  </details><div class="album-expeditions"><b>${tripCopy('모험 엽서','Expedition postcards')}</b>${adventurePostcardList()}</div>`;
@@ -5457,7 +5457,7 @@ function goalPanelContent(){
  <summary>${tripCopy('다른 목표 '+remaining+'개',remaining+' other '+(remaining===1?'goal':'goals'))}${uiIcon('next')}</summary>
  <div class="deck-list" id="nari-other-goals">${cards.slice(1).map(card=>card.html).join('')}
  <button type="button" class="text-button" data-fold-goals aria-controls="nari-other-goals">${tripCopy('접기','Collapse')}${uiIcon('next')}</button></div></details></div>`;
- const fold=(id,glyph,label,body,value,total,note='')=>body?`<details class="ui-disclosure" data-story-section="guide-${id}">
+ const fold=(id,glyph,label,body,value,total,note='')=>body?`<details class="ui-disclosure" data-story-section="guide-${id}" data-disclosure="card">
  <summary class="ui-disclosure-summary"><span class="guide-symbol">${uiIcon(glyph)}</span>
  <span class="guide-status"><b>${esc(label)}</b>${note?`<small>${esc(note)}</small>`:''}${meter(label,value,total)}</span>${uiIcon('next')}</summary>${body}</details>`:'';
  if(alreadyReward){
@@ -6939,7 +6939,7 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget=''){
  const panel=surveyPage?'survey':'trips';
  // Finished returns are not a place to go back to.
  if($('#modal :is(.trip-return,.desk-return-seal)')){storyParents.length=0;storyPanel=panel;}
- storyModal(panel,null,'루미의 탐험 수첩',`<div class="trip-book"><nav aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content" id="tripBookContent" data-trip-panel="${tab}">${body}</div></div>`,undefined,null,{keepSeen:!!document.querySelector("#modal:not(.hidden) .trip-book")});
+ storyModal(panel,null,'루미의 탐험 수첩',`<div class="trip-book"><nav class="page-tabs" aria-label="탐험 수첩 보기">${tabs}</nav><div class="trip-book-content" id="tripBookContent" data-trip-panel="${tab}">${body}</div></div>`,undefined,null,{keepSeen:!!document.querySelector("#modal:not(.hidden) .trip-book")});
  $('.modal-card').classList.add('trip-book-dialog');
  const nav=$('.trip-book > nav');
  if(tab==='sky')nav.scrollLeft=0;

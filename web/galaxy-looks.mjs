@@ -85,7 +85,7 @@ export function studioView(s,group,id,confirm,t){
  const summary=price?canAfford?t('구매 후 ','After purchase ')+money(s.gold-price):t('부족한 금액 ','Short by ')+money(price-s.gold):'';
  const action=price?`<span class="payment-label">${priceLabel('gold',price,t)}${t('구매하기','Buy')}</span>`:t('적용하기','Apply');
  return `<section class="gl-studio" data-card-surface="group" data-card-layout="related">
-  <div class="gl-tabs" role="group" aria-label="${t('꾸미기 분류','Categories')}">${tabs}</div>
+  <div class="page-tabs gl-tabs" role="group" aria-label="${t('꾸미기 분류','Categories')}">${tabs}</div>
   <div class="gl-preview" aria-live="polite" aria-atomic="true">${skyArt(preview)}<small data-card-part="meta" translate="no">${s.oneSky?t('은하계','Galaxy'):escapeText(zoneTitle(s,currentZone(s),t))}${id===active?'':' · '+t('미리보기','Preview')}</small><strong data-card-part="title">${title(chosen)}</strong></div>
   ${confirm?'':`<div class="gl-options">${options}</div>`}
   <div class="gl-wallet" data-card-part="meta"><span>${t('보유 ','Balance ')}${money(s.gold)}</span>${summary?`<span data-short="${!canAfford}">${summary}</span>`:''}</div>

@@ -529,7 +529,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #postcardKindPanel .album-line [data-icon=next] {color:var(--color-text-secondary)}
 #main #postcardKindPanel .album-line [data-icon=gift] {color:var(--color-reward)}
 #main #postcardKindPanel .album-line .unread-dot {background:var(--color-reward);flex:none}
-#main #postcardKindPanel .album-back {width:fit-content;padding:var(--space-related);margin-block-end:var(--space-action)}
 #storyPostcards {margin-block-end:var(--space-panel)}
 #storyPostcards summary::-webkit-details-marker {display:none}
 #storyPostcards summary [data-icon=next] {margin-inline-start:auto}
@@ -549,10 +548,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  font-size:var(--text-body);
  font-variant-numeric:tabular-nums;
 }
-#main #albumRecords .album-galaxy-heading small {
- font-size:var(--type-metadata);
- color:var(--color-text-secondary);
-}
 #main #galaxyAlbumRange {
  min-height:var(--size-reading-target);
  max-width:100%;
@@ -563,21 +558,40 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  font:inherit;
  padding-inline:var(--space-related);
 }
-#main #albumRecords .album-galaxy-list .chapter-list-row small {
- font-size:var(--type-metadata);
- line-height:var(--line-height-150);
- color:var(--color-text-secondary);
-}
-#main #albumRecords .album-galaxy-list .is-unread small { color:var(--color-action-primary); }
-#main #albumRecords .album-galaxy-list [data-story-reward-ready] small { color:var(--color-reward); }
-
 #main #postcardKindPanel .album-categories {padding:0}
-#main #postcardKindPanel .album-categories .album-line + .album-line {position:relative}
-#main #postcardKindPanel .album-categories .album-line + .album-line::before {
+#main #postcardKindPanel .album-categories .album-section + .album-section {position:relative}
+#main #postcardKindPanel .album-categories .album-section + .album-section::before {
  content:"";position:absolute;inset-inline:var(--space-panel);inset-block-start:0;
  border-block-start:1px solid var(--color-border-subtle);
 }
 @media(max-width:22rem){
  #main #postcardKindPanel .album-categories .album-line {padding-inline:var(--space-action);gap:var(--space-caption)}
- #main #postcardKindPanel .album-categories small {font-size:var(--text-label)}
+ #main #postcardKindPanel .album-categories .album-line small {font-size:var(--text-label)}
 }
+
+#main #postcardKindPanel .album-categories > .album-section {border:0}
+#main #postcardKindPanel .album-line[aria-expanded=true] [data-icon=next] {transform:rotate(90deg)}
+#main #albumRecords {padding:0 var(--space-related) var(--space-action)}
+#main #albumRecords .album-galaxy-heading {padding-inline:var(--space-related);margin-block-end:var(--space-related);gap:var(--space-panel)}
+#main #albumRecords progress {flex:1 1 var(--size-reading-target);min-width:0;width:0;appearance:none;height:var(--space-caption);border:0;border-radius:var(--radius-pill);overflow:hidden;background:var(--color-border-subtle)}
+#main #albumRecords progress::-webkit-progress-bar {background:var(--color-border-subtle)}
+#main #albumRecords progress::-webkit-progress-value {background:var(--color-action-primary);border-radius:var(--radius-pill)}
+#main #albumRecords progress::-moz-progress-bar {background:var(--color-action-primary);border-radius:var(--radius-pill)}
+#main #albumRecords .album-episode small .material-icon {width:var(--space-section);height:var(--space-section)}
+#main #albumRecords .album-episode {
+ display:flex;align-items:center;gap:var(--space-related);width:100%;min-height:var(--size-reading-target);
+ background:none;border:0;border-radius:var(--radius-button);padding:var(--space-action) var(--space-related);
+ font-size:var(--text-body);line-height:var(--line-height-150);font-weight:var(--type-weight-medium);
+ color:var(--color-text-primary);text-align:start;cursor:pointer;
+}
+#main #albumRecords .album-episode:is(:hover,:focus-visible) {background:var(--color-surface-hover)}
+#main #albumRecords .album-episode .unread-dot {flex:none;background:var(--color-reward)}
+#main #albumRecords .album-episode small {
+ display:inline-flex;align-items:center;gap:var(--space-caption);margin-inline-start:auto;
+ color:var(--color-text-secondary);font-size:var(--text-label);white-space:nowrap;
+}
+#main #albumRecords .album-episode[data-story-reward-ready] small {color:var(--color-reward)}
+#main #albumRecords .album-episode [data-icon=next] {flex:none;color:var(--color-text-secondary)}
+#main #albumRecords .album-episode :not(small)+[data-icon=next] {margin-inline-start:auto}
+#main #albumRecords .record-list-group {border:0;background:none;padding:0 var(--space-related)}
+#main #albumRecords :is([data-album-entry],.album-episode) {scroll-margin-block-end:calc(var(--size-reading-target) + var(--space-section))}

@@ -2348,15 +2348,26 @@ function openSoundSettings(){
   $('#visualEffects').onchange=e=>{userPrefs.visualEffects=e.target.checked;persistPreferences();applyPreferences();};
  });
 }
-function settings(){
+function openGameGuide(){
  const welcomeGuideLabel=()=>'게임 사용법 · 처음 안내';
+ settingsPage(tripCopy('게임 안내','Game guide'),`<div class="settings-actions action-list" data-card-surface="group">
+  ${settingsAction('heart',welcomeGuideLabel(),'data-quick-start','next')}
+  ${settingsAction('help','자세한 게임 설명','id="guide"','next')}
+  ${settingsAction('gold','성장과 골드 안내','data-economy','next')}
+  ${settingsAction('collection',tripCopy('설치물 효과와 중첩 규칙','Furniture effects and how they combine'),'id="furnitureEffectsSettings"','next')}
+ </div>`,()=>{
+  $('.modal-card').classList.add('settings-dialog');
+  $('#furnitureEffectsSettings').onclick=openFurnitureEffects;
+ });
+}
+function settings(){
  const privacyUrl = isNativeApp ? 'https://crazyjamy.github.io/dustgame/privacy.html' : './privacy.html';
  modal('작은 기록과 설정',`
  ${saveBlocked?'<p class="save-error">'+(migrationBackupFailed?'업데이트 전 백업을 저장하지 못해 자동 저장을 멈췄어요. 원본을 내보내고 저장 공간을 확인한 뒤 새로고침해 주세요.':'기존 기록을 읽지 못해 덮어쓰기를 멈췄어요. 원본을 먼저 내보내 주세요.')+'</p>':''}
  <div class="settings-actions action-list" data-card-surface="group">
   ${settingsAction('planet','은하계 성장 지도','data-open-rooms','next')}
   ${settingsAction('reload','게임 새로고침','data-refresh-game')}
-  ${settingsAction('heart',welcomeGuideLabel(),'data-quick-start','next')}
+  ${settingsAction('help',tripCopy('게임 안내','Game guide'),'id="gameGuide"','next')}
  </div>
  <div class="settings-actions action-list" data-card-surface="group">
   ${settingsAction('volume','소리와 화면 효과','id="soundSettings"','next')}
@@ -2367,11 +2378,6 @@ function settings(){
  </div>
  <span id="languageStatus" role="status"></span>
  <div class="settings-actions action-list" data-card-surface="group">
-  ${settingsAction('collection','설치물 효과와 중첩 규칙 보기','id="furnitureEffectsSettings"','next')}
- </div>
- <div class="settings-actions action-list" data-card-surface="group">
-  ${settingsAction('gold','성장과 골드 안내','data-economy','next')}
-  ${settingsAction('help','자세한 게임 설명','id="guide"','next')}
   ${settingsAction('detail','라이선스와 출처','id="licenses"','next')}
   <a id="privacyPolicy" class="record-help action-list-row" data-card-part="action" href="${privacyUrl}?lang=${userPrefs.language}">${settingsRowContent('detail','개인정보 처리방침','arrow')}</a>
  </div>
@@ -2396,7 +2402,7 @@ function settings(){
  },true);
  if($('#openPracticeMode'))$('#openPracticeMode').onclick=openSceneMenu;
  $('#soundSettings').onclick=openSoundSettings;
- $('#furnitureEffectsSettings').onclick=openFurnitureEffects;
+ $('#gameGuide').onclick=openGameGuide;
  $('#licenses').onclick=()=>showLicenses(settingsPage,userPrefs.language);
  const languageSelect = $('#gameLanguage');
  languageSelect.value = userPrefs.language;

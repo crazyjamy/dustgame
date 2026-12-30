@@ -108,6 +108,7 @@ try{
   assert.equal(await path.evaluate(e=>e.scrollWidth-e.clientWidth),0);
   await click('#modal .close');
   await click('#settings');
+  await click('#gameGuide');
   await click('[data-economy]');
   const plan=page.locator('.economy-book .galaxy-plan');
   assert.equal(await plan.locator('tbody tr').count(),100);

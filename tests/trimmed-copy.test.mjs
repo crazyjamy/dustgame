@@ -15,3 +15,8 @@ test('재료가 없으면 선물 창은 0개 목록 대신 안내와 좋아하�
  assert.match(gift,/\$\{empty\?'':`<p>/);assert.match(gift,/좋아하는 재료 · /);
 });
 test('조합 재료 탭은 분류 제목을 설명으로 되풀이하지 않는다',()=>assert.doesNotMatch(ui,/하나씩 골라 원하는 별의 조합/));
+test('설정은 안내 네 개를 게임 안내 한 줄로 묶는다',()=>{
+ const root=body('function settings(){','\n}'),guide=body('function openGameGuide(','\n}');
+ assert.match(root,/id="gameGuide"/);
+ for(const id of ['data-quick-start','id="guide"','data-economy','id="furnitureEffectsSettings"']){assert.ok(guide.includes(id),id);assert.ok(!root.includes(id),id);}
+});

@@ -30,7 +30,7 @@ async function run(width,locale){
  Object.assign(state.dusts[0],{xp:2,readStories:[0]});
  assert.ok(claimFurnitureQuest(state,'rug').ok);
  await load(state);
- await p.click('#settings');await p.click('#guide');await p.waitForSelector('.guide-list');
+ await p.click('#settings');await p.click('#gameGuide');await p.click('#guide');await p.waitForSelector('.guide-list');
  const titles=p.locator('.guide-list p > b');
  assert.equal(await titles.locator('.ui-icon').count(),12);
  if(locale==='en')assert.doesNotMatch((await titles.allInnerTexts()).join(''),/[가-힣]/);

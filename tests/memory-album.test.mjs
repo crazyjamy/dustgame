@@ -40,10 +40,7 @@ test('archived memories stay available once after observation, departure, reload
 test('album categories share one panel and reading leaves the source list mounted',async()=>{
  const {readFile}=await import('node:fs/promises');
  const ui=await readFile(new URL('../web/dust.mjs',import.meta.url),'utf8');
- assert.ok(ui.includes("if(state.roomLevel>=guestLevel)kinds.push(['visits'"));
  assert.ok(ui.includes("postcardBook('visits')"));
- assert.ok(ui.includes("postcardKind==='adventure'?adventurePostcardList():albumRecords(postcardKind)"));
- assert.ok(ui.includes('postcardKind === tab.dataset.postcardKind) return;'));
  assert.ok(ui.includes("storyModal('album-reader'"));
  assert.ok(!ui.includes("storyModal('album',"));
 });
@@ -105,14 +102,14 @@ const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
 function renderGrowth(state,options={}){
  const ctx={state,ROOMS,ROOM_CHAPTERS,galaxyStory,galaxyStoryRead,galaxyStoryProgress,galaxyStoryGroups,
   choiceFilters,storyRow,recordGroup,albumArtwork:()=>'',albumPageSize:10,albumPage:0,
-  growthAlbumKind:'galaxy',galaxyAlbumStart:null,tripCopy:k=>k,displayCopy:x=>x,...options};
+  kind:'galaxy',galaxyAlbumStart:null,tripCopy:k=>k,displayCopy:x=>x,...options};
  const code=ui.slice(ui.indexOf('function albumRecords('),ui.indexOf('function readAlbum('))
   +ui.slice(ui.indexOf('function galaxyStoryTitle('),ui.indexOf('function galaxyRewardCards('));
- return Function(...Object.keys(ctx),code+";return albumRecords('growth')")(...Object.values(ctx));
+ return Function(...Object.keys(ctx),code+";return albumRecords(kind)")(...Object.values(ctx));
 }
 test('growth album keeps star pages separate and lists only unlocked galaxy levels',()=>{
  const s=createState(0);
- const stars=renderGrowth(s,{growthAlbumKind:'stars',albumEntries:()=>Array(11).fill({title:'Star'}),albumPage:1});
+ const stars=renderGrowth(s,{kind:'growth',albumEntries:()=>Array(11).fill({title:'Star'}),albumPage:1});
  assert.match(stars,/data-album-entry="10"/);
  assert.doesNotMatch(stars,/data-album-galaxy/);
  assert.doesNotMatch(renderGrowth(s),/data-album-galaxy="2"|<select/);
@@ -136,8 +133,36 @@ test('album reflects shared chapter rewards across restores and languages',()=>{
  assert.equal(claimRoomChapter(s,10).ok,true);
  const saved=restore(JSON.stringify(s),0);
  const html=renderGrowth(saved,{tripCopy:(_,e)=>e,displayCopy:english});
- assert.match(html,/Galaxy growth/);
+ assert.match(html,/100 unlocked/);
  assert.match(html,/Reward claimed/);
  assert.doesNotMatch(html,/data-story-reward-ready/);
  assert.equal(claimRoomChapter(saved,10).ok,false);
+});
+
+test('two album tabs group postcards together and show only discovered stories',()=>{
+ const state=createState(0);
+ const code=ui.slice(ui.indexOf('function renderPostcards('),ui.indexOf('const albumDot='))
+  +ui.slice(ui.indexOf('function albumPostcards('),ui.indexOf('function storyPostcardList('))
+  +ui.slice(ui.indexOf('function pendingGalaxyRewards('),ui.indexOf('function galaxyRewardCards('));
+ const render=(postcardKind,other={})=>{
+  const ctx={state,postcardKind,galaxyStoryProgress,ROOM_CHAPTERS,galaxyStoryRead,memoryAlbum,recordGroup,
+   guestLevel:30,tripCopy:k=>k,displayCopy:x=>x,prologueText:[1,2],albumDot:'*',uiIcon:x=>'['+x+']',
+   completedPostcards:()=>[],today:()=>0,storyCardsOpen:false,storyPostcardList:()=>'letters',adventurePostcardList:()=>'places',...other};
+  return Function(...Object.keys(ctx),code+';return renderPostcards()')(...Object.values(ctx));
+ };
+ const cards=render('adventure');
+ assert.equal(cards.match(/role="tab"/g).length,2);
+ assert.match(cards,/letters[\s\S]*places/);
+ const stories=render('stories');
+ assert.match(stories,/은하계 성장/);
+ assert.match(render('stories',{tripCopy:(_,e)=>e}),/Galaxy growth/);
+ assert.doesNotMatch(stories,/별의 성장|첫 만남|손님|letters|places/);
+ state.roomLevel=30;
+ state.roomGrowth.visits=[{}];
+ readGalaxyStory(state,10);
+ const full=render('stories',{memoryAlbum:()=>({growth:[{}],friends:[{}]})});
+ for(const title of ['별의 성장','은하계 성장','첫 만남','손님','[gift]'])assert.ok(full.includes(title));
+ assert.equal(full.match(/role="tab"/g).length,2);
+ claimRoomChapter(state,10);
+ assert.doesNotMatch(render('stories'),/\[gift\]/);
 });

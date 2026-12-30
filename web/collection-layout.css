@@ -513,16 +513,33 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .postcard-start {margin-block-end:var(--space-section)}
 #collectionPanel .postcard-start .button {margin-block-start:var(--space-action)}
 
-/* Growth is one album category, with independent star pages and galaxy level ranges. */
-#main #collectionPanel .growth-choice {
- width:100%;
- margin-block-end:var(--space-panel);
+/* Memories: two tabs, one index and a return control inside a story category. */
+#main #collectionPanel .album-filters.postcard-type-switch button {flex:1 1 0}
+#main #postcardKindPanel .album-line {
+ display:flex;align-items:center;gap:var(--space-related);width:100%;box-sizing:border-box;
+ min-height:var(--size-reading-target);padding:var(--space-panel);margin:0;
+ color:var(--color-text-primary);background:none;border:0;border-radius:var(--radius-button);
+ text-align:start;cursor:pointer;font-size:var(--text-body);line-height:var(--line-height-150);
 }
-#main #collectionPanel .growth-choice button.filter-choice {
- flex:1 1 0;
- font-size:var(--text-body);
-}
-#main #growthRecords .album-galaxy-heading {
+#main #postcardKindPanel .album-line:is(:hover,:focus-visible) {background:var(--color-surface-hover)}
+#main #postcardKindPanel .album-line b,
+#main .album-expeditions>b {font-size:var(--text-body-large);font-weight:var(--type-weight-bold)}
+#main #postcardKindPanel .album-line small {margin-inline-start:auto;color:var(--color-text-secondary);white-space:nowrap;font-size:var(--text-body);font-variant-numeric:tabular-nums}
+#main #postcardKindPanel .album-line .ui-icon {flex:none;color:var(--color-action-primary)}
+#main #postcardKindPanel .album-line [data-icon=next] {color:var(--color-text-secondary)}
+#main #postcardKindPanel .album-line [data-icon=gift] {color:var(--color-reward)}
+#main #postcardKindPanel .album-line .unread-dot {background:var(--color-reward);flex:none}
+#main #postcardKindPanel .album-back {width:fit-content;padding:var(--space-related);margin-block-end:var(--space-action)}
+#storyPostcards {margin-block-end:var(--space-panel)}
+#storyPostcards summary::-webkit-details-marker {display:none}
+#storyPostcards summary [data-icon=next] {margin-inline-start:auto}
+#storyPostcards[open] summary [data-icon=next] {transform:rotate(90deg)}
+#main #postcardKindPanel #storyPostcards summary {background-color:var(--color-surface-raised)}
+#main #postcardKindPanel #storyPostcards summary:is(:hover,:focus-visible) {background-color:var(--color-surface-hover)}
+#main .album-expeditions>b {display:block;margin-block-end:var(--space-related)}
+#main .album-letters {display:grid;gap:var(--space-section);margin-block:var(--space-panel) var(--space-section)}
+#main .album-letters .route-postcards {margin:0}
+#main #albumRecords .album-galaxy-heading {
  display:flex;
  align-items:center;
  justify-content:space-between;
@@ -532,7 +549,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  font-size:var(--text-body);
  font-variant-numeric:tabular-nums;
 }
-#main #growthRecords .album-galaxy-heading small {
+#main #albumRecords .album-galaxy-heading small {
  font-size:var(--type-metadata);
  color:var(--color-text-secondary);
 }
@@ -546,10 +563,21 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  font:inherit;
  padding-inline:var(--space-related);
 }
-#main #growthRecords .album-galaxy-list .chapter-list-row small {
+#main #albumRecords .album-galaxy-list .chapter-list-row small {
  font-size:var(--type-metadata);
  line-height:var(--line-height-150);
  color:var(--color-text-secondary);
 }
-#main #growthRecords .album-galaxy-list .is-unread small { color:var(--color-action-primary); }
-#main #growthRecords .album-galaxy-list [data-story-reward-ready] small { color:var(--color-reward); }
+#main #albumRecords .album-galaxy-list .is-unread small { color:var(--color-action-primary); }
+#main #albumRecords .album-galaxy-list [data-story-reward-ready] small { color:var(--color-reward); }
+
+#main #postcardKindPanel .album-categories {padding:0}
+#main #postcardKindPanel .album-categories .album-line + .album-line {position:relative}
+#main #postcardKindPanel .album-categories .album-line + .album-line::before {
+ content:"";position:absolute;inset-inline:var(--space-panel);inset-block-start:0;
+ border-block-start:1px solid var(--color-border-subtle);
+}
+@media(max-width:22rem){
+ #main #postcardKindPanel .album-categories .album-line {padding-inline:var(--space-action);gap:var(--space-caption)}
+ #main #postcardKindPanel .album-categories small {font-size:var(--text-label)}
+}

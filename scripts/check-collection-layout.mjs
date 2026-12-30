@@ -56,11 +56,11 @@ async function run([width,lang,kind]){
  }
  // 추억 앨범: 수집·미수집 필터, 장소 바꾸기, 칸 누르기
  try{
-  const tiles=()=>p.evaluate(()=>[...document.querySelectorAll('#postcardKindPanel .mini-postcard')].map(e=>{const b=e.getBoundingClientRect(),n=e.querySelector('b'),q=n.getBoundingClientRect(),m=e.querySelector('.postcard-stamp').getBoundingClientRect(),t=e.querySelector('small');return {num:t.textContent,got:e.matches('button'),x:Math.round(b.left),w:Math.round(b.width),h:Math.round(b.height),clip:n.scrollWidth>n.clientWidth+1||t.scrollWidth>t.clientWidth+1||q.bottom>b.bottom+1||e.scrollHeight>e.clientHeight+1,hit:q.top<m.bottom-1};}));
+  const tiles=(root='#postcardResults')=>p.evaluate(root=>[...document.querySelectorAll(root+' .mini-postcard')].map(e=>{const b=e.getBoundingClientRect(),n=e.querySelector('b'),q=n.getBoundingClientRect(),m=e.querySelector('.postcard-stamp').getBoundingClientRect(),t=e.querySelector('small');return {num:t.textContent,got:e.matches('button'),x:Math.round(b.left),w:Math.round(b.width),h:Math.round(b.height),clip:n.scrollWidth>n.clientWidth+1||t.scrollWidth>t.clientWidth+1||q.bottom>b.bottom+1||e.scrollHeight>e.clientHeight+1,hit:q.top<m.bottom-1};}),root);
   const same=(list,cols)=>{for(const t of list){assert.equal(t.w+'×'+t.h,list[0].w+'×'+list[0].h,'같은 크기 '+t.num);assert.ok(!t.clip,'글자 잘림 '+t.num);assert.ok(!t.hit,'우표와 이름 겹침 '+t.num);}if(width<640&&list.length>=cols)assert.equal(new Set(list.map(t=>t.x)).size,cols,'칸 수');};
   const cols=width<353||lang==='en'&&width<416?2:3;
   // 위쪽은 종류 한 줄, 장소와 필터 한 줄
-  const top=await p.evaluate(()=>{const b=q=>document.querySelector(q)?.getBoundingClientRect(),k=b('.album-filters'),c=b('.postcard-controls'),s=b('#postcardPlace'),f=b('#postcardFilters'),r=b('#postcardResults'),box=b('#postcardKindPanel');return {kinds:k.height,first:k.top-b('.collection-switch').bottom,gap:c.top-k.bottom,below:r.top-c.bottom,row:f?.width?Math.abs(s.top+s.height/2-f.top-f.height/2):0,right:(f?.width?f:s).right-box.right};});
+  const top=await p.evaluate(()=>{const b=q=>document.querySelector(q)?.getBoundingClientRect(),k=b('.album-filters'),c=b('.postcard-controls'),s=b('#postcardPlace'),f=b('#postcardFilters'),r=b('#postcardResults'),box=b('#postcardKindPanel');return {kinds:k.height,first:k.top-b('.collection-switch').bottom,gap:b('#storyPostcards').top-k.bottom,below:r.top-c.bottom,row:f?.width?Math.abs(s.top+s.height/2-f.top-f.height/2):0,right:(f?.width?f:s).right-box.right};});
   assert.ok(top.kinds<60,'종류 한 줄');assert.equal(Math.round(top.first),16);assert.equal(Math.round(top.gap),16);assert.equal(Math.round(top.below),16);
   if(!(lang==='en'&&width<400))assert.ok(top.row<2,'장소와 필터 한 줄 '+top.row);if(width<700&&top.row<2)assert.ok(Math.abs(top.right)<1,'오른쪽 끝 '+top.right);
   const kindLook=await look('.album-filters button');for(const i of [0,1])if(dexLook[i])assert.equal(kindLook[i],dexLook[i],'종류 탭과 별 도감 필터 모양');
@@ -74,12 +74,13 @@ async function run([width,lang,kind]){
   else{
    await press('got');list=await tiles();same(list,cols);assert.equal(list.length,got);assert.ok(list.every(t=>t.got));
    await press('missing');list=await tiles();same(list,cols);assert.equal(list.length,50-got);assert.ok(list.every(t=>!t.got));
-   await p.locator('#postcardKindPanel .mini-postcard').first().tap();await p.waitForTimeout(300);assert.ok(!await p.locator('#modal .modal-card').isVisible(),'못 모은 엽서는 열리지 않는다');
+   await p.locator('#postcardResults .mini-postcard').first().tap();await p.waitForTimeout(300);assert.ok(!await p.locator('#modal .modal-card').isVisible(),'못 모은 엽서는 열리지 않는다');
    await press('all');await p.tap('[data-postcard]');await p.waitForSelector('#modal .journal-postcard',{timeout:3000});await p.keyboard.press('Escape');await p.waitForTimeout(400);
    await p.selectOption('#postcardPlace','all');await p.waitForTimeout(200);list=await tiles();same(list,cols);assert.equal(list.length,50*QUESTS.length);await shot('all-places');
   }
-  await p.tap('[data-postcard-kind="story"]');await p.waitForTimeout(500);await shot('story');list=await tiles();same(list,2);assert.equal(list.length,kind==='rich'?4:1);
-  assert.equal(await p.locator('.album-filters .unread-dot').count(),kind==='rich'?0:1);
+  assert.equal(await p.locator('.album-filters [role=tab]').count(),2);
+  await p.tap('#storyPostcards summary');await p.waitForTimeout(500);await shot('story');list=await tiles('#storyPostcards');same(list,2);assert.equal(list.length,kind==='rich'?4:1);
+  assert.equal(await p.locator('#storyPostcards .unread-dot').count(),kind==='rich'?0:1);
   await p.tap('[data-nari-observe]');await p.waitForSelector('#modal .journal-postcard',{timeout:3000});
  }catch(e){fails.push([width,lang,kind,'album'].join(' '));console.log('실패',width,lang,kind,'album',e.message.split('\n').slice(0,3).join(' '));}
  assert.deepEqual(errors,[]);await c.close();

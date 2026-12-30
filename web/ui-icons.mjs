@@ -31,6 +31,7 @@ function visibilityEye(hidden) {
 }
 
 const paths = {
+ gift: '<path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C4 9 4 3 8 3c3 0 4 6 4 6s1-6 4-6c4 0 4 6-4 6Z"/>',
  menu4: '<path data-motion="in-left" d="M8.625 7.83h6.75"/><path d="M6 12.13h12"/><path data-motion="in-right" d="M8.625 16.37h6.75"/>',
  infinity: `<g transform="translate(12 12) scale(.75)" stroke-width="2"><g data-motion="beat"><path opacity=".3" d="${infinityPath}"/><path class="infinity-trace" pathLength="100" d="${infinityPath}"/></g></g>`,
  upgrade: '<g data-motion="lift"><path d="M12 18V4m-6 6 6-6 6 6"/></g><path d="M5 21h14"/>',

@@ -23,15 +23,17 @@ async function check(width,kind,mode='many'){
  await p.evaluate(tab=>{const b=document.createElement('button');b.dataset.tripTab=tab;document.querySelector('#main').append(b);b.click();b.remove();},card?'trip':'sky');
  await p.waitForSelector('#modal .trip-book');await p.waitForTimeout(400);
  const send=`#modal [data-${kind}-start]`;
- if(!card){
-  const ids=await p.evaluate(()=>[...new Set([...document.querySelectorAll('#modal [data-sky-plan]')].map(x=>x.dataset.skyPlan))]);
-  let found=false;
-  for(const id of ids){
-   await p.evaluate(id=>document.querySelector(`#modal [data-sky-plan="${id}"]`).click(),id);await p.waitForSelector('.sky-story-detail');
-   if(await p.locator(send).count()){found=true;break;}
-   await p.locator('#modal [data-story-back]').first().click();await p.waitForSelector('#modal .trip-book');
-  }
-  assert.ok(found,name+' has a sky to visit today');
+ if(card){
+  await p.click('[data-trip-mode=observe]');await p.click('[data-trip-region=distant]');
+ }else{
+  await p.click('.sky-browse > summary');
+  await p.selectOption('#skyPlanFilter','available');
+  await p.click('[data-sky-region="'+kind+'"]');
+  await p.click('[data-region="'+kind+'"] [data-sky-plan]');
+  const prepare=p.locator('[data-observe-plan]');
+  const id=await prepare.getAttribute('data-observe-plan');
+  await prepare.click();
+  assert.equal(await p.locator(send).getAttribute('data-'+kind+'-start'),id);
  }
  const row=p.locator('#modal .trip-star-choice');
  assert.equal(await row.count(),1);assert.match(await row.innerText(),en?/Sola/:/솔라/);
@@ -68,14 +70,14 @@ async function skies(width,left){
  const read=()=>p.evaluate(KEY=>JSON.parse(localStorage.getItem(KEY)),KEY);
  await p.goto(url,{waitUntil:'domcontentloaded'});await p.tap('#beginPlaying');await p.waitForTimeout(600);
  const open=async()=>{await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('.room-dust');await p.waitForTimeout(500);
-  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.tripTab='trip';document.querySelector('#main').append(b);b.click();b.remove();});await p.waitForSelector('#lumi-distant');};
+  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.tripTab='trip';document.querySelector('#main').append(b);b.click();b.remove();});await p.click('[data-trip-mode=observe]');await p.click('[data-trip-region=distant]');await p.waitForSelector('#lumi-distant');};
  const set=credits=>p.evaluate(({KEY,en,credits})=>{const s=JSON.parse(localStorage.getItem(KEY));s.roomLevel=30;s.dusts[0].xp=10;
   s.monthlySky??={entries:{}};s.monthlySky.entries??={};for(const [id,n] of Object.entries(credits))s.monthlySky.entries[id]={travelers:Array(n).fill('솔라'),read:[]};
   localStorage.setItem(KEY,JSON.stringify(s));const k='tiny-dust-settings-v1',v=JSON.parse(localStorage.getItem(k));v.language=en?'en':'ko';localStorage.setItem(k,JSON.stringify(v));},{KEY,en,credits});
  await set({});await open();
  const total=left??await p.locator('.distant-more').innerText().then(t=>Number(t.match(/\d+/)[0]));
  const snap=async id=>{if(process.env.CAPTURE_DIR){await p.evaluate(()=>document.querySelector('#lumi-distant')?.scrollIntoView({block:'start'}));await p.waitForTimeout(500);await p.screenshot({path:process.env.CAPTURE_DIR+'/sky-'+width+'-'+(left??'all')+'-'+id+'.png'});}};
- const fits=()=>p.evaluate(()=>{const b=document.querySelector('#modal .modal-body');return b.scrollWidth<=b.clientWidth&&[...b.querySelectorAll('.distant-tile b,.distant-stage :is(h4,p,small),.distant-more')].every(e=>e.scrollWidth<=e.clientWidth+1)});
+ const fits=()=>p.evaluate(()=>{const b=document.querySelector('#modal .modal-body');return b.scrollWidth<=b.clientWidth&&[...b.querySelectorAll('.distant-tile b,.distant-tile small,.distant-chooser .trip-destination-summary,.distant-more')].every(e=>e.scrollWidth<=e.clientWidth+1)});
  await p.locator('.distant-more').click();await p.waitForSelector('.distant-grid');
  const ids=await p.locator('.distant-grid .distant-tile').evaluateAll(b=>b.map(x=>x.dataset.distantPick));
  assert.ok(await fits());await snap('grid');
@@ -84,12 +86,12 @@ async function skies(width,left){
   await set(Object.fromEntries(ids.map((id,i)=>[id,i>=left?5:i===left-1?3:0])));await open();
   const tiles=await p.locator('#lumi-distant .distant-tile').evaluateAll(b=>b.map(x=>x.dataset.distantPick));
   assert.equal(await p.locator('.distant-more').count(),0);assert.equal(tiles.length,left);
-  if(left){assert.equal(tiles[0],ids[left-1],'the story already begun leads');assert.equal(await p.locator('.distant-stage .on').count(),3);}
+  if(left){assert.equal(tiles[0],ids[left-1],'the story already begun leads');assert.equal(await p.locator('#lumi-distant .distant-tile small').first().innerText(),'3/5');}
   else assert.equal(await p.locator('#lumi-distant button').count(),0);
   assert.ok(await fits());await snap('left');
  }else{
   assert.equal(ids.length,total);assert.equal(new Set(ids).size,total);
-  await p.locator('.distant-grid .distant-tile').nth(9).click();await p.waitForSelector('.distant-stage');
+  await p.locator('.distant-grid .distant-tile').nth(9).click();await p.waitForSelector('#lumi-distant');
   assert.equal(await p.locator('#lumi-distant .distant-tile').count(),3);
   assert.equal(await p.locator('#lumi-distant [aria-pressed="true"]').getAttribute('data-distant-pick'),ids[9]);
   await p.locator('#lumi-distant .distant-tile').nth(1).click();await p.waitForTimeout(150);
@@ -122,7 +124,7 @@ async function scene(width){
   await p.evaluate(({KEY,stars})=>{const s=JSON.parse(localStorage.getItem(KEY));s.roomLevel=10;s.dusts=[{...s.dusts[0],xp:10}];s.selectedUid=s.dusts[0].uid;s.starTrips.trip=null;
    stars.forEach(([id,xp],i)=>s.dusts.push({uid:i+20,id,xp,nickname:'',stored:false,readStories:[]}));s.nextUid=30;localStorage.setItem(KEY,JSON.stringify(s));},{KEY,stars});
   await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('.room-dust');await p.waitForTimeout(500);
-  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.tripTab='trip';document.querySelector('#main').append(b);b.click();b.remove();});await row.waitFor();
+  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.tripTab='trip';document.querySelector('#main').append(b);b.click();b.remove();});await p.click('[data-trip-mode=observe]');await p.click('[data-trip-region=distant]');await row.waitFor();
  };
  await start();
  assert.match(await row.innerText(),/솔라/);await p.waitForTimeout(400);

@@ -6414,7 +6414,7 @@ function distantCalendarAction(name,day){
   const label=skyPlanWeekend?tripCopy('다음 주말 원정','Next weekend expedition'):tripCopy('다음 원정','Next expedition');
   return `<button class="button secondary full" data-sky-plan="${story.id}">${label} · ${skyPlanDateLabel(item.next.day)}</button>`;
  }
- return journal(state).trip?'':`<button class="button secondary full" data-distant-plan="${story.id}">${tripCopy('먼 하늘 원정 살펴보기','Explore distant skies')}</button>`;
+ return journal(state).trip?'':`<button class="button secondary full" data-distant-plan="${story.id}">${tripCopy('관측 준비','Plan observation')}</button>`;
 }
 function calendar(){
  const now=today(),day=calendarDay||now,book=state.nightSky,entry=book?.days[day],f=sky(day,entry);
@@ -6497,9 +6497,6 @@ function skyPlanRow(item){
 function skyReturnHint(item){
  return item.chapters<5?tripCopy('귀환하면 '+(item.chapters+1)+'화가 열려요.','Return to unlock episode '+(item.chapters+1)+'.'):tripCopy('귀환하면 별점 1개를 얻어요.','Return for one observation point.');
 }
-function seoulDeparture(item,next){
- return tripStarRow('seoul')+`<button class="button primary full action-large" data-seoul-start="${item.id}" data-observation-day="${next.day}" data-observation-hour="${next.hour}" ${selected()?'':'disabled'}>${tripCopy('서울 관측 원정 보내기','Send Seoul observing expedition')}</button>`;
-}
 function skyPlanDetail(id,shownDay){
  const now=today(),base=shownDay<now?now:shownDay;
  const [item]=skyPlan(state,base,{filter:'all',weekend:skyPlanWeekend,onlyId:id});
@@ -6510,8 +6507,7 @@ function skyPlanDetail(id,shownDay){
  let action='';
  if(locked)action=`<p data-card-part="meta">${tripCopy('먼 하늘 원정 · 은하계 Lv.10','Distant expeditions · Galaxy Lv.10')}</p>`;
  else if(active&&busy)action=skyBusyAction();
- else if(active&&item.seoul)action=seoulDeparture(item,next);
- else if(active)action=tripStarRow('distant')+`<button class="button primary full action-large" data-distant-start="${item.id}" ${selected()?'':'disabled'}>${tripCopy('먼 하늘 원정 보내기','Send distant expedition')}</button>`;
+ else if(active)action=`<button class="button primary full action-large" data-observe-plan="${item.id}" data-region="${item.seoul?'seoul':'distant'}">${tripCopy('관측 준비','Plan observation')}</button>`;
  else if(next&&next.day!==shownDay)action=`<button class="button secondary full" data-sky-next="${next.day}">${tripCopy('관측 예정일 보기','View observation date')}</button>`;
  const timing=item.seoul?tripCopy('실제 접속 시간이나 날씨와 무관해요.','In-game time, independent of weather or login time.'):'';
  const chance=tripCopy('30일 중 '+item.opportunities30+'일 · 60일 중 '+item.opportunities60+'일',item.opportunities30+' of 30 days · '+item.opportunities60+' of 60 days');
@@ -6609,11 +6605,6 @@ document.addEventListener('toggle',e=>{
 },true);
 document.addEventListener('toggle',e=>{if(e.target.matches?.('.shop-galaxy-disclosure')){shopGalaxyOpen=e.target.open;syncShopTabs();}},true);
 document.addEventListener('change',e=>{
- if(e.target.id==='seoulTarget'){
-  $('#seoulTrip').outerHTML=seoulTripCard(e.target.value);
-  ($('#seoulTarget')||$('.trip-tab[data-trip-tab="trip"]'))?.focus({preventScroll:true});
-  return;
- }
  if(e.target.id==='skyPlanFilter'){skyPlanFilter=e.target.value;skyPlanExpanded=true;skyPlanLimits={seoul:5,distant:5};refreshSkyPlanning('#skyPlanFilter');}
  if(e.target.id==='skyPlanWeekend'){skyPlanWeekend=e.target.checked;
  const other=$('#otherSkyCard');
@@ -6828,34 +6819,43 @@ function destinationChoice(value,title,hint,selected,enabled=true){
 }
 function departureOptions(pet,target){
  const d=destinations[target];
- const name=esc(displayCopy(dustName(pet)));
- const menu=destinations.map((place,i)=>{
+ const menu=d?destinations.map((place,i)=>{
   const available=canSendTo(pet,place);
   const hint=available?displayCopy(place.material):destinationCondition(place);
   return destinationChoice(i,displayCopy(place.name),hint,target===i,available);
- }).join('');
+ }).join(''):'';
  const j=d?journal(state):null;
  const next=d&&d.quests.every((_,n)=>j.counts[2*target+n]>0)?returnNextAction(target,pet):{};
  const materialHint=next.departureHint??next.materialHint;
  const seconds=d?Math.round(tripDuration(state,target)*1000)/1000:null;
- const rewards=d?rewardGroup([
-  rewardAmount(icon(d.materialArt),displayCopy(d.material),1),
-  rewardAmount(uiIcon('gold'),tripCopy('골드','Gold'),tripGold(state,target),'gold')
- ],tripCopy('예상 귀환 보상','Expected return rewards')):'';
- return `<div class="trip-destination-summary"><strong>${d?esc(displayCopy(d.name)):tripCopy('랜덤 탐험','Random expedition')}</strong>
-  ${d?`<span data-card-part="meta">${tripCopy('소요 시간 '+seconds+'초','Duration: '+seconds+' s')}</span>${rewards}`:''}<p data-card-part="description">${d?tripCopy('지정 탐험에서는 엽서와 별빛을 얻을 수 없어요.','No postcards or starlight on chosen expeditions.'):tripCopy('서울 밤하늘의 별빛을 모아요. 모험 엽서도 찾을 수 있어요.','Collect starlight for the Seoul sky and look for expedition postcards.')}</p>${expeditionBonusPreview({postcard:!d,includeBase:true,essenceId:d?.rewardEssence})}</div>
-  ${d?destinationDiscoveries(target,j):''}${materialHint?`<p data-card-part="description">${esc(materialHint)}</p>`:''}
-  <details class="lumi-options ui-disclosure">${disclosureSummary(tripCopy('목적지 변경','Change destination'))}
-  <div class="destination-list">${destinationChoice('random',tripCopy('랜덤 탐험','Random expedition'),tripCopy('엽서와 별빛','Postcards and starlight'),!d)}${menu}</div></details>
-  ${state.dusts.length===1?'<p data-card-part="description">'+tripCopy('귀환 예정 시각까지 골드 생산이 멈춰요.','Gold production pauses until the scheduled return.')+'</p>':''}
-  <button data-card-part="action" class="button primary full action-large" data-trip-start="${d?target:''}">${d?tripCopy(d.name+' 탐험 시작','Set out for '+displayCopy(d.name)):tripCopy(name+' 탐험 보내기','Send '+name+' exploring')}</button>`;
+ return `${d?`<div class="lumi-options"><div class="destination-list">${menu}</div></div>
+  ${destinationDiscoveries(target,j)}${materialHint?`<p data-card-part="description">${esc(materialHint)}</p>`:''}`:''}
+  <div class="trip-destination-summary">
+  ${d?`<span data-card-part="meta">${tripCopy('소요 시간 '+seconds+'초','Duration: '+seconds+' s')}</span>`:''}
+  <p data-card-part="description">${d?tripCopy('지정 탐험에서는 엽서와 별빛을 얻을 수 없어요.','No postcards or starlight on chosen expeditions.'):tripCopy('오늘의 별빛을 모으고 엽서도 발견할 수 있어요.','Collect today’s starlight and look for postcards.')}</p>
+  ${departureRewards(pet,target)}</div>
+  ${goldPauseNotice()}
+  <button data-card-part="action" class="button primary full action-large" data-trip-start="${d?target:''}">${d?tripCopy(d.name+' 탐험 시작','Set out for '+displayCopy(d.name)):tripCopy('탐험 보내기','Start expedition')}</button>`;
 }
-// T-22: who goes, where they can land and how long it takes, before a Seoul or distant trip.
+function goldPauseNotice(){
+ return state.dusts.length===1?'<p data-card-part="meta">'+tripCopy('귀환 예정 시각까지 골드 생산이 멈춰요.','Gold production pauses until the scheduled return.')+'</p>':'';
+}
+function departureRewards(pet,target,observing=false){
+ const d=destinations[target];
+ const pool=d?[target]:destinations.flatMap((place,i)=>canSendTo(pet,place)?[i]:[]);
+ const gold=pool.map(i=>tripGold(state,i)),low=Math.min(...gold),high=Math.max(...gold);
+ const material=pool.length===1?destinations[pool[0]]:null;
+ return rewardGroup([
+  rewardAmount(material?icon(material.materialArt):uiIcon('recipe'),material?displayCopy(material.material):tripCopy('탐험 재료','Trip material'),1),
+  rewardAmount(uiIcon('gold'),tripCopy('골드','Gold'),low===high?low:low+'–'+high,'gold')
+ ],tripCopy('예상 귀환 보상','Expected return rewards'))+expeditionBonusPreview({postcard:!d&&!observing,includeBase:true,essenceId:material?.rewardEssence});
+}
 function tripReach(pet,kind){
  const open=destinations.flatMap((d,i)=>canSendTo(pet,d)?[{d,i}]:[]);
- const times=open.map(({i})=>Math.round(kind==='distant'?distantSeconds(tripDuration(state,i)):tripDuration(state,i)));
+ const times=open.map(({i})=>kind==='distant'?distantSeconds(tripDuration(state,i)):tripDuration(state,i));
  const low=Math.min(...times),high=Math.max(...times);
- return {count:open.length,label:open.map(({d})=>displayCopy(d.name)).join(', ')+' · '+low+(high>low?'\u2060–\u2060'+high:'')+tripCopy('초','\u00a0s')};
+ const places=open.map(({d})=>displayCopy(d.name)).join(', ');
+ return {count:open.length,label:kind==='chosen'?places:places+' · '+low+(high>low?'\u2060–\u2060'+high:'')+tripCopy('초','\u00a0s')};
 }
 function tripStarRow(kind){
  const pet=selected();
@@ -6871,8 +6871,6 @@ function openTripStars(kind){
  const stars=roomResidents(state).map(p=>({p,reach:tripReach(p,kind)})).sort((a,b)=>(b.p.uid===now)-(a.p.uid===now)||b.reach.count-a.reach.count);
  storyModal('trip-who',()=>openTripStars(kind),tripCopy('보낼 별 고르기','Choose a star to send'),`<section class="trip-star-list">${recordGroup(stars.map(({p,reach})=>storyRow({title:displayCopy(dustName(p))+' · Lv.'+level(p.xp),label:reach.label,artwork:dustPortrait(p),icon:p.uid===now?'check':'next',action:`data-trip-who-pick="${p.uid}" data-trip-kind="${kind}"${p.uid===now?' aria-current="true"':''}`})),'','divided')}</section>`);
 }
-// Distant skies: one constellation on show, three to pick from and the rest behind a picture grid.
-let distantPick='';
 function distantTargets(){
  const day=today(),turn=Math.floor(Date.parse(day)/864e5);
  const all=distantSkyOptions(day).map(({name,city})=>({story:practiceStories.find(s=>s.name===name),city})).filter(x=>x.story)
@@ -6888,51 +6886,61 @@ function distantFigure(name){
  return svg.replace('viewBox="0 0 100 64"',`viewBox="${(mid(at('cx'))-50).toFixed(1)} ${(mid(at('cy'))-32).toFixed(1)} 100 64"`);
 }
 const distantCity=city=>userPrefs.language==='en'?city.english:city.name;
-const distantDots=n=>`<span class="distant-dots" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i${i<n?' class="on"':''}></i>`).join('')}</span>`;
-function distantTile({story,city,credits},on){
- return `<button type="button" class="distant-tile" data-distant-pick="${story.id}" aria-pressed="${on}" aria-label="${esc(displayCopy(story.name)+', '+distantCity(city)+', '+tripCopy('이야기 별빛 ','Story starlight ')+credits+'/5')}">${distantFigure(story.name)}<b>${esc(displayCopy(story.name))}</b>${distantDots(credits)}</button>`;
-}
-function distantChooser(){
- const all=distantTargets();
- if(!all.length)return '';
- const pick=all.find(x=>x.story.id===distantPick)||all[0],{story,city,credits}=pick;
- const three=all.slice(0,3);if(!three.includes(pick))three[2]=pick;
- return `<div class="distant-chooser"><div class="distant-stage"><div class="distant-figure">${distantFigure(story.name)}</div><h4>${esc(displayCopy(story.name))}</h4><p>${esc(displayCopy(story.title))}</p><small>${esc(tripCopy(distantCity(city)+'의 밤하늘','Night sky over '+distantCity(city)))}</small>${distantDots(credits)}</div>
- <div class="distant-tiles">${three.map(x=>distantTile(x,x===pick)).join('')}</div>
- ${all.length>3?`<button type="button" class="text-button detail-link distant-more" data-distant-all>${tripCopy('오늘의 하늘 모두 보기','See every sky today')} · ${all.length}</button>`:''}
- ${tripStarRow('distant')}<button data-card-part="action" id="lumi-distant-target" class="button primary full action-large" data-distant-start="${story.id}">${tripCopy(displayCopy(story.name)+'로 보내기','Send to '+displayCopy(story.name))}</button></div>`;
-}
-function openDistantSkies(){
- const all=distantTargets(),now=all.some(x=>x.story.id===distantPick)?distantPick:all[0]?.story.id;
- storyModal('distant-skies',openDistantSkies,tripCopy('오늘의 먼 하늘','Distant skies today'),`<div class="distant-tiles distant-grid">${all.map(x=>distantTile(x,x.story.id===now)).join('')}</div>`);
-}
-function seoulTripCard(pick=''){
+function observationTargets(region){
+ if(region==='distant')return currentRoom(state).theme>=1?distantTargets():[];
  const day=today();
- const options=seoulSkyOptions(day).flatMap(({name,hour})=>{
+ return seoulSkyOptions(day).flatMap(({name,hour})=>{
   const story=practiceStories.find(s=>s.name===name),needs=seoulNeeds(state,story,day);
-  return needs?.remaining?[{id:story.id,name:displayCopy(name),hour,day,...needs}]:[];
- }).sort((a,b)=>a.name.localeCompare(b.name,userPrefs.language));
- if(!options.length)return '';
- const chosen=options.find(item=>item.id===pick);
- return `<section class="trip-report" id="seoulTrip" data-card-surface="card">
-  <h3 data-section-title id="seoulTripTitle">${tripCopy('서울 관측 원정','Seoul observing expedition')}</h3>
-  <div class="select-field"><select id="seoulTarget" aria-labelledby="seoulTripTitle">
-   <option value="">${tripCopy('오늘 관측할 별자리 선택','Choose a constellation')}</option>
-   ${options.map(item=>`<option value="${item.id}" ${item===chosen?'selected':''}>${esc(item.name)} · ${item.chapters}/5</option>`).join('')}
-  </select></div>
-  ${chosen?`<p data-card-part="description">${tripCopy('게임 내 ','In game · ')}${skyPlanTime(chosen)} · ${skyReturnHint(chosen)}</p>${seoulDeparture(chosen,chosen)}`:''}
+  return needs?.remaining?[{story,hour,day,credits:needs.chapters,...needs}]:[];
+ }).sort((a,b)=>Number(b.story.id===state.firstSkyGoal)-Number(a.story.id===state.firstSkyGoal)||a.remaining-b.remaining||a.story.name.localeCompare(b.story.name,'ko'));
+}
+function distantTile({story,city,credits},on){
+ const place=city?distantCity(city):tripCopy('서울','Seoul');
+ return `<button type="button" class="distant-tile" data-distant-pick="${story.id}" aria-pressed="${on}" aria-label="${esc(displayCopy(story.name)+', '+place+', '+tripCopy('이야기 ','Stories ')+credits+'/5')}">${distantFigure(story.name)}<b>${esc(displayCopy(story.name))}</b><small>${credits}/5</small></button>`;
+}
+function observationPicker(pet,region,id){
+ const distant=region==='distant',locked=currentRoom(state).theme<1;
+ const regions=choiceFilters({label:tripCopy('관측 지역','Sky region'),className:'sky-regions',attribute:'data-trip-region',resultsId:'tripSkies',selected:region,
+  choices:[['seoul',tripCopy('서울 하늘','Seoul')],['distant',tripCopy('먼 하늘','Distant skies'),locked?'Lv.10':undefined]]});
+ const all=observationTargets(region);
+ const pick=id?all.find(x=>x.story.id===id):all[0];
+ const three=all.slice(0,3);
+ if(pick&&!three.includes(pick))three[2]=pick;
+ const tiles=three.map(x=>distantTile(x,x===pick)).join('');
+ const empty=distant&&locked?tripCopy('은하계 Lv.10에서 열려요.','Opens at Galaxy Lv.10.'):tripCopy('오늘 관측할 미완성 별자리가 없어요.','No unfinished constellations to observe today.');
+ const action=pick?`<div class="trip-destination-summary">
+  <p data-card-part="description">${esc(distant?distantCity(pick.city):tripCopy('게임 내 ','In game · ')+skyPlanTime(pick))} · ${distant?tripCopy('이야기 별빛 +1','Story starlight +1'):skyReturnHint(pick)}</p>
+  ${departureRewards(pet,null,true)}</div>${goldPauseNotice()}
+  <button class="button primary full action-large" data-card-part="action" ${distant?`data-distant-start="${pick.story.id}" data-observation-day="${today()}"`:`data-seoul-start="${pick.story.id}" data-observation-day="${pick.day}" data-observation-hour="${pick.hour}"`}>${tripCopy('관측 보내기','Start observation')}</button>`:'';
+ return `${regions}<div id="tripSkies"><div class="distant-chooser" id="lumi-${region}">
+  ${tiles?`<div class="distant-tiles">${tiles}</div>`:`<p>${empty}</p>`}
+  ${all.length>3?`<button type="button" class="text-button detail-link distant-more" data-distant-all>${tripCopy('다른 별자리 보기','More constellations')} · ${all.length}</button>`:''}
+  ${!pick&&tiles?`<p>${tripCopy('관측 날짜가 바뀌었어요. 다시 골라 주세요.','The observing date changed. Choose again.')}</p>`:''}
+  ${action}</div></div>`;
+}
+function openDistantSkies(region,id){
+ const all=observationTargets(region);
+ storyModal('distant-skies',()=>openDistantSkies(region,id),tripCopy('오늘 관측할 별자리','Observable today'),`<div class="distant-tiles distant-grid" data-region="${region}">${all.map(x=>distantTile(x,x.story.id===id)).join('')}</div>`);
+}
+function departureCard(pet,target,pick=''){
+ const observing=target==='seoul'||target==='distant';
+ const mode=observing?'observe':Number.isInteger(target)?'chosen':'random';
+ const modes=choiceFilters({label:tripCopy('탐험 방식','Expedition type'),className:'sky-regions trip-modes',attribute:'data-trip-mode',resultsId:'tripOptions',selected:mode,
+  choices:[['random',tripCopy('랜덤 탐험','Random')],['chosen',tripCopy('지정 탐험','Choose place')],['observe',tripCopy('별자리 관측','Observe')]]});
+ return `<section class="expedition-entry departure-card" data-card-surface="card" data-target="${target??'random'}">
+  ${tripStarRow(observing?target:mode)}
+  ${modes}
+  <div id="tripOptions">${observing?observationPicker(pet,target,pick):departureOptions(pet,target)}</div>
  </section>`;
 }
-function lumiDistantCard(target=''){
- const day=today(), locked=currentRoom(state).theme<1, trip=journal(state).trip, busy=!!trip, pet=selected();
- const busyMessage=trip?.seoulObservation
-  ? tripCopy('서울 관측 원정 중이에요. 귀환 후 다른 원정을 시작할 수 있어요.','A Seoul observing expedition is underway. You can start another expedition after your star returns.')
-  : tripCopy('별이 돌아오면 새로운 원정을 시작할 수 있어요.','Start a new expedition when your star returns.');
- if(target)distantPick=target;
- const options=!locked&&!busy&&pet?distantChooser():'';
- return `<section class="trip-report" data-card-surface="surface" id="lumi-distant" tabindex="-1"><h3 data-section-title>${tripCopy('먼 하늘 원정','Distant sky expedition')}</h3><p data-card-part="description">${tripCopy('귀환하면 선택한 별자리의 이야기 별빛 1개를 얻어요.','On return, earn one story starlight for the selected constellation.')}</p>${locked?`<p data-card-part="description">${tripCopy('은하계 Lv.10에서 열려요.','Opens at Galaxy Lv.10.')}</p>`:busy?`<p data-card-part="description">${busyMessage}</p>`:options?options:`<p data-card-part="description">${tripCopy('지금 관측할 수 있는 새로운 먼 하늘이 없어요.','No new distant sky is available right now.')}</p>`}</section>`;
+function updateDeparture(target,focus,pick=''){
+ const card=$('.departure-card'),pet=selected();
+ if(!card||!pet||journal(state).trip||pendingReturns(state))return openAdventures();
+ if(Number.isInteger(target)&&!canSendTo(pet,destinations[target]))target=destinations.findIndex(d=>canSendTo(pet,d));
+ card.outerHTML=departureCard(pet,target,pick);
+ $(focus)?.focus({preventScroll:true});
 }
-function openTrips(tab='trip',target=null,focusSelector='',distantTarget='',seoulTarget=''){
+function openTrips(tab='trip',target=null,focusSelector='',pick=''){
 
  const j=journal(state),t=j.trip,pet=selected();
  if(tab==='survey-history')tab='discover';
@@ -6940,7 +6948,7 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget='',seou
  const surveyPage=tab==='survey';
  const now=Date.now(), ready=pendingReturns(state,now), tripReady=!!t&&t.end<=now;
  if(tab==='work'||tab==='log')tab='discover';
- if(target!==null&&!canSendTo(pet,destinations[target]))target=null;
+ if(Number.isInteger(target)&&!canSendTo(pet,destinations[target]))target=null;
  const tabs=[['trip',tripCopy('탐험','Explore')],['sky',tripCopy('별자리','Constellations')],['discover',tripCopy('기록','Records')]].map(([key,name])=>`<button class="trip-tab" aria-controls="tripBookContent" data-trip-tab="${key}" aria-pressed="${key===(surveyPage?'trip':tab)}">${name}${key==='discover'?` <span class="lumi-reward-count" ${ready?'':'hidden'}>${ready}</span>`:''}</button>`).join('');
  let body='';
  if(tab==='survey'){body=deskEntryCard();}else if(tab==='sky'){body=renderSky();}else if(t&&(tab==='trip'||tab==='discover'&&tripReady)){
@@ -6948,16 +6956,15 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget='',seou
   const seconds=Math.max(0,Math.ceil(((t.end??0)-Date.now())/1000));
   body=`<section class="trip-report${seconds?'':' needs-review'}" data-card-surface="surface"><div class="trip-heading">${traveler?`<span class="trip-avatar ${seconds?'':'trip-homecoming'}">${dustPortrait(traveler)}</span>`:''}<div><small data-card-part="meta">${traveler?esc(dustName(traveler)):'별'} · ${seconds?'탐험 중':'귀환 완료'}</small><h3 data-card-part="title">${t.skyTarget?esc(displayCopy(practiceStories.find(s=>s.id===t.skyTarget)?.name||d.name)):d.name}</h3></div></div>${t.seoulObservation?`<p data-card-part="meta">${esc(selectedSkyReason(t.seoulObservation,userPrefs.language==='en'))}</p>`:''}${seconds?`<p data-card-part="description">${d.quests[t.q%2]}</p>`: ''}${seconds?`${tripOrbit(Math.floor(t.q/2),t.end,traveler)}<progress aria-label="탐험 진행률" max="${t.duration??tripSeconds[Math.floor(t.q/2)]}" value="${(t.duration??tripSeconds[Math.floor(t.q/2)])-seconds}"></progress><small data-card-part="meta" id="tripClock">${seconds}초 뒤 돌아와요</small>`:`<p data-card-part="meta">${tripCopy('골드 생산 중 · 보상을 받으면 다시 떠날 수 있어요.','Producing gold · Claim to depart again.')}</p>${storyParagraph(tripDiscoveries[t.q],true)}${expeditionBonusPreview({postcard:!t.chosen&&t.postcardStop!==null,includeBase:true,now,essenceId:d.rewardEssence})}<button data-card-part="action" class="button reward full action-large" data-trip-collect>${tripGold(state,Math.floor(t.q/2))} 골드와 ${d.material} 1개 받기</button>`}</section>`;
  }else if(tab==='trip'){
-  body=`<section class="expedition-entry" data-card-surface="surface">
-   <header class="expedition-heading"><span class="expedition-icon" data-card-part="media">${pet?dustPortrait(pet):uiIcon('planet')}</span>
-    <div>${pet?`<small data-card-part="meta">Lv.${level(pet.xp)}</small>`:''}<h3 data-section-title>${pet?esc(dustName(pet))+'의 탐험':'탐험할 별이 필요해요'}</h3></div>
-   </header>${pet?departureOptions(pet,target):state.dusts.some(d=>d.stored)?tripButton(tripCopy('보관함에서 별 데려오기','Bring a star from storage'),'data-page="storage"'):state.dusts.length?`<p>${tripCopy('별이 돌아오면 함께 떠날 수 있어요.','You can explore when a star returns.')}</p>`:(remainingSpecies(state).length?tripButton(tripCopy('새 별 만나기','Meet a star'),'data-page="mix"'):tripButton(tripCopy('도감에서 별 다시 초대하기','Invite a star from the catalog'),'data-page="collection"'))}</section>`;
+  body=pet?departureCard(pet,target,pick):`<section class="expedition-entry" data-card-surface="surface">
+   <h3 data-section-title>${tripCopy('탐험할 별이 필요해요','Choose a star to explore')}</h3>
+   ${state.dusts.some(d=>d.stored)?tripButton(tripCopy('보관함에서 별 데려오기','Bring a star from storage'),'data-page="storage"'):state.dusts.length?`<p>${tripCopy('별이 돌아오면 함께 떠날 수 있어요.','You can explore when a star returns.')}</p>`:(remainingSpecies(state).length?tripButton(tripCopy('새 별 만나기','Meet a star'),'data-page="mix"'):tripButton(tripCopy('도감에서 별 다시 초대하기','Invite a star from the catalog'),'data-page="collection"'))}</section>`;
  }
  if(tab==='trip'){
   const survey=state.deskRun?`<button class="button secondary full" data-trip-tab="survey">${uiIcon('survey','action-glyph')}${tripCopy('직접 탐사 이어가기','Resume field survey')}</button>`:'';
   const legacy=legacyTravelers(state.adventures.filter(q=>q.end>now));
   if(tripReady)body=`<section class="trip-report" data-card-surface="surface"><h3 data-card-part="title">${tripCopy('별이 돌아왔어요','A star has returned')}</h3><button data-card-part="action" class="button secondary action-accent full" data-trip-tab="discover">${tripCopy('귀환 보상 보기','View return rewards')}</button></section>`;
-  body=(state.deskRun&&!ready?survey:'')+body+(!t&&!ready&&pet?seoulTripCard(seoulTarget):'')+lumiDistantCard(distantTarget)+(state.deskRun&&ready?survey:'')+legacy;
+  body=(state.deskRun&&!ready?survey:'')+body+(state.deskRun&&ready?survey:'')+legacy;
  }else if(tab==='discover'){
   const rewards=(tripReady?body:'')+legacyTravelers(state.adventures.filter(q=>q.end<=now));
   body=(ready?`<h3 class="lumi-section-title">${tripCopy('받을 수 있는 보상','Rewards to claim')}</h3>`+rewards:'')+calendarLead(today())+expeditionLog();
@@ -6972,7 +6979,7 @@ function openTrips(tab='trip',target=null,focusSelector='',distantTarget='',seou
  if(tab==='sky')nav.scrollLeft=0;
  if(tab==='sky'&&focusSelector&&$(focusSelector)?.closest('.sky-browse'))$('.sky-browse').open=true;
  if(tab==='sky'&&focusSelector==='#otherSkyTitle')$('.sky-compare-toggle').open=true;
- if(focusSelector)($(focusSelector)||$('#lumi-distant')||$('#skyDate'))?.focus();
+ if(focusSelector)($(focusSelector)||$('.departure-card [aria-pressed=true]')||$('#skyDate'))?.focus();
  if((tab==='trip'||tab==='discover')&&state.adventures.length){adventureDialogOpen=true;updateAdventureUI();}
 }
 document.addEventListener('click',async e=>{
@@ -7031,29 +7038,45 @@ document.addEventListener('click',async e=>{
   return openMonthlyStoryList(a.skyPlan,'calendar',true);
  }
  if(a.skyNext){calendarDay=a.skyNext;return openTrips('sky',null,'#skyDate');}
- if('distantAll' in a)return openDistantSkies();
- if(a.distantPick){
-  distantPick=a.distantPick;
-  if(b.closest('.distant-grid'))stepBack();
-  const chooser=$('#modal .distant-chooser');
-  if(chooser){chooser.outerHTML=distantChooser();$(`#modal .distant-chooser [data-distant-pick="${a.distantPick}"]`)?.focus({preventScroll:true});}
+ if(a.observePlan||a.distantPlan){
+  if(pendingReturns(state))return openTrips('discover');
+  const id=a.observePlan||a.distantPlan;
+  return openTrips('trip',a.region||'distant',`[data-distant-pick="${id}"]`,id);
+ }
+ if(a.tripMode){
+  const target=a.tripMode==='observe'?'seoul':a.tripMode==='chosen'?destinations.findIndex(d=>canSendTo(selected(),d)):null;
+  if(b.getAttribute('aria-pressed')!=='true')updateDeparture(target,`[data-trip-mode="${a.tripMode}"]`);
   return;
+ }
+ if(a.tripRegion){
+  if(b.getAttribute('aria-pressed')!=='true')updateDeparture(a.tripRegion,`[data-trip-region="${a.tripRegion}"]`);
+  return;
+ }
+ if('distantAll' in a)return openDistantSkies(b.closest('.departure-card').dataset.target,$('.departure-card .distant-tile[aria-pressed=true]')?.dataset.distantPick);
+ if(a.distantPick){
+  const grid=b.closest('.distant-grid'),region=grid?.dataset.region||b.closest('.departure-card').dataset.target;
+  if(grid)stepBack();
+  return updateDeparture(region,`[data-distant-pick="${a.distantPick}"]`,a.distantPick);
  }
  if(a.tripWho)return openTripStars(a.tripWho);
  if(a.tripWhoPick){
   if(!selectDust(state,Number(a.tripWhoPick)))return stepBack();
   save();render();stepBack();
-  if($('#modal .trip-book'))openTrips('trip',null,`[data-trip-who="${a.tripKind}"]`,'',a.tripKind==='seoul'?$('#seoulTarget')?.value:'');
-  else{const row=$('#modal .trip-star-choice');if(row){row.outerHTML=tripStarRow(a.tripKind);$('#modal [data-trip-who]')?.focus({preventScroll:true});}}
-  return;
+  const card=$('.departure-card');
+  if(!card)return;
+  const target=card.dataset.target;
+  return updateDeparture(target==='random'?null:a.tripKind==='chosen'?Number(target):target,'[data-trip-who]',card.querySelector('.distant-tile[aria-pressed=true]')?.dataset.distantPick);
  }
- if(a.seoulStart){
+ if(a.seoulStart||a.distantStart){
   if(committing||saveConflict)return;
   if(a.observationDay!==today()){
-   openTrips('trip',null,'#seoulTarget');
+   const region=a.seoulStart?'seoul':'distant';
+   openTrips('trip',region,`[data-trip-region="${region}"]`);
    toast(tripCopy('날짜가 바뀌었어요. 별자리를 다시 골라 주세요.','The date changed. Choose a constellation again.'));
    return;
   }
+ }
+ if(a.seoulStart){
   const p=selected(),snapshot=structuredClone(state);
   if(p&&departSeoul(state,p,level(p.xp),getDust(p.id).essence,a.seoulStart,a.observationDay,Number(a.observationHour))){
    if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'));return;}
@@ -7061,7 +7084,7 @@ document.addEventListener('click',async e=>{
   }
   return;
  }
- if(a.distantPlan)return openTrips('trip',null,'#lumi-distant-target',a.distantPlan);
+
  if(a.distantStart){
   const p=selected(),story=practiceStories.find(s=>s.id===a.distantStart);
   if(currentRoom(state).theme<1||!p||!story||monthStatus(state,story,today()).credits>=5||!distantSkyOptions(today()).some(x=>x.name===story.name))return;
@@ -7140,6 +7163,7 @@ document.addEventListener('click',async e=>{
  if('tripPlan' in a){
   if(pendingReturns(state))return openTrips('discover');
   const i=a.tripPlan==='random'?null:Number(a.tripPlan),d=destinations[i];
+  if(b.closest('.departure-card'))return updateDeparture(i,`[data-trip-plan="${i}"]`);
   if(i===null||j.trip||canSendTo(selected(),d))return openTrips('trip',i);
   if(!d)return openTrips('trip');
   const eligible=roomResidents(state).filter(p=>canSendTo(p,d));
@@ -7151,6 +7175,7 @@ document.addEventListener('click',async e=>{
   document.getElementById('lumi-place-'+a.tripDesign)?.focus();
   return;
  }
+ if(a.tripTab==='trip'&&b.matches('.trip-tab[aria-pressed=true]')&&$('.departure-card'))return;
  if('tripUi' in a||a.tripTab)return openTrips(a.tripTab);
  let ok=false;
  const snapshot=('tripStart' in a || 'tripCollect' in a) ? structuredClone(state) : null;
@@ -7387,7 +7412,8 @@ function showActiveScene(){
    break;
   case 'storageLong':case 'storagePair':openQuestGuide('today');break;
   case 'skyPlanner':calendarDay=today();skyPlanRegion='seoul';skyPlanFilter='unfinished';skyPlanWeekend=false;skyPlanExpanded=false;openTrips('sky');break;
-  case 'tripStar':case 'stockEmpty':case 'stockGiftDone':case 'afterShort':case 'afterOrnament':case 'afterGift':case 'newCard':case 'repeatCard':case 'returnFriend':case 'returnFinal':case 'returnGift':case 'returnAlternate':openTrips();break;
+  case 'tripStar':openTrips('trip','distant');break;
+  case 'stockEmpty':case 'stockGiftDone':case 'afterShort':case 'afterOrnament':case 'afterGift':case 'newCard':case 'repeatCard':case 'returnFriend':case 'returnFinal':case 'returnGift':case 'returnAlternate':openTrips();break;
   case 'story':showSceneStory(scene);break;
  }
 }

@@ -39,23 +39,33 @@ async function check(width,locale,finished){
   await click('#beginPlaying');
   await click('#adventureDoor');
   if(finished==='direct'){
-   const select=p.locator('#seoulTarget');
-   await select.waitFor();
-   await snap('explore');
-   assert.equal(await p.locator('[data-seoul-start]').count(),0);
-   const id=(await select.selectOption({index:1}))[0];
-   await click('#seoulTrip [data-trip-who]');
+   await p.waitForSelector('.departure-card');
+   const single=async()=>assert.equal(await p.locator('.departure-card :is([data-trip-start],[data-seoul-start],[data-distant-start])').count(),1);
+   await single();await snap('explore');
+   await click('[data-trip-mode=chosen]');
+   await single();await snap('chosen');
+   await click('[data-trip-mode=observe]');
+   await single();
+   await click('[data-trip-region=distant]');
+   assert.equal(await p.locator('.departure-card .primary').count(),0);
+   assert.match(await p.locator('#tripSkies').innerText(),/Lv.10/);
+   await click('[data-trip-region=seoul]');
+   await click('[data-distant-all]');
+   const tile=p.locator('.distant-grid [data-distant-pick]').nth(4);
+   const id=await tile.getAttribute('data-distant-pick');
+   await tile.click();
+   await click('.departure-card [data-trip-who]');
    await click('[data-trip-who-pick="2"]');
-   assert.equal(await select.inputValue(),id);
-   const send=p.locator('#seoulTrip [data-seoul-start]');
+   await single();
+   const send=p.locator('#lumi-seoul [data-seoul-start]');
    assert.equal(await send.getAttribute('data-seoul-start'),id);
    assert.equal(await send.getAttribute('data-observation-day'),day);
    await send.scrollIntoViewIfNeeded();
    await snap('direct');
-   assert.ok(await p.locator('#seoulTrip').evaluate(el=>el.scrollWidth<=el.clientWidth));
+   assert.ok(await p.locator('.departure-card').evaluate(el=>el.scrollWidth<=el.clientWidth));
    await send.click();
    await p.waitForSelector('.trip-heading');
-   assert.equal(await p.locator('#seoulTarget').count(),0);
+   assert.equal(await p.locator('.departure-card').count(),0);
    assert.deepEqual(errors,[]);
    console.log(width,locale,'direct OK');return;
   }
@@ -78,6 +88,10 @@ async function check(width,locale,finished){
    await click('.sky-frequency summary');
    await p.waitForSelector('.sky-frequency p');
    await click('.sky-frequency summary');
+   const id=await p.locator('[data-observe-plan]').getAttribute('data-observe-plan');
+   assert.equal(await p.locator('[data-seoul-start]').count(),0);
+   await click('[data-observe-plan]');
+   assert.equal(await p.locator('[data-seoul-start]').getAttribute('data-seoul-start'),id);
    await click('[data-seoul-start]');
    await p.waitForSelector('.trip-tab[data-trip-tab=trip][aria-pressed=true]');
   }else{

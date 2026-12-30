@@ -53,10 +53,10 @@ try{
  await shot('more');
  await click('#modal .close');
  await click('#adventureDoor');
- await click('.lumi-options summary');
+ await click('[data-trip-mode=chosen]');
  const choices=page.locator('.lumi-options [data-trip-plan]');
- assert.equal(await choices.count(),4);
- assert.equal(await page.locator('.lumi-options [aria-pressed=true]').getAttribute('data-trip-plan'),'random');
+ assert.equal(await choices.count(),3);
+ assert.equal(await page.locator('.lumi-options [aria-pressed=true]').getAttribute('data-trip-plan'),'0');
  assert.equal(await page.locator('.lumi-options button:disabled').count(),2);
  await choices.last().scrollIntoViewIfNeeded();
  await shot('choices');
@@ -67,9 +67,9 @@ try{
  await page.locator('.trip-discoveries-guide ul').scrollIntoViewIfNeeded();
  await shot('missions');
  assert.equal(await page.locator('.trip-discoveries-guide li').count(),2);
- await click('.lumi-options summary');
+
  assert.equal(await page.locator('.lumi-options [aria-pressed=true]').getAttribute('data-trip-plan'),'0');
- await click('.lumi-options [data-trip-plan=random]');
+ await click('[data-trip-mode=random]');
  await page.waitForSelector('[data-trip-start=""]');
  await click('#modal .close');
  await page.waitForTimeout(400);

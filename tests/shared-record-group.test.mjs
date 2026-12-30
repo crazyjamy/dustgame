@@ -38,7 +38,11 @@ test('QA disclosure and priority flows retain actions and limit initial missing 
  assert.match(source,/name="sky-missing-region"/);
  const departure=source.slice(source.indexOf('function departureOptions'),source.indexOf('function openTrips'));
  assert.ok(departure.indexOf('trip-destination-summary')<departure.indexOf('data-trip-start'));
- assert.match(departure,/destinationChoice\('random'[\s\S]*data-trip-start/);
+ assert.match(departure,/destinationChoice\(i,[\s\S]*data-trip-start/);
+ assert.match(departure,/data-trip-mode[\s\S]*'random'[\s\S]*'chosen'[\s\S]*'observe'/);
+ const detail=source.slice(source.indexOf('function skyPlanDetail('),source.indexOf('function selectedSkyRecords('));
+ assert.match(detail,/data-observe-plan/);
+ assert.doesNotMatch(detail,/data-(seoul|distant)-start|tripStarRow/);
  assert.match(source,/<section class="shelf-growth">[^\n]*\$\{upgradeButton\}/);
  assert.match(source,/<section class="shelf-ornament">[^\n]*\$\{button\}/);
  assert.match(css,/@media \(min-width: 768px\)[\s\S]*data-presentation="page"[\s\S]*height: min\(700px, 100%\)/);

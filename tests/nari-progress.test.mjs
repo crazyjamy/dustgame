@@ -44,7 +44,7 @@ test('A missing supply does not mark later available ingredients as missing',()=
  const before=structuredClone(s);
  const clue=view(s,'clue');
  assert.match(clue.path,/has-item[\s\S]*needs-item[\s\S]*has-item/);
- assert.equal(clue.hint,'');
+ assert.equal(clue.hint,'모아 할인으로 무료');
  assert.match(clue.path,/개 부족/);
  assert.deepEqual(s,before);
 });

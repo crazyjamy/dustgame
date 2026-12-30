@@ -29,7 +29,8 @@ test('all expedition blueprint types preserve locked, insufficient and ready sta
   const card=blueprintCard(d,{index,discovered,stock,required:recipeQuantity});
   assert.equal(card.includes('data-card-layout="action"'),true);
   assert.equal(card.includes('data-card-part="title"'),true);
-  assert.equal(new RegExp('data-trip-craft="'+index+'"[^>]*disabled').test(card),!discovered||stock<recipeQuantity);count++;
+  assert.equal(card.includes('data-trip-craft="'+index+'"'),discovered);
+  assert.equal(new RegExp('data-trip-craft="'+index+'"[^>]*disabled').test(card),discovered&&stock<recipeQuantity);count++;
  }
  assert.ok(count>=24);
 });

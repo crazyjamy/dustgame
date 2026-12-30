@@ -514,12 +514,17 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 .quest-payment {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--space-related);align-items:center}
 .quest-cost {
  display:grid;gap:var(--space-caption);padding:var(--space-related) var(--space-caption);
- background:var(--color-surface-inset);border-radius:var(--radius-button);
+ background:color-mix(in srgb,var(--color-primary) 9%,var(--color-surface-raised));border-radius:var(--radius-button);
  font-size:var(--type-metadata);color:var(--color-text-secondary);font-variant-numeric:tabular-nums;
 }
 .quest-cost :is(b,span) {display:flex;align-items:center;justify-content:center;gap:var(--space-caption);overflow-wrap:anywhere}
 .quest-cost .ui-icon {width:16px;height:16px;flex:none}
-.quest-cost.funded {background:var(--color-success-surface);color:var(--color-quest-mint)}
+.quest-cost b .ui-icon {color:var(--color-primary-fixed)}
+.quest-cost:not(.funded) span {color:var(--color-quest-peach)}
+.quest-cost.funded {background:var(--color-surface-tag)}
+.quest-cost.funded span .ui-icon {
+ background:var(--color-quest-mint);color:var(--color-surface-panel);border-radius:var(--radius-circle);
+}
 .quest-medal > .furniture-art {--furniture-outline:var(--color-quest-peach);--furniture-surface:var(--color-quest-lavender)}
 
 /* Keep the next action above the checklist and retain completed steps on demand. */

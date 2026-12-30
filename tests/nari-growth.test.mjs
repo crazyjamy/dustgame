@@ -138,3 +138,49 @@ test('Nari recommends a clue in the main card without replacing a chosen star or
  s.pending={};
  assert.ok(!actions(s).includes('clue'));
 });
+
+test('The last missing theme star has one entry, then a single reward until claimed',()=>{
+ const s=player(),theme=THEMES[0];
+ s.collectionBook.discovered=theme.members.filter(id=>id!=='soot');
+ assert.equal(options(s).filter(g=>g.attr==='data-detail="soot"').length,1);
+ assert.match(options(s).find(g=>g.action==='theme').description,/움브라/);
+ s.collectionBook.target='soot';
+ assert.equal(options(s)[0].finishes.id,theme.id);
+ assert.ok(!actions(s).includes('theme'));
+ s.pending={id:'soot'};
+ assert.ok(!options(s).some(g=>g.chosen||g.action==='theme'));
+ s.pending=null;
+ s.collectionBook.discovered.push('soot');
+ assert.equal(options(s).filter(g=>g.action==='theme-ready').length,1);
+ s.collectionBook.claimed.push(theme.id);
+ assert.ok(!actions(s).includes('theme-ready'));
+});
+
+test('Pinned star continues to a partner and checks price, storage, travel and completed species',()=>{
+ const s=player(),star=s.dusts[0];
+ s.collectionBook.target=star.id;
+ s.sparkles=0;
+ s.fairyOwned=false;
+ for(const group of Object.values(s.materials))for(const key in group)group[key]=0;
+ const before=structuredClone(s);
+ const pinned=()=>options(s).find(g=>g.chosen);
+ assert.equal(pinned().action,'repeat');
+ assert.equal(pinned().attr,'data-recipe="crumb"');
+ assert.match(pinned().materialHint,/쓰다듬어/);
+ assert.deepEqual(s,before);
+ s.sparkles=100;
+ assert.match(pinned().materialHint,/재료 구매 비용/);
+ s.pending={id:'crumb'};
+ assert.equal(pinned(),undefined);
+ s.pending=null;
+ s.roomLevel=1;
+ s.dusts.push({...star,id:'pink',uid:2});
+ assert.equal(pinned().attr,'data-open-storage');
+ s.dusts[1].id=star.id;
+ assert.equal(pinned().action,'pair');
+ s.starTrips={trip:{uid:2,end:now+6000}};
+ assert.equal(pinned().action,'away');
+ s.dusts.pop();
+ s.finalObservations.crumb={};
+ assert.ok(!options(s).some(g=>g.action==='repeat'));
+});

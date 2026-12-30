@@ -47,7 +47,13 @@ export function growthView(state,goal,t,copy,esc,art){
  if(goal.needs){
   view.path=supplies(goal.needs,copy,esc,t);
   // Keep capacity warnings, but don't repeat a shortage already shown on each item.
-  if(!goal.full&&!goal.storeNew&&goal.needs.some(n=>n.missing))view.hint='';
+  if(goal.materialHint){
+   view.hint=goal.storeNew?goal.description+' '+goal.materialHint:goal.materialHint;
+  }else if(!goal.full&&!goal.storeNew&&goal.needs.some(n=>n.missing))view.hint='';
+  if(goal.finishes){
+   const theme=goal.finishes;
+   view.prize=prize(art.theme(theme.id),esc(copy(theme.name))+t(' 완성 보상',' · Theme reward'),copy(theme.reward));
+  }
  }else if(goal.action==='galaxy-story'){
   view.kicker=t('은하계 성장 이야기','Galaxy story');
   view.hint='';

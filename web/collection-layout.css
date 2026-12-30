@@ -534,7 +534,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .postcard-start {margin-block-end:var(--space-section)}
 #collectionPanel .postcard-start .button {margin-block-start:var(--space-action)}
 
-/* Memories: two tabs, one index and a return control inside a story category. */
+/* Memories: postcards and expandable story categories. */
 #main #collectionPanel .album-filters.postcard-type-switch button {flex:1 1 0}
 #main #postcardKindPanel .album-line {
  display:flex;align-items:center;gap:var(--space-related);width:100%;box-sizing:border-box;
@@ -542,7 +542,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  color:var(--color-text-primary);background:none;border:0;border-radius:var(--radius-button);
  text-align:start;cursor:pointer;font-size:var(--text-body);line-height:var(--line-height-150);
 }
-#main #postcardKindPanel .album-line:is(:hover,:focus-visible) {background:var(--color-surface-hover)}
 #main #postcardKindPanel .album-line b,
 #main .album-expeditions>b {font-size:var(--text-body-large);font-weight:var(--type-weight-bold)}
 #main #postcardKindPanel .album-line small {margin-inline-start:auto;color:var(--color-text-secondary);white-space:nowrap;font-size:var(--text-body);font-variant-numeric:tabular-nums}
@@ -579,20 +578,45 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  font:inherit;
  padding-inline:var(--space-related);
 }
+/* Match Nari's 44px symbol and 16px padding. Only the feedback is inset. */
 #main #postcardKindPanel .album-categories {padding:0}
-#main #postcardKindPanel .album-categories .album-section + .album-section {position:relative}
-#main #postcardKindPanel .album-categories .album-section + .album-section::before {
- content:"";position:absolute;inset-inline:var(--space-panel);inset-block-start:0;
- border-block-start:1px solid var(--color-border-subtle);
+#main #postcardKindPanel .album-categories > .album-section {
+ padding:0;border:0;min-width:0;
+}
+#main #postcardKindPanel .album-section + .album-section::before {
+ content:"";display:block;margin-inline:var(--space-panel);
+ border-block-start:1px solid var(--color-card-edge);
+}
+#main #postcardKindPanel .album-section .album-line {
+ position:relative;isolation:isolate;background:transparent;gap:var(--space-action);
+}
+#main #postcardKindPanel .album-section .album-line::before {
+ content:"";position:absolute;z-index:-1;inset:var(--space-related);border-radius:var(--radius-button);pointer-events:none;
+}
+#main #postcardKindPanel .album-section .album-line:is(:focus-visible,:active)::before {background:var(--color-surface-hover)}
+@media(hover:hover){
+ #main #postcardKindPanel .album-section .album-line:hover::before {background:var(--color-surface-hover)}
+}
+#main #postcardKindPanel .album-section .guide-symbol {
+ display:grid;place-items:center;flex:none;
+ width:var(--size-reading-target);height:var(--size-reading-target);
+ border-radius:var(--radius-button);background:var(--color-surface-inset);
+}
+#main #postcardKindPanel .guide-symbol .ui-icon {
+ width:var(--space-section);height:var(--space-section);color:var(--color-primary-fixed);
+}
+#main #postcardKindPanel .album-section .album-line b {
+ font-size:var(--type-item-title);font-weight:var(--type-weight-semibold);overflow-wrap:anywhere;
+}
+#main #postcardKindPanel .album-section .album-line [data-icon=next] {
+ width:var(--text-title);height:var(--text-title);
 }
 @media(max-width:22rem){
- #main #postcardKindPanel .album-categories .album-line {padding-inline:var(--space-action);gap:var(--space-caption)}
- #main #postcardKindPanel .album-categories .album-line small {font-size:var(--text-label)}
+ #main #postcardKindPanel .album-section .album-line {gap:var(--space-related)}
+ #main #postcardKindPanel .album-section .album-line small {font-size:var(--text-label)}
 }
-
-#main #postcardKindPanel .album-categories > .album-section {border:0}
 #main #postcardKindPanel .album-line[aria-expanded=true] [data-icon=next] {transform:rotate(90deg)}
-#main #albumRecords {padding:0 var(--space-related) var(--space-action)}
+#main #albumRecords {padding:0 var(--space-related) var(--space-related)}
 #main #albumRecords .album-galaxy-heading {padding-inline:var(--space-related);margin-block-end:var(--space-related);gap:var(--space-panel)}
 #main #albumRecords progress {flex:1 1 var(--size-reading-target);min-width:0;width:0;appearance:none;height:var(--space-caption);border:0;border-radius:var(--radius-pill);overflow:hidden;background:var(--color-border-subtle)}
 #main #albumRecords progress::-webkit-progress-bar {background:var(--color-border-subtle)}
@@ -614,5 +638,21 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #albumRecords .album-episode[data-story-reward-ready] small {color:var(--color-reward)}
 #main #albumRecords .album-episode [data-icon=next] {flex:none;color:var(--color-text-secondary)}
 #main #albumRecords .album-episode :not(small)+[data-icon=next] {margin-inline-start:auto}
-#main #albumRecords .record-list-group {border:0;background:none;padding:0 var(--space-related)}
+#main #albumRecords .album-entries {display:grid;gap:var(--space-related)}
+#main #albumRecords .album-entries > .chapter-list-row {
+ width:100%;min-width:0;margin:0;padding:var(--space-action) var(--space-related);
+ border:0;border-radius:var(--radius-button);background:transparent;box-shadow:none;
+}
+#main #albumRecords .album-episode + .album-episode {margin-block-start:var(--space-related)}
+#main #collectionPanel .sky-missing ul {padding-block:var(--space-related)}
+#main #collectionPanel .sky-missing li {
+ padding-block:var(--space-action);border-color:var(--color-card-edge);
+}
+#main #collectionPanel .sky-missing-more {padding-block-end:0}
+#main #collectionPanel .sky-missing-more > summary {
+ padding-inline:var(--space-related);margin-inline:calc(-1 * var(--space-related));border-radius:var(--radius-button);
+}
+#main #collectionPanel .sky-missing-more > summary:is(:hover,:focus-visible),
+#main #albumRecords .album-entries > .chapter-list-row:is(:hover,:focus-visible) {background:var(--color-surface-hover)}
+#main #collectionPanel > .sky-missing-section:first-child {margin-block-start:0}
 #main #albumRecords :is([data-album-entry],.album-episode) {scroll-margin-block-end:calc(var(--size-reading-target) + var(--space-section))}

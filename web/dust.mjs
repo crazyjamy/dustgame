@@ -793,7 +793,7 @@ function albumRecordList(kind){
   <small>${start+1}–${end} / ${count}</small>
   ${end<count?`<button class="button secondary" data-album-page="${albumPage+1}">${tripCopy('다음 목록','Next page')}</button>`:''}
  </nav>`:'';
- return recordGroup(rows,'','divided','group')+pages;
+ return recordGroup(rows,'album-entries','spaced')+pages;
 }
 
 function readAlbum(entries,i){
@@ -4990,7 +4990,7 @@ function albumStories({read,unlocked,unread}){
   const label=[title,amount,fresh&&tripCopy('새 이야기','New story'),ready&&tripCopy('받을 보상','Reward available')].filter(Boolean).join(' · ');
   const open=kind===postcardKind;
   return `<div class="album-section"><button type="button" class="album-line" id="album-category-${kind}" data-postcard-kind="${kind}" aria-expanded="${open}" aria-controls="album-panel-${kind}" aria-label="${label}">
-   ${uiIcon(icon)}<b>${title}</b>${fresh?albumDot:''}<small>${amount}</small>${ready?uiIcon('gift'):''}${uiIcon('next')}
+   <span class="guide-symbol">${uiIcon(icon)}</span><b>${title}</b>${fresh?albumDot:''}<small>${amount}</small>${ready?uiIcon('gift'):''}${uiIcon('next')}
   </button><div id="album-panel-${kind}" aria-labelledby="album-category-${kind}" role="region" ${open?'':'hidden'}>${open?`<div id="albumRecords">${albumRecords(kind)}</div>`:''}</div></div>`;
  }),'album-categories','divided','group');
 }
@@ -6728,7 +6728,11 @@ document.addEventListener('click',async e=>{
   collectionTab='sky';
   go('collection');
   const note=a.skyCollection && document.querySelector(`details[data-note-name="${CSS.escape(a.skyCollection)}"]`);
-  if(a.skyCollection==='stories'){const section=$('#skyMonthly');section?.scrollIntoView({block:'start'});section?.querySelector('button')?.focus({preventScroll:true});}
+  if(a.skyCollection==='stories'){
+   const section=$('#skyMonthly')||$('#collectionPanel .sky-missing-section');
+   section?.scrollIntoView({block:'start'});
+   (section?.querySelector('button,summary')||$('#collection-tab-sky'))?.focus({preventScroll:true});
+  }
   else if(note){note.open=true;note.querySelector('summary').focus();}
   else $('#collection-tab-sky')?.focus();
   return;

@@ -82,7 +82,7 @@ test('calendar archive opens explicit constellation detail, not a monthly select
 
 test('collection excludes uncollected today and detail uses real outline and locked rows',()=>{
  const s=createState(), story=activeStory(s,day), v=views();
- assert.doesNotMatch(v.archive(s,day),/data-sky-detail/);
+ assert.equal(v.archive(s,day),'','empty collection has no introduction or empty archive section');
  creditReturn(s,'star',day);
  const detail=v.detail(s,day,story.id,'collection');
  assert.match(detail,/sky-story-figure"><svg/);

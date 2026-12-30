@@ -153,6 +153,7 @@
   min-height: var(--size-reading-target);
 }
 #modal .reader-navigation .reader-count {
+  opacity: 1;
   color: var(--color-text-secondary);
   font-size: var(--text-label);
   font-variant-numeric: tabular-nums;

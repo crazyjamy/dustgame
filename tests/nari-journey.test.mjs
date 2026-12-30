@@ -90,3 +90,17 @@ test('First action precedes the checklist and completed steps remain available o
  assert.equal(claim.match(/data-claim-furniture/g).length,1);
  assert.doesNotMatch(claim,/첫 이야기를 읽었어요!/);
 });
+
+test('First reading uses a single action and only the three finished steps in history',()=>{
+ const s=observe();
+ mergeDust(s,1,2,now+1600);
+ for(const [lang,action,reward] of [[ko,'첫 이야기 읽기','행성 고리'],[en,'Read the first story','Planet Ring']]){
+  const html=render(s,lang);
+  assert.equal(html.split(action).length,2);
+  assert.equal(html.split(reward).length,2);
+  assert.match(html,/3\/4/);
+  assert.match(html,/data-next-goal[^>]*>[^<]+<\/button>\s*<details class="journey-history"/);
+  assert.equal(html.match(/class="is-done"/g).length,3);
+  assert.doesNotMatch(html,/data-claim-furniture|data-card-part="description"|class="is-next"/);
+ }
+});

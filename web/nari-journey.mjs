@@ -30,7 +30,7 @@ export function firstJourney(s,goal,now=Date.now()){
 }
 
 export function journeyCard(s,journey,goal,t,esc){
- const {done,kind}=journey,story=kind==='story',claim=story&&done===4;
+ const {done,kind}=journey,story=kind==='story',reading=story&&done===3,claim=story&&done===4;
  const steps=story
   ?[t('새 별 만나기','Meet a new star'),t('같은 종류의 별 두 마리 준비','Find a matching pair'),t('두 별 합치기','Merge the pair'),t('첫 이야기 읽기','Read the first story')]
   :[t('탐험 보내기','Send a star exploring'),t('별이 돌아오기','Wait for the return'),t('귀환 보상 받기','Collect the rewards')];
@@ -40,31 +40,32 @@ export function journeyCard(s,journey,goal,t,esc){
  const reward=claim?(hasFurnitureSpace(s)?t('받아서 놓기','Claim and place'):t('받아서 보관','Claim and store')):'';
  const full=story&&['duplicate','match-stored'].includes(goal.action)&&!hasHomeSpace(s);
  const cta=claim?reward:pending?t('탄생 기다리기','Waiting for a star'):full?t('별 자리 정하기','Make room for a star'):
-  story&&done===2?t('합칠 두 별 확인하기','Review the pair'):story&&done===3?t('첫 이야기 읽기','Read the first story'):story?goal.cta:
+  story&&done===2?t('합칠 두 별 확인하기','Review the pair'):reading?t('첫 이야기 읽기','Read the first story'):story?goal.cta:
   done===2?t('귀환 보상 보기','View return rewards'):done===1?t('탐험 소식 보기','Check expedition progress'):t('탐험 수첩 열기','Open expedition journal');
  const action=claim?'data-claim-furniture="rug"':story?'data-next-goal':'data-open-adventure';
  const hint=story?(pending?t('새 별이 모이고 있어요.','A star is forming.'):
   done===0?t('무료로 관측하면 무작위 별이 태어나요.','Observe for free to meet a random star.'):
   full?t('다른 별을 보관해 자리를 만들어요.','Store another star to free a spot.'):done===1?goal.title:done===2?t('합치기 전에 남길 별을 확인해요.','Choose which star to keep before merging.'):
-  done===3?t('첫 이야기를 읽으면 행성 고리가 열려요.','Read the story to unlock the Planet Ring.'):''):
+  ''):
   done===2?t('별이 돌아왔어요. 선물을 확인해요!','Your star is back with gifts!'):done===1?t('창을 닫아도 탐험은 계속돼요.','The expedition continues even while the game is closed.'):
   t('수첩에서 탐험할 별을 골라요.','Choose a star in the journal.');
  const button=`<button class="button full action-large ${claim?'reward':'primary'}" data-card-part="action" ${action} ${pending?'disabled':''}>${esc(cta)}</button>`;
  const timer=journey.end?`<span data-return-time="${journey.end}">${timeLeft(journey.end,Date.now(),t)}</span> `:'';
  const later=!story&&done===1?`<button class="text-button detail-link journey-later" data-close-modal>${t('은하계로 돌아가기','Back to the galaxy')}</button>`:
   claim&&!s.adventureCount?`<button class="text-button detail-link journey-later" data-open-adventure>${t('먼저 탐험하기','Explore first')}</button>`:'';
- const list=steps.map((label,i)=>`<li ${i===done?'aria-current="step"':''} class="${i<done?'is-done':i===done?'is-next':''}"><span>${i<done?uiIcon('check'):i+1}</span>${label}${i===done?`<small>${t('지금','Now')}</small>`:''}</li>`).join('');
+ const list=(reading?steps.slice(0,done):steps).map((label,i)=>`<li ${i===done?'aria-current="step"':''} class="${i<done?'is-done':i===done?'is-next':''}"><span>${i<done?uiIcon('check'):i+1}</span>${label}${i===done?`<small>${t('지금','Now')}</small>`:''}</li>`).join('');
  return `<section data-card-surface="card" class="nari-track${claim?' is-earned':''}">
   <div class="guide-intro"><header><span class="guide-kicker">${claim?t('임무 완료','Complete'):t('지금 할 일','Next step')} · ${done}/${steps.length}</span>
   <h3 data-section-title class="goal-title" data-card-part="title">${esc(title)}</h3></header><span class="guide-fairy" aria-hidden="true">${icon('nari')}</span></div>
   <div class="track-meter" aria-hidden="true">${steps.map((_,i)=>`<i class="${i<done?'filled':''}"></i>`).join('')}</div>
-  ${claim?`<details class="journey-history" data-story-section="guide-complete">
+  ${reading?button:''}
+  ${claim||reading?`<details class="journey-history" data-story-section="guide-complete">
    <summary>${uiIcon('check')}${t('완료한 단계 보기','Review completed steps')}${uiIcon('next')}</summary>
    <ol>${list}</ol></details>`:
    `<p data-card-part="description">${timer}${esc(hint)}</p>${button}<ol>${list}</ol>`}
 
  </section>${story?`<section data-card-surface="card" class="nari-prize${claim?' is-earned':''}">
-  <div>${furnitureArt('rug')}<div><small>${claim?t('받을 보상','Ready to claim'):t('첫 이야기 보상','Story reward')}</small><b>${t('행성 고리','Planet Ring')}</b><small>${t('배치하면 합칠 때 반짝이 +1','Place for +1 sparkle per merge')}</small></div></div>
+  <div>${furnitureArt('rug')}<div><small>${claim?t('받을 보상','Ready to claim'):reading?t('보상','Reward'):t('첫 이야기 보상','Story reward')}</small><b>${t('행성 고리','Planet Ring')}</b><small>${t('배치하면 합칠 때 반짝이 +1','Place for +1 sparkle per merge')}</small></div></div>
   ${claim?button+later:''}</section>`:later}`;
 }
 

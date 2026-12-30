@@ -61,6 +61,7 @@ try{
   await click('#beginPlaying');
   await click('#roomQuestGuide');
   await show('galaxy-story');
+  assert.equal(await page.locator('#goalPanel [data-room-story="9"] [data-icon=story]').count(),1);
   await click('#goalPanel [data-room-story="9"]');
   await click('[data-story-back]');
   await focused('.nari-deck:not([open]) > summary');
@@ -84,6 +85,7 @@ try{
   await focused('[data-goal=room-chapter] button');
   await show('room-chapter');
   assert.equal(await page.locator('#goalPanel [data-room-reward="10"]').count(),1);
+  assert.equal(await page.locator('#goalPanel [data-room-reward="10"] [data-icon=gift]').count(),1);
   await show('room');
   await click('[data-goal="room"] button');
   await page.locator('#roomList [data-room-reward="10"]').first().waitFor();
@@ -106,6 +108,22 @@ try{
   assert.equal(saved.gold,paid.gold);
   assert.equal(saved.materials.essence.spark,paid.materials.essence.spark+3);
   assert.equal(await page.locator('#goalPanel [data-room-reward], #goalPanel [data-room-story]').count(),0);
+  await click('#modal .close');
+  await click('#settings');
+  await click('[data-open-rooms]');
+  await click('[data-story-section=galaxy-decor] > summary');
+  const decor=page.locator('[data-decor-level="10"]');
+  const initial=await decor.getAttribute('data-room-decor');
+  await decor.waitFor();
+  await decor.focus();
+  await decor.press('Enter');
+  await page.locator('[data-decor-level="10"]:focus').waitFor();
+  assert.notEqual(await decor.getAttribute('data-room-decor'),initial);
+  await click('#modal .close');
+  await click('.navigation [data-page=shop]');
+  await page.locator('button.gl-cover[data-studio] [data-icon=edit]').waitFor();
+  await click('button.gl-cover[data-studio]');
+  await page.locator('#modal .gl-preview').first().waitFor();
   assert.deepEqual(errors,[]);
   console.log('OK',width,locale);
   await page.close();

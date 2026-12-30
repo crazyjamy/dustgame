@@ -56,23 +56,30 @@ try {
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       await page.locator('.shop-tabs:not(.is-pinned)').waitFor();
       assert.equal(await background(),transparent,'고정 해제 후 상점 탭 배경');
-      // A root map closes to the shop. Nari unfolds the same stages in place.
-      await cover.click();
+      // Locked studio covers explain the level requirement without opening the growth map.
+      assert.equal(await cover.locator('[data-icon=lock]').count(),1);
+      assert.equal(await cover.getAttribute('data-studio'),null);
+      await page.locator('#settings').click();
+      await page.locator('[data-open-rooms]').click();
       await page.locator('#modal #roomList').waitFor();
-      assert.equal(await page.locator('#modal :is(.mission-return,[data-story-back])').count(),0);
+      assert.equal(await page.locator('#modal :is([data-memory-back],[data-story-back])').count(),1);
       await page.locator('#modal .close').click();
       await page.locator('#modal').waitFor({state:'hidden'});
       await page.locator('.navigation [data-page=room]').click();
       await page.locator('.navigation [data-page=shop]').click();
       if(!await page.locator('.shop-galaxy-disclosure[open]').count())await page.locator('.shop-galaxy-line').click();
       await page.locator('[data-quest-guide=progress]').click();
-      const plan=page.locator('#missionProgress .galaxy-plan');
+      assert.equal(await page.locator('#modal [data-upgrade-room]').count(),2);
+      assert.equal(await page.locator('#modal [data-open-rooms]').count(),0);
+      assert.equal(await page.locator('#missionProgress .growth-levels').count(),0);
+      await page.locator('#modal .close').click();
+      await page.locator('#settings').click();
+      await page.locator('[data-economy]').click();
+      const plan=page.locator('.economy-book .galaxy-plan');
       await plan.locator(':scope > summary').click();
       assert.equal(await plan.locator('.growth-levels:visible').count(),0);
       await plan.locator('[data-story-section=costs-1] > summary').click();
       await plan.locator('.growth-levels:visible').first().waitFor();
-      assert.equal(await page.locator('#modal [data-upgrade-room]').count(),2);
-      assert.equal(await page.locator('#modal [data-open-rooms]').count(),0);
       assert.ok(await plan.locator('summary:visible').evaluateAll(rows=>rows.length>1&&rows.every(row=>
         row.querySelectorAll('svg').length===1&&getComputedStyle(row,'::after').content==='none'&&
         row.getBoundingClientRect().height>=44&&row.scrollWidth<=row.clientWidth+1

@@ -747,7 +747,7 @@ export default [
   ["번째 이야기", "chapter"],
   ["일반 설치물은 Lv.1에서 Lv.10까지 총 3,700 골드, 제작 설치물은 현재 레벨 × 40 골드로 총 1,800 골드가 들어요.", "Regular furniture costs 3,700 gold total from Lv.1 to Lv.10; crafted furniture costs current level × 40 gold, 1,800 total."],
   ["다음 은하계의 반짝이 비용과 보상", "Galaxy expansion costs and rewards"],
-  ["한 단계씩 확장해요. 골드 또는 반짝이 중 하나만 사용해요. 주요 단계의 비용은 아래 표, 앞으로의 확장 비용은 성장 지도에서 확인해요.", "Expand one step at a time, using either gold or sparkles. Selected costs appear below; see upcoming expansion costs in the growth map."],
+  ["한 단계씩 확장해요. 골드 또는 반짝이 중 하나만 사용해요.", "Expand one level at a time with either gold or sparkles."],
   ["은하계를 먼저 넓혀 주세요.", "Expand your galaxy first."],
   ["설치물 자리가 가득 찼어요. 다른 설치물을 회수해 주세요.", "No free furniture slots. Store some furniture first."],
   ["확장 비용 보기", "View expansion cost"],

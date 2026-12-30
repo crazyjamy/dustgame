@@ -2429,7 +2429,7 @@ $('#main').addEventListener('click',event=>{
  }
  sounds.unlock();
 });
-document.addEventListener('click',async e=>{if(Date.now()<suppressRoomClickUntil)return;const b=e.target.closest('button');if(!b||b.disabled)return;sounds.unlock();if(b.hasAttribute('data-close-modal'))close();else if(b.hasAttribute('data-modal-back'))stepBack();else if(b.hasAttribute('data-refresh-game'))refreshGame();else if(b.hasAttribute('data-journal-sparkle'))claimJournalGifts(b);else if(b.id==='denseDirectory')openDenseDirectory();else if(b.dataset.dailySparkle)claimRoomPickup(b,e,()=>earnDailySparkle(b,e));else if(b.dataset.roomChapter)readFromStoryRow(b,()=>roomChapter(Number(b.dataset.roomChapter)));else if(b.dataset.roomReward){const fromGrowth=!!b.closest('#roomList'),fromToday=!!b.closest('#goalPanel');const before=structuredClone(state);const r=claimRoomChapter(state,Number(b.dataset.roomReward));if(r.ok){if(!await saveReward(before,'nari'))return;guides.signal('mission',performance.now());render();if(fromGrowth)refreshRooms();else if(fromToday)updateGoalUI();else roomChapter(Number(b.dataset.roomReward));celebrateQuest(ornamentArt(r.chapter.level),tripCopy('은하계 이야기 완료','Galaxy story complete'),displayCopy(r.chapter.reward),tripCopy('장식을 은하계에 놓았어요','Decoration placed in your galaxy'),0,'chapter');}}else if(b.hasAttribute('data-room-decor')){equipRoomDecor(state,Number(b.dataset.roomDecor));save();render();refreshRooms();}else if(b.hasAttribute('data-room-guest'))openRoomGuest();else if(b.dataset.openMerge)openMerge(Number(b.dataset.openMerge));else if(b.dataset.mergePreview)previewMerge(...b.dataset.mergePreview.split(':').map(Number));else if(b.hasAttribute('data-open-survey'))openSurvey();else if(b.hasAttribute('data-desk-start'))beginDesk();else if(b.hasAttribute('data-desk-legacy-return'))returnDesk(true);else if(b.hasAttribute('data-desk-resume')&&state.deskRun)go('explore');else if(b.hasAttribute('data-desk-pause'))pauseDesk();else if(b.hasAttribute('data-quick-start'))quickStart({replay:true});else if(b.hasAttribute('data-open-theme')){collectionTab='themes';go('collection');const focus=document.getElementById('theme-card-'+b.dataset.openTheme)||$('#collection-tab-themes');focus?.focus();focus?.scrollIntoView({block:'nearest'});}else if(b.dataset.collectTarget){changeGoal(b,b.dataset.collectTarget);}else if(b.hasAttribute('data-clear-target')){changeGoal(b,null);}else if(b.dataset.claimTheme){const before=structuredClone(state);const r=claimTheme(state,b.dataset.claimTheme);if(r.ok){if(!await saveReward(before,'nari'))return;guides.signal('mission',performance.now(),'theme');render();celebrateQuest(themeArt(r.theme.id),tripCopy('테마 완성','Theme complete'),displayCopy(r.theme.reward),tripCopy('은하계에 놓았어요','Placed in your galaxy'),0,'theme');}}else if(b.dataset.themeDecor){toggleThemeDecor(state,b.dataset.themeDecor);save();render();}else if(b.dataset.rename)nicknameDialog(Number(b.dataset.rename));else if(b.dataset.cozyPlace)placeFavorite(Number(b.dataset.cozyPlace));else if(b.hasAttribute('data-memory-grow'))openMemoryGrowth();else if(b.hasAttribute('data-room-memory'))openRoomMemory();else if(b.dataset.memoryChapter){readFromStoryRow(b,()=>openRoomMemory(Number(b.dataset.memoryChapter)-1));}else if(b.hasAttribute('data-homecoming-letter'))openHomecomingLetter();else if(b.hasAttribute('data-memory-info'))toast(tripCopy('귀가의 별모빌 · 작은 쉼터의 기억 복원 보상이에요.','Homecoming Star Mobile · A reward for restoring the memories of the little shelter.'),'story');else if(b.hasAttribute('data-memory-decor')){toggleMemoryDecor(state);save();render();if(b.hasAttribute('data-shelf-mobile'))document.querySelector('[data-shelf-mobile]')?.focus({preventScroll:true});else openRoomMemory();}else if(b.hasAttribute('data-economy'))economyBook();else if(b.hasAttribute('data-quest-guide'))openQuestGuide(b.dataset.questGuide);else if(b.hasAttribute('data-guide-pet'))sparkleTask().run();else if(b.hasAttribute('data-next-goal'))followGoal();else if(b.hasAttribute('data-dismiss-offline')){offlineReturn=false;updateGoalUI();}else if(b.id==='togglePlacementStars'){togglePlacementStarVisibility();}else if(b.id==='togglePlacement'){cancelRoomInteraction();placementMode=!placementMode;render();}else if(b.dataset.collectionTab){if(b.dataset.collectionTab!=='postcards')leaveAlbum();collectionTab=b.dataset.collectionTab;render();document.getElementById('collection-tab-'+collectionTab)?.focus({preventScroll:true});}else if(b.hasAttribute('data-life-book'))lifeBook();else if(b.hasAttribute('data-postcards'))postcardBook();else if(b.dataset.postcard)openPostcard(b.dataset.postcard);else if(b.hasAttribute('data-fold-goals')){
+document.addEventListener('click',async e=>{if(Date.now()<suppressRoomClickUntil)return;const b=e.target.closest('button');if(!b||b.disabled)return;sounds.unlock();if(b.hasAttribute('data-close-modal'))close();else if(b.hasAttribute('data-modal-back'))stepBack();else if(b.hasAttribute('data-refresh-game'))refreshGame();else if(b.hasAttribute('data-journal-sparkle'))claimJournalGifts(b);else if(b.id==='denseDirectory')openDenseDirectory();else if(b.dataset.dailySparkle)claimRoomPickup(b,e,()=>earnDailySparkle(b,e));else if(b.dataset.roomChapter)readFromStoryRow(b,()=>roomChapter(Number(b.dataset.roomChapter)));else if(b.dataset.roomReward){const fromGrowth=!!b.closest('#roomList'),fromToday=!!b.closest('#goalPanel');const before=structuredClone(state);const r=claimRoomChapter(state,Number(b.dataset.roomReward));if(r.ok){if(!await saveReward(before,'nari'))return;guides.signal('mission',performance.now());render();if(fromGrowth)refreshRooms();else if(fromToday)updateGoalUI();else roomChapter(Number(b.dataset.roomReward));celebrateQuest(ornamentArt(r.chapter.level),tripCopy('은하계 이야기 완료','Galaxy story complete'),displayCopy(r.chapter.reward),tripCopy('장식을 은하계에 놓았어요','Decoration placed in your galaxy'),0,'chapter');}}else if(b.hasAttribute('data-room-decor')){equipRoomDecor(state,Number(b.dataset.roomDecor));save();render();refreshRooms(b.dataset.decorLevel);}else if(b.hasAttribute('data-room-guest'))openRoomGuest();else if(b.dataset.openMerge)openMerge(Number(b.dataset.openMerge));else if(b.dataset.mergePreview)previewMerge(...b.dataset.mergePreview.split(':').map(Number));else if(b.hasAttribute('data-open-survey'))openSurvey();else if(b.hasAttribute('data-desk-start'))beginDesk();else if(b.hasAttribute('data-desk-legacy-return'))returnDesk(true);else if(b.hasAttribute('data-desk-resume')&&state.deskRun)go('explore');else if(b.hasAttribute('data-desk-pause'))pauseDesk();else if(b.hasAttribute('data-quick-start'))quickStart({replay:true});else if(b.hasAttribute('data-open-theme')){collectionTab='themes';go('collection');const focus=document.getElementById('theme-card-'+b.dataset.openTheme)||$('#collection-tab-themes');focus?.focus();focus?.scrollIntoView({block:'nearest'});}else if(b.dataset.collectTarget){changeGoal(b,b.dataset.collectTarget);}else if(b.hasAttribute('data-clear-target')){changeGoal(b,null);}else if(b.dataset.claimTheme){const before=structuredClone(state);const r=claimTheme(state,b.dataset.claimTheme);if(r.ok){if(!await saveReward(before,'nari'))return;guides.signal('mission',performance.now(),'theme');render();celebrateQuest(themeArt(r.theme.id),tripCopy('테마 완성','Theme complete'),displayCopy(r.theme.reward),tripCopy('은하계에 놓았어요','Placed in your galaxy'),0,'theme');}}else if(b.dataset.themeDecor){toggleThemeDecor(state,b.dataset.themeDecor);save();render();}else if(b.dataset.rename)nicknameDialog(Number(b.dataset.rename));else if(b.dataset.cozyPlace)placeFavorite(Number(b.dataset.cozyPlace));else if(b.hasAttribute('data-memory-grow'))openMemoryGrowth();else if(b.hasAttribute('data-room-memory'))openRoomMemory();else if(b.dataset.memoryChapter){readFromStoryRow(b,()=>openRoomMemory(Number(b.dataset.memoryChapter)-1));}else if(b.hasAttribute('data-homecoming-letter'))openHomecomingLetter();else if(b.hasAttribute('data-memory-info'))toast(tripCopy('귀가의 별모빌 · 작은 쉼터의 기억 복원 보상이에요.','Homecoming Star Mobile · A reward for restoring the memories of the little shelter.'),'story');else if(b.hasAttribute('data-memory-decor')){toggleMemoryDecor(state);save();render();if(b.hasAttribute('data-shelf-mobile'))document.querySelector('[data-shelf-mobile]')?.focus({preventScroll:true});else openRoomMemory();}else if(b.hasAttribute('data-economy'))economyBook();else if(b.hasAttribute('data-quest-guide'))openQuestGuide(b.dataset.questGuide);else if(b.hasAttribute('data-guide-pet'))sparkleTask().run();else if(b.hasAttribute('data-next-goal'))followGoal();else if(b.hasAttribute('data-dismiss-offline')){offlineReturn=false;updateGoalUI();}else if(b.id==='togglePlacementStars'){togglePlacementStarVisibility();}else if(b.id==='togglePlacement'){cancelRoomInteraction();placementMode=!placementMode;render();}else if(b.dataset.collectionTab){if(b.dataset.collectionTab!=='postcards')leaveAlbum();collectionTab=b.dataset.collectionTab;render();document.getElementById('collection-tab-'+collectionTab)?.focus({preventScroll:true});}else if(b.hasAttribute('data-life-book'))lifeBook();else if(b.hasAttribute('data-postcards'))postcardBook();else if(b.dataset.postcard)openPostcard(b.dataset.postcard);else if(b.hasAttribute('data-fold-goals')){
  const deck=b.closest('.nari-deck');
  deck.open=false;
  deck.querySelector('summary').focus({preventScroll:true});
@@ -2643,8 +2643,11 @@ function shopGalaxyCard(room,next) {
 
 function studioCover(){
  const {owned,wear}=wardrobe(state);
- const label=state.roomLevel<styleLevel?tripCopy('은하계 Lv.10에서 열려요','Unlock at galaxy Lv.10'):tripCopy('소장 '+owned.length+' / '+looks.length,'Owned '+owned.length+' / '+looks.length);
- return `<button class="gl-cover" data-card-surface="surface" data-card-part="action" type="button" data-studio>${skyArt(wear)}<span class="gl-cover-copy"><span class="gl-cover-title" data-card-part="title">${uiIcon('planet')}<span>${tripCopy('별빛 공방','Starlight Studio')}</span></span><small data-card-part="meta">${label}</small></span><span class="gl-cover-next" aria-hidden="true">${uiIcon('next')}</span></button>`;
+ const locked=state.roomLevel<styleLevel;
+ const label=locked?tripCopy('배경 꾸미기 · Lv.10부터','Sky styles · Lv.10'):tripCopy('배경 꾸미기 · 소장 '+owned.length+' / '+looks.length,'Sky styles · '+owned.length+' / '+looks.length+' owned');
+ const content=`${skyArt(wear)}<span class="gl-cover-copy"><span class="gl-cover-title" data-card-part="title">${uiIcon(locked?'lock':'edit')}<span>${tripCopy('별빛 공방','Starlight Studio')}</span></span><small data-card-part="meta">${label}</small></span>`;
+ if(locked)return `<div class="gl-cover" data-card-surface="surface">${content}</div>`;
+ return `<button class="gl-cover" data-card-surface="surface" data-card-part="action" type="button" data-studio>${content}<span class="gl-cover-next" aria-hidden="true">${uiIcon('next')}</span></button>`;
 }
 function openStudio(group='sky',pick=null,confirm=false){
  if(state.roomLevel<styleLevel){openRooms();return;}
@@ -3735,18 +3738,20 @@ function roomPaymentControls(room,showSlot=true,brief=false) {
    <span>${uiIcon(currency==='gold'?'gold':'sparkle')}${price}</span><small data-card-part="meta">${hint}</small></button>`;
  }).join(brief?`<small>${tripCopy('또는','or')}</small>`:'');
  if(brief)return `<div class="room-payment" data-card-layout="related">
-  <div class="room-payment-options growth-prices" data-card-part="actions">${buttons}</div>
-  <details class="ui-disclosure growth-balance" data-story-section="balances">${disclosureSummary(tripCopy('보유 재화 보기','View balance'),'',true)}
-   <p data-card-part="meta">${currencies.map(key=>roomPriceText(key,state[key])).join(' · ')}</p>
-  </details></div>`;
+  <div class="room-payment-options growth-prices" data-card-part="actions">${buttons}</div></div>`;
  return `<div class="room-payment" data-card-layout="related"><span data-card-part="meta">${label}</span><div class="room-payment-options" data-card-part="actions">${buttons}</div></div>`;
 }
-// Only future levels beyond the actionable next expansion need a planning table.
+// The reference guide includes every level, including the current one.
 function growthLevelTable(lo,hi,current){
- const rows=ROOMS.slice(Math.max(lo-1,current+1),hi).map(room=>
-  `<tr><th scope="row">Lv.${room.level}</th><td>${currentRoom({...state,roomLevel:room.level}).capacity} / ${furnitureLimit(room.level)}</td><td>${roomCostText(room)}</td></tr>`
- ).join('');
- return rows?`<table class="growth-levels"><thead><tr><th scope="col">${tripCopy('레벨','Level')}</th><th scope="col">${tripCopy('별 / 설치물','Stars / Furniture')}</th><th scope="col">${tripCopy('확장 비용','Expansion cost')}</th></tr></thead><tbody>${rows}</tbody></table>`:'';
+ const rows=ROOMS.slice(lo-1,hi).map(room=>{
+  // Earlier levels show their base limits, without grandfathered slots from a later save.
+  const r=currentRoom(room.level<current?{roomLevel:room.level,oneSky:state.oneSky?{home:0,storage:0}:undefined}:{...state,roomLevel:room.level});
+  const here=room.level===current;
+  return `<tr${here?' aria-current="step"':''}><th scope="row">Lv.${room.level}${here?`<small>${tripCopy('현재','Current')}</small>`:''}</th>
+   <td>${r.capacity} / ${furnitureLimit(room.level)}<small>${tripCopy('보관함 ','Storage ')}${r.storage}</small></td>
+   <td>${room.level===1?tripCopy('시작','Start'):roomCostText(room)}<small>${tripCopy('골드 보상','Gold bonus')} +${r.bonus}%</small></td></tr>`;
+ }).join('');
+ return `<table class="growth-levels"><thead><tr><th scope="col">${tripCopy('레벨','Level')}</th><th scope="col">${tripCopy('별 / 설치물','Stars / Furniture')}</th><th scope="col">${tripCopy('확장 비용','Expansion cost')}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function growthSteps(){
  return roadmap({oneSky:!!state.oneSky,chapters:ROOM_CHAPTERS,furniture:FURNITURE,gates:unlockGalaxy,upgrades:upgradeGalaxy,limit:furnitureLimit,t:tripCopy,translate:x=>esc(displayCopy(x)),routes:QUESTS,routeGate:routeUnlockLevel});
@@ -3794,7 +3799,7 @@ function currentGalaxyDetails(r,shop=false){
  const spaces=[tripCopy('빈자리 '+free,free+(free===1?' free space':' free spaces')),away&&tripCopy('귀환 자리 '+away+'개 포함',away+' reserved for return'),tripCopy('설치물 자리 ','Furniture slots ')+placedCount(state)+' / '+furnitureLimit(r.level),tripCopy('보관함 '+r.storage+'자리',r.storage+' storage spaces'),tripCopy('골드 보상','Gold bonus')+' +'+r.bonus+'%',tripCopy('최고 Lv.100','Max Lv.100')];
  return `<details class="ui-disclosure rooms-intro galaxy-current" data-card-surface="row">${disclosureSummary(title,label,true)}<p data-card-part="meta">${spaces.filter(Boolean).join(' · ')}</p></details>`;
 }
-function expansionCard(r,next,steps,brief=false){
+function expansionCard(r,next,steps,brief=false,shownUnlock){
  const target=currentRoom({...state,roomLevel:next.level});
  const change=(label,before,after,delta=brief)=>{
   if(before===after)return '';
@@ -3807,14 +3812,14 @@ function expansionCard(r,next,steps,brief=false){
   change(tripCopy('보관함','Storage'),r.storage,target.storage,true),
   change(tripCopy('골드 보상','Gold bonus'),r.bonus+'%',target.bonus+'%')
  ];
- const unlocks=growthUnlocks(next.level,steps);
+ const unlocks=growthUnlocks(next.level,steps).filter(item=>item!==shownUnlock);
  const story=galaxyStory(next.level);
  const summary=unlocks.length?tripCopy('새 기능 '+unlocks.length+'개와 이야기',unlocks.length+' unlock'+(unlocks.length===1?'':'s')+' and a story'):tripCopy('새 이야기 1편','New story');
  unlocks.push(tripCopy('이야기 · ','Story · ')+esc(galaxyStoryTitle(story)));
  if(story.chapter)unlocks.push(tripCopy('읽고 받는 보상 · ','Story reward · ')+esc(displayCopy(story.chapter.reward)));
  const heading=brief?tripCopy('Lv.'+target.level+' 확장','Expand to Lv.'+target.level):summary;
  const label=brief?tripCopy('새 이야기 +1','New story +1'):'';
- if(brief)unlocks.unshift('Lv.'+target.level+' · '+esc(displayCopy(target.name)));
+ if(brief&&r.name!==target.name)unlocks.unshift(esc(displayCopy(target.name)));
  const info=`<details class="ui-disclosure" data-story-section="galaxy-expansion">${disclosureSummary(heading,label,true)}<ul class="room-next-unlocks">${unlocks.map(label=>`<li>${label}</li>`).join('')}</ul></details>`;
  const gains=`<div class="expansion-gains" data-card-part="description">${changes.join('')}</div>`;
  const sky=brief?'':`<header data-expansion-sky><small data-card-part="meta">${tripCopy('다음 확장','Next expansion')}</small><h3 data-card-part="title">Lv.${target.level} · ${esc(displayCopy(target.name))}</h3></header>`;
@@ -3880,9 +3885,10 @@ function galaxyStoryRows(pending){
   ${archive}${recordGroup(shortcuts,'galaxy-shortcuts')}
  </section>`;
 }
-function galaxyMilestone(level,steps){
+function galaxyMilestone(r,steps){
+ const level=r.level;
  const step=steps.find(([n])=>n>level);
- if(!step)return '';
+ if(!step)return {html:currentGalaxyDetails(r)};
  const [target,items]=step;
  const item=FURNITURE.find(f=>unlockGalaxy[f.id]===target);
  const title=item?esc(displayCopy(item.name))+tripCopy(' 획득 임무',' quest'):items[0];
@@ -3891,66 +3897,60 @@ function galaxyMilestone(level,steps){
   const n=start+i;
   return `<span class="${n===level?'now':n===target?'goal':n<level?'past':'future'}" ${n===level?'aria-current="step"':''}>Lv.${n}</span>`;
  });
- return `<div class="growth-path" data-card-layout="related">
+ return {target,title,html:`<div class="growth-path" data-card-layout="related">
+  ${currentGalaxyDetails(r)}
   <div>${item?furnitureArt(item.id):uiIcon('sparkle')}<div><small data-card-part="meta">${tripCopy('Lv.'+target+'에 열려요','Unlocks at Lv.'+target)}</small><b>${title}</b></div></div>
   <div class="galaxy-milestones">${points.join('')}</div>
- </div>`;
+ </div>`};
 }
 function roomListContent(){
  const steps=growthSteps();
  const r=currentRoom(state),next=ROOMS[state.roomLevel];
- const summary=currentGalaxyDetails(r);
- const expansion=next?expansionCard(r,next,steps,true):'';
- const goals=next?galaxyMilestone(r.level,steps):'';
+ const milestone=galaxyMilestone(r,steps);
+ const expansion=next?expansionCard(r,next,steps,true,milestone.target===next.level?milestone.title:undefined):'';
  const pending=pendingGalaxyRewards();
  const finalStatus=next?'':`<p class="room-map-final" data-card-part="title">${tripCopy('마지막 은하계에 도착했어요','You reached the final galaxy')}</p>`;
  const legacy=state.roomGrowth.legacyRoutes?'<p class="room-legacy-note" data-card-part="meta">이전 레벨과 별·설치물·생산 보너스·열린 모험을 유지해요. 정원보다 많은 친구도 사라지지 않아요.</p>':'';
- const overview=galaxyRewardCards(pending)+goals+expansion+finalStatus+galaxyStoryRows(pending)+summary+legacy;
- const stages=galaxyStages(r,steps);
+ const overview=galaxyRewardCards(pending)+milestone.html+expansion+finalStatus+galaxyStoryRows(pending)+legacy;
+ const decor=galaxyDecorations();
  const actions=recordGroup([
   r.level>=styleLevel?storyRow({surface:'row',title:tripCopy('별빛 공방 열기','Open Starlight Studio'),action:'data-studio',icon:'next'}):'',
   r.level>=skyLevel?storyRow({surface:'row',title:tripCopy('나만의 별자리','My constellation'),action:'data-my-sky',icon:'next'}):'',
   !next&&hasUpgradeableFurniture(state)?storyRow({surface:'row',title:tripCopy('보유 설치물 보기','View owned furniture'),action:'data-storage-tab="furniture"',icon:'next'}):''
  ],'galaxy-links','divided','row');
- return overview+stages+actions;
+ return overview+decor+actions;
 }
-function galaxyStages(r,steps){
- const chapters=[{level:0,name:'작은 쉼터'},...ROOM_CHAPTERS];
- const chapterRange=c=>[c.level||1,c.level===100?100:c.level===0?9:c.level+9];
- const past=chapters.filter(c=>chapterRange(c)[1]<r.level&&(!c.level||state.roomGrowth.claimed.includes(c.level)));
- const upcoming=chapters.filter(c=>chapterRange(c)[1]>=r.level);
- const nearest=upcoming.find(c=>chapterRange(c)[1]>=r.level+2);
- const chapterRow=c=>{
-  const [lo,hi]=chapterRange(c),open=r.level>=lo,claimed=c.level&&state.roomGrowth.claimed.includes(c.level);
-  // The next level is fully covered in the expansion card; past unlocks are not repeated.
-  const unlocks=chapterGoals(steps,Math.max(lo,r.level+2),hi);
-  const table=growthLevelTable(lo,hi,r.level);
-  const start=table?Math.max(lo,r.level+2):lo;
-  const costs=table?`<details class="ui-disclosure room-plan-more" data-story-section="costs-${lo}">${disclosureSummary(tripCopy('레벨별 자리 수와 비용','Spaces and costs by level'),'',true)}${table}</details>`:'';
+function galaxyDecorations(){
+ const items=ROOM_CHAPTERS.filter(c=>state.roomGrowth.claimed.includes(c.level)).map(c=>{
   const equipped=state.roomGrowth.decor===c.level;
-  const decorLabel=equipped?tripCopy('장식 넣어두기','Store decoration'):tripCopy('보상 장식 놓기','Place reward decoration');
-  const actions=claimed?`<button class="button secondary" data-card-part="action" data-room-decor="${equipped?0:c.level}">Lv.${c.level} · ${decorLabel}</button>`:'';
-  const label=claimed&&equipped?tripCopy('장식 사용 중','Decoration placed'):claimed?tripCopy('수령 완료','Reward claimed'):null;
-  const reward=lo>r.level+1&&c.reward?`<p data-card-part="description">${tripCopy("이야기 보상","Story reward")} · ${esc(displayCopy(c.reward))}</p>`:'';
-  const body=unlocks+reward+costs+(actions?`<div class="room-chapter-actions" data-card-part="actions">${actions}</div>`:'');
-  const header={surface:'row',title:`Lv.${start}${hi>start?'–'+hi:''} · ${displayCopy(c.name)}`,label,icon:'next',disclosure:true};
-  // Story rewards are reached from their episodes above.
-  if(!body)return '';
-  return storyStep(open,`<details data-card-surface="row" data-story-section="room-${lo}"${c===nearest?' open':''}>
+  const action=equipped?tripCopy('넣어두기','Store'):tripCopy('놓기','Place');
+  return `<button class="button secondary" data-card-part="action" data-room-decor="${equipped?0:c.level}" data-decor-level="${c.level}">Lv.${c.level} · ${esc(displayCopy(c.name))} · ${action}</button>`;
+ }).join('');
+ return items?`<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-decor">${disclosureSummary(tripCopy('보상 장식','Reward decorations'),'',true)}<div class="room-chapter-actions" data-card-part="actions">${items}</div></details>`:'';
+}
+function galaxyStages(){
+ const r=currentRoom(state),steps=growthSteps();
+ const chapters=[{level:1,name:'작은 쉼터'},...ROOM_CHAPTERS];
+ const rangeEnd=c=>c.level===1?9:Math.min(100,c.level+9);
+ const chapterRow=c=>{
+  const lo=c.level,hi=rangeEnd(c),open=lo<=r.level,current=open&&r.level<=hi;
+  const header={surface:'row',title:`Lv.${lo}${hi>lo?'–'+hi:''} · ${displayCopy(c.name)}`,label:current?tripCopy('현재','Current'):null,icon:'next',disclosure:true};
+  const reward=c.reward?`<p data-card-part="description">${tripCopy('이야기 보상','Story reward')} · ${esc(displayCopy(c.reward))}</p>`:'';
+  return storyStep(open,`<details data-card-surface="row" data-story-section="room-${lo}"${current?' open':''}>
    ${storyRow(header)}
-   <div class="room-chapter-body" data-card-layout="action">${body}</div>
+   <div class="room-chapter-body" data-card-layout="action">
+    <details class="ui-disclosure room-plan-more" data-story-section="costs-${lo}">${disclosureSummary(tripCopy('레벨별 자리 수와 비용','Spaces and costs by level'),'',true)}<p>한 단계씩 확장해요. 골드 또는 반짝이 중 하나만 사용해요.</p>${growthLevelTable(lo,hi,r.level)}</details>
+    ${chapterGoals(steps,lo,hi)}${reward}
+   </div>
   </details>`);
  };
- const timeline=rows=>{const items=rows.map(chapterRow).join('');return items?`<ol class="growth-timeline" role="list">${items}</ol>`:'';};
- const later=upcoming.filter(c=>c.level>r.level+2);
- const nearby=timeline(upcoming.filter(c=>c.level<=r.level+2));
+ const timeline=rows=>`<ol class="growth-timeline" role="list">${rows.map(chapterRow).join('')}</ol>`;
+ const past=chapters.filter(c=>rangeEnd(c)<r.level),later=chapters.filter(c=>c.level>r.level);
+ const nearby=timeline(chapters.filter(c=>c.level<=r.level&&r.level<=rangeEnd(c)));
  const more=later.length?`<details class="ui-disclosure room-plan-more" data-story-section="galaxy-later">${disclosureSummary(tripCopy(`Lv.${later[0].level}부터 보기`,`From Lv.${later[0].level}`),'',true)}${timeline(later)}</details>`:'';
- const future=nearby+more,history=timeline(past);
- if(!future&&!history)return '';
- const pastRows=history?`<details class="ui-disclosure room-past-chapters" data-story-section="galaxy-past">${disclosureSummary(tripCopy('지난 성장 단계','Past growth stages'),'',true)}${history}</details>`:'';
- const title=r.level<99?tripCopy('성장 단계와 확장 비용','Growth stages and costs'):tripCopy('성장 단계와 장식','Growth stages and decorations');
- const body=future+pastRows;
- return `<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-plan">${disclosureSummary(title,'',true)}<div class="room-decades" data-card-surface="group">${body}</div></details>`;
+ const history=past.length?`<details class="ui-disclosure room-past-chapters" data-story-section="galaxy-past">${disclosureSummary(tripCopy('지난 성장 단계','Past growth stages'),'',true)}${timeline(past)}</details>`:'';
+ const title=tripCopy('성장 단계와 확장 비용','Growth stages and costs');
+ return `<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-plan">${disclosureSummary(title,'',true)}<div class="room-decades" data-card-surface="group">${nearby}${more}${history}</div></details>`;
 }
 function openRooms(){
  settingsPage('은하계 성장 지도',`<div id="roomList" data-compact>${roomListContent()}</div>`);
@@ -3979,16 +3979,15 @@ function showExpansionResult(previous){
  result.scrollIntoView({block:'center',behavior:'instant'});
  return true;
 }
-function refreshRooms(){
+function refreshRooms(decorLevel){
  const list=$('#roomList');
  if(!roomDialogOpen||!list)return;
  const opened=new Set(Array.from(list.querySelectorAll('details[open][data-story-section]'),el=>el.dataset.storySection));
- const origin=document.activeElement?.closest('[data-story-section]')?.dataset.storySection;
  list.innerHTML=roomListContent();
  for(const el of list.querySelectorAll('details[data-story-section]')){
   el.open=opened.has(el.dataset.storySection);
-  if(el.dataset.storySection===origin)el.querySelector('[data-room-decor]')?.focus({preventScroll:true});
  }
+ if(decorLevel)list.querySelector(`[data-decor-level="${decorLevel}"]`)?.focus({preventScroll:true});
  paintExpansion(list);
 }
 function roomStory(index){return openGalaxyStory(index+1);}
@@ -5327,6 +5326,7 @@ function goalPanelContent(){
    ornament:ornamentArt,theme:themeArt,mobile:homecomingMobileArt,furniture:furnitureArt
   }):{};
   const button=alreadyReward?tripCopy('보상 받기','Claim reward'):view.cta??cta;
+  const symbol=alreadyReward?'gift':view.buttonIcon;
   const tone=alreadyReward?'reward':index?'secondary':'primary';
   const heading=esc(view.title??title);
   const kicker=view.kicker??(goal.chosen?tripCopy('내가 고른 별','My star goal'):tripCopy('지금 할 일','Next step'));
@@ -5339,7 +5339,7 @@ function goalPanelContent(){
   ${view.hint===''?'':storyParagraph(view.hint??hint,true)}
   ${view.hideMeter?'':pet?meter(tripCopy('반짝이','Sparkles'),state.sparkles,choice?.cost??goal.cost):goal.progress?meter(title,...goal.progress):''}
   ${view.prize||''}
-  <button aria-describedby="nari-title-${index}" data-card-part="action" class="button ${tone} full${index?'':' action-large'}" ${claim||(pet?'data-guide-pet':goal.attr||'data-next-goal')} ${waiting?'disabled':''}>${esc(button)}</button>
+  <button aria-describedby="nari-title-${index}" data-card-part="action" class="button ${tone} full${index?'':' action-large'}" ${claim||(pet?'data-guide-pet':goal.attr||'data-next-goal')} ${waiting?'disabled':''}>${symbol?uiIcon(symbol):''}${esc(button)}</button>
   </section>`;
   return {html,alreadyReward,ringClaim};
  }
@@ -5489,7 +5489,7 @@ function economyBook(){
  const residents=goldOverview(state).entries,baseState={...state,roomLevel:1,decorations:[]};
  const baseRows=RARITIES.map(r=>{const samples=DUSTS.filter(d=>d.rarity===r.id).map(d=>baseGoldInterval(d)/1000);return [r.name,`${Math.min(...samples)}~${Math.max(...samples)}초`,`${goldAmount(baseState,{...DUSTS.find(d=>d.rarity===r.id),xp:0})} 골드`];});
  const currentRows=residents.map(p=>[getDust(p.dust.id).name+` <small>Lv.${level(p.dust.xp)}</small>`,`${goldInterval(state,p.dust)/1000}초`,`${goldAmount(state,p.dust)} 골드`,`${p.amount} 골드${p.capped?' · 가득 참':''}`]);
- settingsPage('성장과 골드 안내',`<div class="economy-book">${offlineReturn?`<p>돌아온 소식 · 받을 골드 ${goldOverview(state).ready}개</p>`:''}<p class="economy-lead">지금 할 일은 나리의 별빛 임무에서 이어가요.<br>아래 표는 실제 게임에 적용된 수치예요.</p><section><h3>처음 만나는 세 걸음</h3><p>새 게임은 60 골드와 반짝이 6개로 시작해요. 기존 기록의 재화는 그대로 유지해요.</p>${economyTable(['행동','필요한 재화','얻는 것'],[['별 탄생','무료 · 재료 없이 랜덤','별 1마리'],['첫 이야기','같은 종류 Lv.1 두 마리 합치기','첫 이야기 해금'],['첫 설치물','별의 첫 이야기 읽기','합치기 반짝이 +1 · 설치물 이야기']])}<p>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요. 성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요. 반짝이는 재료와 요정, 은하계 확장에 써요. 모든 은하계 확장에는 골드 또는 반짝이를 선택할 수 있어요. 설치물 강화와 새 장식 제작에도 골드를 써요.</p></section><section class="offline-policy" data-card-surface="surface"><h3 data-card-part="title">골드는 최대 30분까지 쌓여요</h3><p data-card-part="description">은하계에 남은 별이 접속 중에도, 창을 닫은 동안에도 모아요. 별별 30분에 해당하는 <b>완성된 생산 횟수</b>까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.</p><p data-card-part="description"><b>받는 방법</b> 머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 탐험은 귀환 예정 시각부터 다시 생산해요. 모아 영입 후 은하계 Lv.99까지 매일 첫 생산 수령분에 25%가 더해져요. 조합 재료 부족분은 하루 첫 일괄 구매 때 반짝이 최대 20개를 할인받아요.</p><small>예: Lv.1 솔라 · 기본 20초마다 1 골드 → 최대 90회, 90 골드. 레벨·방·설치물에 따라 실제 수치가 달라져요. 기기 시간을 기준으로 계산해요.</small></section><section><h3>골드 생산량</h3><p>기본값은 Lv.1 · 작은 쉼터 · 설치물 없음 기준이에요. 같은 희귀도 안에서도 별마다 간격이 달라요.</p>${economyTable(['희귀도','기본 생산 간격','1회 생산'],baseRows)}<p>${goldRules()}</p>${currentRows.length?`<h4>지금 우리 은하계 · 적용된 효과 포함</h4>${economyTable(['별','생산 간격','1회 생산','지금 받을 양'],currentRows)}`:'<p>은하계에 쉬는 별이 오면 현재 생산량이 여기에 표시돼요.</p>'}<details class="ui-disclosure">${disclosureSummary(tripCopy('50종 기본 생산표 펼치기','View all 50 production rates'))}${economyTable(['별','희귀도','생산 간격','1회 생산'],DUSTS.map(d=>[d.name,find(RARITIES,d.rarity).name,`${baseGoldInterval(d)/1000}초`,`${goldAmount(baseState,{...d,xp:0})} 골드`]))}</details></section><section><h3>설치물 획득 · 업그레이드</h3><p>퀘스트 설치물은 Lv.1로 받아 같은 비용표에 따라 Lv.10까지 강화해요. 제작 설치물은 별도 비용을 사용하고, 귀가의 별모빌은 강화하지 않아요. 회수·재배치는 무료예요.</p>${economyTable(['설치물','획득 퀘스트','처음 놓았을 때'],FURNITURE.map(f=>[f.name,furnitureQuest(state,f.id).condition,furnitureEffect({...state,ownedFurniture:[f.id],furnitureLevels:{[f.id]:1}},f.id)]))}${economyTable(['업그레이드','비용','열리는 것'],Array.from({length:9},(_,i)=>i+2).map(l=>[`Lv.${l-1} → ${l}`,`${upgradeCost({...state,ownedFurniture:['rug'],furnitureLevels:{rug:l-1}},'rug')} 골드`,`${tripCopy('은하계','Galaxy')} Lv.${upgradeGalaxy[l]} · ${tripCopy('이야기','Story')} ${l}`]))}<p>${tripCopy('Lv.10까지 일반 설치물은 총 39,350골드, 제작 설치물은 현재 레벨 × 20골드로 총 900골드가 들어요. 강화 조건은 은하계 레벨을 따라요.','Upgrading to Lv.10 costs 39,350 gold for regular furniture or 900 for crafted furniture (current level × 20 gold). Both follow the galaxy level requirements.')}</p></section><section><h3>${tripCopy('은하계 확장 비용과 보상','Galaxy expansion costs and rewards')}</h3><p>한 단계씩 확장해요. 골드 또는 반짝이 중 하나만 사용해요. 주요 단계의 비용은 아래 표, 앞으로의 확장 비용은 성장 지도에서 확인해요.</p>${economyTable(['은하계','업그레이드','골드 보너스','별 자리 / 보관함'],ROOMS.filter(r=>r.level<=6||r.level===25||r.level%10===0).map((r)=>[`Lv.${r.level} ${r.name}`,r.level>1?roomCostText(r):'시작 은하계',`+${r.bonus}%`,`${r.capacity} / ${r.storage}자리`]))}</section><section><h3>반짝이로 만나는 요정과 조합 재료</h3>${economyTable(['구매 항목','비용'],[['골드 요정 모아',`반짝이 ${FAIRY_PRICE}개 · 한 번 구매`],['그룹 재료 1개','반짝이 8개'],['보통 / 특별 / 희귀 재료 1개',`반짝이 ${materialPrice('rarity','common',state)} / ${materialPrice('rarity','rare',state)} / ${materialPrice('rarity','legend',state)}개`],['정수 1개','반짝이 3개']])}<p>확정 조합은 그룹 1개 + 희귀도 1개 + 정수 3 / 5 / 8개를 사용해요. 전부 상점에서 산다면 반짝이 보통 ${8+materialPrice('rarity','common',state)+9} · 특별 ${8+materialPrice('rarity','rare',state)+15} · 희귀 ${8+materialPrice('rarity','legend',state)+24}개예요. 궤도 실험실을 놓으면 희귀도 재료 할인이 위 가격에 반영돼요. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요.</p></section><button class="button primary full" data-page="room">우리 은하계에서 목표 이어가기 →</button></div>`);
+ settingsPage('성장과 골드 안내',`<div class="economy-book">${offlineReturn?`<p>돌아온 소식 · 받을 골드 ${goldOverview(state).ready}개</p>`:''}<div id="roomList" data-compact>${galaxyStages()}</div><section><h3>처음 만나는 세 걸음</h3><p>새 게임은 60 골드와 반짝이 6개로 시작해요. 기존 기록의 재화는 그대로 유지해요.</p>${economyTable(['행동','필요한 재화','얻는 것'],[['별 탄생','무료 · 재료 없이 랜덤','별 1마리'],['첫 이야기','같은 종류 Lv.1 두 마리 합치기','첫 이야기 해금'],['첫 설치물','별의 첫 이야기 읽기','합치기 반짝이 +1 · 설치물 이야기']])}<p>같은 종류 두 마리를 합치면 더 높은 쪽보다 한 레벨 올라요. Lv.2~6에서 이야기가 한 편씩 열려요. 성장 완료 관측 이후 남은 같은 종류의 별은 쓰다듬기나 탐험으로도 성장해요. 반짝이는 재료와 요정, 은하계 확장에 써요. 모든 은하계 확장에는 골드 또는 반짝이를 선택할 수 있어요. 설치물 강화와 새 장식 제작에도 골드를 써요.</p></section><section class="offline-policy" data-card-surface="surface"><h3 data-card-part="title">골드는 최대 30분까지 쌓여요</h3><p data-card-part="description">은하계에 남은 별이 접속 중에도, 창을 닫은 동안에도 모아요. 별별 30분에 해당하는 <b>완성된 생산 횟수</b>까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.</p><p data-card-part="description"><b>받는 방법</b> 머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 탐험은 귀환 예정 시각부터 다시 생산해요. 모아 영입 후 은하계 Lv.99까지 매일 첫 생산 수령분에 25%가 더해져요. 조합 재료 부족분은 하루 첫 일괄 구매 때 반짝이 최대 20개를 할인받아요.</p><small>예: Lv.1 솔라 · 기본 20초마다 1 골드 → 최대 90회, 90 골드. 레벨·방·설치물에 따라 실제 수치가 달라져요. 기기 시간을 기준으로 계산해요.</small></section><section><h3>골드 생산량</h3><p>기본값은 Lv.1 · 작은 쉼터 · 설치물 없음 기준이에요. 같은 희귀도 안에서도 별마다 간격이 달라요.</p>${economyTable(['희귀도','기본 생산 간격','1회 생산'],baseRows)}<p>${goldRules()}</p>${currentRows.length?`<h4>지금 우리 은하계 · 적용된 효과 포함</h4>${economyTable(['별','생산 간격','1회 생산','지금 받을 양'],currentRows)}`:'<p>은하계에 쉬는 별이 오면 현재 생산량이 여기에 표시돼요.</p>'}<details class="ui-disclosure">${disclosureSummary(tripCopy('50종 기본 생산표 펼치기','View all 50 production rates'))}${economyTable(['별','희귀도','생산 간격','1회 생산'],DUSTS.map(d=>[d.name,find(RARITIES,d.rarity).name,`${baseGoldInterval(d)/1000}초`,`${goldAmount(baseState,{...d,xp:0})} 골드`]))}</details></section><section><h3>설치물 획득 · 업그레이드</h3><p>퀘스트 설치물은 Lv.1로 받아 같은 비용표에 따라 Lv.10까지 강화해요. 제작 설치물은 별도 비용을 사용하고, 귀가의 별모빌은 강화하지 않아요. 회수·재배치는 무료예요.</p>${economyTable(['설치물','획득 퀘스트','처음 놓았을 때'],FURNITURE.map(f=>[f.name,furnitureQuest(state,f.id).condition,furnitureEffect({...state,ownedFurniture:[f.id],furnitureLevels:{[f.id]:1}},f.id)]))}${economyTable(['업그레이드','비용','열리는 것'],Array.from({length:9},(_,i)=>i+2).map(l=>[`Lv.${l-1} → ${l}`,`${upgradeCost({...state,ownedFurniture:['rug'],furnitureLevels:{rug:l-1}},'rug')} 골드`,`${tripCopy('은하계','Galaxy')} Lv.${upgradeGalaxy[l]} · ${tripCopy('이야기','Story')} ${l}`]))}<p>${tripCopy('Lv.10까지 일반 설치물은 총 39,350골드, 제작 설치물은 현재 레벨 × 20골드로 총 900골드가 들어요. 강화 조건은 은하계 레벨을 따라요.','Upgrading to Lv.10 costs 39,350 gold for regular furniture or 900 for crafted furniture (current level × 20 gold). Both follow the galaxy level requirements.')}</p></section><section><h3>반짝이로 만나는 요정과 조합 재료</h3>${economyTable(['구매 항목','비용'],[['골드 요정 모아',`반짝이 ${FAIRY_PRICE}개 · 한 번 구매`],['그룹 재료 1개','반짝이 8개'],['보통 / 특별 / 희귀 재료 1개',`반짝이 ${materialPrice('rarity','common',state)} / ${materialPrice('rarity','rare',state)} / ${materialPrice('rarity','legend',state)}개`],['정수 1개','반짝이 3개']])}<p>확정 조합은 그룹 1개 + 희귀도 1개 + 정수 3 / 5 / 8개를 사용해요. 전부 상점에서 산다면 반짝이 보통 ${8+materialPrice('rarity','common',state)+9} · 특별 ${8+materialPrice('rarity','rare',state)+15} · 희귀 ${8+materialPrice('rarity','legend',state)+24}개예요. 궤도 실험실을 놓으면 희귀도 재료 할인이 위 가격에 반영돼요. 모험으로도 재료를 모을 수 있고, 랜덤 탄생은 계속 무료예요.</p></section><button class="button primary full" data-page="room">우리 은하계에서 목표 이어가기 →</button></div>`);
  $('.modal-card').classList.add('economy-dialog');
 }
 

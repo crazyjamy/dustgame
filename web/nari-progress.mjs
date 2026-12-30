@@ -42,6 +42,10 @@ function chapters(goal,t){
 
 export function growthView(state,goal,t,copy,esc,art){
  const view={};
+ if(['read','galaxy-story','room-chapter','memory'].includes(goal.action)){
+  view.buttonIcon='story';
+  view.cta=t('읽기','Read');
+ }
  if(goal.action==='discover')view.kicker=t('추천하는 별','Suggested star');
  const prize=(image,label,name)=>`<div class="quest-preview"><span aria-hidden="true">${image}</span><div><small>${label}</small><b>${esc(name)}</b></div></div>`;
  if(goal.needs){
@@ -64,7 +68,6 @@ export function growthView(state,goal,t,copy,esc,art){
   view.kicker=ready?t('이야기 완료','Story complete'):t('은하계 성장 이야기','Galaxy story');
   view.path=checkpoints(['Lv.'+chapter.level,t('읽기','Read'),t('수령','Claim')],ready?2:1,t,esc);
   view.hint='';
-  view.cta=t('이야기 읽기','Read story');
   view.prize=prize(art.ornament(chapter.level),ready?t('받을 보상','Ready to claim'):t('이야기 보상','Story reward'),copy(chapter.reward));
  }else if(goal.action==='placement'){
   view.kicker=t('설치물 자리','Furniture slots');

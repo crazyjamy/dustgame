@@ -589,3 +589,22 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 }
 @keyframes nari-unfold {from {opacity:0;transform:translateY(-10px)}}
 #goalPanel .nari-deck:not([open]) > .deck-list { display:none; }
+
+/* Expedition receipt keeps the shared card and reward surfaces. */
+#modal .trip-return .trip-return-card { gap: var(--space-action); }
+#modal .trip-return .return-story {
+ color: var(--color-text-reading);
+ font-size: var(--type-reading);
+ line-height: var(--line-height-175);
+}
+#modal .trip-return .return-design {
+ display:flex;
+ align-items:baseline;
+ flex-wrap:wrap;
+ gap:var(--space-caption) var(--space-related);
+ font-size:var(--text-body-large);
+}
+#modal .trip-return .return-design small { color:var(--color-brand-primary); font-size:var(--text-body); }
+#modal .trip-return .return-design p { width:100%; font-size:var(--text-body); line-height:var(--line-height-160); }
+#modal .trip-return .return-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-related); }
+#modal .trip-return .return-links button { min-height:var(--size-reading-target); max-width:100%; overflow-wrap:anywhere; }

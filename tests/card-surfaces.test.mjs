@@ -148,9 +148,10 @@ test('Nari category icons use a tinted background without changing the page inse
  }
 });
 
-test('Nari supplies share the guide tint while missing and collected counts keep distinct colors',()=>{
+test('Nari mutes only collected materials and keeps completion badges legible',()=>{
  const style=file('notebook-layout.css');
- assert.match(style,/\.quest-supplies li\s*\{[^}]*background:\s*var\(--color-guide-symbol-surface\)/);
- assert.match(style,/\.quest-supplies small\s*\{[^}]*color:var\(--color-quest-mint\)/);
+ assert.match(style,/\.quest-supplies \.needs-item\s*\{[^}]*background:color-mix\(in srgb,var\(--color-primary\) 9%,var\(--color-surface-raised\)\)/);
+ assert.match(style,/\.quest-supplies \.has-item \.material-icon\s*\{[^}]*grayscale\(1\)/);
+ assert.match(style,/\.quest-supplies \.has-item \.ui-icon\)\s*\{\s*background:var\(--color-quest-mint\);color:var\(--color-surface-panel\)/);
  assert.match(style,/\.quest-supplies \.needs-item small\s*\{[^}]*color:var\(--color-quest-peach\)/);
 });

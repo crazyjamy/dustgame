@@ -3789,12 +3789,15 @@ function expansionCard(r,next,steps,map=false,milestone=galaxyMilestone(r,steps)
  if(story.chapter)unlocks.push(tripCopy('읽고 받는 보상 · ','Story reward · ')+esc(displayCopy(story.chapter.reward)));
  if(r.name!==target.name)unlocks.unshift(esc(displayCopy(target.name)));
  const items=`<ul class="room-next-unlocks">${unlocks.map(label=>`<li>${label}</li>`).join('')}</ul>`;
+ const short=state.gold<next.goldCost&&state.sparkles<next.cost;
+ const gather=short&&roomResidents(state).length
+  ?`<button type="button" class="button secondary full" data-guide-pet data-card-part="action">${uiIcon('sparkle')}${tripCopy('별 쓰다듬어 반짝이 모으기','Pet a star for sparkles')}</button>`:'';
  const heading=map?`<b data-card-part="title">${tripCopy('Lv.'+target.level+' 확장','Expand to Lv.'+target.level)}</b>`:'';
  return `<section class="galaxy-expansion" data-card-layout="related" data-card-surface="${map?'card':'row'}">
   <header class="expansion-preview">${heading}${items}</header>
   ${immediate?.html||''}
   <div class="expansion-gains" data-card-part="description">${changes.join('')}</div>
-  ${roomPaymentControls(next)}
+  ${roomPaymentControls(next)}${gather}
  </section>`;
 }
 function galaxyStoryTitle(story){return story.enTitle?tripCopy(story.title,story.enTitle):displayCopy(story.title);}
@@ -3987,12 +3990,18 @@ function focusArchiveRow(row,center=false){
 }
 function focusGalaxyArchive(level){
  const archive=$('#modal [data-story-section="galaxy-stories"]');
- const row=archive?.querySelector('[data-room-story="'+level+'"]');
+ if(!archive)return;
+ // The reader can cross a ten-level boundary while the map is unmounted.
+ const range=galaxyStoryGroups(state).find(group=>group.levels.includes(level));
+ if(!range)return;
+ galaxyMapStart=range.lo;
+ const records=archive.querySelector('.map-records');
+ if(!records.querySelector('[data-room-story="'+level+'"]'))records.innerHTML=galaxyEpisodes(galaxyMapStart,true);
+ const row=records.querySelector('[data-room-story="'+level+'"]');
  if(!row)return;
  // Opening the archive hides its shortcuts. Anchor focus before that happens.
  archive.querySelector('summary').focus({preventScroll:true});
  archive.open=true;
- row.closest('details').open=true;
  focusArchiveRow(row,true);
 }
 function openGalaxyStory(n,fromAlbum=storyPanel==='room-chapter'&&!!lastFocus?.hasAttribute('data-album-galaxy')){

@@ -114,6 +114,14 @@ try{
    assert.equal(await page.locator('.map-records .album-episode').count(),10);
    assert.ok(await page.locator('.map-records').evaluate(e=>e.scrollWidth<=e.clientWidth));
    if(process.env.SHOTS)await page.screenshot({path:resolve(process.env.SHOTS,'range'+width+'.png')});
+   for(const [start,direction,target,range] of [[20,'next',21,'21'],[21,'previous',20,'11']]){
+    await click('.map-records [data-room-story="'+start+'"]');
+    await click('.reader-'+direction);
+    await page.locator('.reader-count').filter({hasText:target+' / 100'}).waitFor();
+    await click('[data-reader-list]');
+    await page.locator('.galaxy-archive[open] .map-records [data-room-story="'+target+'"]:focus').waitFor();
+    assert.equal(await page.inputValue('#galaxyMapRange'),range);
+   }
   }
   assert.deepEqual(errors,[]);
   await page.close();

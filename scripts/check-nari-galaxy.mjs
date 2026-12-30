@@ -109,6 +109,16 @@ try{
   assert.equal(saved.materials.essence.spark,paid.materials.essence.spark+3);
   assert.equal(await page.locator('#goalPanel [data-room-reward], #goalPanel [data-room-story]').count(),0);
   await click('#modal .close');
+  await click('nav [data-page="collection"]');
+  await click('#collection-tab-postcards');
+  await click('#postcard-tab-stories');
+  if(!await page.locator('#album-galaxy-10').isVisible())await click('#album-category-galaxy');
+  assert.equal(await page.locator('#album-galaxy-10[data-story-reward-ready]').count(),0);
+  assert.equal(await page.locator('#album-panel-galaxy progress').getAttribute('value'),'10');
+  await click('#album-galaxy-10');
+  await page.locator('#modal [data-room-reward="10"]:disabled').waitFor();
+  await click('#modal [data-reader-list]');
+  assert.equal((await read()).materials.essence.spark,saved.materials.essence.spark);
   await click('#settings');
   await click('[data-open-rooms]');
   await click('[data-story-section=galaxy-decor] > summary');

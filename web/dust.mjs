@@ -4474,7 +4474,7 @@ function wishRow({d,w}){
  const wishText=userPrefs.language==='en'?["I’d like to play at the "+displayCopy(item.name)+'.',"I’d like a sunny spot by the window today.","I’d like to be close to another star."][w.kind]:w.text;
  const installationLink=!w.done&&!w.ready&&w.kind===0&&!state.decorations.includes(favorite);
  let action;
- if(w.done)action='<small data-card-part="meta">✓ 완료</small>';
+ if(w.done)action=`<small class="nari-done" data-card-part="meta" role="img" aria-label="${tripCopy('완료','Done')}">${uiIcon('check')}</small>`;
  else if(w.ready)action=`<button data-card-part="action" class="button reward action-compact" data-claim-wish="${d.uid}">고마움 받기 · ✧ ${w.reward}</button>`;
  else if(installationLink&&!hasFurnitureSpace(state)){
   action=`<button data-card-part="action" class="text-button detail-link wish-installation-link" data-cozy-place="${d.uid}">보관한 설치물 보기</button>`;
@@ -5087,7 +5087,7 @@ function todayRewards({furniture,chapters,thanks=[]}){
  const count=furniture.length+chapters.length+thanks.length;
  if(!count)return '';
  const items=thanks.map(wishRow);
- items.push(...furniture.map(({f,condition})=>`<article class="daily-wish nari-row needs-review"><span class="nari-art" data-card-part="media" aria-hidden="true">${furnitureArt(f.id)}</span><div><b data-card-part="title">${f.name}</b><p data-card-part="description">${condition}</p></div><button data-card-part="action" class="button reward action-compact" data-claim-furniture="${f.id}">${hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store')}</button></article>`));
+ items.push(...furniture.map(({f})=>`<article class="daily-wish nari-row needs-review"><span class="nari-art" data-card-part="media" aria-hidden="true">${furnitureArt(f.id)}</span><div><b data-card-part="title">${f.name}</b></div><button data-card-part="action" class="button reward action-compact" data-claim-furniture="${f.id}">${hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store')}</button></article>`));
  for(const c of chapters)items.push(`<article class="daily-wish nari-row needs-review"><span class="nari-art" data-card-part="media" aria-hidden="true">${ornamentArt(c.level)}</span><div><b data-card-part="title">${c.title}</b><p data-card-part="description">${esc(displayCopy(c.reward))}</p></div><button data-card-part="action" class="button reward action-compact" data-room-reward="${c.level}">${tripCopy('보상 받기','Claim reward')}</button></article>`);
  return taskRowGroup(items);
 }
@@ -5161,18 +5161,18 @@ function openFurnitureQuest(id){
  const {f,condition,owned,ready}=q;
  const done=owned||ready;
  const next=done?null:q.locked?['data-quest-guide="progress"',tripCopy('은하계 성장 보기','View galaxy growth')]:furnitureQuestNext(id);
- const status=owned?tripCopy('획득 완료','Collected'):ready?tripCopy('수령 가능','Ready to collect'):tripCopy('미완료','To do');
- const title=tripCopy('획득 퀘스트','Unlock quest');
- storyModal('furniture-quest:'+id,()=>openFurnitureQuest(id),title,`<section class="shelter-memory-card furniture-quest-detail" data-card-surface="card" aria-labelledby="furnitureQuestTitle">
- <div class="furniture-quest-heading">${furnitureArt(id)}<div><h3 data-card-part="title" id="furnitureQuestTitle">${esc(displayCopy(f.name))}</h3><small data-card-part="meta">${status}</small></div><small data-card-part="meta">${done?'1 / 1':'0 / 1'}</small></div>
- ${next?`<button type="button" class="memory-action" data-card-part="action" ${next[0]}><span class="memory-action-copy"><small>${tripCopy('다음 할 일','Next step')}</small><b>${esc(next[1])}</b></span>${uiIcon('next')}</button>`:''}
- <div class="memory-conditions" role="list" aria-label="${tripCopy('획득 조건','Unlock conditions')}"><span role="listitem" class="memory-condition${done?' is-complete':''}"><span>${esc(displayCopy(condition))}</span><small>${done?tripCopy('✓ 완료','✓ Done'):tripCopy('미완료','To do')}</small></span></div>
+ const title=tripCopy('설치물 획득 조건','Furniture requirements');
+ storyModal('furniture-quest:'+id,()=>openFurnitureQuest(id),title,`<section class="shelter-memory-card furniture-quest-detail" data-card-surface="row" aria-labelledby="furnitureQuestTitle">
+ <div class="furniture-quest-heading">${furnitureArt(id)}<div><h3 data-card-part="title" id="furnitureQuestTitle">${esc(displayCopy(f.name))}</h3>
+ ${owned?`<small class="done">${uiIcon('check')}${tripCopy('획득 완료','Collected')}</small>`:''}</div></div>
+ <p class="requirement">${esc(displayCopy(condition))}</p>
+ ${next?`<button type="button" class="button primary full action-large" data-card-part="action" ${next[0]}>${esc(next[1])}</button>`:''}
  ${ready?`<button class="button reward full" data-card-part="action" data-claim-furniture="${id}">${hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store')}</button>`:''}
  </section>`);
  $('.modal-card').classList.add('quest-guide-dialog','furniture-quest-dialog');
 }
 function furnitureMissionRow({f,condition,ready,owned}){
- return `<article id="furniture-mission-${f.id}" tabindex="-1" class="furniture-quest-card${owned?' progress-complete':''}${ready&&!owned?' needs-review':''}">${furnitureArt(f.id)}<div><b data-card-part="title">${f.name}</b><p data-card-part="description">${condition}</p>${!owned&&hasFurnitureSpace(state)&&f.id==='rug'?'<p data-card-part="description">받으면 행성 고리가 은하계에 바로 놓여요.</p>':''}</div>${owned?'<small data-card-part="meta">✓ 완료</small>':ready?`<button data-card-part="action" class="button reward action-compact" data-claim-furniture="${f.id}">${hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store')}</button>`:''}</article>`;
+ return `<article id="furniture-mission-${f.id}" tabindex="-1" class="furniture-quest-card${owned?' progress-complete':''}${ready&&!owned?' needs-review':''}">${furnitureArt(f.id)}<div><b data-card-part="title">${f.name}</b><p data-card-part="description">${condition}</p></div>${owned?'<small data-card-part="meta">✓ 완료</small>':ready?`<button data-card-part="action" class="button reward action-compact" data-claim-furniture="${f.id}">${hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store')}</button>`:''}</article>`;
 }
 function furnitureMissions(quests){
  const ordered=[...quests.filter(q=>q.ready&&!q.owned),...quests.filter(q=>!q.ready&&!q.owned),...quests.filter(q=>q.owned)];
@@ -5411,7 +5411,12 @@ function economyBook(){
 
 function memoryChapterList(index,progress){
  const m=state.roomMemory;
- return `<ol class="growth-timeline" role="list">${ROOM_MEMORY.map((c,i)=>{const read=m.read.includes(i),open=read||i===progress.next&&progress.canRead;return storyStep(open,{title:c.title,label:(i===0?'시작':i===4?'완성':'0'+i)+' · '+(read?'읽음 · 다시 읽기':open?(i===4?'마지막 기억 읽고 장식 받기':'새 기억 읽기'):i<4&&m.unlocked.includes(i)?'행동 완료 · 앞의 기억을 먼저 읽어요':c.condition),available:open,unread:open&&!read,action:`data-memory-chapter="${i+1}" ${index===i?'aria-current="true"':''}`});}).join('')}</ol>`;
+ return `<ol class="growth-timeline" role="list">${ROOM_MEMORY.map((c,i)=>{
+  const read=m.read.includes(i),current=i===progress.next,open=read||current&&progress.canRead;
+  const label=read?null:open?(i===4?tripCopy('읽고 별모빌 받기','Read to get the star mobile'):tripCopy('이어서 읽기','Continue reading'))
+   :current?memoryTask(i)[0]:null;
+  return storyStep(open,{title:c.title,label,available:open,unread:open&&!read,action:`data-memory-chapter="${i+1}" ${index===i?'aria-current="true"':''}`});
+ }).join('')}</ol>`;
 }
 function openMemoryGrowth(){
  const stars=roomResidents(state);
@@ -5436,37 +5441,47 @@ function missionProgress(){
   <div id="roomList" data-compact>${roomListContent()}</div>
  </section>`;
 }
+function memoryTask(step){
+ const t=tripCopy;
+ if(step===1)return [t('별 하나를 Lv.2까지 키우기','Raise a star to Lv.2'),t('별 키우기','Grow a star'),'data-memory-grow'];
+ if(step===2){
+  if(state.roomLevel<3)return [t('은하계 Lv.3부터 설치물을 강화할 수 있어요.','Furniture upgrades unlock at galaxy Lv.3.'),t('은하계 성장 보기','View galaxy growth'),'data-page="shop"'];
+  if(!state.ownedFurniture.length)return [t('강화할 일반 설치물이 필요해요.','Get a regular furnishing to upgrade.'),t('획득 조건 보기','View requirements'),'data-quest-guide="furniture"'];
+  return [t('일반 설치물 하나를 Lv.2로 강화하기','Upgrade one regular furnishing to Lv.2'),t('강화 효과 보기','Preview upgrade'),'data-nari-upgrade="'+esc(state.ownedFurniture[0])+'"'];
+ }
+ return [t('루미에게 모험 귀환 보상 받기','Collect an expedition reward from Lumi'),t('탐험 수첩 열기','Open expedition journal'),'data-open-adventure'];
+}
 function shelterTutorialCard(goal=null){
  const memory=memoryProgress(state);
  if(memory.complete)return '';
+ const t=tripCopy,step=memory.next;
  const conditions=[
-  tripCopy('별 한 마리 Lv.2 달성','Raise a star to Lv.2'),
-  tripCopy('은하계 Lv.3부터 일반 설치물 하나 Lv.2 강화','From galaxy Lv.3, upgrade regular furniture to Lv.2'),
-  tripCopy('루미의 모험 귀환 보상 받기','Collect an expedition return reward')
+  t('별 하나를 Lv.2까지 키우기','Raise a star to Lv.2'),
+  t('일반 설치물 하나를 Lv.2로 강화하기','Upgrade one regular furnishing to Lv.2'),
+  t('루미에게 모험 귀환 보상 받기','Collect an expedition reward from Lumi')
  ];
  const checklist=conditions.map((label,i)=>{
   const done=state.roomMemory.unlocked.includes(i+1);
-  return `<span role="listitem" class="memory-condition${done?' is-complete':''}"><span>${label}</span><small>${done?tripCopy('✓ 완료','✓ Done'):tripCopy('미완료','To do')}</small></span>`;
+  const gate=i===1&&!done&&state.roomLevel<3?t(' · 은하계 Lv.3부터',' · From galaxy Lv.3'):'';
+  return `<span role="listitem" class="memory-condition${done?' is-complete':''}"><span>${label}${gate}</span><small role="img" aria-label="${done?t('완료','Done'):t('남은 조건','Remaining')}">${done?uiIcon('check'):'○'}</small></span>`;
  }).join('');
- let nextAction='';
- if(!memory.complete){
-  const chapter=ROOM_MEMORY[memory.next];
-  const action=memory.canRead
-   ?tripCopy(`〈${chapter.title}〉 읽기`,`Read “${displayCopy(chapter.title)}”`)
-   :conditions[memory.next-1];
-  let target;
-  if(memory.canRead)target=`data-memory-chapter="${memory.next+1}"`;
-  else if(memory.next===1)target='data-memory-grow';
-  else if(memory.next===2)target=state.roomLevel<3?'data-page="shop"':state.ownedFurniture.length?'data-storage-tab="furniture"':'data-quest-guide="furniture"';
-  else target='data-open-adventure';
-  // If the Today recommendation already supplies this action, keep its full context and one CTA.
-  const sameGoal=goal?.action==='memory'||(goal?.action==='upgrade'&&memory.next===2)||!memory.canRead&&goal&&(memory.next===1&&['birth','merge','duplicate','match-stored','match-survey'].includes(goal.action)||memory.next===2&&state.roomLevel<3&&goal.action==='room'||memory.next===3&&goal.action==='adventure');
-  if(!sameGoal)nextAction=`<button type="button" class="memory-action" data-card-part="action" ${target}><span class="memory-action-copy"><small>${tripCopy('다음 할 일','Next step')}</small><b>${esc(action)}</b></span>${uiIcon('next')}</button>`;
- }
- return `<section class="shelter-memory-card mission-section" aria-label="${tripCopy('튜토리얼','Tutorial')}"><button type="button" class="mission-entry memory-overview" data-card-part="action" data-room-memory>
-  <span class="memory-action-copy"><b data-card-part="title">${tripCopy('튜토리얼 이야기 보기','View tutorial stories')}</b></span>
-  ${uiIcon('next')}</button>${nextAction}
-  <div class="memory-conditions" role="list" aria-label="${tripCopy('기억 복원 미션','Memory restoration missions')}">${checklist}</div>
+ const sameGoal=memory.canRead?goal?.action==='memory':goal&&(
+  step===1&&['birth','merge','duplicate','match-stored','match-survey'].includes(goal.action)||
+  step===2&&(goal.action==='upgrade'||state.roomLevel<3&&goal.action==='room')||
+  step===3&&goal.action==='adventure');
+ const [title,button,target]=memory.canRead
+  ?[displayCopy(ROOM_MEMORY[step].title),step===0?t('첫 이야기 읽기','Read first story'):step===4?t('마지막 이야기 읽기','Read final story'):t('이어서 읽기','Continue reading'),`data-memory-chapter="${step+1}"`]
+  :memoryTask(step);
+ const nextAction=sameGoal?'':`<div class="memory-next"><b>${esc(title)}</b>
+  <button type="button" class="button primary full action-large" data-card-part="action" ${target}>${button}</button></div>`;
+ return `<section class="shelter-memory-card mission-section" aria-label="${t('튜토리얼','Tutorial')}">
+  ${nextAction}
+  <button type="button" class="memory-overview" data-card-part="action" data-room-memory>
+   <span>${t('이야기 목록','Story list')}</span><small>${t(memory.read+' / 5편 읽음',memory.read+' / 5 read')}</small>${uiIcon('next')}</button>
+  <details class="memory-guide" data-story-section="guide-memory-conditions">
+   <summary>${t('조각을 모으는 방법','How to collect pieces')}${uiIcon('next')}</summary>
+   <div class="memory-conditions" role="list" aria-label="${t('기억 복원 미션','Memory restoration missions')}">${checklist}</div>
+  </details>
  </section>`;
 }
 function greetReturningStar(star,result){
@@ -5511,24 +5526,17 @@ async function openRoomMemory(index=null){
  const m=state.roomMemory,progress=memoryProgress(state);
  let nextAction='';
  if(!chapter&&!progress.complete&&!progress.canRead){
-  if(progress.next===2){
-   nextAction=state.roomLevel<3?`<button class="button primary full" data-page="shop">${tripCopy('은하계 Lv.3까지 넓히기','Expand to galaxy Lv.3')}</button>`:state.ownedFurniture.length
-    ? '<button class="button primary full" data-storage-tab="furniture">보관함에서 설치물 강화하기</button>'
-    : '<button class="button primary full" data-quest-guide="furniture">설치물 획득 조건 보기</button>';
-  }else if(progress.next===3){
-   nextAction='<button class="button primary full" data-open-adventure>루미의 탐험 수첩 열기</button>';
-  }else{
-   nextAction=`<button class="button primary full" data-memory-grow>${nextGoal(state).action==='birth'?tripCopy('무료로 별 만나기','Meet a star for free'):tripCopy('은하계에서 별 키우기','Raise a star in the galaxy')}</button>`;
-  }
+  const [,label,target]=memoryTask(progress.next);
+  nextAction=`<button class="button primary full action-large" ${target}>${label}</button>`;
  }
  const available=i=>m.read.includes(i)||(i===progress.next&&progress.canRead);
  const move=i=>i>=0&&i<ROOM_MEMORY.length&&available(i)&&`data-memory-chapter="${i+1}"`;
  const content=chapter
   ?`<article class="memory-chapter"><small data-card-part="meta">${index===0?'프롤로그':index===4?'마지막 기억':'기억 '+index}</small><h3>${esc(chapter.title)}</h3>${storyParagraph(chapter.body,firstRead)}${observationNote(memoryPage(index)[2],memoryPage(index)[3])}${result.reward?'<b>✧ 귀가의 별모빌을 받았어요. 은하계에 걸어두었어요.</b>':''}</article>
     ${storyNavigation(tripCopy,move(index-1),move(index+1),tripCopy('작은 쉼터의 기억','Shelter memories'),index+1,ROOM_MEMORY.filter((_,i)=>available(i)).length)}`
-  :`<p class="memory-intro">자라는 온기, 남겨둔 자리, 돌아오는 바람.<br>세 조각을 모아 루미의 별지도를 함께 완성해요.</p><div class="memory-progress"><b>기억 조각 ${progress.pieces} / 3</b><span>읽은 이야기 ${m.read.length} / 5 · ${m.claimed?'복원 완료':'복원 중'}</span></div>
-    ${memoryChapterList(index,progress)}
-    <div class="memory-reward" data-card-surface="card"><b data-card-part="title">완성 보상 · 귀가의 별모빌</b><p data-card-part="description">이 은하계로 돌아오는 친구를 맞이하는 특별 장식이에요. 생산 효과는 없으며, 한 번만 받아요. 은하계를 바꿔도 기억과 장식은 남아요.</p>${m.claimed?`<button data-card-part="action" class="button secondary full" data-memory-decor>${m.placed?'별모빌 잠시 넣어두기':'별모빌 은하계에 걸기'}</button>`:'<small data-card-part="meta">별 Lv.2 · 설치물 Lv.2 · 모험 귀환 보상 수령 후, 다섯 이야기를 차례로 읽으면 받아요.</small>'}</div>${nextAction}`;
+  :`<p class="memory-intro">자라는 온기, 남겨둔 자리, 돌아오는 바람.<br>세 조각을 모아 루미의 별지도를 함께 완성해요.</p><div class="memory-progress"><b>기억 조각 ${progress.pieces} / 3</b><span>${tripCopy(m.read.length+' / 5편 읽음',m.read.length+' / 5 read')}</span></div>
+    ${memoryChapterList(index,progress)}${nextAction}
+    <div class="memory-reward" data-card-surface="row"><b data-card-part="title">완성 보상 · 귀가의 별모빌</b><p data-card-part="description">이 은하계로 돌아오는 친구를 맞이하는 특별 장식이에요. 생산 효과는 없으며, 한 번만 받아요. 은하계를 바꿔도 기억과 장식은 남아요.</p>${m.claimed?`<button data-card-part="action" class="button secondary full" data-memory-decor>${m.placed?'별모빌 잠시 넣어두기':'별모빌 은하계에 걸기'}</button>`:`<small data-card-part="meta">${tripCopy('다섯 편을 차례로 읽으면 받아요.','Read all five chapters in order.')}</small>`}</div>`;
  storyModal(chapter?'memory':'memory-list',()=>openRoomMemory(index),tripCopy('작은 쉼터의 기억 · 튜토리얼','Memories of the little shelter · Tutorial'),`<div class="memory-book">${content}</div>`,null,{key:'memory-list',open:()=>openRoomMemory()});
  $('.modal-card').classList.add('memory-dialog');
  if(result?.reward)celebrateQuest(homecomingMobileArt(),tripCopy('쉼터의 기억 복원 완료','Shelter memories restored'),tripCopy('귀가의 별모빌','Homecoming Star Mobile'),tripCopy('은하계에 걸어 두었어요','Displayed in your galaxy'));

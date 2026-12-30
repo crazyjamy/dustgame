@@ -48,7 +48,7 @@ test('Nari shelter next action precedes mission checklist and furniture rows sha
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const content=source.slice(source.indexOf('function shelterTutorialCard('),source.indexOf('function greetReturningStar'));
  assert.match(content,/data-room-memory/);
- assert.match(content,/<\/button>\$\{nextAction\}\s*<div class="memory-conditions"/);
+ assert.match(content,/\$\{nextAction\}[\s\S]*data-room-memory[\s\S]*<details class="memory-guide"[\s\S]*<div class="memory-conditions"/);
  assert.match(content,/role="listitem"/);
  assert.match(content,/memory\.canRead/);
  const css=readFileSync(new URL('../web/galaxy-theme.css',import.meta.url),'utf8');

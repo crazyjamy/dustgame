@@ -9,7 +9,7 @@ test('status rows and grouped cards preserve their separate surfaces',()=>{
  assert.match(ui,/furnitureMissionRow,rows=>taskRowGroup\(rows,'group'\)/);
  assert.match(ui,/class="sky-missing" data-card-surface="row"/);
  assert.match(ui,/'sky-missing-group','divided','group'/);
- assert.match(ui,/class="memory-reward" data-card-surface="card"/);
+ assert.match(ui,/class="memory-reward" data-card-surface="row"/);
  assert.match(ui,/class="offline-policy" data-card-surface="surface"/);
  assert.match(ui,/class="shelf-growth"><h3 data-card-part="title"/);
  assert.match(ui,/class="empty-storage".*<p data-card-part="description">/);

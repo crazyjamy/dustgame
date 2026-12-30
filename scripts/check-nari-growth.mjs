@@ -80,7 +80,7 @@ try{
   await click('#roomQuestGuide');
   await show('upgrade');
   await check('upgrade');
-  assert.equal(await card.locator('.step-done').count(),2);
+  assert.match(await card.locator('.quest-preview').innerText(),/100/);
   await click('[data-nari-upgrade=rug]');
   const upgrade=page.locator('#storagePanel [data-upgrade-furniture=rug]');
   await upgrade.waitFor();

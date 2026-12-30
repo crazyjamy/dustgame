@@ -17,13 +17,14 @@ function checkpoints(labels,done,t,esc){
  return `<ol class="quest-path">${steps.join('')}</ol>`;
 }
 
-function supplies(needs,copy,esc){
+function supplies(needs,copy,esc,t){
  const items=needs.map(n=>{
   const name=copy(ingredients[n.key].find(item=>item.id===n.id).name);
-  const status=Math.min(n.have,n.need)+'/'+n.need;
+  const count=Math.min(n.have,n.need)+'/'+n.need;
+  const status=n.missing?t(n.missing+'개 부족',n.missing+' more'):count;
   return `<li class="${n.missing?'needs-item':'has-item'}">
    <span>${icon(n.id)}${n.missing?'':uiIcon('check')}</span>
-   <b>${esc(name)}</b><small>${status}</small></li>`;
+   <b>${esc(name)}</b><small title="${count}">${status}</small></li>`;
  });
  return `<ul class="quest-supplies">${items.join('')}</ul>`;
 }
@@ -44,12 +45,9 @@ export function growthView(state,goal,t,copy,esc,art){
  if(goal.action==='discover')view.kicker=t('추천하는 별','Suggested star');
  const prize=(image,label,name)=>`<div class="quest-preview"><span aria-hidden="true">${image}</span><div><small>${label}</small><b>${esc(name)}</b></div></div>`;
  if(goal.needs){
-  view.path=supplies(goal.needs,copy,esc);
-  const missing=goal.needs.find(n=>n.missing);
-  if(!goal.full&&missing){
-   const name=copy(ingredients[missing.key].find(item=>item.id===missing.id).name);
-   view.hint=t(name+' '+missing.missing+'개가 더 필요해요.','You need '+missing.missing+' more · '+name);
-  }
+  view.path=supplies(goal.needs,copy,esc,t);
+  // Keep capacity warnings, but don't repeat a shortage already shown on each item.
+  if(!goal.full&&!goal.storeNew&&goal.needs.some(n=>n.missing))view.hint='';
  }else if(goal.action==='galaxy-story'){
   view.kicker=t('은하계 성장 이야기','Galaxy story');
   view.hint='';
@@ -63,9 +61,8 @@ export function growthView(state,goal,t,copy,esc,art){
   view.cta=t('이야기 읽기','Read story');
   view.prize=prize(art.ornament(chapter.level),ready?t('받을 보상','Ready to claim'):t('이야기 보상','Story reward'),copy(chapter.reward));
  }else if(goal.action==='upgrade'){
-  view.path=checkpoints([t('설치물 보유','Owned'),t('비용 준비','Gold ready'),t('강화','Upgrade')],2,t,esc);
   view.hint='';
-  view.prize=prize(art.furniture(goal.item),t('강화 비용 · '+goal.price+'골드','Upgrade · '+goal.price+' gold'),t('쉼터의 기억 조각 해금','Unlock a shelter memory piece'));
+  view.prize=prize(art.furniture(goal.item),t('강화 비용 · '+goal.price+'골드','Upgrade · '+goal.price+' gold'),t('쉼터의 기억 조각을 얻어요','Unlock a shelter memory piece'));
  }else if(goal.action==='memory'||goal.action==='read'){
   view.path=chapters(goal,t);
   view.hideMeter=true;

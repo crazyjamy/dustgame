@@ -997,7 +997,7 @@ button.decor {padding:0;border:0;background:transparent;color:inherit}
 #modal .star-detail .copy-identity { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
 #modal .star-detail .copy-identity small { margin: 0; }
 #modal .star-detail .copy-row > .copy-action { background: var(--color-glass-surface, var(--color-surface-inset)); color: var(--color-text-primary); }
-#modal .star-detail .copy-row > .primary { background: var(--color-glass-action); color: #fff; }
+#modal .star-detail .copy-row > .primary { background: var(--color-glass-action); color: var(--color-button-on-primary); }
 
 .portrait-status { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); }
 .pet-portrait { --gaze-x: 0px; --gaze-y: 0px; }

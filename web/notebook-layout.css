@@ -432,7 +432,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 .nari-track li.is-done::after {border-inline-start-style:solid;border-color:var(--color-quest-mint)}
 .nari-track li .ui-icon {width:16px;height:16px}
 .nari-track li.is-next {color:var(--color-text-primary);font-weight:var(--type-weight-bold)}
-.nari-track li.is-next > span {background:var(--color-action-primary);color:var(--color-text-primary)}
+.nari-track li.is-next > span {background:var(--color-action-primary);color:var(--color-action-on-primary)}
 .nari-track li small {margin-inline-start:auto;color:var(--color-primary-fixed);font-size:var(--type-metadata)}
 .nari-prize > div {display:flex;gap:var(--space-action);align-items:center}
 .nari-prize > div > div {display:grid;gap:var(--space-caption)}

@@ -78,6 +78,8 @@
 .star-stages > div,.star-materials > div {display:flex;align-items:center;flex-direction:column;gap:var(--space-caption);padding:var(--space-related) 0;text-align:center;overflow-wrap:anywhere}
 .star-stages .current {background:var(--color-surface-raised);border-radius:var(--radius-card);color:var(--color-action-primary)}
 #modal .star-stages .dust-art {width:min(100%,52px);margin:0}
+/* 아직 못 간 단계는 그림만 흐리게 하고, 이름과 레벨은 읽히게 둔다. */
+.star-stages .unseen {opacity:1;filter:none;color:var(--color-text-secondary)}
 .star-stages .unseen .dust-art {filter:grayscale(1);opacity:.4}
 .star-stages span {font-size:var(--text-body);line-height:var(--line-height-150)}
 .star-stages small,.star-materials span {font-size:var(--type-metadata);line-height:var(--line-height-150)}

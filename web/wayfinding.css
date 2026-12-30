@@ -48,3 +48,31 @@
 }
 /* 같은 줄에 행동 링크가 있으면 줄 자체의 화살표는 숨겨 화살표를 하나만 둔다. */
 #modal .star-favorite-group.has-inline-action > .star-link > .ui-icon:last-child { display: none; }
+
+/* Detail, previous screen, page navigation and external links use the same action size. */
+:is(#main#main,#modal#modal,#startup,body) svg.ui-icon[data-icon]:is([data-icon="next"],[data-icon="previous"],[data-icon="pageNext"],[data-icon="pageBack"],[data-icon="arrow"],[data-icon="more"]) {
+  width:var(--size-icon-default);height:var(--size-icon-default);flex:0 0 var(--size-icon-default);
+  vertical-align:middle;
+}
+:is(#main#main,#modal#modal) :is(details > summary,button[aria-expanded]) > .ui-icon[data-icon="next"]:last-child {transform:rotate(90deg)}
+:is(#main#main,#modal#modal) :is(details[open] > summary,button[aria-expanded=true]) > .ui-icon[data-icon="next"]:last-child {transform:rotate(-90deg)}
+/* Same 24-unit path as uiIcon('next') for text links with CSS-generated affordances. */
+:is(#modal, .postcard-controls) .select-field::after,
+:is(#main,#modal) .text-button.detail-link::after {
+  width:var(--size-icon-default);height:var(--size-icon-default);border:0;transform:none;
+  background:currentColor;
+  mask:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m9 18 6-6-6-6' stroke='black' fill='none' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+:is(#modal, .postcard-controls) .select-field::after {
+ inline-size:var(--size-icon-default);block-size:var(--size-icon-default);rotate:90deg;
+ inset-block-start:calc(50% - var(--size-icon-default) / 2);
+ inset-inline-end:var(--space-related);
+}
+
+@supports (appearance:base-select) {
+ :is(#modal,.postcard-controls) .select-field > select::picker-icon {display:none}
+ :is(#modal,.postcard-controls) .select-field::after {display:block;z-index:1}
+ :is(#modal,.postcard-controls) .select-field:has(select:open)::after {rotate:-90deg}
+ :is(#modal,.postcard-controls) .select-field > select {padding-inline-end:calc(var(--size-icon-default) + var(--space-action))}
+}

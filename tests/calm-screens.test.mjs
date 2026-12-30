@@ -15,7 +15,7 @@ test('the starlight window keeps only observed constellations; trips and the cal
 test('the gold timer is a label, and the growth and gold guide stays in settings',()=>{
  const income=body('function selectedIncome(','function updateGoldUI(');
  assert.doesNotMatch(income,/<button|data-economy/);assert.match(income,/role="img"/);
- assert.match(ui,/settingsAction\('gold','성장과 골드 안내','data-economy','arrow'\)/);
+ assert.match(ui,/settingsAction\('gold','성장과 골드 안내','data-economy','next'\)/);
  assert.equal(english('12초 뒤 골드'),'Gold in 12s');
  assert.equal(english('8 골드 받기 가능'),'8 gold ready to collect');
 });

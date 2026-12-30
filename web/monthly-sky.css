@@ -540,12 +540,12 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
  min-inline-size:0;
 }
 #modal .sky-planner :is(h3,h4,p),#modal .sky-plan-detail :is(h3,p),#modal .sky-selected-records h3 {margin:0}
-.sky-plan-recommended {display:grid;gap:var(--space-caption);padding:var(--space-panel);min-inline-size:0;}
-.sky-plan-recommended > small {color:var(--color-text-secondary);font-size:var(--text-meta);}
+.sky-plan-recommended {display:grid;min-inline-size:0;}
+.sky-plan-recommended > small {color:var(--color-quest-mint);font-size:var(--text-meta);}
 .sky-plan-disclosure[open] {display:grid;gap:var(--space-action);}
-.sky-plan-filters {display:grid;gap:var(--space-caption);min-inline-size:0;}
-.sky-plan-filters .select-field {margin:0;min-inline-size:0;}
-.sky-plan-filters select {max-inline-size:100%;min-block-size:var(--size-reading-target);}
+.sky-plan-filters {display:flex;gap:var(--space-related);flex-wrap:wrap;align-items:center;min-inline-size:0;}
+.sky-plan-filters .select-field {margin:0;min-inline-size:0;flex:1 1 7rem;}
+.sky-plan-filters select {width:100%;text-overflow:ellipsis;max-inline-size:100%;min-block-size:var(--size-reading-target);}
 .sky-plan-filters .sky-weekend-filter {display:flex;align-items:center;gap:var(--space-related);min-block-size:var(--size-reading-target);}
 .sky-weekend-filter input {accent-color:var(--color-brand-primary);}
 .sky-plan-region {display:grid;gap:var(--space-related);min-inline-size:0;}
@@ -589,3 +589,23 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 .distant-chooser { display:grid; gap:var(--space-related); min-inline-size:0; }
 .distant-tiles + .trip-star-choice { margin-block-start:var(--space-action); }
 #modal .distant-more { display:block; margin-inline:auto; min-block-size:var(--size-reading-target); }
+
+/* Keep dates aligned even when the English name wraps. */
+#modal #skyPlanner .sky-plan-row {gap:var(--space-related);padding:var(--space-related) 0;background:transparent;border-radius:var(--radius-flat)}
+#skyPlanner .sky-plan-row > span {gap:var(--space-caption)}
+#skyPlanner .sky-plan-stats,#skyPlanner .sky-plan-stats span {
+ display:flex;align-items:center;gap:var(--space-caption);font-variant-numeric:tabular-nums;
+}
+#skyPlanner .sky-plan-stats {gap:var(--space-action);flex-wrap:wrap}
+#skyPlanner .sky-plan-stats .ui-icon {width:var(--size-icon-small);height:var(--size-icon-small)}
+#skyPlanner .sky-plan-row :is(time,.sky-no-date) {max-width:40%;font-size:var(--type-metadata);color:var(--color-text-secondary);text-align:end}
+#skyPlanner .sky-plan-row time.is-today {color:var(--color-quest-mint)}
+#skyPlanner .sky-weekend-filter {font-size:var(--text-label);white-space:nowrap}
+#modal #skyPlanner [data-sky-more] {display:flex;align-items:center;justify-content:center;gap:var(--space-related);min-height:var(--size-action-large);width:100%;margin:0;background:transparent}
+#skyPlanner [data-sky-more] small {color:var(--color-text-secondary)}
+
+#modal #skyPlanner :is(.sky-plan-region,.sky-plan-rows) {padding:0;margin:0;background:transparent;box-shadow:none}
+#modal #skyPlanner [data-first-sky] {display:flex;align-items:center;justify-content:center;gap:var(--space-related);margin:var(--space-related) 0 0;min-height:var(--size-action-large)}
+#modal #skyPlanner .sky-plan-region h4 {margin-block-start:var(--space-panel);font-size:var(--text-body)}
+#modal #skyPlanner .sky-plan-filters {margin:0}
+#modal #skyPlanner :is([data-sky-more],.sky-plan-row):is(:hover,:focus-visible) {background:var(--color-surface-hover)}

@@ -41,7 +41,7 @@
 .gl-studio .gl-name small{display:block;font-size:var(--type-metadata);font-weight:var(--type-weight-regular);color:var(--color-text-secondary)}
 .gl-options [data-equipped=true] small{color:var(--color-success-text)}
 .gl-options [aria-pressed=true]::before{content:"";position:absolute;inset:0;border:2px solid var(--color-action-primary);border-radius:inherit;z-index:1}
-.gl-options [aria-pressed=true]::after{content:"✓";position:absolute;top:var(--space-related);right:var(--space-related);background:var(--color-action-primary);color:var(--color-action-on-primary);font-weight:var(--type-weight-heavy);width:var(--size-icon-default);line-height:var(--size-icon-default);text-align:center;border-radius:var(--radius-circle)}
+.gl-options .gl-selected{position:absolute;z-index:1;top:var(--space-related);right:var(--space-related);width:var(--size-icon-default);height:var(--size-icon-default);border-radius:var(--radius-circle);color:var(--color-action-on-primary);background:var(--color-action-primary);pointer-events:none}
 .gl-wallet{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-caption)}
 .gl-wallet{margin-top:var(--space-caption);font-size:var(--type-metadata);font-variant-numeric:tabular-nums}
 .gl-wallet [data-short=true]{color:var(--color-error-text)}

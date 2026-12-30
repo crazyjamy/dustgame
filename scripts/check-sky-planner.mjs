@@ -43,7 +43,15 @@ async function check(width,locale){
   assert.ok(await p.locator('.sky-plan-rows button:focus').count());
   await p.selectOption('#skyPlanFilter','available');
   await p.selectOption('#skyPlanFilter','all');
+  const boxInput=p.locator('#skyPlanWeekend');
+  const checkMark=planner.locator('.choice-check [data-icon="check"]');
+  assert.equal(await checkMark.isVisible(),false);
+  await boxInput.press('Space');
+  await checkMark.waitFor();
+  assert.equal(await boxInput.isChecked(),true);
+  await boxInput.press('Space');
   await p.check('#skyPlanWeekend');
+  await checkMark.waitFor();
   await top();await snap('weekend');
   assert.ok(await p.isChecked('#skyPlanWeekend'));
   await row.click();await p.waitForSelector('.sky-story-detail');

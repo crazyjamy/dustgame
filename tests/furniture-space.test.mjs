@@ -66,6 +66,7 @@ test('Korean and English controls keep storage, removal and the mobile available
   assert.match(ui.shelfHeader('a','',false,'data-trip-place="0"',1),/disabled/);
   assert.doesNotMatch(ui.shelfHeader('a','',true,'data-furniture="rug"',2),/disabled/);
   assert.doesNotMatch(ui.shelfHeader('a','',false,'data-memory-decor'),/disabled/);
+  assert.match(ui.furnitureMissionRow({f:{id:'rug'},owned:true}),/data-icon="check"/);
   assert.ok(ui.furnitureMissionRow({f:{id:'rug'},ready:true}).includes(lang==='ko'?'받아서 보관':'Claim and store'));
  }
 });

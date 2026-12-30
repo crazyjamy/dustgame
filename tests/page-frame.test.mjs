@@ -19,3 +19,9 @@ test('화면 탭은 page-tabs 하나로 그리고 아이콘을 넣지 않는다'
  for(const id of ['collection-tab-','storage-tab-','shop-tab-']){const at=src.indexOf('<button id="'+id);assert.doesNotMatch(src.slice(at,src.indexOf('</button>',at)),/uiIcon/);}
  assert.match(read('card-surfaces.css'),/\[data-disclosure="card"\]\[data-disclosure\] > summary \{ min-block-size: 3\.5rem; \}/);
 });
+test('상점도 탭이 맨 위이고 확장·모아 카드는 은하계 꾸미기 탭 안에 있다',()=>{
+ const src=read('dust.mjs'),shop=src.slice(src.indexOf('function renderShop(){'),src.indexOf('function renderHeader('));
+ assert.match(shop,/return `<div class="page-tabs collection-tabs shop-tabs"/);
+ assert.match(shop,/shopTab==='furniture'\?`\$\{shopGalaxyCard\(room,next\)\}\$\{fairyShopCard\(\)\}\$\{studioCover\(\)\}/);
+ assert.match(src,/if\(b\.dataset\.page==='shop'&&!b\.closest\('\.navigation'\)\)shopTab='furniture';/);
+});

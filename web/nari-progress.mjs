@@ -47,6 +47,11 @@ export function growthView(state,goal,t,copy,esc,art){
   view.buttonIcon='story';
   view.cta=t('읽기','Read');
  }
+ if(goal.observations)view.kicker=t('마지막 관측','Final observations');
+ if(goal.action==='galaxy-complete'){
+  view.kicker=t('은하계 Lv.'+state.roomLevel+' · 성장 완료','Galaxy Lv.'+state.roomLevel+' · Complete');
+  view.buttonIcon='story';
+ }
  if(goal.action==='discover')view.kicker=t('추천하는 별','Suggested star');
  const prize=(image,label,name)=>`<div class="quest-preview"><span aria-hidden="true">${image}</span><div><small>${label}</small><b>${esc(name)}</b></div></div>`;
  if(goal.needs){

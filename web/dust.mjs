@@ -7033,14 +7033,14 @@ function canSendTo(pet,d){
 function returnNextAction(i,traveler,credited,progress,skyTarget){
  const j=journal(state),d=destinations[i];
  const craft=j.blueprints[i]&&!j.crafted[i]&&j.stock[i]>=recipeQuantity;
- const action=(attr,label)=>({attr,label});
+ const action=(attr,label,icon)=>({attr,label,icon});
  if(credited?.opened&&progress){
   const episode=progress.opened,title=credited.story.episodes?.[episode-1]?.[0];
   const label=title?tripCopy(episode+'화 〈'+title+'〉 읽기','Read episode '+episode+' · '+displayCopy(title)):tripCopy('별자리 이야기 읽기','Read constellation story');
-  return {main:action(`data-month-origin="${skyTarget?'window':'calendar'}" data-month-read="${credited.story.id}-${progress.opened-1}"`,label)};
+  return {main:action(`data-month-origin="${skyTarget?'window':'calendar'}" data-month-read="${credited.story.id}-${progress.opened-1}"`,label,'story')};
  }
  if(craft)return {materialHint:tripCopy(d.furniture+'를 만들 재료가 모였어요.','You have enough material to make '+displayCopy(d.furniture)+'.')};
- if(!j.blueprints[i])return {main:action(`data-trip-design="${i}"`,tripCopy('도안 단서 보기','View design clue'))};
+ if(!j.blueprints[i])return {main:action(`data-trip-design="${i}"`,tripCopy('도안 단서','Design clue'),'detail')};
  if(!j.crafted[i]){
   const missing=recipeQuantity-j.stock[i];
   const materialHint=tripCopy(d.furniture+' 제작까지 '+d.material+' '+missing+'개 남았어요.',displayCopy(d.furniture)+' needs '+missing+' more '+displayCopy(d.material)+'.');
@@ -7560,7 +7560,7 @@ document.addEventListener('click',async e=>{
      <progress aria-label="${tripCopy('이야기 진행률','Story progress')}" max="5" value="${progress.credits}"></progress>
     </div>`:''}
     ${next.main||next.hint?`<div class="trip-return-actions" data-card-part="actions" data-story-list-origin="sky-expedition">
-     ${next.main?`<button class="button primary full action-large" data-card-part="action" ${next.main.attr}>${esc(next.main.label)}</button>`:''}
+     ${next.main?`<button class="button primary full action-large" data-card-part="action" ${next.main.attr}>${next.main.icon?uiIcon(next.main.icon):''}${esc(next.main.label)}</button>`:''}
      ${next.hint?`<p data-card-part="description">${esc(next.hint)}</p>`:''}
     </div>`:''}
    </section>`,()=>{

@@ -62,7 +62,8 @@ test('explicit action size variants preserve shared colors and touch targets',()
  assert.match(source,/action-large" data-trip-start/);
  assert.match(source,/action-large" data-trip-collect/);
  assert.match(source,/action-compact" data-claim-wish/);
- assert.match(source,/action-compact" data-card-part="action" data-buy-material/);
+ assert.match(source,/function materialPurchase[^]*?action-compact" data-card-part="action" \$\{attr\}/);
+ for(const hook of ['data-buy-material','data-trip-buy'])assert.ok(source.split('\n').some(line=>line.includes('materialPurchase(')&&line.includes(hook)));
  assert.match(source,/action-compact" data-take-out/);
 });
 test('repeated task and storage rows share surfaces with token spacing',()=>{

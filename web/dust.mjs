@@ -1,4 +1,4 @@
-import {paymentLabel} from './price-label.mjs?v=public-growth35-20261215';
+import {paymentLabel,priceLabel} from './price-label.mjs?v=public-growth35-20261215';
 import {postcardSignature,sentBy} from './postcard-sender.mjs?v=public-growth35-20261215';
 import {speechMemory,greetingLine} from './room-speech.mjs?v=public-growth35-20261215';
 import {skyPage,convertSky,backupSky,shownStars,skyCamera,propPage,worldPoint} from './one-sky.mjs?v=public-growth35-20261215';
@@ -641,7 +641,7 @@ function mixAction(check,quote,count){
  if(mixFull())return state.roomLevel<ROOMS.length?main('data-open-rooms',tripCopy('성장 지도 보기','View growth map')):main('data-open-storage',tripCopy('보관함 보기','View storage'));
  if(quote){
   const missing=quote.needs.reduce((n,item)=>n+item.missing,0),lack=quote.total-state.sparkles;
-  return lack>0?main('data-guide-pet',sparkleTask().cta):main(`data-bundle="${esc(JSON.stringify(quote))}"`,tripCopy('부족한 재료 '+missing+'개 구매 · 반짝이 '+quote.total,'Buy '+missing+' missing · '+quote.total+' sparkles'));
+  return lack>0?main('data-guide-pet',sparkleTask().cta):main(`data-bundle="${esc(JSON.stringify(quote))}"`,paymentLabel('sparkle',quote.total,state.sparkles,tripCopy('부족한 재료 '+missing+'개 구매','Buy '+missing+' missing items'),tripCopy));
  }
  // 은하계가 차 있으면 새 별은 보관함으로 가므로 이 창에서 바로 만난다.
  if(!hasHomeSpace(state))return main(`id="summon" ${check.ok?'':'disabled'}`,count?tripCopy('조합하기','Combine'):tripCopy('랜덤으로 만나기','Meet a surprise star'));
@@ -2922,7 +2922,7 @@ function updateShopMoa(){
 }
 function fairyShopCard(){
  if(state.fairyOwned)return '';
- return `<section class="fairy-shop-card" data-card-surface="card"><div class="fairy-portrait">${icon('fairy')}</div><div><h2 data-card-part="title">골드 모으는 요정, 모아</h2><span class="effect-badge">골드 한 번에 수령</span></div><button class="button primary" data-card-part="action" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>반짝이 ${FAIRY_PRICE}개 · 요정 데려오기</button></section>`;
+ return `<section class="fairy-shop-card" data-card-surface="card"><div class="fairy-portrait">${icon('fairy')}</div><div><h2 data-card-part="title">골드 모으는 요정, 모아</h2><span class="effect-badge">골드 한 번에 수령</span></div><button class="button primary" data-card-part="action" id="buyFairy" ${state.sparkles<FAIRY_PRICE?'disabled':''}>${paymentLabel('sparkle',FAIRY_PRICE,state.sparkles,tripCopy('모아 영입','Invite Moa'),tripCopy)}</button></section>`;
 }
 
 function setSpeechAnchor(el,x,y){if(el.dataset.roomItem==='dust'){el.style.setProperty('--room-x',x+'cqw');el.dataset.speechBelow=String(speechBelow(y,!!$('.birth-slot')));}}
@@ -6088,7 +6088,7 @@ function ornamentControls(id,level,detail=false,upgrade='',shelf=false){
 function ornamentPrice({material,cost,gold,stock}){
  const destination=destinations[material];
  const name=displayCopy(destination.material);
- const price=tripCopy(name+' '+cost+'개 · '+gold+'골드',name+' × '+cost+' · '+gold+' gold');
+ const materialCost=tripCopy(name+' '+cost+'개',name+' × '+cost);
  const remaining=tripCopy('제작 후 재료 '+(stock-cost)+'개 · '+(state.gold-gold).toLocaleString('ko')+'골드',
   'After crafting · '+(stock-cost)+' left · '+(state.gold-gold).toLocaleString('en')+' gold');
  const missing=[];
@@ -6103,7 +6103,7 @@ function ornamentPrice({material,cost,gold,stock}){
   hint+=tripCopy('제작 후 '+(stock-cost)+'개 남아요. '+destination.furniture+' 제작에는 3개가 필요해요.',
    (stock-cost)+' left after crafting. '+displayCopy(destination.furniture)+' needs 3.');
  }
- return `<p data-card-part="description">${esc(price)}</p>
+ return `<p data-card-part="description">${esc(materialCost)} · ${priceLabel('gold',gold,tripCopy)}</p>
   ${hint?`<p class="ornament-hint">${esc(hint)}</p>`:`<p data-card-part="meta">${esc(remaining)}</p>`}`;
 }
 function ornamentRow(id,level,selected,option){
@@ -6112,8 +6112,8 @@ function ornamentRow(id,level,selected,option){
  const label=active?tripCopy('장착 중','Equipped'):owned?tripCopy('무료로 장착','Equip for free'):tripCopy('제작하고 장착','Craft and equip');
  return `<div class="variant-preview" data-card-surface="row">
   ${furnitureArt(id,level,choice)}
-  <div><h3 data-card-part="title">${esc(name)}</h3>${owned?'':ornamentPrice(option)}</div>
-  <button type="button" class="button secondary full ${available&&!active?'action-accent':''}" data-variant-choice="${choice}" aria-label="${esc(name+' · '+label)}" ${active||!available?'disabled':''}>${label}</button>
+  <div id="variant-info-${choice}"><h3 data-card-part="title">${esc(name)}</h3>${owned?'':ornamentPrice(option)}</div>
+  <button type="button" class="button secondary full ${available&&!active?'action-accent':''}" data-variant-choice="${choice}" aria-describedby="variant-info-${choice}" aria-label="${esc(name+' · '+label)}" ${active||!available?'disabled':''}>${label}</button>
  </div>`;
 }
 function showDesign(id){

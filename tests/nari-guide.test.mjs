@@ -72,3 +72,31 @@ test('After the first journey even an unfunded expansion opens the map for both 
  assert.match(html,/data-quest-guide="progress"/);
  assert.doesNotMatch(html,/data-guide-pet/);
 });
+
+test('Nari back follows expansion, reading and claim across cards and closed groups',()=>{
+ const state={roomLevel:9};
+ const position=vm.runInNewContext(part('nariPosition','revealNariAction')+'nariPosition',{state,CSS:{escape:s=>s}});
+ const control=(goal,dataset={})=>({dataset,closest:s=>s==='#goalPanel'?{querySelectorAll:()=>[]}:s==='[data-goal]'?{dataset:{goal}}:null});
+ const room={closest:()=>null},chapter={closest:()=>null},summary={};
+ const buttons=new Map([['[data-goal="room"] button',room]]);
+ const panel={querySelector:s=>buttons.get(s)};
+ const back=position(control('room'));
+ assert.equal(back(panel),room);
+ state.roomLevel=10;
+ buttons.set('[data-goal="room-chapter"] button',chapter);
+ assert.equal(back(panel),chapter);
+ buttons.delete('[data-goal="room-chapter"] button');
+ buttons.set('[data-room-reward="10"]',{closest:()=>({querySelector:()=>summary})});
+ assert.equal(position(control('room-chapter',{roomStory:'10'}))(panel),summary);
+ buttons.delete('[data-room-reward="10"]');
+ buttons.set('[data-goal="galaxy-story"] button',chapter);
+ assert.equal(position(control('room-chapter',{roomReward:'10'}))(panel),room);
+});
+test('Nari only scrolls the dialog when the restored action is outside its viewport',()=>{
+ const reveal=vm.runInNewContext(part('revealNariAction','rememberStoryParent')+'revealNariAction');
+ const body={scrollTop:100,clientHeight:400,getBoundingClientRect:()=>({top:50,bottom:450})};
+ const show=(top,bottom)=>reveal({closest:s=>s==='.modal-body'?body:null,getBoundingClientRect:()=>({top,bottom})});
+ show(100,144);assert.equal(body.scrollTop,100);
+ show(430,474);assert.equal(body.scrollTop,124);
+ show(10,54);assert.equal(body.scrollTop,84);
+});

@@ -50,11 +50,20 @@ try{
    if(locale==='en')assert.doesNotMatch(label,/[가-힣]/);
    console.log(width,label.replaceAll('\n',' '));
   };
+  const focused=async selector=>{
+   await page.locator(selector+':focus').waitFor({timeout:2500});
+   const visible=await page.locator(selector+':focus').evaluate(b=>{
+    const box=b.getBoundingClientRect(),body=b.closest('.modal-body').getBoundingClientRect();
+    return box.top>=body.top-1&&box.bottom<=body.bottom+1;
+   });
+   assert.ok(visible,selector);
+  };
   await click('#beginPlaying');
   await click('#roomQuestGuide');
   await show('galaxy-story');
   await click('#goalPanel [data-room-story="9"]');
   await click('[data-story-back]');
+  await focused('.nari-deck:not([open]) > summary');
   await show('room');
   assert.equal(await page.locator('[data-goal="galaxy-story"]').count(),0);
   await click('[data-goal="room"] button');
@@ -68,9 +77,11 @@ try{
   assert.equal(paid.gold,state.gold-ROOMS[9].goldCost);
   assert.equal(paid.sparkles,0);
   await click('[data-story-back]');
+  await focused('[data-goal=room-chapter] button');
   await show('room-chapter');
   await click('#goalPanel [data-room-story="10"]');
   await click('[data-story-back]');
+  await focused('[data-goal=room-chapter] button');
   await show('room-chapter');
   assert.equal(await page.locator('#goalPanel [data-room-reward="10"]').count(),1);
   await show('room');

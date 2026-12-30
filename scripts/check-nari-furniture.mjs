@@ -70,6 +70,7 @@ try{
   await click('[data-goal=furniture-goal] button');
   await page.locator('#furnitureQuestTitle').waitFor();
   await click('#modal [data-story-back]');
+  await page.locator('.nari-deck[open] [data-goal=furniture-goal] button:focus').waitFor({timeout:2500});
   await click('[data-goal=clue] [data-recipe=soot]');
   await click('#glowTrigger.is-ready');
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).dusts.length===2);

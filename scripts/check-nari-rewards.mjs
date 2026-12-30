@@ -81,6 +81,9 @@ try{
   assert.equal(await claim.count(),1);
   await claim.evaluate(b=>{b.click();b.click()});
   await capture('ornament');
+  assert.equal(await page.locator('.nari-deck[open]').count(),1);
+  assert.equal(await page.locator('#goalPanel [data-room-reward="10"]').count(),0);
+  await page.locator('#goalPanel [data-goal=room] button:focus').waitFor({timeout:2000});
   assert.equal((await read()).materials.essence.spark,amount+3);
   await check('last');
   const last=page.locator('.nari-current-goal [data-memory-chapter="5"]');

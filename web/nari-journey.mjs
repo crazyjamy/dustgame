@@ -93,6 +93,10 @@ export function celebrateQuest(art,label,title,detail,sparkles=0,mission){
  }
  document.body.append(layer);
  const remove=()=>layer.remove();
+ // Dismissing the receipt should not blur the next action behind it.
+ layer.addEventListener('pointerdown',event=>{
+  if(document.activeElement?.closest('#goalPanel'))event.preventDefault();
+ });
  layer.addEventListener('click',remove,{once:true});
  const timing=getComputedStyle(layer);
  const hold=motionMs(timing,'duration-extra-long4')+motionMs(timing,'duration-long2');

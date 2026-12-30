@@ -100,3 +100,12 @@ test('Nari only scrolls the dialog when the restored action is outside its viewp
  show(430,474);assert.equal(body.scrollTop,124);
  show(10,54);assert.equal(body.scrollTop,84);
 });
+
+test('Matching story buttons reference their own goal heading',()=>{
+ const goals=['read','memory'].map(action=>({action,title:action,cta:'Read story'}));
+ const html=render(goals[0],{},{},goals);
+ for(const [i,goal] of goals.entries()){
+  assert.match(html,new RegExp('<h3 id="nari-title-'+i+'"[^>]*>'+goal.title+'</h3>'));
+  assert.match(html,new RegExp('<button aria-describedby="nari-title-'+i+'"[^>]*>Read story</button>'));
+ }
+});

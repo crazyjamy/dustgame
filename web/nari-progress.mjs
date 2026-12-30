@@ -49,7 +49,7 @@ export function growthView(state,goal,t,copy,esc,art){
   // Keep capacity warnings, but don't repeat a shortage already shown on each item.
   if(goal.materialHint){
    view.hint=goal.storeNew?goal.description+' '+goal.materialHint:goal.materialHint;
-  }else if(!goal.full&&!goal.storeNew&&goal.needs.some(n=>n.missing))view.hint='';
+  }else if(!goal.full&&!goal.storeNew&&(goal.action==='clue'||goal.needs.some(n=>n.missing)))view.hint='';
   if(goal.finishes){
    const theme=goal.finishes;
    view.prize=prize(art.theme(theme.id),esc(copy(theme.name))+t(' 완성 보상',' · Theme reward'),copy(theme.reward));

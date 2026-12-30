@@ -2433,7 +2433,6 @@ document.addEventListener('click',async e=>{if(Date.now()<suppressRoomClickUntil
  const deck=b.closest('.nari-deck');
  deck.open=false;
  deck.querySelector('summary').focus({preventScroll:true});
- deck.scrollIntoView({block:'nearest'});
 }else if(b.dataset.nariUpgrade||b.dataset.nariPlace){
  openNariShelf(b.dataset.nariUpgrade||b.dataset.nariPlace,!!b.dataset.nariUpgrade);
 }else if(b.dataset.claimWish){const before=structuredClone(state);const r=claimWish(state,Number(b.dataset.claimWish));if(r.ok){if(!await saveReward(before,'nari'))return;guides.signal('mission',performance.now(),'wish');const place=wishClaims().indexOf(b);refreshDailyWishes(Number(b.dataset.claimWish));toast(tripCopy(`반짝이 ${r.amount}개를 받았어요.`,`Collected ${r.amount} sparkles.`),'sparkle');uncoverClaim(place);}else{updateGoalUI();toast(r.message);}}else if(b.dataset.placeWish)placeForWish(Number(b.dataset.placeWish),Number(b.dataset.wishDay));else if(b.hasAttribute('data-open-rooms')){openRooms();}else if(b.dataset.roomStory)readFromStoryRow(b,()=>roomStory(Number(b.dataset.roomStory)-1));else if(b.dataset.claimFurniture)receiveFurniture(b.dataset.claimFurniture);else if(b.dataset.upgradeFurniture){const snapshot=structuredClone(state),r=upgradeFurniture(state,b.dataset.upgradeFurniture);if(!r.ok)return toast(r.message);if(!await save(true)){state=snapshot;return toast(tripCopy('저장하지 못했어요.','Could not save.'));}refreshFurnitureUpgrade(b);
@@ -5147,6 +5146,17 @@ function todayRewards({furniture,chapters,thanks=[]}){
  return taskRowGroup(items);
 }
 function missionFairyArt(){return icon('nari');}
+// The deck comes first. On collapse, show the lead again and keep the
+// summary in reach on short screens, even with other disclosures open.
+document.addEventListener('toggle',event=>{
+ const deck=event.target;
+ if(!deck.isConnected||deck.open||!deck.matches('#goalPanel .nari-deck'))return;
+ const body=deck.closest('.modal-body');
+ if(!body)return;
+ const bottom=deck.querySelector('summary').getBoundingClientRect().bottom;
+ const overflow=bottom-body.getBoundingClientRect().bottom;
+ body.scrollTop=Math.max(0,Math.ceil(body.scrollTop+overflow));
+},true);
 function questGuide(scene){
  const {count}=readyMissionRewards(scene);
  const label=count ? `별빛 임무지기 나리 · 받을 보상 ${count}개` : '별빛 임무지기 나리';
@@ -5317,18 +5327,19 @@ function goalPanelContent(){
    ornament:ornamentArt,theme:themeArt,mobile:homecomingMobileArt,furniture:furnitureArt
   }):{};
   const button=alreadyReward?tripCopy('보상 받기','Claim reward'):view.cta??cta;
+  const tone=alreadyReward?'reward':index?'secondary':'primary';
   const heading=esc(view.title??title);
   const kicker=view.kicker??(goal.chosen?tripCopy('내가 고른 별','My star goal'):tripCopy('지금 할 일','Next step'));
   const html=journey?journeyCard(state,journey,goal,tripCopy,esc):`<section class="nari-current-goal" data-goal="${esc(goal.action)}" data-card-surface="card">
   <div class="guide-intro"><header>${index&&!view.kicker?'':`<span class="guide-kicker">${kicker}</span>`}
-  <h3 data-section-title class="goal-title" data-card-part="title">${heading}</h3></header>
+  <h3 id="nari-title-${index}" data-section-title class="goal-title" data-card-part="title">${heading}</h3></header>
   ${index?'':`<span class="guide-fairy" aria-hidden="true">${icon('nari')}</span>`}</div>
   ${view.path||''}
   ${goal.end&&goal.action==='away'?`<small data-card-part="meta" data-return-time="${goal.end}">${timeLeft(goal.end,Date.now(),tripCopy)}</small>`:''}
   ${view.hint===''?'':storyParagraph(view.hint??hint,true)}
   ${view.hideMeter?'':pet?meter(tripCopy('반짝이','Sparkles'),state.sparkles,choice?.cost??goal.cost):goal.progress?meter(title,...goal.progress):''}
   ${view.prize||''}
-  <button data-card-part="action" class="button ${alreadyReward?'reward':'primary'} full" ${claim||(pet?'data-guide-pet':goal.attr||'data-next-goal')} ${waiting?'disabled':''}>${esc(button)}</button>
+  <button aria-describedby="nari-title-${index}" data-card-part="action" class="button ${tone} full${index?'':' action-large'}" ${claim||(pet?'data-guide-pet':goal.attr||'data-next-goal')} ${waiting?'disabled':''}>${esc(button)}</button>
   </section>`;
   return {html,alreadyReward,ringClaim};
  }

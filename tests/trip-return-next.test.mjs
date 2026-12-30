@@ -12,15 +12,15 @@ const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
 const body=ui.slice(ui.indexOf('function canSendTo('),ui.indexOf('function destinationCards('));
 const helper=state=>vm.runInNewContext(body+'\nreturnNextAction',{state,journal,destinations,recipeQuantity,designLevel,canVisit,pendingReturns,roomResidents,getDust,level,designs,designCost,ornamentGoldCost,variants,giftStatus,tripCopy:k=>k,displayCopy:k=>k,dustName:p=>p.id,destinationCondition:d=>'Lv.'+d.level});
 function setup(){const s=createState(),j=journal(s);j.stock[0]=3;return {s,j};}
-test('story takes precedence over ready crafting, with a second explicit route and no spending',()=>{
+test('story stays available without a duplicate craft link or automatic spending',()=>{
  const {s,j}=setup();j.blueprints[0]=true;const before=JSON.stringify(s);
  const next=helper(s)(0,s.dusts[0],{opened:true,story:{id:'cassiopeia'}},{opened:5},null);
- assert.match(next.main.attr,/cassiopeia-4/);assert.match(next.secondary.attr,/trip-design="0"/);
+ assert.match(next.main.attr,/cassiopeia-4/);assert.equal(next.secondary,undefined);
  assert.equal(JSON.stringify(s),before);
 });
 test('new design, ready crafting, shortage, and ineligible stars are distinguished',()=>{
  const {s,j}=setup(),next=helper(s);assert.equal(next(0).main.label,'도안 단서 보기');
- j.blueprints[0]=true;assert.equal(next(0).main.label,'제작하러 가기');
+ j.blueprints[0]=true;assert.equal(next(0).main,undefined);assert.match(next(0).materialHint,/재료가 모였어요/);
  j.stock[0]=2;assert.match(next(0).main.attr,/trip-plan="0"/);
  j.blueprints[2]=true;j.stock[2]=1;assert.match(next(2).hint,/Lv.5/);
  s.dusts[0].stored=true;assert.ok(next(0).hint);
@@ -95,12 +95,14 @@ test('return links to the exact unlocked episode and labels it in both languages
 });
 test('return shows one design hint appropriate to discovery, stock and crafting',()=>{
  const code=ui.slice(ui.indexOf('function returnDesignNote('),ui.indexOf('function canSendTo('));
- const note=vm.runInNewContext(code+'\nreturnDesignNote',{recipeQuantity,displayCopy:x=>x,esc:x=>x,tripCopy:k=>k,blueprintClue:()=> '단서'});
- const d=destinations[0],first=note(d,2,true,false,true);
+ const ctx={state:{},destinations,hasFurnitureSpace:()=>true};
+ const note=vm.runInNewContext(code+'\nreturnDesignNote',{...ctx,recipeQuantity,displayCopy:x=>x,esc:x=>x,tripCopy:k=>k,blueprintClue:()=> '단서'});
+ const first=note(0,2,true,false,true);
  assert.match(first,/작은 돌의자.*도안 발견.*암석 조각 1개/);
  assert.doesNotMatch(first,/보유|필요|material-stamps/);
- assert.match(note(d,2,false,false,false),/단서/);
- assert.match(note(d,3,true,false,false),/제작할 수/);
- assert.doesNotMatch(note(d,4,true,false,false),/도안 발견|더 모으면/);
- assert.equal(note(d,3,true,true,false),'');
+ assert.match(note(0,2,false,false,false),/단서/);
+ assert.doesNotMatch(first+note(0,3,false,false,false),/data-trip-craft/);
+ assert.match(note(0,3,true,false,false),/소행성 암석 조각 3개 사용 · 바로 설치[\s\S]*data-trip-craft="0">제작하기/);
+ assert.doesNotMatch(note(0,4,true,false,false),/도안 발견|더 모으면/);
+ assert.equal(note(0,3,true,true,false),'');
 });

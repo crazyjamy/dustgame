@@ -13,6 +13,11 @@ async function check([name,width,language='ko',nickname='']){
  await p.goto(url,{waitUntil:'domcontentloaded'});if(await p.locator('#beginPlaying:visible').count())await p.tap('#beginPlaying');await p.waitForTimeout(650);
  const s=sceneState(normalizeScene({mode:'returnFriend',star:'crumb',entry:'soot'}));
  s.dusts[1].nickname=nickname;
+ if(['fast','en390','ko390','ko320'].includes(name))s.starTrips.stock[0]=2;
+ if(name==='en390'){
+  s.ownedFurniture=['rug','plant'];s.decorations=['rug','plant'];
+  s.furnitureLevels={rug:1,plant:1};
+ }
  if(name==='alone')s.dusts[1].stored=true;
  if(name==='first')s.adventureCount=0;
  await p.evaluate(({s,language})=>{
@@ -37,15 +42,53 @@ async function check([name,width,language='ko',nickname='']){
   const m=await p.evaluate(()=>{
    const q=x=>document.querySelector('#modal '+x),r=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,w:b.width,h:b.height}};
    const t=q('.trip-heading>div'),line=t.lastElementChild,h=r(q('.trip-heading')),card=r(q('.trip-return-card')),c=getComputedStyle(line);
-   return {line:line.textContent,size:c.fontSize,weight:c.fontWeight,lines:Math.round(r(line).h/parseFloat(c.lineHeight)),heading:h,text:r(t),friend:r(q('.return-friend')),star:r(q('.trip-homecoming')),lumi:r(q('.return-guide')),card,scroll:document.documentElement.scrollWidth<=innerWidth,visit:r(q('[data-visit-star]'))};
+   return {line:line.textContent,size:c.fontSize,weight:c.fontWeight,lines:Math.round(r(line).h/parseFloat(c.lineHeight)),heading:h,text:r(t),friend:r(q('.return-friend')),star:r(q('.trip-homecoming')),lumi:r(q('.return-guide')),card,scroll:document.documentElement.scrollWidth<=innerWidth,story:r(q('[data-month-read]'))};
   });
-  console.log(name,m.line,m.size,m.weight,m.lines+'줄','머리',Math.round(m.heading.h),'글',Math.round(m.text.w),'버튼y',Math.round(m.visit.y));
+  console.log(name,m.line,m.size,m.weight,m.lines+'줄','머리',Math.round(m.heading.h),'글',Math.round(m.text.w),'버튼y',Math.round(m.story.y));
   assert.ok(m.scroll&&m.text.x>=m.friend.right&&m.lumi.x>=m.text.right-1&&m.lumi.right<=m.card.right);
-  if(name==='fast'){await p.locator('#modal [data-visit-star]').click();await p.waitForTimeout(400);assert.ok(await p.evaluate(()=>document.querySelector('#modal').classList.contains('hidden')));}
+  assert.equal(await p.locator('.trip-return :is([data-visit-star],[data-trip-tab],[data-trip-design])').count(),0);
+  const craft=p.locator('.return-design [data-trip-craft="0"]');
+  assert.equal(await craft.count(),s.starTrips.stock[0]===2?1:0);
+  if(name==='fast'||name==='en390'){
+   if(name==='fast'){
+    await p.evaluate(()=>{
+     const write=Storage.prototype.setItem;
+     Storage.prototype.setItem=function(k,v){
+      if(k==='tiny-dust-club-v1'&&JSON.parse(v).starTrips?.crafted[0]){
+       Storage.prototype.setItem=write;
+       throw new Error('Simulated save failure');
+      }
+      return write.call(this,k,v);
+     };
+    });
+    await craft.click();
+    await p.waitForSelector('#toast.show');
+    assert.equal(await craft.count(),1);
+    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).starTrips.stock[0]),3);
+   }
+   assert.ok(await craft.evaluate(el=>el.offsetHeight>=48));
+   await craft.click();
+   await p.waitForSelector('.return-design [role=status]');
+   if(name==='fast')await p.locator('#toast.show').waitFor({state:'hidden'});
+   await p.waitForTimeout(350);
+   if(dir)await p.screenshot({path:`${dir}/${name}-crafted.png`});
+   await p.click('.trip-return [data-month-read]');
+   await p.waitForSelector('.month-reader');
+   await p.click('[data-reader-list]');
+   await p.waitForSelector('.trip-return .return-design [role=status]');
+   assert.equal(await craft.count(),0);
+   await p.reload();await p.waitForSelector('#adventureDoor');
+  }
  }
  if(dir){await p.waitForTimeout(name==='fast'?0:500);await p.screenshot({path:`${dir}/${name}.png`});}
  if(dir&&name==='ko390')for(const n of [1,2,3,4]){await p.waitForTimeout(330);await p.screenshot({path:`${dir}/${name}-${n}.png`});}
  const after=await p.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
+ if(name==='fast'||name==='en390'){
+  assert.equal(after.starTrips.crafted[0],true);
+  assert.equal(after.starTrips.placed[0],name==='fast');
+  assert.equal(after.starTrips.stock[0],0);
+  assert.ok(Object.values(after.monthlySky.entries).some(entry=>entry.read?.includes(0)));
+ }
  assert.equal(after.adventureCount,s.adventureCount+1);
  assert.deepEqual(after.dusts.map(d=>[d.uid,d.xp,d.stored,d.metBy]),s.dusts.map(d=>[d.uid,d.xp,d.stored,d.metBy]));
  assert.deepEqual(errors,[]);await p.close();console.log(name,'PASS');

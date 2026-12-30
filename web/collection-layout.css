@@ -657,7 +657,13 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 :is(#main #albumRecords,#modal #roomList .map-records) .album-episode + .album-episode {margin-block-start:var(--space-related)}
 #main #collectionPanel .sky-missing ul {padding-block:var(--space-related)}
 #main #collectionPanel .sky-missing li {
- padding-block:var(--space-action);border-color:var(--color-card-edge);
+ padding-block:0;border-color:var(--color-card-edge);
+}
+#main #collectionPanel .sky-missing [data-missing-sky] {
+ width:100%;border-radius:var(--radius-button);padding:var(--space-related);text-align:start;
+}
+#main #collectionPanel .sky-missing [data-missing-sky]:is(:hover,:focus-visible) {
+ background:var(--color-surface-hover);
 }
 #main #collectionPanel .sky-missing-more {padding-block-end:0}
 #main #collectionPanel .sky-missing-more > summary {

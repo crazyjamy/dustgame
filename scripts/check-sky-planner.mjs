@@ -1,5 +1,7 @@
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
+import {seoulSkyOptions,distantSkyOptions} from '../web/constellation.mjs';
+import {editions} from '../web/monthly-sky.mjs';
 const url=process.argv[2]||'http://127.0.0.1:8965/';
 const browser=await chromium.launch({channel:'chrome'});
 async function check(width,locale){
@@ -54,26 +56,30 @@ async function check(width,locale){
     await snap(name);
    }
   }
+  const checkDate=async()=>{
+   const day=await p.inputValue('#skyDate');
+   const region=await planner.locator('[data-sky-region][aria-pressed=true]').getAttribute('data-sky-region');
+   const expected=new Set((region==='seoul'?seoulSkyOptions:distantSkyOptions)(day).map(x=>x.name));
+   const shown=await planner.locator('.sky-plan-row').evaluateAll(rows=>rows.map(el=>el.dataset.skyPlan));
+   assert.ok(shown.length>0&&shown.every(id=>expected.has(editions.find(x=>x.id===id).name)));
+   assert.equal(new Set(shown).size,shown.length);
+  };
   await distant.press('Enter');
-  await planner.locator('[data-region=distant]').waitFor();
+  await planner.locator('[data-region=distant]').waitFor();await checkDate();
   assert.ok(await distant.evaluate(el=>el===document.activeElement&&el.getAttribute('aria-pressed')==='true'));
   await regions.locator('[data-sky-region=seoul]').press('Space');
-  await planner.locator('[data-sky-more="seoul"]').click();
+  const more=planner.locator('[data-sky-more="seoul"]');
+  await more.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await more.click();
+  await planner.locator('[data-region="seoul"] .sky-plan-row').nth(9).waitFor();
   assert.equal(await planner.locator('[data-region="seoul"] .sky-plan-row').count(),10);
   assert.ok(await p.locator('.sky-plan-rows button:focus').count());
-  await p.selectOption('#skyPlanFilter','available');
-  await p.selectOption('#skyPlanFilter','all');
-  const boxInput=p.locator('#skyPlanWeekend');
-  const checkMark=planner.locator('.choice-check [data-icon="check"]');
-  assert.equal(await checkMark.isVisible(),false);
-  await boxInput.press('Space');
-  await checkMark.waitFor();
-  assert.equal(await boxInput.isChecked(),true);
-  await boxInput.press('Space');
-  await p.check('#skyPlanWeekend');
-  await checkMark.waitFor();
-  await top();await snap('weekend');
-  assert.ok(await p.isChecked('#skyPlanWeekend'));
+  assert.equal(await p.locator('#skyPlanFilter,#skyPlanWeekend,.sky-plan-row time').count(),0);
+  await checkDate();
+  await p.locator('.sky-five-days button').last().click();
+  await checkDate();
+  await top();await snap('date');
+  await p.click('.sky-today-button');await checkDate();
   await row.click();await p.waitForSelector('.sky-story-detail');
   assert.equal((await p.locator('#modal [data-story-back] [data-icon="previous"]').first().boundingBox()).width,20);
   await p.click('#modal [data-story-back]');await planner.waitFor();

@@ -27,7 +27,6 @@ async function check(width,kind,mode='many'){
   await p.click('[data-trip-mode=observe]');await p.click('[data-trip-region=distant]');
  }else{
   await p.click('.sky-browse > summary');
-  await p.selectOption('#skyPlanFilter','available');
   await p.click('[data-sky-region="'+kind+'"]');
   await p.click('[data-region="'+kind+'"] [data-sky-plan]');
   const prepare=p.locator('[data-observe-plan]');

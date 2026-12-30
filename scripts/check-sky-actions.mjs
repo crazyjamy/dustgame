@@ -73,7 +73,7 @@ async function check(width,locale,finished){
   assert.ok(await p.locator('.sky-browse[data-disclosure=card] > summary[data-card-surface=card]').evaluate(el=>el.offsetHeight>=56&&getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'));
   if(finished){
    await snap('complete');
-   assert.equal(await p.locator('.sky-calendar .card-footer-action[data-sky-collection]:visible').count(),1);
+   assert.equal(await p.locator('.sky-calendar .card-footer-action[data-sky-collection]:visible').count(),0);
    await click('.sky-browse > summary');
    await p.waitForSelector('#skyPlanner');
    await click('[data-sky-region=distant]');

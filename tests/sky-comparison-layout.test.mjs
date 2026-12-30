@@ -44,14 +44,16 @@ test('calendar detail links reuse one shared chevron and figure sizing excludes 
  assert.match(style,/\.sky-day-figure \.detail-link\s*\{[^}]*word-break:keep-all/);
 });
 
-test('only the nested comparison note starts open and story counts retain accessible context',()=>{
+test('calendar uses shared reading notes and story counts retain accessible context',()=>{
  const source=read('dust.mjs');
  const calendar=source.slice(source.indexOf('function skyProgress('),source.indexOf('function skyPlanDateLabel('));
- assert.match(calendar,/skyNote\('other',otherSkyReason\(/);
- assert.match(calendar,/skyNote\('seoul',skyReason\(/);
- assert.ok(calendar.includes("key==='other'?' open':''"));
+ assert.match(calendar,/observationNote\(otherSkyReason\(/);
+ assert.match(calendar,/observationNote\(skyReason\(/);
+ assert.doesNotMatch(calendar,/ui-disclosure sky-note/);
+ assert.doesNotMatch(source,/skyPlanFilter|skyPlanWeekend/);
+ assert.match(source,/skyPlan\(state,day,\{filter:'available'\}\)/);
  assert.match(calendar,/<details class="ui-disclosure sky-compare-toggle" data-story-section="sky-compare">/);
- assert.equal(calendar.slice(0,calendar.indexOf('function skyNote')).match(/aria-label="\$\{label\}"/g).length,2);
+ assert.equal(calendar.slice(0,calendar.indexOf('function renderOtherSky')).match(/aria-label="\$\{label\}"/g).length,2);
  assert.match(calendar,/전체 이야기 진행 /);
 });
 test('explicit action size variants preserve shared colors and touch targets',()=>{
@@ -80,9 +82,9 @@ test('repeated task and storage rows share surfaces with token spacing',()=>{
 test('comparison summary controls its own spacing and prioritizes action before notes and records',()=>{
  const source=read('dust.mjs'),css=read('monthly-sky.css');
  const calendar=source.slice(source.indexOf('function calendar(){'),source.indexOf('function skyPlanDateLabel('));
- assert.match(calendar,/\$\{action\}[^]*skyNote\('seoul'[^]*class="sky-day-record"/);
+ assert.match(calendar,/\$\{action\}[^]*observationNote\(skyReason[^]*class="sky-day-record"/);
  assert.match(css,/\.sky-day-comparison > \.sky-day-summary\s*\{[^}]*gap: var\(--space-action\)/);
- assert.match(css,/\.sky-day-summary > :is\(h3,p,\.sky-note,\.button,\.text-button\)\s*\{\s*margin: 0/);
+ assert.match(css,/\.sky-day-summary > :is\(h3,p,\.observation-note,\.button,\.text-button\)\s*\{\s*margin: 0/);
 });
 
 test("Records shows survey history and designs live in Collections",()=>{

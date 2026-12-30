@@ -37,15 +37,16 @@ async function check(width,locale){
   await p.click('#beginPlaying');
   await p.click('#adventureDoor');
   await p.click('.trip-tab[data-trip-tab=sky]');
-  const link=p.locator('.sky-day-summary > [data-sky-collection]').first();
-  await link.waitFor();
+  assert.equal(await p.locator('.sky-day-summary > [data-sky-collection]:visible').count(),0);
+  const progress=p.locator('.sky-feature [data-sky-detail]');
+  await progress.waitFor();
   if(await p.locator('#toast.show #toastDismiss').isVisible())await p.click('#toastDismiss');
   await snap('reward');
   await p.click('.sky-browse > summary');
   const rec=p.locator('.sky-plan-recommended .sky-plan-row'),row=p.locator('#skySelectedRecords .chapter-list-row').first();
   const gap=await rec.evaluate(e=>e.getBoundingClientRect().top-e.previousElementSibling.getBoundingClientRect().bottom);
   assert.equal(gap,8);
-  for(const control of [rec,row,link]){
+  for(const control of [rec,row]){
    const metrics=await control.evaluate(el=>{
     const css=getComputedStyle(el);
     return {radius:css.borderRadius,background:css.backgroundColor,font:css.fontSize,
@@ -53,18 +54,27 @@ async function check(width,locale){
    });
    assert.deepEqual(metrics,{radius:'12px',background:'rgba(0, 0, 0, 0)',font:'14px',fits:true});
   }
-  assert.ok(await link.evaluate(el=>getComputedStyle(el,'::after').content!=='none'));
   await row.scrollIntoViewIfNeeded();
   await snap('list');
   if(width>=900){
-   for(const [item,name] of [[rec,'recommend'],[row,'record'],[link,'link']]){
+   for(const [item,name] of [[rec,'recommend'],[row,'record']]){
     await item.hover();
     await snap(name);
     assert.ok(await item.evaluate(el=>getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'&&getComputedStyle(el).borderRadius==='12px'));
    }
   }
+  await progress.click();
+  const link=p.locator('.modal-body > [data-sky-collection]');
+  await link.waitFor();
+  assert.ok(await link.evaluate(el=>getComputedStyle(el,'::after').content!=='none'&&el.clientHeight>=44));
   await link.click();
   await p.waitForSelector('#collectionPanel [data-note-name][open]');
+  await p.click('[data-missing=seoul] > summary');
+  const missing=p.locator('[data-missing=seoul] [data-missing-sky]').first();
+  await missing.scrollIntoViewIfNeeded();
+  await snap('missing');
+  await missing.click();
+  await p.waitForSelector('.sky-story-detail .sky-plan-detail');
   assert.deepEqual(errors,[]);
   console.log(width,locale,'OK');
  }finally{await p.close()}

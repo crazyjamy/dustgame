@@ -5,14 +5,16 @@ import {level,mergeCandidates,unlockedStories} from './dust-engine.mjs?v=galaxy-
 import {roomResidents,isAway} from './adventures.mjs?v=galaxy-stories-100-20261213';
 import {galaxyStory,galaxyStoryProgress,galaxyStoryRead} from './galaxy-stories.mjs?v=galaxy-stories-100-20261213';
 import {ROOM_CHAPTERS,ROOMS,hasHomeSpace,hasStorageSpace} from './rooms.mjs?v=galaxy-stories-100-20261213';
-import {destinations,recipeQuantity,canVisit} from './star-trips.mjs?v=galaxy-stories-100-20261213';
+import {destinations,recipeQuantity,canVisit,tripUpgradePrice} from './star-trips.mjs?v=galaxy-stories-100-20261213';
 import {completedSpecies,farewellStatus} from './star-lifecycle.mjs?v=galaxy-stories-100-20261213';
 import {storagePair} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {repeatStarCopy,repeatStarGoal} from './repeat-star.mjs?v=galaxy-stories-100-20261213';
 import {THEMES,materialNeeds,suggestedStar} from './collection-book.mjs?v=galaxy-stories-100-20261213';
 import {memoryProgress,ROOM_MEMORY} from './room-memory.mjs?v=galaxy-stories-100-20261213';
 import {FAIRY_PRICE,FURNITURE} from './economy.mjs?v=galaxy-stories-100-20261213';
-import {canUpgrade,furnitureLevel,upgradeCost} from './furniture.mjs?v=galaxy-stories-100-20261213';
+import {furnitureQuest} from './furniture-quests.mjs?v=galaxy-stories-100-20261213';
+import {furnitureLimit,placedCount,hasFurnitureSpace} from './furniture-space.mjs?v=galaxy-stories-100-20261213';
+import {canUpgrade,furnitureLevel,upgradeCost,furnitureEffect} from './furniture.mjs?v=galaxy-stories-100-20261213';
 
 const unread=d=>Array.from({length:unlockedStories(d)},(_,i)=>i).find(i=>!d.readStories.includes(i));
 const goal=(action,title,description,cta,attr,progress)=>({action,title,description,cta,attr,progress});
@@ -51,6 +53,54 @@ function expeditionGoal(s,residents,t,copy,now){
   return goal(craft?'trip-craft':'trip-plan',title,hint,cta,craft?'data-trip-design="'+i+'"':'data-trip-plan="'+i+'"',
    known?[Math.min(stock,recipeQuantity),recipeQuantity]:undefined);
  }
+}
+
+// Only functional furnishings consume slots. A guide button opens the shelf;
+// placement and spending still require a separate action there.
+function furnitureGoals(s,t,copy,add){
+ const j=s.starTrips;
+ const owned=s.ownedFurniture.map(id=>{
+  const f=FURNITURE.find(f=>f.id===id);
+  return {id,art:id,name:copy(f.name),lv:furnitureLevel(s,id),placed:s.decorations.includes(id),price:upgradeCost(s,id)};
+ });
+ destinations.forEach((d,i)=>{
+  if(!j?.crafted?.[i])return;
+  const lv=j.levels?.[i]||1;
+  owned.push({id:'trip-'+i,art:d.art,name:copy(d.furniture),lv,placed:!!j.placed?.[i],price:tripUpgradePrice(lv),place:copy(d.name)});
+ });
+ const stored=owned.filter(f=>!f.placed);
+ if(stored.length){
+  const item=stored.at(-1),free=hasFurnitureSpace(s);
+  const title=free?t(item.name+' 배치하기','Place '+item.name):t('보관 중인 설치물 '+stored.length+'개',stored.length+' in storage');
+  const needed=placedCount(s)-furnitureLimit(s.roomLevel)+1;
+  const hint=free?t('보관 중인 설치물을 은하계에 놓을 수 있어요.','You can place this stored item in your galaxy.')
+   :t('지금 놓인 설치물 '+needed+'개를 보관하면 자리가 생겨요.','Store '+needed+' placed '+(needed===1?'item':'items')+' to free a slot.');
+  add(goal('placement',title,hint,free?t('보관함에서 보기','View in storage'):t('배치한 설치물 보기','View placed furniture'),
+   'data-nari-place="'+(free?item.id:'placed')+'"',[placedCount(s),furnitureLimit(s.roomLevel)]));
+ }else{
+  // Claimable items already have a button in the rewards disclosure.
+  const quests=FURNITURE.map(f=>furnitureQuest(s,f.id));
+  if(!quests.some(q=>q.ready)){
+   const next=quests.filter(q=>q.progress).sort((a,b)=>(a.progress[1]-a.progress[0])-(b.progress[1]-b.progress[0]))[0];
+   if(next)add(goal('furniture-goal',copy(next.f.name),copy(next.condition),t('획득 조건 보기','View requirements'),
+    'data-quest-guide="furniture:'+next.f.id+'"',next.progress));
+  }
+ }
+ const shelter=!s.roomMemory.unlocked.includes(2)&&!Object.values(s.furnitureLevels).some(l=>l>=2);
+ const eligible=owned.filter(f=>canUpgrade(s,f.lv)&&f.price<=s.gold);
+ const first=shelter&&(eligible.find(f=>!f.place&&f.placed)||eligible.find(f=>!f.place));
+ const target=first||eligible.filter(f=>f.placed).sort((a,b)=>a.price-b.price)[0];
+ if(!target)return;
+ const {id,art,name,lv,price,place}=target;
+ let benefit;
+ if(first)benefit=t('쉼터의 기억 조각을 얻어요','Unlock a shelter memory piece');
+ else if(place)benefit=t(place+' 탐험 골드 +'+lv,place+' · +'+lv+' gold per expedition');
+ else{
+  const next=furnitureEffect({...s,furnitureLevels:{...s.furnitureLevels,[id]:lv+1}},id);
+  benefit=next===furnitureEffect(s,id)?t('새 이야기 열림 · 효과 동일','New story · Same effect'):copy(next);
+ }
+ add({...goal('upgrade',t(name+' Lv.'+(lv+1)+' 강화하기','Upgrade '+name+' to Lv.'+(lv+1)),'',
+  t('강화 효과 보기','Preview upgrade'),'data-nari-upgrade="'+id+'"'),item:art,lv,price,benefit,shelterUpgrade:!!first});
 }
 
 // Candidate selection never spends currency, marks a chapter read or changes the catalog target.
@@ -191,13 +241,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
  // memoryProgress synchronizes unlocks. Keep that write local to the projection.
  const memory=memoryProgress({...s,roomMemory:structuredClone(s.roomMemory)});
  if(!memory.complete&&memory.canRead)add(goal('memory',t('작은 쉼터의 기억','Shelter memories'),t('다음 이야기 · '+ROOM_MEMORY[memory.next].title,'Next chapter · '+copy(ROOM_MEMORY[memory.next].title)),t('이야기 읽기','Read story'),'data-memory-chapter="'+(memory.next+1)+'"',[memory.read,ROOM_MEMORY.length]));
- if(!memory.complete&&!s.roomMemory.unlocked.includes(2)&&!Object.values(s.furnitureLevels).some(l=>l>=2)){
-  const f=FURNITURE.find(f=>canUpgrade(s,furnitureLevel(s,f.id))&&upgradeCost(s,f.id)<=s.gold);
-  if(f){
-   const name=copy(f.name),cost=upgradeCost(s,f.id);
-   add({...goal('upgrade',t(name+' Lv.2 강화하기','Upgrade '+name+' to Lv.2'),t('골드 '+cost+'개로 쉼터의 기억 조각을 열어요.','Unlock a shelter memory piece for '+cost+' gold.'),t('강화 효과 보기','Preview upgrade'),'data-nari-upgrade="'+f.id+'"'),item:f.id,price:cost});
-  }
- }
+ furnitureGoals(s,t,copy,add);
  if(!storedPair||storedPair.stage==='offer')add(starTask(residents));
  add(pairTask);
  if(base.id==='fairy')add(base);

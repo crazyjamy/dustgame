@@ -5,37 +5,41 @@ export const unlockGalaxy={
  glassjar:12,hourglass:15,wishboard:18,musicbox:20,blanket:25,prism:30,candle:35,
  starlamp:40,workbench:50,starmobile:70,terrarium:80
 };
+// Eligibility and the progress shown by Nari use the same counter.
+const counted=(label,count,total)=>[label,s=>count(s)>=total,s=>[Math.min(count(s),total),total]];
+const discoveries=n=>counted('별 '+n+'종 발견하기',s=>s.collectionBook.discovered.length,n);
+const returns=n=>counted('루미의 모험 귀환 보상 '+n+'번 받기',s=>s.adventureCount,n);
 const missions = {
  rug: ['첫 별의 이야기 읽기', s => s.dusts.some(d => d.readStories.length > 0)||Object.keys(s.finalObservations||{}).length>0],
- plant: ['별 2종 발견하기', s => s.collectionBook.discovered.length >= 2],
+ plant: discoveries(2),
  lamp: ['',()=>true],
- cushion: ['별 5종 발견하기', s => s.collectionBook.discovered.length >= 5],
- bookshelf: ['별 8종 발견하기', s => s.collectionBook.discovered.length >= 8],
- teacup: ['별 3종 발견하기', s => s.collectionBook.discovered.length >= 3],
- basket: ['루미의 모험 귀환 보상 1번 받기', s => s.adventureCount >= 1],
- windchime: ['루미의 모험 귀환 보상 3번 받기', s => s.adventureCount >= 3],
+ cushion: discoveries(5),
+ bookshelf: discoveries(8),
+ teacup: discoveries(3),
+ basket: returns(1),
+ windchime: returns(3),
  hourglass: ['',()=>true],
  musicbox: ['',()=>true],
- starlamp: ['별 10종 발견하기', s => s.collectionBook.discovered.length >= 10],
+ starlamp: discoveries(10),
  glassjar: ['',()=>true],
  wishboard: ['작은 쉼터의 기억 복원하기', s => s.roomMemory.claimed],
- postbox: ['모험 엽서 5장 모으기', s => s.life.postcards.length >= 5],
- prism: ['별 15종 발견하기', s => s.collectionBook.discovered.length >= 15],
+ postbox: counted('모험 엽서 5장 모으기',s=>s.life.postcards.length,5),
+ prism: discoveries(15),
  starmobile: ['',()=>true],
- workbench: ['별 20종 발견하기', s => s.collectionBook.discovered.length >= 20],
+ workbench: discoveries(20),
  candle: ['',()=>true],
- blanket: ['루미의 모험 귀환 보상 6번 받기', s => s.adventureCount >= 6],
+ blanket: returns(6),
  terrarium: ['루미의 모험 귀환 보상 10번 받기 또는 외곽 관측소 1회 완주', s => (s.deskArchive?.clears ?? 0) >= 1 || s.adventureCount >= 10],
 };
 
 export function furnitureQuest(s, id) {
  const f = FURNITURE.find(item => item.id === id);
  if (!f) return null;
- const [task, meetsCondition] = missions[id];
+ const [task, meetsCondition, progress] = missions[id];
  const gate=unlockGalaxy[id],locked=s.roomLevel<gate;
  const condition=gate===1?task:'은하계 Lv.'+gate+(!task?'':' · '+task);
  const owned = s.ownedFurniture.includes(id);
- return {f, condition, owned, gate, locked, ready: !owned && !locked && meetsCondition(s)};
+ return {f, condition, owned, gate, locked, progress:!locked&&!owned&&progress?progress(s):undefined, ready: !owned && !locked && meetsCondition(s)};
 }
 
 export function claimFurnitureQuest(s, id, now=Date.now()) {

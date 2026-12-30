@@ -2430,16 +2430,8 @@ document.addEventListener('click',async e=>{if(Date.now()<suppressRoomClickUntil
  deck.open=false;
  deck.querySelector('summary').focus({preventScroll:true});
  deck.scrollIntoView({block:'nearest'});
-}else if(b.dataset.nariUpgrade){
- storageTab='furniture';
- go('storage');
- const selector='[data-upgrade-furniture="'+b.dataset.nariUpgrade+'"]';
- const panel=$('#storagePanel '+selector)?.closest('details');
- if(panel){
-  panel.open=true;
-  panel.querySelector('summary')?.focus({preventScroll:true});
-  panel.scrollIntoView({block:'center',behavior:'instant'});
- }
+}else if(b.dataset.nariUpgrade||b.dataset.nariPlace){
+ openNariShelf(b.dataset.nariUpgrade||b.dataset.nariPlace,!!b.dataset.nariUpgrade);
 }else if(b.dataset.claimWish){const before=structuredClone(state);const r=claimWish(state,Number(b.dataset.claimWish));if(r.ok){if(!await saveReward(before,'nari'))return;guides.signal('mission',performance.now(),'wish');const place=wishClaims().indexOf(b);refreshDailyWishes(Number(b.dataset.claimWish));toast(tripCopy(`반짝이 ${r.amount}개를 받았어요.`,`Collected ${r.amount} sparkles.`),'sparkle');uncoverClaim(place);}else{updateGoalUI();toast(r.message);}}else if(b.dataset.placeWish)placeForWish(Number(b.dataset.placeWish),Number(b.dataset.wishDay));else if(b.hasAttribute('data-open-rooms')){openRooms();}else if(b.dataset.roomStory)readFromStoryRow(b,()=>roomStory(Number(b.dataset.roomStory)-1));else if(b.dataset.claimFurniture)receiveFurniture(b.dataset.claimFurniture);else if(b.dataset.upgradeFurniture){const snapshot=structuredClone(state),r=upgradeFurniture(state,b.dataset.upgradeFurniture);if(!r.ok)return toast(r.message);if(!await save(true)){state=snapshot;return toast(tripCopy('저장하지 못했어요.','Could not save.'));}refreshFurnitureUpgrade(b);
  if(!snapshot.roomMemory.unlocked.includes(2)&&state.roomMemory.unlocked.includes(2)){
   celebrateQuest(furnitureArt(b.dataset.upgradeFurniture,r.level),tripCopy('강화 완료','Upgrade complete'),displayCopy(FURNITURE.find(f=>f.id===b.dataset.upgradeFurniture).name)+' Lv.'+r.level,tripCopy('쉼터의 기억 조각을 열었어요','Shelter memory piece unlocked'));
@@ -3598,6 +3590,21 @@ function furnitureCard(f){
    <div class="furniture-toolbar" data-card-part="actions"><button class="button secondary action-compact" data-card-part="action" ${!on&&!hasFurnitureSpace(state)?'disabled':''} data-furniture="${f.id}">${on?'회수하기':hasFurnitureSpace(state)?'은하계에 설치':tripCopy('자리 가득 참','No free slots')}</button></div>
   </div>
   <button type="button" class="text-button card-footer-action furniture-story-footer" data-card-part="footer" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${tripCopy('설치물 상세','Furniture details')}</button></article>`;
+}
+function openNariShelf(id,upgrade){
+ storageTab='furniture';
+ go('storage');
+ if(id==='placed')return followShelfMove('.inventory-shelf-card.placed :is([data-furniture],[data-trip-place])');
+ const trip=id.startsWith('trip-');
+ const attr=upgrade?(trip?'trip-upgrade':'upgrade-furniture'):(trip?'trip-place':'furniture');
+ const selector='[data-'+attr+'="'+(trip?id.slice(5):id)+'"]';
+ if(!upgrade)return followShelfMove(selector);
+ const panel=$('#storagePanel '+selector)?.closest('details');
+ if(panel){
+  panel.open=true;
+  panel.querySelector('summary')?.focus({preventScroll:true});
+  panel.scrollIntoView({block:'center',behavior:'instant'});
+ }
 }
 function followShelfMove(selector){
  const button=document.querySelector('#storagePanel '+selector);
@@ -5506,7 +5513,7 @@ function shelterTutorialCard(goal=null){
  }).join('');
  const sameGoal=memory.canRead?goal?.action==='memory':goal&&(
   step===1&&['birth','merge','duplicate','match-stored','match-survey'].includes(goal.action)||
-  step===2&&(goal.action==='upgrade'||state.roomLevel<3&&goal.action==='room')||
+  step===2&&(goal.action==='upgrade'&&goal.shelterUpgrade!==false||state.roomLevel<3&&goal.action==='room')||
   step===3&&goal.action==='adventure');
  const [title,button,target]=memory.canRead
   ?[displayCopy(ROOM_MEMORY[step].title),step===0?t('첫 이야기 읽기','Read first story'):step===4?t('마지막 이야기 읽기','Read final story'):t('이어서 읽기','Continue reading'),`data-memory-chapter="${step+1}"`]

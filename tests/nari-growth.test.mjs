@@ -240,3 +240,57 @@ test('Survey and legacy expeditions keep their own entry points',()=>{
  s.adventures[0].end=now;
  assert.equal(options(s).find(g=>g.chosen).action,'return');
 });
+
+test('Furniture discovery becomes a claim and then a stored item, without duplicating the reward',()=>{
+ const s=player();
+ for(const id of ['lamp','basket'])assert.ok(claimFurnitureQuest(s,id,now).ok);
+ const find=action=>options(s).find(g=>g.action===action);
+ assert.deepEqual(find('furniture-goal').progress,[1,2]);
+ assert.equal(find('furniture-goal').attr,'data-quest-guide="furniture:plant"');
+ s.collectionBook.discovered.push('soot');
+ assert.equal(find('furniture-goal'),undefined);
+ assert.ok(claimFurnitureQuest(s,'plant',now).ok);
+ assert.ok(!claimFurnitureQuest(s,'plant',now).ok);
+ const before=structuredClone(s);
+ assert.deepEqual(find('placement').progress,[3,3]);
+ assert.equal(find('placement').attr,'data-nari-place="placed"');
+ assert.deepEqual(s,before);
+ s.decorations=s.decorations.filter(id=>id!=='lamp');
+ assert.equal(find('placement').attr,'data-nari-place="plant"');
+ assert.deepEqual(find('placement').progress,[2,3]);
+});
+
+test('Crafted items use the shared slots, their own upgrade prices and no shelter reward',()=>{
+ const s=player();
+ s.starTrips={crafted:[true,false,false],placed:[false,false,false],levels:[1,0,0]};
+ s.gold=20;
+ assert.equal(options(s).find(g=>g.action==='placement').attr,'data-nari-place="trip-0"');
+ s.starTrips.placed[0]=true;
+ const before=structuredClone(s);
+ const upgrade=options(s).find(g=>g.action==='upgrade');
+ assert.equal(upgrade.attr,'data-nari-upgrade="trip-0"');
+ assert.equal(upgrade.price,20);
+ assert.match(upgrade.benefit,/탐험 골드 \+1/);
+ assert.equal(upgrade.shelterUpgrade,false);
+ assert.deepEqual(s,before);
+ s.starTrips.levels[0]=10;
+ assert.ok(!actions(s).includes('upgrade'));
+});
+
+test('Post-tutorial upgrades respect money, level gates, placement and unchanged effects',()=>{
+ const s=player();
+ s.furnitureLevels.rug=2;
+ s.collectionBook.discovered.push('soot');
+ assert.ok(claimFurnitureQuest(s,'plant',now).ok);
+ const upgrade=()=>options(s).find(g=>g.action==='upgrade');
+ assert.match(upgrade().benefit,/새 이야기 열림 · 효과 동일/);
+ s.gold=99;
+ assert.equal(upgrade(),undefined);
+ s.gold=250;
+ s.decorations=['rug'];
+ assert.equal(upgrade(),undefined);
+ s.roomLevel=5;
+ assert.equal(upgrade().attr,'data-nari-upgrade="rug"');
+ assert.equal(upgrade().price,250);
+ assert.match(upgrade().benefit,/반짝이 \+2/);
+});

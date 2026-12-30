@@ -66,9 +66,13 @@ export function growthView(state,goal,t,copy,esc,art){
   view.hint='';
   view.cta=t('이야기 읽기','Read story');
   view.prize=prize(art.ornament(chapter.level),ready?t('받을 보상','Ready to claim'):t('이야기 보상','Story reward'),copy(chapter.reward));
+ }else if(goal.action==='placement'){
+  view.kicker=t('설치물 자리','Furniture slots');
+ }else if(goal.action==='furniture-goal'){
+  view.kicker=t('다음 설치물','Next furnishing');
  }else if(goal.action==='upgrade'){
   view.hint='';
-  view.prize=prize(art.furniture(goal.item),t('강화 비용 · '+goal.price+'골드','Upgrade · '+goal.price+' gold'),t('쉼터의 기억 조각을 얻어요','Unlock a shelter memory piece'));
+  view.prize=prize(art.furniture(goal.item,goal.lv+1),t('강화 비용 · '+goal.price+'골드','Upgrade · '+goal.price+' gold'),goal.benefit);
  }else if(goal.action==='memory'||goal.action==='read'){
   view.path=chapters(goal,t);
   view.hideMeter=true;

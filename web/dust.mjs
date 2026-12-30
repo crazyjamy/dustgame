@@ -63,7 +63,7 @@ import {bindPortraitPet} from './petting.mjs?v=public-growth35-20261215';
 import {today,sky,skyReason,art,light,observingNotebook,constellationFigure,otherSkyCard,collectOtherSky,otherSkyReason,otherSkyView,seoulSkyOptions,distantSkyOptions,comparisonCity,isSeoulFigure,seoulObservationEvents,selectedSkyReason} from './constellation.mjs?v=public-growth35-20261215';
 import {completedPostcards, seoulNeeds, creditReturn, selectStory, activeStory, collectedChapters, markChapterRead, status as monthStatus} from './monthly-sky.mjs?v=public-growth35-20261215';
 import {monthlyStories as practiceStories} from './monthly-story-data.mjs?v=public-growth35-20261215';
-import {skyPlan,weekendDay,completedSkyCount,firstSkyCandidate,clearFinishedGoal} from './sky-planning.mjs?v=public-growth35-20261215';
+import {skyPlan,completedSkyCount,firstSkyCandidate,clearFinishedGoal} from './sky-planning.mjs?v=public-growth35-20261215';
 import {monthlyViews} from './monthly-story-views.mjs?v=public-growth35-20261215';
 import {designs,designCost,designLayer,ornamentGoldCost} from './furniture-designs.mjs?v=public-growth35-20261215';
 import{designLevel,applyFurnitureDesign,destinations,canVisit,recipeQuantity,journal,depart,departSeoul,tripSeconds,collectTrip,tripGold,tripUpgradePrice,workshop,pendingReturns}from'./star-trips.mjs?v=public-growth35-20261215';
@@ -6250,7 +6250,7 @@ function skyButton(){
  return `<button class="night-figure${completed?' is-complete':''}" data-trip-tab="sky" aria-label="오늘 밤의 ${f[0]} · ${completed?'완성':'별빛 '+n+'/'+f[1].length}">${art(f,n)}<span aria-hidden="true">${f[0]}${completed?' · 완성':''}</span></button>`;
 }
 let calendarDay='', monthViewId='', skyReaderFocus='';
-let skyPlanRegion='seoul',skyPlanFilter='unfinished',skyPlanWeekend=false,skyPlanExpanded=false,skyPlanLimits={seoul:5,distant:5};
+let skyPlanRegion='seoul',skyPlanExpanded=false,skyPlanLimits={seoul:5,distant:5};
 // 탐험 목적지 선택: 'random' 또는 destinations 인덱스. 저장하지 않고 수첩을 여는 동안만 유지한다.
 
 const monthly = monthlyViews({esc,copy:tripCopy});
@@ -6278,7 +6278,11 @@ function showMonthlyCard(id, origin='calendar') {
 function openMonthlyStoryList(id,origin,planning=false){
  const day=origin==='collection'?today():calendarDay||today();
  const html=monthly.detail(state,today(),id,origin,skyPlanDetail(id,day),planning);
- if(html)storyModal('sky-detail',()=>openMonthlyStoryList(id,origin,planning),displayCopy(monthly.byId(id).name),html);
+ if(!html)return;
+ const name=monthly.byId(id).name;
+ const saved=origin==='calendar'&&observingNotebook(state).notes.some(note=>note.name===name);
+ const record=saved?`<button class="text-button detail-link" data-sky-collection="${esc(name)}">${tripCopy('도감에서 관측 기록 보기','View record in collection')}</button>`:'';
+ storyModal('sky-detail',()=>openMonthlyStoryList(id,origin,planning),displayCopy(name),html+record);
 }
 function openMonthlyEpisode(id,index,origin='calendar'){
  const chapter=monthly.reader(state,today(),id,index,origin);
@@ -6307,6 +6311,7 @@ document.addEventListener('change',e=>{
 
 function selectCalendarDay(day,focusSelector='.sky-five-days [aria-pressed="true"]'){
  calendarDay=day;
+ skyPlanLimits={seoul:5,distant:5};
  const panel=$('.sky-calendar');
  if(!panel)return;
  skyPlanExpanded=panel.querySelector('.sky-browse').open;
@@ -6355,10 +6360,14 @@ function renderMissingSky(){
  const {notes,missingSeoul,missingOther}=observingNotebook(state),left=missingSeoul.length+missingOther.length;
  const english=userPrefs.language==='en';
  const compareNames=(a,b)=>displayCopy(a).localeCompare(displayCopy(b),english?'en':'ko');
+ const missingRow=(name,label)=>{
+  const story=practiceStories.find(s=>s.name===name);
+  return `<li>${storyRow({title:displayCopy(name),label,icon:'next',action:`data-sky-detail="${story.id}" data-missing-sky`})}</li>`;
+ };
  const seoulRows=missingSeoul.sort((a,b)=>a.remaining-b.remaining||compareNames(a.name,b.name))
-  .map(({name,remaining})=>`<li><span>${esc(displayCopy(name))}</span><small>${tripCopy('별빛 '+remaining+'개 남음',remaining+' starlight left')}</small></li>`);
+  .map(({name,remaining})=>missingRow(name,tripCopy('별빛 '+remaining+'개 남음',remaining+' starlight left')));
  const otherRows=missingOther.sort(compareNames)
-  .map(name=>`<li><span>${esc(displayCopy(name))}</span><small>${tripCopy('관측 노트에 안 담음','Not in notebook')}</small></li>`);
+  .map(name=>missingRow(name,tripCopy('관측 노트에 안 담음','Not in notebook')));
  const list=rows=>`<ul>${rows.slice(0,5).join('')}</ul>${rows.length>5?`<details class="ui-disclosure sky-missing-more">${disclosureSummary(tripCopy('나머지 '+(rows.length-5)+'개 보기','View '+(rows.length-5)+' more'))}<ul>${rows.slice(5).join('')}</ul></details>`:''}`;
  const groups=recordGroup([
   seoulRows.length?`<details class="sky-missing" data-card-surface="row" name="sky-missing-region" data-missing="seoul">${storyRow({title:tripCopy('서울 밤 9시','Seoul at 9 pm'),label:tripCopy('미완성','Unfinished')+' · '+missingSeoul.length,disclosure:true,icon:'next'})}${list(seoulRows)}</details>`:'',
@@ -6374,11 +6383,6 @@ function skyProgress(story,opened,link=false){
  return link?`<button class="text-button detail-link" aria-label="${label}" data-card-part="action" data-sky-detail="${story.id}">${content}</button>`:
   `<span class="sky-story-count" role="img" aria-label="${label}">${content}</span>`;
 }
-function skyNote(key,text,record=''){
- return `<details class="ui-disclosure sky-note" data-story-section="sky-note-${key}"${key==='other'?' open':''}>
-  ${disclosureSummary(tripCopy('루미의 관측 노트','Lumi’s observing notes'))}
-  ${storyParagraph(text,false,'observation-copy')}${record}</details>`;
-}
 function renderOtherSky(day,now){
  const {figure,saved}=otherSkyCard(state,day);
  const story=practiceStories.find(item=>item.name===figure[0]);
@@ -6386,7 +6390,7 @@ function renderOtherSky(day,now){
  return `<div class="sky-day-summary" id="otherSkyCard" data-card-layout="action">
   <div class="sky-day-figure">${art(figure,figure[1].length)}<div>
   <h4 id="otherSkyTitle" tabindex="-1">${esc(displayCopy(figure[0]))}</h4>
-  <p data-card-part="meta">${otherSkyView(day,figure,english)}</p>${story?skyProgress(story,monthStatus(state,story,now).opened):''}</div></div>${skyNote('other',otherSkyReason(day,figure,english))}
+  <p data-card-part="meta">${otherSkyView(day,figure,english)}</p>${story?skyProgress(story,monthStatus(state,story,now).opened):''}</div></div>${observationNote(otherSkyReason(day,figure,english))}
   ${day===now?distantCalendarAction(figure[0],now):''}
   ${saved?`<button data-card-part="action" type="button" class="text-button detail-link card-footer-action" data-sky-collection="${esc(figure[0])}">${tripCopy('담은 기록과 이야기 보기','Read saved observation and story')}</button>`
    :day===now?`<button data-card-part="action" type="button" class="button secondary full" data-other-sky="${day}" data-figure="${esc(figure[0])}">${tripCopy('비교 기록 담기','Save comparison note')}</button>`
@@ -6408,10 +6412,10 @@ function distantCalendarAction(name,day){
  const story=practiceStories.find(s=>s.name===name);
  if(!story||monthStatus(state,story,day).credits>=5)return '';
  if(currentRoom(state).theme<1)return `<p data-card-part="meta">${tripCopy('먼 하늘 원정 · 은하계 Lv.10','Distant expedition · Galaxy Lv.10')}</p>`;
- const [item]=skyPlan(state,day,{weekend:skyPlanWeekend,onlyId:story.id});
+ const [item]=skyPlan(state,day,{onlyId:story.id});
  if(!item?.next)return `<p data-card-part="meta">${tripCopy('예정된 원정이 없어요','No upcoming expedition')}</p>`;
  if(!item.option){
-  const label=skyPlanWeekend?tripCopy('다음 주말 원정','Next weekend expedition'):tripCopy('다음 원정','Next expedition');
+  const label=tripCopy('다음 원정','Next expedition');
   return `<button class="button secondary full" data-sky-plan="${story.id}">${label} · ${skyPlanDateLabel(item.next.day)}</button>`;
  }
  return journal(state).trip?'':`<button class="button secondary full" data-distant-plan="${story.id}">${tripCopy('관측 준비','Plan observation')}</button>`;
@@ -6448,9 +6452,8 @@ function calendar(){
     ${skyProgress(story,opened,!!current)}</div>
   </div>
   ${action}
-  ${skyNote('seoul',skyReason(day,f,userPrefs.language==='en',entry && !entry.figure),
-   entry?'<p data-card-part="meta" class="sky-day-record">함께한 별 · '+entry.names.map(esc).join(', ')+(entry.letters?' · 엽서 '+entry.letters+'장':'')+'</p>':'')}
-  ${complete?`<button data-card-part="action" type="button" class="text-button detail-link card-footer-action" data-sky-collection="${esc(f[0])}">${tripCopy('기록과 이야기 보기','View records and stories')}</button>`:''}
+  ${observationNote(skyReason(day,f,userPrefs.language==='en',entry && !entry.figure))}
+  ${entry?`<p data-card-part="meta" class="sky-day-record">${tripCopy('함께한 별 · ','Stars · ')}${entry.names.map(n=>esc(displayCopy(n))).join(', ')}${entry.letters?tripCopy(' · 엽서 '+entry.letters+'장',' · Postcards '+entry.letters):''}</p>`:''}
  </div>
  </section>
  <details class="ui-disclosure sky-browse" data-disclosure="card" data-story-section="sky-browse" ${skyPlanExpanded?'open':''}>
@@ -6459,11 +6462,11 @@ function calendar(){
  <div class="sky-date-card">
  <div class="sky-date-picker"><div class="sky-date-actions"><button type="button" class="button secondary sky-today-button" data-sky-day="${now}" ${day===now?'disabled':''}>${tripCopy('오늘','Today')}</button><input type="date" aria-label="${tripCopy('관측 날짜 변경','Change observation date')}" min="0001-01-01" max="9999-12-31" value="${day}" id="skyDate"></div></div>
  <div class="sky-five-days" role="group" aria-label="${tripCopy('관측 날짜','Observation date')}">${cells}</div></div>
+ ${renderSkyPlanning()}
  <details class="ui-disclosure sky-compare-toggle" data-story-section="sky-compare">
   ${disclosureSummary(tripCopy('같은 시각, 다른 하늘','Same time, another sky'))}
   ${renderOtherSky(day,now)}
  </details>
- ${renderSkyPlanning()}
  <div id="skySelectedRecords">${selectedSkyRecords(day)}</div>
  <button class="text-button detail-link" data-sky-collection="stories">${tripCopy('모은 별자리 이야기','Collected stories')}</button>
  </div>
@@ -6486,20 +6489,19 @@ function skyPlanTime(option){
 }
 function skyPlanRow(item){
  const next=item.next?.day,now=next===today();
- const date=now?tripCopy('오늘','Today'):skyPlanDateLabel(next);
  const name=displayCopy(item.name);
- const label=[name,skyPlanProgress(item),now?tripCopy('오늘 관측 가능','Available today'):date].join(' · ');
+ const label=[name,skyPlanProgress(item),now?tripCopy('오늘 관측 가능','Available today'):skyPlanDateLabel(next)].join(' · ');
  const stat=(symbol,value)=>`<span title="${symbol==='story'?tripCopy('이야기','Stories'):tripCopy('별점','Points')}">${uiIcon(symbol)}${value}</span>`;
  return `<button type="button" class="shared-record-row chapter-list-row sky-plan-row" data-sky-plan="${item.id}" data-card-item aria-label="${esc(label)}">
   <span><b>${esc(name)}</b><small class="sky-plan-stats" aria-hidden="true">${stat('story',item.chapters+'/5')}${item.seoul?stat('skyPoint',item.points+'/'+item.total):''}</small></span>
-  ${next?`<time datetime="${next}" class="${now?'is-today':''}">${esc(date)}</time>`:`<small class="sky-no-date">${esc(date)}</small>`}${uiIcon('next')}</button>`;
+  ${uiIcon('next')}</button>`;
 }
 function skyReturnHint(item){
  return item.chapters<5?tripCopy('귀환하면 '+(item.chapters+1)+'화가 열려요.','Return to unlock episode '+(item.chapters+1)+'.'):tripCopy('귀환하면 별점 1개를 얻어요.','Return for one observation point.');
 }
 function skyPlanDetail(id,shownDay){
  const now=today(),base=shownDay<now?now:shownDay;
- const [item]=skyPlan(state,base,{filter:'all',weekend:skyPlanWeekend,onlyId:id});
+ const [item]=skyPlan(state,base,{filter:'all',onlyId:id});
  if(!item||!item.remaining)return '';
  const next=item.next, active=shownDay===now&&next?.day===now;
  const locked=!item.seoul&&currentRoom(state).theme<1,busy=!!journal(state).trip;
@@ -6513,7 +6515,7 @@ function skyPlanDetail(id,shownDay){
  const chance=tripCopy('30일 중 '+item.opportunities30+'일 · 60일 중 '+item.opportunities60+'일',item.opportunities30+' of 30 days · '+item.opportunities60+' of 60 days');
  return `<section class="sky-plan-detail trip-report">
   <h3 data-card-part="title">${active?tripCopy('오늘 관측 가능','Available today'):tripCopy('다음 관측 기회','Next observing opportunity')}</h3>
-  <p data-card-part="meta">${item.seoul&&next?tripCopy('게임 내 ','In game · '):''}${esc(label)}${skyPlanWeekend?' · '+tripCopy('주말 기준','Weekends only'):''}</p>
+  <p data-card-part="meta">${item.seoul&&next?tripCopy('게임 내 ','In game · '):''}${esc(label)}</p>
   ${active&&!busy&&!locked?`<p data-card-part="description">${skyReturnHint(item)}</p>`:''}
   ${action}
   <details class="ui-disclosure sky-frequency">${disclosureSummary(tripCopy('관측 일정 안내','About this schedule'))}
@@ -6550,25 +6552,27 @@ function completedSkyAction(day){
  if(i>=0)return button(`data-trip-design="${i}"`,tripCopy('제작 도안 보기','View design'));
  return button('data-sky-collection="stories"',tripCopy('수집 기록 보기','View collection'));
 }
+function regionSchedule(day){
+ return skyPlan(state,day,{filter:'available'}).filter(x=>x.seoul===(skyPlanRegion==='seoul'));
+}
 function renderSkyPlanning(resultsOnly=false){
  const now=today(),day=calendarDay||now;
  const count=completedSkyCount(state,now),complete=count===practiceStories.length;
- const all=skyPlan(state,day,{weekend:skyPlanWeekend,filter:'all'});
- const rows=all.filter(x=>skyPlanFilter==='available'?x.option:skyPlanFilter==='unfinished'?x.remaining:true);
+ const rows=regionSchedule(day);
  const unlocked=currentRoom(state).theme>=1;
  const first=count===0&&day===now;
- const goal=first&&all.find(x=>x.id===state.firstSkyGoal);
- const candidate=first&&!goal&&firstSkyCandidate(all,unlocked);
- const recommended=goal||candidate||rows.find(x=>x.remaining&&x.option&&(x.seoul||unlocked));
+ const goal=first&&rows.find(x=>x.id===state.firstSkyGoal);
+ const inactiveGoal=first&&state.firstSkyGoal&&!goal&&monthly.byId(state.firstSkyGoal);
+ const candidate=first&&!state.firstSkyGoal&&firstSkyCandidate(rows,unlocked);
+ const recommended=goal||candidate||rows.find(x=>x.remaining&&(x.seoul||unlocked));
  const group=(key,title,items)=>{
-  if(!items.length)return `<p data-card-part="description">${tripCopy('조건에 맞는 다른 별자리가 없어요.','No other constellations match these filters.')}</p>`;
+  if(!items.length)return recommended?'':`<p data-card-part="description">${tripCopy('이날 관측할 수 있는 별자리가 없어요.','No constellations available on this date.')}</p>`;
   const limit=skyPlanLimits[key];
   return `<section class="sky-plan-region" data-region="${key}">${recordGroup(items.slice(0,limit).map(skyPlanRow),'sky-plan-rows sky-record-rows','divided')}${items.length>limit?`<button type="button" class="button secondary full action-large" data-sky-more="${key}" aria-label="${esc(title)} · ${tripCopy('더 보기','Show more')} ${limit}/${items.length}">${uiIcon('more')}${tripCopy('더 보기','Show more')} <small>${limit}/${items.length}</small></button>`:''}</section>`;
  };
  const remaining=rows.filter(x=>x.id!==recommended?.id);
  const seoul=tripCopy('서울 하늘','Seoul skies'),distant=tripCopy('먼 하늘','Distant skies');
- const results=skyPlanRegion==='seoul'?group('seoul',seoul,remaining.filter(x=>x.seoul)):group('distant',distant,remaining.filter(x=>!x.seoul));
- if(resultsOnly)return results;
+ const results=group(skyPlanRegion,skyPlanRegion==='seoul'?seoul:distant,remaining);
  const busy=day===now&&!!journal(state).trip;
  let card='';
  if(complete){
@@ -6580,15 +6584,14 @@ function renderSkyPlanning(resultsOnly=false){
   else if(candidate&&!busy)card+=`<button class="button secondary full action-large" data-first-sky="${candidate.id}">${uiIcon('flag')}${tripCopy('목표로 설정','Set goal')}</button>`;
  }
 
- const option=(key,ko,en)=>`<option value="${key}" ${skyPlanFilter===key?'selected':''}>${tripCopy(ko,en)}</option>`;
- return `<section id="skyPlanner" class="trip-report sky-planner" data-card-surface="group"><h3 data-section-title>${tripCopy('관측할 별자리','Plan an observation')}</h3>
- ${card?`<div class="sky-plan-recommended sky-record-rows" data-story-list-origin="sky-expedition">${card}</div>`:''}
- <div class="sky-plan-content">
- <div class="sky-plan-filters"><div class="select-field"><select id="skyPlanFilter" aria-label="${tripCopy('수집 상태','Collection status')}">${option('unfinished','미완성','Unfinished')}${option('available','선택일 관측 가능','On selected date')}${option('all','전체','All')}</select></div><label class="sky-weekend-filter">${checkControl('id="skyPlanWeekend"'+(skyPlanWeekend?' checked':''))} ${tripCopy('주말만','Weekends only')}</label></div>
+ const clearGoal=inactiveGoal?`<button class="text-button" data-first-sky="">${uiIcon('close')}${esc(displayCopy(inactiveGoal.name))} · ${tripCopy('목표 해제','Clear goal')}</button>`:'';
+ const content=`${card?`<div class="sky-plan-recommended sky-record-rows" data-story-list-origin="sky-expedition">${card}</div>`:''}${results}${clearGoal}`;
+ if(resultsOnly)return content;
+ const title=day===now?tripCopy('오늘 관측할 별자리','Observable today'):tripCopy(skyPlanDateLabel(day)+' 관측','Visible on '+skyPlanDateLabel(day));
+ return `<section id="skyPlanner" class="trip-report sky-planner" data-card-surface="group"><h3 data-section-title>${esc(title)}</h3>
  ${choiceFilters({label:tripCopy('관측 지역','Sky region'),className:'sky-regions',attribute:'data-sky-region',resultsId:'skyRegionResults',selected:skyPlanRegion,
   choices:[['seoul',seoul],['distant',distant,unlocked?undefined:'Lv.10']]})}
- <div id="skyRegionResults">${results}</div>
- </div>
+ <div id="skyRegionResults">${content}</div>
  </section>`;
 }
 function refreshSkyPlanning(focus){
@@ -6604,17 +6607,6 @@ document.addEventListener('toggle',e=>{
  if(!skyPlanExpanded&&calendarDay!==today())selectCalendarDay(today(),'.sky-browse > summary');
 },true);
 document.addEventListener('toggle',e=>{if(e.target.matches?.('.shop-galaxy-disclosure')){shopGalaxyOpen=e.target.open;syncShopTabs();}},true);
-document.addEventListener('change',e=>{
- if(e.target.id==='skyPlanFilter'){skyPlanFilter=e.target.value;skyPlanExpanded=true;skyPlanLimits={seoul:5,distant:5};refreshSkyPlanning('#skyPlanFilter');}
- if(e.target.id==='skyPlanWeekend'){skyPlanWeekend=e.target.checked;
- const other=$('#otherSkyCard');
- if(other){
-  const expanded=other.querySelector('.sky-note')?.open;
-  other.outerHTML=renderOtherSky(calendarDay||today(),today());
-  $('#otherSkyCard .sky-note').open=expanded;
- }
- skyPlanExpanded=true;skyPlanLimits={seoul:5,distant:5};refreshSkyPlanning('#skyPlanWeekend');}
-});
 function renderSky(){
  return `<div class="sky-view">${calendar()}</div>`;
 }
@@ -7023,7 +7015,7 @@ document.addEventListener('click',async e=>{
   const day=today(),old=state.firstSkyGoal;
   if(committing||saveConflict)return;
   if(a.firstSky){
-   const candidate=firstSkyCandidate(skyPlan(state,day,{weekend:skyPlanWeekend}),currentRoom(state).theme>=1);
+   const candidate=firstSkyCandidate(regionSchedule(day),currentRoom(state).theme>=1);
    if(candidate?.id!==a.firstSky||completedSkyCount(state,day)||(calendarDay&&calendarDay!==day))return openTrips('sky');
    state.firstSkyGoal=a.firstSky;
   }else delete state.firstSkyGoal;
@@ -7135,7 +7127,7 @@ document.addEventListener('click',async e=>{
  }
  if('monthTarget' in a){if(selectStory(state,monthly.byId(a.monthTarget),today()))save();return openMonthlyChoice(a.monthTarget);}
  if(a.skyDetail){
-  return openMonthlyStoryList(a.skyDetail,b.closest('#collectionPanel')?'collection':'calendar');
+  return openMonthlyStoryList(a.skyDetail,b.closest('#collectionPanel')?'collection':'calendar','missingSky' in a);
  }
  if(a.monthCard){
   if(b.closest('#skyMonthly'))skyReaderFocus='#skyMonthly [data-month-card]';
@@ -7151,7 +7143,7 @@ document.addEventListener('click',async e=>{
   return;
  }
  if(a.skyDay)return selectCalendarDay(a.skyDay);
- if(a.tripTab==='sky'){calendarDay=today();skyPlanExpanded=false;}
+ if(a.tripTab==='sky'){calendarDay=today();skyPlanExpanded=false;skyPlanRegion='seoul';skyPlanLimits={seoul:5,distant:5};}
  if(a.tripStar){
   const [uid,index]=a.tripStar.split(':').map(Number),d=destinations[index];
   const pet=roomResidents(state).find(p=>p.uid===uid);
@@ -7411,7 +7403,7 @@ function showActiveScene(){
    else if(d)detail(d.id,d.uid);
    break;
   case 'storageLong':case 'storagePair':openQuestGuide('today');break;
-  case 'skyPlanner':calendarDay=today();skyPlanRegion='seoul';skyPlanFilter='unfinished';skyPlanWeekend=false;skyPlanExpanded=false;openTrips('sky');break;
+  case 'skyPlanner':calendarDay=today();skyPlanRegion='seoul';skyPlanExpanded=false;openTrips('sky');break;
   case 'tripStar':openTrips('trip','distant');break;
   case 'stockEmpty':case 'stockGiftDone':case 'afterShort':case 'afterOrnament':case 'afterGift':case 'newCard':case 'repeatCard':case 'returnFriend':case 'returnFinal':case 'returnGift':case 'returnAlternate':openTrips();break;
   case 'story':showSceneStory(scene);break;

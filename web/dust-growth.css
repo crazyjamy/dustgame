@@ -1397,9 +1397,10 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 /* QA-043: the tray's text action keeps the 44px touch target, and the bottom menu hides while the tray is open, like a popup. */
 .sky-merge-row .text-button{flex:none;margin:0;font-size:var(--text-body);min-width:var(--size-reading-target);min-height:var(--size-reading-target)}
 #skyMerge .merge-tray .button[data-merge-next]{margin:0}
+#skyMerge .merge-needs.is-ready p{display:flex;align-items:center;gap:var(--space-caption);color:var(--color-success-text)}
 #skyMerge .merge-needs ul{display:grid;gap:var(--space-caption);padding:0;margin:var(--space-related) 0 0;list-style:none}
 #skyMerge .merge-needs li{display:flex;align-items:center;gap:var(--space-related);line-height:var(--line-height-150)}
-#skyMerge .merge-needs li svg{width:var(--size-icon-small);height:var(--size-icon-small)}
+#skyMerge .merge-needs svg{width:var(--size-icon-small);height:var(--size-icon-small)}
 #skyMerge .merge-needs li b{margin-inline-start:auto;font-variant-numeric:tabular-nums}
 #skyMerge .merge-heading{margin-top:calc(-1 * var(--space-related));margin-bottom:calc(-1 * var(--space-caption))}
 #skyMerge .merge-heading b{min-width:0;overflow-wrap:anywhere}

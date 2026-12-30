@@ -590,9 +590,13 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 @keyframes nari-unfold {from {opacity:0;transform:translateY(-10px)}}
 #goalPanel .nari-deck:not([open]) > .deck-list { display:none; }
 
-/* Expedition receipt keeps the shared card and reward surfaces. */
-#modal .trip-return .trip-return-card { gap: var(--space-action); }
+/* One dialog surface. Keep the reward chips and buttons distinct. */
+#modal .trip-return { gap: var(--space-section); }
+#modal .trip-return > .trip-return-card { padding: 0; min-width: 0; }
 #modal .trip-return .return-story {
+ word-break: keep-all;
+ overflow-wrap: anywhere;
+ text-wrap: balance;
  color: var(--color-text-reading);
  font-size: var(--type-reading);
  line-height: var(--line-height-175);

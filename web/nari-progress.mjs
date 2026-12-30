@@ -100,9 +100,11 @@ export function growthView(state,goal,t,copy,esc,art){
   const benefit=spaces>0?t('별 자리 +'+spaces+' · ','Star spaces +'+spaces+' · '):'';
   view.hint=benefit+(reward?t('이야기 보상 · ','Story reward · ')+copy(reward.reward):t('새 이야기 1편','1 new story'));
   view.cta=t('은하계 확장 보기','View expansion');
- }else if(goal.action==='return'){
-  view.path=checkpoints([t('출발','Sent'),t('귀환','Returned'),t('보상 받기','Claim')],2,t,esc);
-  view.hint='';
+ }else if(goal.action==='trip-plan'||goal.action==='trip-craft'){
+  view.kicker=t('루미의 탐험 도안','Lumi’s expedition designs');
+ }else if(goal.action==='return'||goal.action==='away'){
+  view.path=checkpoints([t('출발','Sent'),t('귀환','Return'),t('보상 받기','Claim')],goal.action==='return'?2:1,t,esc);
+  view.hint=goal.description||'';
  }else if(goal.action==='pair'){
   view.path=checkpoints([t('짝 찾기','Pair found'),t('두 별 확인','Review'),t('합치기','Merge')],1,t,esc);
  }

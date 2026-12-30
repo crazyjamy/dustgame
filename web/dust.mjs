@@ -5277,6 +5277,7 @@ function goalPanelContent(){
   <h3 data-section-title class="goal-title" data-card-part="title">${heading}</h3></header>
   ${index?'':`<span class="guide-fairy" aria-hidden="true">${icon('nari')}</span>`}</div>
   ${view.path||''}
+  ${goal.end&&goal.action==='away'?`<small data-card-part="meta" data-return-time="${goal.end}">${timeLeft(goal.end,Date.now(),tripCopy)}</small>`:''}
   ${view.hint===''?'':storyParagraph(view.hint??hint,true)}
   ${view.hideMeter?'':pet?meter(tripCopy('반짝이','Sparkles'),state.sparkles,choice?.cost??goal.cost):goal.progress?meter(title,...goal.progress):''}
   ${view.prize||''}

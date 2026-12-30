@@ -184,3 +184,59 @@ test('Pinned star continues to a partner and checks price, storage, travel and c
  s.finalObservations.crumb={};
  assert.ok(!options(s).some(g=>g.action==='repeat'));
 });
+
+test('A pinned traveler has one countdown and one return action, even with other stars at home',()=>{
+ const s=player();
+ s.collectionBook.target='crumb';
+ s.dusts.push({...s.dusts[0],id:'soot',uid:2});
+ s.starTrips={trip:{q:0,uid:1,end:now+1000}};
+ const before=structuredClone(s);
+ const away=options(s).find(g=>g.chosen);
+ assert.equal(away.action,'away');
+ assert.equal(away.end,now+1000);
+ assert.match(away.description,/소행성 암석 조각/);
+ assert.deepEqual(s,before);
+ const arrived=growthGoals(s,nextGoal(s,now+1000),k=>k,k=>k,now+1000);
+ assert.deepEqual(arrived.filter(g=>['return','away'].includes(g.action)).map(g=>g.action),['return']);
+ assert.equal(arrived.find(g=>g.chosen).attr,'data-open-adventure');
+ assert.deepEqual(s,before);
+ s.collectionBook.target='pink';
+ s.starTrips.trip.end=now;
+ assert.equal(options(s).filter(g=>g.action==='return').length,1);
+ assert.equal(options(s).find(g=>g.chosen).action,'clue');
+});
+
+test('Expedition goals respect destination gates, missing designs and crafting priority without spending',()=>{
+ const s=player();
+ const j=s.starTrips={stock:[1,3,2],blueprints:[false,true,true],crafted:[false,false,false],trip:null};
+ const next=()=>options(s).find(g=>g.action.startsWith('trip-'));
+ const before=structuredClone(s);
+ assert.equal(next().attr,'data-trip-design="1"');
+ assert.deepEqual(next().progress,[3,3]);
+ assert.deepEqual(s,before);
+ j.crafted[1]=true;
+ assert.equal(next().attr,'data-trip-plan="0"');
+ assert.equal(next().progress,undefined);
+ assert.match(next().description,/도안 단서/);
+ j.blueprints[0]=true;
+ assert.deepEqual(next().progress,[1,3]);
+ j.crafted[0]=true;
+ assert.equal(next(),undefined);
+ s.dusts[0].xp=8;
+ assert.equal(next().attr,'data-trip-plan="2"');
+ j.crafted[2]=true;
+ assert.equal(next(),undefined);
+});
+
+test('Survey and legacy expeditions keep their own entry points',()=>{
+ const s=player();
+ s.collectionBook.target='soot';
+ s.dusts.push({...s.dusts[0],uid:2,id:'soot'});
+ s.deskRun={uid:2};
+ assert.equal(options(s).find(g=>g.chosen).attr,'data-open-survey');
+ s.deskRun=null;
+ s.adventures=[{uid:2,end:now+1000}];
+ assert.equal(options(s).find(g=>g.chosen).end,now+1000);
+ s.adventures[0].end=now;
+ assert.equal(options(s).find(g=>g.chosen).action,'return');
+});

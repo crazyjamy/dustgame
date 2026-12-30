@@ -5,7 +5,7 @@ import {level,mergeCandidates,unlockedStories} from './dust-engine.mjs?v=galaxy-
 import {roomResidents,isAway} from './adventures.mjs?v=galaxy-stories-100-20261213';
 import {galaxyStory,galaxyStoryProgress,galaxyStoryRead} from './galaxy-stories.mjs?v=galaxy-stories-100-20261213';
 import {ROOM_CHAPTERS,ROOMS,hasHomeSpace,hasStorageSpace} from './rooms.mjs?v=galaxy-stories-100-20261213';
-import {pendingReturns} from './star-trips.mjs?v=galaxy-stories-100-20261213';
+import {destinations,recipeQuantity,canVisit} from './star-trips.mjs?v=galaxy-stories-100-20261213';
 import {completedSpecies,farewellStatus} from './star-lifecycle.mjs?v=galaxy-stories-100-20261213';
 import {storagePair} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {repeatStarCopy,repeatStarGoal} from './repeat-star.mjs?v=galaxy-stories-100-20261213';
@@ -17,6 +17,42 @@ import {canUpgrade,furnitureLevel,upgradeCost} from './furniture.mjs?v=galaxy-st
 const unread=d=>Array.from({length:unlockedStories(d)},(_,i)=>i).find(i=>!d.readStories.includes(i));
 const goal=(action,title,description,cta,attr,progress)=>({action,title,description,cta,attr,progress});
 
+// Use the same departure and design screens as Lumi. Reading the guide must not
+// initialize an old journal, collect the trip or consume crafting materials.
+function expeditionGoal(s,residents,t,copy,now){
+ const j=s.starTrips,trip=j?.trip;
+ const returning=s.adventures.find(a=>a.end<=now);
+ const active=trip&&(trip.end??0)<=now?trip:returning||trip||s.adventures[0];
+ if(active){
+  const ready=(active.end??0)<=now;
+  const star=s.dusts.find(d=>d.uid===active.uid);
+  const name=star?.nickname||copy(DUSTS.find(d=>d.id===star?.id)?.name||'별');
+  const place=active===trip&&destinations[Math.floor(trip.q/2)];
+  const title=ready?t(name+' · 귀환 완료',name+' · Returned'):t(name+' · 탐험 중',name+' · Exploring');
+  const destination=place&&!trip.skyTarget&&!trip.seoulObservation?copy(place.name)+' · ':'';
+  const reward=place?destination+copy(place.material)+' ×1':'';
+  const task=goal(ready?'return':'away',title,reward,
+   ready?t('귀환 보상 보기','View return rewards'):t('루미의 수첩 보기','View Lumi’s journal'),
+   ready?'data-open-adventure':'data-trip-tab="trip"');
+  return {...task,traveler:active.uid,end:ready?null:active.end};
+ }
+ if(!j?.stock)return;
+ const candidates=destinations.map((d,i)=>({d,i,stock:j.stock[i],known:j.blueprints?.[i]}))
+  .filter(({i,known,stock})=>!j.crafted[i]&&(known||stock))
+  .sort((a,b)=>Number(b.known&&b.stock>=recipeQuantity)-Number(a.known&&a.stock>=recipeQuantity)
+   ||Number(b.known)-Number(a.known)||b.stock-a.stock);
+ for(const {d,i,stock,known} of candidates){
+  const craft=known&&stock>=recipeQuantity;
+  if(!craft&&!residents.some(p=>canVisit(d,level(p.xp),DUSTS.find(x=>x.id===p.id).essence)))continue;
+  const item=copy(d.furniture),place=copy(d.name),material=copy(d.material);
+  const title=craft?t(item+' 제작하기','Craft '+item):known?t(item+' 재료 모으기','Gather materials for '+item):t(item+' 도안 찾기','Find the '+item+' design');
+  const hint=known?material:t('도안 단서 · ','Design clue · ')+copy(d.quests[0]);
+  const cta=craft?t('도감에서 제작 보기','View crafting in catalog'):t(place+' 탐험 준비','Plan an expedition to '+place);
+  return goal(craft?'trip-craft':'trip-plan',title,hint,cta,craft?'data-trip-design="'+i+'"':'data-trip-plan="'+i+'"',
+   known?[Math.min(stock,recipeQuantity),recipeQuantity]:undefined);
+ }
+}
+
 // Candidate selection never spends currency, marks a chapter read or changes the catalog target.
 export function growthGoals(s,base,t,copy,now=Date.now()){
  if(!s.adventureCount||!s.dusts.length)return [];
@@ -24,8 +60,13 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
  const add=g=>{if(g&&!list.some(item=>item.action===g.action))list.push(g);};
  const residents=roomResidents(s).sort((a,b)=>Number(b.uid===s.selectedUid)-Number(a.uid===s.selectedUid));
  const storage=()=>goal('storage',t('보관한 별 데려오기','Bring a star back'),t('보관함에서 함께할 별을 골라요.','Choose a star from storage.'),t('보관함 열기','Open storage'),'data-open-storage');
- if(pendingReturns(s,now))add(goal('return',t('별이 돌아왔어요','Your star is back'),t('루미의 수첩에 선물이 기다려요.','Gifts are waiting in Lumi’s journal.'),t('귀환 보상 보기','View return rewards'),'data-open-adventure'));
+ const expedition=expeditionGoal(s,residents,t,copy,now);
+ if(expedition?.action==='return')add(expedition);
  if(!residents.length){
+  if(expedition?.traveler){
+   expedition.chosen=s.dusts.some(d=>d.uid===expedition.traveler&&d.id===s.collectionBook.target);
+   add(expedition);
+  }
   if(s.dusts.some(d=>d.stored)&&hasHomeSpace(s))add(storage());
   return list;
  }
@@ -68,17 +109,21 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   let task=starTask(residents.filter(d=>d.id===selected.id));
   if(!task&&matches.some(d=>d.stored))task=goal('storage',t(name+' 만나기','Find '+name),hasHomeSpace(s)?t('보관함에서 꺼낼 수 있어요.','Bring this star back from storage.'):t('다른 별을 먼저 보관해 자리를 만들어요.','Store another star to free a spot.'),t('보관함 열기','Open storage'),'data-open-storage');
   const away=matches.find(d=>isAway(s,d.uid));
-  if(!task&&away)task=goal('away',t(name+'의 소식',name+' · Away'),t('돌아온 뒤 성장을 이어가요.','Continue growing after the return.'),t('소식 보기','Check progress'),s.deskRun?.uid===away.uid?'data-open-survey':'data-open-adventure');
+  if(!task&&away){
+   if(s.deskRun?.uid===away.uid)task=goal('survey',t(name+' · 직접 탐사',name+' · Field survey'),'',t('탐사 이어가기','Resume field survey'),'data-open-survey');
+   else if(expedition?.traveler===away.uid)expedition.chosen=true;
+   else if(expedition?.action==='away')task=goal('away',t(name+' · 탐험 중',name+' · Exploring'),'',t('소식 보기','Check progress'),'data-trip-tab="trip"');
+  }
   // The pin survives discovery. Only offer a new partner after checking existing copies.
   const growing=matches.find(d=>d.xp<10&&!d.stored);
-  if(!task&&growing&&!s.pending&&!completedSpecies(s,selected.id)){
+  if(!task&&!away&&growing&&!s.pending&&!completedSpecies(s,selected.id)){
    const {title}=repeatStarCopy(selected.id,t,copy);
    const next=level(growing.xp)+1;
    task=hasHomeSpace(s)
     ?{...goal('repeat',title,t('합치면 Lv.'+next+' 이야기가 열려요.','Merge to unlock the Lv.'+next+' story.'),t('조합 재료 놓기','Place materials'),'data-recipe="'+selected.id+'"'),needs:materialNeeds(s,selected.id)}
     :goal('storage',title,t('다른 별을 보관해 자리를 만들어요.','Store another star to make room.'),t('보관함 열기','Open storage'),'data-open-storage');
   }
-  if(!task&&!s.pending&&(!book.discovered.includes(selected.id)||(!discovery&&completedSpecies(s,selected.id)))){
+  if(!task&&!away&&!s.pending&&(!book.discovered.includes(selected.id)||(!discovery&&completedSpecies(s,selected.id)))){
    const complete=completedSpecies(s,selected.id);
    const needs=materialNeeds(s,selected.id);
    const have=needs.filter(n=>!n.missing).length;
@@ -101,6 +146,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
   }
   if(task)add({...task,chosen:true});
  }
+ if(expedition?.action==='trip-craft'||expedition?.chosen)add(expedition);
  const hasChosen=list.some(g=>g.chosen);
  if(chapter&&!ready)add(chapterGoal);
  const progress=!chapter&&galaxyStoryProgress(s);
@@ -136,6 +182,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
     'data-room-story="'+firstUnread+'"',[read,unlocked]));
   }
  }
+ add(expedition);
  if(s.roomLevel>=2&&!s.fairyOwned&&s.sparkles>=FAIRY_PRICE){
   add(goal('shop',t('모아 만나기','Meet Moa'),
    t('반짝이 '+FAIRY_PRICE+'개로 골드 모두 받기를 열어요.','Unlock gold collection for '+FAIRY_PRICE+' sparkles.'),

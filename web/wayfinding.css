@@ -43,7 +43,7 @@
   margin-inline-end: var(--space-related);
   padding-inline: var(--space-related);
   border: 0;
-  color: var(--color-action-primary);
+  color: var(--color-link);
   white-space: nowrap;
 }
 /* 같은 줄에 행동 링크가 있으면 줄 자체의 화살표는 숨겨 화살표를 하나만 둔다. */

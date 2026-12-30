@@ -2695,7 +2695,7 @@ function starSpaceCounts(room){
  return {used,free,away};
 }
 function shopGalaxyCard(room,next) {
- const guide=`<button type="button" class="text-button card-footer-action" data-card-part="footer" data-quest-guide="progress">${tripCopy('은하계 성장과 이야기 보기','Galaxy growth and stories')}</button>`;
+ const guide=`<button type="button" class="text-button detail-link card-footer-action" data-card-part="footer" data-quest-guide="progress">${tripCopy('은하계 성장과 이야기 보기','Galaxy growth and stories')}</button>`;
  if(!next)return `<section class="upgrade-card shop-galaxy-fold" data-card-surface="card"><div class="shop-galaxy-body"></div>${guide}</section>`;
  const useSparkles=!next.goldCost||(state.gold<next.goldCost&&state.sparkles>=next.cost);
  const price=useSparkles?roomPriceText('sparkles',next.cost):roomPriceText('gold',next.goldCost);
@@ -3669,7 +3669,7 @@ function furnitureCard(f){
   <div class="furniture-info"><span class="effect-badge">${furnitureEffect(state,f.id)}</span>${growth}
    <div class="furniture-toolbar" data-card-part="actions"><button class="button secondary action-compact" data-card-part="action" ${!on&&!hasFurnitureSpace(state)?'disabled':''} data-furniture="${f.id}">${on?'회수하기':hasFurnitureSpace(state)?'은하계에 설치':tripCopy('자리 가득 참','No free slots')}</button></div>
   </div>
-  <button type="button" class="text-button card-footer-action furniture-story-footer" data-card-part="footer" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${tripCopy('설치물 상세','Furniture details')}</button></article>`;
+  <button type="button" class="text-button detail-link card-footer-action furniture-story-footer" data-card-part="footer" data-furniture-story="${f.id}:${Math.max(0,lv-1)}">${tripCopy('설치물 상세','Furniture details')}</button></article>`;
 }
 function openNariShelf(id,upgrade){
  storageTab='furniture';
@@ -6881,7 +6881,7 @@ function distantChooser(){
  const three=all.slice(0,3);if(!three.includes(pick))three[2]=pick;
  return `<div class="distant-chooser"><div class="distant-stage"><div class="distant-figure">${distantFigure(story.name)}</div><h4>${esc(displayCopy(story.name))}</h4><p>${esc(displayCopy(story.title))}</p><small>${esc(tripCopy(distantCity(city)+'의 밤하늘','Night sky over '+distantCity(city)))}</small>${distantDots(credits)}</div>
  <div class="distant-tiles">${three.map(x=>distantTile(x,x===pick)).join('')}</div>
- ${all.length>3?`<button type="button" class="text-button distant-more" data-distant-all>${tripCopy('오늘의 하늘 모두 보기','See every sky today')} · ${all.length}</button>`:''}
+ ${all.length>3?`<button type="button" class="text-button detail-link distant-more" data-distant-all>${tripCopy('오늘의 하늘 모두 보기','See every sky today')} · ${all.length}</button>`:''}
  ${tripStarRow('distant')}<button data-card-part="action" id="lumi-distant-target" class="button primary full action-large" data-distant-start="${story.id}">${tripCopy(displayCopy(story.name)+'로 보내기','Send to '+displayCopy(story.name))}</button></div>`;
 }
 function openDistantSkies(){

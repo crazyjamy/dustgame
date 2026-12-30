@@ -775,6 +775,7 @@
 #modal#modal #roomList .room-plan-more > summary b { font-size: var(--text-body); }
 
 #modal .economy-book #roomList :is(details,p) { margin: 0; }
+#modal#modal .economy-book #roomList > .galaxy-plan { background: var(--color-surface-raised); border-radius: var(--radius-card); }
 #modal .economy-book #roomList .growth-levels td small {
   display: block;
   font-size: var(--text-label);

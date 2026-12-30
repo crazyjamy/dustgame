@@ -29,6 +29,19 @@ async function check([name,width,language='ko',nickname='']){
  await p.waitForSelector('#modal .trip-return');
  assert.ok((await p.innerText('.trip-heading h3')).includes(language==='en'?'Sola':'솔라'));
  assert.equal(await p.locator('.trip-return .material-stamps').count(),0);
+ const layout=await p.locator('.trip-return').evaluate(report=>{
+  const sections=[...report.querySelectorAll(':scope > .trip-return-card')];
+  return {
+   flat:sections.map(el=>{
+    const style=getComputedStyle(el);
+    return style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.backgroundImage==='none'&&style.boxShadow==='none'&&style.borderWidth==='0px'&&style.padding==='0px';
+   }),
+   gap:parseFloat(getComputedStyle(report).rowGap),
+   fits:report.scrollWidth<=report.clientWidth+1
+  };
+ });
+ assert.deepEqual(layout.flat,[true,true]);
+ assert.ok(layout.fits&&layout.gap>=20&&layout.gap<=24,JSON.stringify(layout));
  const count=await p.locator('#modal .return-friend').count();
  const moving=()=>p.evaluate(()=>[...document.querySelectorAll('#modal .trip-homecoming,#modal .return-friend')].map(e=>e.firstElementChild.getAnimations().filter(a=>!(a instanceof CSSAnimation)).map(a=>({delay:a.effect.getTiming().delay,duration:a.effect.getTiming().duration}))));
  if(name==='alone'){

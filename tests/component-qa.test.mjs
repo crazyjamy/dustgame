@@ -20,7 +20,7 @@ test('all static card roles and content parts resolve; actions remain connected 
  for(const name of readdirSync(web).filter(n=>n.endsWith('.mjs'))){const s=read(name);for(const m of s.matchAll(/data-card-(surface|part|layout)="([a-z]+)"/g)){const allowed=m[1]==='surface'?roles:m[1]==='part'?parts:['related','action'];assert.ok(allowed.includes(m[2]),name+': '+m[0]);assert.ok(css.includes(m[0]),m[0]);}}
  for(const hook of ['data-upgrade-room','data-theme-decor','data-claim-theme','data-trip-plan','data-claim-furniture','data-room-memory','data-trip-craft'])assert.ok(src.includes('data-card-part="action" '+hook),hook);
  assert.match(src,/data-card-part="title" id="furnitureQuestTitle"/);
- assert.match(src,/class="trip-return-card" data-card-surface="surface" data-card-layout="related"/);
+ assert.match(src,/class="trip-return-card" data-card-surface="row" data-card-layout="related"/);
  assert.match(read('en-interface.mjs'),/\["DEV 모드", "DEV mode"\]/);
 });
 test('all expedition blueprint types preserve locked, insufficient and ready states',()=>{

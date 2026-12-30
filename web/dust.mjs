@@ -6949,7 +6949,7 @@ document.addEventListener('click',async e=>{
    const who=traveler?traveler.nickname||displayCopy(sender):'';
    const heading=who?tripCopy(who+'의 '+place+(selectedObservation?' 관측':' 탐험'),who+' · '+place):place;
    modal('별이 돌아왔어요',`<section class="trip-report trip-return">
-    <div class="trip-return-card" data-card-surface="surface" data-card-layout="related">
+    <div class="trip-return-card" data-card-surface="row" data-card-layout="related">
      <header class="trip-heading">
       ${traveler?`<span class="trip-avatar trip-homecoming">${dustPortrait(traveler)}</span>`:''}
       ${friend?`<span class="trip-avatar return-friend">${dustPortrait(friend)}</span>`:''}
@@ -6962,7 +6962,7 @@ document.addEventListener('click',async e=>{
      ${rewardGroup(rewards,tripCopy('획득한 보상','Collected rewards'))}
      ${returnDesignNote(i,j.stock[i],j.blueprints[i],j.crafted[i],first)}
     </div>
-    ${progress?`<div class="trip-return-card trip-return-progress" data-card-surface="surface" data-card-layout="related">
+    ${progress?`<div class="trip-return-card trip-return-progress" data-card-surface="row" data-card-layout="related">
      <div>${selectedObservation?'':`<h3 data-card-part="title">${esc(story.name)}</h3>`}<span data-card-part="meta">${selectedObservation?tripCopy('이야기 ','Stories '):'별빛 '}${progress.credits}/5</span>${selectedObservation&&collected.seoulObservation?.event?`<p data-card-part="meta">${tripCopy('관측 별점 ','Observation points ')}${collected.seoulObservation.event.count}/${constellationFigure(story.name)[1].length}</p>`:''}</div>
      <progress aria-label="별빛 진행률" max="5" value="${progress.credits}"></progress>
     </div>`:''}

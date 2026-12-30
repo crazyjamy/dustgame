@@ -42,9 +42,15 @@ test('phase 2 replaces legacy selector adapter with explicit roles',()=>{
  assert.match(ui,/class="recipe-journal"[^\n]*<article data-card-surface="card">/);
  assert.match(ui,/class="trip-report\$\{seconds[^\n]*?data-card-surface="surface"/);
  assert.match(file('licenses.mjs'),/class="player-options license-item" data-card-surface="group"/);
- assert.match(ui,/class="trip-report trip-return">\s*<div class="trip-return-card" data-card-surface="surface"/);
+ assert.match(ui,/class="trip-report trip-return">\s*<div class="trip-return-card" data-card-surface="row"/);
 });
 
+test('expedition results and starlight share the dialog surface',()=>{
+ const sections=ui.match(/<div class="trip-return-card[^"]*"[^>]*>/g);
+ assert.equal(sections.length,2);
+ for(const section of sections)assert.match(section,/data-card-surface="row"/);
+ assert.match(file('notebook-layout.css'),/#modal \.trip-return \{ gap: var\(--space-section\);/);
+});
 test('card content roles share typography, responsive spacing and touch targets without altering art',()=>{
  for(const role of ['title','description','meta','media','actions','action','footer']) {
    assert.ok(css.includes('[data-card-part="'+role+'"]'),role);

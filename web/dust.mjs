@@ -856,7 +856,7 @@ function renderStorage(){
  return `<div class="collection-tabs" role="tablist" aria-label="보관함 분류">${tabs}</div><section id="storagePanel" role="tabpanel" aria-labelledby="storage-tab-${storageTab}">${storageTab==='stars'?storedStars():ownedFurnitureShelf()}</section>`;
 }
 let storageSearchView=null;
-function storedCard(d,numbered){const info=getDust(d.id),num=d.uid;return `<article class="storage-card" data-card-surface="row">${dustPortrait(d,journeyComplete(d))}<div><h2 data-card-part="title">${esc(dustName(d))}${numbered||copies(d.id).length>1?' #'+num:''}</h2><p data-card-part="description">${finalStar(state,d)?completionLabel()+' · '+inheritedLabel():'Lv.'+level(d.xp)+' · '+displayCopy(growthName(level(d.xp)))}</p><span class="storage-story-count" data-card-part="meta">이야기 ${unlockedStories(d)} / 5</span></div><div class="storage-actions" data-card-part="actions">${level(d.xp)>=5?`<button class="text-button" data-rename="${d.uid}" aria-label="${esc(dustName(d))} · 별명 짓기" title="별명 짓기">${uiIcon('edit')}</button>`:''}<button class="text-button" data-detail="${d.id}" data-detail-uid="${d.uid}" aria-label="${esc(dustName(d))} · 별 상세" title="별 상세">${uiIcon('story')}</button><button class="button primary action-compact" data-take-out="${d.uid}" aria-label="${esc(dustName(d))} · 꺼내서 키우기" title="꺼내서 키우기">${tripCopy('꺼내기','Return')}</button></div></article>`}
+function storedCard(d,numbered){const info=getDust(d.id),num=d.uid;return `<article class="storage-card" data-card-surface="row">${dustPortrait(d,journeyComplete(d))}<div><h2 data-card-part="title">${esc(dustName(d))}${numbered||copies(d.id).length>1?' #'+num:''}</h2><p data-card-part="description">${finalStar(state,d)?completionLabel()+' · '+inheritedLabel():'Lv.'+level(d.xp)+' · '+displayCopy(growthName(level(d.xp)))}</p><span class="storage-story-count" data-card-part="meta">이야기 ${unlockedStories(d)} / 5</span></div><div class="storage-actions" data-card-part="actions">${level(d.xp)>=5?`<button class="text-button" data-rename="${d.uid}" aria-label="${esc(dustName(d))} · 별명 짓기" title="별명 짓기">${uiIcon('edit')}</button>`:''}<button class="text-button" data-detail="${d.id}" data-detail-uid="${d.uid}" aria-label="${esc(dustName(d))} · 별 상세" title="별 상세">${uiIcon('story')}</button><button class="button primary action-compact" data-take-out="${d.uid}" aria-label="${esc(dustName(d))} · 꺼내서 키우기" title="꺼내서 키우기">${uiIcon('home')}</button></div></article>`}
 // 도감의 ‘내 별 보기’로 들어오면 그 종만, 은하계에 있는 별과 쉬고 있는 별을 나눠 보여 준다.
 let storageSpecies=null;
 function homeCard(d){
@@ -1806,13 +1806,16 @@ function openMerge(uid){
  if(!d||d.stored||isAway(state,uid))return toast('은하계에 있는 별을 골라 주세요.');
  const matches=mergeCandidates(state,uid),t=tripCopy;
  if(!matches.length&&firstSola(state)?.uid===uid)return prepareFirstStory(uid);
- mergeTray(`<div class="sky-merge-row"><b>${mergeName(d)} · Lv.${level(d.xp)}</b><button class="text-button" data-dismiss-merge>${t('취소','Cancel')}</button></div>
+ const away=!matches.length&&state.dusts.some(x=>x.id===d.id&&x.xp<10&&!finalStar(state,x)&&isAway(state,x.uid));
+ const closeLabel=t('닫기','Close');
+ mergeTray(`<header class="sky-merge-row merge-heading"><b>${mergeName(d)} · Lv.${level(d.xp)}</b>
+ <button type="button" class="text-button close-icon-only" data-dismiss-merge aria-label="${closeLabel}" title="${closeLabel}">${uiIcon('close')}</button></header>
  ${matches.length?`<p>${t('함께 자랄 별을 골라 주세요.','Choose a star to grow with.')}</p>
  <div class="sky-merge-options">${matches.map(x=>`<button class="sky-merge-option" data-merge-preview="${uid}:${x.uid}">${dustPortrait(x)}<span>${mergeName(x)} · Lv.${level(x.xp)}
  <small>${t('읽은 이야기 '+x.readStories.length+'편',x.readStories.length+' stories read')}</small>${mergeZone(x)}</span><b>→ Lv.${mergeResultLevel(d,x)}</b></button>`).join('')}</div>`:
- `<p>${t('은하계에 같은 종류의 별이 하나 더 필요해요. 탐험 중인 별은 돌아온 뒤 합칠 수 있어요.','You need another star of this kind in your galaxy. Stars on expeditions can merge after returning.')}</p>
- <div class="sky-merge-row"><button class="button secondary action-large" data-page="storage">${t('보관함 살펴보기','View storage')}</button>
- <button class="button primary action-large" data-recipe="${d.id}">${t('탄생 재료 고르기','Choose materials')}</button></div>`}`);
+ `<p>${away?t('같은 종류의 별이 돌아오면 합칠 수 있어요.','You can merge when the matching star returns.'):t('같은 종류의 별이 하나 더 필요해요.','You need one more star of the same kind.')}</p>
+ <div class="sky-merge-row"><button class="button secondary action-large" data-page="storage">${uiIcon('storage')}${t('보관함','Storage')}</button>
+ <button class="button primary action-large" data-recipe="${d.id}">${t('탄생 재료','Materials')}</button></div>`}`);
 }
 function pairButton(p,action,label,primary=false){
  return `<button class="button ${primary?'primary':'secondary'} full action-large" data-pair-action="${action}" data-pair-key="${pairKey(p)}">${label}</button>`;
@@ -3637,7 +3640,7 @@ function shelfHeader(title,art,placed,attribute,level){
  const action=full?tripCopy('자리 가득 참','No free slots'):placed?tripCopy('보관하기','Store'):tripCopy('은하계에 설치','Place in galaxy');
  return `<header class="inventory-card-header">
   <div class="inventory-card-identity">${art}<div>${level?`<small data-card-part="meta">Lv.${level} / 10</small>`:''}<h2 data-card-part="title">${esc(title)}</h2></div></div>
-  <button type="button" class="button ${placed?'secondary':'primary'} action-compact" data-card-part="action" ${attribute} ${full?'disabled':''}>${action}</button></header>`;
+  <button type="button" class="button ${placed?'secondary':'primary'} action-compact" data-card-part="action" ${attribute} title="${action}" aria-label="${esc(displayCopy(title))} · ${action}" ${full?'disabled':''}>${full?action:uiIcon(placed?'storage':'home')}</button></header>`;
 }
 function leveledShelfCard({title,art,id,level,placed,placement,effect,next,price,upgrade,story,detail,unlockHint}){
  const summary=unlockHint||effect;

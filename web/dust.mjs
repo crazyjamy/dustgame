@@ -16,7 +16,7 @@ import {fairyDirector,updateFairies,resumeCompanion,startFairyGaze,panelFairy,sh
 import {showHorizon} from './level-horizon.mjs?v=galaxy-stories-100-20261213';
 import {nextRoomReward,pickupSpot,localPickupPlan,dockSeat,rewardSeat,createPickupGuard} from './star-directory.mjs?v=galaxy-stories-100-20261213';
 import {birthSlotNudge} from './birth-slot-room.mjs?v=galaxy-stories-100-20261213';
-import {clearSpot} from './room-clear.mjs?v=galaxy-stories-100-20261213';
+import {clearSpot,decorCore} from './room-clear.mjs?v=galaxy-stories-100-20261213';
 import {bundleQuote,buyBundle,giftFirst,distantSeconds} from './economy-support.mjs?v=galaxy-stories-100-20261213';
 import {storagePair,pairChange,pairKey} from './storage-pair.mjs?v=galaxy-stories-100-20261213';
 import {relatedZonePlan,applyRelatedZonePlan} from './related-zones.mjs?v=galaxy-stories-100-20261213';
@@ -525,6 +525,9 @@ function clearRoomButtons(field){
  const buttons=measure('#roomQuestGuide,#togglePlacement,#adventureDoor,#fairyCollect');
  // The birth site travels with the middle region.
  const birth=measure('.birth-glow,.birth-glow small,.birth-slot',true,state.oneSky?(1-camera.offset)*scale*width:0);
+ // QA-051: decorations as seen from each region at rest (the sky may be panned while measuring).
+ const decors=measure('button.decor').map(decorCore);
+ const decorsAt=rest=>{const dx=state.oneSky?(rest-camera.offset)*scale*width:0;return decors.map(r=>({...r,left:r.left-dx,right:r.right-dx}));};
  const stars=[...field.querySelectorAll('.room-dust[data-dust]')].map(el=>{
   const uid=Number(el.dataset.dust),entry=scene.get(uid);
   if(!entry)return null;
@@ -534,7 +537,7 @@ function clearRoomButtons(field){
  const before=new Map(clearSteps);clearSteps.clear();
  for(const star of stars){
   if(star.fixed)continue;
-  const to=clearSpot(star,{half:star.el.offsetWidth/2,blockers:star.rest===1?[...buttons,...birth]:buttons,width,height,others:stars.filter(o=>o!==star&&o.rest===star.rest)});
+  const to=clearSpot(star,{half:star.el.offsetWidth/2,blockers:star.rest===1?[...buttons,...birth]:buttons,avoid:decorsAt(star.rest),width,height,others:stars.filter(o=>o!==star&&o.rest===star.rest)});
   const x=(to.x-star.x)*100/width/scale,y=(to.y-star.y)*100/height;
   star.x=to.x;star.y=to.y;
   if(x||y)clearSteps.set(star.uid,{x,y});

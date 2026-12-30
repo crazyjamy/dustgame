@@ -400,7 +400,7 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-#modal .sky-day-comparison > .sky-day-summary + .sky-day-summary {
+#modal .sky-day-comparison > .sky-compare-toggle {
   border-block-start: 1px solid var(--color-border-subtle);
 }
 #modal .sky-day-summary > :last-child { margin-block-end: 0; }
@@ -440,16 +440,12 @@ html.room-open .app-shell > #devHomeTools + #main { grid-row:3; }
 .dev-exit { justify-self:center; align-content:center; font-size:14px; }
 .dev-picker [data-dev-final-sheet]{display:grid;gap:var(--space-related,12px)}
 
-#modal .sky-date-picker summary, .stored-sky-note summary {cursor:pointer;min-height:var(--size-reading-target);align-content:center}
-#modal .sky-date-picker summary {display:inline-flex;align-items:center;margin-block:var(--space-related);list-style:none}
-#modal .sky-date-picker summary::-webkit-details-marker {display:none}
-#modal .sky-date-picker label {margin-block:var(--space-related)}
+.stored-sky-note summary {cursor:pointer;min-height:var(--size-reading-target);align-content:center}
 .stored-sky-note {padding:var(--space-related) var(--space-panel);background:var(--color-surface-raised);border-radius:var(--radius-card);margin-block:var(--space-related)}
-#modal #skyDateHeading {margin:0}
 
 
 .sky-five-days {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-caption)}
-#modal .sky-five-days button {display:grid;justify-items:center;align-content:center;gap:var(--space-caption);min-width:0;min-height:4rem;margin:0;padding:var(--space-caption);border:1px solid transparent;border-radius:var(--radius-card);background:transparent;color:var(--color-text-primary)}
+#modal .sky-five-days button {display:grid;justify-items:center;align-content:center;gap:0;min-width:0;min-height:var(--size-action-large);margin:0;padding:var(--space-caption);border:1px solid transparent;border-radius:var(--radius-card);background:transparent;color:var(--color-text-primary)}
 @media (hover: hover) {
   #modal .sky-five-days button[aria-pressed="false"]:hover {
     background: var(--color-button-neutral-hover);
@@ -475,16 +471,8 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 
 /* Calendar flow: shared surfaces, scoped actions and collection rows. */
 #modal .sky-archive h3,#modal .sky-unread>h3 {margin:0 0 var(--space-related);font-size:var(--type-section-title)}
-#modal .sky-date-card {
-  margin: 0;
-  padding: var(--space-panel);
-  border-radius: var(--radius-card);
-  background: var(--color-surface-raised);
-}
-
-/* A single visible date control, with the five-day strip as a quick selector. */
-#modal .sky-date-picker {display:flex;align-items:center;justify-content:space-between;gap:var(--space-related);margin-block:var(--space-related);min-width:0}
-#modal .sky-date-picker label {margin:0;color:var(--color-text-secondary);font-size:var(--type-metadata)}
+#modal .sky-date-card { margin: 0; padding: 0; }
+#modal .sky-date-picker { display:flex; margin-bottom:var(--space-action); min-width:0; }
 #modal .sky-date-picker input {box-sizing:border-box;min-width:0;max-width:100%;min-height:var(--size-reading-target);padding:var(--space-related);border:1px solid var(--color-border-control);border-radius:var(--radius-field);background:var(--color-surface-panel);color:var(--color-text-primary);font:inherit;color-scheme:dark}
 #modal .sky-day-figure .detail-link {margin:0;min-height:var(--size-reading-target);width:auto;word-break:keep-all;overflow-wrap:normal;flex-wrap:nowrap}
 .sky-day-figure > div {min-width:0}
@@ -497,8 +485,55 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #modal .sky-story-detail>h3,#modal .sky-story-progress {text-align:center}
 #modal .month-reader-icon {width:min(100%,160px)}
 
-/* Shared Lumi note inside the raised comparison surface uses the next surface level. */
-#modal .sky-day-summary > .observation-note {margin:var(--space-action) 0;background:var(--color-surface-container-high)}
+#modal .sky-calendar .sky-note { margin: 0; padding: 0; text-align: start; }
+#modal .sky-note .observation-copy {
+  margin: var(--space-caption) 0 var(--space-related);
+  font-size: var(--type-reading);
+  line-height: var(--line-height-175);
+}
+#modal .sky-day-figure :is(.sky-story-count, .detail-link) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-caption);
+}
+#modal .sky-day-figure .ui-icon { width: var(--size-icon-small); height: var(--size-icon-small); }
+#modal .sky-day-summary > p { word-break: keep-all; text-wrap: pretty; }
+#modal .sky-day-summary > .sky-feature {
+  grid-template-columns: minmax(0,1fr);
+  justify-items: center;
+  gap: var(--space-caption);
+  text-align: center;
+}
+#modal .sky-feature > svg {
+  width: min(60%,10rem);
+  max-width: none;
+  height: auto;
+  color: var(--color-primary-fixed);
+}
+#modal .sky-feature h3 { margin: 0; }
+#modal .sky-feature h4 { font-size: var(--type-section-title); }
+#modal .sky-feature .sky-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--space-panel);
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  min-height: var(--size-reading-target);
+}
+#modal .sky-day-comparison > .sky-compare-toggle {
+  padding: 0 var(--space-panel);
+  margin: 0;
+}
+#modal #otherSkyCard {
+  display: grid;
+  gap: var(--space-related);
+  padding: var(--space-action) 0 var(--space-panel);
+  text-align: start;
+}
+#modal #otherSkyCard > :is(p,button) { margin: 0; }
+
 
 /* Calendar comparison: one spacing owner, with the action after the record. */
 #modal .sky-day-comparison > .sky-day-summary {
@@ -506,7 +541,7 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
   grid-template-columns: minmax(0,1fr);
   gap: var(--space-action);
 }
-#modal .sky-day-comparison > .sky-day-summary > :is(h3,p,.observation-note,.button,.text-button) {
+#modal .sky-day-comparison > .sky-day-summary > :is(h3,p,.sky-note,.button,.text-button) {
   margin: 0;
 }
 #modal .sky-day-summary > p { line-height: var(--line-height-160); }
@@ -518,10 +553,9 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 #modal .sky-day-summary > .button.action-large { min-height: var(--size-action-large); }
 #modal .sky-day-summary > .text-button { justify-self: start; min-height: var(--size-reading-target); }
 
-#modal .sky-date-actions {display:flex;align-items:center;justify-content:flex-end;gap:var(--space-related);min-width:0;flex:1}
+#modal .sky-date-actions {display:flex;align-items:center;justify-content:center;gap:var(--space-related);min-width:0;flex:1}
 #modal .sky-date-actions input {flex:0 1 auto;width:auto;min-width:0}
 #modal .sky-date-actions .sky-today-button {flex:none;min-height:var(--size-reading-target);margin:0;white-space:nowrap}
-#modal .sky-date-picker label {flex:none}
 @media(max-width:360px){#modal .sky-date-picker {flex-wrap:wrap}#modal .sky-date-actions {flex:1 1 auto}}
 
 /* DEV galaxy comparison uses the existing field, card and button roles. */

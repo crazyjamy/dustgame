@@ -139,3 +139,11 @@ test('shared type tokens preserve speech, card and table metrics',()=>{
  assert.ok(file('galaxy-looks.css').includes('var(--line-height-160)'));
  for(const role of ['weight-bold','weight-semibold']) assert.ok(file('galaxy-looks.css').includes('var(--type-'+role+')'));
 });
+
+test('Nari and album category icons use the same tinted background without changing the page inset',()=>{
+ assert.match(tokens,/--color-surface-inset: var\(--color-surface\)/);
+ assert.match(tokens,/--color-guide-symbol-surface: color-mix\(in srgb, var\(--color-primary\) 18%, var\(--color-surface-raised\)\)/);
+ for(const style of ['collection-layout.css','notebook-layout.css']){
+  assert.match(file(style),/\.guide-symbol\s*\{[^}]*background:\s*var\(--color-guide-symbol-surface\)/);
+ }
+});

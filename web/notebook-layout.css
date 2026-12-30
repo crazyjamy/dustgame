@@ -356,7 +356,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
   width: var(--size-reading-target);
   height: var(--size-reading-target);
   border-radius: var(--radius-button);
-  background: var(--color-surface-inset);
+  background: var(--color-guide-symbol-surface);
   color: var(--color-primary-fixed);
 }
 #modal #goalPanel .guide-symbol svg { width: 24px; height: 24px; }

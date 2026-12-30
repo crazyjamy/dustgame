@@ -144,8 +144,15 @@
 :is(#main#main, #modal#modal) [data-card-layout="action"] { gap: var(--space-action); }
 
 /* A section heading can introduce several items inside a group. */
+/* 한 제품의 공통 뼈대: 전체 화면 창은 이름과 상관없이 같은 어두운 바탕을 쓰고 카드는 한 단계 밝게 둔다.
+   창 이름을 하나씩 적지 않는다. 짧은 확인 창(compact)은 떠 있는 카드라 밝은 면을 유지한다. */
+#modal[data-presentation="page"] > .modal-card { background: var(--color-surface-panel); }
+#modal[data-presentation="page"] > .modal-card > .modal-body > :first-child,
+#modal[data-presentation="page"] .guide-content > #goalPanel { margin-block-start: 0; }
+:is(#main#main, #modal#modal) .needs-review:is([data-card-surface="card"], [data-card-surface="group"], .theme-card) { border-radius: var(--radius-card); }
 :is(#main#main, #modal#modal) [data-section-title] {
   font-size: var(--type-section-title);
+  font-weight: var(--type-weight-bold);
   line-height: var(--line-height-145);
   overflow-wrap: anywhere;
   min-inline-size: 0;

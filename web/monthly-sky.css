@@ -665,7 +665,7 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 .distant-tile[aria-pressed="true"] svg { color:var(--color-brand-primary); }
 .distant-chooser { display:grid; gap:var(--space-related); min-inline-size:0; }
 .distant-tiles + .trip-star-choice { margin-block-start:var(--space-action); }
-#modal .distant-more { display:block; margin-inline:auto; min-block-size:var(--size-reading-target); }
+#modal .distant-more { display:flex; margin-inline:auto; min-block-size:var(--size-reading-target); }
 
 /* Keep dates aligned even when the English name wraps. */
 #modal .sky-view .sky-record-rows {

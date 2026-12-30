@@ -139,3 +139,17 @@ test('every missing ingredient shows its own shortage and full-storage guidance 
  assert.equal(v.hint,'');
  for(const prop of ['full','storeNew'])assert.equal(growthView(s,{...task,[prop]:true},ko,identity,identity,art).hint,undefined);
 });
+
+test('Ready clue supplies speak for themselves without hiding capacity or merge guidance',()=>{
+ const s=player();
+ s.collectionBook.target='soot';
+ const task=options(s).find(g=>g.action==='clue');
+ for(const n of task.needs)s.materials[n.key][n.id]=n.need;
+ const ready=view(s,'clue');
+ assert.equal(ready.hint,'');
+ assert.equal(ready.path.match(/has-item/g).length,task.needs.length);
+ const clue=options(s).find(g=>g.action==='clue');
+ for(const extra of [{full:true},{storeNew:true},{action:'repeat'}]){
+  assert.equal(growthView(s,{...clue,...extra},ko,identity,identity,art).hint,undefined);
+ }
+});

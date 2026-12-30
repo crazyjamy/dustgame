@@ -335,7 +335,7 @@
   padding-inline: var(--space-panel);
   padding-block-end: var(--space-panel);
 }
-:is(#main,#modal) :is([data-expansion-sky],[data-growth-sky]) {
+:is(#main,#modal) [data-growth-sky] {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -343,11 +343,11 @@
   padding: var(--space-action) var(--space-panel);
   background: var(--color-surface-inset);
 }
-:is([data-expansion-sky],[data-growth-sky]) .level-horizon {
+[data-growth-sky] .level-horizon {
   z-index: -1;
   mask-image: linear-gradient(to right,transparent, var(--color-glass-overlay));
 }
-:is(#main,#modal) :is([data-expansion-sky],[data-growth-sky]) h3 {
+:is(#main,#modal) [data-growth-sky] h3 {
   margin: 0;
   color: var(--color-text-primary);
   font-size: var(--type-item-title);
@@ -359,29 +359,6 @@
   font-size: var(--type-metadata);
   color: var(--color-text-secondary);
 }
-#main .expansion-gains span:first-child {
-  font-weight: var(--type-weight-semibold);
-  color: var(--color-text-primary);
-}
-:is(#main,#modal) :is(.galaxy-expansion,.growth-summary) details.ui-disclosure,
-:is(#main,#modal) details.galaxy-current {
-  background: transparent;
-  padding: 0;
-  margin-block: 0;
-}
-:is(#main,#modal) :is(.galaxy-expansion,.growth-summary) .ui-disclosure-summary {
-  color: var(--color-action-primary);
-  font-size: var(--text-body);
-}
-#modal #roomList .galaxy-current .ui-disclosure-summary > span {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  flex: 1;
-  gap: var(--space-caption);
-}
-
 :is(#main,#modal) .galaxy-expansion .room-payment {
   border-block-start: 1px solid var(--color-border-subtle);
   padding-block-start: var(--space-action);
@@ -418,7 +395,7 @@
   text-wrap: balance;
 }
 @media (max-width: 360px) {
-  :is(#main,#modal) :is([data-expansion-sky],[data-growth-sky]) {
+  :is(#main,#modal) [data-growth-sky] {
     padding: var(--space-related);
   }
   :is(#main,#modal) .galaxy-expansion {
@@ -493,14 +470,6 @@
   from { opacity: 0; transform: translateY(35%); }
   60% { filter: brightness(1.8); }
 }
-/* 확장 직후에는 도달한 하늘만 강조한다. */
-:is(#main,#modal) [data-growth-result] + .galaxy-expansion [data-expansion-sky] {
-  background: transparent;
-  border-radius: var(--radius-flat);
-  border-block-start: 1px solid var(--color-border-subtle);
-  padding: var(--space-panel) 0 0;
-}
-[data-growth-result] + .galaxy-expansion .level-horizon { display: none; }
 #main .shop-galaxy-body [data-growth-result] [data-room-story] {
   padding-inline: 0;
 }
@@ -568,22 +537,22 @@
   padding: var(--space-action) 0 var(--space-action) var(--space-section);
   text-align: start;
 }
-#modal #roomList .expansion-preview .room-next-unlocks {
+:is(#main,#modal) .galaxy-expansion .expansion-preview .room-next-unlocks {
   list-style: none;
   padding: 0;
   word-break: keep-all;
 }
-#modal #roomList .expansion-gains strong {
+:is(#main .shop-galaxy-body,#modal #roomList) .expansion-gains strong {
   color: var(--color-action-primary);
   font-weight: var(--type-weight-semibold);
 }
-#modal #roomList .expansion-gains {
+:is(#main .shop-galaxy-body,#modal #roomList) .expansion-gains {
   color: var(--color-text-reading);
   font-size: var(--text-body);
   gap: var(--space-related) var(--space-panel);
   padding-block-end: var(--space-action);
 }
-#modal #roomList .expansion-gains span { white-space: nowrap; }
+:is(#main .shop-galaxy-body,#modal #roomList) .expansion-gains span { white-space: nowrap; }
 #modal#modal #roomList .growth-prize header {
   display: flex;
   align-items: center;
@@ -607,7 +576,7 @@
 #modal#modal #roomList .growth-path {
   background: radial-gradient(ellipse at top right,color-mix(in srgb,var(--color-action-primary) 24%,transparent),transparent 80%),var(--color-surface-raised);
 }
-#modal #roomList .growth-unlock small { color: var(--color-action-primary); }
+:is(#main .shop-galaxy-body,#modal #roomList) .growth-unlock small { color: var(--color-action-primary); }
 #modal#modal #roomList .galaxy-plan > .room-decades {
   padding: var(--space-related) var(--space-panel);
   margin: var(--space-related) 0 0;
@@ -657,13 +626,13 @@
   color: var(--color-reward);
   background: color-mix(in srgb,var(--color-reward) 10%,var(--color-surface-page));
 }
-#modal #roomList :is(.growth-prize,.growth-unlock) svg:not(.ui-icon) {
+:is(#main .shop-galaxy-body,#modal #roomList) :is(.growth-prize,.growth-unlock) svg:not(.ui-icon) {
   display: block;
   width: 40px;
   height: 40px;
   flex-shrink: 0;
 }
-#modal #roomList :is(.growth-prize,.growth-unlock) b {
+:is(#main .shop-galaxy-body,#modal #roomList) :is(.growth-prize,.growth-unlock) b {
   display: block;
   margin-block-start: var(--space-caption);
   font-size: var(--type-item-title);
@@ -671,18 +640,30 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-#modal #roomList :is(.growth-prize,.growth-unlock) small {
+:is(#main .shop-galaxy-body,#modal #roomList) :is(.growth-prize,.growth-unlock) small {
   display: block;
 }
-#modal #roomList .growth-unlock {
+:is(#main .shop-galaxy-body,#modal #roomList) .growth-unlock {
   display: flex;
   align-items: center;
   gap: var(--space-action);
   text-align: start;
 }
-#modal #roomList .galaxy-expansion .growth-unlock {
-  padding-block: var(--space-related) var(--space-action);
-  border-block-start: 1px solid var(--color-border-subtle);
+:is(#main .shop-galaxy-body,#modal #roomList) .galaxy-expansion .growth-unlock {
+  margin-block-end: var(--space-action);
+  padding: var(--space-related) var(--space-action);
+  background: color-mix(in srgb,var(--color-action-primary) 7%,transparent);
+  border-radius: var(--radius-field);
+}
+:is(#main .shop-galaxy-body,#modal #roomList) .galaxy-expansion .growth-unlock b {
+  margin: 0;
+  font-size: var(--text-body);
+}
+#main#main .shop-galaxy-body .galaxy-expansion { gap: 0; }
+#main .shop-galaxy-body .expansion-preview {
+  padding-inline-start: calc(var(--space-panel) * 2);
+  padding-block-end: var(--space-action);
+  line-height: var(--line-height-160);
 }
 /* The track follows the height of the current card, including wrapped text. */
 #modal #roomList .growth-path:has(.galaxy-milestones) {
@@ -770,7 +751,7 @@
 #modal #roomList .galaxy-archive > summary::after { content: none; }
 #modal #roomList .galaxy-archive[open] > summary [data-icon=next] { transform: rotate(90deg); }
 #modal#modal #roomList > .galaxy-stories { padding: 0; gap: 0; }
-#modal #roomList .growth-unlock .furniture-art {
+:is(#main .shop-galaxy-body,#modal #roomList) .growth-unlock .furniture-art {
   stroke: var(--color-action-primary);
   stroke-width: 1.5;
   --furniture-highlight: color-mix(in srgb,var(--color-action-primary) 22%,transparent);

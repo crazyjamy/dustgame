@@ -77,10 +77,18 @@ try{
   }
   if(goldReady||sparklesReady){
    const currency=sparklesReady?'sparkles':'gold';
-   await click('#roomList [data-upgrade-room='+currency+']');
+   const fromShop=width===320;
+   if(fromShop)await click('#modal .close');
+   await click((fromShop?'#main':'#roomList')+' [data-upgrade-room='+currency+']');
    await page.locator('[data-growth-result]').waitFor();
    const saved=await read();
    assert.equal(saved.roomLevel,level+1);
+   if(fromShop&&level===99){
+    assert.equal(await page.locator('.shop-galaxy-fold details,.shop-galaxy-fold [data-upgrade-room]').count(),0);
+    await click('.shop-galaxy-fold [data-quest-guide=progress]');
+    await page.locator('#roomList .galaxy-current').waitFor();
+    assert.equal(await page.locator('#roomList .galaxy-expansion').count(),0);
+   }
    assert.equal(saved.gold,state.gold-(currency==='gold'?next.goldCost:0));
    assert.equal(saved.sparkles,state.sparkles-(currency==='sparkles'?next.cost:0));
   }

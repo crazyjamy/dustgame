@@ -554,18 +554,17 @@
   gap: 0;
   padding: var(--space-related) var(--space-panel);
 }
-#modal#modal #roomList .galaxy-expansion [data-story-section="galaxy-expansion"] > summary > span {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  flex-wrap: wrap;
+#modal #roomList .expansion-preview {
+  display: grid;
   gap: var(--space-caption);
-  justify-content: space-between;
+  padding: var(--space-action) 0 var(--space-action) var(--space-section);
+  text-align: start;
 }
-#modal#modal #roomList .galaxy-expansion .ui-disclosure-summary {
-  color: var(--color-text-primary);
+#modal #roomList .expansion-preview .room-next-unlocks {
+  list-style: none;
+  padding: 0;
+  word-break: keep-all;
 }
-#modal#modal #roomList .galaxy-expansion summary small,
 #modal #roomList .expansion-gains strong {
   color: var(--color-action-primary);
   font-weight: var(--type-weight-semibold);
@@ -612,10 +611,6 @@
 #modal #roomList .galaxy-plan .growth-levels thead th:nth-child(2) { padding-inline: 0; }
 #modal#modal #roomList .galaxy-rewards .growth-prize {
   margin-block-start: var(--space-related);
-}
-#modal#modal #roomList .galaxy-expansion .ui-disclosure-summary[data-card-item] {
-  min-height: var(--size-action-large);
-  padding-block: var(--space-action);
 }
 #modal#modal #roomList .galaxy-expansion .room-payment:has(.growth-prices) {
   padding-block-start: var(--space-action);
@@ -687,15 +682,12 @@
   overflow: visible;
   padding-inline-start: calc(var(--space-panel) + var(--space-section));
 }
-#modal #roomList .growth-path + .galaxy-expansion > details > summary > span {
-  padding-inline-start: var(--space-section);
-}
 #modal #roomList .galaxy-milestones {
   position: absolute;
   z-index: 1;
   inset-inline-start: calc(var(--space-panel) + var(--space-caption));
   inset-block-start: calc(var(--space-panel) + var(--type-section-title) * var(--line-height-140) / 2);
-  inset-block-end: calc(-1 * (var(--space-panel) + var(--space-related) + var(--size-action-large) / 2));
+  inset-block-end: calc(-1 * (var(--space-panel) + var(--space-related) + var(--space-action) + var(--type-section-title) * var(--line-height-140) / 2));
   width: 2px;
   color: var(--color-action-primary);
   background: linear-gradient(currentColor, color-mix(in srgb,currentColor 28%,transparent));
@@ -754,7 +746,7 @@
   font-size: var(--text-label);
 }
 #modal#modal #roomList[data-compact] .growth-path .galaxy-current b,
-#modal#modal #roomList[data-compact] [data-story-section="galaxy-expansion"] > summary b {
+#modal#modal #roomList[data-compact] .expansion-preview > b {
   text-wrap: balance;
   font-size: var(--type-section-title);
   line-height: var(--line-height-140);

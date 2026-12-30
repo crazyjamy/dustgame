@@ -349,6 +349,11 @@ test('only the guide lists all level costs and unlocks, the map keeps earned dec
     assert.equal((buttons.match(/<button /g)||[]).length,2);
    }
    assert.match(card(html),/growth-prices/);
+   assert.doesNotMatch(card(html),/<details|<summary|새 이야기 \+1|New story \+1/);
+   assert.match(card(html),/class="expansion-preview"[^]*class="room-next-unlocks"/);
+   assert.match(card(shop),/<details class="ui-disclosure" data-story-section="galaxy-expansion"/);
+   if(level===3&&t===ko)assert.match(card(html),/이야기 · 조용한 밤의 온기/);
+   if(galaxyStory(level+1).chapter)assert.match(card(html),t===ko?/읽고 받는 보상/:/Story reward/);
    assert.doesNotMatch(html,/growth-balance|보유 재화 보기|View balance/);
    assert.match(html,/class="growth-path"[^>]*>\s*<div class="galaxy-milestones"/);
    if(level===3&&t===ko)assert.equal(html.split('열 제어 모듈 획득 임무').length-1,1);
@@ -467,7 +472,7 @@ test('설정과 상점에서 같은 성장 카드와 둥근 행을 사용한다'
  assert.equal(app.split('<div id="roomList" data-compact>${roomListContent()}</div>').length-1,2);
  assert.match(app,/<details class="ui-disclosure galaxy-plan" data-story-section="galaxy-plan">/);
  assert.match(css,/#roomList\[data-compact\] :is\(button,summary\)\[data-card-item\] \{\s*border-radius: var\(--radius-field\)/);
- assert.match(css,/\.galaxy-expansion \.ui-disclosure-summary\[data-card-item\] \{\s*min-height: var\(--size-action-large\);\s*padding-block: var\(--space-action\)/);
+ assert.match(css,/\.expansion-preview \{[^}]*gap: var\(--space-caption\)/);
  assert.match(css,/#roomList \.expansion-gains strong \{\s*color: var\(--color-action-primary\)/);
 });
 
@@ -480,7 +485,7 @@ test('성장 지도는 공통 글자 크기를 유지하고 카드와 행의 간
  for(const part of ['.growth-prices > button','.growth-prize > button','.expansion-gains']){
   assert.ok(css.split('#roomList '+part+' {').slice(1).some(rule=>rule.split('}')[0].includes('font-size: var(--text-body)')),part);
  }
- assert.match(css,/\[data-story-section="galaxy-expansion"\] > summary b \{[^}]*font-size: var\(--type-section-title\)/);
+ assert.match(css,/\.expansion-preview > b \{[^}]*font-size: var\(--type-section-title\)/);
  assert.match(css,/\.galaxy-milestones i \{[^}]*animation: galaxy-current-ring/);
 });
 

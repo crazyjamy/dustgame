@@ -1,0 +1,114 @@
+// Run with an optional preview URL. Use an isolated browser context for every save.
+import assert from 'node:assert/strict';
+import {resolve,sep} from 'node:path';
+import {existsSync} from 'node:fs';
+import {chromium} from 'playwright-core';
+import {createState} from '../web/dust-engine.mjs';
+import {PREFS_KEY,defaultPreferences} from '../web/player-settings.mjs';
+
+import {journal,recipeQuantity} from '../web/star-trips.mjs';
+import {claimFurnitureQuest} from '../web/furniture-quests.mjs';
+const root=resolve('web');
+const browser=await chromium.launch({channel:'chrome'});
+try{
+ await Promise.all([[375,'ko'],[320,'en'],[1280,'en']].map(async ([width,locale])=>{
+  const reduced=width===320;
+  const page=await browser.newPage({hasTouch:width<500,viewport:{width,height:740},locale,reducedMotion:reduced?'reduce':'no-preference'});
+  page.setDefaultTimeout(12000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  if(!process.argv[2])await page.route('**/*',route=>{
+   const u=new URL(route.request().url()),file=resolve(root,'.'+u.pathname);
+   if(u.host!=='design.test'||!file.startsWith(root+sep)||!existsSync(file))return route.abort();
+   return route.fulfill({path:file,...(file.endsWith('.mjs')?{contentType:'text/javascript'}:{})});
+  });
+
+  const state=createState(Date.now());
+  state.roomLevel=9;
+  state.adventureCount=1;
+  state.fairyOwned=true;
+  state.dusts[0].xp=2;
+  state.dusts[0].readStories=[0];
+  assert.ok(claimFurnitureQuest(state,'rug').ok);
+  state.roomGrowth.storyRead=[1,2,3,4,5,6,7,8];
+  state.gold=50000;
+  state.sparkles=300;
+  const book=journal(state);
+  book.blueprints[0]=true;
+  book.stock[0]=recipeQuantity-1;
+  book.counts[0]=1;
+  state.collectionBook.target='crumb';
+  await page.clock.install();
+  await page.addInitScript(([key,prefs,s])=>{
+   localStorage.setItem(key,JSON.stringify(prefs));
+   if(!localStorage.getItem('tiny-dust-club-v1'))localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
+  },[PREFS_KEY,{...defaultPreferences(),language:locale},state]);
+  await page.goto(process.argv[2]||'http://design.test/index.html');
+  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
+  const click=s=>page.locator(s).first()[width<500?'tap':'click']();
+  const show=async action=>{
+   const card=page.locator('[data-goal="'+action+'"]');
+   await card.waitFor({state:'attached'});
+   if(await card.evaluate(e=>!!e.closest('details:not([open])')))await click('.nari-deck:not([open]) > summary');
+   await card.waitFor({state:'visible'});
+   await card.scrollIntoViewIfNeeded();
+   assert.equal(await card.evaluate(e=>e.scrollWidth-e.clientWidth),0);
+   const label=await card.innerText();
+   assert.ok(label.trim());
+   if(locale==='en')assert.doesNotMatch(label,/[가-힣]/);
+   console.log(width,label.replaceAll('\n',' '));
+   if(process.env.SHOTS)await card.screenshot({path:resolve(process.env.SHOTS,width+'-'+action+'.png')});
+  };
+  const enter=async()=>{
+   if(await page.locator('#beginPlaying').isVisible())await click('#beginPlaying');
+   await click('#roomQuestGuide');
+  };
+  await click('#beginPlaying');
+  await click('#roomQuestGuide');
+  await show('trip-plan');
+  await click('#goalPanel [data-trip-plan="0"]');
+  assert.equal((await read()).starTrips.trip,null);
+  await click('[data-trip-start="0"]');
+  await click('#modal .close');
+  await enter();
+  await show('away');
+  const timer=page.locator('#goalPanel [data-return-time]');
+  const first=await timer.innerText();
+  await page.clock.fastForward(2000);
+  await page.waitForFunction(label=>document.querySelector('#goalPanel [data-return-time]')?.textContent!==label,first);
+  assert.match(await timer.innerText(),/\d+:\d{2}/);
+  await page.clock.fastForward(60000);
+  await show('return');
+  assert.equal(await page.locator('#goalPanel [data-open-adventure]').count(),1);
+  assert.equal(await timer.count(),0);
+  await click('#goalPanel [data-open-adventure]');
+  const claim=page.locator('[data-trip-collect]');
+  await claim.waitFor();
+  assert.equal((await read()).starTrips.stock[0],recipeQuantity-1);
+  await claim.evaluate(b=>{b.click();b.click();});
+  await page.locator('.trip-return').waitFor();
+  await page.reload();
+  await enter();
+  await show('trip-craft');
+  await click('#goalPanel [data-trip-design="0"]');
+  const craft=page.locator('#lumi-place-0 [data-trip-craft="0"]');
+  await craft.waitFor();
+  const returned=await read();
+  assert.equal(returned.starTrips.stock[0],recipeQuantity);
+  assert.equal(returned.starTrips.crafted[0],false);
+  assert.equal(returned.adventureCount,2);
+  await craft.click();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).starTrips.crafted[0]);
+  await page.reload();
+  await enter();
+  await show('repeat');
+  const saved=await read();
+  assert.equal(saved.starTrips.stock[0],0);
+  assert.equal(saved.starTrips.crafted[0],true);
+  assert.equal(saved.collectionBook.target,'crumb');
+  assert.equal(await page.locator('#goalPanel [data-goal=trip-craft],#goalPanel [data-goal=return]').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('OK',width,locale);
+  await page.close();
+ }));
+}finally{await browser.close()}

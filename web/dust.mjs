@@ -2016,8 +2016,9 @@ function growthAction(d,star){
  const candidates=star?mergeCandidates(state,star.uid):[];
  const next=rank<5?displayCopy(growthName(rank+1)):'Lv.6';
  const browse=tripCopy('성장·조합 보기','View growth & recipe');
- const label=!rank||rank>=6?tripCopy('성장 모습','Growth stages'):tripCopy('다음 성장 · ','Next growth · ')+next;
- const browseRow=profileRow('recipe',label,browse,'data-star-growth','star-growth-link');
+ const growing=rank>0&&rank<6;
+ const label=growing?tripCopy('다음 성장','Next growth'):tripCopy('성장 모습','Growth stages');
+ const browseRow=profileRow('recipe',label,growing?next:browse,'data-star-growth','star-growth-link');
  if(!candidates.length)return browseRow;
  return profileRow('merge',tripCopy('함께 자랄 별이 있어요','A matching star is ready'),tripCopy('합치기','Merge stars'),`data-open-merge="${star.uid}"`,'star-growth-link')+`<button class="text-button detail-link" data-star-growth>${browse}</button>`;
 }
@@ -2115,9 +2116,9 @@ function openStarGift(uid){
    <small>${tripCopy(stock+'개',stock+' owned')}</small></label>`;
  }).join('');
  storyModal('star-gift',()=>openStarGift(uid),title,`<form id="giftForm" class="star-gift-form">
-  <p>${tripCopy('하루 한 번, 탐험 재료 1개를 건넬 수 있어요.','Give one expedition material per day.')}</p>
-  <div role="radiogroup" aria-label="${tripCopy('선물할 재료','Gift material')}" data-card-surface="group">${choices}</div>
-  ${empty?`<p class="help-text">${tripCopy('선물할 재료가 없어요. 탐험이나 작은 상점에서 모을 수 있어요.','No gift materials yet. Collect them on expeditions or in the little shop.')}</p>`:''}
+  ${empty?'':`<p>${tripCopy('하루 한 번, 탐험 재료 1개를 건넬 수 있어요.','Give one expedition material per day.')}</p>
+  <div role="radiogroup" aria-label="${tripCopy('선물할 재료','Gift material')}" data-card-surface="group">${choices}</div>`}
+  ${empty?`<p class="help-text">${tripCopy('선물할 재료가 없어요. 탐험이나 작은 상점에서 모을 수 있어요.','No gift materials yet. Collect them on expeditions or in the little shop.')}</p>${place?`<p>${tripCopy('좋아하는 재료 · ','Favorite material · ')}${esc(displayCopy(place.material))}</p>`:''}`:''}
   ${route}
   ${empty?(canPlan?'':`<button type="button" class="button secondary full" data-open-adventure>${tripCopy('탐험 수첩 열기','Open expedition journal')}</button>`):
   `<p id="giftWarning" class="help-text" role="status">${tripCopy('선물할 재료를 골라 주세요.','Choose a material to give.')}</p>
@@ -2758,7 +2759,7 @@ function materialPurchase(name,price,currency,attr){
   ${paymentLabel(currency,price,balance,tripCopy('1개 구매','Buy 1'),tripCopy)}
  </button>`;
 }
-function renderShop(){const room=currentRoom(state),next=ROOMS[state.roomLevel];return `${shopGalaxyCard(room,next)}${fairyShopCard()}<div class="collection-tabs shop-tabs" role="tablist" aria-label="상점 분류">${[['furniture','은하계 꾸미기'],['materials','조합 재료'],['trip','탐험 재료']].map(([id,label])=>`<button id="shop-tab-${id}" role="tab" data-shop-tab="${id}" aria-selected="${shopTab===id}" aria-controls="shopPanel" tabindex="${shopTab===id?0:-1}" class="${shopTab===id?'active':''}">${uiIcon({furniture:'shop',materials:'recipe',trip:'bag'}[id],'action-glyph')}${label}</button>`).join('')}</div><section id="shopPanel" role="tabpanel" tabindex="0" aria-labelledby="shop-tab-${shopTab}">${shopTab==='furniture'?`${studioCover()}${choiceFilters({label:'설치물 효과 필터', className:'furniture-filters', attribute:'data-furniture-filter', resultsId:'furnitureFilterResults', selected:furnitureFilter, choices:[['all','모두'],['sparkles','반짝이'],['gold','골드'],['adventure','모험']]})}<div class="furniture-grid" id="furnitureFilterResults">${renderFurnitureFilterResults()}</div>`:shopTab==='trip'?tripShop():`<p class="shop-note help-text">그룹·희귀도·정수를 하나씩 골라 원하는 별의 조합을 준비해요.</p>${[['group',GROUPS,'그룹'],['rarity',RARITIES,'희귀도'],['essence',ESSENCES,'정수']].map(([key,items,title])=>`<section class="shop-materials" data-card-surface="group"><h2 data-section-title>${title}</h2><div>${items.map(x=>{const price=materialPrice(key,x.id,state);return `<article class="material-card" data-card-surface="row">${icon(x.id)}<h3 data-card-part="title">${x.name}</h3><p data-card-part="meta">보유 ${state.materials[key][x.id]}개</p>${materialPurchase(x.name,price,'sparkle',`data-buy-material="${key}:${x.id}"`)}</article>`;}).join('')}</div></section>`).join('')}<button class="button primary full action-large" data-page="mix">재료 조합하러 가기</button>`}</section>`;}
+function renderShop(){const room=currentRoom(state),next=ROOMS[state.roomLevel];return `${shopGalaxyCard(room,next)}${fairyShopCard()}<div class="collection-tabs shop-tabs" role="tablist" aria-label="상점 분류">${[['furniture','은하계 꾸미기'],['materials','조합 재료'],['trip','탐험 재료']].map(([id,label])=>`<button id="shop-tab-${id}" role="tab" data-shop-tab="${id}" aria-selected="${shopTab===id}" aria-controls="shopPanel" tabindex="${shopTab===id?0:-1}" class="${shopTab===id?'active':''}">${uiIcon({furniture:'shop',materials:'recipe',trip:'bag'}[id],'action-glyph')}${label}</button>`).join('')}</div><section id="shopPanel" role="tabpanel" tabindex="0" aria-labelledby="shop-tab-${shopTab}">${shopTab==='furniture'?`${studioCover()}${choiceFilters({label:'설치물 효과 필터', className:'furniture-filters', attribute:'data-furniture-filter', resultsId:'furnitureFilterResults', selected:furnitureFilter, choices:[['all','모두'],['sparkles','반짝이'],['gold','골드'],['adventure','모험']]})}<div class="furniture-grid" id="furnitureFilterResults">${renderFurnitureFilterResults()}</div>`:shopTab==='trip'?tripShop():`${[['group',GROUPS,'그룹'],['rarity',RARITIES,'희귀도'],['essence',ESSENCES,'정수']].map(([key,items,title])=>`<section class="shop-materials" data-card-surface="group"><h2 data-section-title>${title}</h2><div>${items.map(x=>{const price=materialPrice(key,x.id,state);return `<article class="material-card" data-card-surface="row">${icon(x.id)}<h3 data-card-part="title">${x.name}</h3><p data-card-part="meta">보유 ${state.materials[key][x.id]}개</p>${materialPurchase(x.name,price,'sparkle',`data-buy-material="${key}:${x.id}"`)}</article>`;}).join('')}</div></section>`).join('')}<button class="button primary full action-large" data-page="mix">재료 조합하러 가기</button>`}</section>`;}
 
 
 function renderHeader(){
@@ -3744,14 +3745,18 @@ function furnitureBook(id,returnIndex=null){
  const f=FURNITURE.find(item=>item.id===id);
  if(!f)return;
  const lv=furnitureLevel(state,id);
- const rows=FURNITURE_STORIES[id].map(([title],i)=>{
+ const stories=FURNITURE_STORIES[id];
+ // 잠긴 이야기는 바로 다음 한 편만 보여 주고 나머지는 편수로 묶는다. 받기 전에는 받는 방법이 첫 조건을 대신한다.
+ const shown=lv?Math.min(lv+1,stories.length):0,later=stories.length-shown;
+ const rows=stories.slice(0,shown).map(([title],i)=>{
   const open=i<lv;
-  return storyStep(open,{title:open?title:'잠긴 이야기',label:open?'Lv.'+(i+1):'Lv.'+(i+1)+'에 열리는 이야기',available:open,action:`data-furniture-chapter="${id}:${i}" ${returnIndex===i?'aria-current="true"':''}`});
+  return storyStep(open,{title:open?title:tripCopy('다음 이야기','Next story'),label:open?'Lv.'+(i+1):tripCopy('Lv.'+(i+1)+'에 열려요','Unlocks at Lv.'+(i+1)),available:open,action:`data-furniture-chapter="${id}:${i}" ${returnIndex===i?'aria-current="true"':''}`});
  }).join('');
  storyModal('furniture-list',()=>furnitureBook(id,returnIndex),f.name+'의 작은 이야기',`${furnitureStoryHero(id,lv)}
  ${lv?ornamentControls(id,lv,true):''}
- ${lv?'':'<p>아직 우리 은하계에 오지 않은 설치물이에요.<br>별빛 임무에서 보상을 받으면 첫 이야기가 열려요.</p>'}
- <ol class="growth-timeline" role="list" aria-label="설치물 이야기 목록">${rows}</ol>`,()=>{
+ ${lv?'':'<p>별빛 임무에서 보상을 받으면 첫 이야기가 열려요.</p>'}
+ ${rows?`<ol class="growth-timeline" role="list" aria-label="설치물 이야기 목록">${rows}</ol>`:''}
+ ${later?`<p class="furniture-story-rest" data-card-part="meta">${tripCopy((lv?'이후 이야기 ':'이야기 ')+later+'편',later+(lv?' more':'')+(later===1?' story':' stories'))}</p>`:''}`,()=>{
   if(returnIndex!==null) $('#modal [aria-current="true"][data-furniture-chapter]')?.focus();
  });
 }

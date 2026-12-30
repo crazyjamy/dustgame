@@ -103,7 +103,7 @@ test('interactive cards and rows share state colors, input lifecycle and press s
    assert.doesNotMatch(source,/\.shared-record-row[^{}]*:hover/);
  }
  assert.match(ui,/profileRow\('story',tripCopy\('함께 쓴 이야기','Our stories'\)/);
- assert.match(ui,/profileRow\('recipe',label,browse,'data-star-growth','star-growth-link'\)/);
+ assert.match(ui,/profileRow\('recipe',label,growing\?next:browse,'data-star-growth','star-growth-link'\)/);
  assert.match(ui,/class="star-link" data-card-surface="row" data-star-favorite/);
  assert.match(file('index.html'),/card-surfaces\.css\?v=shared56-card-feedback-20261213-scale/);
  assert.match(file('index.html'),/card-feedback\.mjs\?v=/);

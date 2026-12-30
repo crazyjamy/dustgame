@@ -74,6 +74,7 @@ try {
       assert.equal(await page.locator('#missionProgress .growth-levels').count(),0);
       await page.locator('#modal .close').click();
       await page.locator('#settings').click();
+      await page.locator('#gameGuide').click();
       await page.locator('[data-economy]').click();
       const plan=page.locator('.economy-book .galaxy-plan');
       await plan.locator(':scope > summary').click();

@@ -49,7 +49,7 @@ try{
     await nav('collection');await click('.dust-tile[data-detail]');await scroll('clues');await close();
     await nav('storage');await click('#storage-tab-furniture');await click('[data-quest-guide=furniture]');await scroll('furniture');await close();
     await nav('shop');await click('.shop-galaxy-line');await click('[data-quest-guide=progress]');
-    await click('.galaxy-plan > summary');await click('.growth-step summary');await scroll('map');await close();
+    await click('.galaxy-plan > summary');await click('[data-story-section=costs-1] > summary');await scroll('map');await close();
     await p.close();
   }
 }finally{await browser.close()}

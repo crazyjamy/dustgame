@@ -360,8 +360,8 @@ test('growth-map history disclosures use one common chevron and flat rows',()=>{
 test('은하계 성장의 접힘 행은 다른 행과 같은 반응, 여백, 화살표를 쓴다',()=>{
  const read=f=>readFileSync(new URL('../web/'+f,import.meta.url),'utf8'),css=read('galaxy-looks.css'),app=read('dust.mjs');
  assert.match(read('story-timeline.mjs'),/<summary class="ui-disclosure-summary"\$\{item\?' data-card-item':''\}>/);
- // 보유 재화, 현재 은하계, 다음 확장, 받을 보상, 전체 이야기, 지난 단계, 성장 단계
- assert.equal((app.match(/\$\{disclosureSummary\([^\n]*?,true\)\}/g)||[]).length,7);
+ // 보유 재화, 현재 은하계, 다음 확장, 받을 보상, 전체 이야기, 지난 단계, 성장 단계, 비용표, 이후 구간
+ assert.equal((app.match(/\$\{disclosureSummary\([^\n]*?,true\)\}/g)||[]).length,9);
  assert.match(css,/\.ui-disclosure-summary\[data-card-item\] \{[^}]*border-radius: var\(--radius-field\)/);
  assert.match(css,/:is\(\.galaxy-current,\.galaxy-rewards,\.galaxy-archive,\.galaxy-plan\) > \.ui-disclosure-summary \{[^}]*padding: var\(--space-action\) var\(--space-panel\);\s*min-height: var\(--size-action-large\)/);
  // 카드 안의 이야기 묶음은 면과 모서리를 다시 그리지 않는다.

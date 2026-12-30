@@ -68,7 +68,8 @@ try {
       await page.locator('[data-quest-guide=progress]').click();
       const plan=page.locator('#missionProgress .galaxy-plan');
       await plan.locator(':scope > summary').click();
-      await plan.locator('.growth-step summary').first().click();
+      assert.equal(await plan.locator('.growth-levels:visible').count(),0);
+      await plan.locator('[data-story-section=costs-1] > summary').click();
       await plan.locator('.growth-levels:visible').first().waitFor();
       assert.equal(await page.locator('#modal [data-upgrade-room]').count(),2);
       assert.equal(await page.locator('#modal [data-open-rooms]').count(),0);

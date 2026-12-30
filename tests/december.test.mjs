@@ -87,6 +87,7 @@ test('collection excludes uncollected today and detail uses real outline and loc
  const detail=v.detail(s,day,story.id,'collection');
  assert.match(detail,/sky-story-figure"><svg/);
  assert.match(detail,/data-month-origin="collection"/);
- assert.equal((detail.match(/아직 잠든 이야기/g)||[]).length,4);
+ assert.doesNotMatch(detail,/아직 잠든 이야기/);
+ for(let i=2;i<=5;i++)assert.ok(detail.includes(i+'화 · 별빛 '+i+'개에서 열려요'));
  assert.match(v.reader(s,day,story.id,0).html,/month-reader-icon[^>]*><svg/);
 });

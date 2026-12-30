@@ -114,7 +114,8 @@ test('all ordinary timeline callers use structured chapter options; compound roo
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const sky=readFileSync(new URL('../web/monthly-story-views.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(source+sky,/storyStep\([^,\n]+,storyRow\(/);
- assert.match(source,/storyStep\(e.available,rowOptions\(e\)\)/);
+ assert.match(source,/growthStep\(e.index,e.available,e.read,e.title,rowOptions\(e\).action\)/);
+ assert.match(source,/function growthStep\([^)]*\)\{[^}]*return storyStep\(open,\{/);
  assert.match(source,/storyStep\(!!e,row,extra\)/);
  assert.match(source,/storyStep\(open,`<details/);
  assert.match(source,/recordGroup\(entries.map\(row\),\x27\x27,\x27divided\x27,\x27group\x27\)/);

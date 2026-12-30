@@ -73,3 +73,14 @@ test('star speech has its own type rule and pet instructions stay outside it', a
   assert.match(detail, /quote\.toggleAttribute\('data-star-speech',!!hello\|\|!!response\|\|voice\.speech\)/);
   assert.doesNotMatch(detail, /<(?:small|button|span)[^>]*data-star-speech/);
 });
+
+test('passage breaks keep a quotation intact and preserve narration on first read and reread',()=>{
+ const text='솔라가 물었어요. “어? 진짜 해에도 있네.” 지우개를 내려놨어요. 두 별이 웃었어요.';
+ for(const first of [true,false]){
+  const html=storyParagraph(text,first,'story-body');
+  const lines=html.split('<span class="story-passage">').map(s=>s.replace(/<[^>]+>/g,'')).filter(Boolean);
+  assert.equal(lines.join(''),text);
+  assert.ok(lines.some(line=>line.includes('“어? 진짜 해에도 있네.”')));
+  assert.ok(lines.length>1);
+ }
+});

@@ -25,9 +25,9 @@ test('UX 14-1 별 기록 요약은 0인 항목을 숨기고 성장 진행은 항
   vm.runInNewContext(code,ctx);
   return ctx.sharedRecordSummary({readStories:Array(read).fill('x')});
  };
- assert.equal(run('ko',0,[0,0,0]),'성장 0/5');
- assert.equal(run('ko',2,[1,0,3]),'성장 2/5 · 엽서 1 · 친구 3');
- assert.equal(run('en',5,[0,4,0]),'Growth: 5/5 · Places: 4');
+ assert.equal(run('ko',0,[0,0,0]),'성장 이야기 0/5편 읽음');
+ assert.equal(run('ko',2,[1,0,3]),'성장 이야기 2/5편 읽음 · 엽서 1 · 친구 3');
+ assert.equal(run('en',5,[0,4,0]),'Growth stories: 5/5 read · Places: 4');
 });
 
 test('UX 14-1 작은 상점 맨 위의 보유 재화 카드는 상단 바와 겹치므로 그리지 않는다',()=>{

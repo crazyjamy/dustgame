@@ -630,3 +630,109 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 #modal .trip-return .return-design .button { margin:var(--space-related) 0 0; }
 #modal .trip-return :is(.return-design,.trip-return-actions) .button.action-large { min-height:var(--size-action-large); font-size:var(--text-body); }
 #modal .trip-return .return-design [role="status"] { display:flex; align-items:center; gap:var(--space-related); min-height:var(--size-reading-target); }
+
+/* Nari's shelter: show the current action, keep the three milestones on demand. */
+#modal #goalPanel .shelter-memory-card.mission-section {
+ padding:0 0 var(--space-action); gap:var(--space-caption);
+ background:transparent; box-shadow:none; text-align:start;
+}
+#modal #goalPanel .memory-next {
+ display:grid; gap:var(--space-action); padding-block:var(--space-related);
+ word-break:keep-all; overflow-wrap:anywhere; line-height:var(--line-height-160);
+}
+#modal #goalPanel .memory-next button { margin:0; }
+#modal #goalPanel .memory-overview,
+#modal #goalPanel .memory-guide summary {
+ display:flex; align-items:center; gap:var(--space-related); padding:0;
+ color:var(--color-link); font-size:var(--text-body); cursor:pointer;
+ min-height:var(--size-reading-target); list-style:none;
+}
+#modal #goalPanel .memory-overview small {
+ margin-inline-start:auto; font-size:var(--text-body); color:var(--color-text-secondary);
+}
+#modal #goalPanel .memory-guide { margin:0; }
+#modal #goalPanel .memory-guide summary { color:var(--color-text-secondary); justify-content:space-between; }
+.memory-guide summary::-webkit-details-marker { display:none; }
+#modal #goalPanel .memory-guide[open] summary .ui-icon { transform:rotate(90deg); }
+#modal #goalPanel .memory-conditions { border:0; }
+#modal #goalPanel .memory-condition {
+ font-size:var(--text-body); line-height:var(--line-height-160); align-items:center; word-break:keep-all; overflow-wrap:anywhere;
+}
+#modal #goalPanel .memory-condition.is-complete small,
+#modal #goalPanel .nari-done { color:var(--color-quest-mint); }
+#modal #goalPanel :is(.memory-guide,.nari-done) .ui-icon {width:18px;height:18px}
+#modal #goalPanel .quest-supplies :is(b,small),
+#modal #goalPanel .quest-preview small { font-size:var(--text-body); }
+#modal #goalPanel .nari-row p,
+#modal #furnitureMissions .furniture-quest-card p,
+#modal .furniture-quest-detail .requirement {
+ font-size:var(--text-body); line-height:var(--line-height-165); word-break:keep-all; overflow-wrap:anywhere;
+}
+#modal .quest-guide-dialog .furniture-quest-detail {
+ margin:0; padding:0; gap:var(--space-panel); text-align:start;
+}
+#modal .furniture-quest-detail :is(.requirement,button) {margin:0}
+#modal .furniture-quest-detail .done { display:flex; align-items:center; gap:var(--space-caption); }
+#modal .memory-book .memory-reward {padding:0; text-align:start}
+
+#modal .shared-record-section > header { margin-block-end: var(--space-action); }
+#modal .shared-record-section > header small,
+#modal .shared-book-profile p { font-size: var(--text-label); }
+#modal .shared-story-dialog .growth-step.is-locked .chapter-list-row { min-height: var(--size-reading-target); }
+
+/* Keep the chapter title primary and the unlock condition on one row when it fits. */
+:is(#main,#modal) .growth-timeline .chapter-list-row > span,
+#main #albumRecords .chapter-list-row > span:last-of-type {
+  min-width: 0;
+  gap: var(--space-caption);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+:is(#main,#modal) .growth-timeline .chapter-list-row b,
+#main #albumRecords .chapter-list-row b {
+  font-size: var(--type-item-title);
+  line-height: var(--line-height-150);
+}
+:is(#main,#modal) .growth-timeline .chapter-list-row.is-locked b {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--type-weight-regular);
+}
+:is(#main,#modal) .growth-timeline .chapter-list-row small,
+#main #albumRecords .chapter-list-row small { font-size: var(--text-label); }
+
+#modal .story-reader-page p.story-body,
+#modal .observation-note > p.observation-copy {
+  font-size: var(--type-reading);
+  line-height: var(--line-height-185);
+  text-align: start;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+#modal .story-reader-page .story-body .story-passage { display: block; }
+#modal .story-reader-page .story-body .story-passage + .story-passage { margin-block-start: var(--space-panel); }
+#modal .modal-body .observation-note > h3 {
+  font-size: var(--type-item-title);
+  margin-block-end: var(--space-action);
+}
+#modal .modal-body .observation-note > a[href] {
+  margin-block-start: var(--space-related);
+  font-size: var(--text-body);
+}
+#modal .journal-postcard > header small { margin-block-end: var(--space-related); }
+#modal .journal-postcard > header h3 {
+  margin: 0;
+  font-size: var(--type-section-title);
+  line-height: var(--line-height-150);
+}
+#modal .journal-postcard > p.postcard-body {
+  font-size: var(--type-reading);
+  line-height: var(--line-height-185);
+}
+#modal .journal-postcard > header small,
+#modal .journal-postcard > footer small { font-size: var(--text-label); }
+#modal .journal-postcard > footer { padding-block-start: var(--space-panel); }
+#modal .story-reader-page:has(.observation-note) > .story-page-nav.reader-navigation {
+  margin-block-start: var(--space-related);
+}

@@ -387,8 +387,15 @@
 #modal .sky-view > :is(.sky-calendar,.sky-planner,.detail-link),
 #modal #skySelectedRecords .sky-selected-records {margin-block:0}
 #modal .sky-calendar {padding:0;background:transparent}
+#modal .sky-browse-body {
+  display:grid;
+  gap:var(--space-panel);
+  grid-template-columns:minmax(0,1fr);
+  padding-block:var(--space-panel);
+}
+#modal .sky-browse-body > :is(.sky-planner,.detail-link) { margin:0; }
 #modal .sky-calendar > .sky-day-comparison {
-  margin: var(--space-panel) 0 0;
+  margin: 0;
   padding: 0;
   background: var(--color-surface-raised);
   border-radius: var(--radius-card);
@@ -402,7 +409,7 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-#modal .sky-day-comparison > .sky-compare-toggle {
+#modal .sky-browse-body > .sky-compare-toggle {
   border-block-start: 1px solid var(--color-border-subtle);
 }
 #modal .sky-day-summary > :last-child { margin-block-end: 0; }
@@ -525,7 +532,7 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
   font-size: var(--text-body);
   min-height: var(--size-reading-target);
 }
-#modal .sky-day-comparison > .sky-compare-toggle {
+#modal .sky-browse-body > .sky-compare-toggle {
   padding: 0 var(--space-panel);
   margin: 0;
 }
@@ -548,7 +555,7 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
   margin: 0;
 }
 #modal .sky-day-summary > p { line-height: var(--line-height-160); }
-#modal .sky-day-summary > .sky-day-record { font-size: var(--type-metadata); }
+#modal .sky-note > .sky-day-record { font-size: var(--type-metadata); }
 #modal .sky-day-summary > .button {
   min-width: 0; min-height: var(--size-reading-target);
   box-shadow: none; white-space: normal; word-break: keep-all;
@@ -670,14 +677,6 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
   margin:0;
   background:transparent;
   box-shadow:none;
-}
-#modal .sky-day-summary > .detail-link[data-sky-collection] {
-  justify-self:center;
-  width:calc(100% + 2 * var(--space-action-row-outset));
-  max-width:none;
-  justify-content:space-between;
-  padding-inline:var(--space-action-row-outset);
-  border-radius:var(--radius-button);
 }
 #modal .sky-view :is(.sky-record-rows > .chapter-list-row,.detail-link[data-sky-collection]):focus-visible {
   outline:2px solid var(--color-focus);

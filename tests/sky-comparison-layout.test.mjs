@@ -2,13 +2,13 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read = name => readFileSync(new URL('../web/'+name,import.meta.url),'utf8');
-test('daily Seoul and other sky share one surface and preserve observation actions',()=>{
+test('daily Seoul and optional sky comparison use separate sections and preserve observation actions',()=>{
  const source=read('dust.mjs'),style=read('monthly-sky.css');
  assert.match(source,/<section class="sky-day-comparison"[^\n]*\n <div class="sky-day-summary" data-card-layout="action">/);
  assert.match(source,/<div class="sky-day-summary" id="otherSkyCard" data-card-layout="action">/);
  assert.match(source,/<details class="ui-disclosure sky-compare-toggle" data-story-section="sky-compare">[^]*?\$\{renderOtherSky\(day,now\)\}\n <\/details>/);
  assert.match(source,/data-other-sky="\$\{day\}"/);
- assert.match(style,/\.sky-day-comparison > \.sky-compare-toggle\s*\{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
+ assert.match(style,/\.sky-browse-body > \.sky-compare-toggle\s*\{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
  assert.match(style,/\.sky-day-comparison\s*\{[^}]*background: var\(--color-surface-raised\)/s);
 });
 test('calendar distinguishes date-scoped actions from cross-date archive and refreshes after reading',()=>{
@@ -26,8 +26,8 @@ test('calendar displays a single date field and links to the collection',()=>{
  const source=read('dust.mjs'), calendar=source.slice(source.indexOf('function calendar(){'),source.indexOf('function skyPlanDateLabel('));
  assert.equal((calendar.match(/id="skyDate"/g)||[]).length,1);
  assert.doesNotMatch(calendar,/<details class="sky-date-picker"|monthly\.archive/);
- assert.doesNotMatch(calendar,/data-sky-collection="stories"/);
- assert.match(source,/function renderSky\(\)[\s\S]*?data-sky-collection="stories"/);
+ assert.match(calendar,/sky-day-summary[^]*sky-browse"[^]*id="skyDate"[^]*renderSkyPlanning\(\)[^]*skySelectedRecords[^]*data-sky-collection="stories"/);
+ assert.doesNotMatch(source,/sky-plan-disclosure/);
  assert.match(source,/function skyCollection\(\)[\s\S]*?monthly\.archive\(state,today\(\)\)/);
 });
 
@@ -35,7 +35,8 @@ test('calendar detail links reuse one shared chevron and figure sizing excludes 
  const source=read('dust.mjs'), style=read('monthly-sky.css'), shared=read('galaxy-theme.css');
  const calendar=source.slice(source.indexOf('function skyProgress('),source.indexOf('function skyPlanDateLabel('));
  const links=[...calendar.matchAll(/<button class="text-button detail-link[^"]*"[^>]*>[\s\S]*?<\/button>/g)];
- assert.equal(links.length,1);
+ assert.equal(links.length,2);
+ assert.match(calendar,/card-footer-action" data-sky-collection/);
  for(const [link] of links)assert.doesNotMatch(link,/uiIcon\('next'\)|<svg/);
  assert.match(shared,/\.text-button\.detail-link::after/);
  assert.match(style,/\.sky-day-figure > svg\s*\{/);

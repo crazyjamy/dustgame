@@ -41,6 +41,7 @@ async function check(width,locale){
   await link.waitFor();
   if(await p.locator('#toast.show #toastDismiss').isVisible())await p.click('#toastDismiss');
   await snap('reward');
+  await p.click('.sky-browse > summary');
   const rec=p.locator('.sky-plan-recommended .sky-plan-row'),row=p.locator('#skySelectedRecords .chapter-list-row').first();
   const gap=await rec.evaluate(e=>e.getBoundingClientRect().top-e.previousElementSibling.getBoundingClientRect().bottom);
   assert.equal(gap,8);

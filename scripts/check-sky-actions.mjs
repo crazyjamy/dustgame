@@ -39,9 +39,9 @@ async function check(width,locale,finished){
   await sky();
   if(finished){
    await snap('complete');
-   await click('[data-find-sky]');
-   assert.ok(await p.locator('#skyPlanner :focus').count());
-   await click('.sky-plan-disclosure summary');
+   assert.equal(await p.locator('.sky-calendar .card-footer-action[data-sky-collection]:visible').count(),1);
+   await click('.sky-browse > summary');
+   await p.waitForSelector('#skyPlanner');
    await click('[data-sky-region=distant]');
    assert.equal(await p.locator('[data-region=seoul]').count(),0);
    await p.waitForSelector('[data-region=distant] .sky-plan-row');

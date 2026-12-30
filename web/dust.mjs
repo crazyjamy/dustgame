@@ -3758,7 +3758,7 @@ function roomCostText(room) {
  const sparkles=roomPriceText('sparkles',room.cost);
  return room.goldCost ? roomPriceText('gold',room.goldCost)+tripCopy(' 또는 ',' or ')+sparkles : sparkles;
 }
-function roomPaymentControls(room,showSlot=true,brief=false) {
+function roomPaymentControls(room) {
  if (!room.goldCost) {
   const missing=Math.max(0,room.cost-state.sparkles);
   const have=state.sparkles.toLocaleString(userPrefs.language),cost=room.cost.toLocaleString(userPrefs.language);
@@ -3770,8 +3770,6 @@ function roomPaymentControls(room,showSlot=true,brief=false) {
    <button class="button primary full" data-card-part="action" data-upgrade-room="sparkles" data-target-level="${room.level}" ${missing?'disabled':''}>${action}</button></div>`;
  }
  const currencies=['gold','sparkles'];
- const addsFurniture=furnitureLimit(room.level)>furnitureLimit(room.level-1);
- const label=(showSlot&&addsFurniture?tripCopy('설치물 자리 +1 · ','+1 furniture slot · '):'')+tripCopy('골드 또는 반짝이 중 하나만 사용해요.','Pay with gold or sparkles, never both.');
  const buttons=currencies.map(currency=>{
   const cost=currency==='gold'?room.goldCost:room.cost;
   const price=roomPriceText(currency,cost);
@@ -3779,13 +3777,13 @@ function roomPaymentControls(room,showSlot=true,brief=false) {
   const missing=cost-balance;
   const count=balance.toLocaleString(userPrefs.language);
   const detail=missing>0 ? tripCopy('보유 '+count+' · '+missing.toLocaleString('ko')+' 부족','Have '+count+' · Need '+missing.toLocaleString('en')+' more') : tripCopy('확장 후 '+(balance-cost).toLocaleString('ko'),'After: '+(balance-cost).toLocaleString('en'));
-  const hint=brief&&missing>0?tripCopy(missing.toLocaleString('ko')+' 부족','Need '+missing.toLocaleString('en')+' more'):detail;
-  return `<button type="button" class="button secondary action-accent" data-card-part="action" data-upgrade-room="${currency}" data-target-level="${room.level}" aria-label="${tripCopy(price+'로 은하계 넓히기','Expand galaxy for '+price)+' · '+detail}" ${missing>0?'disabled':''}>
-   <span>${uiIcon(currency==='gold'?'gold':'sparkle')}${price}</span><small data-card-part="meta">${hint}</small></button>`;
- }).join(brief?`<small>${tripCopy('또는','or')}</small>`:'');
- if(brief)return `<div class="room-payment" data-card-layout="related">
-  <div class="room-payment-options growth-prices" data-card-part="actions">${buttons}</div></div>`;
- return `<div class="room-payment" data-card-layout="related"><span data-card-part="meta">${label}</span><div class="room-payment-options" data-card-part="actions">${buttons}</div></div>`;
+  const hint=missing>0?tripCopy(missing.toLocaleString('ko')+' 부족','Need '+missing.toLocaleString('en')+' more'):detail;
+  const name=tripCopy(price+'로 은하계 넓히기','Expand galaxy for '+price)+' · '+detail;
+  return `<button type="button" class="button secondary action-accent" data-card-part="action" data-upgrade-room="${currency}" data-target-level="${room.level}" aria-label="${name}" title="${name}" ${missing>0?'disabled':''}>
+   <span>${uiIcon(currency==='gold'?'gold':'sparkle')}${cost.toLocaleString(userPrefs.language)}</span><small data-card-part="meta">${hint}</small></button>`;
+ }).join('');
+ return `<div class="room-payment" data-card-layout="related">
+  <div class="room-payment-options growth-prices" data-card-part="actions" role="group" aria-label="${tripCopy('확장에 쓸 재화 선택','Choose a currency to expand')}">${buttons}</div></div>`;
 }
 // The reference guide includes every level, including the current one.
 function growthLevelTable(lo,hi,current){
@@ -3871,7 +3869,7 @@ function expansionCard(r,next,steps,brief=false,shownUnlock){
  const sky=brief?'':`<header data-expansion-sky><small data-card-part="meta">${tripCopy('다음 확장','Next expansion')}</small><h3 data-card-part="title">Lv.${target.level} · ${esc(displayCopy(target.name))}</h3></header>`;
  return `<section class="galaxy-expansion" data-card-layout="related" data-card-surface="${brief?'card':'row'}">
   ${brief?info+gains:sky+gains+info}
-  ${roomPaymentControls(next,false,brief)}
+  ${roomPaymentControls(next)}
  </section>`;
 }
 function paintExpansion(root){

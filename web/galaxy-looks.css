@@ -388,6 +388,8 @@
 }
 :is(#main,#modal) .galaxy-expansion .room-payment-options {
   grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: stretch;
+  gap: var(--space-related);
 }
 :is(#main,#modal) .galaxy-expansion .room-payment-options > .button {
   grid-template-columns: minmax(0,1fr);
@@ -395,6 +397,8 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+:is(#main,#modal) .growth-prices [data-icon="gold"] { color: var(--color-currency-gold); }
+:is(#main,#modal) .growth-prices [data-icon="sparkle"] { color: var(--color-currency-sparkle); }
 :is(#main,#modal) .galaxy-expansion .room-payment-options :is(span,small) {
   min-width: 0;
   max-width: 100%;
@@ -711,11 +715,6 @@
 .galaxy-milestones .now::before { box-shadow: 0 0 8px currentColor; }
 .galaxy-milestones .goal { color: var(--color-reward); }
 .galaxy-milestones .goal::before { border-radius: var(--radius-flat); transform: rotate(45deg); }
-#modal #roomList .room-payment-options.growth-prices {
-  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
-  align-items: center;
-  gap: var(--space-related);
-}
 #modal#modal #roomList .growth-prices > button {
   height: 100%;
   padding-block: var(--space-related);
@@ -781,7 +780,6 @@
   #modal #roomList .galaxy-milestones:has(> :nth-child(5)) .past { visibility: hidden; }
   #modal#modal #roomList .growth-prize { grid-template-columns: auto minmax(0,1fr); }
   #modal #roomList .growth-prize > button { grid-column: 1 / -1; width: 100%; }
-  #modal #roomList .room-payment-options.growth-prices { grid-template-columns: minmax(0,1fr); text-align: center; }
 }
 
 #modal#modal #roomList .room-decades details.room-plan-more {

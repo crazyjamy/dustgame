@@ -86,7 +86,7 @@ test('gold ramp smooths full Sola production times up to 50 stars without changi
  assert.deepEqual([1,4,5,6,10,25,100,101].map(goldExpansionCost),[undefined,2400,3600,4800,9720,30980,122850,undefined]);
 });
 
-test('expansion text counts returning stars, shows both payment outcomes and slot unlocks in both languages',()=>{
+test('expansion text counts returning stars, shows both payment outcomes in both languages',()=>{
  const src=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const code=src.slice(src.indexOf('function starSpaceText'),src.indexOf('function shopGalaxyCard'))+src.slice(src.indexOf('function roomPriceText'),src.indexOf('function growthLevelTable'));
  for(const language of ['ko','en']){
@@ -97,7 +97,7 @@ test('expansion text counts returning stars, shows both payment outcomes and slo
   const text=ui.starSpaceText(ROOMS[4]);
   assert.match(text,/1 \/ 10.*9.*1/);
   const html=ui.roomPaymentControls(ROOMS[5]);
-  assert.match(html,/\+1.*data-upgrade-room="gold"[\s\S]+100[\s\S]+data-upgrade-room="sparkles"[^>]*disabled/);
+  assert.match(html,/data-upgrade-room="gold"[\s\S]+100[\s\S]+data-upgrade-room="sparkles"[^>]*disabled/);
   assert.match(ui.roomCostText(ROOMS[5]),/4,800.*1,500/);
   assert.ok(hasHomeSpace(s));
   assert.ok(upgradeRoom(s,'gold',6).ok);

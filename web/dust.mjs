@@ -1,3 +1,4 @@
+import {paymentLabel} from './price-label.mjs?v=public-growth35-20261215';
 import {postcardSignature,sentBy} from './postcard-sender.mjs?v=public-growth35-20261215';
 import {speechMemory,greetingLine} from './room-speech.mjs?v=public-growth35-20261215';
 import {skyPage,convertSky,backupSky,shownStars,skyCamera,propPage,worldPoint} from './one-sky.mjs?v=public-growth35-20261215';
@@ -3203,7 +3204,7 @@ function refreshFurnitureUpgrade(button){
    const level=crafted?journal(state).levels[Number(other.dataset.tripUpgrade)]:furnitureLevel(state,other.dataset.upgradeFurniture);
    const price=crafted?tripUpgradePrice(level):upgradeCost(state,other.dataset.upgradeFurniture);
    other.disabled=state.gold<price;
-   other.textContent=upgradeLabel(level,price);
+   other.innerHTML=upgradeLabel(level,price);
   }
   const designId=trip?destinations[id].art:id;
   const next=document.querySelector(selector+':enabled')||document.querySelector(`[data-design="${designId}"]`)||document.querySelector(trip?`[data-trip-story="${id}"]`:`[data-furniture-story^="${id}:"]`);
@@ -3523,10 +3524,7 @@ function upgradePreview(id,level,current,next){
  return title?effect+tripCopy(' · 새 이야기 〈'+title+'〉',' · New story: '+displayCopy(title)):effect;
 }
 function upgradeLabel(level,price){
- const cost=price.toLocaleString(userPrefs.language);
- const missing=(price-state.gold).toLocaleString(userPrefs.language);
- const action=state.gold<price?tripCopy(missing+'골드 부족',missing+' gold short'):tripCopy('Lv.'+(level+1)+'로 강화','Upgrade to Lv.'+(level+1));
- return tripCopy(cost+'골드',cost+' gold')+' · '+action;
+ return paymentLabel('gold',price,state.gold,tripCopy('Lv.'+(level+1)+' 강화','Upgrade to Lv.'+(level+1)),tripCopy);
 }
 function upgradeLock(level,price){
  const target=upgradeGalaxy[level+1];

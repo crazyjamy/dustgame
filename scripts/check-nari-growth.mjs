@@ -42,7 +42,14 @@ try{
   await page.goto(process.argv[2]||'http://design.test/index.html');
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
   const click=async s=>page.locator(s).first().click();
-  const card=page.locator('.nari-current-goal');
+  let card;
+  const show=async action=>{
+   const toggle=page.locator('.nari-deck:not([open]) > summary');
+   if(await toggle.isVisible())await toggle.click();
+   card=page.locator('[data-goal="'+action+'"]');
+   if(await card.evaluate(e=>!!e.closest('.deck-more:not([open])')))await click('.deck-more > summary');
+   await card.scrollIntoViewIfNeeded();
+  };
   const check=async name=>{
    await page.waitForTimeout(500);
    console.log(width,name,(await card.innerText()).replaceAll('\n',' '));
@@ -51,6 +58,16 @@ try{
   };
   await click('#beginPlaying');
   await click('#roomQuestGuide');
+  const preview=page.locator('.deck-preview');
+  await preview.waitFor();
+  assert.equal(await page.locator('.nari-current-goal:visible').count(),0);
+  await show('clue');
+  assert.equal(await page.locator('.nari-current-goal:visible').count(),3);
+  await show('discover');
+  assert.equal(await card.locator('[data-detail=pink]').count(),1);
+  await click('[data-fold-goals]');
+  await preview.waitFor();
+  await show('clue');
   await check('chosen');
   assert.equal(await card.locator('.quest-supplies li').count(),3);
   await click('.nari-current-goal [data-recipe=soot]');
@@ -58,8 +75,7 @@ try{
   await page.locator('#modal.hidden').waitFor({state:'attached'});
   await page.locator('#glowTrigger.is-ready .silhouette').waitFor();
   await click('#roomQuestGuide');
-  await click('[data-nari-next]');
-  if(width===390)await click('[data-nari-next]');
+  await show('upgrade');
   await check('upgrade');
   assert.equal(await card.locator('.step-done').count(),2);
   await click('[data-nari-upgrade=rug]');
@@ -77,23 +93,22 @@ try{
   await page.reload();
   if(await page.locator('#beginPlaying').isVisible())await click('#beginPlaying');
   await click('#roomQuestGuide');
+  await show('clue');
   await card.locator('[data-recipe=soot]').waitFor();
   const saved=await read();
   assert.equal(saved.collectionBook.target,'soot');
   assert.equal(saved.furnitureLevels.rug,confirm?2:1);
   assert.equal(saved.gold,confirm?0:100);
   if(confirm){
-   await click('[data-nari-next]');
-   await check('memory');
+  await show('memory');
+  await check('memory');
    assert.equal(await card.locator('.quest-chapters .step-done').count(),2);
    await click('.nari-current-goal [data-memory-chapter="3"]');
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).roomMemory.read.includes(2));
   }
   if(!confirm){
-   await click('[data-nari-next]');
-   if(width===390)await click('[data-nari-next]');
-   await click('[data-nari-next]');
-   await check('expansion');
+  await show('room');
+  await check('expansion');
    assert.equal(await card.locator('.quest-cost').count(),2);
   }
   assert.deepEqual(errors,[]);

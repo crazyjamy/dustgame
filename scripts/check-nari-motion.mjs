@@ -32,6 +32,7 @@ try{
   },[PREFS_KEY,{...defaultPreferences(),language:locale,visualEffects:mode!=='simple'},s]);
   await p.goto(process.argv[2]||'http://design.test/index.html');
   await p.click('#beginPlaying');await p.click('#roomQuestGuide');
+  if(await p.locator('.nari-deck').count())await p.click('.nari-deck > summary');
   const guide=p.locator('#nari-panel-today #goalPanel .guide-intro .guide-fairy');
   await guide.waitFor();
   const snapshot=()=>guide.evaluate(el=>{
@@ -70,7 +71,7 @@ try{
   if(animated)assert.notEqual(start.rings[0],end.rings[0]);
   if(process.env.SHOTS)await p.screenshot({path:resolve(process.env.SHOTS,width+'-'+mode+'-rest.png')});
   if(mode==='normal'){
-   await p.click('#goalPanel [data-nari-next]');await p.waitForTimeout(570);
+   await p.click('.nari-deck > summary');await p.click('.nari-deck > summary');await p.waitForTimeout(570);
    assert.equal((await snapshot()).smile,0);
   }
   await p.click('#modal .close');

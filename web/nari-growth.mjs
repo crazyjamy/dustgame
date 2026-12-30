@@ -108,7 +108,7 @@ export function growthGoals(s,base,t,copy,now=Date.now()){
  if(repeat)add(goal('repeat',repeat.title,repeat.label,repeat.cta,repeat.attr));
  if(!hasHomeSpace(s)&&!repeat?.full)add(goal('storage',t('별 자리 만들기','Make room for a star'),t('은하계 별 찾기에서 쉴 별을 골라요.','Find a galaxy star to move into storage.'),t('보관함 열기','Open storage'),'data-open-storage'));
  add(expansion);
- // When a target is active, only show the suggestion via “Another task”.
+ // When a target is active, place the suggestion after the other available goals.
  if(hasChosen)add(suggestion);
  if(base.id==='collection'&&!selected&&!discovery)add(base);
  return list;

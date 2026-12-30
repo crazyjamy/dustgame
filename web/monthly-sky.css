@@ -585,10 +585,40 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 .sky-plan-filters .sky-weekend-filter {display:flex;align-items:center;gap:var(--space-related);min-block-size:var(--size-reading-target);}
 .sky-weekend-filter input {accent-color:var(--color-brand-primary);}
 .sky-plan-region {display:grid;gap:var(--space-related);min-inline-size:0;}
-.sky-plan-region h4 {color:var(--color-text-secondary);font-size:var(--text-meta);}
 .sky-plan-rows .shared-record-row,.sky-plan-recommended .shared-record-row {min-inline-size:0;word-break:keep-all;}
 .sky-plan-rows .shared-record-row small,.sky-plan-recommended .shared-record-row small {white-space:normal;overflow-wrap:anywhere;}
-#modal .sky-plan-detail {text-align:start;margin-block:var(--space-action);}
+#modal .sky-story-detail .sky-plan-detail {
+  text-align:start;
+  margin-block:var(--space-section);
+  padding:0;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  gap:var(--space-action);
+}
+#modal .sky-plan-detail > .button { margin:0; }
+#modal .sky-plan-detail .sky-frequency { margin:0; }
+#modal .sky-frequency p { color:var(--color-text-secondary); line-height:var(--line-height-160); }
+#modal .sky-day-summary > .sky-next-hint { text-align:center; }
+#modal .sky-regions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--space-action);
+  margin-block-start:var(--space-action);
+}
+#modal .sky-regions button {
+  min-height:var(--size-reading-target);
+  background:transparent;
+  border:0;
+  border-bottom:2px solid transparent;
+  color:var(--color-text-secondary);
+  font-size:var(--text-body);
+}
+#modal .sky-regions button[aria-pressed=true] {
+  border-color:var(--color-primary-fixed);
+  color:var(--color-text-primary);
+  font-weight:var(--type-weight-bold);
+}
 #skySelectedRecords:empty {display:none;}
 .dev-toolbar [data-moa-choice] {
   min-height:var(--size-reading-target);
@@ -642,6 +672,5 @@ button.galaxy-portal { pointer-events:auto; cursor:pointer; border:0; background
 
 #modal #skyPlanner :is(.sky-plan-region,.sky-plan-rows) {padding:0;margin:0;background:transparent;box-shadow:none}
 #modal #skyPlanner [data-first-sky] {display:flex;align-items:center;justify-content:center;gap:var(--space-related);margin:var(--space-related) 0 0;min-height:var(--size-action-large)}
-#modal #skyPlanner .sky-plan-region h4 {margin-block-start:var(--space-panel);font-size:var(--text-body)}
 #modal #skyPlanner .sky-plan-filters {margin:0}
 #modal #skyPlanner :is([data-sky-more],.sky-plan-row):is(:hover,:focus-visible) {background:var(--color-surface-hover)}

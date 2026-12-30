@@ -14,8 +14,8 @@ test('daily Seoul and other sky share one surface and preserve observation actio
 test('calendar distinguishes date-scoped actions from cross-date archive and refreshes after reading',()=>{
  const source=read('dust.mjs');
  assert.match(source,/day===now\?distantCalendarAction/);
- assert.match(source,/const more=day===now&&.*opened<5/);
- assert.match(source,/\$\{more\?.*calendarTripAction\(\)/);
+ assert.match(source,/day===now\?calendarTripAction\(story,opened,complete\)/);
+ assert.match(source,/data-month-read="\$\{story.id\}-\$\{next\}"/);
  assert.match(source,/art\(f,n,true\)/);
  assert.match(source,/sky-today-button" data-sky-day="\$\{now\}"/);
  assert.match(source,/collectionTab==='sky'\?skyCollection\(\)/);
@@ -76,10 +76,10 @@ test('repeated task and storage rows share surfaces with token spacing',()=>{
  assert.match(css,/\.storage-row-group > \.storage-card\s*\{[^}]*background: transparent/);
  assert.match(css,/\.shop-materials \.material-card\s*\{ row-gap: var\(--space-caption\)/);
 });
-test('comparison summary controls its own spacing and places record before action',()=>{
+test('comparison summary controls its own spacing and prioritizes action before notes and records',()=>{
  const source=read('dust.mjs'),css=read('monthly-sky.css');
  const calendar=source.slice(source.indexOf('function calendar(){'),source.indexOf('function skyPlanDateLabel('));
- assert.ok(calendar.indexOf('class="sky-day-record"') < calendar.indexOf('${calendarTripAction()}'));
+ assert.match(calendar,/\$\{action\}[^]*skyNote\('seoul'[^]*class="sky-day-record"/);
  assert.match(css,/\.sky-day-comparison > \.sky-day-summary\s*\{[^}]*gap: var\(--space-action\)/);
  assert.match(css,/\.sky-day-summary > :is\(h3,p,\.sky-note,\.button,\.text-button\)\s*\{\s*margin: 0/);
 });

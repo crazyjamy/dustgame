@@ -44,6 +44,16 @@ async function check(width,locale){
   await snap('reward');
   await p.click('.sky-browse > summary');
   const rec=p.locator('.sky-plan-recommended .sky-plan-row'),row=p.locator('#skySelectedRecords .chapter-list-row').first();
+  await p.locator('#skyPlanner').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+  await snap('plan');
+  const spacing=await p.locator('#skyRegionResults').evaluate(el=>{
+   const buttons=[...el.querySelectorAll('.sky-plan-row,[data-sky-more]')];
+   const rect=b=>b.getBoundingClientRect();
+   return buttons.slice(1).map((b,i)=>Math.round(rect(b).top-rect(buttons[i]).bottom));
+  });
+  assert.deepEqual(spacing,[8,8,8,8,8,8]);
+  const compare=p.locator('.sky-compare-toggle > summary');
+  assert.ok(await compare.evaluate(el=>el.offsetHeight>=56));
   const gap=await rec.evaluate(e=>e.getBoundingClientRect().top-e.previousElementSibling.getBoundingClientRect().bottom);
   assert.equal(gap,8);
   for(const control of [rec,row]){

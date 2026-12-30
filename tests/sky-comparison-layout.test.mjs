@@ -6,9 +6,9 @@ test('daily Seoul and optional sky comparison use separate sections and preserve
  const source=read('dust.mjs'),style=read('monthly-sky.css');
  assert.match(source,/<section class="sky-day-comparison"[^\n]*\n <div class="sky-day-summary" data-card-layout="action">/);
  assert.match(source,/<div class="sky-day-summary" id="otherSkyCard" data-card-layout="action">/);
- assert.match(source,/<details class="ui-disclosure sky-compare-toggle" data-story-section="sky-compare">[^]*?\$\{renderOtherSky\(day,now\)\}\n <\/details>/);
+ assert.match(source,/<details class="ui-disclosure sky-compare-toggle" data-story-section="sky-compare" data-disclosure="card" data-card-surface="card">[^]*?\$\{renderOtherSky\(day,now\)\}\n <\/details>/);
  assert.match(source,/data-other-sky="\$\{day\}"/);
- assert.match(style,/\.sky-browse-body > \.sky-compare-toggle\s*\{\s*border-block-start: 1px solid var\(--color-border-subtle\)/);
+ assert.doesNotMatch(style,/\.sky-compare-toggle\s*\{[^}]*border-block-start:/);
  assert.match(style,/\.sky-day-comparison\s*\{[^}]*background: var\(--color-surface-raised\)/s);
 });
 test('calendar distinguishes date-scoped actions from cross-date archive and refreshes after reading',()=>{
@@ -52,7 +52,7 @@ test('calendar uses shared reading notes and story counts retain accessible cont
  assert.doesNotMatch(calendar,/ui-disclosure sky-note/);
  assert.doesNotMatch(source,/skyPlanFilter|skyPlanWeekend/);
  assert.match(source,/skyPlan\(state,day,\{filter:'available'\}\)/);
- assert.match(calendar,/<details class="ui-disclosure sky-compare-toggle" data-story-section="sky-compare">/);
+ assert.match(calendar,/<details class="ui-disclosure sky-compare-toggle" data-story-section="sky-compare" data-disclosure="card" data-card-surface="card">/);
  assert.equal(calendar.slice(0,calendar.indexOf('function renderOtherSky')).match(/aria-label="\$\{label\}"/g).length,2);
  assert.match(calendar,/전체 이야기 진행 /);
 });

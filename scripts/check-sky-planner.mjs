@@ -70,9 +70,12 @@ async function check(width,locale){
   await regions.locator('[data-sky-region=seoul]').press('Space');
   const more=planner.locator('[data-sky-more="seoul"]');
   await more.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  const shown=async()=>assert.equal(Number((await more.innerText()).match(/(\d+)\//)[1]),await planner.locator('.sky-plan-row').count());
+  await shown();
   await more.click();
   await planner.locator('[data-region="seoul"] .sky-plan-row').nth(9).waitFor();
   assert.equal(await planner.locator('[data-region="seoul"] .sky-plan-row').count(),10);
+  await shown();
   assert.ok(await p.locator('.sky-plan-rows button:focus').count());
   assert.equal(await p.locator('#skyPlanFilter,#skyPlanWeekend,.sky-plan-row time').count(),0);
   await checkDate();

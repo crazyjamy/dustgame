@@ -540,7 +540,11 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 .journey-history[open] summary .ui-icon:last-child {transform:rotate(90deg)}
 #modal #goalPanel .journey-history ol {margin-top:var(--space-related)}
 
-/* Nari's goals share one disclosure. The two ledges are decorative. */
+/* The main goal remains actionable while the other cards are folded. */
+#modal #goalPanel .nari-stack > .nari-current-goal {
+ margin:0; padding-bottom:var(--space-related);
+ border-radius:var(--radius-card) var(--radius-card) var(--radius-flat) var(--radius-flat);
+}
 #goalPanel .nari-deck { min-width: 0; margin: 0; }
 #goalPanel .nari-deck summary {
  display:flex; align-items:center; gap:var(--space-action); cursor:pointer;
@@ -548,11 +552,15 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
  border-radius:var(--radius-card); font-size:var(--type-item-title);
 }
 #goalPanel .nari-deck summary::-webkit-details-marker { display:none; }
-#goalPanel .nari-deck > summary { position:relative; isolation:isolate; padding-inline:var(--space-panel); }
-#goalPanel .nari-deck:not([open]) > summary {
- padding-block:var(--space-panel); background:var(--color-surface-raised);
- margin-bottom:var(--space-panel);
+#goalPanel .nari-deck > summary {
+ position:relative; justify-content:center; gap:var(--space-related);
+ padding-inline:var(--space-panel); padding-bottom:var(--space-caption);
+ background:var(--color-surface-raised); color:var(--color-text-secondary);
+ border-radius:var(--radius-flat) var(--radius-flat) var(--radius-card) var(--radius-card);
 }
+#goalPanel .nari-deck:not([open]) > summary {margin-bottom:var(--space-related);}
+#goalPanel .nari-deck[data-layers="3"]:not([open]) > summary {margin-bottom:var(--space-panel);}
+#goalPanel .nari-deck[open] > summary {margin-bottom:var(--space-action);}
 #goalPanel .nari-deck:not([open]) > summary::before,
 #goalPanel .nari-deck[data-layers="3"]:not([open]) > summary::after {
  content:""; position:absolute; pointer-events:none; inset:100% 5% auto;
@@ -562,22 +570,16 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 #goalPanel .nari-deck[data-layers="3"]:not([open]) > summary::after {
  inset:calc(100% + var(--space-related) + 1px) 10% auto; background:var(--color-surface-container-high);
 }
-#goalPanel .deck-preview {display:flex; align-items:center; gap:var(--space-action); flex:1; min-width:0;}
-#modal #goalPanel .deck-preview .guide-fairy {width:20%; max-width:64px;}
-#modal #goalPanel .deck-preview .guide-status {min-width:0;}
-#modal #goalPanel .deck-preview b {font-size:var(--type-section-title); color:var(--color-text-primary); word-break:keep-all; overflow-wrap:anywhere;}
-#goalPanel .deck-caption {display:flex; align-items:center; gap:var(--space-related); font-size:var(--type-metadata); color:var(--color-text-secondary);}
-#goalPanel .deck-caption .guide-meter { flex:1; min-width:0; }
-#goalPanel .nari-deck[open] .deck-preview,
+#goalPanel .nari-deck[open] .deck-closed-label,
 #goalPanel .nari-deck:not([open]) .deck-open-label { display:none; }
-#goalPanel .nari-deck summary > svg { flex:none; margin-inline-start:auto; transform:rotate(90deg); }
+#goalPanel .nari-deck summary > svg { flex:none; transform:rotate(90deg); }
 #goalPanel .nari-deck [data-fold-goals] > svg,
 #goalPanel .nari-deck[open] > summary > svg,
 #goalPanel .deck-more[open] > summary > svg { transform:rotate(-90deg); }
 #goalPanel .deck-list {display:grid; gap:var(--space-action); grid-template-columns:minmax(0,1fr);}
 #modal #goalPanel .deck-list .guide-intro:not(:has(.guide-fairy)) {grid-template-columns:minmax(0,1fr);}
 #modal #goalPanel .deck-list .nari-current-goal {margin:0;}
-#goalPanel .deck-more > summary {padding-inline:var(--space-panel);}
+#goalPanel .deck-more > summary {padding-inline:var(--space-panel); justify-content:space-between;}
 #modal #goalPanel [data-fold-goals] {display:flex; gap:var(--space-related); align-items:center; justify-content:center; margin:0; min-height:var(--size-reading-target);}
 @media (hover:hover){
  #modal #goalPanel .nari-deck summary:hover {background:var(--color-surface-hover);}

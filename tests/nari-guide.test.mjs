@@ -53,14 +53,14 @@ test('Chosen goals stay ahead of a separate return link during the visit',()=>{
  assert.doesNotMatch(panel([clue]),/nari-deck/);
 });
 
-test('closed deck previews only the chosen goal and keeps extra actions reachable',()=>{
+test('closed deck shows the entire chosen goal and keeps extra actions reachable',()=>{
  const reward={action:'upgrade',title:'Upgrade',cta:'Upgrade'};
  const clue={action:'clue',chosen:true,title:'Umbra',cta:'Meet',attr:'data-recipe="soot"'};
  const suggestion={action:'discover',title:'Rosetta',cta:'Clues',attr:'data-detail="pink"'};
  const html=render(reward,{}, {},[reward,clue,suggestion,{action:'storage',title:'Storage'}]);
  const summary=html.split('</summary>')[0];
- assert.match(summary,/class="nari-deck"[^>]*data-layers="3">[\s\S]*Umbra/);
- assert.doesNotMatch(summary,/Rosetta|Upgrade|<button|<details open/);
+ assert.match(summary,/Umbra[\s\S]*data-recipe="soot"[\s\S]*class="nari-deck"[^>]*data-layers="3">[\s\S]*다른 목표 3개/);
+ assert.doesNotMatch(summary,/Rosetta|Upgrade|deck-preview|<details open/);
  assert.match(html,/data-recipe="soot"[\s\S]*data-detail="pink"[\s\S]*deck-more[\s\S]*Storage[\s\S]*data-fold-goals/);
  assert.doesNotMatch(html,/goal-row|data-nari-next/);
  assert.equal(html.match(/nari-current-goal/g).length,4);

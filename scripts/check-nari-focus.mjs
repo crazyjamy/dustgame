@@ -56,7 +56,7 @@ try{
   await page.waitForTimeout(reduced?200:650);
   const info=await page.locator('#goalPanel').evaluate(el=>{
    const body=el.closest('.modal-body'),bounds=body.getBoundingClientRect();
-   const buttons=el.querySelectorAll(':scope > section > button:is(.primary,.reward), :scope > .nari-deck > summary');
+   const buttons=el.querySelectorAll(':scope > section > button:is(.primary,.reward), :scope > .nari-stack > section > button:is(.primary,.reward)');
    const button=buttons[0],r=button.getBoundingClientRect();
    return {buttons:buttons.length,top:Math.round(r.top-bounds.top),space:Math.round(bounds.bottom-r.bottom),
     height:Math.round(r.height),overflow:body.scrollWidth-body.clientWidth,scroll:body.scrollTop,label:button.innerText};

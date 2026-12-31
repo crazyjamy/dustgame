@@ -103,6 +103,8 @@ test('return shows one design hint appropriate to discovery, stock and crafting'
  assert.match(note(0,2,false,false,false),/<details class="ui-disclosure return-clue">작은 돌의자 도안 얻는 법<p>단서<\/p><\/details>/);
  assert.doesNotMatch(first,/<details/);
  assert.doesNotMatch(first+note(0,3,false,false,false),/data-trip-craft/);
+ assert.match(note(0,3,true,false,false),/class="return-ticket">[\s\S]*class="button secondary full action-large"/);
+ assert.doesNotMatch(first,/return-ticket/);
  assert.match(note(0,3,true,false,false),/소행성 암석 조각 3개 사용 · 바로 설치[\s\S]*data-trip-craft="0">제작하기/);
  assert.doesNotMatch(note(0,4,true,false,false),/도안 발견|더 모으면/);
  assert.equal(note(0,3,true,true,false),'');

@@ -6725,11 +6725,13 @@ function returnDesignNote(i,stock,known,crafted,first){
  }
  if(missing<=0){
   const place=hasFurnitureSpace(state);
-  const cost=tripCopy(destination.material+' '+recipeQuantity+'개 사용',displayCopy(destination.material)+' × '+recipeQuantity);
+  const cost=tripCopy(destination.material+' '+recipeQuantity+'개 사용',displayCopy(destination.material)+' × '+recipeQuantity);
   const effect=place?tripCopy('바로 설치','Auto-place'):tripCopy('자리 부족으로 보관','Store (no free slots)');
-  return `<div class="return-design"><b>${esc(name)}</b>${status?`<small>${status}</small>`:''}
-   <p>${esc(cost)} · ${effect}</p>
-   <button type="button" class="button primary full action-large" data-card-part="action" data-trip-craft="${i}">${tripCopy('제작하기','Craft')}</button>
+  return `<div class="return-design"><div class="return-ticket">
+   <div><b>${esc(name)}</b>${status?` <small>${status}</small>`:''}
+   <p>${esc(cost)} · ${effect}</p></div>
+   <button type="button" class="button secondary full action-large" data-card-part="action" data-trip-craft="${i}">${tripCopy('제작하기','Craft')}</button>
+   </div>
   </div>`;
  }
  const hint=tripCopy((destination.material==='소행성 암석 조각'?'암석 조각':destination.material)+' '+missing+'개 더 모으면 만들 수 있어요.','Collect '+missing+' more · '+displayCopy(destination.material));

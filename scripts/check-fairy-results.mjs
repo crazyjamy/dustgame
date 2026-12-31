@@ -28,6 +28,7 @@ async function check(kind,width){
   assert(depart(s,s.dusts[1],1,'moon',()=>0,Date.now()-3600000,0));
   assert.equal(s.starTrips.trip.q,0);
  }else if(kind!=='intro'){
+  s.roomLevel=1;star.xp=0;
   assert(mix(s,{},Date.now(),()=>kind==='repeat'?0:.75).ok);
   assert.equal(s.pending.id===star.id,kind==='repeat');
 
@@ -117,14 +118,14 @@ async function check(kind,width){
     return write.call(this,key,value);
    };
   });
-  await page.waitForSelector('#welcome');
-  if(kind==='discovery'){
-   await panel('.discovery-guide','eager','moa-wave');
-   assert.equal(await page.locator('.discovery-guide[data-moa-rig] [data-joint="head"]').count(),1);
+  const visit=page.locator('.sky-visit');
+  await visit.waitFor();
+  const progress=await visit.locator('small').first().innerText();
+  assert.match(progress,kind==='repeat'?/같은 종 2마리|2 of this kind/:/첫 발견|First discovery/);
+  if(kind==='failed'){
+   assert(await page.evaluate(()=>window.saveFailed));
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')).dusts.length),1);
   }
-  else assert.equal(await page.locator('.discovery-guide:visible').count(),0);
-  if(kind==='failed')assert(await page.evaluate(()=>window.saveFailed));
-  await close();
   if(kind==='repeat'||kind==='failed'){
    await page.waitForTimeout(600);
    assert.equal(await page.locator('.dust-room [data-resting]').count(),3);
@@ -142,6 +143,14 @@ async function check(kind,width){
     await shot('discovery-poses');
    }else assert.equal(await page.locator('.dust-room [data-gesture]').count(),0);
   }
+ }
+ if(['discovery','repeat','failed'].includes(kind)){
+  await page.locator('#visitNext').click();
+  await page.locator('.sky-visit').waitFor({state:'detached'});
+  if(kind!=='repeat'){
+   assert.deepEqual(await page.locator('[data-story-seat]').evaluateAll(nodes=>nodes.map(n=>n.dataset.storySeat)),['2']);
+   await close();
+  }else await page.getByText(/취소|Cancel/,{exact:true}).last().click();
  }
  await page.waitForFunction(()=>document.querySelectorAll('.dust-room [data-resting]').length===3);
  assert.deepEqual(errors,[]);

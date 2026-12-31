@@ -1,7 +1,7 @@
 // T-11: each star's own greeting. Run against a local build or the preview URL.
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
-const url=process.argv[2]||'http://127.0.0.1:8311/',KEY='tiny-dust-club-v1';
+const url=process.argv[2]||'http://127.0.0.1:8311/',prefix=url.includes('/playground/dustgame')?'playground:':'',KEY=prefix+'tiny-dust-club-v1';
 const browser=await chromium.launch({channel:'chrome'});
 async function check(width){
  const quiet=width===430,en=width>=430,errors=[];
@@ -20,7 +20,7 @@ async function check(width){
   s.nextUid=8;s.sparkles=99;
   [[1,20,26],[2,50,34],[3,80,26],[4,20,56],[5,80,56],[6,50,12]].forEach(([u,x,y])=>s.roomPositions.dust[u]={x,y});
   localStorage.setItem(KEY,JSON.stringify(s));
-  const k='tiny-dust-settings-v1',v=JSON.parse(localStorage.getItem(k));v.language=en?'en':'ko';localStorage.setItem(k,JSON.stringify(v));
+  const k=KEY.replace('club','settings'),v=JSON.parse(localStorage.getItem(k));v.language=en?'en':'ko';localStorage.setItem(k,JSON.stringify(v));
  },{KEY,en});
  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('.room-dust');await p.waitForTimeout(700);
  // Birth, with the nearest neighbour remembered.
@@ -52,6 +52,7 @@ async function check(width){
  else{assert.equal(seen[0].length,1);assert.equal(seen[1].length,1);assert.notEqual(seen[0][0],seen[1][0]);}
  // Detail: resident, then the stored star.
  async function profile(uid,met){
+  await p.tap('#modal [data-shared-story]');
   const row=p.locator('.star-greeting-group');await row.waitFor();
   assert.equal(await row.locator('.star-met-by').count(),met?1:0);
   assert.ok(await row.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.closest('.modal-body').scrollWidth<=el.closest('.modal-body').clientWidth));
@@ -59,7 +60,7 @@ async function check(width){
   if(quiet)return assert.equal(await p.locator('[data-star-greet]').count(),0);
   assert.ok(await p.locator('[data-star-greet]').evaluate(b=>b.offsetHeight>=44));
   await p.tap('[data-star-greet]');await p.waitForTimeout(500);await snap('replay-'+uid);
-  assert.ok(await p.evaluate(()=>{const a=document.querySelector('#modal :is(.detail-pet,.star-still) .dust-art'),r=a.getBoundingClientRect(),m=document.querySelector('#modal .modal-body').getBoundingClientRect();return a.getAnimations().some(x=>x.id==='greeting')&&r.bottom>m.top+r.height/2;}));
+  assert.ok(await p.evaluate(()=>{const a=document.querySelector('#modal .shared-book-profile .dust-art'),r=a.getBoundingClientRect(),m=document.querySelector('#modal .modal-body').getBoundingClientRect();return a.getAnimations().some(x=>x.id==='greeting')&&r.bottom>m.top+r.height/2;}));
  }
  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.detail='crumb';b.dataset.detailUid=8;b.id='probe';document.querySelector('#main').append(b);b.click();b.remove();});
  await profile(8,true);

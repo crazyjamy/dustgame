@@ -260,7 +260,7 @@ export function keepPostcard(s,d,route,now=Date.now()){
  const p=personality(d.id),[oldTitle,text]=LETTERS[route][(p.index*3)%5];
  const title = POSTCARD_TITLES[d.id]?.[route]?.[0] ?? oldTitle;
  const memory=s.life.memories.includes(String(d.uid))?` 돌아오면 ${p.favorite.name} 곁에서 이 이야기를 들려줄게요.`:'';
- const postcard={id,dustId:d.id,route,title,text:personalPostcard(d.id,route,text)+memory,at:now,sender:{uid:d.uid,nickname:d.nickname||''}};s.life.postcards.unshift(postcard);record(s,'postcard',lookup(d.id).name+'에게서 온 엽서',title,now);return {postcard,isNew:true};
+ const postcard={id,unread:true,dustId:d.id,route,title,text:personalPostcard(d.id,route,text)+memory,at:now,sender:{uid:d.uid,nickname:d.nickname||''}};s.life.postcards.unshift(postcard);record(s,'postcard',lookup(d.id).name+'에게서 온 엽서',title,now);return {postcard,isNew:true};
 }
 export function resumeLife(s,now=Date.now()){
  initLife(s,now);const gap=now-s.life.lastSeen;s.life.lastSeen=now;if(gap<60000)return null;

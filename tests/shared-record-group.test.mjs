@@ -133,7 +133,7 @@ test('shared story sections use one group card with flat divided rows and omit e
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const section=source.slice(source.indexOf('function storyBookSection('),source.indexOf('function sharedStoryBook('));
  assert.match(section,/recordGroup\(rows,'','divided','group'\)/);
- assert.match(section,/adventurePostcardList\(letters,\[star\],uid\)/);
+ assert.doesNotMatch(section,/adventurePostcardList/);
  const postcard=storyRow({title:'Postcard',icon:'mail',action:'data-shared-entry="1|postcard:1"'});
  const memory=storyRow({title:'Memory',unread:true,action:'data-shared-entry="1|memory:favorite"'});
  const html=recordGroup([postcard,memory],'','divided','group');
@@ -167,7 +167,8 @@ test('populated shared story book renders real restored friend, postcard and pla
  const body=source.slice(source.indexOf('function storyBookSection('),source.indexOf('function sharedStoryBook('));
  const render=new Function('storyRow','storyStep','recordGroup','tripCopy',body+';return storyBookSection')(storyRow,storyStep,recordGroup,k=>k);
  const star=saved.dusts[0],before=JSON.stringify(saved);
- const sections=sharedRecords(saved,star);
+ const personal=new Function(source.slice(source.indexOf('function personalRecords('),source.indexOf('function profileBook('))+';return personalRecords')();
+ const sections=personal(sharedRecords(saved,star));
  const markup=Object.fromEntries(sections.map(s=>[s.id,render(s,star.uid)]));
  assert.doesNotMatch(markup.friends,/friend hint/);
 
@@ -176,7 +177,9 @@ test('populated shared story book renders real restored friend, postcard and pla
  const ending=render({id:'growth',entries:[...sections[0].entries,{kind:'afterword',key:'afterword:complete',title:'Ending',available:true}]},1);
  assert.match(ending,/data-shared-entry="1\|afterword:complete"/);
  assert.doesNotMatch(ending,/growth:|record-heading-growth/);
- for(const id of ['postcards','place','friends']){
+ assert.equal(markup.postcards,'');
+ assert.ok(readableRecords(saved,star).some(e=>e.postcard));
+ for(const id of ['place','friends']){
   assert.equal((markup[id].match(/data-card-surface=/g)||[]).length,1);
   assert.match(markup[id],/data-card-surface="group"/);
   for(const entry of sections.find(s=>s.id===id).entries){

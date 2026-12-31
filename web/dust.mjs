@@ -117,9 +117,10 @@ function isPracticeMode(){if(!practiceAllowed)return false;try{
  return sessionStorage.getItem(practiceFlag)==='on';
 }catch{return false;}}
 const previewEnabled=isPracticeMode();
-import {useTempoEdition} from './tempo-entry.mjs?v=public-growth35-20261215';
-const tempoEnabled=useTempoEdition(new URL(location.href),practiceAllowed,previewEnabled,globalThis.Capacitor?.isNativePlatform?.());
-const KEY='tiny-dust-club-v1'+(tempoEnabled?':E':'');
+import {tempoSaveSuffix} from './tempo-entry.mjs?v=public-growth35-20261215';
+const tempoSuffix=tempoSaveSuffix(new URL(location.href),practiceAllowed,previewEnabled,globalThis.Capacitor?.isNativePlatform?.());
+const tempoEnabled=!!tempoSuffix;
+const KEY='tiny-dust-club-v1'+tempoSuffix;
 const freshGame=tempoEnabled?createTempoState:createState;
 function checkEdition(s){
  if(!!s.tempo!==tempoEnabled)throw Error(tripCopy('같은 버전에서 기록을 열어 주세요.','Open this record in the same edition.'));
@@ -127,7 +128,7 @@ function checkEdition(s){
 const dev=previewEnabled?await import('./dev-trip-scenes.mjs?v=public-growth35-20261215'):null;
 function gameStorage(){
  if(!tempoEnabled)return previewEnabled?sessionStorage:localStorage;
- const scoped=k=>k.startsWith(KEY)?k:k+':E';
+ const scoped=k=>k.startsWith(KEY)?k:k+tempoSuffix;
  return {getItem:k=>localStorage.getItem(scoped(k)),setItem:(k,v)=>localStorage.setItem(scoped(k),v),removeItem:k=>localStorage.removeItem(scoped(k))};
 }
 import {withSaveLock} from './save-lock.mjs?v=public-growth35-20261215';

@@ -8,7 +8,7 @@ import {PREFS_KEY,defaultPreferences} from '../web/player-settings.mjs';
 import {STORIES} from '../web/dust-data.mjs';
 const root=resolve('web'),browser=await chromium.launch({channel:'chrome'});
 try{
- await Promise.all([[467,'ko'],[320,'en'],[320,'ko'],[1280,'en']].map(async ([width,locale])=>{
+ await Promise.all([[390,'ko'],[320,'en'],[320,'ko'],[1280,'en']].map(async ([width,locale])=>{
  const page=await browser.newPage({viewport:{width,height:width===320?620:880},hasTouch:true,locale,reducedMotion:'reduce'});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -21,10 +21,13 @@ try{
  const s=createState(Date.now());
  Object.assign(s,{roomLevel:3,adventureCount:1,fairyOwned:true,gold:100});
  Object.assign(s.dusts[0],{xp:4,readStories:[0]});
- await page.addInitScript(([key,prefs,s])=>{
+ s.life.memories.push('1');
+ const prefix=process.argv[2]?.includes('/playground/dustgame')?'playground:':'';
+ const saveKey=prefix+'tiny-dust-club-v1';
+ await page.addInitScript(([key,prefs,s,saveKey])=>{
   localStorage.setItem(key,JSON.stringify(prefs));
-  if(!localStorage.getItem('tiny-dust-club-v1'))localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));
- },[PREFS_KEY,{...defaultPreferences(),language:locale},s]);
+  if(!localStorage.getItem(saveKey))localStorage.setItem(saveKey,JSON.stringify(s));
+ },[prefix+PREFS_KEY,{...defaultPreferences(),language:locale},s,saveKey]);
  const click=selector=>page.locator(selector).first().click();
  const shot=async name=>{
   await page.waitForTimeout(300);
@@ -41,13 +44,14 @@ try{
   assert.equal(metrics.line,'29.6px');
   assert.ok(metrics.gaps.length>0&&metrics.gaps.every(gap=>gap==='14px'),JSON.stringify(metrics));
  };
- const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
+ const saved=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),saveKey);
  await page.goto(process.argv[2]||'http://design.test/index.html');
  await click('#beginPlaying');
  await page.waitForTimeout(700);
  await page.locator('.room-dust[data-dust="1"]').tap({force:true});
  await click('#dustPopup [data-detail]');
  await click('#modal [data-shared-story="1"]');
+ await page.waitForSelector('[data-shared-entry="1|memory:favorite"]',{state:'attached'});
  const row='.growth-step [data-shared-entry="1|growth:1"]';
  await page.locator(row).scrollIntoViewIfNeeded();
  await shot('list');
@@ -75,6 +79,9 @@ try{
  await click('nav [data-page="collection"]');
  await click('#collection-tab-stories');
  await click('#volume-star-crumb');
+ await page.waitForSelector('.book-contents');
+ assert.equal(await page.locator('.book-contents [data-shared-story]').count(),0);
+ assert.ok((await saved()).life.memories.includes('1'));
  await click('.book-pages [data-book-page="1"]');
  await note.waitFor();
  await checkTypography();

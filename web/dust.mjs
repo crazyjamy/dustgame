@@ -765,11 +765,7 @@ function bookshelf(){
 }
 function bookExtras(b){
  const t=tripCopy;
- if(b.kind==='star'){
-  const links=copies(b.id).filter(d=>readableRecords(state,d).some(e=>e.kind!=='growth')).map(d=>
-   storyRow({title:dustName(d)+' #'+d.uid,label:t('함께 쓴 이야기','Shared stories'),action:`data-shared-story="${d.uid}"`}));
-  return recordGroup(links,'book-memories')+profileArchiveRow(b.id);
- }
+ if(b.kind==='star')return profileArchiveRow(b.id);
  if(b.kind==='sky'&&observingNotebook(state).notes.some(note=>note.name===b.sky))
   return `<button class="text-button detail-link" data-sky-collection="${esc(b.sky)}">${t('관측 기록 보기','Observation record')}</button>`;
  return '';

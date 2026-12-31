@@ -647,6 +647,14 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
  font-size: var(--type-reading);
  line-height: var(--line-height-175);
 }
+#modal .trip-return .return-clue { border-block-start: 1px solid var(--color-border-subtle); }
+#modal .trip-return .return-clue summary b { font-size:var(--text-body); color:var(--color-text-secondary); }
+#modal .trip-return :is(.return-clue p,.return-observation) {
+ font-size:var(--text-body);
+ line-height:var(--line-height-160);
+ word-break:keep-all;
+ overflow-wrap:anywhere;
+}
 #modal .trip-return .return-design {
  display:flex;
  align-items:baseline;

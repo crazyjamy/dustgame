@@ -17,6 +17,7 @@ function library(){
  for(const d of DUSTS.slice(1))s.dusts.push({uid:s.nextUid++,id:d.id,xp:10,stored:true,readStories:[]});
  s.ownedFurniture=FURNITURE.map(f=>f.id);
  s.furnitureLevels=Object.fromEntries(s.ownedFurniture.map(k=>[k,10]));
+ s.furnitureLevels.lamp=1;
  s.decorations=['bookshelf'];
  for(const e of editions)for(let i=0;i<5;i++)creditReturn(s,'솔라','2026-12-31','crumb',e.id);
  const j=journal(s);j.counts.fill(1);j.crafted.fill(true);j.levels.fill(10);
@@ -60,7 +61,12 @@ try{
   assert.equal(await p.locator('#bookList').count(),0);
   await click('[data-reader-list]');
   assert.equal(await p.locator('.book-contents > button[data-book-page]').count(),0);
-  assert.equal(await p.locator('.book-pages.growth-timeline > .growth-step.is-locked').count(),1);
+  assert.equal(await p.locator('.book-pages.growth-timeline > .growth-step.is-locked').count(),99);
+  assert.equal(await p.locator('.reader-count').innerText(),'1 / 100');
+  assert.equal(await p.locator('.book-pages li').count(),100);
+  assert.equal(await p.locator('.book-pages .is-locked button').count(),0);
+  await p.locator('.book-pages li').last().scrollIntoViewIfNeeded();
+  assert.ok(await p.locator('.book-list-scroll').evaluate(el=>el.scrollTop>0));
   assert.doesNotMatch(await p.locator('.book-pages').innerText(),/Lv\.|^0[12]/m);
   await close();
   await click('#volume-home-memory');await click('[data-reader-list]');await close();
@@ -103,10 +109,27 @@ try{
    await click('#volume-'+id);
    await click('.reader-next');await click('[data-reader-list]');await shot(id);await close();
   }
+  await click('#volume-item-lamp');
+  assert.equal(await p.locator('.reader-count').innerText(),'1 / 10');
+  assert.doesNotMatch(await p.locator('#modal .modal-body > .help-text').innerText(),/1 \/ 10/);
+  assert.ok(await p.locator('.reader-next').isDisabled());
+  await click('[data-reader-list]');await shot('lamp');
+  assert.equal(await p.locator('#bookListTitle small').innerText(),language==='ko'?'1 / 10편 열림':'1 / 10 unlocked');
+  assert.equal(await p.locator('.book-pages > .growth-step.is-locked').count(),9);
+  await close();
   const now=await read();
   assert.deepEqual(now.readingDesk.items.rug,[0,1]);
   assert.deepEqual(now.starTrips.storyReads,['trip-0','trip-1']);
   assert.deepEqual(now.roomGrowth.storyRead,[1,2]);
+  await click('#volume-home-galaxy');await click('[data-reader-list]');
+  await click('.book-pages [data-book-page="99"]');
+  assert.equal(await p.locator('.reader-count').innerText(),'100 / 100');
+  await click('[data-reader-list]');await shot('endBook');
+  assert.ok(await p.locator('.book-list-scroll').evaluate(el=>{
+   const active=el.querySelector('[aria-current="page"]');
+   return active.dataset.bookPage==='99'&&active.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom+1;
+  }));
+  await close();
   await click('#collection-tab-dust');await click('[data-species="crumb"]');await click('#modal [data-volume="star-crumb"]');await shot('starLink');
   await click('[data-story-back]');await p.waitForSelector('.species-page');await close();
   await click('#collection-tab-stories');for(const sel of ['nav [data-page=room]','#adventureDoor','#modal [data-trip-tab=sky]','.sky-browse > summary','.sky-browse [data-sky-collection=stories]'])await click(sel);await p.waitForSelector('#collection-tab-sky');await click('#collection-tab-sky');await p.waitForSelector('.bookshelf');

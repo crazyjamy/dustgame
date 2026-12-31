@@ -783,8 +783,8 @@ function shelfResults(books,slots=shelfSlots(books,tripCopy)){
  }).join('');
  return `<div class="volume-grid">${results}${missing}</div>`;
 }
-function bookshelf(){
- const books=libraryBooks(),t=tripCopy,slots=shelfSlots(books,t);
+function bookshelf(books=libraryBooks()){
+ const t=tripCopy,slots=shelfSlots(books,t);
  const search=t('책 또는 회차 제목','Book or chapter title');
  const header=shelfSearching?`<div class="book-search" role="search"><input type="search" id="bookQuery" autocomplete="off" enterkeyhint="search" aria-label="${search}" placeholder="${search}" aria-controls="shelfResults" value="${esc(shelfQuery)}"><button class="text-button" data-book-search="close">${t('취소','Cancel')}</button></div>`:
   `<div class="shelf-tools"><h2>${t('내 책장','Bookshelf')} <small>${slots.collected} / ${slots.total}${t('권','')}</small></h2>
@@ -798,13 +798,15 @@ function bookExtras(b){
   return `<button class="text-button detail-link" data-sky-collection="${esc(b.sky)}">${t('관측 기록 보기','Observation record')}</button>`;
  return '';
 }
+function bookProgress(book){
+ const count=book.count+' / '+book.rows.length;
+ return tripCopy(count+'편 열림',count+' unlocked');
+}
 function openVolume(key,compact=false){
  const b=libraryBooks().find(b=>b.key===key);
  if(!b)return;
  const hits=findBooks([b],shelfQuery,displayCopy)[0]?.hits||[];
- const nextLocked=b.rows.findIndex(r=>!r.open);
  const rows=b.rows.map((r,i)=>{
-  if(!r.open&&i!==nextLocked)return '';
   const current=b.marked&&i===b.start;
   const action=`data-book-page="${i}" ${current?'aria-current="page"':''} ${hits.includes(i)?'data-book-match':''} ${r.reward&&r.read?'data-story-reward-ready':''}`;
   return storyStep(r.open,{
@@ -813,7 +815,7 @@ function openVolume(key,compact=false){
    unread:r.read===false,action,icon:current?'journal':r.reward?'gift':r.read?'check':'story'
   });
  }).join('');
- const cover=`<div class="book-front">${bookCover(b,true)}<div>${b.subtitle?`<p>${esc(b.subtitle)}</p>`:''}<small>${b.count} / ${b.rows.length}</small></div></div>`;
+ const cover=`<div class="book-front">${bookCover(b,true)}<div>${b.subtitle?`<p>${esc(b.subtitle)}</p>`:''}<small>${bookProgress(b)}</small></div></div>`;
  const contents=`<section class="book-contents" data-book-key="${b.key}">
   ${compact?'':cover}<ol class="growth-timeline book-pages" role="list">${rows}</ol>${bookExtras(b)}</section>`;
  if(compact)return showBookList(b,contents);
@@ -835,7 +837,7 @@ function showBookList(book,contents){
  list.id='bookList';
  list.setAttribute('aria-labelledby','bookListTitle');
  list.innerHTML=`<div class="modal-card"><header class="modal-heading">
-  <h2 id="bookListTitle">${esc(book.title)} <small>${book.count} / ${book.rows.length}</small></h2>
+  <h2 id="bookListTitle">${esc(book.title)} <small>${bookProgress(book)}</small></h2>
   <button type="button" class="close-icon-only" data-dismiss-list aria-label="${tripCopy('목록 닫기','Close list')}">${uiIcon('close')}</button>
  </header><div class="book-list-scroll">${contents}</div></div>`;
  list.oncancel=event=>{event.preventDefault();dismissBookList();};
@@ -880,6 +882,18 @@ function rememberReading(key,chapter){
  const body=$('#modal .modal-body');
  body.dataset.readingKey=key;
  const mark=restoringStory?state.readingDesk?.marks?.[key]:rememberPage(state,key,chapter);
+ // Page numbers refer to the full book. Native readers still control which chapters can open.
+ const shelf=page==='collection'&&collectionTab==='stories'&&$('.bookshelf');
+ const books=shelf?libraryBooks():null;
+ const book=books?.find(b=>b.key===key);
+ const nav=body.parentElement.querySelector('[data-reader-controls]');
+ if(book&&nav&&book.marked){
+  const number=book.start+1,total=book.rows.length;
+  const counter=number+' / '+total;
+  nav.querySelector('.reader-count').textContent=counter;
+  nav.querySelector('[data-reader-list]').setAttribute('aria-label',tripCopy('이야기 목록','Story list')+' · '+counter);
+  nav.setAttribute('aria-label',book.title+' · '+tripCopy('전체 '+total+'편 중 '+number+'번째','Page '+number+' of '+total));
+ }
  if(!mark||mark.chapter!==chapter)return;
  if(!restoringStory)save();
  if(Number.isFinite(mark.offset))body.scrollTop=mark.offset;
@@ -889,9 +903,9 @@ function rememberReading(key,chapter){
 
  },{passive:true});
  body.addEventListener('scrollend',()=>{if(body.isConnected&&state.readingDesk?.marks?.[key]===mark)save();});
- if(!restoringStory&&page==='collection'&&collectionTab==='stories'&&$('.bookshelf')){
+ if(!restoringStory&&shelf){
   const y=window.scrollY;
-  $('#collectionPanel').innerHTML=bookshelf();
+  $('#collectionPanel').innerHTML=bookshelf(books);
   window.scrollTo({top:y,behavior:'instant'});
  }
 }
@@ -1393,7 +1407,7 @@ function finalGrowthLine(id,index){
  return line?'<aside class="afterword-change"><b>'+tripCopy('루미의 관측 한 줄','From Lumi’s notebook')+'</b><p>'+tripCopy(...line)+'</p></aside>':'';
 }
 function growthReaderBody(d,story,index,firstRead){
- return `<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}<span>${esc(story.topic)} · ${index+1} / 5</span></div>${storyParagraph(story.body,firstRead,'story-body')}${finalGrowthLine(d.id,index)}`;
+ return `<div class="story-cover field-cover star-record-card" style="--record-color:${getDust(d.id).color}">${dustPortrait(d,journeyComplete(d))}<span>${esc(story.topic)}</span></div>${storyParagraph(story.body,firstRead,'story-body')}${finalGrowthLine(d.id,index)}`;
 }
 function growthReaderNote(story){
  return story.observation?storyNote('루미의 관측 노트',story.observation,{source:story.source[1],sourceLabel:displayCopy(story.source[0])}):`<a class="story-source" aria-label="관측 자료" href="${esc(story.source[1])}" target="_blank" rel="noopener noreferrer">${esc(story.source[0])} ${uiIcon('arrow')}</a>`;
@@ -3909,7 +3923,7 @@ function readFurnitureChapter(id,i){
  if(!f||!Number.isInteger(i)||i<0||i>=lv)return;
  const chapter=FURNITURE_STORIES[id][i];
  storyModal('furniture',()=>readFurnitureChapter(id,i),esc(chapter[0]),`<div class="furniture-story-art">${furnitureArt(id,lv)}</div>
- <p class="help-text">${esc(f.name)} · ${i+1} / 10</p>
+ <p class="help-text">${esc(f.name)}</p>
  ${storyParagraph(chapter[1],firstFurnitureRead(id+':'+i),'story-body')}
  ${id==='rug'&&i===0&&!state.adventureCount?`<button class="button secondary full" data-quest-guide="today">${tripCopy('나리와 첫 탐험 준비하기','Plan your first expedition with Nari')}</button>`:''}
  ${id==='rug'?storyNote('나리의 노트',ringNotes[i]):''}

@@ -781,3 +781,9 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #modal .book-hint h3 {margin:0 0 var(--space-caption);font-size:var(--type-section-title)}
 #modal .book-hint small {display:block;line-height:var(--line-height-150)}
 #modal .book-hint p {margin:0;text-align:start;line-height:var(--line-height-150)}
+
+#main #dustFilterResults .dust-tile.is-fresh {
+ box-shadow:inset 0 0 0 1px var(--color-reward-border);
+ background:color-mix(in srgb,var(--color-reward) 9%,var(--color-surface));
+}
+#main #dustFilterResults .dust-tile.is-fresh .card-num {color:var(--color-reward)}

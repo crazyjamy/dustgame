@@ -80,7 +80,7 @@ test('UX 14-3 상점 분류 탭은 스크롤해도 위에 고정되고 새 스�
 
 test('T-23 별 도감은 만난 별과 미발견 별을 같은 칸에 번호순으로 섞고, 휴대폰에서 네 칸으로 보여 준다',()=>{
  const ctx={
-  DUSTS:[1,2,3,4].map(n=>({id:'s'+n,name:'별'+n,dexNo:'0'+n})),state:{collectionBook:{target:'s1'},dusts:[{id:'s2',xp:3},{id:'s2',xp:1},{id:'s4',xp:0}]},
+  freshSpecies:new Set(),DUSTS:[1,2,3,4].map(n=>({id:'s'+n,name:'별'+n,dexNo:'0'+n})),state:{collectionBook:{target:'s1'},dusts:[{id:'s2',xp:3},{id:'s2',xp:1},{id:'s4',xp:0}]},
   knownDust:(_,id)=>id==='s2'||id==='s4',completedSpecies:(_,id)=>id==='s4',stage:x=>x,level:x=>x,
   dustArt:(id,_,cls)=>`[${id}${cls}]`,uiIcon:n=>`<${n}>`,completionLabel:()=>'성장 완료',displayCopy:x=>x,tripCopy:x=>x,departedSpecies:()=>new Set(['s4'])
  };
@@ -95,6 +95,10 @@ test('T-23 별 도감은 만난 별과 미발견 별을 같은 칸에 번호순�
  assert.match(html,/aria-label="04 · 별4 · 1마리 · 성장 완료 · 배웅"[^]*<story>/);
  assert.doesNotMatch(html,/별1|별3/,'미발견 별의 이름은 드러내지 않는다');
  assert.match(html,/data-species="s2"/);assert.match(html,/data-detail="s1"/);
+ assert.doesNotMatch(html,/is-fresh/);
+ ctx.freshSpecies.add('s2');
+ assert.match(ctx.renderDustGrid(),/is-fresh"[^>]*data-species="s2"[^>]*새로 발견[^]*<sparkle>/);
+ assert.deepEqual(ids(),['s1','s2','s3','s4']);
  assert.doesNotMatch(src,/data-dust-filter/);
  const css=readFileSync(new URL('../web/collection-layout.css',import.meta.url),'utf8');
  assert.match(css,/#main #dustFilterResults \.dust-grid \{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);

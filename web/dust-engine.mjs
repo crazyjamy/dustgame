@@ -47,7 +47,7 @@ function validateTiming(s){
  const t=s.tempo,p=s.pending;
  if(t?.version!==1||typeof t.freeUsed!=='boolean'||typeof t.pairUsed!=='boolean')throw Error('invalid E version');
  if(!p)return;
- const ms=p.kind==='legacy'&&t.fromDev===true?1400:p.kind==='free'&&t.freeUsed&&p.mode==='random'?5000:
+ const ms=p.kind==='free'&&t.freeUsed&&p.mode==='random'?5000:
   p.kind==='pair'&&t.pairUsed&&p.id==='crumb'&&p.mode==='recipe'?10000:
   ['first','repeat'].includes(p.kind)?tempo[p.id]?.[p.kind]:0;
  if(!ms||!Number.isSafeInteger(p.start)||p.start<0||!Number.isSafeInteger(p.end)||p.end!==p.start+ms)

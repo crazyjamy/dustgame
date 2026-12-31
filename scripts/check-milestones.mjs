@@ -31,6 +31,7 @@ async function check(width,lang,kind){
  }
  await p.addInitScript(([key,s,pref,settings])=>{
   if(localStorage.getItem(key))return;
+  if(key.startsWith("playground:"))localStorage.setItem(key+":fresh-start-20261231","done");
   localStorage.setItem(key,JSON.stringify(s));localStorage.setItem(pref,JSON.stringify(settings));
  },[key,s,prefix+PREFS_KEY,{...defaultPreferences(),language:lang}]);
  try{

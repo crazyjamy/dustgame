@@ -109,23 +109,31 @@ import{DUSTS,GROUPS,RARITIES,ESSENCES,STAGES,STORIES}from'./dust-data.mjs?v=gala
 import{mixPool,createState,restore,migrateCats,getDust,stage,recipe,checkMix,mix,finishMix,mergeDust,mergeCandidates,firstSola,firstSolaPair,mergeResultLevel,pet,petSparkles,level,unlockedStories,inRoom,storeDust,takeOutDust,swapStoredDust,readStory}from'./dust-engine.mjs?v=galaxy-stories-100-20261213';
 import {createTempoState,birthTiming} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
 const $=s=>document.querySelector(s);
+import {resetDevStorage} from './dev-save.mjs?v=galaxy-stories-100-20261213';
+const baseKey='tiny-dust-club-v1';
 const practiceFlag='dustgame-practice-mode';
 const practiceAllowed=isPracticeHost(location.hostname) && !globalThis.Capacitor?.isNativePlatform?.();
+// Reset before reading a previous tab's practice flag. An explicit ?dev=1 still works.
+let resetFailed=false;
+if(practiceAllowed&&baseKey.startsWith('playground:')){
+ try{
+  await withSaveLock(baseKey,()=>resetDevStorage(localStorage,baseKey));
+  resetDevStorage(sessionStorage,baseKey);
+ }catch{resetFailed=true;}
+}
 function isPracticeMode(){if(!practiceAllowed)return false;try{
  const url=new URL(location.href);
  if(url.searchParams.get('dev')==='1'){sessionStorage.setItem(practiceFlag,'on');url.searchParams.delete('dev');history.replaceState(null,'',url);}
  return sessionStorage.getItem(practiceFlag)==='on';
 }catch{return false;}}
 const previewEnabled=isPracticeMode();
-import {upgradeDevSave,unifyDevStorage} from './dev-save.mjs?v=galaxy-stories-100-20261213';
 import {tempoSaveSuffix,canonicalGameUrl} from './tempo-entry.mjs?v=galaxy-stories-100-20261213';
 const entryUrl=new URL(location.href);
 const tempoSuffix=tempoSaveSuffix(entryUrl,practiceAllowed,previewEnabled,globalThis.Capacitor?.isNativePlatform?.());
 const cleanUrl=canonicalGameUrl(entryUrl,tempoSuffix,practiceAllowed);
 if(cleanUrl)history.replaceState(history.state,'',cleanUrl);
-const unifiedDev=practiceAllowed&&!previewEnabled;
-const tempoEnabled=unifiedDev||!!tempoSuffix;
-const KEY='tiny-dust-club-v1'+tempoSuffix;
+const tempoEnabled=!!tempoSuffix||(practiceAllowed&&!previewEnabled);
+const KEY=baseKey+tempoSuffix;
 const freshGame=tempoEnabled?createTempoState:createState;
 function checkEdition(s){
  if(!!s.tempo!==tempoEnabled)throw Error(tripCopy('같은 버전에서 기록을 열어 주세요.','Open this record in the same edition.'));
@@ -142,13 +150,9 @@ let lastGameSnapshot=null,saveConflict=false,committing=false;
 const pickupLayouts=new WeakMap(),rewardSpeech=new WeakMap();
 const claimRoomPickup=createPickupGuard();
 const dropAnimations=new WeakMap(),roomFlights=new Map();
-let state,activeScene=null,saveBlocked=false,damagedRaw=null,migrationBackupFailed=false;
+let state,activeScene=null,saveBlocked=resetFailed,damagedRaw=null,migrationBackupFailed=false;
 try {
- if(unifiedDev){
-  try{await withSaveLock(KEY,()=>unifyDevStorage(localStorage,KEY));}
-  catch{saveBlocked=true;damagedRaw=readLocal(KEY)??readLocal(KEY+':E');migrationBackupFailed=true;}
- }
- const raw=gameStorage().getItem(KEY);
+ const raw=resetFailed?null:gameStorage().getItem(KEY);
  lastGameSnapshot=raw;
  if(raw){
   try {
@@ -2708,8 +2712,6 @@ function settings(){
   ${settingsAction('download','기록 내보내기','id="export"')}
   ${settingsAction('upload','기록 불러오기','id="importLabel"')}
   <input id="import" type="file" accept=".json,application/json" hidden>
-  ${unifiedDev&&readLocal(KEY+':before-unify')?settingsAction('download',tripCopy('통합 전 기록 내보내기','Export pre-update save'),'id="exportBeforeUnify"'):''}
-  ${unifiedDev&&readLocal(KEY+':E')?settingsAction('reload',tripCopy('이전 E 기록 확인','Review previous E save'),'id="previousDevSave"','next'):''}
   ${readLocal(BACKUP_KEY)?settingsAction('reload','이전 기록 복구','id="restoreBackup"','next'):''}
   ${!previewEnabled&&readLocal(MIGRATION_BACKUP_KEY)?'<p>'+'업데이트 전 기록은 별도로 한 번 보관했어요. 현재 기록은 기록 내보내기로 보관해 주세요.'+'</p>':''}
   ${!previewEnabled&&readLocal(MIGRATION_BACKUP_KEY)?settingsAction('download','업데이트 전 원본 기록 내보내기','id="exportMigrationBackup"'):''}
@@ -2744,8 +2746,6 @@ function settings(){
   previewImportFile(file,body);
  };
  $('#importLabel').onclick=()=>$('#import').click();
- if($('#exportBeforeUnify'))$('#exportBeforeUnify').onclick=()=>downloadText(readLocal(KEY+':before-unify'),'before-dev-update.json');
- if($('#previousDevSave'))$('#previousDevSave').onclick=()=>previewImportText(readLocal(KEY+':E'),tripCopy('이전 E 기록 확인','Review previous E save'));
  if($('#restoreBackup'))$('#restoreBackup').onclick=()=>previewImportText(readLocal(BACKUP_KEY),'이전 기록 복구');
  if($('#exportMigrationBackup'))$('#exportMigrationBackup').onclick=()=>downloadText(readLocal(MIGRATION_BACKUP_KEY),'before-farewell-update.json');
  if($('#exportOriginal'))$('#exportOriginal').onclick=()=>downloadText(damagedRaw,'original-dust-record.json');
@@ -2818,7 +2818,7 @@ function updateGoldUI(reposition=false){
  const now=Date.now(), ready=new Map();
  for(const d of state.dusts){
   const production=goldProduction(state,d,now);
-  if(!production.paused&&production.amount>0)ready.set(d.uid,production.amount);
+  if(!production.paused&&production.cycles>0)ready.set(d.uid,production.amount);
  }
  let seatOrigin;
  if(shared){
@@ -2853,10 +2853,10 @@ function updateGoldUI(reposition=false){
  if(d&&timer){
   const p=goldProduction(state,d,now);
   const seconds=Math.ceil(p.remaining/1000);
-  timer.classList.toggle('gold-ready',Boolean(p.amount));
-  const value=$('#goldTimerValue'),label=p.amount?String(p.amount):seconds+'초';
+  timer.classList.toggle('gold-ready',Boolean(p.cycles));
+  const value=$('#goldTimerValue'),label=p.cycles?String(p.amount):seconds+'초';
   if(value.textContent!==label)value.textContent=label;
-  const income=timer.closest('.compact-income'),accessible=p.amount?`${p.amount} 골드 받기 가능`:`${seconds}초 뒤 골드`;
+  const income=timer.closest('.compact-income'),accessible=p.cycles?`${p.amount} 골드 받기 가능`:`${seconds}초 뒤 골드`;
   if(income.getAttribute('aria-label')!==accessible)income.setAttribute('aria-label',accessible);
  }
  return seatOrigin;
@@ -4548,7 +4548,7 @@ function placeRoomPickups(production=null){
  }
  if(speaker){
   const d=selected();
-  const hasReward=d&&(production?production.has(d.uid):goldProduction(state,d,Date.now()).amount>0);
+  const hasReward=d&&(production?production.has(d.uid):goldProduction(state,d,Date.now()).cycles>0);
   speaker.classList.toggle('pickup-space',!!hasReward);
   if(!panel||!dustPopupUid)fitRoomSpeech();
  }
@@ -4607,7 +4607,7 @@ function placeRoomPickups(production=null){
   if(starZone(d)!==currentZone(state)||!onScreen(d))continue;
   if(production){if(ready.has(d.uid))gold.push(d);continue;}
   const p=goldProduction(state,d,now);
-  if(!p.paused&&p.amount>0){ready.set(d.uid,p.amount);gold.push(d);}
+  if(!p.paused&&p.cycles>0){ready.set(d.uid,p.amount);gold.push(d);}
  }
  const items=gold.map(d=>({kind:'gold',uid:d.uid,...anchors.get(d.uid)}));
  // A floor sparkle has its own position. Snapping it to the speaker can
@@ -6193,7 +6193,7 @@ function quickStart({replay=false,trackFirstEntry=false}={}){
 }
 function recoveryNotice(){modal('기존 기록을 보호하고 있어요.',`<p>${migrationBackupFailed?'업데이트 전 백업을 저장하지 못했어요. 원본은 그대로 있어요. 원본을 내보내고 저장 공간을 확보한 뒤 새로고침해 주세요.':'저장된 기록을 읽지 못했어요. 원본을 덮어쓰지 않았어요.<br>원본을 먼저 내려받거나, 내보내 둔 정상 기록을 불러와 주세요.'}</p><button data-card-part="action" class="button primary full" id="rescueOriginal">원본 기록 내보내기</button><button data-card-part="action" class="button secondary full" id="rescueSettings">작은 기록 열기</button>`,()=>{$('#rescueOriginal').onclick=()=>downloadText(damagedRaw,'original-dust-record.json');$('#rescueSettings').onclick=settings;});}
 async function previewImportFile(file,settingsBody){if(!file)return;if(file.size>MAX_SAVE_BYTES)return toast('5MB 이하의 기록 파일을 골라 주세요.');try{const raw=await file.text();if(settingsBody.isConnected&&!$('#modal').inert)previewImportText(raw,'파일에서 불러오기');}catch{toast('파일을 읽지 못했어요. 현재 기록은 유지돼요.');}}
-function previewImportText(raw,title){let imported;try{imported=decodeSave(raw);if(unifiedDev)imported.state=upgradeDevSave(imported.state);checkEdition(imported.state);imported.state=migrateSky(imported.state,true);}catch(e){return toast(/[가-힣]/.test(e.message)?e.message:'이 게임에서 내보낸 정상 기록을 골라 주세요. 현재 기록은 유지돼요.');}const info=saveSummary(imported.state),prefs=imported.preferences||userPrefs;settingsPage(title,`<p>불러올 기록을 먼저 확인해 주세요.<br>현재 기록을 바꾸기 전에 복구용 기록 한 개를 남겨요.</p><dl class="import-summary"><div><dt>함께한 별</dt><dd>${info.types}종 · ${info.dusts}마리</dd></div><div><dt>은하계와 설치물</dt><dd>은하계 Lv.${info.room} · 설치물 ${info.furniture}종</dd></div><div><dt>읽은 이야기 · 엽서</dt><dd>${info.stories}편 · ${info.postcards}장</dd></div><div><dt>보유 골드</dt><dd>${info.gold}</dd></div></dl><button class="button secondary full" id="exportBeforeImport">${uiIcon('download','action-glyph')}현재 기록 먼저 내보내기</button><button class="button primary full" id="applyImport">${uiIcon('upload','action-glyph')}이 기록으로 불러오기</button><button class="text-button" id="cancelImport">취소 · 현재 기록 유지</button>`,()=>{$('#exportBeforeImport').onclick=()=>downloadText(damagedRaw||encodeSave(state,userPrefs),'before-import-dusts.json');$('#cancelImport').onclick=stepBack;$('#applyImport').onclick=async()=>{try{if(!await replaceProgress(imported.state,prefs))return;}catch{return toast('기록을 저장할 공간이 부족해요. 현재 기록은 유지했어요.');}state=imported.state;userPrefs=prefs;saveBlocked=false;damagedRaw=null;offlineReturn=Date.now()-state.life.lastSeen>=60000;resumeLife(state);applyPreferences();save();close();go('room');toast('기록을 불러왔어요. 이전 기록도 복구할 수 있어요.');};});}
+function previewImportText(raw,title){let imported;try{imported=decodeSave(raw);checkEdition(imported.state);imported.state=migrateSky(imported.state,true);}catch(e){return toast(/[가-힣]/.test(e.message)?e.message:'이 게임에서 내보낸 정상 기록을 골라 주세요. 현재 기록은 유지돼요.');}const info=saveSummary(imported.state),prefs=imported.preferences||userPrefs;settingsPage(title,`<p>불러올 기록을 먼저 확인해 주세요.<br>현재 기록을 바꾸기 전에 복구용 기록 한 개를 남겨요.</p><dl class="import-summary"><div><dt>함께한 별</dt><dd>${info.types}종 · ${info.dusts}마리</dd></div><div><dt>은하계와 설치물</dt><dd>은하계 Lv.${info.room} · 설치물 ${info.furniture}종</dd></div><div><dt>읽은 이야기 · 엽서</dt><dd>${info.stories}편 · ${info.postcards}장</dd></div><div><dt>보유 골드</dt><dd>${info.gold}</dd></div></dl><button class="button secondary full" id="exportBeforeImport">${uiIcon('download','action-glyph')}현재 기록 먼저 내보내기</button><button class="button primary full" id="applyImport">${uiIcon('upload','action-glyph')}이 기록으로 불러오기</button><button class="text-button" id="cancelImport">취소 · 현재 기록 유지</button>`,()=>{$('#exportBeforeImport').onclick=()=>downloadText(damagedRaw||encodeSave(state,userPrefs),'before-import-dusts.json');$('#cancelImport').onclick=stepBack;$('#applyImport').onclick=async()=>{try{if(!await replaceProgress(imported.state,prefs))return;}catch{return toast('기록을 저장할 공간이 부족해요. 현재 기록은 유지했어요.');}state=imported.state;userPrefs=prefs;saveBlocked=false;damagedRaw=null;offlineReturn=Date.now()-state.life.lastSeen>=60000;resumeLife(state);applyPreferences();save();close();go('room');toast('기록을 불러왔어요. 이전 기록도 복구할 수 있어요.');};});}
 
 systemReduced.addEventListener?.('change',()=>{applyPreferences();render();});
 

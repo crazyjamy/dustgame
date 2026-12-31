@@ -32,8 +32,8 @@ async function run([width,lang,kind]){
  const c=await browser.newContext({viewport:{width,height:844},isMobile:width<700,hasTouch:true,deviceScaleFactor:2,locale:lang,storageState:started}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(url);await p.evaluate(({s,lang})=>{const prefix=location.pathname.startsWith('/playground/dustgame/')?'playground:':'',k=prefix+'tiny-dust-settings-v1';localStorage.setItem(k,JSON.stringify({...JSON.parse(localStorage.getItem(k)),language:lang}));localStorage.setItem(prefix+'tiny-dust-club-v1',JSON.stringify(s));},{s:state(kind),lang});
  await p.reload();await p.waitForTimeout(400);await p.tap('nav [data-page="collection"]');
- for(const tab of ['dust','sky','themes','postcards']){
-  await p.tap('#collection-tab-'+tab);await p.waitForTimeout(450);if(tab==='dust')assert.equal(await p.locator('.dust-tile').count(),50);
+ for(const tab of ['dust','stories','sky','themes','postcards']){
+  await p.tap(tab==='sky'?'.shelf-tools [data-sky-collection]':'#collection-tab-'+tab);await p.waitForTimeout(450);if(tab==='dust')assert.equal(await p.locator('.dust-tile').count(),50);
   const r=await p.evaluate(()=>{
    const root=document.querySelector('#collectionPanel'),box=e=>e.getBoundingClientRect(),font=e=>{const c=getComputedStyle(e);return [c.fontSize,c.fontWeight,c.lineHeight,c.color].join(' ');};
    const heads=[...root.querySelectorAll('h2[data-section-title]')].filter(e=>e.checkVisibility()).map(h=>{const top=h.closest('.section-head')||h,n=top.nextElementSibling;return {t:h.innerText.replace(/\s+/g,' '),font:font(h),small:h.querySelector('small')&&font(h.querySelector('small')),next:n?Math.round(box(n).top-box(top).bottom):null};});
@@ -46,16 +46,17 @@ async function run([width,lang,kind]){
   if(process.env.CAPTURE_DIR){const h=await p.evaluate(()=>document.documentElement.scrollHeight);await p.setViewportSize({width,height:Math.min(2200,h)});await p.waitForTimeout(150);await p.screenshot({path:join(process.env.CAPTURE_DIR,label.replaceAll(' ','-')+'.png')});await p.setViewportSize({width,height:844});}
   if(!only)try{
    assert.ok(r.over<=0,'가로 넘침');assert.deepEqual(r.ko,[]);
-   if(!['dust','postcards'].includes(tab))assert.ok(r.heads.length,'구역 제목');
+   if(!['dust','postcards','stories'].includes(tab))assert.ok(r.heads.length,'구역 제목');
    for(const h of r.heads){assert.match(h.font,/^18px 700 26\.1px/,h.t+' 제목');if(h.small)assert.match(h.small,/^12px 400 18px/,h.t+' 수량');assert.equal(h.next,8,h.t+' 제목 아래');}
    assert.ok(r.rows.every(x=>x===8),'목록 줄 사이 '+r.rows);assert.equal(r.top,16,'탭과 첫 내용');
-   if(!['dust','postcards'].includes(tab))for(const g of r.gaps)assert.equal(g[2],g[0].includes('selection-filters')?16:24,'필터와 결과 또는 구역 사이 '+g);
+   if(!['dust','postcards','stories'].includes(tab))for(const g of r.gaps.filter(g=>g[0]!=='book-back'))assert.equal(g[2],g[0].includes('selection-filters')?16:24,'필터와 결과 또는 구역 사이 '+g);
   }catch(e){fails.push(label);console.log('실패',label,e.message.split('\n')[0]);}
  }
  // 한 앨범에서 기념 엽서와 모험 엽서 50행 × 3열을 확인한다.
  try{
   const book=p.locator('.postcard-book');
-  assert.equal(await p.locator('.album-filters').evaluate(e=>Math.round(e.getBoundingClientRect().height)),44,'분류 탭 한 줄');
+  assert.equal(await p.locator('.collection-record-tabs [role=tab]').count(),4);
+  assert.equal(await p.locator('#collectionPanel [role=tab]').count(),0);
   assert.equal(await book.locator('.mini-postcard').count(),DUSTS.length*QUESTS.length+(kind==='rich'?4:2));
   assert.equal(await book.locator('.is-missing .silhouette').count(),150-await book.locator('[data-postcard]').count());
   assert.doesNotMatch(await book.innerText(),/Lv\./);
@@ -73,20 +74,13 @@ async function run([width,lang,kind]){
   if(got){
    await book.locator('[data-postcard]').first().tap();await p.waitForSelector('#modal .journal-postcard',{timeout:3000});await p.keyboard.press('Escape');await p.waitForTimeout(400);
   }
-  assert.equal(await p.locator('.album-filters [role=tab]').count(),2);
-  await p.tap('#postcard-tab-stories');
-  const row=p.locator('#album-category-galaxy');
-  const metrics=await row.evaluate(e=>{
-   const r=e.getBoundingClientRect(),i=e.querySelector('.guide-symbol').getBoundingClientRect();
-   const hover=getComputedStyle(e,'::before');
-   return [r.height,i.width,i.height,i.left-r.left,i.top-r.top,hover.inset,hover.borderRadius];
-  });
-  assert.deepEqual(metrics,[76,44,44,16,16,'8px','12px'],'이야기 분류와 강조 여백');
-  await row.tap();
-  const gaps=await p.locator('.album-episode + .album-episode').evaluateAll(rows=>rows.map(e=>e.getBoundingClientRect().top-e.previousElementSibling.getBoundingClientRect().bottom));
-  assert.ok(gaps.length&&gaps.every(g=>g===8),'은하계 이야기 행 사이 8px');
-  await p.tap('#postcard-tab-adventure');
-
+  await p.tap('#collection-tab-stories');
+  await p.tap('#volume-home-galaxy');
+  await p.waitForSelector('.book-pages');
+  assert.equal(await p.locator('.book-pages button[data-book-page]').count(),5);
+  assert.equal(await p.locator('.book-pages .is-locked').count(),95);
+  await p.tap('#modal .close');await p.waitForTimeout(400);
+  await p.tap('#collection-tab-postcards');
   assert.equal(await book.locator('[data-nari-observe]').count(),kind==='rich'?2:1);
   assert.equal(await p.locator('.postcard-book .is-new .unread-dot').count(),kind==='rich'?0:1);
   await p.tap('[data-nari-observe]');await p.waitForSelector('#modal .journal-postcard',{timeout:3000});

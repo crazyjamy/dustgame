@@ -98,7 +98,7 @@ try{
    await lead('galaxy-complete');
    assert.equal(await page.locator('[data-goal=room],[data-goal=farewell],[data-goal=discover]').count(),0);
    await click('[data-goal=galaxy-complete] button');
-   await page.locator('#album-category-galaxy').waitFor();
+   await page.locator('#volume-home-galaxy').waitFor();
    assert.equal(Object.keys((await read()).finalObservations).length,DUSTS.length);
    await click('#settings');
    await click('[data-open-rooms]');

@@ -1,3 +1,5 @@
+import {creditReturn,editions,markChapterRead} from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
+import {today} from './constellation.mjs?v=galaxy-stories-100-20261213';
 import {createState, getDust, storeDust} from './dust-engine.mjs?v=galaxy-stories-100-20261213';
 import {syncCollection} from './collection-book.mjs?v=galaxy-stories-100-20261213';
 import {startClock} from './economy.mjs?v=galaxy-stories-100-20261213';
@@ -23,7 +25,7 @@ export const sceneNames = {
   moaGestures:'모아 · 몸짓 8종',
   lumiGestures:'루미 · 몸짓 8종',
   nariGestures:'나리 · 몸짓 8종',
-  shelterStart:'튜토리얼 · 처음', shelterReady:'튜토리얼 · 마지막 기억 직전', galaxy:'은하계 레벨 비교', zones:'은하계 공간 · Lv.20', guest:'오늘의 손님 · Lv.30', album:'추억 앨범', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',
+  shelterStart:'튜토리얼 · 처음', shelterReady:'튜토리얼 · 마지막 기억 직전', galaxy:'은하계 레벨 비교', zones:'은하계 공간 · Lv.20', guest:'오늘의 손님 · Lv.30', books:'이야기 책장 · 20권', album:'엽서', friends:'두 별의 첫 만남', studio:'꾸미기 상점 · Lv.10', skyEnd:'마지막 성장 지도 · Lv.100',
   farewellReady: '개별 배웅 직전', companions: '성장 완료 관측 이후 남은 별', expansion: '은하계 확장 결제', ornaments: '설치물 장식 제작', empty: '보유 별 0마리', stored: '모두 보관 중', detail: '별 상세',
   farewell: '마지막 관측 · 배웅 직전', story: '이야기 미리보기', merge: '합치기 직전',
   newCard: '첫 엽서 귀환', repeatCard: '이미 받은 엽서 귀환'
@@ -126,6 +128,24 @@ export function sceneState(scene, now=Date.now()) {
     s.dusts.push(d);
     syncCollection(s);
     return d;
+  }
+  if(scene.mode==='books'){
+    s.roomLevel=25;
+    s.adventureCount=5;
+    const star=addStar(5,'crumb');
+    star.readStories=[0,1,2];
+    s.selectedUid=star.uid;
+    for(const [i,id] of ['soot','pink','violet','puff'].entries())addStar(i+2,id).stored=true;
+    s.readingDesk={latest:'star-crumb',marks:{'star-crumb':{chapter:2}}};
+    s.ownedFurniture=['rug','lamp'];
+    Object.assign(s.furnitureLevels,{rug:2,lamp:3});
+    journal(s).counts[0]=1;
+    const day=today(now);
+    for(const e of editions.slice(0,10)){
+      for(let i=0;i<3;i++)creditReturn(s,'솔라',day,'crumb',e.id);
+      for(let i=0;i<2;i++)markChapterRead(s,e,i,day);
+    }
+    return s;
   }
   if(scene.mode==='galaxy'){
     // Fresh synthetic data, not a copy of any player save. Keep examples consistent

@@ -38,7 +38,7 @@ try{
    return {font:style.fontSize,line:style.lineHeight,gaps};
   });
   assert.equal(metrics.font,'16px');
-  assert.equal(metrics.line,'28px');
+  assert.equal(metrics.line,'29.6px');
   assert.ok(metrics.gaps.length>0&&metrics.gaps.every(gap=>gap==='14px'),JSON.stringify(metrics));
  };
  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tiny-dust-club-v1')));
@@ -73,10 +73,9 @@ try{
  await page.waitForSelector(row);
  await click('#modal .close');
  await click('nav [data-page="collection"]');
- await click('#collection-tab-postcards');
- await click('#postcard-tab-stories');
- await click('#album-category-growth');
- await click('[data-album-entry="1"]');
+ await click('#collection-tab-stories');
+ await click('#volume-star-crumb');
+ await click('.book-pages [data-book-page="1"]');
  await note.waitFor();
  await checkTypography();
  await page.locator('.modal-body').evaluate(el=>el.scrollTop=el.scrollHeight);

@@ -19,8 +19,9 @@ test('shared story profile furniture and star art use the same responsive footpr
 
 test('story list headings use the section role and empty hints share the first row inset',()=>{
  const source=read('dust.mjs'), css=read('notebook-layout.css');
- assert.ok(source.includes("availableCount===1?'1 chapter':availableCount+' chapters'"));
- assert.match(source,/first-meeting"><h3 data-section-title>/);
+ const personal=source.slice(source.indexOf('function sharedStoryBook('),source.indexOf('function readGrowthStory('));
+ assert.doesNotMatch(personal,/sharedRecordSummary|first-meeting|growth-timeline/);
+ assert.match(personal,/displayCopy\(star.story\)/);
  assert.match(source,/data-section-title id="record-heading-\$\{id\}"/);
  assert.match(css,/\.shared-record-section > header \{[^}]*flex-wrap: wrap;[^}]*margin-block-end: var\(--space-related\)/);
  assert.match(css,/\.shared-record-section > :is\(\.shared-record-empty, \.help-text\) \{\s*margin: 0;\s*padding: 0;/);

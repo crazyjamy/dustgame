@@ -12,6 +12,7 @@ async function check(width,lang,mode){
  const p=await browser.newPage({viewport:{width,height:width===320?568:844},hasTouch:true,locale:lang,reducedMotion:mode==='quiet'?'reduce':'no-preference'});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
  const s=createState(),shot=async label=>{if(process.env.SHOTS)await p.screenshot({path:join(process.env.SHOTS,mode+width+'-'+label+'.png')})};
+ if(mode==='short')s.materials.essence.spark=0;
  if(mode==='stored'){
   s.dusts.push({...s.dusts[0],uid:2});s.nextUid=3;
  }
@@ -19,6 +20,38 @@ async function check(width,lang,mode){
  await p.addInitScript(([k,s,pk,prefs])=>{if(!localStorage.getItem(k)){localStorage.setItem(k,JSON.stringify(s));localStorage.setItem(pk,JSON.stringify(prefs))}},[key,s,prefix+PREFS_KEY,{...defaultPreferences(),language:lang}]);
  const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
  await p.goto(url);await p.tap('#beginPlaying');await p.waitForTimeout(600);
+ if(['goal','short'].includes(mode)){
+  await p.tap('.navigation [data-page="collection"]');
+  await p.tap('.undiscovered[data-detail="pink"]');
+  const goal='[data-collect-target="pink"]';
+  await p.waitForSelector(goal);
+  assert.match(await p.innerText('#modalTitle'),/No\.03/);
+  assert.doesNotMatch(await p.innerText('#modal'),/로제타|Rosetta/);
+  assert.equal(await p.locator('.star-materials').count(),0);
+  await p.waitForTimeout(350);await shot('clue');
+  await p.tap(goal);
+  const recipe='.detail-collect-target [data-recipe="pink"]';
+  await p.waitForSelector(recipe);
+  await p.waitForTimeout(350);await shot('goal');
+  assert.equal(await p.locator('.star-materials > div').count(),3);
+  assert.equal(await p.locator('.material-short').count(),mode==='short'?1:0);
+  assert.equal(await p.evaluate(()=>document.querySelector('.modal-body').scrollWidth<=document.querySelector('.modal-body').clientWidth),true);
+  assert.doesNotMatch(await p.innerText('#modal'),/로제타|Rosetta/);
+  await p.tap('[data-clear-target="pink"]');await p.waitForSelector(goal);
+  assert.equal(await p.locator('.star-materials').count(),0);
+  await p.tap(goal);await p.tap(recipe);
+  await p.waitForSelector(mode==='short'?'#mixContent':'#glowTrigger.is-calling');
+  await p.waitForTimeout(500);await shot('mix');
+  assert.equal((await read()).collectionBook.target,'pink');
+  assert.deepEqual((await read()).collectionBook.discovered,['crumb']);
+  if(mode==='goal'){
+   await p.tap('#glowTrigger');
+   await p.waitForSelector('.discovery-label');
+   assert.match(await p.innerText('.discovery-label'),/No\.03/);
+   assert.deepEqual((await read()).collectionBook.discovered,['crumb','pink']);
+  }
+  assert.deepEqual(errors,[]);console.log(mode,width,'goal OK');await p.close();return;
+ }
  await p.evaluate(()=>(document.querySelector('.birth-slot')||document.querySelector('#glowTrigger')).click());
  await p.waitForSelector('#mixContent');
  for(const pick of mode==='duplicate'?['daily','common','moon']:deep?['dream','common','stardust']:['pop','common','spark'])await p.tap('#pick-'+pick);
@@ -34,9 +67,22 @@ async function check(width,lang,mode){
  }else assert.match(await p.innerText('.visit-words'),mode==='known'?/다시 만난 별/:/2 of this kind/);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
 
+ const position=()=>p.locator('.visit-words').evaluate(el=>{
+  const note=el.getBoundingClientRect(),field=el.parentElement.getBoundingClientRect();
+  return [note.top-field.top,note.left+note.width/2-field.left-field.width/2];
+ });
+ const anchor=await position();
+ if(first){
+  assert.ok(Math.abs(anchor[1])<1&&anchor[0]>=0&&anchor[0]<=24,JSON.stringify(anchor));
+  assert.ok(await p.locator('.visit-newborn').evaluate(el=>{
+   const star=el.getBoundingClientRect(),note=document.querySelector('.visit-words').getBoundingClientRect();
+   return star.top+star.height/2>note.bottom||star.right<note.left||star.left>note.right;
+  }));
+ }
  await shot('reveal');
  console.log(mode,width,(await p.innerText('.visit-words')).replaceAll('\n',' '),(await read()).collectionBook.discovered);
  await p.waitForSelector('#visitNext:visible');await shot('end');
+ if(first)assert.deepEqual(await position(),anchor);
  const expected=mode==='duplicate'?['crumb']:['crumb',species];
  assert.deepEqual((await read()).collectionBook.discovered,expected);
  if(mode==='stored'){
@@ -75,4 +121,4 @@ async function check(width,lang,mode){
  assert.deepEqual((await read()).collectionBook.discovered,expected);
  assert.deepEqual(errors,[]);await p.close();
 }
-try{await Promise.all([[390,'ko','first'],[320,'en','first'],[320,'ko','quiet'],[390,'en','stored'],[1280,'ko','known'],[430,'en','duplicate'],[320,'en','deep'],[390,'ko','deep']].map(args=>check(...args)))}finally{await browser.close()}
+try{await Promise.all([[390,'ko','first'],[320,'en','first'],[320,'ko','quiet'],[390,'en','stored'],[1280,'ko','known'],[430,'en','duplicate'],[320,'en','deep'],[390,'ko','deep'],[390,'ko','goal'],[320,'en','short'],[320,'en','stored'],[1280,'en','first']].map(args=>check(...args)))}finally{await browser.close()}

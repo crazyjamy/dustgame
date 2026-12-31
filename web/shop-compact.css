@@ -85,7 +85,7 @@
 #main .furniture-filters.selection-filters > .filter-choice { font-size: var(--text-label); }
 @media (max-width: 25rem) {
   #main:lang(en) .furniture-filters.selection-filters { display: flex; }
-  #main:lang(en) .furniture-filters.selection-filters > .filter-choice { flex: 1 1 auto; }
+  #main:lang(en) .furniture-filters.selection-filters > .filter-choice { flex: 1 1 auto; min-inline-size: var(--size-reading-target); }
 }
 
 /* 확장과 모아 카드는 ‘은하계 꾸미기’ 탭의 첫 줄이다. 탭은 다른 메뉴처럼 화면 맨 위에 둔다. */

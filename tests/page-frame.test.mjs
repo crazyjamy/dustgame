@@ -25,3 +25,13 @@ test('상점도 탭이 맨 위이고 확장·모아 카드는 은하계 꾸미�
  assert.match(shop,/shopTab==='furniture'\?`\$\{shopGalaxyCard\(room,next\)\}\$\{fairyShopCard\(\)\}\$\{studioCover\(\)\}/);
  assert.match(src,/if\(b\.dataset\.page==='shop'&&!b\.closest\('\.navigation'\)\)shopTab='furniture';/);
 });
+test('QA-053·054 짧은 화면 탭과 좁은 영어 상점 필터도 최소 누름 폭을 지킨다',()=>{
+ const minimum='min-inline-size: var(--size-reading-target)';
+ for(const [file,selector] of [
+  ['card-surfaces.css','.page-tabs > button'],
+  ['shop-compact.css','#main:lang(en) .furniture-filters.selection-filters > .filter-choice']
+ ]){
+  const rule=read(file).split(selector+' {')[1].split('}')[0];
+  assert.ok(rule.includes(minimum),selector);
+ }
+});

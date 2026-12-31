@@ -197,7 +197,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-caption);
-  min-inline-size: 0;
+  min-inline-size: var(--size-reading-target);
   min-block-size: var(--size-action-large);
   margin: 0;
   padding: var(--space-related) var(--space-caption);

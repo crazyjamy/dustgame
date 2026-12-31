@@ -9,6 +9,14 @@ export const knownDust=(s,id)=>s.collectionBook.discovered.includes(id);
 export const essenceRoute=id=>({leaf:'bookshelf',dew:'bookshelf',spark:'window',ember:'window',moon:'moonpath',stardust:'moonpath'}[id]);
 export function syncCollection(s){const b=s.collectionBook;if(!b)return s;for(const id of [...s.dusts.map(d=>d.id),...(s.life?.postcards||[]).map(p=>p.dustId)])if(!b.discovered.includes(id))b.discovered.push(id);return s;}
 export function themeProgress(s,id){syncCollection(s);const theme=THEMES.find(t=>t.id===id);if(!theme)return null;const found=theme.members.filter(id=>knownDust(s,id));return {theme,found,missing:theme.members.filter(id=>!knownDust(s,id)),complete:found.length===theme.members.length,claimed:s.collectionBook.claimed.includes(id)};}
+// Keep ties in catalog order. Pinning a star must not reorder the cards.
+export function themeBoard(s){
+ const rows=THEMES.map(t=>themeProgress(s,t.id));
+ const ready=rows.filter(p=>p.complete&&!p.claimed);
+ const active=rows.filter(p=>!p.complete).sort((a,b)=>a.missing.length-b.missing.length);
+ const claimed=rows.filter(p=>p.claimed);
+ return {ready,active,claimed};
+}
 export function initCollection(s){
  if(s.collectionBook===undefined)s.collectionBook={version:1,discovered:[],target:null,claimed:[],placed:[]};const b=s.collectionBook;
  if(!b||b.version!==1)throw Error('invalid collection');

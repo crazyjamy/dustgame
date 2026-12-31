@@ -1,3 +1,4 @@
+import {clockAnchor} from './gold-clock.mjs?v=galaxy-stories-100-20261213';
 import {lockProduction} from './economy.mjs?v=galaxy-stories-100-20261213';
 import {syncReceiver} from './receiver.mjs?v=galaxy-stories-100-20261213';
 import {appendExpeditionReturn} from './expedition-history.mjs?v=galaxy-stories-100-20261213';
@@ -66,7 +67,7 @@ export function claimAdventure(s,uid,now=Date.now()){
  rewards.sparkles+=takeFirstExpeditionBonus(s,now);
  for(const [key,id,amount]of rewards.materials)s.materials[key][id]+=amount;
  syncReceiver(s,now);lockProduction(s,d,now);
- s.sparkles+=rewards.sparkles;s.adventureCount++;s.adventures=s.adventures.filter(x=>x.uid!==uid);d.goldAt=now+d.goldRemaining;
+ s.sparkles+=rewards.sparkles;s.adventureCount++;s.adventures=s.adventures.filter(x=>x.uid!==uid);d.goldAt=clockAnchor(d,now)+d.goldRemaining;
  keepViewedStar(s,d);
  const letter=keepPostcard(s,d,route.id,now);
  const afterword=recordAfterwordReturn(s,d,route.id,now);

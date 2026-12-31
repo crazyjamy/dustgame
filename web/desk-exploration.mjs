@@ -1,3 +1,4 @@
+import {clockAnchor} from './gold-clock.mjs?v=galaxy-stories-100-20261213';
 import {lockProduction} from './economy.mjs?v=galaxy-stories-100-20261213';
 import {syncReceiver} from './receiver.mjs?v=galaxy-stories-100-20261213';
 import {growCompanion, petsPerXp} from './star-lifecycle.mjs?v=galaxy-stories-100-20261213';
@@ -49,5 +50,5 @@ export function finishDesk(s,now=Date.now(),{legacyReturn=false}={}){
  const r=s.deskRun;if(!r||(!legacyReturn&&!deskProgress(r).atExit))return {ok:false,message:'집으로 이어지는 종이 표지판까지 돌아와 주세요.'};const d=s.dusts.find(d=>d.uid===r.uid),complete=deskProgress(r).complete,rewards=[];
  for(const id of r.picked){const item=DESK_ITEMS.find(i=>i.id===id),amount=item.amount+(item.key==='essence'?basketEssenceBonus(activeLevel(s,'basket')):0);s.materials[item.key][item.material]+=amount;rewards.push({...item,amount});}
  const sparkles=complete?activeLevel(s,'terrarium'):0;
- syncReceiver(s,now);const record={uid:d.uid,dustId:d.id,name:d.nickname||DUSTS.find(x=>x.id===d.id).name,at:now,complete,items:[...r.picked],amounts:rewards.map(item=>item.amount),sparkles};s.deskArchive.records.unshift(record);s.deskArchive.records=s.deskArchive.records.slice(0,12);s.sparkles+=sparkles;if(complete){lockProduction(s,d,now);growCompanion(s,d,petsPerXp);s.deskArchive.clears++;s.adventureCount++;}d.goldAt=now+d.goldRemaining;s.selectedUid=d.uid;s.deskRun=null;return {ok:true,complete,rewards,record,sparkles};
+ syncReceiver(s,now);const record={uid:d.uid,dustId:d.id,name:d.nickname||DUSTS.find(x=>x.id===d.id).name,at:now,complete,items:[...r.picked],amounts:rewards.map(item=>item.amount),sparkles};s.deskArchive.records.unshift(record);s.deskArchive.records=s.deskArchive.records.slice(0,12);s.sparkles+=sparkles;if(complete){lockProduction(s,d,now);growCompanion(s,d,petsPerXp);s.deskArchive.clears++;s.adventureCount++;}d.goldAt=clockAnchor(d,now)+d.goldRemaining;s.selectedUid=d.uid;s.deskRun=null;return {ok:true,complete,rewards,record,sparkles};
 }

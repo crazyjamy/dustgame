@@ -778,10 +778,52 @@ function shelfResults(books,slots=shelfSlots(books,tripCopy)){
   return `<button type="button" class="shelf-book" id="volume-${b.key}" data-volume="${b.key}" data-start="${hits.length===1?index:b.start}" aria-label="${esc(label)}">${bookCover(b)}<b>${esc(b.title)}</b><small>${count}</small>${match?`<span class="book-match">${esc(match)}</span>`:''}</button>`;
  }).join('');
  const missing=shelfQuery.trim()?'':slots.missing.map(b=>{
-  const label=tripCopy('미수집 도서 · ','Uncollected book · ')+b.title;
-  return `<div class="shelf-book is-missing" role="img" aria-label="${esc(label)}">${bookCover(b)}${uiIcon('lock')}</div>`;
+  const label=tripCopy('책 수집 힌트','Book hint')+' · '+bookHintTitle(b);
+  return `<button type="button" class="shelf-book is-missing" data-book-hint="${b.key}" aria-haspopup="dialog" aria-label="${esc(label)}">${bookCover(b)}${uiIcon('lock')}</button>`;
  }).join('');
  return `<div class="volume-grid">${results}${missing}</div>`;
+}
+function bookHintTitle(b){
+ if(b.kind==='star'){
+  const d=getDust(b.id);
+  return '#'+d.dexNo+' · '+(knownDust(state,d.id)?displayCopy(d.name):tripCopy('미발견 별','Undiscovered star'));
+ }
+ if(b.kind==='sky')return displayCopy(b.sky);
+ if(b.kind==='item')return displayCopy(FURNITURE.find(f=>f.id===b.id).name);
+ return displayCopy(destinations.find(d=>d.art===b.id).name);
+}
+function bookHint(b){
+ const t=tripCopy;
+ if(b.kind==='star'){
+  const known=knownDust(state,b.id);
+  const clue=known?t('별 도감 · 성장','Star catalog · Growth'):displayCopy(recipeHint(b.id));
+  return [clue,t('같은 종류의 별 두 마리를 합쳐 Lv.2로 키우면 첫 이야기가 열려요.',
+   'Merge two stars of this kind to reach Lv.2 and unlock the first chapter.')];
+ }
+ if(b.kind==='sky'){
+  const seoul=isSeoulFigure(b.sky);
+  const route=seoul?t('서울 관측 원정','Seoul observing expedition'):t('먼 하늘 원정 · 은하계 Lv.10','Distant sky expedition · Galaxy Lv.10');
+  return [route,t('루미의 별자리 관측에서 이 별자리가 보이는 날 원정을 보내세요. 귀환 보상으로 이야기 별빛을 하나 받으면 첫 이야기가 열려요.',
+   'When this constellation is visible, choose it under Observe in Lumi’s expeditions. Claim the return reward to get your first story light.')];
+ }
+ if(b.kind==='item'){
+  const quest=furnitureQuest(state,b.id);
+  return [quest.ready?t('획득 조건 달성','Ready to claim'):displayCopy(quest.condition),
+   t('상점의 은하계 꾸미기에서 이 설치물을 받으면 첫 이야기가 열려요.',
+    'Claim this item in the shop’s Decor tab to unlock the first chapter.')];
+ }
+ const place=destinations.find(d=>d.art===b.id);
+ return [t('탐험할 별 · ','Exploring star · ')+destinationCondition(place),
+  t('루미의 지정 탐험에서 이 장소로 별을 보내고 귀환 보상을 받으세요.',
+   'Choose this destination in Lumi’s expeditions, send a star and claim the return reward.')];
+}
+function showBookHint(key){
+ const b=shelfSlots(libraryBooks(),tripCopy).missing.find(book=>book.key===key);
+ if(!b)return;
+ const [clue,how]=bookHint(b);
+ storyModal('book-hint',null,tripCopy('책 수집 힌트','Book hint'),
+  `<section class="book-hint"><div class="book-front">${bookCover(b,true)}<div><h3>${esc(bookHintTitle(b))}</h3><small>${esc(clue)}</small></div></div><p>${esc(how)}</p></section>`,
+  null,null,{compact:true});
 }
 function bookshelf(books=libraryBooks()){
  const t=tripCopy,slots=shelfSlots(books,t);
@@ -918,6 +960,7 @@ document.addEventListener('click',event=>{
  const button=event.target.closest('button');
  if(!button||button.disabled)return;
  const a=button.dataset;
+ if(a.bookHint)return showBookHint(a.bookHint);
  if(a.bookSearch){
   shelfSearching=a.bookSearch==='open';shelfQuery='';
   $('#collectionPanel').innerHTML=bookshelf();

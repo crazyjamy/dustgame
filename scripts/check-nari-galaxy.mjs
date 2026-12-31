@@ -115,7 +115,7 @@ try{
   assert.equal(await page.locator('.book-pages button[data-book-page]').count(),10);
   await click('.book-pages [data-book-page="9"]');
   await page.locator('#modal [data-room-reward="10"]:disabled').waitFor();
-  await click('#modal [data-reader-list]');
+  await click('#modal [data-reader-list]');await click('[data-dismiss-list]');
   assert.equal((await read()).materials.essence.spark,saved.materials.essence.spark);
   await click('#modal .close');
   await click('#settings');

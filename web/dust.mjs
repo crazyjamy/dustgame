@@ -814,10 +814,44 @@ function openVolume(key,compact=false){
   });
  }).join('');
  const cover=`<div class="book-front">${bookCover(b,true)}<div>${b.subtitle?`<p>${esc(b.subtitle)}</p>`:''}<small>${b.count} / ${b.rows.length}</small></div></div>`;
- storyModal('volume',()=>openVolume(key,compact),esc(b.title),`<section class="book-contents" data-book-key="${b.key}">${cover}
-  <ol class="growth-timeline book-pages" role="list">${rows}</ol>${bookExtras(b)}</section>`,()=>{
+ const contents=`<section class="book-contents" data-book-key="${b.key}">
+  ${compact?'':cover}<ol class="growth-timeline book-pages" role="list">${rows}</ol>${bookExtras(b)}</section>`;
+ if(compact)return showBookList(b,contents);
+ storyModal('volume',()=>openVolume(key),esc(b.title),contents,()=>{
    if(!restoringStory)$('#modal .book-pages [aria-current="page"]')?.scrollIntoView({block:'nearest'});
-  },null,{compact});
+ });
+}
+// Keep the original reader mounted so dismissing the list never replays a chapter.
+function dismissBookList(){
+ const list=$('#bookList');
+ if(!list)return false;
+ list.close();
+ list.remove();
+ return true;
+}
+function showBookList(book,contents){
+ if($('#bookList'))return;
+ const list=document.createElement('dialog');
+ list.id='bookList';
+ list.setAttribute('aria-labelledby','bookListTitle');
+ list.innerHTML=`<div class="modal-card"><header class="modal-heading">
+  <h2 id="bookListTitle">${esc(book.title)} <small>${book.count} / ${book.rows.length}</small></h2>
+  <button type="button" class="close-icon-only" data-dismiss-list aria-label="${tripCopy('목록 닫기','Close list')}">${uiIcon('close')}</button>
+ </header><div class="book-list-scroll">${contents}</div></div>`;
+ list.oncancel=event=>{event.preventDefault();dismissBookList();};
+ list.onclick=event=>{
+  const button=event.target.closest('button');
+  if(!button&&event.target!==list)return;
+  dismissBookList();
+  if(!button||button.hasAttribute('data-dismiss-list')||button.hasAttribute('data-book-page')){
+   event.stopPropagation();
+   if(button?.hasAttribute('data-book-page')&&!button.hasAttribute('aria-current'))
+    readBookPage(book.key,Number(button.dataset.bookPage));
+  }
+ };
+ $('#modal').append(list);
+ list.showModal();
+ list.querySelector('[aria-current="page"]')?.focus();
 }
 function readBookPage(key,i){
  const b=libraryBooks().find(b=>b.key===key),r=b?.rows[i];
@@ -835,7 +869,7 @@ function readBookPage(key,i){
    const nav=storyNavigation(tripCopy,i&&`data-book-page="${i-1}"`,i+1<entries.length&&`data-book-page="${i+1}"`,b.title,i+1,entries.length);
    const owner=state.dusts.find(d=>d.uid===r.uid);
    const content=owner?.readStories.includes(i)&&!r.record
-    ?growthReaderContent(owner,chapter,i,false,false,nav)
+    ?growthReaderContent(owner,chapter,i,false,false,nav,true)
     :`<div class="album-portrait" aria-hidden="true">${speciesPortrait(b.id)}</div>${storyParagraph(r.record?.body||chapter.body,false,'story-body')}${growthReaderNote(chapter)}${nav}`;
    storyModal('growth',()=>readBookPage(key,i),esc(chapter.title),content);
    rememberReading(key,i);
@@ -1364,11 +1398,12 @@ function growthReaderBody(d,story,index,firstRead){
 function growthReaderNote(story){
  return story.observation?storyNote('루미의 관측 노트',story.observation,{source:story.source[1],sourceLabel:displayCopy(story.source[0])}):`<a class="story-source" aria-label="관측 자료" href="${esc(story.source[1])}" target="_blank" rel="noopener noreferrer">${esc(story.source[0])} ${uiIcon('arrow')}</a>`;
 }
-function growthReaderContent(d,story,index,firstRead,firstStory,nav){
+function growthReaderContent(d,story,index,firstRead,firstStory,nav,fromShelf=false){
+ if(fromShelf)return `${growthReaderBody(d,story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(story)}${nav}</div>`;
  const count=unlockedStories(d);
  return `${growthReaderBody(d,story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(story)}${firstStory&&furnitureQuest(state,'rug').ready?`<button class="button secondary full" data-quest-guide="today">${tripCopy('나리에게 행성 고리 받으러 가기','Visit Nari for the Planet Ring')}</button>`:''}${nav}${index+1>=count&&count<5?`<p class="next-story-hint help-text">다음 이야기는 Lv.${count+2}에 열려요.</p>`:''}${journeyExtra(d,true)}</div>`;
 }
-async function storyBook(uid,index=null,guided=false,shelfCount=0){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),firstStory=firstRead&&!firstSteps(state)[1].done,before=(guided||firstStory)&&structuredClone(state),result=readGrowthStory(d,index);if(!result.ok)return toast(result.message);observeLife(state);if(before){if(!await saveReward(before))return;}else save();render();storyModal('growth',()=>storyBook(uid,index,guided,shelfCount),result.story.title,growthReaderContent(d,result.story,index,firstRead,firstStory,storyNavigation(tripCopy,index>0 && (shelfCount?`data-book-page="${index-1}"`:`data-chapter="${uid}:${index-1}"`),index+1<(shelfCount||count) && (shelfCount?`data-book-page="${index+1}"`:`data-chapter="${uid}:${index+1}"`),tripCopy('성장 이야기','Growth stories'),index+1,shelfCount||count)),null,guided?null:{key:'growth-list',open:()=>storyList(uid)});playStoryEmotion(d,'growth',index,firstRead);rememberReading('star-'+d.id,index);}
+async function storyBook(uid,index=null,guided=false,shelfCount=0){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),firstStory=firstRead&&!firstSteps(state)[1].done,before=(guided||firstStory)&&structuredClone(state),result=readGrowthStory(d,index);if(!result.ok)return toast(result.message);observeLife(state);if(before){if(!await saveReward(before))return;}else save();render();storyModal('growth',()=>storyBook(uid,index,guided,shelfCount),result.story.title,growthReaderContent(d,result.story,index,firstRead,firstStory,storyNavigation(tripCopy,index>0 && (shelfCount?`data-book-page="${index-1}"`:`data-chapter="${uid}:${index-1}"`),index+1<(shelfCount||count) && (shelfCount?`data-book-page="${index+1}"`:`data-chapter="${uid}:${index+1}"`),tripCopy('성장 이야기','Growth stories'),index+1,shelfCount||count),shelfCount>0),null,guided?null:{key:'growth-list',open:()=>storyList(uid)});playStoryEmotion(d,'growth',index,firstRead);rememberReading('star-'+d.id,index);}
 let roomDrag=null,moveReady=null,suppressRoomClickUntil=0;
 let suppressDustClickUntil=0;
 async function petDetail(dust){
@@ -1748,6 +1783,7 @@ function rememberStoryParent(dialog,focused=document.activeElement){
 }
 // The header arrow, Escape and the browser back button all take this one step.
 function stepBack(){
+ if(dismissBookList())return;
  if(skyMerge)return backFromMerge();
  if(!dialogOpen()){
   if($('#albumRecords'))return changeAlbumKind('stories');
@@ -2617,7 +2653,7 @@ document.addEventListener('click',async e=>{if(Date.now()<suppressRoomClickUntil
  if(!snapshot.roomMemory.unlocked.includes(2)&&state.roomMemory.unlocked.includes(2)){
   celebrateQuest(furnitureArt(b.dataset.upgradeFurniture,r.level),tripCopy('강화 완료','Upgrade complete'),displayCopy(FURNITURE.find(f=>f.id===b.dataset.upgradeFurniture).name)+' Lv.'+r.level,tripCopy('쉼터의 기억 조각을 열었어요','Shelter memory piece unlocked'));
  }else toast('Lv.'+r.level+' · 설치물의 새 이야기가 열렸어요.');}else if(b.dataset.furnitureStory){furnitureBook(b.dataset.furnitureStory.split(':')[0]);}else if(b.dataset.furnitureIndex){const [id,index]=b.dataset.furnitureIndex.split(':');furnitureBook(id,Number(index));}else if(b.dataset.furnitureChapter){const [id,index]=b.dataset.furnitureChapter.split(':');readFurnitureChapter(id,Number(index));}else if(b.id==='buyFairy'){const before=structuredClone(state);const r=buyFairy(state);if(!r.ok)return toast(r.message);if(!await saveReward(before))return;render();toast('요정 모아가 은하계에 찾아왔어요. 모아를 눌러 골드를 모두 받아요.');}else if(b.id==='fairyCollect')earnGold(null,b,e);else if(b.dataset.collectGold)claimRoomPickup(b,e,()=>earnGold(Number(b.dataset.collectGold),b,e));else if(b.dataset.storageTab){storageTab=b.dataset.storageTab;storageSpecies=null;if(page==='storage'&&!b.closest('#modal'))render();else go('storage');document.getElementById('storage-tab-'+storageTab)?.focus({preventScroll:true});}else if(b.dataset.shopTab){shopTab=b.dataset.shopTab;render();document.getElementById('shop-tab-'+shopTab)?.focus({preventScroll:true});}else if(b.hasAttribute('data-shop-materials')){shopTab='materials';go('shop')}else if(b.hasAttribute('data-upgrade-room')){const snapshot=structuredClone(state),r=upgradeRoom(state,b.dataset.upgradeRoom,Number(b.dataset.targetLevel));if(!r.ok)return toast(r.message);if(!await save(true)){state=snapshot;toast(tripCopy('저장하지 못했어요.','Could not save.'));return;}render();refreshRooms();if(!showExpansionResult(currentRoom(snapshot)))toast('Lv.'+state.roomLevel+' · '+currentRoom(state).name+tripCopy(' · 새로운 은하계 이야기가 열렸어요.',' · New galaxy story unlocked.'))}else if(b.dataset.furniture){const snapshot=structuredClone(state);const r=toggleFurniture(state,b.dataset.furniture);if(!r.ok)return r.reason==='full'?fullFurnitureNotice():toast(r.message);if(!await save(true)){state=snapshot;return toast(tripCopy('저장하지 못했어요.','Could not save.'));}render();followShelfMove('[data-furniture="'+b.dataset.furniture+'"]');toast(r.placed?'설치물을 놓았어요. 효과가 적용돼요.':tripCopy('설치물을 보관했어요.','Furniture stored.'),'check')}else if(b.dataset.buyMaterial){const [key,id]=b.dataset.buyMaterial.split(':');const before=structuredClone(state);const r=buyMaterial(state,key,id);if(!r.ok)return toast(r.message);if(!await saveReward(before))return;render();toast('조합 재료 1개를 받았어요.','recipe')}else if(b.hasAttribute('data-open-storage'))openStorage();else if(b.dataset.store)archiveDust(Number(b.dataset.store));else if(b.dataset.takeOut)bringBack(Number(b.dataset.takeOut));else if(b.dataset.finalConfirm)confirmObservation(Number(b.dataset.finalConfirm));else if(b.dataset.farewellConfirm)confirmFarewell(Number(b.dataset.farewellConfirm));else if(b.dataset.inviteStar)confirmInvite(Number(b.dataset.inviteStar));else if(b.hasAttribute('data-invite-catalog'))openInviteCatalog();else if(b.dataset.choiceStore)choiceStore(Number(b.dataset.choiceStore));else if(b.dataset.companionMemory){const [id,uid]=b.dataset.companionMemory.split(':');openCompanionArchive(id,Number(uid));}else if(b.dataset.finalArchive)openFinalArchive(b.dataset.finalArchive);else if(b.dataset.nariObserve)openPrologue(Number(b.dataset.nariObserve));else if(b.dataset.nariObserved)collectPrologue(Number(b.dataset.nariObserved));else if(b.dataset.finalObservation)openFinalObservation(Number(b.dataset.finalObservation));else if(b.dataset.sharedStory)sharedStoryBook(Number(b.dataset.sharedStory));else if(b.dataset.sharedEntry){const [uid,key]=b.dataset.sharedEntry.split('|');readFromStoryRow(b,()=>sharedStoryEntry(Number(uid),key));}else if(b.dataset.recordClue)followRecordClue(Number(b.dataset.recordClue));else if(b.dataset.afterword){const [uid,kind]=b.dataset.afterword.split(':');readFromStoryRow(b,()=>afterwordBook(Number(uid),kind||'favorite'));}else if(b.dataset.afterwordRoom)returnFromAfterword(Number(b.dataset.afterwordRoom));else if(b.dataset.storyFriend)placeStoryFriend(Number(b.dataset.storyFriend));else if(b.dataset.storyRoute)openStoryRoute(Number(b.dataset.storyRoute));else if(b.dataset.story)storyBook(Number(b.dataset.story));else if(b.dataset.storyList)storyList(Number(b.dataset.storyList));else if(b.dataset.chapter){const [uid,index]=b.dataset.chapter.split(':').map(Number);storyBook(uid,index)}else if(b.dataset.page){const changed=page!==b.dataset.page;/* 확장·모아·골드 안내에서 온 이동은 그 카드가 있는 탭을 연다. 아래 메뉴는 마지막 탭을 기억한다. */if(b.dataset.page==='shop'&&!b.closest('.navigation'))shopTab='furniture';go(b.dataset.page,!!b.closest('.navigation'));if(changed&&b.closest('.navigation'))animateNavigation(b);}else if(b.dataset.dust){if(e.detail>1||Date.now()<suppressDustClickUntil)return;focusRoomDust(Number(b.dataset.dust),true,true)}else if(b.dataset.findInstallation)findFavoriteInstallation(b.dataset.findInstallation);else if(b.dataset.detail)detail(b.dataset.detail,Number(b.dataset.detailUid)||null);else if(b.dataset.copy){const d=state.dusts.find(x=>x.uid===Number(b.dataset.copy));if(d&&isAway(state,d.uid)){if(state.deskRun?.uid===d.uid)openSurvey();else openAdventures();return;}if(d?.stored)bringBack(d.uid);else if(d){state.selectedUid=d.uid;viewZone(state,starZone(d));save();close();go('room')}}else if(b.id==='recipeToggle'){mixJournal=!mixJournal;refreshMix('recipeToggle');$('.modal-body').scrollTo({top:0});}else if(b.dataset.recipe){const d=getDust(b.dataset.recipe);if(mixDialogOpen){selection=recipeOf(d);mixJournal=false;refreshMix('recipeToggle');}else prepareRecipe(d);}else if(b.dataset.mixGoal){const d=getDust(b.dataset.mixGoal);selection=sameRecipe(d,selection)?emptyMix():recipeOf(d);refreshMix('mixGoal');if(page==='room')render();}else if(b.dataset.pick){const key=b.dataset.pick;selection[key]=selection[key]===b.dataset.value?'':b.dataset.value;refreshMix(b.id);if(page==='room')render();}else if(b.id==='clearMix'){selection=emptyMix();refreshMix('pick-daily');if(page==='room')render();}else if(b.id==='placeMix')showGlow();else if(b.dataset.birthSlot){openMix();$('#modal .mix-choice[data-pick="'+b.dataset.birthSlot+'"]')?.focus({preventScroll:true});}else if(b.id==='glowTrigger')birthHere();else if(b.hasAttribute('data-open-adventure')||b.id==='adventureDoor')openAdventures();else if(b.dataset.claimQuest)receiveAdventure(Number(b.dataset.claimQuest));else if(b.id==='summon')await startBirth();else if(b.id==='settings')settings();else if(b.id==='guide')guide()});
-$('#home').onclick=e=>{e.preventDefault();go('room')};document.addEventListener('keydown',e=>{if(saveConflict)return;if(e.key==='Tab'&&!$('#modal').classList.contains('hidden')){const nodes=[...$('#modal').querySelectorAll('.modal-card,button,input,select,summary,a[href]')].filter(n=>!n.disabled&&n.getClientRects().length&&(n.type!=='radio'||n.checked));if(toastClose.tabIndex===0)nodes.push(toastClose);const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){last?.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first?.focus();e.preventDefault()}}});document.addEventListener('visibilitychange',()=>{if(saveConflict||committing)return;if(document.hidden)save();else{offlineReturn=Date.now()-state.life.lastSeen>=60000;if(offlineReturn)guides.signal('welcome',performance.now());resumeLife(state);save();render();tick();}});applyPreferences();render();save();if(saveBlocked)recoveryNotice();else if(!previewEnabled&&!userPrefs.introSeen)quickStart({trackFirstEntry:!state.importedCats&&!state.dusts.some(dust=>dust.readStories.length)});else welcomeSpeech();setInterval(()=>{if(!saveConflict&&!committing)tick()},300);setInterval(()=>{if(!saveConflict&&!document.hidden)save()},15000);
+$('#home').onclick=e=>{e.preventDefault();go('room')};document.addEventListener('keydown',e=>{if(saveConflict)return;if(e.key==='Tab'&&!$('#bookList')&&!$('#modal').classList.contains('hidden')){const nodes=[...$('#modal').querySelectorAll('.modal-card,button,input,select,summary,a[href]')].filter(n=>!n.disabled&&n.getClientRects().length&&(n.type!=='radio'||n.checked));if(toastClose.tabIndex===0)nodes.push(toastClose);const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){last?.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first?.focus();e.preventDefault()}}});document.addEventListener('visibilitychange',()=>{if(saveConflict||committing)return;if(document.hidden)save();else{offlineReturn=Date.now()-state.life.lastSeen>=60000;if(offlineReturn)guides.signal('welcome',performance.now());resumeLife(state);save();render();tick();}});applyPreferences();render();save();if(saveBlocked)recoveryNotice();else if(!previewEnabled&&!userPrefs.introSeen)quickStart({trackFirstEntry:!state.importedCats&&!state.dusts.some(dust=>dust.readStories.length)});else welcomeSpeech();setInterval(()=>{if(!saveConflict&&!committing)tick()},300);setInterval(()=>{if(!saveConflict&&!document.hidden)save()},15000);
 
 
 function roomDecor(){return `<div class="room-decor" aria-label="놓아둔 설치물">${tripDecor()}${state.decorations.filter(id=>propZone(state,id)===currentZone(state)).map(id=>{const p=screenProp(id,toPlanetScreen(state.roomPositions.furniture[id]||DEFAULT_DECOR[id]));return `<button type="button" class="decor decor-${id} ${selected()&&personality(selected().id).favorite.id===id?'favorite-decor':''}" data-room-item="furniture" data-room-id="${id}" role="button" tabindex="0" aria-label="${FURNITURE.find(f=>f.id===id).name} · ${placementMode?"위치 이동":"이야기 읽기"}" style="left:${p.x}%;top:${p.y}%;right:auto;bottom:auto;translate:-50% -50%">${furnitureArt(id,furnitureLevel(state,id))}</button>`;}).join('')}</div>`;}

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {resolve,sep} from 'node:path';
 import {existsSync} from 'node:fs';
 import {chromium} from 'playwright-core';
+import {addAfterword} from '../web/story-aftermath.mjs';
 import {keepPostcard} from '../web/dust-life.mjs';
 import {createState} from '../web/dust-engine.mjs';
 import {PREFS_KEY,defaultPreferences} from '../web/player-settings.mjs';
@@ -24,6 +25,7 @@ try{
  Object.assign(s,{roomLevel:3,adventureCount:1,fairyOwned:true,gold:100});
  Object.assign(s.dusts[0],{xp:4,readStories:[0]});
  s.life.memories.push('1');
+ addAfterword(s,s.dusts[0],'favorite',Date.now());
  for(const route of ['bookshelf','window','moonpath'])keepPostcard(s,s.dusts[0],route);
  const prefix=process.argv[2]?.includes('/playground/dustgame')?'playground:':'';
  const saveKey=prefix+'tiny-dust-club-v1';
@@ -56,6 +58,7 @@ try{
  await click('#modal [data-shared-story="1"]');
  await page.waitForSelector('[data-shared-entry="1|memory:favorite"]',{state:'attached'});
  await page.waitForSelector('.shared-record-section .volume');
+ assert.equal(await page.locator('[data-shared-entry="1|afterword:favorite"]').count(),1);
  const cards=page.locator('.shared-record-section .mini-postcard');
  assert.equal(await cards.count(),3);
  await cards.first().scrollIntoViewIfNeeded();await shot('profileCards');
@@ -93,11 +96,14 @@ try{
  await click('#collection-tab-stories');
  await click('#volume-star-crumb');
  await note.waitFor();
+ const reader=await page.locator('.story-reader-page').elementHandle();
+ assert.equal(await page.locator('#modal :is(.next-story-hint,.journey-afterword,[data-quest-guide])').count(),0);
  await click('[data-reader-list]');
  await page.waitForSelector('.book-contents');
  assert.equal(await page.locator('.book-contents [data-shared-story]').count(),0);
  assert.ok((await saved()).life.memories.includes('1'));
  await click('.book-pages [data-book-page="1"]');
+ assert.ok(await reader.evaluate(el=>el.isConnected));
  await note.waitFor();
  await checkTypography();
  await page.locator('.modal-body').evaluate(el=>el.scrollTop=el.scrollHeight);

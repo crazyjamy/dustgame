@@ -14,7 +14,8 @@ test('shared modal chooses page or compact on each open including confirmations 
  const source=read('dust.mjs');
  assert.match(source,/dialog\.dataset\.presentation=compact\|\|compactContent\?'compact':'page'/);
  for(const marker of ['.merge-confirm','.merge-complete','.star-greeting','.returned-dust','.desk-return-seal','.trip-return','.observation-birth','#confirmReset','#applyImport','#nicknameForm','[data-final-confirm]']) assert.ok(source.includes(marker));
- assert.equal((source.match(/\{compact:true\}/g)||[]).length,2);
+ assert.equal((source.match(/\{compact:true\}/g)||[]).length,3);
+ assert.match(source.slice(source.indexOf('function showBookHint('),source.indexOf('function bookshelf(')),/storyModal\('book-hint'[^]*\{compact:true\}/);
 });
 test('Nari uses the page body with safe area padding and Lumi keeps its tab scroller',()=>{
  const css=read('mobile-dialog.css');

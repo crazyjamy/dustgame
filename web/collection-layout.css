@@ -726,7 +726,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 }
 
 #main .volume-grid .shelf-book.is-missing {position:relative;align-self:start}
-#main .shelf-book.is-missing .volume {
+:is(#main .shelf-book.is-missing,#modal .book-hint) .volume {
  --cloth:var(--color-surface-panel);--foil:var(--color-text-secondary);
  opacity:.68;filter:grayscale(1);
 }
@@ -756,3 +756,9 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #bookListTitle small {font-size:var(--type-metadata);font-weight:var(--type-weight-regular);white-space:nowrap}
 #bookList .book-list-scroll {overflow:auto;overscroll-behavior:contain;padding:var(--space-panel)}
 #modal #bookList .book-pages {margin:0}
+
+#main .volume-grid button.shelf-book.is-missing {width:100%;cursor:pointer}
+#modal .book-hint .book-front {justify-content:flex-start;text-align:start;margin-block-end:var(--space-panel)}
+#modal .book-hint h3 {margin:0 0 var(--space-caption);font-size:var(--type-section-title)}
+#modal .book-hint small {display:block;line-height:var(--line-height-150)}
+#modal .book-hint p {margin:0;text-align:start;line-height:var(--line-height-150)}

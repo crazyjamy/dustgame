@@ -47,11 +47,33 @@ try{
   const close=async()=>{if(await p.locator('#bookList').count())await click('[data-dismiss-list]');await click('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});};
   await shelf();await shot('initial');
   assert.equal(await p.locator('.collection-record-tabs button').count(),4);
-  assert.equal(await p.locator('button.shelf-book').count(),2);
+  assert.equal(await p.locator('button.shelf-book[data-volume]').count(),2);
   assert.equal(await p.locator('.shelf-book.is-missing').count(),161);
   assert.match(await p.locator('.shelf-tools h2').innerText(),/2 \/ 163/);
   assert.equal(await p.locator('.shelf-tools [data-sky-collection]').count(),0);
   assert.equal(await p.locator('#continueBook').count(),0);
+  const initial=await read();
+  assert.equal(await p.locator('button[data-book-hint]').count(),161);
+  for(const [id,pattern] of [
+   ['star-crumb',/#01.*(솔라|Sola)[^]*Lv.2/],
+   ['star-soot',/미발견 별|Undiscovered star/],
+   ['sky-Ori',/서울 관측 원정|Seoul observing expedition/],
+   ['sky-Sco',/Lv.10/],
+   ['item-lamp',/Lv.2/],
+   ['travel-shellLamp',/Lv.3[^]*(이슬|Dew)/]
+  ]){
+   await click('[data-book-hint="'+id+'"]');await shot('hint-'+id);
+   const hint=await p.locator('.book-hint').innerText();
+   assert.equal(await p.locator('#modal').getAttribute('data-presentation'),'compact');
+   assert.ok(await p.locator('.book-hint').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   assert.match(hint,pattern);
+   if(language==='en')assert.doesNotMatch(hint,/[가-힣]/);
+   assert.equal(await p.locator('#modal [data-reader-controls],#modal [data-book-page]').count(),0);
+   await close();
+  }
+  const hinted=await read();
+  for(const field of ['readingDesk','sparkles','roomMemory','roomGrowth','monthlySky','ownedFurniture'])
+   assert.deepEqual(hinted[field],initial[field]);
   await click('#volume-home-galaxy');await click('[data-reader-list]');await shot('locked');
   assert.ok(await p.locator('#bookList').evaluate(el=>el.matches(':modal')));
   assert.ok(await p.locator('.story-reader-page').isVisible());

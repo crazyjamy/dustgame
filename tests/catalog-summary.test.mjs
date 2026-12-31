@@ -23,7 +23,7 @@ test('별 도감은 필터 없이 발견 수와 성장 완료 수를 한 줄로 
 });
 
 test('collection headings and counts use shared section and metadata roles', () => {
-  for (const label of ['테마 수집','별자리 관측 기록','남은 별자리','나리의 관측']) {
+  for (const label of ['테마 수집','별자리 관측 기록','남은 별자리']) {
     const heading = ui.split('\n').find(line => line.includes("<h2 data-section-title>${tripCopy('"+label+"'"));
     assert.ok(heading, label);
     assert.match(heading, /<small data-card-part="meta">/);
@@ -44,10 +44,10 @@ test('별자리 목록은 각자 페이지를 기억하고 마지막 페이지�
 });
 
 function postcardAlbum(postcards=[]){
- const render=ui.slice(ui.indexOf('function postcardNumber('),ui.indexOf('function postcardPaper('))+ui.slice(ui.indexOf('function adventurePostcardList('),ui.indexOf('function openPostcard('));
+ const render=ui.slice(ui.indexOf('function postcardThumb('),ui.indexOf('function renderPostcards('))+ui.slice(ui.indexOf('function postcardNumber('),ui.indexOf('function postcardPaper('))+ui.slice(ui.indexOf('function adventurePostcardList('),ui.indexOf('function openPostcard('));
  const ctx={state:{life:{postcards}},DUSTS,QUESTS,tripCopy:x=>x,esc:String,displayCopy:x=>x,
    knownDust:(_,id)=>id==='lemon',speciesPortrait:(id,known)=>known?'portrait':'silhouette'};
- return vm.runInNewContext(render+';adventurePostcardList()',ctx);
+ return vm.runInNewContext(render+";adventurePostcardList(new Map(state.life.postcards.map(p=>[p.dustId+':'+p.route,p])))",ctx);
 }
 
 test('모험 엽서 150칸은 별 번호와 항로 순서로 고정하고 미발견 별은 숨긴다',()=>{
@@ -58,15 +58,15 @@ test('모험 엽서 150칸은 별 번호와 항로 순서로 고정하고 미발
  assert.equal(DUSTS[0].id,'crumb');
  assert.equal(all.match(/silhouette/g).length,150);
  assert.deepEqual([...all.matchAll(/>#(\d+)<\/small>/g)].map(m=>Number(m[1])),Array.from({length:150},(_,i)=>i+1));
- assert.match(all,/0\/150/);
+
  assert.match(all,/#001 · 별 01 · 위성 온실 · 미수집 엽서/);
  assert.match(all,/#091 · 별 31 · 헬리아 · 위성 온실[^]*#092 · 별 31 · 헬리아 · 태양풍 항로[^]*#093 · 별 31 · 헬리아 · 달 뒤편 성운/);
 });
 
 test('받은 엽서만 같은 칸에서 열리고 최근 엽서는 별도 집계하지 않는다',()=>{
  const html=postcardAlbum([{id:'new',dustId:'lemon',route:'moonpath',title:'Moon'},{id:'old',dustId:'lemon',route:'bookshelf',title:'Sun'}]);
- assert.match(html,/2\/150[^]*data-postcard="new">최근 엽서/);
- const table=html.slice(html.indexOf('<div class="postcard-book"'));
+ assert.doesNotMatch(html,/최근 엽서|detail-link/);
+ const table=html;
  assert.equal(table.match(/is-missing/g).length,148);
  assert.equal(table.match(/<button/g).length,2);
  assert.match(table,/data-postcard="old"[^]*#092 · 별 31 · 헬리아 · 태양풍 항로 · 미수집 엽서[^]*data-postcard="new"/);
@@ -75,7 +75,7 @@ test('받은 엽서만 같은 칸에서 열리고 최근 엽서는 별도 집계
 test('전 항로를 채운 뒤에도 모험 엽서 수와 별 번호는 유지된다',()=>{
  const cards=DUSTS.flatMap(d=>QUESTS.map(({id:route})=>({id:d.id+route,dustId:d.id,route,title:'Letter'})));
  const html=postcardAlbum(cards);
- assert.match(html,/150\/150/);
+
  assert.equal(html.match(/class="mini-postcard"/g).length,150);
  assert.doesNotMatch(html,/is-missing/);
 });

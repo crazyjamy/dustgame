@@ -45,18 +45,20 @@ test('album categories share one panel and reading leaves the source list mounte
  assert.ok(!ui.includes("storyModal('album',"));
 });
 
-test('story postcards show one empty hint or only the sections with records',async()=>{
- const {readFile}=await import('node:fs/promises');
- const ui=await readFile(new URL('../web/dust.mjs',import.meta.url),'utf8');
- const source=ui.slice(ui.indexOf('function storyPostcardList('),ui.indexOf('const homecomingTitle'));
- const render=new Function('tripCopy','postcardEmptyNote','postcardThumb','furnitureArt','prologueText',
-  'archivedPostcards','finalTitle','homecomingSection','state',source+';return storyPostcardList;')(
-  ko=>ko,()=>'<p>hint</p>',card=>card.title,id=>id,[1,2],()=>'<button>final</button>',()=>'마지막 관측',()=>'',{nariObservation:1});
- assert.equal(render([],[],[]),'<p>hint</p>');
- const nari=render([['첫 별','First star'],['두 별','Two stars']],[],[]);
- assert.equal(nari.match(/나리의 관측/g).length,1);
- assert.doesNotMatch(nari,/hint|마지막 관측|별자리/);
- assert.match(render([],[],[['crumb',{}]]),/마지막 관측.*final/);
+test('나리의 엽서는 151, 152번을 유지하고 다음 한 장만 새 엽서로 표시한다',()=>{
+ const code=ui.slice(ui.indexOf('const nariNumber='),ui.indexOf('function openPrologue('))
+  +ui.slice(ui.indexOf('function postcardThumb('),ui.indexOf('function renderPostcards('))
+  +ui.slice(ui.indexOf('function storyPostcardList('),ui.indexOf('const homecomingTitle'));
+ const state={nariObservation:0};
+ const ctx={state,tripCopy:x=>x,esc:String,furnitureArt:x=>x,prologueText:[['첫 별'],['두 별']],albumDot:'DOT',
+  completedPostcards:()=>[],today:()=>0,homecomingThumb:()=>''};
+ const render=()=>Function(...Object.keys(ctx),code+';return storyPostcardList()')(...Object.values(ctx));
+ assert.match(render(),/data-nari-observe="1"[^]*#151[^]*DOT[^]*is-missing[^]*#152/);
+ assert.doesNotMatch(render(),/두 별|data-nari-observe="2"|<h2/);
+ state.nariObservation=1;
+ assert.match(render(),/#151[^]*data-nari-observe="2"[^]*#152[^]*DOT/);
+ state.nariObservation=2;
+ assert.doesNotMatch(render(),/is-new|DOT|is-missing/);
 });
 
 import {readFileSync} from 'node:fs';
@@ -119,13 +121,13 @@ test('two album tabs group postcards together and show only discovered stories',
   +ui.slice(ui.indexOf('function pendingGalaxyRewards('),ui.indexOf('function galaxyRewardCards('));
  const render=(postcardKind,other={})=>{
   const ctx={state,postcardKind,galaxyStoryProgress,ROOM_CHAPTERS,galaxyStoryRead,memoryAlbum,recordGroup,
-   guestLevel:30,tripCopy:k=>k,displayCopy:x=>x,prologueText:[1,2],albumDot:'*',uiIcon:x=>'['+x+']',
+   DUSTS:Array(50),QUESTS:Array(3),guestLevel:30,tripCopy:k=>k,displayCopy:x=>x,prologueText:[1,2],albumDot:'*',uiIcon:x=>'['+x+']',
    completedPostcards:()=>[],today:()=>0,storyPostcardList:()=>'letters',adventurePostcardList:()=>'places',...other};
   return Function(...Object.keys(ctx),code+';return renderPostcards()')(...Object.values(ctx));
  };
  const cards=render('adventure');
  assert.equal(cards.match(/role="tab"/g).length,2);
- assert.match(cards,/aria-labelledby="postcard-tab-adventure"><div class="album-letters">lettersplaces/);
+ assert.match(cards,/aria-labelledby="postcard-tab-adventure">[^]*수집 0\/152[^]*<div class="postcard-book">placesletters/);
  assert.doesNotMatch(cards,/postcard-tab-letters|<details|postcardPlace/);
  const stories=render('stories');
  assert.match(stories,/은하계 성장/);

@@ -1,4 +1,4 @@
-// T-23: 도감 → 종 소개 → 보관함(은하계·탐험·보관) → 은하계, 필터, 테마 핀과 재료 채우기를 실제로 눌러 본다.
+// T-23: 도감 → 종 소개 → 보관함(은하계·탐험·보관) → 은하계, 수집 현황, 테마 핀과 재료 채우기를 실제로 눌러 본다.
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {DUSTS} from '../web/dust-data.mjs';
@@ -66,13 +66,13 @@ try{
   };
   await load('soot');
   await p.tap('nav [data-page="collection"]');await p.waitForSelector('.dust-tile');
-  assert.deepEqual(await p.$$eval('.dust-filters button',b=>b.map(e=>[e.dataset.dustFilter,Number(e.querySelector('small').textContent)])),[['all',50],['missing',47],['grown',1]]);
+  assert.equal(await p.locator('.dust-tile').count(),50);
+  assert.equal(await p.locator('[data-dust-filter]').count(),0);
+  assert.match(await p.locator('.catalog-progress').innerText(),/3\/50.*1$/);
   await snap('1-dex');await ok('도감','#main .collection-record-tabs');
-  await p.tap('[data-dust-filter="grown"]');assert.equal(await p.locator('.dust-tile').count(),1);
-  await p.tap('.dust-tile');await p.waitForSelector('#modal .farewell-memory-card');await snap('2-departed');
+  await p.tap('[data-species="puff"]');await p.waitForSelector('#modal .farewell-memory-card');await snap('2-departed');
   assert.equal(await p.locator('[data-species-stars]').count(),0);
   await p.tap('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});
-  await p.tap('[data-dust-filter="all"]');
   await p.tap('[data-species="crumb"]');await p.waitForSelector('#modal .species-page');await snap('3-species');await ok('종 소개','#modal .species-page');
   await p.tap('[data-species-stars="crumb"]');await p.waitForSelector('.species-shelf');await p.waitForTimeout(350);await snap('4-storage');await ok('종별 보관함','#storagePanel');assert.doesNotMatch(await p.locator('#storagePanel').innerText(),/· ·/);
   assert.equal(await p.locator('.species-shelf .storage-card').count(),3);

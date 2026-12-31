@@ -171,7 +171,7 @@ const sounds=createSound(()=>userPrefs,window.AudioContext||window.webkitAudioCo
 
 let offlineReturn=Date.now()-state.life.lastSeen>=60000,goalHTML='',lastShownReturn=null;
 resumeLife(state);
-let dustFilter='all',postcardKind='adventure';
+let postcardKind='adventure';
 let roomDialogOpen=false,lifeLastTick=0,hidePlacementStars=false,placementMode=false;
 const guides=fairyDirector(performance.now(),()=>new Date().getHours(),id=>familiarFairy(state,id));
 if(offlineReturn)guides.signal('welcome',performance.now());
@@ -811,17 +811,12 @@ function departedSpecies(){
  return new Set(Object.values(state.departedStars||{}).map(entry=>entry.star.id));
 }
 function renderDustCollection(){
- const found=counts().types,missing=DUSTS.length-found,grown=DUSTS.filter(d=>completedSpecies(state,d.id)).length;
- // 발견 여부는 격자에서 바로 보인다. 필터는 찾을 것이 있을 때만 낸다.
- const filters=[['all','전체',DUSTS.length]];
- if(found&&missing)filters.push(['found',tripCopy('발견','Found'),found]);
- if(missing)filters.push(['missing',tripCopy('미발견','Missing'),missing]);
- if(grown)filters.push(['grown',tripCopy('성장 완료','Grown'),grown]);
- if(!filters.some(([id])=>id===dustFilter))dustFilter='all';
- return `${filters.length>1?choiceFilters({label:tripCopy('별 도감 필터','Filter stars'), className:'collection-filters dust-filters', attribute:'data-dust-filter', resultsId:'dustFilterResults', selected:dustFilter, choices:filters}):''}<div id="dustFilterResults">${renderDustFilterResults()}</div>`;
+ const found=counts().types,grown=DUSTS.filter(d=>completedSpecies(state,d.id)).length;
+ const progress=tripCopy('발견','Found')+' '+found+'/'+DUSTS.length;
+ const complete=grown?' · '+tripCopy('성장 완료','Grown')+' '+grown:'';
+ return `<p class="catalog-progress">${progress}${complete}</p><div id="dustFilterResults">${renderDustGrid()}</div>`;
 }
-
-function renderDustFilterResults(){
+function renderDustGrid(){
  const departed=departedSpecies();
  // Only counts and peak XP are needed here. Detail views still use full records.
  const stats=new Map();
@@ -831,13 +826,6 @@ function renderDustFilterResults(){
   row.xp=Math.max(row.xp,xp);
   stats.set(id,row);
  }
- const list=DUSTS.filter(d=>{
-  if(dustFilter==='found')return knownDust(state,d.id);
-  if(dustFilter==='grown')return completedSpecies(state,d.id);
-  if(dustFilter==='all')return true;
-  return !knownDust(state,d.id);
- });
- const emptyMessage=dustFilter==='grown'?tripCopy('아직 성장 완료한 별이 없어요.','No fully grown stars yet.'):tripCopy('모든 별을 발견했어요.','You have found every star.');
  const num=d=>String(DUSTS.indexOf(d)+1).padStart(2,'0');
  // T-23: 만난 별과 미발견 별을 같은 크기의 칸에 번호순으로 섞는다. 단서·마릿수·조합은 칸을 누르면 여는 상세에서 본다.
  const tile=d=>{
@@ -847,7 +835,7 @@ function renderDustFilterResults(){
   const label=[num(d),name,displayCopy((row?.count??0)+'마리'),complete?completionLabel():'',departed.has(d.id)?tripCopy('배웅','Farewell'):''].filter(Boolean).join(' · ');
   return `<button class="dust-card dust-tile" data-card-surface="card" data-species="${d.id}" aria-label="${label}"><span class="card-num" data-card-part="meta">${num(d)}${departed.has(d.id)?uiIcon('story'):complete?uiIcon('check'):''}</span>${dustArt(d.id,stage(xp),'',level(xp))}<span class="card-name">${name}</span></button>`;
  };
- return list.length?`<div class="dust-grid">${list.map(tile).join('')}</div>`:`<p class="dust-filter-empty">${emptyMessage}</p>`;
+ return `<div class="dust-grid">${DUSTS.map(tile).join('')}</div>`;
 }
 
 function renderStorage(){
@@ -931,7 +919,12 @@ function showStoredNewborn(uid){
  row.focus({preventScroll:true});
  row.scrollIntoView({block:'center',behavior:'instant'});
 }
-function openInviteCatalog(){collectionTab='dust';dustFilter='grown';go('collection');}
+function openInviteCatalog(){
+ collectionTab='dust';
+ go('collection');
+ const first=DUSTS.find(d=>completedSpecies(state,d.id));
+ if(first)$('#dustFilterResults [data-species="'+first.id+'"]')?.focus();
+}
 function storyList(uid){
  const d=state.dusts.find(x=>x.uid===uid);
  if(!d)return;
@@ -2490,9 +2483,6 @@ $('#main').addEventListener('click',event=>{
  if(filter.dataset.skyShelf){
   skyShelf=filter.dataset.skyShelf;
   results.innerHTML=skyShelfContent();
- }else if(filter.dataset.dustFilter){
-  dustFilter=filter.dataset.dustFilter;
-  results.innerHTML=renderDustFilterResults();
  }else{
   furnitureFilter=filter.dataset.furnitureFilter;
   results.innerHTML=renderFurnitureFilterResults();

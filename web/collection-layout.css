@@ -289,6 +289,12 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #modal .species-page .species-intro p {margin:0;text-align:center;text-wrap:balance;word-break:keep-all}
 #modal .species-page > [data-species-stars] {position:sticky;bottom:0;z-index:1}
 
+#main #collectionPanel .catalog-progress {
+ margin:0 0 var(--space-related);
+ font-size:var(--text-body);
+ color:var(--color-text-secondary);
+ font-variant-numeric:tabular-nums;
+}
 /* T-23: 만난 별과 미발견 별이 같은 칸을 쓴다. 휴대폰은 네 칸, 넓은 화면은 칸 수만 늘린다. */
 #main #dustFilterResults .dust-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-related)}
 @media (min-width:40rem) {
@@ -422,7 +428,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  line-height:var(--line-height-175);
  color:var(--color-text-reading);
 }
-#modal .detail-collect-target .journey-cue > span {font-size:var(--text-label)}
+#modal .detail-collect-target .journey-cue > span {font-size:var(--type-metadata)}
 #modal .star-detail .detail-collect-target > p:not(.journey-cue) {
  text-align:start;
  font-size:var(--text-body);
@@ -649,12 +655,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 }
 #skyShelf [data-shelf-list] :is(button,summary) {scroll-margin-block-start:var(--space-section)}
 #skyShelf > .inventory-shelf {margin-block-start:0}
-@media(max-width:22rem) {
- #main #collectionPanel .dust-filters:has(> :nth-child(4)) {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
- }
-}
 #main #collectionPanel .sky-archive-list > .is-unread:not(:hover,:focus-visible) {
  background:transparent;
 }

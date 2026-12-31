@@ -208,3 +208,9 @@
 #modal .star-growth-body section > p {margin-block-start:var(--space-related);line-height:var(--line-height-165)}
 #modal .star-growth-body section > header {flex-wrap:wrap}
 #modal .star-growth-body section > header small {font-size:var(--text-label)}
+#modal .star-growth-body.species-page section > header small,
+#modal .star-growth-body.species-page .star-materials small,
+#modal .star-growth-body.species-page .star-materials span {
+ font-size:var(--type-metadata);
+ line-height:var(--line-height-150);
+}

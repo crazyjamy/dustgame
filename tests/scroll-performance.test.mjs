@@ -39,18 +39,16 @@ test('catalog counts siblings once per copy and displays peak growth and distinc
   state:{collectionBook: {target: null}, dusts:[{id:'a',xp:6},{id:'a',xp:1}],departedStars:{2:{star:{id:'b'}},3:{star:{id:'b'}}}},
   DUSTS:[{id:'a'},{id:'b'}],knownDust:()=>true,completedSpecies:(_,id)=>id==='b',
   stage:x=>x,level:x=>x,dustArt:(id,s)=>id+'-xp'+s,completionLabel:()=>'완료',uiIcon:()=>'',
-  GROUPS:[],RARITIES:[],find:()=>({name:''}),displayCopy:x=>x,tripCopy:x=>x,dustFilter:'all'
+  GROUPS:[],RARITIES:[],find:()=>({name:''}),displayCopy:x=>x,tripCopy:x=>x
  };
  vm.runInNewContext(block('function departedSpecies()', 'function renderStorage()'),ctx);
- const html=ctx.renderDustFilterResults();
+ const html=ctx.renderDustGrid();
  assert.match(html,/2마리/);
  assert.match(html,/a-xp6/);
  assert.equal(ctx.departedSpecies().size,1);
- ctx.dustFilter='grown';
- const departed=ctx.renderDustFilterResults();
- assert.doesNotMatch(departed,/data-species="a"/);
- assert.match(departed,/0마리 · 완료 · 배웅/);
- assert.match(departed,/b-xp10/);
+ assert.match(html,/data-species="a"/);
+ assert.match(html,/0마리 · 완료 · 배웅/);
+ assert.match(html,/b-xp10/);
 });
 test('gold UI skips absent controls but still sums all stars for Moa',()=>{
  let calls=0,fairy=null,amount=4,text='',writes=0;

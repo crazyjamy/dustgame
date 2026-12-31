@@ -4571,7 +4571,7 @@ function preferenceDetails(d,star,resident){
  let label='',hint='',button='',action='';
  if(!quest.owned){
   label=tripCopy('획득 조건','Unlock condition');
-  hint=quest.ready?tripCopy('조건을 달성했어요. 별빛 임무에서 받을 수 있어요.','Ready to collect in Starlight Quests.'):displayCopy(quest.condition);
+  hint=quest.ready?tripCopy('조건을 달성했어요. 아래에서 설치물을 받을 수 있어요.','You can now claim this furniture.'):displayCopy(quest.condition);
   action=`data-quest-guide="furniture:${favorite.id}"`;
   button=tripCopy('획득 퀘스트 보기','View unlock quest');
  }else if(!placed){
@@ -5281,12 +5281,14 @@ function openFurnitureQuest(id){
  const done=owned||ready;
  const next=done?null:q.locked?['data-quest-guide="progress"',tripCopy('은하계 성장 보기','View galaxy growth')]:furnitureQuestNext(id);
  const title=tripCopy('설치물 획득 조건','Furniture requirements');
+ const requirement=displayCopy(condition);
+ const placement=owned&&installed(state,id);
+ const claim=ready?`<button type="button" class="button secondary full action-large" data-card-part="action" data-claim-furniture="${id}">${hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store')}</button>`:'';
+ const ticketTitle=owned?(placement?tripCopy('은하계 배치 중','Placed in galaxy'):tripCopy('보관 중','In storage')):tripCopy('조건 달성','Requirement met');
  storyModal('furniture-quest:'+id,()=>openFurnitureQuest(id),title,`<section class="shelter-memory-card furniture-quest-detail" data-card-surface="row" aria-labelledby="furnitureQuestTitle">
- <div class="furniture-quest-heading">${furnitureArt(id)}<div><h3 data-card-part="title" id="furnitureQuestTitle">${esc(displayCopy(f.name))}</h3>
- ${owned?`<small class="done">${uiIcon('check')}${tripCopy('획득 완료','Collected')}</small>`:''}</div></div>
- <p class="requirement">${esc(displayCopy(condition))}</p>
+ <div class="furniture-quest-heading">${furnitureArt(id)}<h3 data-card-part="title" id="furnitureQuestTitle">${esc(displayCopy(f.name))}</h3></div>
+ ${done?furnitureTicket({title:ticketTitle,detail:requirement,action:claim,stamp:tripCopy('획득 완료','Claimed')}):`<p class="requirement">${esc(requirement)}</p>`}
  ${next?`<button type="button" class="button primary full action-large" data-card-part="action" ${next[0]}>${esc(next[1])}</button>`:''}
- ${ready?`<button class="button reward full action-large" data-card-part="action" data-claim-furniture="${id}">${hasFurnitureSpace(state)?tripCopy('받아서 놓기','Claim and place'):tripCopy('받아서 보관','Claim and store')}</button>`:''}
  </section>`);
  $('.modal-card').classList.add('quest-guide-dialog','furniture-quest-dialog');
 }
@@ -5308,7 +5310,10 @@ async function receiveFurniture(id){
  if(!await save(true)){state=snapshot;return toast(tripCopy('저장하지 못했어요.','Could not save.'));}render();
  guides.signal('mission',performance.now());
  if(id==='rug')readFurnitureChapter(id,0);
- else if(fromDetail)openFurnitureQuest(id);
+ else if(fromDetail){
+  openFurnitureQuest(id);
+  $('.furniture-quest-detail [role="status"]')?.focus({preventScroll:true});
+ }
  else if(fromShop)$('#shopPanel').focus({preventScroll:true});
  else if(fromToday)updateGoalUI();
  else openQuestGuide('furniture');
@@ -6724,10 +6729,13 @@ function craftTicket(i,{name,status='',result}={}){
   title=name||cost;
   detail=name?cost+' · '+effect:effect;
  }
- return `<div class="return-ticket"${result?' role="status" tabindex="-1"':''}>
-  <div><b>${esc(title)}</b>${status?` <small>${status}</small>`:''}<p>${esc(detail)}</p></div>
-  ${result?`<span class="return-stamp"><strong>${uiIcon('check')}${tripCopy('제작 완료','Crafted')}</strong></span>`
-   :`<button type="button" class="button secondary full action-large" data-card-part="action" data-trip-craft="${i}">${tripCopy('제작하기','Craft')}</button>`}
+ const action=result?'':`<button type="button" class="button secondary full action-large" data-card-part="action" data-trip-craft="${i}">${tripCopy('제작하기','Craft')}</button>`;
+ return furnitureTicket({title,detail,status,action,stamp:tripCopy('제작 완료','Crafted')});
+}
+function furnitureTicket({title,detail,status,action,stamp}){
+ return `<div class="return-ticket"${action?'':' role="status" tabindex="-1"'}>
+  <div><b>${esc(title)}</b>${status?` <small>${esc(status)}</small>`:''}<p>${esc(detail)}</p></div>
+  ${action||`<span class="return-stamp"><strong>${uiIcon('check')}${esc(stamp)}</strong></span>`}
  </div>`;
 }
 function canSendTo(pet,d){

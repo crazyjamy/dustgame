@@ -65,7 +65,7 @@ test('모험 엽서는 도감처럼 수집과 미수집을 번호순 칸에 섞�
  const source=ui.slice(ui.indexOf('function renderPostcardFilters('),ui.indexOf('function routeLockHint('))+ui.slice(ui.indexOf('function renderPostcardResults('),ui.indexOf('function openPostcard('));
  const DUSTS=['a','b','c'].map(id=>({id})),QUESTS=[{id:'x',name:'곳'},{id:'y',name:'먼 곳'}];
  const run=(ids,filter='all',route='x')=>new Function('DUSTS','ids','postcardFilter','postcardRoute','QUESTS',`
-  const state={},esc=x=>x,shelfPage=(_,items,render)=>render(items),tripCopy=x=>x,displayCopy=x=>x,getDust=id=>DUSTS.find(d=>d.id===id),postcardEmptyNote=x=>x,routeLockHint=()=>'잠김',routeUnlocked=(_,id)=>id==='x';
+  const state={},esc=x=>x,tripCopy=x=>x,displayCopy=x=>x,getDust=id=>DUSTS.find(d=>d.id===id),postcardEmptyNote=x=>x,routeLockHint=()=>'잠김',routeUnlocked=(_,id)=>id==='x';
   const postcardRoutes=()=>postcardRoute==='all'?QUESTS:QUESTS.filter(q=>q.id===postcardRoute);
   const routeCollection=(_,r)=>({letters:r==='x'?ids.map(dustId=>({dustId})):[],missing:DUSTS.filter(d=>r!=='x'||!ids.includes(d.id))});
   const adventurePostcardThumb=p=>'['+p.dustId+']',missingPostcardTile=d=>'('+d.id+')',choiceFilters=o=>o.choices.map(c=>c[1]).join('/')+'|'+o.selected+'|';

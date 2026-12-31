@@ -5209,18 +5209,16 @@ function routeLockHint(id){
 }
 function renderPostcardResults() {
  const routes=postcardRoutes(),groups=routes.map(route=>({route,...routeCollection(state,route.id)}));
- const entries=groups.flatMap(({route,letters,missing})=>[
-  ...(postcardFilter==='missing'?[]:letters.map(letter=>({route,star:getDust(letter.dustId),letter}))),
-  ...(postcardFilter==='got'?[]:missing.map(star=>({route,star})))
- ].sort((a,b)=>DUSTS.indexOf(a.star)-DUSTS.indexOf(b.star)));
- const renderPage=shown=>groups.map(({route,letters})=>{
-  const cards=shown.filter(item=>item.route===route).map(({star,letter})=>letter?adventurePostcardThumb(letter):missingPostcardTile(star)).join('');
+ const sections=groups.map(({route,letters,missing})=>{
+  const cards=[
+   ...(postcardFilter==='missing'?[]:letters.map(p=>[p.dustId,adventurePostcardThumb(p)])),
+   ...(postcardFilter==='got'?[]:missing.map(d=>[d.id,missingPostcardTile(d)]))
+  ].sort((a,b)=>DUSTS.indexOf(getDust(a[0]))-DUSTS.indexOf(getDust(b[0]))).map(([,html])=>html).join('');
   if(!cards)return '';
   const heading=postcardRoute==='all'?`<h2 data-section-title>${displayCopy(route.name)} <small data-card-part="meta">${letters.length}/${DUSTS.length}</small></h2>`:'';
   const locked=postcardRoute!=='all'||routeUnlocked(state,route.id)?'':postcardEmptyNote(routeLockHint(route.id));
-  return `<section class="route-postcards">${heading}${locked}<div class="postcard-grid" tabindex="-1" role="group" aria-label="${esc(displayCopy(route.name))}">${cards}</div></section>`;
+  return `<section class="route-postcards">${heading}${locked}<div class="postcard-grid" role="group" aria-label="${esc(displayCopy(route.name))}">${cards}</div></section>`;
  }).join('');
- const sections=shelfPage('cards-'+postcardRoute+'-'+postcardFilter,entries,renderPage,12);
  if(groups.some(group=>group.letters.length||routeUnlocked(state,group.route.id)))return sections;
  return `<div class="postcard-start">${postcardEmptyNote(routeLockHint(routes[0].id))}<button class="button secondary" data-quest-guide="progress">${tripCopy('은하계 성장 보기','View galaxy growth')}</button></div>${sections}`;
 }
@@ -6265,13 +6263,13 @@ function chapterRows(chapters, origin) {
 let skyShelf='stories';
 const shelfPages=new Map();
 const shelfPageSize=8;
-function shelfPage(key,items,render,size=shelfPageSize){
- const last=Math.ceil(items.length/size)-1;
+function shelfPage(key,items,render){
+ const last=Math.ceil(items.length/shelfPageSize)-1;
  if(last<1)return render(items);
  const page=Math.min(shelfPages.get(key)||0,last);
- const start=page*size;
+ const start=page*shelfPageSize;
  const arrow=(step,label)=>`<button type="button" class="button secondary" data-shelf-page="${page+step}" aria-label="${label}" ${page+step<0||page+step>last?'disabled':''}>${uiIcon(step<0?'pageBack':'pageNext')}</button>`;
- return `<div data-shelf-list="${key}">${render(items.slice(start,start+size))}<nav class="sky-pages" aria-label="${tripCopy('목록 이동','Browse pages')}">${arrow(-1,tripCopy('이전 목록','Previous page'))}<small>${start+1}–${Math.min(items.length,start+size)} / ${items.length}</small>${arrow(1,tripCopy('다음 목록','Next page'))}</nav></div>`;
+ return `<div data-shelf-list="${key}">${render(items.slice(start,start+shelfPageSize))}<nav class="sky-pages" aria-label="${tripCopy('목록 이동','Browse pages')}">${arrow(-1,tripCopy('이전 목록','Previous page'))}<small>${start+1}–${Math.min(items.length,start+shelfPageSize)} / ${items.length}</small>${arrow(1,tripCopy('다음 목록','Next page'))}</nav></div>`;
 }
 $('#main').addEventListener('click',event=>{
  const button=event.target.closest('[data-shelf-page]');
@@ -6279,14 +6277,13 @@ $('#main').addEventListener('click',event=>{
  const list=button.closest('[data-shelf-list]'),key=list.dataset.shelfList;
  shelfPages.set(key,Number(button.dataset.shelfPage));
  const next=document.createElement('template');
- if(list.closest('#postcardResults'))next.innerHTML=renderPostcardResults();
- else if(list.closest('.sky-missing'))next.innerHTML=renderMissingSky(false);
+ if(list.closest('.sky-missing'))next.innerHTML=renderMissingSky(false);
  else if(list.closest('.sky-notebook'))next.innerHTML=renderObservingNotebook();
  else next.innerHTML=skyShelfContent();
  const replacement=next.content.querySelector(`[data-shelf-list="${key}"]`);
  if(!replacement)return;
  list.replaceWith(replacement);
- const first=replacement.querySelector('.postcard-grid,button,summary');
+ const first=replacement.querySelector('button,summary');
  first.focus({preventScroll:true});
  first.scrollIntoView({block:'start'});
 });

@@ -519,6 +519,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #collectionPanel .is-story .mini-postcard {aspect-ratio:3 / 2;padding:var(--space-action)}
 #main #collectionPanel .is-story .postcard-stamp {width:3.5rem;height:3.5rem}
 #main #collectionPanel .is-story .mini-postcard b {font-size:var(--text-body)}
+#main #collectionPanel .mini-postcard.is-new {background-color:var(--color-reward-surface)}
 #main #collectionPanel .mini-postcard.is-new small {color:var(--color-reward);font-weight:var(--type-weight-bold)}
 #main #collectionPanel .mini-postcard.is-new .postcard-stamp {color:var(--color-reward)}
 /* 빈 자리: 점선 테두리만 남긴다. */
@@ -546,27 +547,19 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .postcard-start .button {margin-block-start:var(--space-action)}
 
 /* Memories: postcards and expandable story categories. */
-#main #collectionPanel .album-filters.postcard-type-switch button {flex:1 1 0}
+#main #collectionPanel .album-filters.postcard-type-switch button {flex:1 1 auto;min-width:0;padding-inline:var(--space-caption);white-space:nowrap}
 :is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line {
  display:flex;align-items:center;gap:var(--space-related);width:100%;box-sizing:border-box;
  min-height:var(--size-reading-target);padding:var(--space-panel);margin:0;
  color:var(--color-text-primary);background:none;border:0;border-radius:var(--radius-button);
  text-align:start;cursor:pointer;font-size:var(--text-body);line-height:var(--line-height-150);
 }
-:is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line b,
-#main .album-expeditions>b {font-size:var(--text-body-large);font-weight:var(--type-weight-bold)}
+:is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line b {font-size:var(--text-body-large);font-weight:var(--type-weight-bold)}
 :is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line small {margin-inline-start:auto;color:var(--color-text-secondary);white-space:nowrap;font-size:var(--text-body);font-variant-numeric:tabular-nums}
 :is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line .ui-icon {flex:none;color:var(--color-action-primary)}
 :is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line [data-icon=next] {color:var(--color-text-secondary)}
 :is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line [data-icon=gift] {color:var(--color-reward)}
 :is(#main #postcardKindPanel,#modal #roomList .galaxy-archive) .album-line .unread-dot {background:var(--color-reward);flex:none}
-#storyPostcards {margin-block-end:var(--space-panel)}
-#storyPostcards summary::-webkit-details-marker {display:none}
-#storyPostcards summary [data-icon=next] {margin-inline-start:auto}
-#storyPostcards[open] summary [data-icon=next] {transform:rotate(90deg)}
-#main #postcardKindPanel #storyPostcards summary {background-color:var(--color-surface-raised)}
-#main #postcardKindPanel #storyPostcards summary:is(:hover,:focus-visible) {background-color:var(--color-surface-hover)}
-#main .album-expeditions>b {display:block;margin-block-end:var(--space-related)}
 #main .album-letters {display:grid;gap:var(--space-section);margin-block:var(--space-panel) var(--space-section)}
 #main .album-letters .route-postcards {margin:0}
 :is(#main #albumRecords,#modal #roomList .map-records) .album-galaxy-heading {
@@ -700,3 +693,11 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  background:transparent;
 }
 #main #collectionPanel .sky-archive-list > .is-unread small {color:var(--color-brand-primary)}
+
+#main #collectionPanel .sky-shelves .filter-choice {
+ flex:1 1 0;
+ min-width:0;
+ padding-inline:var(--space-caption);
+}
+#skyShelf .inventory-shelf > .detail-link {display:flex;margin-inline-start:auto}
+#main #collectionPanel .sky-unread > .chapter-list-row {width:100%;text-align:start}

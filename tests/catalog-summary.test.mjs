@@ -14,7 +14,7 @@ test('별 도감은 필터 없이 발견 수와 성장 완료 수를 한 줄로 
     completedSpecies:(_,id)=>id<grown,tripCopy:ko=>ko,renderDustGrid:()=>'grid'
   });
   assert.match(run(2,0),/>발견 2\/50<\/p>/);
-  assert.match(run(50,4),/>발견 50\/50 · 성장 완료 4<\/p>/);
+  assert.match(run(50,4),/catalog-complete">도감 완성 50\/50 · 성장 완료 4<\/p>/);
   assert.doesNotMatch(run(11,2),/button|aria-pressed|data-quest-guide/);
   assert.doesNotMatch(ui, /data-memory-album|data-collection-recipes/);
   assert.ok(ui.includes('known.map(d=>recipeRow(d))'));

@@ -793,3 +793,10 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  background:color-mix(in srgb,var(--color-reward) 9%,var(--color-surface));
 }
 #main #dustFilterResults .dust-tile.is-fresh .card-num {color:var(--color-reward)}
+
+#main #collectionPanel .catalog-progress.catalog-complete {color:var(--color-reward);font-weight:var(--type-weight-semibold)}
+#main #dustFilterResults .dust-tile.is-grown {
+ background:radial-gradient(ellipse at top,color-mix(in srgb,var(--color-primary) 21%,var(--color-surface)),var(--color-surface));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--color-primary) 50%,transparent);
+}
+#main #dustFilterResults .dust-tile.is-grown .card-num .ui-icon {color:var(--color-primary)}

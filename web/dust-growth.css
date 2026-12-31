@@ -1527,7 +1527,7 @@ html:not(.reduce-motion) .galaxy-sky:has(+ .app-shell .one-sky:not([data-wide]))
 
 /* First encounters share the room welcome and its existing actions. */
 #main .first-discovery .visit-words {
- inset:var(--space-panel) 0 auto;margin-inline:auto;
+ inset:var(--space-panel) 0 auto;margin-inline:auto;pointer-events:auto;max-height:calc(100% - 2 * var(--space-panel));overflow-y:auto;
  width:17rem;box-sizing:border-box;gap:var(--space-caption);
  padding:var(--space-action) var(--space-panel);
  background:linear-gradient(150deg,color-mix(in srgb,var(--color-primary) 10%,var(--color-surface)),var(--color-surface));

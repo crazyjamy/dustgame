@@ -49,22 +49,24 @@ const jobs=[];for(const lang of ['ko','en'])jobs.push(
  ['first',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');assert.equal(await p.locator('#goalPanel .goal-row').count(),0,'첫 안내 중에는 목표를 숨긴다');
   await p.tap('#goalPanel .nari-current-goal .button.primary, #goalPanel .button.primary');await p.waitForSelector('#modal.hidden',{state:'attached'});await h.snap('2-room');await p.waitForFunction(()=>document.activeElement.id==='glowTrigger');assert.equal(await p.locator('.birth-slot.is-set,.room-playfield .silhouette').count(),0,'첫 안내에서는 다른 별을 추천하지 않는다');
   const n=(await h.read()).dusts.length;await p.tap('#glowTrigger');await p.waitForFunction(({k,n})=>JSON.parse(localStorage.getItem(k)).dusts.length===n+1,{k:KEY,n});await p.waitForTimeout(900);await h.snap('3-born');}],
- // 은하계만 차면 빛이 꺼지고 재료 자리도 숨는다. 재료 창에서 바로 만나고 새 별은 보관함으로 간다.
- ['full',lang,async h=>{const {p}=h;assert.equal(await p.locator('.birth-slot').count(),0);await h.snap('0-room');await h.mix();await p.waitForSelector('#summon:not(:disabled)');await h.snap('1-mix');assert.equal(await mains(p),1);
+ // 은하계만 차면 빛에서 만나고 새 별은 보관함으로 간다.
+ ['full',lang,async h=>{const {p}=h;assert.equal(await p.locator('.birth-slot').count(),3);await h.snap('0-room');await p.tap('#birth-group');await p.waitForSelector('#placeMix:not(:disabled)');await h.snap('1-mix');assert.equal(await mains(p),1);
   for(const id of ['daily','rare','leaf'])await p.tap('#pick-'+id);await h.snap('2-filled');assert.equal(await mains(p),1);
   await p.tap('#modal .close');await p.waitForTimeout(500);await h.nari();await p.waitForSelector('#goalPanel');await h.snap('3-nari');await p.tap('#modal .close');await p.waitForTimeout(500);
-  await h.mix();await p.waitForSelector('#mixContent');if(await p.locator('#clearMix').count())await p.tap('#clearMix');await p.tap('#summon');await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).dusts.some(d=>d.stored),KEY);}],
+  await p.tap('#birth-group');await p.waitForSelector('#mixContent');if(await p.locator('#clearMix').count())await p.tap('#clearMix');await p.tap('#placeMix');await p.waitForSelector('#modal.hidden',{state:'attached'});await p.tap('#glowTrigger');await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).dusts.some(d=>d.stored),KEY);}],
  ['packed',lang,async h=>{const {p}=h;await h.mix();await p.waitForSelector('#mixContent');await h.snap('1-mix');assert.equal(await p.locator('#summon,#placeMix').count(),0,'자리가 없으면 만날 수 없다');
   await p.tap('#mixContent .mix-action [data-open-rooms]');await p.waitForSelector('#mixContent',{state:'detached'});await h.snap('2-growth');}],
  ['laterMax',lang,async h=>{const {p}=h;await h.mix();await p.waitForSelector('#mixContent');await h.snap('1-mix');await p.tap('#mixContent .mix-action [data-open-storage]');await p.waitForSelector('#storagePanel');await h.snap('2-storage');}],
  ['allDone',lang,async h=>{const {p}=h;await p.tap('nav [data-page=shop]');await p.locator('#main [data-shop-tab="materials"],#main [data-shop-tab="ingredients"],#main [data-shop-tab="recipe"]').first().tap();await p.tap('#main [data-page=mix]');await p.waitForSelector('#collectionPanel');assert.equal(await p.locator('#mixContent').count(),0,'만날 별이 없으면 도감으로 간다');await h.snap('1-collection');}],
  ['laterFound',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');}],
  ['laterFull',lang,async h=>{const {p}=h;await h.nari();await p.waitForSelector('#goalPanel');await h.snap('1-nari');
-  // 은하계만 찼을 때 나리의 버튼으로 재료 창에 가고, 만난 별은 보관함으로 간다.
+  // 은하계만 찼을 때 나리의 버튼으로 빛에 가고, 만난 별은 보관함으로 간다.
   if(await p.locator('.nari-deck').count())await p.tap('.nari-deck > summary');
   assert.match(await p.locator('#goalPanel').innerText(),lang==='ko'?/새 별은 보관함에서 지내요/:/Your new star will stay in storage/);
-  const n=(await h.read()).dusts.length;await p.locator('#goalPanel [data-recipe=soot]').first().tap();await p.waitForSelector('#mixContent');await h.snap('2-mix');
-  if(await p.locator('[data-bundle]').count())await p.tap('[data-bundle]');await p.tap('#summon:not(:disabled)');
+  const n=(await h.read()).dusts.length;await p.locator('#goalPanel [data-recipe=soot]').first().tap();
+  await p.waitForSelector('#mixContent,#glowTrigger.is-calling');
+  if(await p.locator('[data-bundle]').count()){await p.tap('[data-bundle]');await p.tap('#placeMix:not(:disabled)');}
+  await p.waitForSelector('#modal.hidden',{state:'attached'});await h.snap('2-glow');await p.tap('#glowTrigger');
   await p.waitForFunction(({k,n})=>{const d=JSON.parse(localStorage.getItem(k)).dusts;return d.length===n+1&&d.at(-1).stored&&d.at(-1).id==='soot';},{k:KEY,n});}],
  ['found',lang,async h=>{const {p}=h;await h.snap('1-room');
   await h.nari();await p.waitForSelector('#goalPanel');await h.snap('2-nari');await p.tap('#modal .close');await p.waitForTimeout(500);

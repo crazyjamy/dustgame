@@ -1,4 +1,4 @@
-import {booksFor,findBooks,rememberPage} from './bookshelf.mjs?v=galaxy-stories-100-20261213';
+import {booksFor,shelfSlots,findBooks,rememberPage} from './bookshelf.mjs?v=galaxy-stories-100-20261213';
 import {paymentLabel,priceLabel} from './price-label.mjs?v=galaxy-stories-100-20261213';
 import {speechMemory,greetingLine} from './room-speech.mjs?v=galaxy-stories-100-20261213';
 import {skyPage,convertSky,backupSky,shownStars,skyCamera,propPage,worldPoint} from './one-sky.mjs?v=galaxy-stories-100-20261213';
@@ -737,7 +737,7 @@ function bookCover(b,small=false){
  return `<span class="volume tone-${tone}${small?' volume-small':''}" aria-hidden="true"><span class="volume-art">${bookImage(b)}</span>${!small&&b.fresh?albumDot:''}</span>`;
 }
 const bookPart=i=>tripCopy((i+1)+'편','Ch. '+(i+1));
-function shelfResults(books){
+function shelfResults(books,slots=shelfSlots(books,tripCopy)){
  const found=findBooks(books,shelfQuery,displayCopy);
  if(!found.length)return `<p class="help-text" role="status">${tripCopy('열린 이야기 중에 일치하는 제목이 없어요.','No matching titles in unlocked stories.')}</p>`;
  const results=found.map(b=>{
@@ -747,18 +747,21 @@ function shelfResults(books){
   const label=[b.title,count,b.fresh&&tripCopy('새 이야기','New story'),match].filter(Boolean).join(' · ');
   return `<button type="button" class="shelf-book" id="volume-${b.key}" data-volume="${b.key}" ${hits.length===1?`data-start="${index}"`:''} aria-label="${esc(label)}">${bookCover(b)}<b>${esc(b.title)}</b><small>${count}</small>${match?`<span class="book-match">${esc(match)}</span>`:''}</button>`;
  }).join('');
- return `<div class="volume-grid">${results}</div>`;
+ const missing=shelfQuery.trim()?'':slots.missing.map(b=>{
+  const label=tripCopy('미수집 도서 · ','Uncollected book · ')+b.title;
+  return `<div class="shelf-book is-missing" role="img" aria-label="${esc(label)}">${bookCover(b)}${uiIcon('lock')}</div>`;
+ }).join('');
+ return `<div class="volume-grid">${results}${missing}</div>`;
 }
 function bookshelf(){
- const books=libraryBooks(),t=tripCopy;
+ const books=libraryBooks(),t=tripCopy,slots=shelfSlots(books,t);
  const last=books.find(b=>b.key===state.readingDesk?.latest&&b.marked);
  const resume=last&&!shelfSearching?`<button class="resume-book" id="continueBook" data-volume="${last.key}" data-start="${last.start}">${bookCover(last,true)}<span><small>${t('이어 읽기','Continue reading')}</small><b>${esc(last.title)}</b><span>${bookPart(last.start)} · ${esc(displayCopy(last.rows[last.start].title))}</span></span>${uiIcon('next')}</button>`:'';
  const search=t('책 또는 회차 제목','Book or chapter title');
  const header=shelfSearching?`<div class="book-search" role="search"><input type="search" id="bookQuery" autocomplete="off" enterkeyhint="search" aria-label="${search}" placeholder="${search}" aria-controls="shelfResults" value="${esc(shelfQuery)}"><button class="text-button" data-book-search="close">${t('취소','Cancel')}</button></div>`:
-  `<div class="shelf-tools"><h2>${t('내 책장','Bookshelf')} <small>${books.length}${t('권','')}</small></h2>
-  <button class="text-button" data-sky-collection="stories">${t('별자리','Sky')}${uiIcon('next')}</button>
+  `<div class="shelf-tools"><h2>${t('내 책장','Bookshelf')} <small>${slots.collected} / ${slots.total}${t('권','')}</small></h2>
   ${books.length>=20?`<button class="text-button" data-book-search="open" aria-label="${t('책 찾기','Search books')}">${uiIcon('search')}</button>`:''}</div>`;
- return `<section class="bookshelf">${resume}${header}<div id="shelfResults">${shelfResults(books)}</div></section>`;
+ return `<section class="bookshelf">${resume}${header}<div id="shelfResults">${shelfResults(books,slots)}</div></section>`;
 }
 function bookExtras(b){
  const t=tripCopy;
@@ -775,19 +778,22 @@ function openVolume(key){
  const b=libraryBooks().find(b=>b.key===key);
  if(!b)return;
  const hits=findBooks([b],shelfQuery,displayCopy)[0]?.hits||[];
+ const nextLocked=b.rows.findIndex(r=>!r.open);
  const rows=b.rows.map((r,i)=>{
+  if(!r.open&&i!==nextLocked)return '';
   const current=b.marked&&i===b.start;
-  const label=!r.open?r.lock:r.reward?tripCopy('보상 있음','Reward available'):r.detail||null;
-  const group=b.id==='galaxy'&&i%10===0?`<h3 class="book-range">${i+1}–${i+10}</h3>`:'';
   const action=`data-book-page="${i}" ${current?'aria-current="page"':''} ${hits.includes(i)?'data-book-match':''} ${r.reward&&r.read?'data-story-reward-ready':''}`;
-  return group+storyRow({title:String(i+1).padStart(2,'0')+'　'+(r.open?displayCopy(r.title):tripCopy('아직 잠긴 이야기','Locked chapter')),label,
-   available:r.open,unread:r.read===false,action,icon:current?'journal':r.reward?'gift':r.read?'check':'next'});
- });
+  return storyStep(r.open,{
+   title:r.open?displayCopy(r.title):tripCopy('잠긴 이야기','Locked chapter'),
+   label:!r.open?null:r.reward?tripCopy('보상 있음','Reward available'):r.detail||null,
+   unread:r.read===false,action,icon:current?'journal':r.reward?'gift':r.read?'check':'story'
+  });
+ }).join('');
  const start=b.marked?tripCopy('이어 읽기','Continue reading'):tripCopy('읽기','Read');
  const cover=`<div class="book-front">${bookCover(b,true)}<div>${b.subtitle?`<p>${esc(b.subtitle)}</p>`:''}<small>${b.count} / ${b.rows.length}</small></div></div>`;
  storyModal('volume',()=>openVolume(key),esc(b.title),`<section class="book-contents" data-book-key="${b.key}">${cover}
   <button class="button primary full action-large" data-book-page="${b.start}">${start} · ${bookPart(b.start)}</button>
-  ${recordGroup(rows,'book-pages','divided')}${bookExtras(b)}</section>`,()=>{
+  <ol class="growth-timeline book-pages" role="list">${rows}</ol>${bookExtras(b)}</section>`,()=>{
    if(!restoringStory)$('#modal [data-book-match]')?.scrollIntoView({block:'nearest'});
   });
 }

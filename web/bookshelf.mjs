@@ -17,7 +17,7 @@ export function starChapters(s,d,stars){
  return STORIES[d.id].map(({title},i)=>{
   const record=archive.get('growth:'+i);
   const owner=stars.find(star=>star.readStories.includes(i))||stars.find(star=>i<unlockedStories(star));
-  return {title,open:!!(owner||record),read:!!(record||owner?.readStories.includes(i)),uid:owner?.uid,record,lock:'Lv.'+(i+2)};
+  return {title,open:!!(owner||record),read:!!(record||owner?.readStories.includes(i)),uid:owner?.uid,record};
  });
 }
 
@@ -47,22 +47,20 @@ export function booksFor(s,t,copy,day){
  const m=s.roomMemory;
  const gates=[true,s.dusts.some(d=>d.xp>=2),Object.values(s.furnitureLevels||{}).some(n=>n>=2),s.adventureCount>0]
   .map((ok,i)=>ok||m.unlocked.includes(i));
- const locks=['',t('별 Lv.2','Star Lv.2'),t('설치물 Lv.2','Item Lv.2'),t('첫 모험 완료','First expedition'),t('기억 조각 3개','3 memories')];
  add('home','memory',t('작은 쉼터의 기억','Shelter Memories'),ROOM_MEMORY.map(({title},i)=>({
-  title,open:m.read.includes(i)||i===m.read.length&&(i===4?gates.every(Boolean):gates[i]),read:m.read.includes(i),lock:locks[i]
+  title,open:m.read.includes(i)||i===m.read.length&&(i===4?gates.every(Boolean):gates[i]),read:m.read.includes(i)
  })));
  add('home','galaxy',t('우리 은하의 성장','Our Galaxy'),Array.from({length:100},(_,i)=>{
   const n=i+1,story=galaxyStory(n),read=galaxyStoryRead(s,n);
   return {title:story.enTitle?t(story.title,story.enTitle):story.title,open:n<=s.roomLevel,read,
-   reward:!!story.chapter&&!s.roomGrowth.claimed.includes(n),lock:'Lv.'+n};
+   reward:!!story.chapter&&!s.roomGrowth.claimed.includes(n)};
  }));
  const fresh=new Set(collectedChapters(s,day).filter(c=>c.fresh).map(c=>c.story.id+':'+c.index));
  for(const e of editions){
   const {opened}=status(s,e,day);
   if(!opened)continue;
   add('sky',e.id,e.id==='Lyr'?t(e.name,'Lyra · Sky'):copy(e.name),e.episodes.map(([title],i)=>({
-   title,open:i<opened,read:s.monthlySky.entries[e.id].read?.includes(i)?true:fresh.has(e.id+':'+i)?false:null,
-   lock:t('이야기 별빛 '+(i+1)+'개',i===0?'1 story light':(i+1)+' story lights')
+   title,open:i<opened,read:s.monthlySky.entries[e.id].read?.includes(i)?true:fresh.has(e.id+':'+i)?false:null
   })),{sky:e.name,subtitle:copy(e.title)});
  }
  for(const f of FURNITURE){
@@ -70,18 +68,35 @@ export function booksFor(s,t,copy,day){
   if(!level)continue;
   const reads=s.readingDesk?.items?.[f.id];
   add('item',f.id,copy(f.name),FURNITURE_STORIES[f.id].map(([title],i)=>({
-   title,open:i<level,read:Array.isArray(reads)&&reads.includes(i)?true:null,lock:'Lv.'+(i+1)
+   title,open:i<level,read:Array.isArray(reads)&&reads.includes(i)?true:null
   })));
  }
  const j=s.starTrips;
  if(j)destinations.forEach((d,k)=>{
-  const discovery=d.quests.map((title,i)=>({title,key:'trip-'+(2*k+i),open:j.counts[2*k+i]>0,lock:t('발견 임무','Discovery mission')}));
+  const discovery=d.quests.map((title,i)=>({title,key:'trip-'+(2*k+i),open:j.counts[2*k+i]>0}));
   const crafted=travelChapters[d.art].map(([ko,en],i)=>({title:t(ko,en),key:d.art+'-'+i,
-   open:!!j.crafted[k]&&(j.levels?.[k]??1)>=chapterLevels[i],lock:copy(d.furniture)+' Lv.'+chapterLevels[i]}));
+   open:!!j.crafted[k]&&(j.levels?.[k]??1)>=chapterLevels[i]}));
   const rows=[...discovery,...crafted].map(r=>({...r,read:!!j.storyReads?.includes(r.key)}));
   add('travel',d.art,copy(d.name),rows,{destination:k,subtitle:copy(d.furniture)});
  });
  return books;
+}
+
+// Locked covers carry only artwork and a category, never chapter data or search terms.
+export function shelfSlots(books,t){
+ const owned=new Set(books.map(b=>b.key));
+ const missing=[];
+ function slot(kind,id,title,sky){
+  const key=kind+'-'+id;
+  if(!owned.has(key))missing.push({key,kind,id,title,sky,locked:true});
+ }
+ for(const d of DUSTS)slot('star',d.id,t('별','Star'));
+ for(const e of editions)slot('sky',e.id,t('별자리','Constellation'),e.name);
+ for(const f of FURNITURE)slot('item',f.id,t('설치물','Item'));
+ for(const d of destinations)slot('travel',d.art,t('여행','Travel'));
+ // The shelter and galaxy books are available from the start. Personal journals are bonuses.
+ const collected=books.filter(b=>b.kind!=='journal').length;
+ return {missing,collected,total:collected+missing.length};
 }
 
 export function rememberPage(s,book,chapter){

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {booksFor,findBooks,rememberPage} from '../web/bookshelf.mjs';
+import {booksFor,shelfSlots,findBooks,rememberPage} from '../web/bookshelf.mjs';
 import {createState,restore} from '../web/dust-engine.mjs';
 import {sceneState} from '../web/dev-scenes.mjs';
 import {DUSTS} from '../web/dust-data.mjs';
@@ -52,4 +52,14 @@ test('corrupt optional bookmarks cannot block reading',()=>{
  rememberPage(s,'item-rug',0);
  assert.deepEqual(s.readingDesk.items.rug,[0]);
  assert.equal(s.readingDesk.marks['item-rug'].chapter,0);
+});
+
+test('missing covers have no chapters and personal journals do not change the collection target',()=>{
+ const books=shelf(createState());
+ const {missing,collected,total}=shelfSlots([...books,{kind:'journal',key:'journal-visits'}],copy);
+ assert.equal(collected,2);
+ assert.equal(total,163);
+ assert.equal(missing.length,161);
+ assert.ok(missing.every(b=>b.locked&&!b.rows));
+ assert.equal(new Set([...books,...missing].map(b=>b.key)).size,total);
 });

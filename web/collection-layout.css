@@ -727,9 +727,19 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #modal .book-contents .book-pages,#modal .book-contents .book-memories {margin-block-start:var(--space-panel)}
 #modal .book-contents .chapter-list-row {min-height:var(--size-reading-target);width:100%;text-align:start;overflow-wrap:anywhere}
 #modal .book-contents [aria-current=page] b,#modal .book-contents [data-book-match] b {color:var(--color-reward)}
-#modal .book-contents .book-range {color:var(--color-action-primary);font-size:var(--text-body);margin-block:var(--space-panel) var(--space-related)}
 #collectionPanel>#albumRecords {margin:0 0 var(--space-related)}
 #modal .book-contents .book-pages .is-unread b::after {
  content:"";display:inline-block;vertical-align:middle;margin-inline-start:var(--space-related);
  width:.4rem;height:.4rem;border-radius:var(--radius-circle);background:var(--color-reward);
+}
+
+#main .volume-grid .shelf-book.is-missing {position:relative;align-self:start}
+#main .shelf-book.is-missing .volume {
+ --cloth:var(--color-surface-panel);--foil:var(--color-text-secondary);
+ opacity:.68;filter:grayscale(1);
+}
+#main .shelf-book.is-missing .volume-art>* {opacity:.45;filter:brightness(.55)}
+#main .shelf-book.is-missing>.ui-icon {
+ position:absolute;right:10%;bottom:9%;
+ color:var(--color-text-secondary);width:1rem;height:1rem;
 }

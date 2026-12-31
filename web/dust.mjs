@@ -6711,19 +6711,24 @@ function returnDesignNote(i,stock,known,crafted,first){
   const clue=tripCopy(name+' 도안 얻는 법','How to get the '+name+' design');
   return `<details class="ui-disclosure return-clue">${disclosureSummary(clue)}<p>${esc(blueprintClue(destination))}</p></details>`;
  }
- if(missing<=0){
-  const place=hasFurnitureSpace(state);
-  const cost=tripCopy(destination.material+' '+recipeQuantity+'개 사용',displayCopy(destination.material)+' × '+recipeQuantity);
-  const effect=place?tripCopy('바로 설치','Auto-place'):tripCopy('자리 부족으로 보관','Store (no free slots)');
-  return `<div class="return-design"><div class="return-ticket">
-   <div><b>${esc(name)}</b>${status?` <small>${status}</small>`:''}
-   <p>${esc(cost)} · ${effect}</p></div>
-   <button type="button" class="button secondary full action-large" data-card-part="action" data-trip-craft="${i}">${tripCopy('제작하기','Craft')}</button>
-   </div>
-  </div>`;
- }
+ if(missing<=0)return `<div class="return-design">${craftTicket(i,{name,status})}</div>`;
  const hint=tripCopy((destination.material==='소행성 암석 조각'?'암석 조각':destination.material)+' '+missing+'개 더 모으면 만들 수 있어요.','Collect '+missing+' more · '+displayCopy(destination.material));
  return `<div class="return-design"><b>${esc(name)}</b>${status?`<small>${status}</small>`:''}<p>${esc(hint)}</p></div>`;
+}
+function craftTicket(i,{name,status='',result}={}){
+ let title=name||result?.placement,detail=result?.message;
+ if(!result){
+  const material=destinations[i].material;
+  const cost=tripCopy((name?material:'재료')+' '+recipeQuantity+'개 사용',(name?displayCopy(material):'Materials')+' × '+recipeQuantity);
+  const effect=hasFurnitureSpace(state)?tripCopy('바로 설치','Auto-place'):tripCopy('자리 부족으로 보관','Store (no free slots)');
+  title=name||cost;
+  detail=name?cost+' · '+effect:effect;
+ }
+ return `<div class="return-ticket"${result?' role="status" tabindex="-1"':''}>
+  <div><b>${esc(title)}</b>${status?` <small>${status}</small>`:''}<p>${esc(detail)}</p></div>
+  ${result?`<span class="return-stamp"><strong>${uiIcon('check')}${tripCopy('제작 완료','Crafted')}</strong></span>`
+   :`<button type="button" class="button secondary full action-large" data-card-part="action" data-trip-craft="${i}">${tripCopy('제작하기','Craft')}</button>`}
+ </div>`;
 }
 function canSendTo(pet,d){
  return !!(pet && d && canVisit(d,level(pet.xp),getDust(pet.id).essence));
@@ -6775,22 +6780,21 @@ function destinationCards(j){
   const missing=d.quests.filter((q,n)=>!j.counts[2*i+n]&&(known||n!==0));
   const ready=known&&!crafted&&j.stock[i]>=recipeQuantity;
   const done=crafted&&!missing.length;
-  const status=crafted?tripCopy('제작 완료','Crafted'):ready?tripCopy('제작 가능','Ready to craft'):known?tripCopy('도안 획득','Design found'):tripCopy('도안 미발견','Design undiscovered');
+  const status=ready?tripCopy('제작 가능','Ready to craft'):known?tripCopy('도안 획득','Design found'):tripCopy('도안 미발견','Design undiscovered');
   const bonus=crafted?tripGold(state,i)-d.gold:0;
   const tripEffectCopy=bonus>0?tripCopy('탐험 골드 +','Expedition gold +')+bonus:!j.placed[i]?tripCopy('현재 배치 효과 없음','No active placement bonus'):tripCopy('강화하면 탐험 골드 증가','Upgrade to increase expedition gold');
   const storyLabel=esc(displayCopy(d.furniture)+' · '+tripCopy('탐험 이야기 보기','View expedition stories'));
   const canPrepare=!done&&!ready&&!j.trip&&roomResidents(state).some(p=>canSendTo(p,d));
   const card=`<article id="lumi-place-${i}" tabindex="-1" class="theme-card trip-blueprint${done?' progress-complete':''}" data-card-surface="card" aria-labelledby="design-name-${i}">
    <div class="theme-card-title">${furnitureArt(d.art,1)}<div class="design-heading"><div class="design-name"><h2 data-card-part="title" id="design-name-${i}">${esc(displayCopy(d.furniture))}</h2>
-    <button type="button" class="button secondary action-compact action-icon design-story-link" data-trip-story="${i}" aria-label="${storyLabel}" title="${storyLabel}">${uiIcon('journal')}</button></div><p data-card-part="meta">${status}</p></div></div>
+    <button type="button" class="button secondary action-compact action-icon design-story-link" data-trip-story="${i}" aria-label="${storyLabel}" title="${storyLabel}">${uiIcon('journal')}</button></div>${crafted?'':`<p data-card-part="meta">${status}</p>`}</div></div>
    ${!known?`<p data-card-part="description">${esc(blueprintClue(d))}</p>`:''}
-   ${crafted?`<p data-card-part="description">${j.placed[i]?tripCopy('은하계 배치 중','Placed in galaxy'):tripCopy('보관 중','In storage')} · ${tripEffectCopy}</p>`:''}
    <div class="theme-progress"><b>${esc(displayCopy(d.material))} · ${crafted?tripCopy('보유 '+j.stock[i]+'개','Owned '+j.stock[i]):tripCopy(j.stock[i]+' / '+recipeQuantity+'개',j.stock[i]+' / '+recipeQuantity)}</b></div>
-   ${crafted?(missing.length?`<p data-card-part="meta">${tripCopy('남은 탐험 이야기 '+missing.length+'개',missing.length+' expedition stories left')}</p>`:''):`<div class="material-stamps" aria-hidden="true">${Array.from({length:recipeQuantity},(_,slot)=>slot<j.stock[i]?`<span class="filled">${icon(d.materialArt)}</span>`:'<span></span>').join('')}</div>`}
-   ${ready||canPrepare?`<div class="theme-prize design-expedition">
-   ${ready?`<button type="button" class="button primary full action-large" data-card-part="action" data-trip-craft="${i}">${hasFurnitureSpace(state)?tripCopy('제작하고 놓기','Craft and place'):tripCopy('제작 후 보관','Craft and store')}</button>`:''}
-   ${canPrepare?`<button type="button" class="button secondary full" data-card-part="action" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan an expedition to '+displayCopy(d.name)))}</button>`:''}
-   </div>`: !done&&!j.trip&&!roomResidents(state).some(p=>canSendTo(p,d))?`<p class="design-condition" data-card-part="description">${destinationCondition(d)}</p>`:''}</article>`;
+   ${crafted?(missing.length?`<p data-card-part="meta">${tripCopy('남은 탐험 이야기 '+missing.length+'개',missing.length+(missing.length===1?' expedition story left':' expedition stories left'))}</p>`:''):`<div class="material-stamps" aria-hidden="true">${Array.from({length:recipeQuantity},(_,slot)=>slot<j.stock[i]?`<span class="filled">${icon(d.materialArt)}</span>`:'<span></span>').join('')}</div>`}
+   ${crafted?craftTicket(i,{result:{placement:j.placed[i]?tripCopy('은하계 배치 중','Placed in galaxy'):tripCopy('보관 중','In storage'),message:tripEffectCopy}}):ready?craftTicket(i):''}
+   ${canPrepare?`<div class="theme-prize design-expedition">
+   <button type="button" class="button secondary full" data-card-part="action" data-trip-plan="${i}">${esc(tripCopy(d.name+' 탐험 준비','Plan an expedition to '+displayCopy(d.name)))}</button>
+   </div>`: !ready&&!done&&!j.trip&&!roomResidents(state).some(p=>canSendTo(p,d))?`<p class="design-condition" data-card-part="description">${destinationCondition(d)}</p>`:''}</article>`;
   (done?completedCards:activeCards).push(card);
  });
  return groupedProgressCards(activeCards,completedCards,rows=>`<div class="theme-grid design-list">${rows.join('')}</div>`);
@@ -7265,10 +7269,7 @@ document.addEventListener('click',async e=>{
   const design=b.closest('.return-design');
   if(b.dataset.failureToast===String(toastRevision))dismissToast();
   const message=placed?tripCopy('은하계에 놓았어요.','Placed in your galaxy.'):tripCopy('보관함에 넣었어요.','Saved in storage.');
-  design.innerHTML=`<div class="return-ticket" role="status" tabindex="-1">
-   <div><b>${esc(displayCopy(destinations[index].furniture))}</b><p>${message}</p></div>
-   <span class="return-stamp"><strong>${uiIcon('check')}${tripCopy('제작 완료','Crafted')}</strong></span>
-  </div>`;
+  design.innerHTML=craftTicket(index,{name:displayCopy(destinations[index].furniture),result:{message}});
   design.querySelector('[role="status"]').focus({preventScroll:true});
   return;
  }

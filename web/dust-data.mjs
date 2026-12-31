@@ -17,5 +17,15 @@ DUSTS.push(...EXTRA_DUSTS);
 export const STAGES=['우주먼지','빛방울','별싹','아기별','별'];
 
 DUSTS.push(...makeMoreDusts(DUSTS,GROUPS,RARITIES,ESSENCES));
+// 별 도감 번호는 수집 순서와 무관하다. 새 종은 끝에 등록하고 기존 번호를 재사용하지 않는다.
+const catalogIds = [
+ 'crumb','soot','pink','puff','violet','star','milk','toast','sprout','moss',
+ 'cloud','peach','mint','coral','clover','snow','dew','tangerine','night','opal',
+ 'linen','cookie','puddle','breeze','honey','ash','bubble','petal','sesame','cocoa',
+ 'lemon','lavender','seafoam','chestnut','lily','butterfly','sugar','mushroom','aurora','comet',
+ 'lullaby','ripple','flame','pearl','dandelion','mist','ribbon','acorn','echo','rainbow'
+];
+for(const d of DUSTS)d.dexNo=String(catalogIds.indexOf(d.id)+1).padStart(2,'0');
+DUSTS.sort((a,b)=>a.dexNo-b.dexNo);
 // Lv.2부터 Lv.6까지 순서대로 열립니다.
 export const STORIES = SKY_STORIES;

@@ -668,34 +668,21 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #skyShelf .inventory-shelf > .detail-link {display:flex;margin-inline-start:auto}
 #main #collectionPanel .sky-unread > .chapter-list-row {width:100%;text-align:start}
 
-/* 한 별의 세 항로는 같은 행에 둔다. */
+#main .album-letters {max-width:44rem;margin-inline:auto}
 #postcardResults .postcard-book {
- width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;
- text-align:start;font-size:var(--text-label);line-height:var(--line-height-140);
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-related);
 }
-#postcardResults .postcard-book th {
- overflow-wrap:anywhere;word-break:keep-all;font-weight:var(--type-weight-medium);
-}
-#postcardResults .postcard-book thead th {
- position:sticky;top:0;z-index:1;background:var(--color-surface-panel);
- padding:var(--space-related) 0;text-align:center;
- font-size:var(--type-metadata);color:var(--color-text-primary);
-}
-#postcardResults .postcard-book th:first-child {text-align:start;width:21%}
-#postcardResults .postcard-book small {display:block;font-size:var(--type-metadata);color:var(--color-text-secondary)}
-#postcardResults .postcard-book tbody th {padding-inline-end:var(--space-caption)}
-#postcardResults .postcard-book td {padding:var(--space-caption)}
 #main #collectionPanel .postcard-book .mini-postcard {
- width:100%;height:clamp(3.25rem,15vw,4.5rem);aspect-ratio:auto;
- display:flex;align-items:center;justify-content:flex-end;padding:var(--space-caption);
- scroll-margin-block:6rem;
+ width:100%;aspect-ratio:auto;grid-template-rows:2.25rem auto;
+ padding:var(--space-related);scroll-margin-block:6rem;
 }
 #main #collectionPanel .postcard-book .postcard-stamp {
- width:var(--size-reading-target);height:var(--size-reading-target);align-self:center;
+ width:2.25rem;height:2.25rem;
 }
-#main #collectionPanel .postcard-book .is-missing .postcard-stamp {
- width:40%;max-width:2rem;aspect-ratio:1;height:auto;align-self:flex-start;
+#main #collectionPanel .postcard-book .is-missing .postcard-stamp {opacity:1}
+#main #collectionPanel .postcard-book .mini-postcard small {font-variant-numeric:tabular-nums}
+#main #collectionPanel .postcard-book .mini-postcard b {font-size:var(--type-metadata)}
+@media(max-width:360px){
+ #main #collectionPanel .postcard-book .mini-postcard {padding:var(--space-caption)}
 }
-
-#main .album-letters {max-width:44rem;margin-inline:auto}
-#postcardResults .postcard-book thead th:first-child {padding-inline-start:var(--space-caption)}
+#main #collectionPanel .postcard-book .is-missing .postcard-stamp .dust-art {inset:6%}

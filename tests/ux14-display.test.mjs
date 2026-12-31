@@ -77,7 +77,7 @@ test('UX 14-3 상점 분류 탭은 스크롤해도 위에 고정되고 새 스�
 
 test('T-23 별 도감은 만난 별과 미발견 별을 같은 칸에 번호순으로 섞고, 휴대폰에서 네 칸으로 보여 준다',()=>{
  const ctx={
-  DUSTS:[1,2,3,4].map(n=>({id:'s'+n,name:'별'+n})),state:{collectionBook:{target:'s1'},dusts:[{id:'s2',xp:3},{id:'s2',xp:1},{id:'s4',xp:0}]},
+  DUSTS:[1,2,3,4].map(n=>({id:'s'+n,name:'별'+n,dexNo:'0'+n})),state:{collectionBook:{target:'s1'},dusts:[{id:'s2',xp:3},{id:'s2',xp:1},{id:'s4',xp:0}]},
   knownDust:(_,id)=>id==='s2'||id==='s4',completedSpecies:(_,id)=>id==='s4',stage:x=>x,level:x=>x,
   dustArt:(id,_,cls)=>`[${id}${cls}]`,uiIcon:n=>`<${n}>`,completionLabel:()=>'성장 완료',displayCopy:x=>x,tripCopy:x=>x,departedSpecies:()=>new Set(['s4'])
  };

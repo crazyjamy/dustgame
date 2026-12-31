@@ -3,31 +3,23 @@ import assert from 'node:assert/strict';
 import {createState, mix, finishMix, restore} from '../web/dust-engine.mjs';
 import {DUSTS} from '../web/dust-data.mjs';
 import {english} from '../web/english.mjs';
-import {discoveryNote,meetingSpots,welcomeGuests,welcomeText} from '../web/star-welcome.mjs';
+import {discoveryNote,meetingSpots,welcomeGuests,repeatNote} from '../web/star-welcome.mjs';
 
 function birth(state,group,essence) {
   const now=Date.now();
   assert.ok(mix(state,{group,rarity:'common',essence},now).ok);
   return finishMix(state,now+1500).dust;
 }
-function show(state,dust,first,english=false) {
-  return welcomeText(state,dust,first,(ko,en)=>english?en:ko);
-}
-
-test('welcome distinguishes discovery, duplicate and rediscovery without a new save field',()=>{
-  const s=createState();
-  const other=birth(s,'pop','spark');
-  assert.match(show(s,other,true).progress,/첫 발견 · 도감 2\/50/);
-  assert.match(show(s,other,false).progress,/다시 만난 별/);
-  const child=birth(s,'daily','moon');
-  const snapshot=structuredClone(s);
-  const {progress,location}=show(s,child,false);
-  assert.match(progress,/같은 종 2마리 · 도감 2\/50/);
-  assert.match(location,/골드 생산 멈춤/);
-  assert.equal(show(s,other,true).location,'');
-  assert.match(show(s,child,false,true).progress,/2 of this kind · Collection 2\/50/);
-  assert.deepEqual(s,snapshot);
-  assert.equal(restore(JSON.stringify(s)).dusts[2].stored,true);
+test('repeat welcomes show the individual and count without discovery progress or save changes',()=>{
+ const s=createState(),other=birth(s,'pop','spark');
+ assert.match(repeatNote(s,other,ko=>ko,x=>x),/로제타 #2.*다시 만난 별/);
+ const child=birth(s,'daily','moon'),snapshot=structuredClone(s);
+ const note=repeatNote(s,child,ko=>ko,x=>x);
+ assert.match(note,/솔라 #3.*같은 종 2마리/);
+ assert.doesNotMatch(note,/도감|첫 발견|discovery-meter/);
+ assert.match(repeatNote(s,child,(_,en)=>en,english),/Sola #3.*2 of this kind/);
+ assert.deepEqual(s,snapshot);
+ assert.equal(restore(JSON.stringify(s)).dusts[2].stored,true);
 });
 
 test('welcome selects nearest resident and excludes away, stored and other zones',()=>{

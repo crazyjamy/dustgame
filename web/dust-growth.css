@@ -1289,7 +1289,6 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 .visit-words{position:absolute;width:max-content;max-width:calc(100% - 12px);display:grid;justify-items:center;gap:var(--space-caption);text-align:center;text-wrap:balance;color:var(--color-text-primary);text-shadow:0 1px 4px var(--color-surface);background:color-mix(in srgb,var(--color-surface) 78%,transparent);padding:var(--space-related) var(--space-panel);border-radius:var(--radius-card)}
 .visit-words strong{font-size:var(--text-body)}
 .visit-words small{font-size:var(--type-metadata);color:var(--color-text-reading)}
-#main .visit-words :is(#visitNext,#visitStored)[hidden]{display:none}
 .visit-words button{pointer-events:auto}
 
 /* A crowded star says one line while it steps aside. */
@@ -1390,6 +1389,8 @@ html .dust-room .room-fairy > .comet-moa[data-gesture] :is(.fairy-pose,.fairy-at
 /* Merge on the existing sky, reserving space for the decision below it. */
 #skyMerge{position:fixed;inset:0;z-index:110;pointer-events:none;color:var(--color-text-primary)}
 .merge-tray{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,32rem);max-height:max(46dvh,17.5rem);overflow:auto;overscroll-behavior:contain;pointer-events:auto;display:grid;gap:var(--space-action);padding:var(--space-panel);padding-bottom:calc(var(--space-panel) + env(safe-area-inset-bottom));background:var(--color-surface-panel);border-radius:var(--radius-card) var(--radius-card) var(--radius-flat) var(--radius-flat);word-break:keep-all;overflow-wrap:anywhere}
+/* Leave space for the storage label and both memories on short screens. */
+.merge-tray:has([data-commit-merge]){max-height:min(65dvh,max(46dvh,21rem))}
 .merge-tray>b,.sky-merge-row>b{font-size:var(--type-item-title);line-height:var(--line-height-145)}
 .merge-tray small{font-size:var(--text-meta);line-height:var(--line-height-150)}
 .sky-merge-options{display:grid;gap:var(--space-related)}
@@ -1525,14 +1526,17 @@ html:not(.reduce-motion) .galaxy-sky:has(+ .app-shell .one-sky:not([data-wide]))
 .dust-room .room-dust .dust-art > svg { scale: var(--home-star-scale); }
 .room-playfield.touch-focus .room-dust[data-touch-phase] .dust-art > svg { scale: 1; }
 
-/* First encounters share the room welcome and its existing actions. */
-#main .first-discovery .visit-words {
+/* Keep every welcome anchored before and after the greeting. */
+#main .sky-visit .visit-words {
  inset:var(--space-panel) 0 auto;margin-inline:auto;pointer-events:auto;max-height:calc(100% - 2 * var(--space-panel));overflow-y:auto;
  width:17rem;box-sizing:border-box;gap:var(--space-caption);
  padding:var(--space-action) var(--space-panel);
+ line-height:var(--line-height-145);word-break:keep-all;overflow-wrap:anywhere;
+ background:var(--color-surface);
+}
+#main .first-discovery .visit-words {
  background:linear-gradient(150deg,color-mix(in srgb,var(--color-primary) 10%,var(--color-surface)),var(--color-surface));
  border:1px solid color-mix(in srgb,var(--color-reward) 35%,transparent);
- line-height:var(--line-height-145);word-break:keep-all;overflow-wrap:anywhere;
 }
 #main .first-discovery .discovery-label {
  display:flex;align-items:center;gap:var(--space-caption);color:var(--color-reward);
@@ -1548,4 +1552,4 @@ html:not(.reduce-motion) .galaxy-sky:has(+ .app-shell .one-sky:not([data-wide]))
 #main .discovery-meter b {color:var(--color-reward);font-variant-numeric:tabular-nums}
 #main .discovery-track {flex:1;height:4px;border-radius:var(--radius-field);background:var(--color-border-subtle)}
 #main .discovery-track span {display:block;height:100%;background:var(--color-reward);border-radius:inherit;transform-origin:left}
-#main #visitMeet {min-height:var(--size-reading-target);margin:0;color:var(--color-primary)}
+#main .sky-visit .detail-link {min-height:var(--size-reading-target);margin:0;color:var(--color-primary)}

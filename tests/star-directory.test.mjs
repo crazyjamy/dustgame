@@ -49,7 +49,9 @@ test('local pickup leaves other spaces to Moa and preserves capped and uncapped 
   assert.equal(first.uid,2);assert.equal(nextRoomReward(visibleDrops(s),1).uid,2);
   const one=collectGold(s,first.uid,now);
   assert.ok(one.ok);assert.ok(goldReady(s,s.dusts[0],now));
-  assert.ok(collectAllGold(s,now).ok);assert.equal(collectAllGold(s,now).ok,false);
+  const rest=collectAllGold(s,now);
+  assert.deepEqual(rest.contributors,s.dusts.filter(d=>d.uid!==first.uid).map(d=>d.uid));
+  assert.deepEqual(collectAllGold(s,now).contributors,[]);
   const all=collectAllGold(batch,now);
   assert.equal(all.bonus>0,level<100);
   assert.equal(s.gold,batch.gold);assert.equal(s.sparkles,batch.sparkles);

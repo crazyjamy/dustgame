@@ -8,9 +8,22 @@ import {DUSTS} from './dust-data.mjs?v=galaxy-stories-100-20261213';
 const gate=motionGate();
 export const stopLiveMotion=()=>gate.stop();
 export const liveMotionKind=()=>gate.current?.kind;
+// One interruptible idle slot covers every contributor, each with its own end time.
+const pickups=new Map();
+function beginPickup(host,clean){
+ if(!pickups.size&&!gate.begin('idle',()=>{
+  for(const cancel of pickups.values())cancel();
+ }))return null;
+ pickups.set(host,clean);
+ const group=gate.current;
+ return ()=>{
+  pickups.delete(host);
+  if(!pickups.size)gate.end(group);
+ };
+}
 // A floor pickup is a quiet, interruptible acknowledgement, never a pet or gift.
 export function playDropThanks(host,d,motion,still){
- if(!host?.isConnected||gate.current||host.dataset.dust!==String(d.uid))return false;
+ if(!host?.isConnected||(gate.current&&!pickups.size)||pickups.has(host)||host.dataset.dust!==String(d.uid))return false;
  const duration=still?700:Math.round(motion.duration*.72);
  if(d.xp>=4)return playLiveMotion(host,d,'idle','happy',still,false,{pickup:motion,duration});
  // Young stars keep their own eye paths and silhouette.
@@ -19,15 +32,16 @@ export function playDropThanks(host,d,motion,still){
   clearTimeout(timer);
   tilt?.cancel();
   host.classList.remove('drop-thanks');
-  gate.end(token);
+  finish();
  };
- const token=gate.begin('idle',clean);
+ const finish=beginPickup(host,clean);
+ if(!finish)return false;
  host.classList.add('drop-thanks');
  timer=setTimeout(clean,duration);
  if(!still){
   const angle=d.xp<2?2:4;
   tilt=host.querySelector('.dust-art')?.animate?.(
-   [{rotate:'0deg'},{rotate:angle+'deg',offset:.45},{rotate:'0deg'}],{duration,easing:'ease-in-out'});
+   [{rotate:'0deg',translate:'0 0'},{rotate:angle+'deg',translate:'0 -5px',offset:.45},{rotate:'0deg',translate:'0 0'}],{duration,easing:'ease-in-out'});
  }
  return true;
 }
@@ -46,8 +60,8 @@ export function playLiveMotion(host,d,kind,emotion,reduced=false,preferred=false
  const plan=kind==='gift'?giftMotion(d.id,preferred,reduced):emotionMotion(d.id,emotion,reduced,custom?roomGain(rank):1);
  const wasDisabled=host.disabled;
  let raf=0,animation,renderer,light,timer=0,token,done=false;
- const clean=()=>{if(done)return;done=true;cancelAnimationFrame(raf);clearTimeout(timer);animation?.cancel();light?.remove();renderer?.reset();gaze.querySelector('.gift-expression')?.remove();host.classList.remove('live-emotion','neighbor-reply','drop-thanks');if(kind==='gift'&&host.tagName==='BUTTON')host.disabled=wasDisabled;gate.end(token);};
- token=gate.begin(kind,clean);if(!token)return false;
+ const clean=()=>{if(done)return;done=true;cancelAnimationFrame(raf);clearTimeout(timer);animation?.cancel();light?.remove();renderer?.reset();gaze.querySelector('.gift-expression')?.remove();host.classList.remove('live-emotion','neighbor-reply','drop-thanks');if(kind==='gift'&&host.tagName==='BUTTON')host.disabled=wasDisabled;if(touch?.pickup)token();else gate.end(token);};
+ token=touch?.pickup?beginPickup(host,clean):gate.begin(kind,clean);if(!token)return false;
  try{
  // Read the art size before mounting the temporary SVG paths.
  const small=custom&&gaze.ownerSVGElement.clientWidth<=34;

@@ -2948,7 +2948,7 @@ async function earnGold(uid=null,source=null,event){
  $('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);
  $('#sparkles').textContent=walletCount(state.sparkles);
  if(uid===null)guides.signal('gold',performance.now());
- else if(state.tempo&&source)thankForDrop(source,uid);
+ if(source)thankForDrop(source,uid===null?r.contributors:[uid]);
  const rewards=[['gold',r.amount]];
  if(r.sparkles)rewards.push(['sparkle',r.sparkles]);
  const displayed=page==='room'&&showCurrencyGain(source,rewards,event);
@@ -3850,11 +3850,6 @@ function paintPickups(layer,layout,ready,gold,drops){
   previous.delete(key);
   const parent=group.slot||layer;
   if(button.parentNode!==parent)parent.append(button);
-  const owner=isGold?d:state.dusts.find(star=>star.uid===d.uid);
-  const name=group.named?displayCopy(owner?dustName(owner):getDust(d.dustId).name):'';
-  if(name){
-   if(button.dataset.owner!==name)button.dataset.owner=name;
-  }else if(button.hasAttribute('data-owner'))delete button.dataset.owner;
   if(group.left!==undefined){
    if(button.style.left!==group.left)button.style.left=group.left;
    if(button.style.top!==group.top)button.style.top=group.top;
@@ -4645,7 +4640,6 @@ function placeRoomPickups(production=null){
   for(const group of groups){
    const {anchor}=group;
    group.slot=group.attached&&anchor.slot;
-   group.named=group.uids.length>1||Math.hypot(group.x-anchor.x,group.y-anchor.y)>82;
    group.left=group.slot?'calc(50% + '+(group.x-anchor.x)+'px)':(group.x-box.left)+'px';
    group.top=group.slot?'calc(50% + '+(group.y-anchor.y)+'px)':(group.y-box.top)+'px';
   }
@@ -4653,7 +4647,7 @@ function placeRoomPickups(production=null){
   const [x,y]=pickupSpot(box,blockers,{size});
   layer.style.setProperty('--pickup-x',x+'%');
   layer.style.setProperty('--pickup-y',y+'%');
-  groups=[{kind:'gold',named:true,uids:gold.map(d=>d.uid)},{kind:'sparkle',named:true,uids:drops.map(d=>d.uid)}];
+  groups=[{kind:'gold',uids:gold.map(d=>d.uid)},{kind:'sparkle',uids:drops.map(d=>d.uid)}];
  }
  const layout={groups,gold:new Set(gold.map(d=>d.uid)),sparkle:new Set(drops.map(d=>d.uid))};
  pickupLayouts.set(layer,layout);
@@ -5079,23 +5073,25 @@ function syncDailySparkleButtons(){
  for(const drop of drops.values())layer.insertAdjacentHTML('beforeend',dailySparkleButton(drop));
 
 }
-function thankForDrop(button,uid){
+function thankForDrop(source,uids){
  if(page!=='room'||document.hidden||placementMode||roomDrag||!userPrefs.visualEffects||
-    liveMotionKind()||!$('#modal').classList.contains('hidden'))return;
- const field=button.closest('.room-playfield');
+    !$('#modal').classList.contains('hidden'))return;
+ const field=source.closest('.room-playfield');
  if(!field?.isConnected||field.classList.contains('touch-focus'))return;
- const host=field.querySelector('.room-dust[data-dust="'+uid+'"]');
- if(!host||host.matches('.rubbing,.happy,.press-pending,.moving-item,.live-emotion,[data-touch-phase]')||
-    host.querySelector('[data-pet-motion]'))return;
- const d=state.dusts.find(star=>star.uid===uid);
- if(!d||d.stored||isAway(state,uid)||starZone(d)!==currentZone(state))return;
- const a=host.getBoundingClientRect(),b=button.getBoundingClientRect();
- const dock=field.querySelector('.care-dock')?.getBoundingClientRect();
- if(!a.width||!a.height||a.bottom<=0||a.top>=innerHeight||a.right<=0||a.left>=innerWidth||
-    (dock&&a.bottom>dock.top&&a.left<dock.right&&a.right>dock.left))return;
- const direction=b.left+b.width/2>=a.left+a.width/2?1:-1;
- const motion=neighborMotion(d,direction,!!field.closest('.dense-life'));
- playDropThanks(host,d,motion,reduced.matches);
+ const b=source.getBoundingClientRect(),dock=field.querySelector('.care-dock')?.getBoundingClientRect();
+ const owners=new Set(uids),replies=[],dense=!!field.closest('.dense-life');
+ for(const d of state.dusts){
+  if(!owners.has(d.uid)||d.stored||isAway(state,d.uid)||starZone(d)!==currentZone(state))continue;
+  const host=field.querySelector('.room-dust[data-dust="'+d.uid+'"]');
+  if(!host||host.matches('.rubbing,.happy,.press-pending,.moving-item,.live-emotion,[data-touch-phase]')||
+     host.querySelector('[data-pet-motion]'))continue;
+  const a=host.getBoundingClientRect();
+  if(!a.width||!a.height||a.bottom<=0||a.top>=innerHeight||a.right<=0||a.left>=innerWidth||
+     (dock&&a.bottom>dock.top&&a.left<dock.right&&a.right>dock.left))continue;
+  const direction=b.left+b.width/2>=a.left+a.width/2?1:-1;
+  replies.push({host,d,motion:neighborMotion(d,direction,dense)});
+ }
+ for(const {host,d,motion} of replies)playDropThanks(host,d,motion,reduced.matches);
 }
 async function earnDailySparkle(button,event){
  if(placementMode)return;
@@ -5106,7 +5102,7 @@ async function earnDailySparkle(button,event){
  $('#sparkles').textContent=walletCount(state.sparkles);
  const displayed=showCurrencyGain(button,[['sparkle',result.amount]],event);
  // Read the original button before a shared queue switches to its next UID.
- thankForDrop(button,result.drop.uid);
+ thankForDrop(button,[result.drop.uid]);
  syncDailySparkleButtons();
  updateGoalUI();
  sounds.play('gold');
@@ -5130,6 +5126,7 @@ async function updateDailySparkleUI(){
  if(auto.amount){
   $('#sparkles').textContent=walletCount(state.sparkles);
   updateGoalUI();
+  thankForDrop(layer,auto.contributors);
   toast('유리병이 반짝이 '+auto.amount+'개를 모았어요.','sparkle');
  }
  if(created.length||auto.amount)syncDailySparkleButtons();

@@ -74,7 +74,7 @@ for(const name of ['gold','drop','journal'])test(name+' rolls back on quota fail
  const {tab,read}=fixture(),t=tab(),start=read();
  let removed=false;
  const gift={dataset:{journalSparkle:JSON.stringify(start.dailySparkles.drops.map(d=>[d.uid,d.day]))},closest:()=>({remove(){removed=true;}})};
- const run=()=>name==='gold'?t.earnGold(1):name==='drop'?t.earnDailySparkle(button):t.claimJournalGifts(gift);
+ const run=()=>name==='gold'?t.earnGold(1,button):name==='drop'?t.earnDailySparkle(button):t.claimJournalGifts(gift);
  t.fail=true;
  const first=run();
  assert.equal(t.committing,true);assert.equal(await t.save(),false);
@@ -85,7 +85,7 @@ for(const name of ['gold','drop','journal'])test(name+' rolls back on quota fail
  t.fail=false;await run();
  if(name==='gold')assert.ok(read().gold>start.gold);
  else assert.equal(read().sparkles,start.sparkles+1);
- assert.equal(t.thanks,name==='drop'?1:undefined);
+ assert.equal(String(t.thanks),name==='journal'?'undefined':'1');
  assert.equal(t.sound,true);assert.equal(removed,name==='journal');
 });
 
@@ -93,17 +93,20 @@ test('Moa responds once to a saved batch, never to singles, empty batches or fai
  const {tab,read}=fixture(true);
  const failed=tab(),before=read();
  failed.fail=true;
- await failed.earnGold();
+ await failed.earnGold(null,button);
+ assert.equal(failed.thanks,undefined);
  assert.equal(failed.events,undefined);
  assert.equal(failed.state.fairyVisits,undefined);
  assert.deepEqual(read(),before);
  const t=tab();
- await t.earnGold();
+ await t.earnGold(null,button);
+ assert.deepEqual(t.thanks,[1]);
  assert.deepEqual(t.events,['gold']);
  const saved=read();
  assert.ok(saved.gold>before.gold);
  assert.equal(saved.fairyVisits.fairy.count,1);
- await t.earnGold();
+ await t.earnGold(null,button);
+ assert.deepEqual(t.thanks,[1]);
  assert.deepEqual(t.events,['gold']);
  assert.deepEqual(read(),saved);
  const single=fixture(true).tab();

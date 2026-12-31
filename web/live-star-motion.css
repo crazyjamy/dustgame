@@ -114,15 +114,6 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 }
 .care-mode #dailySparkleDrops > .gold-bubble { left:calc(var(--pickup-x,50%) - 32px); }
 .care-mode #dailySparkleDrops > .daily-sparkle { left:calc(var(--pickup-x,50%) + 32px); }
-.care-mode [data-pickup-key][data-owner]::after {
- content:attr(data-owner);position:absolute;bottom:0;left:50%;translate:-50% 0;
- background:var(--color-scrim);color:var(--color-text-primary);border-radius:var(--radius-pill);
- font-size:var(--text-caption);line-height:var(--line-height-130);padding:0 var(--space-caption);max-width:44px;
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;
-}
-.care-mode [data-pickup-key][data-owner] svg {margin-bottom:var(--space-related)}
-.care-mode [data-pickup-key].paired-owner[data-owner]::after {left:calc(50% + 26px);max-width:88px}
-.care-mode .paired-icon[data-owner]::after {display:none}
 .app-shell .care-mode .room-dust.pickup-space.selected:not([data-speech-below="true"]) .life-bubble:not(:empty) {
  bottom:calc(50% + 88px);
 }

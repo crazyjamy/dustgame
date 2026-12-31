@@ -108,6 +108,14 @@ test('a young drop owner yields to touch, keeps its own face and respects the ac
   assert.equal(liveMotionKind(),'idle');
   assert.ok(host.classList.contains('drop-thanks'));
   assert.equal(playDropThanks(host,d,motion,false),false);
+  const other=node('BUTTON');
+  other.isConnected=true;
+  other.dataset={dust:'18'};
+  assert.ok(playDropThanks(other,{...d,uid:18},motion,true));
+  assert.ok(host.classList.contains('drop-thanks'));
+  assert.ok(other.classList.contains('drop-thanks'));
+  stopLiveMotion();
+  assert.equal(other.classList.contains('drop-thanks'),false);
   stopLiveMotion();
   assert.equal(host.classList.contains('drop-thanks'),false);
   assert.equal(liveMotionKind(),undefined);

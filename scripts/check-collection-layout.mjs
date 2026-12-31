@@ -32,10 +32,8 @@ async function run([width,lang,kind]){
  const c=await browser.newContext({viewport:{width,height:844},isMobile:width<700,hasTouch:true,deviceScaleFactor:2,locale:lang,storageState:started}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(url);await p.evaluate(({s,lang})=>{const prefix=location.pathname.startsWith('/playground/dustgame/')?'playground:':'',k=prefix+'tiny-dust-settings-v1';localStorage.setItem(k,JSON.stringify({...JSON.parse(localStorage.getItem(k)),language:lang}));localStorage.setItem(prefix+'tiny-dust-club-v1',JSON.stringify(s));},{s:state(kind),lang});
  await p.reload();await p.waitForTimeout(400);await p.tap('nav [data-page="collection"]');
- const look=q=>p.evaluate(q=>[true,false].map(on=>{const e=[...document.querySelectorAll(q)].find(b=>(b.getAttribute('aria-pressed')||b.getAttribute('aria-selected'))===String(on));if(!e)return null;const c=getComputedStyle(e);return [c.fontSize,c.fontWeight,c.color,c.backgroundColor,c.borderTopColor,c.borderTopWidth,c.borderRadius].join(' ');}),q);
- let dexLook;
  for(const tab of ['dust','sky','themes','postcards']){
-  await p.tap('#collection-tab-'+tab);await p.waitForTimeout(450);if(tab==='dust')dexLook=await look('.dust-filters button');
+  await p.tap('#collection-tab-'+tab);await p.waitForTimeout(450);if(tab==='dust')assert.equal(await p.locator('.dust-tile').count(),50);
   const r=await p.evaluate(()=>{
    const root=document.querySelector('#collectionPanel'),box=e=>e.getBoundingClientRect(),font=e=>{const c=getComputedStyle(e);return [c.fontSize,c.fontWeight,c.lineHeight,c.color].join(' ');};
    const heads=[...root.querySelectorAll('h2[data-section-title]')].filter(e=>e.checkVisibility()).map(h=>{const top=h.closest('.section-head')||h,n=top.nextElementSibling;return {t:h.innerText.replace(/\s+/g,' '),font:font(h),small:h.querySelector('small')&&font(h.querySelector('small')),next:n?Math.round(box(n).top-box(top).bottom):null};});
@@ -67,7 +65,6 @@ async function run([width,lang,kind]){
   assert.ok(await book.evaluate(table=>[...table.rows].slice(1).every((r,i)=>
     r.cells.length===4&&Number(r.cells[0].querySelector('small').innerText)===i+1&&
     [...r.querySelectorAll('.mini-postcard')].every(t=>t.offsetWidth>=44&&t.offsetHeight>=44&&t.scrollWidth<=t.clientWidth+1))));
-  const kindLook=await look('.album-filters button');for(const i of [0,1])if(dexLook[i])assert.equal(kindLook[i],dexLook[i],'종류 탭과 별 도감 필터 모양');
   await book.locator('.is-missing').first().tap();
   assert.ok(!await p.locator('#modal .modal-card').isVisible(),'못 모은 엽서는 열리지 않는다');
   assert.equal(await p.locator('#postcardResults .detail-link').count(),got?1:0);

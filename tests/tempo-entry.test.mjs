@@ -15,12 +15,14 @@ test('public launch starts apart from both prior saves, then shares one stable k
 test('development, practice and other sites never open the public launch save',()=>{
  for(const path of ['/other/?tempo=E','/dustgame-other/','https://example.org/dustgame/?tempo=E'])assert.equal(check(path,false,false),'');
  assert.equal(check('/playground/dustgame/',true,false),'');
- assert.equal(check('/playground/dustgame/?tempo=E',true,false),':E');
+ assert.equal(check('/playground/dustgame/?tempo=E',true,false),'');
  assert.equal(check('/playground/dustgame/?tempo=E',true,true),'');
 });
 test('retire public tempo links without navigating or changing other URL state',()=>{
  const old=new URL('?tempo=E&lang=en#room',root);
  assert.equal(canonicalGameUrl(old,check(old,false,false)).href,root+'?lang=en#room');
  assert.equal(canonicalGameUrl(new URL(root),check('',false,false)),null);
- assert.equal(canonicalGameUrl(old,':E'),null);
+ const dev=new URL('/playground/dustgame/?tempo=E&lang=en#room',root);
+ assert.equal(canonicalGameUrl(dev,'',true).href,dev.origin+'/playground/dustgame/?lang=en#room');
+ assert.equal(canonicalGameUrl(dev,'',false),null);
 });

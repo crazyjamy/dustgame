@@ -100,7 +100,7 @@ test('comparison UI uses shared table/card roles and real localized values',()=>
 });
 test('comparison UI routes via the existing DEV-only storage and scene switch',()=>{
  const ui=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
- assert.match(ui,/function gameStorage\(\)\{\s*if\(!tempoEnabled\)return previewEnabled\?sessionStorage:localStorage;/);
+ assert.match(ui,/function gameStorage\(\)\{\s*if\(!tempoSuffix\)return previewEnabled\?sessionStorage:localStorage;/);
  assert.match(ui,/const dev=previewEnabled\?await import\(/);
  assert.match(ui,/function startScene\(input\)\{\s*if\(!previewEnabled\)return;/);
  assert.match(ui,/gameStorage\(\)\.setItem\(KEY,serialized\)/);

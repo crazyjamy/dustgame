@@ -94,7 +94,9 @@ async function check([name,width,language='ko',nickname='']){
    }
    assert.ok(await craft.evaluate(el=>el.offsetHeight>=48));
    await craft.click();
-   await p.waitForSelector('.return-design [role=status]');
+   await p.waitForSelector('.return-design .return-ticket[role=status] .return-stamp');
+   assert.equal(await craft.count(),0);
+   assert.match(await p.innerText('.return-ticket'),name==='fast'?/은하계에 놓았어요[\s\S]*제작 완료/:/Saved in storage[\s\S]*Crafted/);
    if(name==='fast')await p.locator('#toast.show').waitFor({state:'hidden'});
    await p.waitForTimeout(350);
    if(dir)await p.screenshot({path:`${dir}/${name}-crafted.png`});

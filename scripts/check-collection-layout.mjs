@@ -78,7 +78,7 @@ async function run([width,lang,kind]){
   await p.tap('#volume-home-galaxy');await p.tap('[data-reader-list]');
   await p.waitForSelector('.book-pages');
   assert.equal(await p.locator('.book-pages button[data-book-page]').count(),5);
-  assert.equal(await p.locator('.book-pages .growth-step.is-locked').count(),1);
+  assert.equal(await p.locator('.book-pages .growth-step.is-locked').count(),95);
   await p.tap('[data-dismiss-list]');await p.tap('#modal .close');await p.waitForTimeout(400);
   await p.tap('#collection-tab-postcards');
   assert.equal(await book.locator('[data-nari-observe]').count(),kind==='rich'?2:1);

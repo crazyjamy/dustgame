@@ -148,6 +148,7 @@
   /* Collectible rewards and new discoveries share one status palette. */
   --color-benefit: var(--color-on-tertiary-container);
   --color-benefit-surface: var(--color-tertiary-container);
+  --color-pickup-heart: #ff95b6;
   --color-reward: var(--color-brand-secondary);
   --color-reward-hover: var(--color-currency-gold-hover);
   --color-reward-pressed: var(--color-currency-gold-pressed);

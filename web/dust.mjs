@@ -32,8 +32,7 @@ import {storyEmotion,socialEmotion} from './story-emotions.mjs?v=public-growth35
 import {createIdleRotation,quietInteraction} from './star-emotion-policy.mjs?v=public-growth35-20261215';
 import {emotionFor,eligibleEmotion} from './star-emotion-policy.mjs?v=public-growth35-20261215';
 import {touchRoomStar,cancelRoomTouch,cancelNeighbor} from './room-touch.mjs?v=public-growth35-20261215';
-import {neighborMotion} from './room-neighbor.mjs?v=public-growth35-20261215';
-import {playDropThanks,playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs?v=public-growth35-20261215';
+import {pickupMotion,playDropThanks,playLiveMotion,stopLiveMotion,liveMotionKind} from './live-star-motion.mjs?v=public-growth35-20261215';
 import {giftStatus,giveStarGift,preferredMaterial,reserveWarning} from './star-gifts.mjs?v=public-growth35-20261215';
 import {giftVoices,giftVoicesEn} from './star-gift-voices.mjs?v=public-growth35-20261215';
 import {variants,variantLayer,selectedVariant,applyVariant} from './ornament-variants.mjs?v=public-growth35-20261215';
@@ -5093,7 +5092,7 @@ function thankForDrop(source,uids){
   if(!a.width||!a.height||a.bottom<=0||a.top>=innerHeight||a.right<=0||a.left>=innerWidth||
      (dock&&a.bottom>dock.top&&a.left<dock.right&&a.right>dock.left))continue;
   const direction=b.left+b.width/2>=a.left+a.width/2?1:-1;
-  replies.push({host,d,motion:neighborMotion(d,direction,dense)});
+  replies.push({host,d,motion:pickupMotion(d,direction,dense)});
  }
  for(const {host,d,motion} of replies)playDropThanks(host,d,motion,reduced.matches);
 }

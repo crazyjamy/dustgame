@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {playDropThanks,playLiveMotion,stopLiveMotion,liveMotionKind} from '../web/live-star-motion.mjs';
+import {pickupMotion,playDropThanks,playLiveMotion,stopLiveMotion,liveMotionKind} from '../web/live-star-motion.mjs';
 import {idleGiftFace,mountGiftFace} from '../web/gift-face-tween.mjs';
 import {DUSTS} from '../web/dust-data.mjs';
 import {PRIORITY,motionGate} from '../web/star-emotion-policy.mjs';
@@ -120,4 +120,21 @@ test('a young drop owner yields to touch, keeps its own face and respects the ac
   assert.equal(host.classList.contains('drop-thanks'),false);
   assert.equal(liveMotionKind(),undefined);
  }finally{stopLiveMotion()}
+});
+
+test('all 50 pickup faces hold a distinct smile or wink with visible cheeks, then release',()=>{
+ const expressions=new Set();
+ for(const d of DUSTS){
+  const base=idleGiftFace(d,4);
+  const motion=pickupMotion(d,1,false);
+  const peak=motion.sample(base,.48);
+  assert.equal(peak.opacity,1);
+  assert.ok(peak.face.blush>=.8,d.id);
+  assert.notDeepEqual(peak.face.eyes,base.eyes);
+  assert.deepEqual(motion.sample(base,.7),peak);
+  assert.equal(motion.sample(base,1).opacity,0);
+  assert.ok(motion.duration>=1300);
+  expressions.add(JSON.stringify(peak.face.eyes));
+ }
+ assert.ok(expressions.size>=5);
 });

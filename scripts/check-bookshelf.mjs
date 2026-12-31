@@ -49,7 +49,9 @@ try{
   assert.equal(await p.locator('.collection-record-tabs button').count(),4);
   assert.equal(await p.locator('button.shelf-book[data-volume]').count(),2);
   assert.equal(await p.locator('.shelf-book.is-missing').count(),161);
-  assert.match(await p.locator('.shelf-tools h2').innerText(),/2 \/ 163/);
+  assert.equal(await p.locator('#collection-tab-stories').innerText(),language==='ko'?'책장':'Bookshelf');
+  assert.equal(await p.locator('.shelf-tools h2,.is-missing .volume :is(b,small)').count(),0);
+  assert.match(await p.locator('.shelf-tools > small').innerText(),/2 \/ 163/);
   assert.equal(await p.locator('.shelf-tools [data-sky-collection]').count(),0);
   assert.equal(await p.locator('#continueBook').count(),0);
   const initial=await read();
@@ -98,7 +100,14 @@ try{
   await p.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[key,library()]);
   await p.reload();await shelf();await shot('shelf');
   assert.equal(await p.locator('.shelf-book').count(),163);
-  assert.equal(await p.locator('.shelf-book').evaluateAll(es=>es.filter(e=>e.offsetTop===es[0].offsetTop).length),width===1280?5:3);
+  assert.equal(await p.locator('.shelf-book').evaluateAll(es=>es.filter(e=>e.offsetTop===es[0].offsetTop).length),width===1280?5:width===320?2:3);
+  for(const tag of ['b','small'])assert.equal(await p.locator('.shelf-book .volume > '+tag).count(),163);
+  assert.ok(await p.locator('.volume-titled').evaluateAll(covers=>covers.every(c=>{
+   const title=c.querySelector('b'),count=c.querySelector('small');
+   return c.scrollHeight<=c.clientHeight+1&&title.scrollWidth<=title.clientWidth+1&&
+    title.getBoundingClientRect().bottom<=count.getBoundingClientRect().top+1&&
+    c.querySelector('.volume-art').clientHeight>0;
+  })));
   if(language==='en')assert.doesNotMatch(await p.locator('.bookshelf').innerText(),/[가-힣]/);
   if(width===320)await p.setViewportSize({width,height:500});
   const before=await read();

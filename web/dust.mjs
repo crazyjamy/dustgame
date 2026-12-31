@@ -733,7 +733,7 @@ function refreshMix(focusId=null){if(!mixDialogOpen||!$('#mixContent'))return;$(
 function renderMix(){return renderRoom();}
 function renderCollection(){
  const active=collectionTab==='sky'?'stories':collectionTab;
- const tabs=[['dust',tripCopy('별 도감','Stars')],['stories',tripCopy('이야기','Stories')],['postcards',tripCopy('엽서','Postcards')],['themes',tripCopy('수집','Sets')]];
+ const tabs=[['dust',tripCopy('별 도감','Stars')],['stories',tripCopy('책장','Bookshelf')],['postcards',tripCopy('엽서','Postcards')],['themes',tripCopy('수집','Sets')]];
  return `<div class="page-tabs collection-switch collection-record-tabs" role="tablist" aria-label="모은 기록">${tabs.map(([id,label])=>`<button id="collection-tab-${id}" role="tab" data-collection-tab="${id}" aria-selected="${active===id}" aria-controls="collectionPanel" tabindex="${active===id?0:-1}" class="${active===id?'active':''}">${label}</button>`).join('')}</div><section id="collectionPanel" role="tabpanel" tabindex="0" aria-labelledby="collection-tab-${active}">${collectionTab==='dust'?renderDustCollection():collectionTab==='themes'?renderThemes():collectionTab==='sky'?skyCollection():collectionTab==='stories'?bookshelf():renderPostcards()}</section>`;
 }
 
@@ -762,9 +762,9 @@ function bookImage(b){
  if(b.kind==='home')return b.id==='memory'?homecomingMobileArt():uiIcon('planet');
  return furnitureArt(b.id);
 }
-function bookCover(b,small=false){
+function bookCover(b,small=false,count=''){
  const tone=[...b.key].reduce((n,c)=>n+c.charCodeAt(0),0)%7;
- return `<span class="volume tone-${tone}${small?' volume-small':''}" aria-hidden="true"><span class="volume-art">${bookImage(b)}</span>${!small&&b.fresh?albumDot:''}</span>`;
+ return `<span class="volume tone-${tone}${small?' volume-small':count?' volume-titled':''}" aria-hidden="true"><span class="volume-art">${bookImage(b)}</span>${count?`<b>${esc(b.title)}</b><small>${count}</small>`:''}${!small&&b.fresh?albumDot:''}</span>`;
 }
 const bookPart=i=>tripCopy((i+1)+'편','Ch. '+(i+1));
 function shelfResults(books,slots=shelfSlots(books,tripCopy)){
@@ -775,7 +775,7 @@ function shelfResults(books,slots=shelfSlots(books,tripCopy)){
   const match=hits.length===1?bookPart(index)+' · '+displayCopy(b.rows[index].title):hits.length>1?tripCopy(hits.length+'편 일치',hits.length+' matches'):'';
   const count=b.kind==='journal'?tripCopy(b.count+'편',String(b.count)):b.count+' / '+b.rows.length;
   const label=[b.title,count,b.fresh&&tripCopy('새 이야기','New story'),match].filter(Boolean).join(' · ');
-  return `<button type="button" class="shelf-book" id="volume-${b.key}" data-volume="${b.key}" data-start="${hits.length===1?index:b.start}" aria-label="${esc(label)}">${bookCover(b)}<b>${esc(b.title)}</b><small>${count}</small>${match?`<span class="book-match">${esc(match)}</span>`:''}</button>`;
+  return `<button type="button" class="shelf-book" id="volume-${b.key}" data-volume="${b.key}" data-start="${hits.length===1?index:b.start}" aria-label="${esc(label)}">${bookCover(b,false,count)}${match?`<span class="book-match">${esc(match)}</span>`:''}</button>`;
  }).join('');
  const missing=shelfQuery.trim()?'':slots.missing.map(b=>{
   const label=tripCopy('책 수집 힌트','Book hint')+' · '+bookHintTitle(b);
@@ -829,7 +829,7 @@ function bookshelf(books=libraryBooks()){
  const t=tripCopy,slots=shelfSlots(books,t);
  const search=t('책 또는 회차 제목','Book or chapter title');
  const header=shelfSearching?`<div class="book-search" role="search"><input type="search" id="bookQuery" autocomplete="off" enterkeyhint="search" aria-label="${search}" placeholder="${search}" aria-controls="shelfResults" value="${esc(shelfQuery)}"><button class="text-button" data-book-search="close">${t('취소','Cancel')}</button></div>`:
-  `<div class="shelf-tools"><h2>${t('내 책장','Bookshelf')} <small>${slots.collected} / ${slots.total}${t('권','')}</small></h2>
+  `<div class="shelf-tools"><small>${slots.collected} / ${slots.total}${t('권',' books')}</small>
   ${books.length>=20?`<button class="text-button" data-book-search="open" aria-label="${t('책 찾기','Search books')}">${uiIcon('search')}</button>`:''}</div>`;
  return `<section class="bookshelf">${header}<div id="shelfResults">${shelfResults(books,slots)}</div></section>`;
 }
@@ -6411,7 +6411,7 @@ function skyShelfContent(){
  return calendarLead(today(),'collection')+monthly.archive(state,today(),shelfPage);
 }
 function skyCollection(){
- return `<div id="albumRecords" class="book-back"><button class="text-button detail-link" id="collection-tab-sky" data-collection-tab="stories">${uiIcon('previous')}${tripCopy('내 책장','Bookshelf')}</button></div>`+skyArchiveContent();
+ return `<div id="albumRecords" class="book-back"><button class="text-button detail-link" id="collection-tab-sky" data-collection-tab="stories">${uiIcon('previous')}${tripCopy('책장','Bookshelf')}</button></div>`+skyArchiveContent();
 }
 function skyArchiveContent(){
  const {notes,total}=observingNotebook(state);

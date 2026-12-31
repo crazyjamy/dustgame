@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {tempoSaveSuffix} from '../web/tempo-entry.mjs';
+import {tempoSaveSuffix,canonicalGameUrl} from '../web/tempo-entry.mjs';
 import {isPracticeHost} from '../web/practice-host.mjs';
 const root='https://crazyjamy.github.io/dustgame/';
 const check=(path,...args)=>tempoSaveSuffix(new URL(path,root),...args);
@@ -17,4 +17,10 @@ test('development, practice and other sites never open the public launch save',(
  assert.equal(check('/playground/dustgame/',true,false),'');
  assert.equal(check('/playground/dustgame/?tempo=E',true,false),':E');
  assert.equal(check('/playground/dustgame/?tempo=E',true,true),'');
+});
+test('retire public tempo links without navigating or changing other URL state',()=>{
+ const old=new URL('?tempo=E&lang=en#room',root);
+ assert.equal(canonicalGameUrl(old,check(old,false,false)).href,root+'?lang=en#room');
+ assert.equal(canonicalGameUrl(new URL(root),check('',false,false)),null);
+ assert.equal(canonicalGameUrl(old,':E'),null);
 });

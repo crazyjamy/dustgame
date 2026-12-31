@@ -60,7 +60,7 @@ test('E ordinary first and repeat, pending survives blocked arrival, no reroll o
  E.mix(s,E.getDust('crumb'),t);
  const paid=structuredClone(s.materials);
  while(s.dusts.length<22)s.dusts.push({...structuredClone(s.dusts[0]),uid:s.nextUid++,stored:s.dusts.length>=2});
- assert(!E.finishMix(s,t+10000));assert(s.pending);
+ s=copy(s,t+10000);assert(!E.finishMix(s,t+10000));assert(s.pending);
  s.dusts.pop();
  assert(E.finishMix(s,t+10001).dust.stored);
  assert.deepEqual(s.materials,paid);

@@ -1,4 +1,4 @@
-import {roomGain} from './room-star-growth.mjs?v=galaxy-stories-100-20261213';
+import {growthProfiles,roomGain} from './room-star-growth.mjs?v=galaxy-stories-100-20261213';
 import {usesRoomExpression,sampleRoomExpression,roomFrames,mountRoomLight,styleRoomFace} from './room-expression.mjs?v=galaxy-stories-100-20261213';
 import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
 import {motionGate} from './star-emotion-policy.mjs?v=galaxy-stories-100-20261213';
@@ -21,16 +21,34 @@ function beginPickup(host,clean){
   if(!pickups.size)gate.end(group);
  };
 }
+// Reuse the personality expressions, with a longer smile for small room portraits.
+export function pickupMotion(d,direction,dense){
+ const style=growthProfiles[d.id].style;
+ const emotion={joy:'delight',wink:'amused',blush:'shy',sleep:'grateful',content:'happy'}[style];
+ const plan=emotionMotion(d.id,emotion);
+ const face=plan.targetFace;
+ face.blush=style==='blush'?1:.8;
+ if(style==='wink')face.eyes[direction>0?0:1]=[direction>0?41:59,48,3,4,0];
+ const lift=(dense?.7:1)*(style==='joy'?13:style==='sleep'?5:9);
+ const frame=(offset,y,angle,scale)=>({offset,transform:`translateY(${lift*y}px) rotate(${direction*angle}deg) scale(${scale})`});
+ const frames=[frame(0,0,0,1),frame(.1,.2,0,.96),frame(.3,-1,style==='wink'?10:5,1.14),
+  frame(.51,-.48,-3,1.08),frame(.68,-.62,2,1.09),frame(1,0,0,1)];
+ plan.boundaries=[110,350,1090];
+ return {duration:plan.duration,frames,sample:(base,t)=>sampleGiftFace(plan,base,t*plan.duration)};
+}
 // A floor pickup is a quiet, interruptible acknowledgement, never a pet or gift.
 export function playDropThanks(host,d,motion,still){
  if(!host?.isConnected||(gate.current&&!pickups.size)||pickups.has(host)||host.dataset.dust!==String(d.uid))return false;
- const duration=still?700:Math.round(motion.duration*.72);
+ const duration=motion.duration;
  if(d.xp>=4)return playLiveMotion(host,d,'idle','happy',still,false,{pickup:motion,duration});
  // Young stars keep their own eye paths and silhouette.
  let timer,tilt;
+ const gaze=host.querySelector('.pet-gaze');
+ gaze?.insertAdjacentHTML('beforeend','<g class="pickup-cheeks" fill="#e76588" opacity=".85"><ellipse cx="36" cy="54" rx="5" ry="3"/><ellipse cx="64" cy="54" rx="5" ry="3"/></g>');
  const clean=()=>{
   clearTimeout(timer);
   tilt?.cancel();
+  gaze?.querySelector('.pickup-cheeks')?.remove();
   host.classList.remove('drop-thanks');
   finish();
  };
@@ -39,9 +57,7 @@ export function playDropThanks(host,d,motion,still){
  host.classList.add('drop-thanks');
  timer=setTimeout(clean,duration);
  if(!still){
-  const angle=d.xp<2?2:4;
-  tilt=host.querySelector('.dust-art')?.animate?.(
-   [{rotate:'0deg',translate:'0 0'},{rotate:angle+'deg',translate:'0 -5px',offset:.45},{rotate:'0deg',translate:'0 0'}],{duration,easing:'ease-in-out'});
+  tilt=host.querySelector('.dust-art')?.animate?.(motion.frames,{duration,easing:'ease-in-out'});
  }
  return true;
 }

@@ -233,3 +233,23 @@ html:not(.reduce-motion,.simple-effects) .room-dust.happy:not(.rubbing,.live-emo
 /* The youngest stars acknowledge a collected drop with their own smile. */
 .room-playfield .drop-thanks:not(.live-emotion) .star-eye :is(.eye-open,.eye-rest) {opacity:0!important;animation:none!important}
 .room-playfield .drop-thanks:not(.live-emotion) .star-eye .eye-smile {opacity:1!important}
+
+.room-playfield .room-dust.drop-thanks .hearts {
+ display:grid;place-items:center;top:4%;left:64%;opacity:1;
+ color:var(--color-pickup-heart);z-index:2;
+}
+.room-playfield .drop-thanks .hearts .ui-icon {width:22px;height:22px;fill:currentColor}
+.room-playfield .drop-thanks:not(.live-emotion) .base-mouth {opacity:0}
+.room-playfield .drop-thanks:not(.live-emotion) .reaction-mouth {opacity:1}
+.room-playfield .drop-thanks:not(.live-emotion) .eye-smile {stroke-width:3}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.reduce-motion,.simple-effects) .room-playfield .drop-thanks .hearts {
+  animation:pickup-heart var(--motion-heart-float) var(--motion-easing-settle) both;
+ }
+}
+@keyframes pickup-heart {
+ 0% {opacity:0;transform:translateY(6px) scale(.45)}
+ 18% {opacity:1;transform:translateY(-6px) scale(1.15)}
+ 35%,70% {opacity:1;transform:translateY(-9px) scale(1)}
+ 100% {opacity:0;transform:translateY(-17px) scale(.85)}
+}

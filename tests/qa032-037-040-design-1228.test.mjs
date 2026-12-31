@@ -9,10 +9,12 @@ const read=f=>readFileSync(new URL('../web/'+f,import.meta.url),'utf8');
 test('QA-032: the nickname submit button uses the large action role',()=>{
  assert.match(read('dust.mjs'),/<button class="button primary full action-large" type="submit">이 이름으로 부르기<\/button>/);
 });
-test('QA-037: pickup owner labels are written in the display language',()=>{
+test('QA-037: pickup owners remain accessible without visible name tags',()=>{
  const src=read('dust.mjs');
- assert.match(src,/const name=group\.named\?displayCopy\(owner\?dustName\(owner\):getDust\(d\.dustId\)\.name\):'';/);
- assert.match(read('live-star-motion.css'),/content:attr\(data-owner\)/);
+ assert.doesNotMatch(src,/dataset\.owner/);
+ assert.doesNotMatch(read('live-star-motion.css'),/attr\(data-owner\)/);
+ assert.ok(src.includes("dustName(d)+' · Collect '+amount+' gold'"));
+ assert.ok(src.includes("name+' · Collect sparkles +'"));
 });
 test('QA-038: furniture card names wrap and action labels never split a word',()=>{
  const css=read('galaxy-theme-4.css');

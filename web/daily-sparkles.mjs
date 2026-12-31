@@ -33,6 +33,6 @@ export function autoCollectDailySparkles(s,now=Date.now()){
  if(!interval){const changed=timer.jarAt!==0;timer.jarAt=0;return {amount:0,count:0,changed};}
  if(!timer.jarAt){timer.jarAt=now+interval;return {amount:0,count:0,changed:true};}
  if(now<timer.jarAt)return {amount:0,count:0,changed:false};
- timer.jarAt=now+interval;let amount=0,count=0;for(const d of [...s.dailySparkles.drops]){const r=collectDailySparkle(s,d.uid,now);if(r.ok){amount+=r.amount;count++;}}
- return {amount,count,changed:true};
+ timer.jarAt=now+interval;const contributors=[];let amount=0;for(const d of [...s.dailySparkles.drops]){const r=collectDailySparkle(s,d.uid,now);if(r.ok){amount+=r.amount;contributors.push(d.uid);}}
+ return {amount,count:contributors.length,contributors,changed:true};
 }

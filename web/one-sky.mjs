@@ -13,7 +13,7 @@ export function validateSky(s){
   if(!map||typeof map!=='object'||Array.isArray(map)||Object.values(map).some(p=>![0,1,2].includes(p)))throw Error('Invalid sky page');
  }
  const {capacity,storage}=skyLimits(s),used=s.dusts.filter(d=>!d.stored).length;
- if(used>capacity||s.dusts.length-used>storage||s.dusts.length+Number(!!s.pending)>capacity+storage)throw Error('Galaxy capacity exceeded');
+ if(used>capacity||s.dusts.length-used>storage||s.dusts.length+Number(!s.tempo&&!!s.pending)>capacity+storage)throw Error('Galaxy capacity exceeded');
 }
 export function convertSky(source,limits=null){
  if(source.oneSky!==undefined){validateSky(source);return source}

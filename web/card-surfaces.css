@@ -42,11 +42,6 @@
   border-end-start-radius: var(--radius-card);
   border-end-end-radius: var(--radius-card);
 }
-:is(#main#main, #modal#modal) .star-news-group > button.star-link:first-child {
-  border-start-start-radius: var(--radius-card);
-  border-end-start-radius: var(--radius-card);
-}
-
 :is(#main#main, #modal#modal) .star-favorite-group > [data-card-surface="row"]:first-child {
   border-start-start-radius: var(--radius-card);
   border-start-end-radius: var(--radius-card);

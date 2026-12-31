@@ -20,9 +20,9 @@ test('stored stars and profile groups have a single outer edge; embedded rows ar
  assert.doesNotMatch(recordGroup('<article>record</article>'),/data-card-surface/);
  assert.match(css,/\[data-card-surface="row"\] \{[^}]*background: transparent;[^}]*border: 0;[^}]*border-radius: var\(--radius-flat\);[^}]*box-shadow: none;/s);
  assert.ok(ui.includes(`class="star-favorite-group\${favAction?' has-inline-action':''}" data-card-surface="group"`));
- assert.match(ui,/class="star-news-group" data-card-surface="group"/);
  assert.match(ui,/class="star-link" data-card-surface="row"/);
- assert.ok(ui.includes("tone==='star-news'?'row':'card'"));
+ assert.match(ui,/class="star-link profile-memories" data-card-surface="card"/);
+ assert.match(ui,/data-card-surface="card" data-star-letters=/);
 });
 test('missing mission and farewell surfaces opt in explicitly without styling postcard art',()=>{
  assert.match(ui,/class="galaxy-stories" data-story-list-origin="galaxy-stories" data-card-surface="card"/);
@@ -102,7 +102,7 @@ test('interactive cards and rows share state colors, input lifecycle and press s
    assert.doesNotMatch(source,/\.chapter-list-row[^{}]*:hover/);
    assert.doesNotMatch(source,/\.shared-record-row[^{}]*:hover/);
  }
- assert.match(ui,/profileRow\('story',tripCopy\('함께 쓴 이야기','Our stories'\)/);
+ assert.match(ui,/profile-memories" data-card-surface="card" data-shared-story=/);
  assert.match(ui,/profileRow\('recipe',label,growing\?next:browse,'data-star-growth','star-growth-link'\)/);
  assert.match(ui,/class="star-link" data-card-surface="row" data-star-favorite/);
  assert.match(file('index.html'),/card-surfaces\.css\?v=shared56-card-feedback-20261213-scale/);
@@ -116,12 +116,10 @@ test('story groups paint full-width rows with outer corners and no parent hover'
  assert.ok(css.includes(group+' > [data-card-item]:first-child {\n  border-start-start-radius: var(--radius-card);\n  border-start-end-radius: var(--radius-card);'));
  assert.ok(css.includes(group+' > [data-card-item]:last-child {\n  border-end-start-radius: var(--radius-card);\n  border-end-end-radius: var(--radius-card);'));
  assert.doesNotMatch(css,/\[data-card-list=divided\][^{}]*:hover/);
- assert.match(css,/\.star-news-group > button\.star-link:first-child \{[^}]*border-start-start-radius: var\(--radius-card\);[^}]*border-end-start-radius: var\(--radius-card\)/);
 });
 
-test('favorite and news grouped rows keep the same parent-card corners',()=>{
+test('favorite grouped rows keep the same parent-card corners',()=>{
  assert.ok(css.includes('.star-favorite-group > [data-card-surface="row"]:first-child {\n  border-start-start-radius: var(--radius-card);\n  border-start-end-radius: var(--radius-card);'));
- assert.ok(css.includes('.star-news-group > button.star-link:first-child'));
 });
  
 test('shared list markup supplies the same roles as card styles and feedback',()=>{

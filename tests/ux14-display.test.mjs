@@ -17,17 +17,20 @@ test('QA-024 상단 골드·반짝이는 모두 walletCount로 자릿수 구분�
  assert.equal(ctx.walletCount(1234567),'1,234,567');
 });
 
-test('UX 14-1 별 기록 요약은 0인 항목을 숨기고 성장 진행은 항상 보여 준다',()=>{
- const code=block('function sharedRecordSummary(','\nfunction sharedStoryEntrance');
- const run=(lang,read,[post,places,friends])=>{
-  const ctx={state:{},tripCopy:(ko,en)=>lang==='en'?en:ko,
-   sharedRecords:()=>[{entries:[]},{entries:[...Array(post)].map(()=>({kind:'postcard'})).concat([{kind:'memory'}])},{entries:Array(places).fill({})},{entries:Array(friends).fill({})}]};
-  vm.runInNewContext(code,ctx);
-  return ctx.sharedRecordSummary({readStories:Array(read).fill('x')});
- };
- assert.equal(run('ko',0,[0,0,0]),'성장 이야기 0/5편 읽음');
- assert.equal(run('ko',2,[1,0,3]),'성장 이야기 2/5편 읽음 · 엽서 1 · 친구 3');
- assert.equal(run('en',5,[0,4,0]),'Growth stories: 5/5 read · Places: 4');
+test('the profile keeps individual reading progress, newest species mail and memories separate',()=>{
+ const star={id:'ice',uid:2,readStories:[0]},other={dustId:'moon',at:20},older={dustId:'ice',at:2},newer={dustId:'ice',at:10,unread:true};
+ const state={life:{postcards:[older,other,newer]},readingDesk:{marks:{'star-ice':{chapter:4}}}};
+ const ctx={state,STORIES:{ice:Array(5).fill({title:'chapter'})},unlockedStories:()=>2,dustName:()=>''};
+ vm.runInNewContext(block('function personalRecords(','const completionLabel='),ctx);
+ assert.equal(ctx.profileBook(star).start,1);
+ assert.equal(ctx.profileBook(star).fresh,true);
+ star.readStories.push(1);
+ assert.equal(ctx.profileBook(star).fresh,false);
+ assert.deepEqual(ctx.starLetters(star),[newer,older]);
+ assert.deepEqual(state.life.postcards,[older,other,newer]);
+ const afterword={kind:'afterword',available:true},friend={kind:'friend',available:true};
+ const records=ctx.personalRecords([{entries:[{kind:'growth',available:true},{postcard:newer,available:true},afterword,friend]}]);
+ assert.deepEqual(records[0].entries,[afterword,friend]);
 });
 
 test('UX 14-1 작은 상점 맨 위의 보유 재화 카드는 상단 바와 겹치므로 그리지 않는다',()=>{

@@ -81,3 +81,14 @@ test('T-18 the final observation keeps the signed card',()=>{
  assert.ok(completeObservation(s,1,readableRecords(s,d),now));
  assert.deepEqual(restore(JSON.stringify(s),now).life.postcards[0].sender,{uid:1,nickname:''});
 });
+
+test('new mail stays unread on reload, while old saves and repeat trips keep a read card quiet',()=>{
+ const s=twoSolas();
+ keepPostcard(s,s.dusts[0],'bookshelf',now);
+ const loaded=restore(JSON.stringify(s),now);
+ assert.equal(loaded.life.postcards[0].unread,true);
+ delete loaded.life.postcards[0].unread;
+ const old=restore(JSON.stringify(loaded),now);
+ assert.equal(keepPostcard(old,old.dusts[1],'bookshelf',now+1).isNew,false);
+ assert.equal(old.life.postcards[0].unread,undefined);
+});

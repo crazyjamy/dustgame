@@ -92,7 +92,7 @@ try{
   await click('#modal .close');
   await click('nav [data-page="collection"]');
   await click('#collection-tab-stories');
-  await click('#volume-home-galaxy');
+  await click('#volume-home-galaxy');await click('[data-reader-list]');
   await click('.book-pages [data-book-page="9"][data-story-reward-ready]');
   await click('#modal [data-room-reward="10"]');
   await click('.quest-receipt');
@@ -110,7 +110,7 @@ try{
   await click('#modal .close');
   await click('nav [data-page="collection"]');
   await click('#collection-tab-stories');
-  if(!await page.locator('.book-pages [data-book-page="9"]').isVisible())await click('#volume-home-galaxy');
+  if(!await page.locator('.book-pages [data-book-page="9"]').isVisible()){await click('#volume-home-galaxy');await click('[data-reader-list]');}
   assert.equal(await page.locator('.book-pages [data-book-page="9"][data-story-reward-ready]').count(),0);
   assert.equal(await page.locator('.book-pages button[data-book-page]').count(),10);
   await click('.book-pages [data-book-page="9"]');

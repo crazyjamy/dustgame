@@ -460,43 +460,43 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 
 #collectionPanel .album-filters .unread-dot {margin-inline-start:var(--space-caption);background:var(--color-reward);vertical-align:middle}
 /* 펼친 엽서와 같은 요소: 오른쪽 위 점선 우표, 이름 위 구분선, 보낸 별의 색 줄. */
-#main #collectionPanel .mini-postcard {
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard {
  position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;min-width:0;margin:0;
  display:grid;grid-template:minmax(0,1fr) auto / minmax(0,1fr) auto;gap:var(--space-caption);aspect-ratio:5 / 4;
  padding:var(--space-related);text-align:start;
  border:1px solid var(--color-border-subtle);border-radius:var(--radius-field);
  color:var(--color-text-primary);
 }
-#main #collectionPanel .mini-postcard::after {
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard::after {
  content:"";position:absolute;pointer-events:none;inset:auto 0 0;block-size:2px;opacity:.65;
  background:linear-gradient(90deg,transparent,var(--record-color,var(--color-brand-primary)) 34%,var(--record-color,var(--color-brand-primary)) 57%,transparent);
 }
-#main #collectionPanel .mini-postcard::before {
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard::before {
  content:"";position:absolute;pointer-events:none;inset:0;z-index:-1;
  background:linear-gradient(115deg,transparent 20%,color-mix(in srgb,var(--record-color,var(--color-brand-primary)) 13%,transparent) 60%,transparent 95%);
 }
-#main #collectionPanel .mini-postcard small {
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard small {
  align-self:start;min-width:0;color:var(--color-text-secondary);font-size:var(--type-metadata);line-height:var(--line-height-140);
 }
-#main #collectionPanel .mini-postcard .postcard-stamp {position:relative;overflow:hidden;align-self:start;box-sizing:border-box;color:var(--color-text-secondary);font-size:var(--text-heading);line-height:var(--line-height-100)}
-#main #collectionPanel .mini-postcard .postcard-stamp > * {width:84%;height:84%;margin:0}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard .postcard-stamp {position:relative;overflow:hidden;align-self:start;box-sizing:border-box;color:var(--color-text-secondary);font-size:var(--text-heading);line-height:var(--line-height-100)}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard .postcard-stamp > * {width:84%;height:84%;margin:0}
 /* 어린 별은 몸이 작게 그려지므로 우표보다 조금 크게 두어 얼굴이 보이게 한다. */
-#main #collectionPanel .mini-postcard .postcard-stamp .dust-art {position:absolute;inset:-14%;width:auto;height:auto}
-#main #collectionPanel .mini-postcard .postcard-stamp .dust-art svg {display:block;width:100%;height:100%}
-#main #collectionPanel .mini-postcard b {
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard .postcard-stamp .dust-art {position:absolute;inset:-14%;width:auto;height:auto}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard .postcard-stamp .dust-art svg {display:block;width:100%;height:100%}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard b {
  grid-column:1 / -1;min-width:0;min-block-size:1.4em;padding-block-start:var(--space-caption);border-block-start:1px solid var(--color-border-subtle);
  font-size:var(--text-label);font-weight:var(--type-weight-semibold);line-height:var(--line-height-140);word-break:keep-all;overflow-wrap:anywhere;
 }
-#main #collectionPanel .mini-postcard.is-new {background-color:var(--color-reward-surface)}
-#main #collectionPanel .mini-postcard.is-new small {color:var(--color-reward);font-weight:var(--type-weight-bold)}
-#main #collectionPanel .mini-postcard.is-new .postcard-stamp {color:var(--color-reward)}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard.is-new {background-color:var(--color-reward-surface)}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard.is-new small {color:var(--color-reward);font-weight:var(--type-weight-bold)}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard.is-new .postcard-stamp {color:var(--color-reward)}
 /* 빈 자리: 점선 테두리만 남긴다. */
-#main #collectionPanel .mini-postcard.is-missing {border-style:dashed;background:none}
-#main #collectionPanel .mini-postcard.is-missing::before,
-#main #collectionPanel .mini-postcard.is-missing::after {content:none}
-#main #collectionPanel .mini-postcard.is-missing .postcard-stamp {opacity:.4}
-#main #collectionPanel .mini-postcard.is-missing b {color:var(--color-text-secondary);font-weight:var(--type-weight-regular)}
-#main #collectionPanel .mini-postcard .unread-dot {
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard.is-missing {border-style:dashed;background:none}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard.is-missing::before,
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard.is-missing::after {content:none}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard.is-missing .postcard-stamp {opacity:.4}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard.is-missing b {color:var(--color-text-secondary);font-weight:var(--type-weight-regular)}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .mini-postcard .unread-dot {
  position:absolute;inset-inline-start:var(--space-related);inset-block-start:1.75rem;background:var(--color-reward);
 }
 
@@ -651,39 +651,31 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #collectionPanel .sky-unread > .chapter-list-row {width:100%;text-align:start}
 
 #main .album-letters {max-width:44rem;margin-inline:auto}
-#postcardResults .postcard-book {
+:is(#postcardResults,#modal .shared-story-dialog) .postcard-book {
  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-related);
 }
-#main #collectionPanel .postcard-book .mini-postcard {
+:is(#main #collectionPanel,#modal .shared-story-dialog) .postcard-book .mini-postcard {
  width:100%;aspect-ratio:auto;grid-template-rows:minmax(2.25rem,auto) auto;
  padding:var(--space-related);scroll-margin-block:6rem;
 }
-#main #collectionPanel .postcard-book .postcard-stamp {
+:is(#main #collectionPanel,#modal .shared-story-dialog) .postcard-book .postcard-stamp {
  width:2.25rem;height:2.25rem;
 }
-#main #collectionPanel .postcard-book .is-missing .postcard-stamp {opacity:1}
-#main #collectionPanel .postcard-book .mini-postcard small {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#main #collectionPanel .postcard-book .mini-postcard b {font-size:var(--type-metadata)}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .postcard-book .is-missing .postcard-stamp {opacity:1}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .postcard-book .mini-postcard small {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .postcard-book .mini-postcard b {font-size:var(--type-metadata)}
 @media(max-width:360px){
- #main #collectionPanel .postcard-book .mini-postcard {padding:var(--space-caption)}
+ :is(#main #collectionPanel,#modal .shared-story-dialog) .postcard-book .mini-postcard {padding:var(--space-caption)}
 }
-#main #collectionPanel .postcard-book .is-missing .postcard-stamp .dust-art {inset:6%}
+:is(#main #collectionPanel,#modal .shared-story-dialog) .postcard-book .is-missing .postcard-stamp .dust-art {inset:6%}
 
 /* The book and its miniature share the same binding and illustration. */
 #main .bookshelf {max-width:48rem;margin-inline:auto}
-#main .bookshelf button:is(.resume-book,.shelf-book) {
+#main .bookshelf button.shelf-book {
  color:var(--color-text-primary);background:none;border:0;padding:0;min-width:0;
  box-shadow:none;overflow-wrap:anywhere;line-height:var(--line-height-150);
 }
-#main .bookshelf .resume-book {
- display:flex;align-items:center;text-align:start;gap:var(--space-panel);width:100%;
- padding-block-end:var(--space-panel);border-bottom:1px solid var(--color-border-subtle)
-}
-#main .resume-book>span:nth-child(2){display:grid;gap:var(--space-caption);flex:1;min-width:0;color:var(--color-text-secondary)}
-#main .resume-book b {font-size:var(--type-section-title);color:var(--color-text-primary)}
-#main .resume-book small {font-size:var(--type-metadata);color:var(--color-reward);font-weight:var(--type-weight-bold)}
 #main .bookshelf :is(.shelf-tools,.book-search){display:flex;align-items:center;gap:var(--space-related);margin-block-end:var(--space-related)}
-#main .resume-book+:is(.shelf-tools,.book-search){margin-block-start:var(--space-related)}
 #main .bookshelf .shelf-tools h2 {flex:1;margin:0;font-size:var(--type-section-title)}
 #main .bookshelf .shelf-tools small {font-size:var(--type-metadata);font-weight:var(--type-weight-regular);color:var(--color-text-secondary)}
 #main .bookshelf .text-button {margin:0;min-height:var(--size-reading-target);min-width:var(--size-reading-target)}
@@ -743,3 +735,9 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  position:absolute;right:10%;bottom:9%;
  color:var(--color-text-secondary);width:1rem;height:1rem;
 }
+
+#modal .shared-record-section header:has(.volume) {display:grid;grid-template-columns:auto 1fr;justify-items:start}
+#modal .shared-record-section header .volume {grid-row:span 2;width:3.25rem}
+#modal .shared-record-section header .volume+h3 {align-self:end}
+#modal .shared-record-section header .volume~small {align-self:start}
+#modal .shared-story-dialog .postcard-book+.record-list-group {margin-top:var(--space-related)}

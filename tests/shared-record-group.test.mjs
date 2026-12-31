@@ -134,7 +134,7 @@ test('shared story sections use one group card with flat divided rows and omit e
  const section=source.slice(source.indexOf('function storyBookSection('),source.indexOf('function sharedStoryBook('));
  assert.match(section,/recordGroup\(entries.map\(row\),'','divided','group'\)/);
  assert.match(section,/recordGroup\(entries.filter\(e=>e.kind!==\x27growth\x27\).map\(row\),'','divided','group'\)/);
- assert.match(section,/entries.length\?content:/);
+ assert.match(section,/adventurePostcardList\(letters,\[star\],uid\)/);
  const postcard=storyRow({title:'Postcard',icon:'mail',action:'data-shared-entry="1|postcard:1"'});
  const memory=storyRow({title:'Memory',unread:true,action:'data-shared-entry="1|memory:favorite"'});
  const html=recordGroup([postcard,memory],'','divided','group');
@@ -171,7 +171,7 @@ test('populated shared story book renders real restored friend, postcard and pla
  const sections=sharedRecords(saved,star);
  const markup=Object.fromEntries(sections.map(s=>[s.id,render(s,star.uid,'Empty')]));
  assert.equal(JSON.stringify(saved),before);
- assert.equal((markup.growth.match(/data-card-surface="(?:card|muted)"/g)||[]).length,5);
+ assert.equal((markup.growth.match(/data-card-surface="(?:card|muted)"/g)||[]).length,3);
  for(const id of ['postcards','place','friends']){
   if(id==='friends'||id==='place'){
    assert.match(markup[id],/record-list-cards/);

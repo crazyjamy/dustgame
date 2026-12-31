@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {resolve,sep} from 'node:path';
 import {existsSync} from 'node:fs';
 import {chromium} from 'playwright-core';
+import {keepPostcard} from '../web/dust-life.mjs';
 import {createState} from '../web/dust-engine.mjs';
 import {PREFS_KEY,defaultPreferences} from '../web/player-settings.mjs';
 import {STORIES} from '../web/dust-data.mjs';
@@ -13,15 +14,17 @@ try{
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(10000);
- if(!process.argv[2])await page.route('**/*',route=>{
+ const serve=route=>{
   const u=new URL(route.request().url()),file=resolve(root,'.'+u.pathname);
   if(u.host!=='design.test'||!file.startsWith(root+sep)||!existsSync(file))return route.abort();
   return route.fulfill({path:file,...(file.endsWith('.mjs')?{contentType:'text/javascript'}:{})});
- });
+ };
+ if(!process.argv[2])await page.route('**/*',serve);
  const s=createState(Date.now());
  Object.assign(s,{roomLevel:3,adventureCount:1,fairyOwned:true,gold:100});
  Object.assign(s.dusts[0],{xp:4,readStories:[0]});
  s.life.memories.push('1');
+ for(const route of ['bookshelf','window','moonpath'])keepPostcard(s,s.dusts[0],route);
  const prefix=process.argv[2]?.includes('/playground/dustgame')?'playground:':'';
  const saveKey=prefix+'tiny-dust-club-v1';
  await page.addInitScript(([key,prefs,s,saveKey])=>{
@@ -52,10 +55,20 @@ try{
  await click('#dustPopup [data-detail]');
  await click('#modal [data-shared-story="1"]');
  await page.waitForSelector('[data-shared-entry="1|memory:favorite"]',{state:'attached'});
+ await page.waitForSelector('.shared-record-section .volume');
+ const cards=page.locator('.shared-record-section .mini-postcard');
+ assert.equal(await cards.count(),3);
+ await cards.first().scrollIntoViewIfNeeded();await shot('profileCards');
+ assert.deepEqual(await cards.locator('small').allTextContents(),['#001','#002','#003']);
+ for(let i=0;i<3;i++){
+  await cards.nth(i).click();await page.waitForSelector('.journal-postcard');
+  assert.ok((await page.locator('.journal-postcard').innerText()).includes('#00'+(i+1)));
+  await click('[data-reader-list]');
+ }
  const row='.growth-step [data-shared-entry="1|growth:1"]';
  await page.locator(row).scrollIntoViewIfNeeded();
  await shot('list');
- assert.equal(await page.locator('.growth-timeline .is-locked .chapter-list-row').count(),3);
+ assert.equal(await page.locator('.growth-timeline .is-locked .chapter-list-row').count(),1);
  await click(row);
  const note=page.locator('#modal .observation-note');
  await note.waitFor();
@@ -75,6 +88,8 @@ try{
  await click('nav [data-page="collection"]');
  await click('#collection-tab-stories');
  await click('#volume-star-crumb');
+ await note.waitFor();
+ await click('[data-reader-list]');
  await page.waitForSelector('.book-contents');
  assert.equal(await page.locator('.book-contents [data-shared-story]').count(),0);
  assert.ok((await saved()).life.memories.includes('1'));
@@ -92,6 +107,25 @@ try{
  await page.waitForSelector('.reader-previous:disabled');
  assert.equal(await note.count(),1);
  assert.deepEqual((await saved()).dusts[0].readStories,[0,1]);
+ await click('#modal .close');await page.waitForSelector('#modal.hidden',{state:'attached'});
+ const fresh=createState();Object.assign(fresh,{roomLevel:3,adventureCount:1,fairyOwned:true});fresh.dusts[0].id='sugar';
+ const blank=await browser.newPage({viewport:page.viewportSize(),hasTouch:true,locale,reducedMotion:'reduce'});
+ if(!process.argv[2])await blank.route('**/*',serve);
+ blank.setDefaultTimeout(10000);
+ blank.on('pageerror',e=>errors.push(e.message));
+ await blank.addInitScript(([k,value,pref,settings])=>{
+  localStorage.setItem(k,JSON.stringify(value));localStorage.setItem(pref,JSON.stringify(settings));
+ },[saveKey,fresh,prefix+PREFS_KEY,{...defaultPreferences(),language:locale}]);
+ await blank.goto(page.url());await blank.click('#beginPlaying');
+ await blank.waitForTimeout(700);
+ await blank.locator('.room-dust[data-dust="1"]').tap({force:true});
+ await blank.click('#dustPopup [data-detail]');await blank.click('#modal [data-shared-story="1"]');
+ await blank.waitForSelector('.shared-record-section .volume');
+ assert.equal(await blank.locator('.shared-record-section .growth-step.is-locked').count(),1);
+ assert.equal(await blank.locator('.shared-record-section .growth-step.is-open').count(),0);
+ assert.equal(await blank.locator('.shared-record-section .mini-postcard.is-missing').count(),3);
+ if(process.env.SHOTS)await blank.screenshot({path:resolve(process.env.SHOTS,'zero'+width+locale+'.png')});
+ await blank.close();
  assert.deepEqual(errors,[]);
  console.log('PASS',width,locale);
  await page.close();

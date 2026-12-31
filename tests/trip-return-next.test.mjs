@@ -96,11 +96,12 @@ test('return links to the exact unlocked episode and labels it in both languages
 test('return shows one design hint appropriate to discovery, stock and crafting',()=>{
  const code=ui.slice(ui.indexOf('function returnDesignNote('),ui.indexOf('function canSendTo('));
  const ctx={state:{},destinations,hasFurnitureSpace:()=>true};
- const note=vm.runInNewContext(code+'\nreturnDesignNote',{...ctx,recipeQuantity,displayCopy:x=>x,esc:x=>x,tripCopy:k=>k,blueprintClue:()=> '단서'});
+ const note=vm.runInNewContext(code+'\nreturnDesignNote',{...ctx,recipeQuantity,disclosureSummary:x=>x,displayCopy:x=>x,esc:x=>x,tripCopy:k=>k,blueprintClue:()=> '단서'});
  const first=note(0,2,true,false,true);
  assert.match(first,/작은 돌의자.*도안 발견.*암석 조각 1개/);
  assert.doesNotMatch(first,/보유|필요|material-stamps/);
- assert.match(note(0,2,false,false,false),/단서/);
+ assert.match(note(0,2,false,false,false),/<details class="ui-disclosure return-clue">작은 돌의자 도안 얻는 법<p>단서<\/p><\/details>/);
+ assert.doesNotMatch(first,/<details/);
  assert.doesNotMatch(first+note(0,3,false,false,false),/data-trip-craft/);
  assert.match(note(0,3,true,false,false),/소행성 암석 조각 3개 사용 · 바로 설치[\s\S]*data-trip-craft="0">제작하기/);
  assert.doesNotMatch(note(0,4,true,false,false),/도안 발견|더 모으면/);

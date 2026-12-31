@@ -6718,7 +6718,11 @@ function returnDesignNote(i,stock,known,crafted,first){
  const missing=recipeQuantity-stock;
  const name=displayCopy(destination.furniture);
  const status=first?tripCopy('도안 발견','Design found'):'';
- if(known&&missing<=0){
+ if(!known){
+  const clue=tripCopy(name+' 도안 얻는 법','How to get the '+name+' design');
+  return `<details class="ui-disclosure return-clue">${disclosureSummary(clue)}<p>${esc(blueprintClue(destination))}</p></details>`;
+ }
+ if(missing<=0){
   const place=hasFurnitureSpace(state);
   const cost=tripCopy(destination.material+' '+recipeQuantity+'개 사용',displayCopy(destination.material)+' × '+recipeQuantity);
   const effect=place?tripCopy('바로 설치','Auto-place'):tripCopy('자리 부족으로 보관','Store (no free slots)');
@@ -6727,8 +6731,7 @@ function returnDesignNote(i,stock,known,crafted,first){
    <button type="button" class="button primary full action-large" data-card-part="action" data-trip-craft="${i}">${tripCopy('제작하기','Craft')}</button>
   </div>`;
  }
- const hint=!known?blueprintClue(destination)
-  :tripCopy((destination.material==='소행성 암석 조각'?'암석 조각':destination.material)+' '+missing+'개 더 모으면 만들 수 있어요.','Collect '+missing+' more · '+displayCopy(destination.material));
+ const hint=tripCopy((destination.material==='소행성 암석 조각'?'암석 조각':destination.material)+' '+missing+'개 더 모으면 만들 수 있어요.','Collect '+missing+' more · '+displayCopy(destination.material));
  return `<div class="return-design"><b>${esc(name)}</b>${status?`<small>${status}</small>`:''}<p>${esc(hint)}</p></div>`;
 }
 function canSendTo(pet,d){
@@ -7228,13 +7231,13 @@ document.addEventListener('click',async e=>{
      </header>
      ${selectedObservation&&collected.seoulObservation?.event?`<p data-card-part="meta">${esc(selectedSkyReason(collected.seoulObservation.event,userPrefs.language==='en'))}</p>`:''}
      ${storyParagraph(tripDiscoveries[quest],true,'return-story')}
-     ${finishedSky?`<p>${esc(displayCopy(finishedSky))} · ${tripCopy('별빛을 완성해 관측 기록과 이야기를 보관함에 담았어요.','Starlight complete! Your observation and story are in storage.')}</p>`:''}
      ${rewardGroup(rewards,tripCopy('획득한 보상','Collected rewards'))}
+     ${finishedSky?`<p class="return-observation">${esc(displayCopy(finishedSky))} · ${tripCopy('관측 완료','Observation complete')} · ${tripCopy('기록과 이야기를 보관함에 담았어요.','Record and story saved in storage.')}</p>`:''}
      ${returnDesignNote(i,j.stock[i],j.blueprints[i],j.crafted[i],first)}
     </div>
     ${progress?`<div class="trip-return-card trip-return-progress" data-card-surface="row" data-card-layout="related">
-     <div>${selectedObservation?'':`<h3 data-card-part="title">${esc(story.name)}</h3>`}<span data-card-part="meta">${selectedObservation?tripCopy('이야기 ','Stories '):'별빛 '}${progress.credits}/5</span>${selectedObservation&&collected.seoulObservation?.event?`<p data-card-part="meta">${tripCopy('관측 별점 ','Observation points ')}${collected.seoulObservation.event.count}/${constellationFigure(story.name)[1].length}</p>`:''}</div>
-     <progress aria-label="별빛 진행률" max="5" value="${progress.credits}"></progress>
+     <div>${selectedObservation?'':`<h3 data-card-part="title">${esc(story.name)}</h3>`}<span data-card-part="meta">${tripCopy('이야기 ','Stories ')}${progress.credits}/5</span>${selectedObservation&&collected.seoulObservation?.event?`<p data-card-part="meta">${tripCopy('관측 별점 ','Observation points ')}${collected.seoulObservation.event.count}/${constellationFigure(story.name)[1].length}</p>`:''}</div>
+     <progress aria-label="${tripCopy('이야기 진행률','Story progress')}" max="5" value="${progress.credits}"></progress>
     </div>`:''}
     ${next.main||next.hint?`<div class="trip-return-actions" data-card-part="actions" data-story-list-origin="sky-expedition">
      ${next.main?`<button class="button primary full action-large" data-card-part="action" ${next.main.attr}>${next.main.icon?uiIcon(next.main.icon):''}${esc(next.main.label)}</button>`:''}

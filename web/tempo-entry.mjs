@@ -1,5 +1,6 @@
-// Separate opt-in save. Public access never grants practice tools.
-export function useTempoEdition(url,practiceAllowed,practiceActive,native=false){
- if(native||practiceActive||url.searchParams.get('tempo')!=='E')return false;
- return practiceAllowed||(url.origin==='https://crazyjamy.github.io'&&/^\/dustgame\/(index\.html)?$/.test(url.pathname));
+// This is a save generation, not a build number. Keep it stable across updates.
+export function tempoSaveSuffix(url,practiceAllowed,practiceActive,native=false){
+ if(native||practiceActive)return '';
+ if(url.origin==='https://crazyjamy.github.io'&&/^\/dustgame(?:\/(?:index\.html)?)?$/.test(url.pathname))return ':E:launch';
+ return practiceAllowed&&url.searchParams.get('tempo')==='E'?':E':'';
 }

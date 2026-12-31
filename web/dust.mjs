@@ -118,8 +118,11 @@ function isPracticeMode(){if(!practiceAllowed)return false;try{
  return sessionStorage.getItem(practiceFlag)==='on';
 }catch{return false;}}
 const previewEnabled=isPracticeMode();
-import {tempoSaveSuffix} from './tempo-entry.mjs?v=galaxy-stories-100-20261213';
-const tempoSuffix=tempoSaveSuffix(new URL(location.href),practiceAllowed,previewEnabled,globalThis.Capacitor?.isNativePlatform?.());
+import {tempoSaveSuffix,canonicalGameUrl} from './tempo-entry.mjs?v=galaxy-stories-100-20261213';
+const entryUrl=new URL(location.href);
+const tempoSuffix=tempoSaveSuffix(entryUrl,practiceAllowed,previewEnabled,globalThis.Capacitor?.isNativePlatform?.());
+const cleanUrl=canonicalGameUrl(entryUrl,tempoSuffix);
+if(cleanUrl)history.replaceState(history.state,'',cleanUrl);
 const tempoEnabled=!!tempoSuffix;
 const KEY='tiny-dust-club-v1'+tempoSuffix;
 const freshGame=tempoEnabled?createTempoState:createState;

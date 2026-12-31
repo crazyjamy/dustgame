@@ -56,15 +56,16 @@ async function run([width,lang,kind]){
  try{
   const book=p.locator('.postcard-book');
   assert.equal(await p.locator('.album-filters').evaluate(e=>Math.round(e.getBoundingClientRect().height)),44,'분류 탭 한 줄');
-  assert.equal(await book.locator('tbody tr').count(),DUSTS.length);
-  assert.equal(await book.locator('td').count(),DUSTS.length*QUESTS.length);
+  assert.equal(await book.locator('.mini-postcard').count(),DUSTS.length*QUESTS.length);
+  assert.equal(await book.locator('.is-missing .silhouette').count(),await book.locator('.is-missing').count());
+  assert.doesNotMatch(await book.innerText(),/Lv\./);
   const got={empty:0,early:3,rich:14}[kind];
   assert.equal(await book.locator('button[data-postcard]').count(),got);
   assert.equal(await book.locator('div.is-missing').count(),150-got);
   assert.equal(await p.locator('#postcardPlace,[data-postcard-filter],#postcardResults nav').count(),0);
-  assert.ok(await book.evaluate(table=>[...table.rows].slice(1).every((r,i)=>
-    r.cells.length===4&&Number(r.cells[0].querySelector('small').innerText)===i+1&&
-    [...r.querySelectorAll('.mini-postcard')].every(t=>t.offsetWidth>=44&&t.offsetHeight>=44&&t.scrollWidth<=t.clientWidth+1))));
+  assert.ok(await book.evaluate(grid=>[...grid.children].every((t,i)=>
+    t.querySelector('small').innerText==='#'+String(i+1).padStart(3,'0')&&t.querySelector('b').innerText.trim()&&
+    t.offsetWidth>=44&&t.offsetHeight>=44&&t.scrollWidth<=t.clientWidth+1&&t.scrollHeight<=t.clientHeight+1)));
   await book.locator('.is-missing').first().tap();
   assert.ok(!await p.locator('#modal .modal-card').isVisible(),'못 모은 엽서는 열리지 않는다');
   assert.equal(await p.locator('#postcardResults .detail-link').count(),got?1:0);

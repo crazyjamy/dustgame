@@ -826,7 +826,7 @@ function renderDustGrid(){
   row.xp=Math.max(row.xp,xp);
   stats.set(id,row);
  }
- const num=d=>String(DUSTS.indexOf(d)+1).padStart(2,'0');
+ const num=d=>d.dexNo;
  // T-23: 만난 별과 미발견 별을 같은 크기의 칸에 번호순으로 섞는다. 단서·마릿수·조합은 칸을 누르면 여는 상세에서 본다.
  const tile=d=>{
   const target=state.collectionBook.target===d.id;
@@ -2040,7 +2040,7 @@ function recipeActionLabel(d,ready=tripCopy('한 마리 더 만나기','Meet one
 function speciesPage(id){
  const d=getDust(id),owned=copies(id),complete=completedSpecies(state,id),name=displayCopy(d.name);
  const rank=complete?6:Math.max(1,...owned.map(v=>level(v.xp)));
- const meta=[String(DUSTS.indexOf(d)+1).padStart(2,'0'),displayCopy(find(GROUPS,d.group).name),displayCopy(find(RARITIES,d.rarity).name),complete?completionLabel():''].filter(Boolean).join(' · ');
+ const meta=[d.dexNo,displayCopy(find(GROUPS,d.group).name),displayCopy(find(RARITIES,d.rarity).name),complete?completionLabel():''].filter(Boolean).join(' · ');
  const recipe=complete?'':`<section><header><h3>발견한 조합법</h3><small>${tripCopy('보유 / 필요','Owned / needed')}</small></header><div class="star-materials">${starMaterials(d)}</div><button class="text-button detail-link" data-recipe="${id}">${recipeActionLabel(d)}</button></section>`;
  const companion=owned.find(v=>remainingCompanion(state,v));
  const care=companion?`<p class="help-text">${esc(companionHint(companion))}</p>`:'';
@@ -5054,11 +5054,15 @@ function lifeBook(){
  if(read.length)acknowledgeLifeBook(read);
 }
 function lifeDate(at){return new Intl.DateTimeFormat(userPrefs.language,{timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(at);}
+function postcardNumber(star,route){
+ const slot={bookshelf:1,window:2,moonpath:3}[route];
+ return String((Number(star.dexNo)-1)*3+slot).padStart(3,'0');
+}
 function postcardPaper(p, isNew = false) {
  const star = getDust(p.dustId);
  return postcardCard({
   ...postcardPassages(star, p.text), title: p.title, sender: star.name, signature: postcardSignature(p,tripCopy,displayCopy), portrait: speciesPortrait(p.dustId), color:star.color,
-  context: find(QUESTS, p.route).name + '에서 · ' + personality(p.dustId).mood.name, date: lifeDate(p.at), isNew
+  context: find(QUESTS, p.route).name + '에서 · ' + personality(p.dustId).mood.name, date: '#'+postcardNumber(star,p.route)+' · '+lifeDate(p.at), isNew
  });
 }
 function postcardBook(kind='adventure'){postcardKind=kind;albumPage=0;collectionTab='postcards';go('collection');}
@@ -5069,7 +5073,6 @@ function postcardThumb({kind, id, title, art, caption, color, isNew=false}) {
  const corner=isNew?tripCopy('새 엽서','New'):caption;
  return `<button type="button" class="mini-postcard${isNew?' is-new':''}" data-card-surface="card" ${action}="${esc(id)}" aria-label="${esc(label)}"${color?` style="--record-color:${color}"`:''}><small data-card-part="meta">${esc(corner||'')}</small><span class="postcard-stamp" aria-hidden="true">${art}</span><b data-card-part="title">${esc(title)}</b></button>`;
 }
-const dexNumber=d=>String(DUSTS.indexOf(d)+1).padStart(2,'0');
 function renderPostcards() {
  const nariNew=state.nariObservation<prologueText.length;
  const progress=galaxyStoryProgress(state);
@@ -5150,31 +5153,25 @@ function openHomecomingLetter(){
  const body=tripCopy('멀리서는 우리 집이 어느 쪽인지 헷갈렸어. 그런데 별 셋이 나란히 흔들리고 있더라. 다음에 길을 나설 때도 그 자리를 기억할게.','From far away, I couldn’t quite tell which way was home. Then I saw three stars swaying side by side. I’ll remember that spot the next time I set out.');
  storyModal('homecoming-letter',openHomecomingLetter,title,postcardCard({title,body,sender:letter.nickname||displayCopy(star.name),portrait:speciesPortrait(star.id),color:star.color,date:lifeDate(letter.at),context:tripCopy('첫 귀환 기념 엽서','First homecoming postcard')}));
 }
-// A star keeps the same row and each route keeps the same column, even after a new arrival.
+// 빈 엽서도 받은 엽서와 같은 번호와 위치를 유지한다.
 function adventurePostcardList(){
  const letters=new Map(state.life.postcards.map(p=>[p.dustId+':'+p.route,p]));
  const heading=tripCopy('모험 엽서','Expeditions');
  const latest=state.life.postcards[0];
  const recent=latest?`<button class="text-button detail-link" data-postcard="${esc(latest.id)}">${tripCopy('최근 엽서','Latest')}</button>`:'';
- const columns=QUESTS.map(q=>{
-  const level=routeUnlocked(state,q.id)?'':`<small>Lv.${routeUnlockLevel(q.id)}</small>`;
-  return `<th scope="col">${esc(displayCopy(q.name))}${level}</th>`;
- }).join('');
- const rows=DUSTS.map(d=>{
-  const num=dexNumber(d),name=knownDust(state,d.id)?displayCopy(d.name):'';
-  const cells=QUESTS.map(q=>{
-   const letter=letters.get(d.id+':'+q.id);
-   const label=[num,name,displayCopy(q.name),letter?displayCopy(letter.title):tripCopy('미수집 엽서','Missing postcard')].filter(Boolean).join(' · ');
-   const stamp=`<span class="postcard-stamp" aria-hidden="true">${letter?speciesPortrait(d.id):''}</span>`;
-   const card=letter
-    ?`<button type="button" class="mini-postcard" data-postcard="${esc(letter.id)}" data-card-surface="card" style="--record-color:${esc(d.color)}" aria-label="${esc(label)}">${stamp}</button>`
-    :`<div class="mini-postcard is-missing" role="img" aria-label="${esc(label)}">${stamp}</div>`;
-   return '<td>'+card+'</td>';
-  }).join('');
-  return `<tr><th scope="row"><small>${num}</small>${esc(name)}</th>${cells}</tr>`;
+ const cards=DUSTS.flatMap(d=>{
+  const name=knownDust(state,d.id)?displayCopy(d.name):'';
+  return QUESTS.map(q=>{
+   const letter=letters.get(d.id+':'+q.id),place=displayCopy(q.name),number=postcardNumber(d,q.id);
+   const label=['#'+number,tripCopy('별','Star')+' '+d.dexNo,name,place,letter?displayCopy(letter.title):tripCopy('미수집 엽서','Missing postcard')].filter(Boolean).join(' · ');
+   const face=`<small data-card-part="meta">#${number}</small><span class="postcard-stamp" aria-hidden="true">${speciesPortrait(d.id,!!letter)}</span><b data-card-part="title">${esc(place)}</b>`;
+   return letter
+    ?`<button type="button" class="mini-postcard" data-postcard="${esc(letter.id)}" data-card-surface="card" style="--record-color:${esc(d.color)}" aria-label="${esc(label)}">${face}</button>`
+    :`<div class="mini-postcard is-missing" role="img" aria-label="${esc(label)}">${face}</div>`;
+  });
  }).join('');
  return `<section class="route-postcards" id="postcardResults"><div class="section-head"><h2 data-section-title id="expeditionPostcards">${heading} <small data-card-part="meta">${letters.size}/${QUESTS.length*DUSTS.length}</small></h2>${recent}</div>
-  <table class="postcard-book" aria-labelledby="expeditionPostcards"><thead><tr><th scope="col">${tripCopy('별','Star')}</th>${columns}</tr></thead><tbody>${rows}</tbody></table></section>`;
+  <div class="postcard-book">${cards}</div></section>`;
 }
 function openPostcard(id) {
  const p = state.life.postcards.find(x => x.id === id);
@@ -5764,7 +5761,7 @@ function renderThemes(){
   const recommended=p.missing.includes(goal?.dust.id)?goal.dust.id:p.missing[0],pinned=goal?.pinned&&recommended===goal.dust.id;
   const members=t.members.map(id=>{
    const known=knownDust(state,id),d=getDust(id);
-   return `<button data-card-part="action" data-detail="${id}" aria-label="${known||id===recommended?d.name:'미발견 도감 '+(DUSTS.indexOf(d)+1)} · 수집 단서">${speciesPortrait(id,known)}<small data-card-part="meta">${known||id===recommended?d.name:'?'}</small>${id===recommended?`<small data-card-part="meta" class="theme-recommend-label">${pinned?uiIcon('pin')+tripCopy('목표','Goal'):tripCopy('추천','Next')}</small>`:''}</button>`;
+   return `<button data-card-part="action" data-detail="${id}" aria-label="${known||id===recommended?d.name:'미발견 도감 '+d.dexNo} · 수집 단서">${speciesPortrait(id,known)}<small data-card-part="meta">${known||id===recommended?d.name:'?'}</small>${id===recommended?`<small data-card-part="meta" class="theme-recommend-label">${pinned?uiIcon('pin')+tripCopy('목표','Goal'):tripCopy('추천','Next')}</small>`:''}</button>`;
   }).join('');
   let action='';
   if(p.claimed)action=`<button class="button secondary full" data-card-part="action" data-theme-decor="${t.id}">${placed?tripCopy('장식 보관하기','Store decoration'):tripCopy('은하계에 다시 놓기','Place in galaxy')}</button>`;

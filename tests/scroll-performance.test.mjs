@@ -37,7 +37,7 @@ const block=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 test('catalog counts siblings once per copy and displays peak growth and distinct departures',()=>{
  const ctx={
   state:{collectionBook: {target: null}, dusts:[{id:'a',xp:6},{id:'a',xp:1}],departedStars:{2:{star:{id:'b'}},3:{star:{id:'b'}}}},
-  DUSTS:[{id:'a'},{id:'b'}],knownDust:()=>true,completedSpecies:(_,id)=>id==='b',
+  DUSTS:[{id:'a',dexNo:'01'},{id:'b',dexNo:'02'}],knownDust:()=>true,completedSpecies:(_,id)=>id==='b',
   stage:x=>x,level:x=>x,dustArt:(id,s)=>id+'-xp'+s,completionLabel:()=>'완료',uiIcon:()=>'',
   GROUPS:[],RARITIES:[],find:()=>({name:''}),displayCopy:x=>x,tripCopy:x=>x
  };

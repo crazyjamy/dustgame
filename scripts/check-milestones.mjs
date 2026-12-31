@@ -69,17 +69,42 @@ async function check(width,lang,kind){
    assert.match(honors,/작은 이웃들|Little Neighbors/);
    assert.equal(await p.locator('.discovery-stars .ui-icon').count(),kind===50?5:1);
    assert.ok(await p.locator('.visit-words').evaluate(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1));
+   assert.equal(await p.locator('[data-visit-theme] .ui-icon').count(),0);
    await shot('honors');
-   await tap('.navigation [data-page="collection"]');
-   await p.waitForSelector('[data-species="pink"]');await p.waitForTimeout(450);
-   assert.equal(await p.locator('.catalog-complete').count(),Number(kind===50));
-   assert.equal(await p.locator('.dust-tile.is-grown').count(),Number(kind===50));
-   await shot('grid');
+   const claim=kind===10||kind===20;
+   if(claim){
+    await tap('[data-visit-theme="neighbors"]');
+    const action='[data-claim-theme="neighbors"]';
+    await p.waitForSelector(action);
+    assert.equal(await p.locator(action).evaluate(el=>el===document.activeElement),true);
+    assert.deepEqual((await read()).collectionBook.claimed,[]);
+    await p.waitForSelector('#collection-tab-themes.has-reward');
+    await p.waitForTimeout(400);
+    assert.equal(await p.locator('#collectionPanel h2 small').first().innerText(),'1/3');
+    await shot('ready');
+    await tap(action);
+    await p.waitForSelector('[data-theme-decor="neighbors"]',{state:'attached'});
+    assert.equal(await p.locator('#collection-tab-themes.has-reward').count(),0);
+   }else{
+    await tap('.navigation [data-page="collection"]');
+    await p.waitForSelector('[data-species="pink"]');await p.waitForTimeout(450);
+    assert.equal(await p.locator('.catalog-complete').count(),Number(kind===50));
+    assert.equal(await p.locator('.dust-tile.is-grown').count(),Number(kind===50));
+    await shot('grid');
+    await p.waitForSelector('#collection-tab-themes.has-reward');
+   }
    await p.reload();await p.waitForSelector('.room-playfield');
    assert.equal(await p.locator('.discovery-honors').count(),0);
    const saved=await read();
    assert.equal(saved.collectionBook.discovered.length,kind);
-   assert.deepEqual(saved.collectionBook.claimed,[]);
+   assert.deepEqual(saved.collectionBook.claimed,claim?['neighbors']:[]);
+   if(claim){
+    assert.ok(saved.collectionBook.placed.includes('neighbors'));
+    await tap('.navigation [data-page="collection"]');
+    await tap('#collection-tab-themes');
+    assert.equal(await p.locator('[data-claim-theme="neighbors"]').count(),0);
+    assert.equal(await p.locator('#collection-tab-themes.has-reward').count(),0);
+   }
   }
   assert.deepEqual(errors,[]);console.log(kind,width,lang,'OK');
  }catch(e){
@@ -87,7 +112,7 @@ async function check(width,lang,kind){
  }finally{await p.close()}
 }
 try{
- for(const kind of ['story',50,10,20,30,40]){
+ for(const kind of [10,20,'story',50,30,40]){
   const cases=kind==='story'||kind===50?[[390,'ko'],[320,'en']]:kind===20?[[320,'en']]:[[390,'ko']];
   await Promise.all(cases.map(([width,lang])=>check(width,lang,kind)));
  }

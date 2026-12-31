@@ -112,11 +112,14 @@ test('map reflects shared chapter rewards across restores and languages',()=>{
 
 test('collection uses four direct tabs and postcards have no nested switch',()=>{
  const render=ui.slice(ui.indexOf('function renderCollection('),ui.indexOf('let galaxyMapStart'));
- const ctx={tripCopy:k=>k,renderDustCollection:()=>'',renderPostcards:()=>'cards',bookshelf:()=>'shelf'};
+ const ctx={readyThemes:()=>[],tripCopy:k=>k,renderDustCollection:()=>'',renderPostcards:()=>'cards',bookshelf:()=>'shelf'};
  const tabs=Function(...Object.keys(ctx),'collectionTab',render+';return renderCollection()');
  const html=tabs(...Object.values(ctx),'stories');
  assert.deepEqual([...html.matchAll(/data-collection-tab="(\w+)"/g)].map(m=>m[1]),['dust','stories','postcards','themes']);
  assert.match(html,/collection-tab-stories">shelf/);
  assert.match(tabs(...Object.values(ctx),'postcards'),/collection-tab-postcards">cards/);
+ assert.doesNotMatch(html,/has-reward/);
+ ctx.readyThemes=()=>[{},{}];
+ assert.match(tabs(...Object.values(ctx),'dust'),/collection-tab-themes[^>]*has-reward[^>]*받을 장식 2개/);
  assert.doesNotMatch(ui,/postcard-tab-stories|postcard-tab-adventure/);
 });

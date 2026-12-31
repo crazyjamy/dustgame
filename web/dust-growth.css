@@ -1567,3 +1567,6 @@ html:not(.reduce-motion) .galaxy-sky:has(+ .app-shell .one-sky:not([data-wide]))
  border-color:var(--color-reward);
  background:radial-gradient(ellipse at top,color-mix(in srgb,var(--color-reward) 18%,var(--color-surface)),var(--color-surface) 80%);
 }
+#main .discovery-honors .detail-link {
+ color:inherit;white-space:normal;max-width:100%;text-wrap:balance;
+}

@@ -749,10 +749,16 @@ function refreshMix(focusId=null){if(!mixDialogOpen||!$('#mixContent'))return;
  if(picker)picker.scrollTop=focusId==='pick-daily'&&!mixCount()?0:top;
  $('#modalTitle').textContent=mixJournal?tripCopy('조합 수첩','Recipe journal'):tripCopy('조합 재료','Materials');if(focusId)$('#'+focusId)?.focus({preventScroll:true});}
 function renderMix(){return renderRoom();}
+function readyThemes(){
+ return THEMES.filter(t=>{const p=themeProgress(state,t.id);return p.complete&&!p.claimed;});
+}
 function renderCollection(){
+ const ready=readyThemes().length;
+ const rewardHint=ready?` aria-description="${tripCopy('받을 장식 '+ready+'개',ready+(ready===1?' decoration ready':' decorations ready'))}"`:'';
+
  const active=collectionTab==='sky'?'stories':collectionTab;
  const tabs=[['dust',tripCopy('별 도감','Stars')],['stories',tripCopy('책장','Bookshelf')],['postcards',tripCopy('엽서','Postcards')],['themes',tripCopy('수집','Sets')]];
- return `<div class="page-tabs collection-switch collection-record-tabs" role="tablist" aria-label="모은 기록">${tabs.map(([id,label])=>`<button id="collection-tab-${id}" role="tab" data-collection-tab="${id}" aria-selected="${active===id}" aria-controls="collectionPanel" tabindex="${active===id?0:-1}" class="${active===id?'active':''}">${label}</button>`).join('')}</div><section id="collectionPanel" role="tabpanel" tabindex="0" aria-labelledby="collection-tab-${active}">${collectionTab==='dust'?renderDustCollection():collectionTab==='themes'?renderThemes():collectionTab==='sky'?skyCollection():collectionTab==='stories'?bookshelf():renderPostcards()}</section>`;
+ return `<div class="page-tabs collection-switch collection-record-tabs" role="tablist" aria-label="모은 기록">${tabs.map(([id,label])=>`<button id="collection-tab-${id}" role="tab" data-collection-tab="${id}" aria-selected="${active===id}" aria-controls="collectionPanel" tabindex="${active===id?0:-1}" class="${active===id?'active':''}${id==='themes'&&ready?' has-reward':''}"${id==='themes'?rewardHint:''}>${label}</button>`).join('')}</div><section id="collectionPanel" role="tabpanel" tabindex="0" aria-labelledby="collection-tab-${active}">${collectionTab==='dust'?renderDustCollection():collectionTab==='themes'?renderThemes():collectionTab==='sky'?skyCollection():collectionTab==='stories'?bookshelf():renderPostcards()}</section>`;
 }
 
 let galaxyMapStart=null;
@@ -2603,6 +2609,15 @@ function welcomeNewStar(dust,first){
   portrait:d=>characterArt(d,journeyComplete(d)),t:tripCopy,display:displayCopy,
   onMet:visitor=>{if(rememberWelcome(dust,visitor))save();},
   onEnd:()=>{finishVisit=null;},
+  onTheme:id=>{
+   collectionTab='themes';
+   go('collection');
+   const claim=document.querySelector('[data-claim-theme="'+id+'"]');
+   claim?.focus({preventScroll:true});
+   if(claim&&claim.getBoundingClientRect().bottom>$('.navigation').getBoundingClientRect().top){
+    claim.scrollIntoView({block:'center',behavior:'instant'});
+   }
+  },
   onStored:showStoredNewborn,
   onMeet:uid=>detail(dust.id,uid),
   // From a welcome, keep the existing companion by default, even after reselecting.
@@ -3057,7 +3072,7 @@ function renderHeader(){
  const unread=journalCards(state.life.journal.filter(e=>!e.seen)).length;
  $('#lifeUnread').textContent=unread?'+'+unread:'';
  // UX 14-5: 받을 테마 수집 보상이 있으면 하단 '모은 별' 메뉴에 점을 단다.
- const ready=THEMES.filter(t=>{const p=themeProgress(state,t.id);return p.complete&&!p.claimed;}).length;
+ const ready=readyThemes().length;
  const nav=$('nav [data-page="collection"]');
  if(nav){nav.classList.toggle('has-reward',ready>0);nav.setAttribute('aria-label',ready?tripCopy(`모은 별 · 받을 보상 ${ready}개`,`Star collection · ${ready} ${ready===1?'reward':'rewards'} ready`):tripCopy('모은 별','Star collection'));}
 }
@@ -6029,10 +6044,10 @@ function renderThemes(){
     <div class="theme-members">${members}</div>
     <div class="theme-prize">${prize}</div></article>`;
  };
- const ready=THEMES.filter(t=>{const p=themeProgress(state,t.id);return p.complete&&!p.claimed;});
+ const ready=readyThemes();
  const cards=renderProgressCards(THEMES.filter(t=>!ready.includes(t)),t=>state.collectionBook.claimed.includes(t.id),themeCard);
  return `${ready.length?`<section><h2 data-section-title>${tripCopy('받을 수 있는 보상','Rewards ready')}</h2><div class="theme-grid">${ready.map(themeCard).join('')}</div></section>`:''}
- <section><h2 data-section-title>${tripCopy('테마 수집','Theme collection')} <small data-card-part="meta">${state.collectionBook.claimed.length}/${THEMES.length}</small></h2><p class="collection-intro">완성하면 은하계 장식을 받아요.</p><div class="theme-grid">${cards}</div></section>
+ <section><h2 data-section-title>${tripCopy('테마 수집','Theme collection')} <small data-card-part="meta">${state.collectionBook.claimed.length+ready.length}/${THEMES.length}</small></h2><p class="collection-intro">완성하면 은하계 장식을 받아요.</p><div class="theme-grid">${cards}</div></section>
  <section class="collection-designs"><h2 data-section-title>${tripCopy('도안과 설치물','Designs and furniture')}</h2>${destinationCards(journal(state))}</section>`;
 }
 function themeArt(id){const shape=id==='neighbors'?'<rect x="12" y="17" width="76" height="64" rx="6" fill="#f4e6bf" stroke="#b5a477" stroke-width="4"/><g fill="#e4be6c"><circle cx="33" cy="41" r="9"/><circle cx="58" cy="41" r="9"/><circle cx="32" cy="64" r="9"/><circle cx="56" cy="64" r="9"/><circle cx="76" cy="53" r="8"/></g>':id==='forest'?'<path d="M6 18Q50 56 94 18" stroke="#a3b28b" fill="none" stroke-width="3"/><g fill="#acc58d"><ellipse cx="23" cy="38" rx="8" ry="16" transform="rotate(-30 23 38)"/><ellipse cx="50" cy="48" rx="8" ry="16"/><ellipse cx="77" cy="38" rx="8" ry="16" transform="rotate(30 77 38)"/></g>':'<circle cx="50" cy="48" r="36" fill="#e9e2bd" opacity=".3"/><path d="M64 18A32 32 0 1 0 80 66A31 31 0 0 1 64 18" fill="#e7d68f" stroke="#b6a573" stroke-width="2"/><path d="m77 20 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#cfbdde"/>';return `<svg viewBox="0 0 100 100" aria-hidden="true">${shape}</svg>`;}

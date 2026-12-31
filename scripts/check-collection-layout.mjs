@@ -75,7 +75,7 @@ async function run([width,lang,kind]){
    await book.locator('[data-postcard]').first().tap();await p.waitForSelector('#modal .journal-postcard',{timeout:3000});await p.keyboard.press('Escape');await p.waitForTimeout(400);
   }
   await p.tap('#collection-tab-stories');
-  await p.tap('#volume-home-galaxy');
+  await p.tap('#volume-home-galaxy');await p.tap('[data-reader-list]');
   await p.waitForSelector('.book-pages');
   assert.equal(await p.locator('.book-pages button[data-book-page]').count(),5);
   assert.equal(await p.locator('.book-pages .growth-step.is-locked').count(),1);

@@ -775,7 +775,7 @@ function shelfResults(books,slots=shelfSlots(books,tripCopy)){
   const match=hits.length===1?bookPart(index)+' · '+displayCopy(b.rows[index].title):hits.length>1?tripCopy(hits.length+'편 일치',hits.length+' matches'):'';
   const count=b.kind==='journal'?tripCopy(b.count+'편',String(b.count)):b.count+' / '+b.rows.length;
   const label=[b.title,count,b.fresh&&tripCopy('새 이야기','New story'),match].filter(Boolean).join(' · ');
-  return `<button type="button" class="shelf-book" id="volume-${b.key}" data-volume="${b.key}" ${hits.length===1?`data-start="${index}"`:''} aria-label="${esc(label)}">${bookCover(b)}<b>${esc(b.title)}</b><small>${count}</small>${match?`<span class="book-match">${esc(match)}</span>`:''}</button>`;
+  return `<button type="button" class="shelf-book" id="volume-${b.key}" data-volume="${b.key}" data-start="${hits.length===1?index:b.start}" aria-label="${esc(label)}">${bookCover(b)}<b>${esc(b.title)}</b><small>${count}</small>${match?`<span class="book-match">${esc(match)}</span>`:''}</button>`;
  }).join('');
  const missing=shelfQuery.trim()?'':slots.missing.map(b=>{
   const label=tripCopy('미수집 도서 · ','Uncollected book · ')+b.title;
@@ -785,13 +785,11 @@ function shelfResults(books,slots=shelfSlots(books,tripCopy)){
 }
 function bookshelf(){
  const books=libraryBooks(),t=tripCopy,slots=shelfSlots(books,t);
- const last=books.find(b=>b.key===state.readingDesk?.latest&&b.marked);
- const resume=last&&!shelfSearching?`<button class="resume-book" id="continueBook" data-volume="${last.key}" data-start="${last.start}">${bookCover(last,true)}<span><small>${t('이어 읽기','Continue reading')}</small><b>${esc(last.title)}</b><span>${bookPart(last.start)} · ${esc(displayCopy(last.rows[last.start].title))}</span></span>${uiIcon('next')}</button>`:'';
  const search=t('책 또는 회차 제목','Book or chapter title');
  const header=shelfSearching?`<div class="book-search" role="search"><input type="search" id="bookQuery" autocomplete="off" enterkeyhint="search" aria-label="${search}" placeholder="${search}" aria-controls="shelfResults" value="${esc(shelfQuery)}"><button class="text-button" data-book-search="close">${t('취소','Cancel')}</button></div>`:
   `<div class="shelf-tools"><h2>${t('내 책장','Bookshelf')} <small>${slots.collected} / ${slots.total}${t('권','')}</small></h2>
   ${books.length>=20?`<button class="text-button" data-book-search="open" aria-label="${t('책 찾기','Search books')}">${uiIcon('search')}</button>`:''}</div>`;
- return `<section class="bookshelf">${resume}${header}<div id="shelfResults">${shelfResults(books,slots)}</div></section>`;
+ return `<section class="bookshelf">${header}<div id="shelfResults">${shelfResults(books,slots)}</div></section>`;
 }
 function bookExtras(b){
  const t=tripCopy;
@@ -800,7 +798,7 @@ function bookExtras(b){
   return `<button class="text-button detail-link" data-sky-collection="${esc(b.sky)}">${t('관측 기록 보기','Observation record')}</button>`;
  return '';
 }
-function openVolume(key){
+function openVolume(key,compact=false){
  const b=libraryBooks().find(b=>b.key===key);
  if(!b)return;
  const hits=findBooks([b],shelfQuery,displayCopy)[0]?.hits||[];
@@ -815,13 +813,11 @@ function openVolume(key){
    unread:r.read===false,action,icon:current?'journal':r.reward?'gift':r.read?'check':'story'
   });
  }).join('');
- const start=b.marked?tripCopy('이어 읽기','Continue reading'):tripCopy('읽기','Read');
  const cover=`<div class="book-front">${bookCover(b,true)}<div>${b.subtitle?`<p>${esc(b.subtitle)}</p>`:''}<small>${b.count} / ${b.rows.length}</small></div></div>`;
- storyModal('volume',()=>openVolume(key),esc(b.title),`<section class="book-contents" data-book-key="${b.key}">${cover}
-  <button class="button primary full action-large" data-book-page="${b.start}">${start} · ${bookPart(b.start)}</button>
+ storyModal('volume',()=>openVolume(key,compact),esc(b.title),`<section class="book-contents" data-book-key="${b.key}">${cover}
   <ol class="growth-timeline book-pages" role="list">${rows}</ol>${bookExtras(b)}</section>`,()=>{
-   if(!restoringStory)$('#modal [data-book-match]')?.scrollIntoView({block:'nearest'});
-  });
+   if(!restoringStory)$('#modal .book-pages [aria-current="page"]')?.scrollIntoView({block:'nearest'});
+  },null,{compact});
 }
 function readBookPage(key,i){
  const b=libraryBooks().find(b=>b.key===key),r=b?.rows[i];
@@ -837,18 +833,21 @@ function readBookPage(key,i){
    // Rereading a species must never award a different individual its first-read bonus.
    const chapter=STORIES[b.id][i],entries=b.rows.slice(0,b.count);
    const nav=storyNavigation(tripCopy,i&&`data-book-page="${i-1}"`,i+1<entries.length&&`data-book-page="${i+1}"`,b.title,i+1,entries.length);
-   storyModal('growth',()=>readBookPage(key,i),esc(chapter.title),
-    `<div class="album-portrait" aria-hidden="true">${speciesPortrait(b.id)}</div>${storyParagraph(r.record?.body||chapter.body,false,'story-body')}${growthReaderNote(chapter)}${nav}`);
+   const owner=state.dusts.find(d=>d.uid===r.uid);
+   const content=owner?.readStories.includes(i)&&!r.record
+    ?growthReaderContent(owner,chapter,i,false,false,nav)
+    :`<div class="album-portrait" aria-hidden="true">${speciesPortrait(b.id)}</div>${storyParagraph(r.record?.body||chapter.body,false,'story-body')}${growthReaderNote(chapter)}${nav}`;
+   storyModal('growth',()=>readBookPage(key,i),esc(chapter.title),content);
    rememberReading(key,i);
   }
  }
 }
 function rememberReading(key,chapter){
- if(restoringStory)return;
- const mark=rememberPage(state,key,chapter);
- save();
  const body=$('#modal .modal-body');
  body.dataset.readingKey=key;
+ const mark=restoringStory?state.readingDesk?.marks?.[key]:rememberPage(state,key,chapter);
+ if(!mark||mark.chapter!==chapter)return;
+ if(!restoringStory)save();
  if(Number.isFinite(mark.offset))body.scrollTop=mark.offset;
  body.addEventListener('scroll',()=>{
   if(!body.isConnected||state.readingDesk?.marks?.[key]!==mark)return;
@@ -856,7 +855,7 @@ function rememberReading(key,chapter){
 
  },{passive:true});
  body.addEventListener('scrollend',()=>{if(body.isConnected&&state.readingDesk?.marks?.[key]===mark)save();});
- if(page==='collection'&&collectionTab==='stories'&&$('.bookshelf')){
+ if(!restoringStory&&page==='collection'&&collectionTab==='stories'&&$('.bookshelf')){
   const y=window.scrollY;
   $('#collectionPanel').innerHTML=bookshelf();
   window.scrollTo({top:y,behavior:'instant'});
@@ -876,8 +875,8 @@ document.addEventListener('click',event=>{
   $('#collectionPanel').innerHTML=bookshelf();
   $(shelfSearching?'#bookQuery':'[data-book-search="open"]')?.focus({preventScroll:true});
  }else if(a.volume){
-  openVolume(a.volume);
-  if(a.start!==undefined&&$('.book-contents'))readBookPage(a.volume,Number(a.start));
+  if(a.start!==undefined)readBookPage(a.volume,Number(a.start));
+  else openVolume(a.volume);
  }else if(a.bookPage!==undefined){
   const key=$('.book-contents')?.dataset.bookKey||$('#modal [data-reading-key]')?.dataset.readingKey;
   if(key)readBookPage(key,Number(a.bookPage));
@@ -1230,7 +1229,7 @@ function friendshipHint(d,entries){
   return tripCopy('은하계에 다른 별이 오면 가까이 놓아 보세요.','When another star arrives, place them close together.');
  return entries.some(e=>e.kind==='friend')?tripCopy('떨어져 있어도 첫 만남은 기억해요.','They remember their first meeting even when apart.'):tripCopy('같은 공간에 별 두 마리를 가까이 놓으면 첫 만남이 기록돼요.','Place two stars close together in the same zone to record their first meeting.');
 }
-function storyBookSection(section,uid,empty,friendHint=''){
+function storyBookSection(section,uid,empty,friendHint='',star=null){
  const {id,title,entries}=section;
  const rowOptions=e=>({icon:e.kind==='postcard'?'mail':'story',title:e.title,label:e.label,available:e.available,unread:!e.read,action:`data-shared-entry="${uid}|${e.key}"`});
  const availableCount=entries.filter(e=>e.available).length;
@@ -1241,14 +1240,20 @@ function storyBookSection(section,uid,empty,friendHint=''){
   const chapters=entries.filter(e=>e.kind==='growth');
   const opened=chapters.filter(e=>e.available).length;
   count=tripCopy(opened+' / '+chapters.length+'편 열림',opened+' / '+chapters.length+' unlocked');
-  const steps=chapters.map(e=>growthStep(e.index,e.available,e.read,e.title,rowOptions(e).action)).join('');
+  const steps=chapters.slice(0,opened+1).map(e=>growthStep(e.index,e.available,e.read,e.title,rowOptions(e).action)).join('');
   content=`<ol class="growth-timeline" role="list">${steps}</ol>`+recordGroup(entries.filter(e=>e.kind!=='growth').map(row),'','divided','group');
+ }else if(id==='postcards'&&star){
+  const letters=new Map(entries.filter(e=>e.postcard).map(({postcard:p})=>[p.dustId+':'+p.route,p]));
+  count=tripCopy(letters.size+' / '+QUESTS.length+'장',letters.size+' / '+QUESTS.length+' cards');
+  content=`<div class="postcard-book">${adventurePostcardList(letters,[star],uid)}</div>`+
+   recordGroup(entries.filter(e=>!e.postcard).map(row),'','divided','group');
  }else if(id==='friends'||id==='place'){
   content=recordGroup(entries.map(e=>storyRow({...rowOptions(e),surface:e.available?'card':'muted'})),'','cards');
  }else{
   content=recordGroup(entries.map(row),'','divided','group');
  }
- return `<section class="shared-record-section" aria-labelledby="record-heading-${id}"><header><h3 data-section-title id="record-heading-${id}">${title}</h3><small>${count}</small></header>${friendHint&&!entries.length?`<p class="help-text">${friendHint}</p>`:''}${entries.length?content:friendHint?'':`<p class="shared-record-empty">${empty[id]}</p>`}</section>`;
+ const cover=id==='growth'&&star?bookCover({key:'star-'+star.id,kind:'star',id:star.id},true):'';
+ return `<section class="shared-record-section" aria-labelledby="record-heading-${id}"><header>${cover}<h3 data-section-title id="record-heading-${id}">${title}</h3><small>${count}</small></header>${friendHint&&!entries.length?`<p class="help-text">${friendHint}</p>`:''}${content||(friendHint?'':`<p class="shared-record-empty">${empty[id]}</p>`)}</section>`;
 }
 
 function growthStep(index,open,read,title,action){
@@ -1262,7 +1267,7 @@ function growthStep(index,open,read,title,action){
 function sharedStoryBook(uid){
  const d=state.dusts.find(x=>x.uid===uid);if(!d)return;
  const sections=sharedRecords(state,d),clue=nextStoryClue(state,d),empty={growth:'아직 열린 성장 이야기가 없어요.',postcards:'아직 도착한 엽서와 여행 이야기가 없어요.',place:'함께 쌓은 자리의 추억이 여기에 남아요.',friends:'친구와 나눈 순간이 여기에 남아요.'};
- storyModal('records',()=>sharedStoryBook(uid),'함께 쓴 이야기',`<header class="shared-book-profile">${dustPortrait(d,journeyComplete(d))}<div><h3>${esc(dustName(d))}</h3><p>${sharedRecordSummary(d)}</p></div></header><section class="first-meeting"><h3 data-section-title>${tripCopy('첫 만남','First meeting')}</h3><p>${esc(displayCopy(getDust(d.id).story))}</p></section>${clue.action==='book'?'':`<div class="shared-book-clue"><button class="text-button detail-link" data-record-clue="${uid}">다음 단서 · ${esc(clue.label)}</button></div>`}<div class="shared-record-sections">${sections.map(section=>storyBookSection(section,uid,empty,section.id==='friends'?friendshipHint(d,section.entries):'')).join('')}</div>${observationEntry(d)}<button class="text-button detail-link shared-detail-return" data-detail="${d.id}" data-detail-uid="${uid}">별 상세보기</button>`);
+ storyModal('records',()=>sharedStoryBook(uid),'함께 쓴 이야기',`<header class="shared-book-profile">${dustPortrait(d,journeyComplete(d))}<div><h3>${esc(dustName(d))}</h3><p>${sharedRecordSummary(d)}</p></div></header><section class="first-meeting"><h3 data-section-title>${tripCopy('첫 만남','First meeting')}</h3><p>${esc(displayCopy(getDust(d.id).story))}</p></section>${clue.action==='book'?'':`<div class="shared-book-clue"><button class="text-button detail-link" data-record-clue="${uid}">다음 단서 · ${esc(clue.label)}</button></div>`}<div class="shared-record-sections">${sections.map(section=>storyBookSection(section,uid,empty,section.id==='friends'?friendshipHint(d,section.entries):'',getDust(d.id))).join('')}</div>${observationEntry(d)}<button class="text-button detail-link shared-detail-return" data-detail="${d.id}" data-detail-uid="${uid}">별 상세보기</button>`);
  $('.modal-card').classList.add('shared-story-dialog');
 }
 function readGrowthStory(dust,index){
@@ -1359,7 +1364,11 @@ function growthReaderBody(d,story,index,firstRead){
 function growthReaderNote(story){
  return story.observation?storyNote('루미의 관측 노트',story.observation,{source:story.source[1],sourceLabel:displayCopy(story.source[0])}):`<a class="story-source" aria-label="관측 자료" href="${esc(story.source[1])}" target="_blank" rel="noopener noreferrer">${esc(story.source[0])} ${uiIcon('arrow')}</a>`;
 }
-async function storyBook(uid,index=null,guided=false,shelfCount=0){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),firstStory=firstRead&&!firstSteps(state)[1].done,before=(guided||firstStory)&&structuredClone(state),result=readGrowthStory(d,index);if(!result.ok)return toast(result.message);observeLife(state);if(before){if(!await saveReward(before))return;}else save();render();storyModal('growth',()=>storyBook(uid,index,guided,shelfCount),result.story.title,`${growthReaderBody(d,result.story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(result.story)}${firstStory&&furnitureQuest(state,'rug').ready?`<button class="button secondary full" data-quest-guide="today">${tripCopy('나리에게 행성 고리 받으러 가기','Visit Nari for the Planet Ring')}</button>`:''}${storyNavigation(tripCopy,index>0 && (shelfCount?`data-book-page="${index-1}"`:`data-chapter="${uid}:${index-1}"`),index+1<(shelfCount||count) && (shelfCount?`data-book-page="${index+1}"`:`data-chapter="${uid}:${index+1}"`),tripCopy('성장 이야기','Growth stories'),index+1,shelfCount||count)}${index+1>=count&&count<5?`<p class="next-story-hint help-text">다음 이야기는 Lv.${count+2}에 열려요.</p>`:''}${journeyExtra(d,true)}</div>`,null,guided?null:{key:'growth-list',open:()=>storyList(uid)});playStoryEmotion(d,'growth',index,firstRead);rememberReading('star-'+d.id,index);}
+function growthReaderContent(d,story,index,firstRead,firstStory,nav){
+ const count=unlockedStories(d);
+ return `${growthReaderBody(d,story,index,firstRead)}<div class="story-reader-footer">${growthReaderNote(story)}${firstStory&&furnitureQuest(state,'rug').ready?`<button class="button secondary full" data-quest-guide="today">${tripCopy('나리에게 행성 고리 받으러 가기','Visit Nari for the Planet Ring')}</button>`:''}${nav}${index+1>=count&&count<5?`<p class="next-story-hint help-text">다음 이야기는 Lv.${count+2}에 열려요.</p>`:''}${journeyExtra(d,true)}</div>`;
+}
+async function storyBook(uid,index=null,guided=false,shelfCount=0){const d=state.dusts.find(x=>x.uid===uid);if(!d)return;const count=unlockedStories(d);if(!count)return storyList(uid);if(index===null)index=Array.from({length:count},(_,i)=>i).find(i=>!d.readStories.includes(i))??count-1;const firstRead=!d.readStories.includes(index),firstStory=firstRead&&!firstSteps(state)[1].done,before=(guided||firstStory)&&structuredClone(state),result=readGrowthStory(d,index);if(!result.ok)return toast(result.message);observeLife(state);if(before){if(!await saveReward(before))return;}else save();render();storyModal('growth',()=>storyBook(uid,index,guided,shelfCount),result.story.title,growthReaderContent(d,result.story,index,firstRead,firstStory,storyNavigation(tripCopy,index>0 && (shelfCount?`data-book-page="${index-1}"`:`data-chapter="${uid}:${index-1}"`),index+1<(shelfCount||count) && (shelfCount?`data-book-page="${index+1}"`:`data-chapter="${uid}:${index+1}"`),tripCopy('성장 이야기','Growth stories'),index+1,shelfCount||count)),null,guided?null:{key:'growth-list',open:()=>storyList(uid)});playStoryEmotion(d,'growth',index,firstRead);rememberReading('star-'+d.id,index);}
 let roomDrag=null,moveReady=null,suppressRoomClickUntil=0;
 let suppressDustClickUntil=0;
 async function petDetail(dust){
@@ -1766,6 +1775,9 @@ function storyModal(key,reopen,title,html,after,listTarget,options={}){
  }
  storyPanel=key;
  const openList=()=>{
+  const volume=dialog.querySelector('.modal-body')?.dataset.readingKey;
+  if(volume&&page==='collection'&&collectionTab==='stories'&&!storyParents.length)
+   return openVolume(volume,true);
   if(listTarget?.origin && storyParents.at(-1)?.listOrigin===listTarget.origin){
    stepBack();
    listTarget.afterOpen?.();
@@ -5165,7 +5177,7 @@ function postcardBook(kind='adventure'){
 }
 // 도감처럼 늘어놓되 칸은 엽서 모양이다. 우표 자리에 보낸 별을, 아래 줄에 이름을 적는다.
 function postcardThumb({kind,id,title,art,caption,color,isNew=false,missing=false,label}) {
- const action={monthly:'data-month-card',nari:'data-nari-observe',homecoming:'data-homecoming-letter',adventure:'data-postcard'}[kind];
+ const action={shared:'data-shared-entry',monthly:'data-month-card',nari:'data-nari-observe',homecoming:'data-homecoming-letter',adventure:'data-postcard'}[kind];
  const name=[isNew?tripCopy('새 엽서','New postcard'):'',label||[caption,title].filter(Boolean).join(' · '),missing?tripCopy('미수집 엽서','Missing postcard'):''].filter(Boolean).join(' · ');
  const face=`<small data-card-part="meta">${esc(caption||'')}</small><span class="postcard-stamp" aria-hidden="true">${art}</span><b data-card-part="title">${esc(title)}</b>`;
  if(missing)return `<div class="mini-postcard is-missing" role="img" aria-label="${esc(name)}">${face}</div>`;
@@ -5211,14 +5223,14 @@ function openHomecomingLetter(){
  storyModal('homecoming-letter',openHomecomingLetter,title,postcardCard({title,body,sender:letter.nickname||displayCopy(star.name),portrait:speciesPortrait(star.id),color:star.color,date:lifeDate(letter.at),context:tripCopy('첫 귀환 기념 엽서','First homecoming postcard')}));
 }
 // 빈 엽서도 받은 엽서와 같은 번호와 위치를 유지한다.
-function adventurePostcardList(letters){
- const cards=DUSTS.flatMap(d=>{
+function adventurePostcardList(letters,stars=DUSTS,uid=null){
+ const cards=stars.flatMap(d=>{
   const name=knownDust(state,d.id)?displayCopy(d.name):'';
   return QUESTS.map(q=>{
    const letter=letters.get(d.id+':'+q.id),place=displayCopy(q.name),number=postcardNumber(d,q.id);
    const caption='#'+number;
    const label=[caption,tripCopy('별','Star')+' '+d.dexNo,name,place,letter&&displayCopy(letter.title)].filter(Boolean).join(' · ');
-   return postcardThumb({kind:'adventure',id:letter?.id,title:place,caption,label,missing:!letter,
+   return postcardThumb({kind:uid?'shared':'adventure',id:uid?uid+'|postcard:'+q.id:letter?.id,title:place,caption,label,missing:!letter,
     art:speciesPortrait(d.id,!!letter),color:d.color});
   });
  }).join('');

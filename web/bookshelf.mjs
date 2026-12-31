@@ -30,7 +30,7 @@ export function booksFor(s,t,copy,day){
   const cursor=s.readingDesk?.marks?.[key];
   const saved=rows.findIndex((r,i)=>r.open&&(r.key??i)===cursor?.chapter);
   const unread=rows.findIndex(r=>r.open&&r.read===false);
-  const start=saved>=0?saved:unread>=0?unread:rows.findIndex(r=>r.open);
+  const start=saved>=0?saved:rows.findIndex(r=>r.open);
   books.push({kind,id,key,title,rows,count:opened.length,start,marked:saved>=0,fresh:unread>=0,...extra});
  }
  const bySpecies=new Map();

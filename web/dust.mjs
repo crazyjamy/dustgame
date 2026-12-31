@@ -85,7 +85,7 @@ import{APP_VERSION,PREFS_KEY,BACKUP_KEY,loadPreferences}from'./player-settings.m
 import{encodeSave,decodeSave,saveSummary,commitImport,MAX_SAVE_BYTES,preserveFarewellMigration,MIGRATION_BACKUP_KEY,snapshotChanged}from'./save-files.mjs?v=galaxy-stories-100-20261213';
 import{createSound}from'./sound.mjs?v=galaxy-stories-100-20261213';
 import { showLicenses } from './licenses.mjs?v=galaxy-stories-100-20261213';
-import{THEMES,knownDust,syncCollection,themeProgress,setCollectionTarget,nextGoalStar,materialNeeds,claimTheme,toggleThemeDecor}from'./collection-book.mjs?v=galaxy-stories-100-20261213';
+import{THEMES,knownDust,syncCollection,themeBoard,setCollectionTarget,nextGoalStar,materialNeeds,claimTheme,toggleThemeDecor}from'./collection-book.mjs?v=galaxy-stories-100-20261213';
 import{characterProfile,dustName,firstGreeting,renameDust,rememberPetReaction}from'./dust-character.mjs?v=galaxy-stories-100-20261213';
 import{ROOM_MEMORY,syncRoomMemory,memoryProgress,readRoomMemory,toggleMemoryDecor,keepHomecomingLetter}from'./room-memory.mjs?v=galaxy-stories-100-20261213';
 import{firstSteps,nextGoal,goldOverview}from'./progression.mjs?v=galaxy-stories-100-20261213';
@@ -750,7 +750,7 @@ function refreshMix(focusId=null){if(!mixDialogOpen||!$('#mixContent'))return;
  $('#modalTitle').textContent=mixJournal?tripCopy('조합 수첩','Recipe journal'):tripCopy('조합 재료','Materials');if(focusId)$('#'+focusId)?.focus({preventScroll:true});}
 function renderMix(){return renderRoom();}
 function readyThemes(){
- return THEMES.filter(t=>{const p=themeProgress(state,t.id);return p.complete&&!p.claimed;});
+ return themeBoard(state).ready;
 }
 function renderCollection(){
  const ready=readyThemes().length;
@@ -2430,13 +2430,22 @@ function openStarGift(uid){
 }
 // 목표를 정하거나 풀어도 보던 창과 테마 노트에 그대로 머문다.
 function changeGoal(button,target){
- const id=target||button.dataset.clearTarget,card=button.closest('.theme-card')?.id,inDialog=!!button.closest('#modal');
+ const id=target||button.dataset.clearTarget,card=button.closest('.theme-card'),inDialog=!!button.closest('#modal');
+ const top=card?.getBoundingClientRect().top;
  setCollectionTarget(state,target);save();
  if(page==='collection')render();
  if(inDialog){
   if(knownDust(state,id))speciesPage(id);else detail(id);
   $('#modal :is(.detail-collect-target,.species-page) :is([data-recipe],[data-collect-target],[data-species-stars])')?.focus({preventScroll:true});
- }else if(card)document.querySelector('#'+card+' .theme-prize :is([data-recipe],[data-collect-target])')?.focus({preventScroll:true});
+ }else if(card){
+  const updated=document.getElementById(card.id);
+  if(!updated)return;
+  // A star can appear in two sets. The earlier card may have changed height.
+  requestAnimationFrame(()=>{
+   if(updated.isConnected)window.scrollBy({top:updated.getBoundingClientRect().top-top,behavior:'instant'});
+  });
+  updated.querySelector('.theme-prize :is([data-recipe],[data-collect-target])')?.focus({preventScroll:true});
+ }
 }
 function collectionClue(d){
  const id=d.id,t=tripCopy,chosen=state.collectionBook.target===id;
@@ -6023,31 +6032,38 @@ function completedRecipeBook(){
 }
 function renderThemes(){
  const goal=nextGoalStar(state);
- const themeCard=t=>{
-  const p=themeProgress(state,t.id),placed=state.collectionBook.placed.includes(t.id);
+ const {ready,active,claimed}=themeBoard(state);
+ const themeCard=p=>{
+  const t=p.theme,placed=state.collectionBook.placed.includes(t.id);
+  const count=p.found.length+' / '+t.members.length;
+  const progress=p.missing.length===1?count+tripCopy(' · 한 종류 남음',' · One left'):count;
   const recommended=p.missing.includes(goal?.dust.id)?goal.dust.id:p.missing[0],pinned=goal?.pinned&&recommended===goal.dust.id;
+  const next=recommended&&getDust(recommended);
+  const nextLabel=next&&'#'+next.dexNo+' '+esc(displayCopy(next.name));
   const members=t.members.map(id=>{
    const known=knownDust(state,id),d=getDust(id);
-   return `<button data-card-part="action" data-detail="${id}" aria-label="${known||id===recommended?d.name:'미발견 도감 '+d.dexNo} · 수집 단서">${speciesPortrait(id,known)}<small data-card-part="meta">${known||id===recommended?d.name:'?'}</small>${id===recommended?`<small data-card-part="meta" class="theme-recommend-label">${pinned?uiIcon('pin')+tripCopy('목표','Goal'):tripCopy('추천','Next')}</small>`:''}</button>`;
+   const name=displayCopy(d.name),number='#'+d.dexNo;
+   const label=known?name:recommended===id?number+' · '+name:number;
+   const hint=known?tripCopy('별 상세','Star details'):tripCopy('수집 단서','Collection clue');
+   return `<button data-card-part="action" data-detail="${id}" aria-label="${esc(label+' · '+hint)}">${speciesPortrait(id,known)}<small data-card-part="meta">${esc(known?name:number)}</small>${id===recommended?`<small data-card-part="meta" class="theme-recommend-label">${pinned?uiIcon('pin')+tripCopy('목표','Goal'):tripCopy('추천','Next')}</small>`:''}</button>`;
   }).join('');
   const reward=displayCopy(t.reward),ready=p.complete&&!p.claimed;
   let action='';
   if(p.claimed)action=`<button class="button secondary full" data-card-part="action" data-theme-decor="${t.id}">${placed?tripCopy('장식 보관하기','Store decoration'):tripCopy('은하계에 다시 놓기','Place in galaxy')}</button>`;
   else if(ready)action=`<button type="button" class="button secondary full action-large" data-card-part="action" data-claim-theme="${t.id}">${tripCopy('장식 받기','Claim decoration')}</button>`;
-  else if(pinned)action=`<div class="theme-goal-actions"><button class="button secondary full" data-card-part="action" data-recipe="${recommended}">${esc(displayCopy(getDust(recommended).name))+' · '+recipeActionLabel(getDust(recommended),tripCopy('재료 채우기','Fill in materials'))}</button><button class="text-button" data-clear-target="${recommended}">${tripCopy('목표 해제','Clear goal')}</button></div>`;
-  else action=`<button class="text-button" data-collect-target="${recommended}">${uiIcon('pin')}<span>${esc(getDust(recommended).name)}</span> · <span>${tripCopy('목표 설정','Set goal')}</span></button>`;
+  else if(pinned)action=`<div class="theme-goal-actions"><button class="button secondary full" data-card-part="action" data-recipe="${recommended}">${nextLabel+' · '+recipeActionLabel(getDust(recommended),tripCopy('재료 채우기','Fill in materials'))}</button><button class="text-button" data-clear-target="${recommended}">${tripCopy('목표 해제','Clear goal')}</button></div>`;
+  else action=`<button class="text-button" data-collect-target="${recommended}">${uiIcon('pin')}<span>${nextLabel}</span> · <span>${tripCopy('목표 설정','Set goal')}</span></button>`;
   const prize=ready?rewardTicket({title:reward,detail:tripCopy('받으면 은하계에 놓여요.','Placed in your galaxy when claimed.'),action})
    :`<span>${p.claimed?'':tripCopy('보상 · ','Reward · ')}${esc(reward)}</span>${action}`;
   return `<article id="theme-card-${t.id}" tabindex="-1" class="theme-card${p.claimed?' progress-complete':''}${ready?' needs-review':''}" data-card-surface="card" style="--theme-color:${t.color}">
-    <div class="theme-card-title">${themeArt(t.id)}<div><h2 data-card-part="title">${t.name}</h2><p data-card-part="description">${t.description}</p></div></div>
-    ${collectionProgress(p.found.length+' / '+t.members.length+'종',p.found.length,t.members.length,t.color)}
+    <div class="theme-card-title">${themeArt(t.id)}<div><h2 data-card-part="title">${esc(displayCopy(t.name))}</h2><p data-card-part="description">${esc(displayCopy(t.description))}</p></div></div>
+    ${collectionProgress(progress,p.found.length,t.members.length,t.color)}
     <div class="theme-members">${members}</div>
     <div class="theme-prize">${prize}</div></article>`;
  };
- const ready=readyThemes();
- const cards=renderProgressCards(THEMES.filter(t=>!ready.includes(t)),t=>state.collectionBook.claimed.includes(t.id),themeCard);
+ const cards=groupedProgressCards(active.map(themeCard),claimed.map(themeCard));
  return `${ready.length?`<section><h2 data-section-title>${tripCopy('받을 수 있는 보상','Rewards ready')}</h2><div class="theme-grid">${ready.map(themeCard).join('')}</div></section>`:''}
- <section><h2 data-section-title>${tripCopy('테마 수집','Theme collection')} <small data-card-part="meta">${state.collectionBook.claimed.length+ready.length}/${THEMES.length}</small></h2><p class="collection-intro">완성하면 은하계 장식을 받아요.</p><div class="theme-grid">${cards}</div></section>
+ <section><h2 data-section-title>${tripCopy('테마 수집','Theme collection')} <small data-card-part="meta">${claimed.length+ready.length}/${THEMES.length}</small></h2>${active.length?`<p class="collection-intro">${tripCopy('완성하면 은하계 장식을 받아요.','Complete a set to earn a galaxy decoration.')}</p>`:''}<div class="theme-grid">${cards}</div></section>
  <section class="collection-designs"><h2 data-section-title>${tripCopy('도안과 설치물','Designs and furniture')}</h2>${destinationCards(journal(state))}</section>`;
 }
 function themeArt(id){const shape=id==='neighbors'?'<rect x="12" y="17" width="76" height="64" rx="6" fill="#f4e6bf" stroke="#b5a477" stroke-width="4"/><g fill="#e4be6c"><circle cx="33" cy="41" r="9"/><circle cx="58" cy="41" r="9"/><circle cx="32" cy="64" r="9"/><circle cx="56" cy="64" r="9"/><circle cx="76" cy="53" r="8"/></g>':id==='forest'?'<path d="M6 18Q50 56 94 18" stroke="#a3b28b" fill="none" stroke-width="3"/><g fill="#acc58d"><ellipse cx="23" cy="38" rx="8" ry="16" transform="rotate(-30 23 38)"/><ellipse cx="50" cy="48" rx="8" ry="16"/><ellipse cx="77" cy="38" rx="8" ry="16" transform="rotate(30 77 38)"/></g>':'<circle cx="50" cy="48" r="36" fill="#e9e2bd" opacity=".3"/><path d="M64 18A32 32 0 1 0 80 66A31 31 0 0 1 64 18" fill="#e7d68f" stroke="#b6a573" stroke-width="2"/><path d="m77 20 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#cfbdde"/>';return `<svg viewBox="0 0 100 100" aria-hidden="true">${shape}</svg>`;}

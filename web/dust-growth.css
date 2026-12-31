@@ -1553,3 +1553,17 @@ html:not(.reduce-motion) .galaxy-sky:has(+ .app-shell .one-sky:not([data-wide]))
 #main .discovery-track {flex:1;height:4px;border-radius:var(--radius-field);background:var(--color-border-subtle)}
 #main .discovery-track span {display:block;height:100%;background:var(--color-reward);border-radius:inherit;transform-origin:left}
 #main .sky-visit .detail-link {min-height:var(--size-reading-target);margin:0;color:var(--color-primary)}
+
+#main .discovery-honors {
+ display:grid;justify-items:center;gap:var(--space-caption);width:100%;
+ margin-block-start:var(--space-caption);color:var(--color-reward);font-size:var(--text-label);
+}
+#main .discovery-honors b,.discovery-stars {display:flex;align-items:center;gap:var(--space-caption)}
+#main .discovery-stars .ui-icon {width:1em;height:1em;margin:0}
+#main .discovery-honors.is-complete b {flex-direction:column;font-size:var(--type-section-title)}
+#main .is-complete .discovery-stars .ui-icon:nth-child(odd) {width:.68em;height:.68em}
+#main .is-complete .discovery-stars .ui-icon:nth-child(3) {width:1.2em;height:1.2em}
+#main .first-discovery .visit-words:has(.discovery-honors.is-complete) {
+ border-color:var(--color-reward);
+ background:radial-gradient(ellipse at top,color-mix(in srgb,var(--color-reward) 18%,var(--color-surface)),var(--color-surface) 80%);
+}

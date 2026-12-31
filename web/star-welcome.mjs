@@ -1,4 +1,5 @@
 import {DUSTS} from './dust-data.mjs?v=galaxy-stories-100-20261213';
+import {THEMES} from './collection-book.mjs?v=galaxy-stories-100-20261213';
 import {uiIcon} from './ui-icons.mjs?v=galaxy-stories-100-20261213';
 import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
 import {roomResidents} from './adventures.mjs?v=galaxy-stories-100-20261213';
@@ -41,6 +42,28 @@ export function repeatNote(state,dust,t,display){
  return `<strong>${esc(display(dustName(dust)))} #${dust.uid}</strong><small>${detail}</small>`
 }
 
+// Called only on first discovery, after the species has been registered.
+export function discoveryMilestones(state,id,t,display){
+ const {discovered}=state.collectionBook
+ const count=discovered.length,full=count===DUSTS.length
+ const milestone=full?t('별 도감 완성','Star catalog complete'):
+  count&&count%10===0?t(count+'종 발견!',count+' kinds discovered!'):''
+ const themes=THEMES.filter(theme=>theme.members.includes(id)&&theme.members.every(member=>discovered.includes(member)))
+ const names=themes.map(theme=>display(theme.name)).join(' · ')
+ const theme=names?t('테마 완성 · ','Set complete · ')+names:''
+ return {milestone,theme,full}
+}
+
+function discoveryHonors(state,id,t,display){
+ const {milestone,theme,full}=discoveryMilestones(state,id,t,display)
+ if(!milestone&&!theme)return ''
+ const stars=full?5:1
+ return `<span class="discovery-honors${full?' is-complete':''}">
+  ${milestone?`<b><span class="discovery-stars" aria-hidden="true">${uiIcon('sparkle').repeat(stars)}</span>${esc(milestone)}</b>`:''}
+  ${theme?`<span>${esc(theme)}</span>`:''}
+ </span>`
+}
+
 // Use the catalog identity, never the individual save ID, for a first encounter.
 export function discoveryNote(state,dust,t,display){
  const star=DUSTS.find(item=>item.id===dust.id)
@@ -52,7 +75,7 @@ export function discoveryNote(state,dust,t,display){
   <span class="discovery-meter" role="progressbar" aria-label="${t('별 도감','Stars')}" aria-valuenow="${count}" aria-valuemax="${total}">${t('별 도감','Stars')}
    <span class="discovery-track" aria-hidden="true"><span style="width:${count/total*100}%"></span></span>
    <b>${count} / ${total}</b>
-  </span>`
+  </span>${discoveryHonors(state,star.id,t,display)}`
 }
 
 // Stored newborns have no room slot. Find a clear patch near the birth glow.
@@ -137,6 +160,13 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
   const count=state.collectionBook.discovered.length
   const track=words.querySelector('.discovery-track span')
   animate(track,[{transform:'scaleX('+((count-1)/count)+')'},{transform:'scaleX(1)'}],{delay:beat,duration:beat,fill:'backwards'})
+  const honors=words.querySelector('.discovery-honors')
+  if(honors){
+   animate(honors,[{opacity:0},{opacity:1}],{delay:beat*1.5,duration:step,fill:'backwards'})
+   honors.querySelectorAll('.ui-icon').forEach((star,i)=>{
+    animate(star,[{scale:'.5'},{scale:'1.35'},{scale:'1'}],{delay:beat*1.5+i*step/3,duration:beat})
+   })
+  }
   const number=words.querySelector('.discovery-meter b')
   number.textContent=(count-1)+' / '+DUSTS.length
   const increment=setTimeout(()=>{number.textContent=count+' / '+DUSTS.length},beat*1.5)

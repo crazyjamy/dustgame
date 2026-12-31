@@ -81,3 +81,27 @@ test('first encounter matches the catalog number, translated intro and registere
  }
  assert.deepEqual(s,snapshot);
 });
+
+test('catalog milestones appear only at each tenth new kind and preserve theme rewards',()=>{
+ const s=createState(),ko=k=>k;
+ for(let n=1;n<=DUSTS.length;n++){
+  const star=DUSTS[n-1];
+  s.collectionBook.discovered=DUSTS.slice(0,n).map(d=>d.id);
+  const snapshot=structuredClone(s);
+  const html=discoveryNote(s,star,ko,ko);
+  assert.equal(html.includes('class="discovery-stars"'),n%10===0);
+  assert.equal(html.includes('별 도감 완성'),n===50);
+  assert.deepEqual(s,snapshot);
+ }
+});
+
+test('only the themes the new star finishes are announced, even at 50',()=>{
+ const s=createState(),ko=k=>k;
+ s.collectionBook.discovered=DUSTS.map(d=>d.id);
+ const html=discoveryNote(s,{id:'soot'},ko,ko);
+ assert.match(html,/별 도감 완성/);
+ assert.match(html,/테마 완성 · 작은 이웃들 · 풀잎 산책/);
+ assert.doesNotMatch(html,/달빛 친구들/);
+ assert.doesNotMatch(discoveryNote(s,{id:'dandelion'},ko,ko),/테마 완성/);
+ assert.deepEqual(s.collectionBook.claimed,[]);
+});

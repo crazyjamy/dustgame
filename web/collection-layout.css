@@ -724,7 +724,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main .volume .unread-dot {position:absolute;inset:var(--space-related) var(--space-related) auto auto;background:var(--color-reward);box-shadow:0 0 0 3px var(--board)}
 #modal .book-front {display:flex;justify-content:center;gap:var(--space-panel);align-items:center;margin-block-end:var(--space-section)}
 #modal .book-front small {color:var(--color-text-secondary);font-size:var(--text-body)}
-#modal .book-contents .book-pages,#modal .book-contents .book-memories {margin-block-start:var(--space-panel)}
+#modal .book-contents .book-pages {margin-block-start:var(--space-panel)}
 #modal .book-contents .chapter-list-row {min-height:var(--size-reading-target);width:100%;text-align:start;overflow-wrap:anywhere}
 #modal .book-contents [aria-current=page] b,#modal .book-contents [data-book-match] b {color:var(--color-reward)}
 #collectionPanel>#albumRecords {margin:0 0 var(--space-related)}

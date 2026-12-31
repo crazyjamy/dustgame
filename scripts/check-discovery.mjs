@@ -53,6 +53,18 @@ async function check(width,lang,mode){
   }
   assert.deepEqual(errors,[]);console.log(mode,width,'goal OK');await p.close();return;
  }
+ const checkLight=async()=>{
+  const light=await p.evaluate(()=>{
+   const glow=document.querySelector('#glowTrigger');
+   return {full:glow.classList.contains('room-full'),aura:getComputedStyle(glow.querySelector('.glow-aura')).display!=='none',
+    moving:[...document.querySelectorAll('.glow-aura,.glow-orbit,.glow-glyph,.birth-spark')].some(el=>getComputedStyle(el).animationName!=='none')};
+  });
+  const stored=mode==='stored'||mode==='random';
+  assert.equal(light.full,stored);
+  assert.equal(light.aura,!stored);
+  if(stored)assert.equal(light.moving,false);
+ };
+ await checkLight();await shot('idle');
  await p.evaluate(()=>(document.querySelector('.birth-slot')||document.querySelector('#glowTrigger')).click());
  await p.waitForSelector('#mixContent');
  const action=p.locator('#placeMix');
@@ -85,6 +97,7 @@ async function check(width,lang,mode){
  await action.tap();await p.waitForSelector('#modal.hidden',{state:'attached'});
  assert.equal((await read()).pending,null);
  assert.equal((await read()).dusts.length,s.dusts.length);
+ await checkLight();await shot('ready');
  if(mode==='stored')assert.match(await p.innerText('#glowTrigger'),lang==='ko'?/보관함/:/Storage/);
  await p.tap('#glowTrigger');
  await p.waitForSelector('.sky-visit');const first=!['known','duplicate'].includes(mode);

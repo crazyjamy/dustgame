@@ -615,16 +615,16 @@ function glowLabel(){
 function glowButton(){
  if(!remainingSpecies(state).length)return `<button class="birth-glow" data-page="collection">${uiIcon("collection")}<small>${tripCopy("별 도감","Star catalog")}</small></button>`;
  const hasSpace=!mixFull(),toStorage=hasSpace&&!state.pending&&!hasHomeSpace(state);
- // 작은 빛 셋은 빛이 켜져 새 별을 맞을 수 있을 때만 보인다.
+ // 보관함에 자리가 있으면 재료를 놓을 수 있지만 은하계의 빈자리를 알리는 빛은 끈다.
  const needsStar=hasSpace && !state.pending;
  const time=predictedTime();
  const label=esc(glowLabel()+(toStorage?tripCopy(' · 보관함',' · Storage'):'')+(time?' · '+time:'')),star=needsStar&&checkMix(state,selection).ok?mixStar():null;
- const first=needsStar&&!mixCount()&&firstMeeting();
+ const first=needsStar&&!toStorage&&!mixCount()&&firstMeeting();
  const hint=hasSpace ? label : label+tripCopy(' · 은하계 자리가 가득 찼어요. 모험 중인 별의 귀환 자리도 포함돼요.',' · Your galaxy is full, including places saved for stars on expeditions.');
  // 재료를 고르기 전에는 빛만 둔다. 이름은 aria-label과 도움말로 읽는다(2026-12-29 담당자 결정).
  // 처음 하는 사람에게만 빛을 밝히고 누르는 곳이라고 적는다.
  const face=star?.known?dustArt(star.d.id,0):star?.goal?speciesPortrait(star.d.id,false):uiIcon(state.pending?'infinity':'sparkle');
- return `${placementMode||!hasSpace&&!state.pending?'':birthSlots()}<button class="birth-glow${needsStar?' needs-star':''}${first?' is-first':''}${star?' is-ready':''}${hasSpace?'':' room-full'}${state.pending?' busy':''}" id="glowTrigger" aria-label="${hint}" title="${hint}"><span class="glow-aura"></span><span class="glow-orbit"></span><span class="glow-glyph">${face}</span>${needsStar&&!mixCount()&&!first?'':`<small>${label}</small>`}</button>`;
+ return `${placementMode||!hasSpace&&!state.pending?'':birthSlots()}<button class="birth-glow${needsStar&&!toStorage?' needs-star':''}${first?' is-first':''}${star?' is-ready':''}${toStorage||!hasSpace?' room-full':''}${state.pending?' busy':''}" id="glowTrigger" aria-label="${hint}" title="${hint}"><span class="glow-aura"></span><span class="glow-orbit"></span><span class="glow-glyph">${face}</span>${needsStar&&!mixCount()&&!first?'':`<small>${label}</small>`}</button>`;
 }
 // 작은 빛 셋이 가운데 빛으로 모인다. 고른 재료는 그 빛 위에 보이고, 태어날 때 함께 합쳐진다.
 let mergingMix=null;

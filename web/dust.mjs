@@ -7264,8 +7264,11 @@ document.addEventListener('click',async e=>{
   const index=Number(a.tripCraft),placed=journal(state).placed[index];
   const design=b.closest('.return-design');
   if(b.dataset.failureToast===String(toastRevision))dismissToast();
-  const message=placed?tripCopy('제작 완료 · 은하계에 놓았어요.','Crafted and placed.'):tripCopy('제작 완료 · 보관함에 넣었어요.','Crafted and stored.');
-  design.innerHTML=`<b>${esc(displayCopy(destinations[index].furniture))}</b><p role="status" tabindex="-1">${uiIcon('check')}${message}</p>`;
+  const message=placed?tripCopy('은하계에 놓았어요.','Placed in your galaxy.'):tripCopy('보관함에 넣었어요.','Saved in storage.');
+  design.innerHTML=`<div class="return-ticket" role="status" tabindex="-1">
+   <div><b>${esc(displayCopy(destinations[index].furniture))}</b><p>${message}</p></div>
+   <span class="return-stamp"><strong>${uiIcon('check')}${tripCopy('제작 완료','Crafted')}</strong></span>
+  </div>`;
   design.querySelector('[role="status"]').focus({preventScroll:true});
   return;
  }

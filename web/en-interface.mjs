@@ -706,7 +706,7 @@ export default [
   ["완성된 생산 횟수", "completed production cycles"],
   ["까지만 쌓이며, 한도에 도달하면 받을 때까지 쉬어요. 한도에 못 찼다면 받기 전의 미완성 시간은 이어져요.", "before resting. Collect the gold to resume. If below the limit, progress toward the next cycle carries over."],
   ["받는 방법", "How to collect"],
-  ["머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 탐험은 귀환 예정 시각부터 다시 생산해요. 모아 영입 후 은하계 Lv.99까지 매일 첫 생산 수령분에 25%가 더해져요. 조합 재료 부족분은 하루 첫 일괄 구매 때 반짝이 최대 20개를 할인받아요.", "Tap a coin above a star to collect it, or invite Moa to collect all at once. Storage and expeditions pause production while keeping earned gold and partial cycles. An expedition resumes production at its scheduled return time. Once Moa joins, your first gold collection each day earns 25% more until galaxy Lv.99. Your first bulk purchase of missing recipe materials each day is discounted by up to 20 sparkles."],
+  ["머리 위 골드를 눌러 개별 수령해요. 모아를 구매하면 한 번에 받을 수 있어요. 보관함·모험 중에는 생산이 멈추고 이미 쌓인 보상과 남은 시간은 보존돼요. 일반 탐험은 귀환 예정 시각부터 다시 생산해요. 모아 영입 후 은하계 Lv.99까지 매일 첫 생산 수령분에 25%가 더해져요. 조합 재료 부족분은 하루 첫 일괄 구매 때 반짝이 최대 20개를 할인받아요.", "Tap a coin above a star to collect it, or invite Moa to collect all at once. Storage and expeditions pause production while keeping earned gold and partial cycles. A regular expedition resumes production at its scheduled return time. Once Moa joins, your first gold collection each day earns 25% more until galaxy Lv.99. Your first bulk purchase of missing recipe materials each day is discounted by up to 20 sparkles."],
   ["쉬고 있는 별", "Resting stars"],
   ["성장 이어가기", "Keep growing"],
   ["기록한 조합으로 다시 만나 성장을 이어갈 수 있어요.", "Meet it again with a saved recipe to keep growing."],

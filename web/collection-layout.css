@@ -665,11 +665,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #collectionPanel .sky-missing [data-missing-sky]:is(:hover,:focus-visible) {
  background:var(--color-surface-hover);
 }
-#main #collectionPanel .sky-missing-more {padding-block-end:0}
-#main #collectionPanel .sky-missing-more > summary {
- padding-inline:var(--space-related);margin-inline:calc(-1 * var(--space-related));border-radius:var(--radius-button);
-}
-#main #collectionPanel .sky-missing-more > summary:is(:hover,:focus-visible),
 #main #albumRecords .album-entries > .chapter-list-row:is(:hover,:focus-visible) {background:var(--color-surface-hover)}
 #main #collectionPanel > .sky-missing-section:first-child {margin-block-start:0}
 #main #albumRecords :is([data-album-entry],.album-episode) {scroll-margin-block-end:calc(var(--size-reading-target) + var(--space-section))}
@@ -680,3 +675,28 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .theme-prize > .full { margin-block-start:0; }
 #collectionPanel .design-list .theme-card-title + p { margin-block-start:var(--space-related); }
 #collectionPanel .design-condition { margin-block-start:var(--space-action); }
+
+#main #collectionPanel .sky-pages {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:var(--space-panel);
+ margin-block-start:var(--space-action);
+}
+#main #collectionPanel .sky-pages button {
+ min-width:var(--size-reading-target);
+ min-height:var(--size-reading-target);
+ padding:var(--space-related);
+}
+#skyShelf [data-shelf-list] :is(button,summary) {scroll-margin-block-start:var(--space-section)}
+#skyShelf > .inventory-shelf {margin-block-start:0}
+@media(max-width:22rem) {
+ #main #collectionPanel .dust-filters:has(> :nth-child(4)) {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+}
+#main #collectionPanel .sky-archive-list > .is-unread:not(:hover,:focus-visible) {
+ background:transparent;
+}
+#main #collectionPanel .sky-archive-list > .is-unread small {color:var(--color-brand-primary)}

@@ -28,7 +28,7 @@ test('calendar displays a single date field and links to the collection',()=>{
  assert.doesNotMatch(calendar,/<details class="sky-date-picker"|monthly\.archive/);
  assert.match(calendar,/sky-day-summary[^]*sky-browse"[^]*id="skyDate"[^]*renderSkyPlanning\(\)[^]*skySelectedRecords[^]*data-sky-collection="stories"/);
  assert.doesNotMatch(source,/sky-plan-disclosure/);
- assert.match(source,/function skyCollection\(\)[\s\S]*?monthly\.archive\(state,today\(\)\)/);
+ assert.match(source,/function skyShelfContent\(\)[\s\S]*?monthly\.archive\(state,today\(\),shelfPage\)/);
 });
 
 test('calendar detail links reuse one shared chevron and figure sizing excludes icons',()=>{

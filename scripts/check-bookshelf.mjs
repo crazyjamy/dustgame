@@ -43,7 +43,7 @@ try{
   await p.addInitScript(([k,prefs,lang])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({...prefs,language:lang}));},[prefix+PREFS_KEY,defaultPreferences(),language]);
   await p.goto(url);await click('#beginPlaying');
   const shelf=async()=>{await click('nav [data-page="collection"]');await click('#collection-tab-stories');};
-  const close=async()=>{await click('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});};
+  const close=async()=>{if(await p.locator('#bookList').count())await click('[data-dismiss-list]');await click('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});};
   await shelf();await shot('initial');
   assert.equal(await p.locator('.collection-record-tabs button').count(),4);
   assert.equal(await p.locator('button.shelf-book').count(),2);
@@ -52,7 +52,13 @@ try{
   assert.equal(await p.locator('.shelf-tools [data-sky-collection]').count(),0);
   assert.equal(await p.locator('#continueBook').count(),0);
   await click('#volume-home-galaxy');await click('[data-reader-list]');await shot('locked');
-  assert.equal(await p.locator('#modal').getAttribute('data-presentation'),'compact');
+  assert.ok(await p.locator('#bookList').evaluate(el=>el.matches(':modal')));
+  assert.ok(await p.locator('.story-reader-page').isVisible());
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('#bookList').count(),0);
+  await click('[data-reader-list]');await p.mouse.click(4,4);
+  assert.equal(await p.locator('#bookList').count(),0);
+  await click('[data-reader-list]');
   assert.equal(await p.locator('.book-contents > button[data-book-page]').count(),0);
   assert.equal(await p.locator('.book-pages.growth-timeline > .growth-step.is-locked').count(),1);
   assert.doesNotMatch(await p.locator('.book-pages').innerText(),/Lv\.|^0[12]/m);
@@ -69,6 +75,7 @@ try{
   if(width===320)await p.setViewportSize({width,height:500});
   const before=await read();
   await click('#volume-star-crumb');await shot('resume');await click('.reader-next');await shot('next');
+  assert.equal(await p.locator('#modal :is(.next-story-hint,.journey-afterword,[data-quest-guide])').count(),0);
   const offset=await p.locator('#modal .modal-body').evaluate(el=>{el.scrollTop=100;return el.scrollTop;});
   await p.waitForTimeout(300);
   await click('[data-reader-list]');await shot('toc');
@@ -82,7 +89,9 @@ try{
   assert.equal(await p.locator('#modal .modal-body').evaluate(el=>el.scrollTop),offset);
   if(width===320)assert.ok(offset>0);
   await click('[data-reader-list]');
-  await click('[data-story-back]');await click('.reader-previous');await click('[data-reader-list]');
+  await p.goBack();await p.waitForSelector('#bookList',{state:'detached'});
+  assert.equal(await p.locator('#modal .modal-body').evaluate(el=>el.scrollTop),offset);
+  await click('.reader-previous');await click('[data-reader-list]');
   await click('.book-pages [data-book-page="2"]');await p.waitForSelector('[data-reader-list]');await close();assert.equal((await read()).sparkles,earned.sparkles);
   await p.setViewportSize({width,height:844});
   await click('[data-book-search="open"]');await p.fill('#bookQuery',language==='en'?'Mist in the scabbard':'칼집의 안개');await shot('search');

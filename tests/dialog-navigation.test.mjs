@@ -20,20 +20,21 @@ test('page bodies do not repeat the header back control',()=>{
 
 function harness(){
  const classes=new Set(['hidden']),log=[],stack=[{}];
- let pop,album=false;
+ let pop,album=false,list=null;
  const dialog={classList:{contains:c=>classes.has(c)},dataset:{}};
  const history={get state(){return stack.at(-1);},pushState:s=>stack.push(s),
   back(){stack.pop();queueMicrotask(()=>pop());}};
  const code=ui.slice(ui.indexOf('let storyPanel=null'),ui.indexOf('// One return entry covers'))
   +'let memoryOrigin=null;'
+  +ui.slice(ui.indexOf('function dismissBookList('),ui.indexOf('function showBookList('))
   +ui.slice(ui.indexOf('function endStoryNavigation(){'),ui.indexOf('// Capture the originating control before reading'))
   +ui.slice(ui.indexOf('// The header arrow, Escape'),ui.indexOf('// Opens a page that remembers'))
   +';this.api={stepBack,syncBackStep,releaseBackStep,storyParents};';
- const ctx={$:selector=>selector==='#albumRecords'?album:dialog,
+ const ctx={$:selector=>selector==='#bookList'?list:selector==='#albumRecords'?album:dialog,
   changeAlbumKind(kind){album=false;log.push(kind);ctx.api.syncBackStep();},history,queueMicrotask,window:{addEventListener:(_,fn)=>pop=fn},
   restoreMemoryOrigin(){},close(){classes.add('hidden');log.push('close');ctx.api.releaseBackStep();}};
  vm.runInNewContext(code,ctx);
- return {...ctx.api,log,stack,expand(){album=true;ctx.api.syncBackStep();},open(){classes.delete('hidden');ctx.api.syncBackStep();},close:ctx.close,
+ return {...ctx.api,log,stack,showList(){list={close:()=>log.push('list'),remove:()=>{list=null;}};},expand(){album=true;ctx.api.syncBackStep();},open(){classes.delete('hidden');ctx.api.syncBackStep();},close:ctx.close,
   browserBack:()=>{history.back();return settle();}};
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
@@ -80,5 +81,15 @@ test('Back closes the reader, then folds the album without leaving the game',asy
  assert.equal(h.stack.length,2);
  await h.browserBack();
  assert.deepEqual(h.log,['close','stories']);
+ assert.equal(h.stack.length,1);
+});
+
+test('Back dismisses the chapter overlay without closing or rebuilding the reader',async()=>{
+ const h=harness();h.open();h.showList();
+ await h.browserBack();
+ assert.deepEqual(h.log,['list']);
+ assert.equal(h.stack.length,2);
+ await h.browserBack();
+ assert.deepEqual(h.log,['list','close']);
  assert.equal(h.stack.length,1);
 });

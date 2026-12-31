@@ -5287,7 +5287,7 @@ function openFurnitureQuest(id){
  const ticketTitle=owned?(placement?tripCopy('은하계 배치 중','Placed in galaxy'):tripCopy('보관 중','In storage')):tripCopy('조건 달성','Requirement met');
  storyModal('furniture-quest:'+id,()=>openFurnitureQuest(id),title,`<section class="shelter-memory-card furniture-quest-detail" data-card-surface="row" aria-labelledby="furnitureQuestTitle">
  <div class="furniture-quest-heading">${furnitureArt(id)}<h3 data-card-part="title" id="furnitureQuestTitle">${esc(displayCopy(f.name))}</h3></div>
- ${done?furnitureTicket({title:ticketTitle,detail:requirement,action:claim,stamp:tripCopy('획득 완료','Claimed')}):`<p class="requirement">${esc(requirement)}</p>`}
+ ${done?rewardTicket({title:ticketTitle,detail:requirement,action:claim,stamp:tripCopy('획득 완료','Claimed')}):`<p class="requirement">${esc(requirement)}</p>`}
  ${next?`<button type="button" class="button primary full action-large" data-card-part="action" ${next[0]}>${esc(next[1])}</button>`:''}
  </section>`);
  $('.modal-card').classList.add('quest-guide-dialog','furniture-quest-dialog');
@@ -5756,16 +5756,19 @@ function renderThemes(){
    const known=knownDust(state,id),d=getDust(id);
    return `<button data-card-part="action" data-detail="${id}" aria-label="${known||id===recommended?d.name:'미발견 도감 '+d.dexNo} · 수집 단서">${speciesPortrait(id,known)}<small data-card-part="meta">${known||id===recommended?d.name:'?'}</small>${id===recommended?`<small data-card-part="meta" class="theme-recommend-label">${pinned?uiIcon('pin')+tripCopy('목표','Goal'):tripCopy('추천','Next')}</small>`:''}</button>`;
   }).join('');
+  const reward=displayCopy(t.reward),ready=p.complete&&!p.claimed;
   let action='';
   if(p.claimed)action=`<button class="button secondary full" data-card-part="action" data-theme-decor="${t.id}">${placed?tripCopy('장식 보관하기','Store decoration'):tripCopy('은하계에 다시 놓기','Place in galaxy')}</button>`;
-  else if(p.complete)action=`<button class="button reward full action-large" data-card-part="action" data-claim-theme="${t.id}">${tripCopy('장식 받기','Claim decoration')}</button>`;
+  else if(ready)action=`<button type="button" class="button secondary full action-large" data-card-part="action" data-claim-theme="${t.id}">${tripCopy('장식 받기','Claim decoration')}</button>`;
   else if(pinned)action=`<div class="theme-goal-actions"><button class="button secondary full" data-card-part="action" data-recipe="${recommended}">${esc(displayCopy(getDust(recommended).name))+' · '+recipeActionLabel(getDust(recommended),tripCopy('재료 채우기','Fill in materials'))}</button><button class="text-button" data-clear-target="${recommended}">${tripCopy('목표 해제','Clear goal')}</button></div>`;
   else action=`<button class="text-button" data-collect-target="${recommended}">${uiIcon('pin')}<span>${esc(getDust(recommended).name)}</span> · <span>${tripCopy('목표 설정','Set goal')}</span></button>`;
-  return `<article id="theme-card-${t.id}" tabindex="-1" class="theme-card${p.claimed?' progress-complete':''}${p.complete&&!p.claimed?' needs-review':''}" data-card-surface="card" style="--theme-color:${t.color}">
+  const prize=ready?rewardTicket({title:reward,detail:tripCopy('받으면 은하계에 놓여요.','Placed in your galaxy when claimed.'),action})
+   :`<span>${p.claimed?'':tripCopy('보상 · ','Reward · ')}${esc(reward)}</span>${action}`;
+  return `<article id="theme-card-${t.id}" tabindex="-1" class="theme-card${p.claimed?' progress-complete':''}${ready?' needs-review':''}" data-card-surface="card" style="--theme-color:${t.color}">
     <div class="theme-card-title">${themeArt(t.id)}<div><h2 data-card-part="title">${t.name}</h2><p data-card-part="description">${t.description}</p></div></div>
     ${collectionProgress(p.found.length+' / '+t.members.length+'종',p.found.length,t.members.length,t.color)}
     <div class="theme-members">${members}</div>
-    <div class="theme-prize"><span>${p.claimed?'':tripCopy('보상 · ','Reward · ')}${esc(displayCopy(t.reward))}</span>${action}</div></article>`;
+    <div class="theme-prize">${prize}</div></article>`;
  };
  const ready=THEMES.filter(t=>{const p=themeProgress(state,t.id);return p.complete&&!p.claimed;});
  const cards=renderProgressCards(THEMES.filter(t=>!ready.includes(t)),t=>state.collectionBook.claimed.includes(t.id),themeCard);
@@ -6730,9 +6733,9 @@ function craftTicket(i,{name,status='',result}={}){
   detail=name?cost+' · '+effect:effect;
  }
  const action=result?'':`<button type="button" class="button secondary full action-large" data-card-part="action" data-trip-craft="${i}">${tripCopy('제작하기','Craft')}</button>`;
- return furnitureTicket({title,detail,status,action,stamp:tripCopy('제작 완료','Crafted')});
+ return rewardTicket({title,detail,status,action,stamp:tripCopy('제작 완료','Crafted')});
 }
-function furnitureTicket({title,detail,status,action,stamp}){
+function rewardTicket({title,detail,status,action,stamp}){
  return `<div class="return-ticket"${action?'':' role="status" tabindex="-1"'}>
   <div><b>${esc(title)}</b>${status?` <small>${esc(status)}</small>`:''}<p>${esc(detail)}</p></div>
   ${action||`<span class="return-stamp"><strong>${uiIcon('check')}${esc(stamp)}</strong></span>`}

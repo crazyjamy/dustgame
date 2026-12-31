@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState, mix, finishMix, restore} from '../web/dust-engine.mjs';
 import {DUSTS} from '../web/dust-data.mjs';
-import {meetingSpots,welcomeGuests,welcomeText} from '../web/star-welcome.mjs';
+import {english} from '../web/english.mjs';
+import {discoveryNote,meetingSpots,welcomeGuests,welcomeText} from '../web/star-welcome.mjs';
 
 function birth(state,group,essence) {
   const now=Date.now();
@@ -71,3 +72,20 @@ test('nearby stars and stars without a safe destination greet in place',()=>{
  assert.deepEqual(meetingSpots(guests,[10,10],70,70,53,[[44,44]]),guests.map(g=>g.point))
  assert.deepEqual(meetingSpots([], [50,60], 320,500,50),[])
 })
+
+test('first encounter matches the catalog number, translated intro and registered count',()=>{
+ const s=createState(),child=birth(s,'pop','spark');
+ const snapshot=structuredClone(s);
+ assert.equal(child.uid,2);
+ const note=discoveryNote(s,child,ko=>ko,x=>x);
+ assert.match(note,/첫 발견 · No\.03/);
+ assert.match(note,/로제타/);
+ assert.match(note,/좋아하는 마음이 모여 분홍빛이 됐어요/);
+ assert.match(note,/2 \/ 50/);
+ for(const d of DUSTS){
+  const en=discoveryNote(s,d,(_,en)=>en,english);
+  assert.ok(en.includes('First discovery · No.'+d.dexNo));
+  assert.doesNotMatch(en,/[가-힣]/);
+ }
+ assert.deepEqual(s,snapshot);
+});

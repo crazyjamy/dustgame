@@ -1524,3 +1524,27 @@ html:not(.reduce-motion) .galaxy-sky:has(+ .app-shell .one-sky:not([data-wide]))
 .dust-room { --home-star-scale: 1.25; }
 .dust-room .room-dust .dust-art > svg { scale: var(--home-star-scale); }
 .room-playfield.touch-focus .room-dust[data-touch-phase] .dust-art > svg { scale: 1; }
+
+/* First encounters share the room welcome and its existing actions. */
+#main .first-discovery .visit-words {
+ width:17rem;box-sizing:border-box;gap:var(--space-caption);
+ padding:var(--space-action) var(--space-panel);
+ background:linear-gradient(150deg,color-mix(in srgb,var(--color-primary) 10%,var(--color-surface)),var(--color-surface));
+ border:1px solid color-mix(in srgb,var(--color-reward) 35%,transparent);
+ line-height:var(--line-height-145);word-break:keep-all;overflow-wrap:anywhere;
+}
+#main .first-discovery .discovery-label {
+ display:flex;align-items:center;gap:var(--space-caption);color:var(--color-reward);
+ font-weight:var(--type-weight-semibold);
+}
+#main .discovery-label .ui-icon {width:var(--size-icon-small);height:var(--size-icon-small)}
+#main .first-discovery strong {font-size:var(--type-section-title)}
+#main .discovery-intro {font-size:var(--text-label);color:var(--color-text-reading)}
+#main .discovery-meter {
+ display:flex;align-items:center;gap:var(--space-related);width:100%;
+ font-size:var(--type-metadata);color:var(--color-text-secondary);margin-block-start:var(--space-caption);
+}
+#main .discovery-meter b {color:var(--color-reward);font-variant-numeric:tabular-nums}
+#main .discovery-track {flex:1;height:4px;border-radius:var(--radius-field);background:var(--color-border-subtle)}
+#main .discovery-track span {display:block;height:100%;background:var(--color-reward);border-radius:inherit;transform-origin:left}
+#main #visitMeet {min-height:var(--size-reading-target);margin:0;color:var(--color-primary)}

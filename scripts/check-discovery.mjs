@@ -13,7 +13,8 @@ async function check(width,lang,mode){
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
  const s=createState(),shot=async label=>{if(process.env.SHOTS)await p.screenshot({path:join(process.env.SHOTS,mode+width+'-'+label+'.png')})};
  if(mode==='short')s.materials.essence.spark=0;
- if(mode==='stored'){
+ if(mode==='stored'||mode==='random'){
+  s.collectionBook.target='soot';
   s.dusts.push({...s.dusts[0],uid:2});s.nextUid=3;
  }
  if(mode==='known')s.collectionBook.discovered.push('pink');
@@ -54,8 +55,38 @@ async function check(width,lang,mode){
  }
  await p.evaluate(()=>(document.querySelector('.birth-slot')||document.querySelector('#glowTrigger')).click());
  await p.waitForSelector('#mixContent');
- for(const pick of mode==='duplicate'?['daily','common','moon']:deep?['dream','common','stardust']:['pop','common','spark'])await p.tap('#pick-'+pick);
- if(await p.locator('#placeMix').count()){await p.tap('#placeMix');await p.waitForSelector('#modal.hidden',{state:'attached'});await p.tap('#glowTrigger');}else await p.tap('#summon');
+ const action=p.locator('#placeMix');
+ const geometry=()=>p.evaluate(()=>{
+  const box=selector=>document.querySelector(selector).getBoundingClientRect();
+  const panel=box('.mix-dialog'),footer=box('.mix-action'),picker=box('.mix-picker'),button=box('#placeMix');
+  return {top:panel.top,button:button.top,clear:picker.bottom<=footer.top+1&&box('.mix-result').bottom<button.top&&button.bottom<=innerHeight};
+ });
+ await p.waitForTimeout(450);
+ const start=await geometry();
+ assert.ok(start.clear);
+ await shot('empty');
+ if(mode==='random'){
+  await action.tap();await p.waitForSelector('#modal.hidden',{state:'attached'});
+  assert.equal((await read()).pending,null);
+  await p.tap('#glowTrigger');
+  await p.waitForSelector('.sky-visit');
+  const after=await read();
+  assert.equal(after.dusts.length,3);
+  assert.ok(after.dusts.at(-1).stored);
+  assert.deepEqual(after.materials,s.materials);
+  assert.deepEqual(errors,[]);console.log(mode,width,'OK');await p.close();return;
+ }
+ for(const pick of mode==='duplicate'?['daily','common','moon']:deep?['dream','common','stardust']:['pop','common','spark']){
+  await p.tap('#pick-'+pick);
+  assert.deepEqual(await geometry(),start);
+ }
+ await shot('picked');
+ assert.equal(await p.locator('#summon').count(),0);
+ await action.tap();await p.waitForSelector('#modal.hidden',{state:'attached'});
+ assert.equal((await read()).pending,null);
+ assert.equal((await read()).dusts.length,s.dusts.length);
+ if(mode==='stored')assert.match(await p.innerText('#glowTrigger'),lang==='ko'?/보관함/:/Storage/);
+ await p.tap('#glowTrigger');
  await p.waitForSelector('.sky-visit');const first=!['known','duplicate'].includes(mode);
  assert.equal(await p.locator('.first-discovery').count(),Number(first));
  if(first){
@@ -69,9 +100,10 @@ async function check(width,lang,mode){
 
  const position=()=>p.locator('.visit-words').evaluate(el=>{
   const note=el.getBoundingClientRect(),field=el.parentElement.getBoundingClientRect();
-  return [note.top-field.top,note.left+note.width/2-field.left-field.width/2];
+  return [note.top-field.top,note.left+note.width/2-field.left-field.width/2,note.height];
  });
  const anchor=await position();
+ const meet=await p.locator('#visitMeet').count()?await p.locator('#visitMeet').boundingBox():null;
  if(first){
   assert.ok(Math.abs(anchor[1])<1&&anchor[0]>=0&&anchor[0]<=24,JSON.stringify(anchor));
   assert.ok(await p.locator('.visit-newborn').evaluate(el=>{
@@ -81,8 +113,9 @@ async function check(width,lang,mode){
  }
  await shot('reveal');
  console.log(mode,width,(await p.innerText('.visit-words')).replaceAll('\n',' '),(await read()).collectionBook.discovered);
- await p.waitForSelector('#visitNext:visible');await shot('end');
+ await p.waitForSelector('.settled #visitNext:visible');await shot('end');
  if(first)assert.deepEqual(await position(),anchor);
+ if(meet)assert.deepEqual(await p.locator('#visitMeet').boundingBox(),meet);
  const expected=mode==='duplicate'?['crumb']:['crumb',species];
  assert.deepEqual((await read()).collectionBook.discovered,expected);
  if(mode==='stored'){
@@ -121,4 +154,4 @@ async function check(width,lang,mode){
  assert.deepEqual((await read()).collectionBook.discovered,expected);
  assert.deepEqual(errors,[]);await p.close();
 }
-try{await Promise.all([[390,'ko','first'],[320,'en','first'],[320,'ko','quiet'],[390,'en','stored'],[1280,'ko','known'],[430,'en','duplicate'],[320,'en','deep'],[390,'ko','deep'],[390,'ko','goal'],[320,'en','short'],[320,'en','stored'],[1280,'en','first']].map(args=>check(...args)))}finally{await browser.close()}
+try{await Promise.all([[390,'ko','first'],[320,'en','first'],[320,'ko','quiet'],[390,'en','stored'],[1280,'ko','known'],[430,'en','duplicate'],[320,'en','deep'],[390,'ko','deep'],[390,'ko','goal'],[320,'en','short'],[320,'en','stored'],[474,'ko','stored'],[390,'ko','random'],[1280,'en','first']].map(args=>check(...args)))}finally{await browser.close()}

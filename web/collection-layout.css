@@ -352,8 +352,12 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #modal .mix-choice.is-short > small {color:var(--color-reward);font-weight:var(--type-weight-bold)}
 .mix-goal {position:absolute;top:var(--space-caption);left:var(--space-related);color:var(--color-reward)}
 .mix-goal .ui-icon {display:block;width:1rem;height:1rem}
-#mixContent .mix-action {position:sticky;bottom:0;z-index:1;display:grid;gap:var(--space-action);margin-block-start:var(--space-panel);padding-block:var(--space-action);background:var(--popup-surface,var(--color-surface-panel))}
-#mixContent .mix-action::after {content:'';position:absolute;inset:100% 0 calc(-1 * (var(--space-section) + env(safe-area-inset-bottom,0px)));background:inherit}
+/* The picker scrolls independently so the last row never runs under the action. */
+#modal .mix-dialog > .modal-body:has(.mix-picker) {display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#modal .mix-dialog #mixContent:has(.mix-picker) {display:flex;flex-direction:column;min-height:0;flex:1}
+#mixContent .mix-picker {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-block-end:var(--space-panel)}
+#mixContent .mix-action {flex:none;display:grid;gap:var(--space-action);padding-block-start:var(--space-action);border-block-start:1px solid var(--color-border-subtle)}
+#mixContent .mix-result {min-height:4.5rem}
 #mixContent .mix-action > .button {margin:0}
 #modal .mix-dialog > .modal-heading {padding-block-end:0}
 #modal .mix-dialog > .modal-body {padding-block-start:0}
@@ -372,7 +376,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  /* 은하계가 뒤에 보이도록 화면을 덮지 않고 아래에서 올라온다. */
  #modal[data-presentation="page"]:has(> .mix-dialog) {display:flex;align-items:flex-end}
  #modal.hidden:has(> .mix-dialog) {display:none}
- #modal[data-presentation="page"] > .modal-card.mix-dialog {height:auto;max-height:calc(100% - var(--space-section) - env(safe-area-inset-top,0px));border-radius:var(--radius-popup);border-end-start-radius:var(--radius-flat);border-end-end-radius:var(--radius-flat)}
+ #modal[data-presentation="page"] > .modal-card.mix-dialog {height:47rem;max-height:calc(100% - var(--space-section) - env(safe-area-inset-top,0px));border-radius:var(--radius-popup);border-end-start-radius:var(--radius-flat);border-end-end-radius:var(--radius-flat)}
  #modal[data-presentation="page"] > .modal-card.mix-dialog > .modal-heading {padding-block-start:var(--space-action)}
  #modal[data-presentation="page"] > .modal-card.mix-dialog > .modal-body {padding-block-start:0}
 }

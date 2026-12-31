@@ -116,6 +116,14 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
  field.append(layer)
  const meet=layer.querySelector('#visitMeet')
  const words=layer.firstElementChild,next=layer.querySelector('#visitNext'),stored=layer.querySelector('#visitStored')
+ // Show the final actions before measuring so no button moves as the greeting ends.
+ if(first){
+  if(stored){
+   words.querySelector('.visit-location').textContent=t('보관함 · 골드 생산 멈춤','Storage · Gold production paused')
+   stored.hidden=false
+  }
+  if(next)next.hidden=false
+ }
  // Keep the discovery panel anchored. Only offset a covered portrait for this greeting.
  const originalMargin=child.host.style.marginTop
  if(first){
@@ -246,12 +254,15 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
  timer=setTimeout(()=>{
   release()
   layer.classList.add('settled')
+  if(first){
+   timer=setTimeout(stop,9*beat)
+   return
+  }
   if(!next&&!stored)return stop()
-  if(first)words.querySelector('.discovery-intro').remove()
   if(dust.stored)words.querySelector('.visit-location').textContent=t('보관함에서 쉬는 중 · 골드 생산 멈춤','In storage · Gold production paused')
   if(stored)stored.hidden=false
   if(next)next.hidden=false
-  if(!first)placeNote()
+  placeNote()
   timer=setTimeout(stop,9*beat)
  },quiet&&!first?3*beat:duration)
  return stop

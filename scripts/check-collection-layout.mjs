@@ -33,7 +33,7 @@ async function run([width,lang,kind]){
  await p.goto(url);await p.evaluate(({s,lang})=>{const prefix=location.pathname.startsWith('/playground/dustgame/')?'playground:':'',k=prefix+'tiny-dust-settings-v1';localStorage.setItem(k,JSON.stringify({...JSON.parse(localStorage.getItem(k)),language:lang}));localStorage.setItem(prefix+'tiny-dust-club-v1',JSON.stringify(s));},{s:state(kind),lang});
  await p.reload();await p.waitForTimeout(400);await p.tap('nav [data-page="collection"]');
  for(const tab of ['dust','stories','sky','themes','postcards']){
-  await p.tap(tab==='sky'?'.shelf-tools [data-sky-collection]':'#collection-tab-'+tab);await p.waitForTimeout(450);if(tab==='dust')assert.equal(await p.locator('.dust-tile').count(),50);
+  if(tab==='sky'){for(const sel of ['nav [data-page=room]','#adventureDoor','#modal [data-trip-tab=sky]','.sky-browse > summary','.sky-browse [data-sky-collection=stories]'])await p.tap(sel);}else await p.tap('#collection-tab-'+tab);await p.waitForTimeout(450);if(tab==='dust')assert.equal(await p.locator('.dust-tile').count(),50);
   const r=await p.evaluate(()=>{
    const root=document.querySelector('#collectionPanel'),box=e=>e.getBoundingClientRect(),font=e=>{const c=getComputedStyle(e);return [c.fontSize,c.fontWeight,c.lineHeight,c.color].join(' ');};
    const heads=[...root.querySelectorAll('h2[data-section-title]')].filter(e=>e.checkVisibility()).map(h=>{const top=h.closest('.section-head')||h,n=top.nextElementSibling;return {t:h.innerText.replace(/\s+/g,' '),font:font(h),small:h.querySelector('small')&&font(h.querySelector('small')),next:n?Math.round(box(n).top-box(top).bottom):null};});
@@ -78,7 +78,7 @@ async function run([width,lang,kind]){
   await p.tap('#volume-home-galaxy');
   await p.waitForSelector('.book-pages');
   assert.equal(await p.locator('.book-pages button[data-book-page]').count(),5);
-  assert.equal(await p.locator('.book-pages .is-locked').count(),95);
+  assert.equal(await p.locator('.book-pages .growth-step.is-locked').count(),1);
   await p.tap('#modal .close');await p.waitForTimeout(400);
   await p.tap('#collection-tab-postcards');
   assert.equal(await book.locator('[data-nari-observe]').count(),kind==='rich'?2:1);

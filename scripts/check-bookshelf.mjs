@@ -46,7 +46,14 @@ try{
   const close=async()=>{await click('#modal .close');await p.waitForSelector('#modal.hidden',{state:'attached'});};
   await shelf();await shot('initial');
   assert.equal(await p.locator('.collection-record-tabs button').count(),4);
-  assert.equal(await p.locator('.shelf-book').count(),2);
+  assert.equal(await p.locator('button.shelf-book').count(),2);
+  assert.equal(await p.locator('.shelf-book.is-missing').count(),161);
+  assert.match(await p.locator('.shelf-tools h2').innerText(),/2 \/ 163/);
+  assert.equal(await p.locator('.shelf-tools [data-sky-collection]').count(),0);
+  await click('#volume-home-galaxy');await shot('locked');
+  assert.equal(await p.locator('.book-pages.growth-timeline > .growth-step.is-locked').count(),1);
+  assert.doesNotMatch(await p.locator('.book-pages').innerText(),/Lv\.|^0[12]/m);
+  await close();
   await click('#volume-home-memory');await click('.book-pages [data-book-page="0"]');await click('[data-reader-list]');await close();
   assert.deepEqual((await read()).roomMemory.read,[0]);
   await click('#collection-tab-postcards');assert.equal(await p.locator('.mini-postcard').count(),152);
@@ -79,7 +86,7 @@ try{
   assert.deepEqual(now.roomGrowth.storyRead,[1,2]);
   await click('#collection-tab-dust');await click('[data-species="crumb"]');await click('#modal [data-volume="star-crumb"]');await shot('starLink');
   await click('[data-story-back]');await p.waitForSelector('.species-page');await close();
-  await click('#collection-tab-stories');await click('.shelf-tools [data-sky-collection]');await p.waitForSelector('#collection-tab-sky');await click('#collection-tab-sky');await p.waitForSelector('.bookshelf');
+  await click('#collection-tab-stories');for(const sel of ['nav [data-page=room]','#adventureDoor','#modal [data-trip-tab=sky]','.sky-browse > summary','.sky-browse [data-sky-collection=stories]'])await click(sel);await p.waitForSelector('#collection-tab-sky');await click('#collection-tab-sky');await p.waitForSelector('.bookshelf');
   assert.deepEqual(errors,[]);console.log('PASS',width,language);await p.close();
  }
 }finally{await browser.close();}

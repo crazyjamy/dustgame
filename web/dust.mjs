@@ -2441,10 +2441,11 @@ function collectionClue(d){
  const id=d.id,t=tripCopy,chosen=state.collectionBook.target===id;
  const label=chosen?recipeActionLabel(d,t('재료 채우기','Fill in materials')):'';
  return `<div class="detail-collect-target">
-  ${clueNote(recipeHint(id),'조합 단서')}
   ${chosen?`<div class="goal-note">${uiIcon('pin')}${t('내 수집 목표','My goal')}<button class="text-button" data-clear-target="${id}">${t('목표 해제','Clear goal')}</button></div>
+   <div><small>${t('보유 / 필요','Owned / needed')}</small><div class="star-materials">${starMaterials(d)}</div></div>
    <button class="button primary full action-large" data-recipe="${id}">${label}</button>`:
-   `<p>${t('목표로 정하면 나리가 필요한 재료를 알려줘요.','Set a goal and Nari will show you what you need.')}</p>
+   `${clueNote(recipeHint(id),'조합 단서')}
+   <p>${t('목표로 정하면 나리가 필요한 재료를 알려줘요.','Set a goal and Nari will show you what you need.')}</p>
    <button class="button primary full action-large" data-collect-target="${id}">${uiIcon('pin')}${t('목표 설정','Set goal')}</button>`}
   <button class="text-button detail-link" id="detailMix">${t('직접 재료 고르기','Choose materials myself')}</button>
  </div>`;
@@ -2468,7 +2469,7 @@ function detail(id,uid=null){
  const gift=star&&level(star.xp)>=3?giftProfile(star,resident):'';
  const profile=found?`${story}${gift}${star?observationEntry(star):profileArchiveRow(id)}${completedSpecies(state,id)?departedButtons(id):''}${companionInfo}${favoriteSection}${growthAction(d,star)}`:collectionClue(d);
  // The copy picker swaps stars of one species in place, so the species identifies the page.
- storyModal('star-detail:'+id,null,star?esc(dustName(star)):found?d.name:'아직 만나지 못했어요.',`<div class="star-profile-body">${hero}${found&&!star?`<p class="profile-bio">${esc(displayCopy(d.story))}</p>`:''}${profile}</div>`,()=>{
+ storyModal('star-detail:'+id,null,star?esc(dustName(star)):found?d.name:'No.'+d.dexNo+' · '+tripCopy('미발견','Undiscovered'),`<div class="star-profile-body">${hero}${found&&!star?`<p class="profile-bio">${esc(displayCopy(d.story))}</p>`:''}${profile}</div>`,()=>{
   $('.modal-card').classList.add('star-detail','star-profile-dialog');
   if(star){
    $('#modalTitle').parentElement.outerHTML=starIdentity(star,'modalTitle',true);

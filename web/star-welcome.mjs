@@ -100,8 +100,6 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
  const [x,y]=child.point
  const guests=welcomeGuests(state,dust,actors,x,y)
  onMet?.(guests[0]?.d)
- const spacing=field.closest('.dense-life')?36:53
- const spots=meetingSpots(guests,child.point,w,h,spacing,obstacles)
  const layer=document.createElement('section')
  layer.className=first?'sky-visit first-discovery':'sky-visit'
  const {progress,location}=welcomeText(state,dust,first,t)
@@ -118,10 +116,22 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
  field.append(layer)
  const meet=layer.querySelector('#visitMeet')
  const words=layer.firstElementChild,next=layer.querySelector('#visitNext'),stored=layer.querySelector('#visitStored')
- // Keep the note clear of the newborn, its visitors and the main touch targets.
+ // Keep the discovery panel anchored. Only offset a covered portrait for this greeting.
+ const originalMargin=child.host.style.marginTop
+ if(first){
+  const panel=words.getBoundingClientRect()
+  const clearY=Math.min(h-36,panel.bottom-rect.top+44)
+  if(x>panel.left-rect.left-40&&x<panel.right-rect.left+40&&y<clearY){
+   child.host.style.marginTop=(clearY-y)+'px'
+   child.point=[x,clearY]
+  }
+ }
+ const spacing=field.closest('.dense-life')?36:53
+ const spots=meetingSpots(guests,child.point,w,h,spacing,obstacles)
+ // Repeat greetings still follow the newborn and avoid touch targets.
  function placeNote(){
   const bw=words.offsetWidth,bh=words.offsetHeight
-  const preferred=first?(w-bw)/2:Math.max(6,Math.min(w-bw-6,x-bw/2))
+  const preferred=Math.max(6,Math.min(w-bw-6,x-bw/2))
   const settled=layer.classList.contains('settled')
   const occupied=settled?[...guests.map(g=>g.point),...(child.temporary?[]:[child.point])]:
    [child.point,...spots,...guests.slice(2).map(g=>g.point)]
@@ -133,14 +143,14 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
     const overlap=occupied.reduce((n,[a,c],i)=>n+(a>l-20&&a<l+bw+20&&c>b-28&&c<b+bh+28?(!settled&&i<=spots.length?10000:200):0),0)
     const blocked=obstacles.some(([a,c])=>a>l-42&&a<l+bw+42&&c>b-47&&c<b+bh+47)
     const windowEdge=windowPoint&&Math.abs(windowPoint[0]-l-bw/2)<bw/2+48&&Math.abs(windowPoint[1]-b-bh/2)<bh/2+48
-    const value=overlap+(blocked?500:0)+(windowEdge?100:0)+Math.abs(l-preferred)+(first||settled?Math.abs(b-h*.13):Math.abs(b+bh-y+60)+(b>y?36:0))
+    const value=overlap+(blocked?500:0)+(windowEdge?100:0)+Math.abs(l-preferred)+(settled?Math.abs(b-h*.13):Math.abs(b+bh-y+60)+(b>y?36:0))
     if(value<cost){cost=value;top=b;left=l}
    }
   }
   words.style.left=left+'px'
   words.style.top=top+'px'
  }
- placeNote()
+ if(!first)placeNote()
  const controller=new AbortController(),{signal}=controller
  let released=false
  const running=[]
@@ -195,7 +205,7 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
  }
  if(child.temporary&&storage){
   const [a,b]=center(storage)
-  animate(child.host,[{opacity:1,translate:'-50% -50%'},{opacity:0,translate:'calc(-50% + '+(a-x)+'px) calc(-50% + '+(b-y)+'px)'}],{delay:duration-beat,duration:beat,fill:'forwards'})
+  animate(child.host,[{opacity:1,translate:'-50% -50%'},{opacity:0,translate:'calc(-50% + '+(a-x)+'px) calc(-50% + '+(b-child.point[1])+'px)'}],{delay:duration-beat,duration:beat,fill:'forwards'})
  }
  let timer
  function release(){
@@ -206,6 +216,7 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
    a.host.classList.remove('visit-approach','visit-newborn','greeting-smile')
    a.mark?.remove()
   }
+  if(first)child.host.style.marginTop=originalMargin
   if(child.temporary)child.host.remove()
  }
  function stop(){
@@ -240,7 +251,7 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
   if(dust.stored)words.querySelector('.visit-location').textContent=t('보관함에서 쉬는 중 · 골드 생산 멈춤','In storage · Gold production paused')
   if(stored)stored.hidden=false
   if(next)next.hidden=false
-  placeNote()
+  if(!first)placeNote()
   timer=setTimeout(stop,9*beat)
  },quiet&&!first?3*beat:duration)
  return stop

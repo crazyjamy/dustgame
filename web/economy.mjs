@@ -51,13 +51,14 @@ function pendingUnits(s,d,cycles){
 // Expedition rewards and the travel slot remain locked until the player claims them.
 function productionPaused(s,d,now){
  const t=s.starTrips?.trip;
- if(d.stored||!t||t.uid!==d.uid||!Number.isFinite(t.end)||now<t.end)return d.stored||isAway(s,d.uid);
+ const resume=t?.arrival??t?.end;
+ if(d.stored||!t||t.uid!==d.uid||!Number.isFinite(resume)||now<resume)return d.stored||isAway(s,d.uid);
  if(!t.productionResumed){
   if(!t.goldPaused&&Number.isFinite(t.duration)&&t.duration>0){
    const start=t.end-Math.round(t.duration*1000);
    if(start>=0)pauseGoldClock(d,goldInterval(s,d),start);
   }
-  d.goldAt=clockAnchor(d,t.end)+d.goldRemaining;
+  d.goldAt=clockAnchor(d,resume)+d.goldRemaining;
   t.productionResumed=true;
  }
  return false;

@@ -7,3 +7,10 @@ export function tripDuration(s,i){
  if(s.tempo?.version===1&&i===2)return 70*(100-reduction)/100;
  return tripSeconds[i]*(1-reduction/100);
 }
+
+export const longMinutes=Object.freeze([30,120,480]);
+export const canPlanLong=s=>s.tempo?.version===1&&s.adventureCount>0;
+export const longMaterials=minutes=>[2,3,4][longMinutes.indexOf(minutes)];
+export function tripMaterials(t){
+ return t?.arrival&&t.chosen?(longMaterials(t.duration/60)??1):1;
+}

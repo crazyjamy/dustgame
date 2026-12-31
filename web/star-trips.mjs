@@ -27,7 +27,7 @@ export const destinations=[
  {name:'달의 바다',symbol:'moon',rewardEssence:'moon',level:5,material:'달 현무암',furniture:'달빛 선반',art:'moonShelf',materialArt:'moonstone',color:'반짝이',price:3,gold:10,places:['달그늘','분화구','현무암 평원'],quests:['평원의 검은 돌 찾기','분화구의 현무암 모으기']}
 ];
 export const recipeQuantity=3;
-import {tripDuration} from './trip-duration.mjs?v=galaxy-stories-100-20261213';
+import {tripDuration,longMinutes,canPlanLong,tripMaterials} from './trip-duration.mjs?v=galaxy-stories-100-20261213';
 export {tripSeconds} from './trip-duration.mjs?v=galaxy-stories-100-20261213';
 export function journal(s){
  const j=s.starTrips??={stock:[0,0,0],counts:[0,0,0,0,0,0],crafted:[false,false,false],placed:[false,false,false],trip:null};
@@ -42,7 +42,8 @@ export function journal(s){
 }
 export function canVisit(d,lv,essence){return lv>=d.level&&(!d.essence||d.essence===essence);}
 // target이 숫자면 지정 탐험: 목적지를 고르고 임무는 기존 가중치로 뽑는다. 엽서와 월간 별빛은 랜덤 탐험에만 남긴다.
-export function depart(s,pet,lv,essence,random=Math.random,now=Date.now(),target=null){
+export function depart(s,pet,lv,essence,random=Math.random,now=Date.now(),target=null,minutes=0){
+ if(minutes!==0&&(!longMinutes.includes(minutes)||!canPlanLong(s)||!Number.isInteger(target)))return false;
  const j=journal(s);
  if(j.trip||!pet)return false;
  const weighted=items=>items[Math.floor(random()*items.length)];
@@ -60,6 +61,11 @@ export function depart(s,pet,lv,essence,random=Math.random,now=Date.now(),target
  if(Number.isFinite(pet.goldAt)) pauseGoldClock(pet,goldInterval(s,pet),now);
  j.trip={q,uid:pet.uid,goldPaused:true,end:now+Math.round(duration*1000),duration,postcardStop:chosen?null:postcardStop(s,pet,random)};
  if(chosen)j.trip.chosen=true;
+ if(minutes){
+  j.trip.arrival=j.trip.end;
+  j.trip.duration=minutes*60;
+  j.trip.end=now+minutes*60000;
+ }
  return true;
 }
 // A selected observation is planned for the Korean departure date; the active representative is untouched.
@@ -106,9 +112,10 @@ export function collectTrip(s,now=Date.now(),random=Math.random){
  const beforeEssence=s.materials.essence[essence];
  s.materials.essence[essence]+=basketEssenceBonus(activeLevel(s,'basket'));
  s.sparkles+=third(activeLevel(s,'blanket'))+takeFirstExpeditionBonus(s,now);
- j.counts[t.q]++;j.stock[i]++;s.gold+=tripGold(s,i);j.trip=null;
+ j.counts[t.q]++;const quantity=tripMaterials(t);
+ j.stock[i]+=quantity;s.gold+=tripGold(s,i);j.trip=null;
  keepViewedStar(s,pet);
- appendExpeditionReturn(s,{at:now,dust:pet,kind:t.seoulObservation?'seoul':t.skyTarget?'distant':t.chosen?'chosen':'random',destination:destinations[i].name,skyTarget:t.skyTarget,result:destinations[i].quests[t.q%2],loot:[{label:'골드',amount:s.gold-before.gold},{label:destinations[i].material,amount:1},{label:'반짝이',amount:s.sparkles-before.sparkles},{key:'essence',id:essence,amount:s.materials.essence[essence]-beforeEssence}]});
+ appendExpeditionReturn(s,{at:now,dust:pet,kind:t.seoulObservation?'seoul':t.skyTarget?'distant':t.chosen?'chosen':'random',destination:destinations[i].name,skyTarget:t.skyTarget,result:destinations[i].quests[t.q%2],loot:[{label:'골드',amount:s.gold-before.gold},{label:destinations[i].material,amount:quantity},{label:'반짝이',amount:s.sparkles-before.sparkles},{key:'essence',id:essence,amount:s.materials.essence[essence]-beforeEssence}]});
  if(t.seoulObservation)return {seoulObservation:creditSeoulReturn(s,t,pet?dustName(pet):'별',today(now),pet?.id)};
  return true;
 }

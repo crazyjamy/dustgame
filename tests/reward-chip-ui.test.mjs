@@ -37,12 +37,12 @@ test('preview preserves conditional labels and selected essence indication',()=>
 
 test('chosen destination preview uses dispatch duration and matching furniture gold',async()=>{
  const {createState}=await import('../web/dust-engine.mjs');
- const {tripDuration}=await import('../web/trip-duration.mjs');
+ const {tripDuration,canPlanLong,longMinutes,longMaterials}=await import('../web/trip-duration.mjs');
  const {depart,collectTrip,journal,tripGold}=await import('../web/star-trips.mjs');
  const state=createState(100000);
  state.ownedFurniture=['windchime'];state.decorations=['windchime'];state.furnitureLevels={windchime:1};
  const j=journal(state);j.crafted[1]=true;j.levels[1]=3;j.placed[1]=true;
- const preview=vm.createContext({...ctx,state,journal,tripDuration,tripGold,canSendTo:()=>true,tripButton:()=>'',dustName:()=>'타이탄',disclosureSummary:()=>''});
+ const preview=vm.createContext({...ctx,state,journal,tripDuration,canPlanLong,longMinutes,longMaterials,tripGold,canSendTo:()=>true,tripButton:()=>'',dustName:()=>'타이탄',disclosureSummary:()=>''});
  vm.runInContext(source.slice(source.indexOf('function destinationDiscoveries('),source.indexOf('function travelDetail(')),preview);
  vm.runInContext(source.slice(source.indexOf('function destinationChoice('),source.indexOf('function openTrips(')),preview);
  const html=vm.runInContext('departureOptions(state.dusts[0],1)',preview);
@@ -50,6 +50,17 @@ test('chosen destination preview uses dispatch duration and matching furniture g
  assert.doesNotMatch(html,/data-trip-plan="random"/);
  assert.equal((html.match(/aria-pressed="true"/g)||[]).length,1);
  assert.match(html,/소요 시간 43.65초/);
+ assert.doesNotMatch(html,/data-long-start/);
+ const e=(await import('../web/dust-engine.mjs')).createTempoState(100000);
+ preview.state=e;
+ assert.doesNotMatch(vm.runInContext('departureOptions(state.dusts[0],0)',preview),/data-long-start/);
+ e.adventureCount=1;
+ const choices=vm.runInContext('departureOptions(state.dusts[0],0)',preview);
+ assert.match(choices,/소요 시간 20초/);
+ for(const m of longMinutes)assert.ok(choices.includes('data-field="'+m+'"'));
+ assert.match(choices,/data-long-start disabled/);
+ assert.doesNotMatch(vm.runInContext('departureOptions(state.dusts[0],null)',preview),/data-long-start/);
+ preview.state=state;
  assert.match(html,/감람석 결정 \+1/);assert.match(html,/골드 \+10/);
  const random=vm.runInContext('departureRewards(state.dusts[0],null)',preview);
  const observation=vm.runInContext('departureRewards(state.dusts[0],null,true)',preview);

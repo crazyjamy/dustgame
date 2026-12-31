@@ -117,7 +117,8 @@ function isPracticeMode(){if(!practiceAllowed)return false;try{
  return sessionStorage.getItem(practiceFlag)==='on';
 }catch{return false;}}
 const previewEnabled=isPracticeMode();
-const tempoEnabled=practiceAllowed&&!previewEnabled&&new URL(location.href).searchParams.get('tempo')==='E';
+import {useTempoEdition} from './tempo-entry.mjs?v=public-growth35-20261215';
+const tempoEnabled=useTempoEdition(new URL(location.href),practiceAllowed,previewEnabled,globalThis.Capacitor?.isNativePlatform?.());
 const KEY='tiny-dust-club-v1'+(tempoEnabled?':E':'');
 const freshGame=tempoEnabled?createTempoState:createState;
 function checkEdition(s){

@@ -144,7 +144,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #collectionPanel .route-postcards,
 #collectionPanel .postcard-grid,
 #collectionPanel .theme-grid {margin:0}
-#collectionPanel .route-postcards + .postcard-controls,
 #collectionPanel > section:has(> .theme-grid) + section {margin-block-start:var(--space-section)}
 #collectionPanel .collection-intro + .theme-grid,
 #collectionPanel .collection-intro + .button {margin-block-start:var(--space-action)}
@@ -215,14 +214,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  column-gap:var(--space-related);
  row-gap:0;
 }
-#collectionPanel .postcard-controls {
- gap:var(--space-related);
- border-bottom:0;
- padding:0;
- margin-block:0 var(--space-related);
-}
-#collectionPanel .postcard-place {flex:1 1 10rem;width:auto}
-#collectionPanel .postcard-place .select-field {width:100%;flex:auto}
 #dustFilterResults .dust-card {
  display:flex;
  flex-direction:column;
@@ -235,8 +226,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  #main .collection-record-tabs button[role=tab],
  #collectionPanel .album-filters.postcard-type-switch button {flex-grow:0}
  #main .collection-record-tabs {column-gap:var(--space-panel)}
- #collectionPanel .postcard-controls {justify-content:flex-start}
- #collectionPanel .postcard-place {flex-grow:0;flex-basis:18rem}
 }
 
 @media (max-width:25rem) {
@@ -463,24 +452,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #collectionPanel .sky-archive-list > .chapter-list-row {margin-block:0}
 #main #collectionPanel .collection-designs > [data-section-title] {margin:0}
 
-/* 추억 앨범: 종류 한 줄, 장소와 필터 한 줄, 그 아래 작은 엽서. */
-#collectionPanel .postcard-controls {flex-wrap:wrap;margin-block:0 var(--space-panel)}
-#collectionPanel .postcard-place {flex:1 1 9rem}
-#collectionPanel #postcardFilters {flex:none}
-#collectionPanel #postcardFilters:empty {display:none}
-.app-shell #collectionPanel .album-choice {
- display:flex;flex-wrap:nowrap;gap:0;margin:0;padding:0;
- border:1px solid var(--color-border-subtle);border-radius:var(--radius-field);background:none;overflow:hidden;
-}
-/* 양끝만 둥글다: 바깥 틀이 모서리를 자르고 가운데 칸은 각지게 둔다. */
-#main #collectionPanel .album-choice button.filter-choice {
- flex:none;min-width:var(--size-reading-target);min-height:var(--size-reading-target);margin:0;padding:0 var(--space-related);
- border:0;border-radius:var(--radius-flat);background:none;box-shadow:none;
- color:var(--color-text-secondary);font-size:var(--text-label);font-weight:var(--type-weight-medium);white-space:nowrap;
-}
-#main #collectionPanel .album-choice button.filter-choice[aria-pressed="true"] {
- background:var(--color-surface-hover);color:var(--color-text-primary);font-weight:var(--type-weight-bold);
-}
 #collectionPanel .album-filters .unread-dot {margin-inline-start:var(--space-caption);background:var(--color-reward);vertical-align:middle}
 #main #collectionPanel .postcard-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-related)}
 #main #collectionPanel .postcard-grid.is-story {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -539,12 +510,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  #main #collectionPanel .is-story .mini-postcard,
  #main:lang(en) #collectionPanel .is-story .mini-postcard {aspect-ratio:5 / 4;padding:var(--space-related)}
  #main #collectionPanel .is-story .postcard-stamp {width:2.75rem;height:2.75rem}
- #main #collectionPanel .album-choice button.filter-choice {padding-inline:var(--space-caption)}
- #main:lang(en) #collectionPanel .album-choice button.filter-choice {padding-inline:var(--space-related)}
- #collectionPanel .postcard-place {flex-basis:8rem}
 }
-#collectionPanel .postcard-start {margin-block-end:var(--space-section)}
-#collectionPanel .postcard-start .button {margin-block-start:var(--space-action)}
 
 /* Memories: postcards and expandable story categories. */
 #main #collectionPanel .album-filters.postcard-type-switch button {flex:1 1 auto;min-width:0;padding-inline:var(--space-caption);white-space:nowrap}
@@ -701,3 +667,35 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 }
 #skyShelf .inventory-shelf > .detail-link {display:flex;margin-inline-start:auto}
 #main #collectionPanel .sky-unread > .chapter-list-row {width:100%;text-align:start}
+
+/* 한 별의 세 항로는 같은 행에 둔다. */
+#postcardResults .postcard-book {
+ width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;
+ text-align:start;font-size:var(--text-label);line-height:var(--line-height-140);
+}
+#postcardResults .postcard-book th {
+ overflow-wrap:anywhere;word-break:keep-all;font-weight:var(--type-weight-medium);
+}
+#postcardResults .postcard-book thead th {
+ position:sticky;top:0;z-index:1;background:var(--color-surface-panel);
+ padding:var(--space-related) 0;text-align:center;
+ font-size:var(--type-metadata);color:var(--color-text-primary);
+}
+#postcardResults .postcard-book th:first-child {text-align:start;width:21%}
+#postcardResults .postcard-book small {display:block;font-size:var(--type-metadata);color:var(--color-text-secondary)}
+#postcardResults .postcard-book tbody th {padding-inline-end:var(--space-caption)}
+#postcardResults .postcard-book td {padding:var(--space-caption)}
+#main #collectionPanel .postcard-book .mini-postcard {
+ width:100%;height:clamp(3.25rem,15vw,4.5rem);aspect-ratio:auto;
+ display:flex;align-items:center;justify-content:flex-end;padding:var(--space-caption);
+ scroll-margin-block:6rem;
+}
+#main #collectionPanel .postcard-book .postcard-stamp {
+ width:var(--size-reading-target);height:var(--size-reading-target);align-self:center;
+}
+#main #collectionPanel .postcard-book .is-missing .postcard-stamp {
+ width:40%;max-width:2rem;aspect-ratio:1;height:auto;align-self:flex-start;
+}
+
+#main .album-letters {max-width:44rem;margin-inline:auto}
+#postcardResults .postcard-book thead th:first-child {padding-inline-start:var(--space-caption)}

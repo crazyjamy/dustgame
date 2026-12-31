@@ -30,7 +30,7 @@ const widths=process.env.WIDTHS?.split(',').map(Number)||[320,390,560,1280];
 const jobs=widths.flatMap(w=>['ko','en'].flatMap(l=>['empty','early','rich'].map(k=>[w,l,k])));
 async function run([width,lang,kind]){
  const c=await browser.newContext({viewport:{width,height:844},isMobile:width<700,hasTouch:true,deviceScaleFactor:2,locale:lang,storageState:started}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(url);await p.evaluate(({s,lang})=>{const k='tiny-dust-settings-v1';localStorage.setItem(k,JSON.stringify({...JSON.parse(localStorage.getItem(k)),language:lang}));localStorage.setItem('tiny-dust-club-v1',JSON.stringify(s));},{s:state(kind),lang});
+ await p.goto(url);await p.evaluate(({s,lang})=>{const prefix=location.pathname.startsWith('/playground/dustgame/')?'playground:':'',k=prefix+'tiny-dust-settings-v1';localStorage.setItem(k,JSON.stringify({...JSON.parse(localStorage.getItem(k)),language:lang}));localStorage.setItem(prefix+'tiny-dust-club-v1',JSON.stringify(s));},{s:state(kind),lang});
  await p.reload();await p.waitForTimeout(400);await p.tap('nav [data-page="collection"]');
  const look=q=>p.evaluate(q=>[true,false].map(on=>{const e=[...document.querySelectorAll(q)].find(b=>(b.getAttribute('aria-pressed')||b.getAttribute('aria-selected'))===String(on));if(!e)return null;const c=getComputedStyle(e);return [c.fontSize,c.fontWeight,c.color,c.backgroundColor,c.borderTopColor,c.borderTopWidth,c.borderRadius].join(' ');}),q);
  let dexLook;
@@ -40,7 +40,7 @@ async function run([width,lang,kind]){
    const root=document.querySelector('#collectionPanel'),box=e=>e.getBoundingClientRect(),font=e=>{const c=getComputedStyle(e);return [c.fontSize,c.fontWeight,c.lineHeight,c.color].join(' ');};
    const heads=[...root.querySelectorAll('h2[data-section-title]')].filter(e=>e.checkVisibility()).map(h=>{const top=h.closest('.section-head')||h,n=top.nextElementSibling;return {t:h.innerText.replace(/\s+/g,' '),font:font(h),small:h.querySelector('small')&&font(h.querySelector('small')),next:n?Math.round(box(n).top-box(top).bottom):null};});
    // 화면에 보이는 큰 덩어리의 위아래 간격
-   const blocks=[...root.querySelectorAll(':scope > *, .sky-archive > section')].filter(e=>e.checkVisibility()&&!e.matches('.sky-archive:has(> section)')),gaps=blocks.slice(1).map((e,i)=>[blocks[i].className||blocks[i].tagName,e.className||e.tagName,Math.round(box(e).top-box(blocks[i]).bottom)]);
+   const blocks=[...root.querySelectorAll(':scope > :not(#skyShelf), #skyShelf > *, .sky-archive > section')].filter(e=>e.checkVisibility()&&!e.matches('.sky-archive:has(> section)')),gaps=blocks.slice(1).map((e,i)=>[blocks[i].className||blocks[i].tagName,e.className||e.tagName,Math.round(box(e).top-box(blocks[i]).bottom)]);
    return {heads,gaps,top:Math.round(box(root.firstElementChild).top-box(document.querySelector('.collection-switch')).bottom),rows:[...root.querySelectorAll('.sky-archive-list,.sky-notes-group,.sky-missing-group')].flatMap(l=>[...l.children].slice(1).map(e=>Math.round(box(e).top-box(e.previousElementSibling).bottom))),over:document.documentElement.scrollWidth-innerWidth,ko:document.documentElement.lang==='en'?(root.innerText.match(/[가-힣]+/g)||[]):[]};
   });
   const label=[width,lang,kind,tab].join(' ');
@@ -51,32 +51,29 @@ async function run([width,lang,kind]){
    if(!['dust','postcards'].includes(tab))assert.ok(r.heads.length,'구역 제목');
    for(const h of r.heads){assert.match(h.font,/^18px 700 26\.1px/,h.t+' 제목');if(h.small)assert.match(h.small,/^12px 400 18px/,h.t+' 수량');assert.equal(h.next,8,h.t+' 제목 아래');}
    assert.ok(r.rows.every(x=>x===8),'목록 줄 사이 '+r.rows);assert.equal(r.top,16,'탭과 첫 내용');
-   if(!['dust','postcards'].includes(tab))for(const g of r.gaps)assert.equal(g[2],24,'구역 사이 '+g);
+   if(!['dust','postcards'].includes(tab))for(const g of r.gaps)assert.equal(g[2],g[0].includes('selection-filters')?16:24,'필터와 결과 또는 구역 사이 '+g);
   }catch(e){fails.push(label);console.log('실패',label,e.message.split('\n')[0]);}
  }
- // 추억 앨범: 수집·미수집 필터, 장소 바꾸기, 칸 누르기
+ // 한 앨범에서 기념 엽서와 모험 엽서 50행 × 3열을 확인한다.
  try{
-  const tiles=(root='#postcardResults')=>p.evaluate(root=>[...document.querySelectorAll(root+' .mini-postcard')].map(e=>{const b=e.getBoundingClientRect(),n=e.querySelector('b'),q=n.getBoundingClientRect(),m=e.querySelector('.postcard-stamp').getBoundingClientRect(),t=e.querySelector('small');return {num:t.textContent,got:e.matches('button'),x:Math.round(b.left),w:Math.round(b.width),h:Math.round(b.height),clip:n.scrollWidth>n.clientWidth+1||t.scrollWidth>t.clientWidth+1||q.bottom>b.bottom+1||e.scrollHeight>e.clientHeight+1,hit:q.top<m.bottom-1};}),root);
-  const same=(list,cols)=>{for(const t of list){assert.equal(t.w+'×'+t.h,list[0].w+'×'+list[0].h,'같은 크기 '+t.num);assert.ok(!t.clip,'글자 잘림 '+t.num);assert.ok(!t.hit,'우표와 이름 겹침 '+t.num);}if(width<640&&list.length>=cols)assert.equal(new Set(list.map(t=>t.x)).size,cols,'칸 수');};
-  const cols=width<353||lang==='en'&&width<416?2:3;
-  // 위쪽은 종류 한 줄, 장소와 필터 한 줄
-  const top=await p.evaluate(()=>{const b=q=>document.querySelector(q)?.getBoundingClientRect(),k=b('.album-filters'),c=b('.postcard-controls'),s=b('#postcardPlace'),f=b('#postcardFilters'),r=b('#postcardResults'),box=b('#postcardKindPanel');return {kinds:k.height,first:k.top-b('.collection-switch').bottom,gap:b('#storyPostcards').top-k.bottom,below:r.top-c.bottom,row:f?.width?Math.abs(s.top+s.height/2-f.top-f.height/2):0,right:(f?.width?f:s).right-box.right};});
-  assert.ok(top.kinds<60,'종류 한 줄');assert.equal(Math.round(top.first),16);assert.equal(Math.round(top.gap),16);assert.equal(Math.round(top.below),16);
-  if(!(lang==='en'&&width<400))assert.ok(top.row<2,'장소와 필터 한 줄 '+top.row);if(width<700&&top.row<2)assert.ok(Math.abs(top.right)<1,'오른쪽 끝 '+top.right);
+  const book=p.locator('.postcard-book');
+  assert.equal(await p.locator('.album-filters').evaluate(e=>Math.round(e.getBoundingClientRect().height)),44,'분류 탭 한 줄');
+  assert.equal(await book.locator('tbody tr').count(),DUSTS.length);
+  assert.equal(await book.locator('td').count(),DUSTS.length*QUESTS.length);
+  const got={empty:0,early:3,rich:14}[kind];
+  assert.equal(await book.locator('button[data-postcard]').count(),got);
+  assert.equal(await book.locator('div.is-missing').count(),150-got);
+  assert.equal(await p.locator('#postcardPlace,[data-postcard-filter],#postcardResults nav').count(),0);
+  assert.ok(await book.evaluate(table=>[...table.rows].slice(1).every((r,i)=>
+    r.cells.length===4&&Number(r.cells[0].querySelector('small').innerText)===i+1&&
+    [...r.querySelectorAll('.mini-postcard')].every(t=>t.offsetWidth>=44&&t.offsetHeight>=44&&t.scrollWidth<=t.clientWidth+1))));
   const kindLook=await look('.album-filters button');for(const i of [0,1])if(dexLook[i])assert.equal(kindLook[i],dexLook[i],'종류 탭과 별 도감 필터 모양');
-  const ends=await p.evaluate(()=>[...document.querySelectorAll('.album-choice')].map(e=>[getComputedStyle(e).borderRadius,getComputedStyle(e).overflow,...[...e.children].map(b=>getComputedStyle(b).borderRadius+' '+getComputedStyle(b).fontSize)]));
-  for(const [outer,clip,...cells] of ends){assert.notEqual(outer,'0px');assert.equal(clip,'hidden');assert.ok(cells.every(x=>x==='0px 13px'),'필터 칸 '+cells);}
-  const press=id=>p.tap('[data-postcard-filter="'+id+'"]').then(()=>p.waitForTimeout(150));
-  const shot=async n=>{if(process.env.CAPTURE_DIR)await p.screenshot({path:join(process.env.CAPTURE_DIR,[width,lang,kind,n].join('-')+'.png')});};
-  let list=await tiles();same(list,cols);assert.equal(list.length,50);assert.deepEqual(list.map(t=>+t.num),[...Array(50)].map((_,i)=>i+1),'번호순');
-  const got=list.filter(t=>t.got).length;assert.equal(got,{empty:0,early:3,rich:3}[kind]);
-  if(!got)assert.equal(await p.locator('[data-postcard-filter]').count(),0);
-  else{
-   await press('got');list=await tiles();same(list,cols);assert.equal(list.length,got);assert.ok(list.every(t=>t.got));
-   await press('missing');list=await tiles();same(list,cols);assert.equal(list.length,50-got);assert.ok(list.every(t=>!t.got));
-   await p.locator('#postcardResults .mini-postcard').first().tap();await p.waitForTimeout(300);assert.ok(!await p.locator('#modal .modal-card').isVisible(),'못 모은 엽서는 열리지 않는다');
-   await press('all');await p.tap('[data-postcard]');await p.waitForSelector('#modal .journal-postcard',{timeout:3000});await p.keyboard.press('Escape');await p.waitForTimeout(400);
-   await p.selectOption('#postcardPlace','all');await p.waitForTimeout(200);list=await tiles();same(list,cols);assert.equal(list.length,50*QUESTS.length);await shot('all-places');
+  await book.locator('.is-missing').first().tap();
+  assert.ok(!await p.locator('#modal .modal-card').isVisible(),'못 모은 엽서는 열리지 않는다');
+  assert.equal(await p.locator('#postcardResults .detail-link').count(),got?1:0);
+  if(got){
+   await p.tap('#postcardResults .detail-link');await p.waitForSelector('#modal .journal-postcard',{timeout:3000});await p.keyboard.press('Escape');await p.waitForTimeout(400);
+   await book.locator('[data-postcard]').first().tap();await p.waitForSelector('#modal .journal-postcard',{timeout:3000});await p.keyboard.press('Escape');await p.waitForTimeout(400);
   }
   assert.equal(await p.locator('.album-filters [role=tab]').count(),2);
   await p.tap('#postcard-tab-stories');
@@ -92,8 +89,8 @@ async function run([width,lang,kind]){
   assert.ok(gaps.length&&gaps.every(g=>g===8),'은하계 이야기 행 사이 8px');
   await p.tap('#postcard-tab-adventure');
 
-  await p.tap('#storyPostcards summary');await p.waitForTimeout(500);await shot('story');list=await tiles('#storyPostcards');same(list,2);assert.equal(list.length,kind==='rich'?4:1);
-  assert.equal(await p.locator('#storyPostcards .unread-dot').count(),kind==='rich'?0:1);
+  assert.equal(await p.locator('.is-story .mini-postcard').count(),kind==='rich'?4:1);
+  assert.equal(await p.locator('.is-story .is-new').count(),kind==='rich'?0:1);
   await p.tap('[data-nari-observe]');await p.waitForSelector('#modal .journal-postcard',{timeout:3000});
  }catch(e){fails.push([width,lang,kind,'album'].join(' '));console.log('실패',width,lang,kind,'album',e.message.split('\n').slice(0,3).join(' '));}
  assert.deepEqual(errors,[]);await c.close();

@@ -123,7 +123,7 @@ function galaxyMilestone(s,t){
  return goal('galaxy-complete',t('별들의 성장 기록','Your stars’ journey'),
   t('별 '+DUSTS.length+'종의 마지막 관측과 은하계 이야기 '+ROOMS.length+'편을 모두 기록했어요.',
     'You recorded all '+DUSTS.length+' final observations and read all '+ROOMS.length+' galaxy stories.'),
-  t('추억 앨범 보기','Open memory album'),'data-postcards="stories"');
+  t('이야기 책장 보기','Open bookshelf'),'data-postcards="stories"');
 }
 
 // Candidate selection never spends currency, marks a chapter read or changes the catalog target.

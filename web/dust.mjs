@@ -2286,7 +2286,11 @@ function welcomeNewStar(dust,first){
   onStored:showStoredNewborn,
   onNext:()=>{
    const goal=nextGoal(state);
-   if(story&&goal.id==='story')return goal.action==='story'?followGoal():prepareFirstStory(dust.uid);
+   if(story&&goal.id==='story'){
+    if(goal.action==='story')return followGoal();
+    const starterPair=goal.action==='duplicate'&&state.dusts.length===2&&!dust.stored&&goal.uid===firstSola(state)?.uid;
+    return prepareFirstStory(starterPair?goal.uid:dust.uid);
+   }
    if(dust.stored)showStoredNewborn(dust.uid);
   }
  });

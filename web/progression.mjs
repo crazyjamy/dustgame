@@ -1,4 +1,4 @@
-import{mergeCandidates}from'./dust-engine.mjs?v=galaxy-stories-100-20261213';
+import{mergeCandidates,firstSola}from'./dust-engine.mjs?v=galaxy-stories-100-20261213';
 import{DUSTS}from'./dust-data.mjs?v=galaxy-stories-100-20261213';
 import{currentRoom,ROOMS,ROOM_CHAPTERS,hasHomeSpace,hasStorageSpace}from'./rooms.mjs?v=galaxy-stories-100-20261213';
 import{isAway}from'./adventures.mjs?v=galaxy-stories-100-20261213';
@@ -55,7 +55,11 @@ export function nextGoal(s,now=Date.now()){
  if(missing?.id==='story'){
   const opened=s.dusts.find(d=>d.xp>=2);
   if(opened)return {id:'story',title:'별의 첫 성장 이야기가 열렸어요',description:'별의 레벨이 오르면 성장 이야기가 열려요. 첫 장을 펼쳐볼까요?',reward:'별의 첫 이야기 · 언제든 다시 읽기',action:'story',uid:opened.uid,cta:'별 성장 이야기 읽기',currency:'free',cost:0,have:0,missing:0};
-  const d=[...available].sort((a,b)=>mergeCandidates(s,b.uid).length-mergeCandidates(s,a.uid).length||b.uid-a.uid)[0];
+  // With only the starter and a different newborn, the starter cannot be
+  // offered as a seat. Prepare its pair so the newborn can rest instead.
+  const starter=s.dusts.length===2&&available.length===2&&!hasHomeSpace(s)&&available[0].id!==available[1].id
+   ?firstSola(s):null;
+  const d=starter||[...available].sort((a,b)=>mergeCandidates(s,b.uid).length-mergeCandidates(s,a.uid).length||b.uid-a.uid)[0];
   if(!d){
    const away=s.dusts.some(star=>isAway(s,star.uid));
    return {id:'story',title:'함께 자랄 별을 데려와요',description:'보관함에서 꺼내거나 모험에서 돌아온 뒤 합칠 수 있어요.',reward:'같은 친구 두 마리 → Lv.2 · 첫 이야기',action:away?'adventure':'storage',cta:away?'루미의 탐험 수첩 열기':'보관함 열기',currency:'free',cost:0,have:0,missing:0};

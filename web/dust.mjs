@@ -2573,7 +2573,8 @@ function welcomeNewStar(dust,first){
  // A pending birth can finish while the player is doing something else.
  if(!mixDialogOpen&&(page!=='room'||!$('#modal.hidden')||placementMode||roomDrag||dustPopupUid!==null)){
   render();
-  toast(dustName(dust)+' · '+(dust.stored?tripCopy('보관함','Storage'):tripCopy('은하계','Galaxy')));
+  const arrival=first?tripCopy('첫 발견','First discovery')+' · No.'+getDust(dust.id).dexNo+' '+displayCopy(dustName(dust)):dustName(dust);
+  toast(arrival+' · '+(dust.stored?tripCopy('보관함','Storage'):tripCopy('은하계','Galaxy')));
   return;
  }
  go('room');
@@ -2587,6 +2588,7 @@ function welcomeNewStar(dust,first){
   onMet:visitor=>{if(rememberWelcome(dust,visitor))save();},
   onEnd:()=>{finishVisit=null;},
   onStored:showStoredNewborn,
+  onMeet:uid=>detail(dust.id,uid),
   onNext:()=>{
    const goal=nextGoal(state);
    if(story&&goal.id==='story'){

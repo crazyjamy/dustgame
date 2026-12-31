@@ -57,7 +57,9 @@ try{
  await click('#dustPopup [data-detail]');
  await click('#modal [data-shared-story="1"]');
  await page.waitForSelector('[data-shared-entry="1|memory:favorite"]',{state:'attached'});
- await page.waitForSelector('.shared-record-section .volume');
+ assert.equal(await page.locator('#record-heading-growth,.shared-record-section .volume,.growth-timeline,[data-shared-entry*="|growth:"],.shared-book-clue').count(),0);
+ assert.deepEqual((await saved()).dusts[0].readStories,[0]);
+ await shot('personal');
  assert.equal(await page.locator('[data-shared-entry="1|afterword:favorite"]').count(),1);
  const cards=page.locator('.shared-record-section .mini-postcard');
  assert.equal(await cards.count(),3);
@@ -68,10 +70,10 @@ try{
   assert.ok((await page.locator('.journal-postcard').innerText()).includes('#00'+(i+1)));
   await click('[data-reader-list]');
  }
- const row='.growth-step [data-shared-entry="1|growth:1"]';
- await page.locator(row).scrollIntoViewIfNeeded();
+ await click('.shared-detail-return');
+ const row='#modal [data-shared-entry="1|growth:1"]';
+ await page.waitForSelector(row);
  await shot('list');
- assert.equal(await page.locator('.growth-timeline .is-locked .chapter-list-row').count(),1);
  await click(row);
  const note=page.locator('#modal .observation-note');
  await note.waitFor();
@@ -90,7 +92,7 @@ try{
  assert.match(await listButton.getAttribute('aria-label'),/이야기 목록|Story list/);
  assert.ok(await listButton.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.clientHeight>=42));
  await click('[data-reader-list]');
- await page.waitForSelector(row);
+ await page.waitForSelector('.growth-step [data-chapter="1:1"]');
  await click('#modal .close');
  await click('nav [data-page="collection"]');
  await click('#collection-tab-stories');
@@ -119,6 +121,12 @@ try{
  assert.deepEqual((await saved()).dusts[0].readStories,[0,1]);
  await click('#modal .close');await page.waitForSelector('#modal.hidden',{state:'attached'});
  const fresh=createState();Object.assign(fresh,{roomLevel:3,adventureCount:1,fairyOwned:true});fresh.dusts[0].id='sugar';
+ const partial=width===390||width===1280;
+ if(partial){
+  keepPostcard(fresh,fresh.dusts[0],'bookshelf');
+  fresh.dusts.push({uid:2,id:'crumb',xp:0,stored:true,readStories:[]});
+  fresh.nextUid=3;fresh.life.pairs.push('1:2');
+ }
  const blank=await browser.newPage({viewport:page.viewportSize(),hasTouch:true,locale,reducedMotion:'reduce'});
  if(!process.argv[2])await blank.route('**/*',serve);
  blank.setDefaultTimeout(10000);
@@ -130,10 +138,12 @@ try{
  await blank.waitForTimeout(700);
  await blank.locator('.room-dust[data-dust="1"]').tap({force:true});
  await blank.click('#dustPopup [data-detail]');await blank.click('#modal [data-shared-story="1"]');
- await blank.waitForSelector('.shared-record-section .volume');
- assert.equal(await blank.locator('.shared-record-section .growth-step.is-locked').count(),1);
- assert.equal(await blank.locator('.shared-record-section .growth-step.is-open').count(),0);
- assert.equal(await blank.locator('.shared-record-section .mini-postcard.is-missing').count(),3);
+ await blank.waitForSelector('.shared-story-dialog .shared-book-profile');
+ assert.equal(await blank.locator('.growth-step,.mini-postcard.is-missing,.first-meeting,#record-heading-growth,#record-heading-place').count(),0);
+ assert.equal(await blank.locator('.mini-postcard').count(),partial?1:0);
+ assert.equal(await blank.locator('.shared-record-section').count(),partial?2:0);
+ if(partial)assert.equal(await blank.locator('.mini-postcard small').innerText(),'#109');
+ assert.ok(await blank.locator('.shared-book-profile p').innerText());
  if(process.env.SHOTS)await blank.screenshot({path:resolve(process.env.SHOTS,'zero'+width+locale+'.png')});
  await blank.close();
  assert.deepEqual(errors,[]);

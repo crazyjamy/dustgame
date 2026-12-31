@@ -118,11 +118,11 @@ test('all ordinary timeline callers use structured chapter options; compound roo
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const sky=readFileSync(new URL('../web/monthly-sky-view.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(source+sky,/storyStep\([^,\n]+,storyRow\(/);
- assert.match(source,/growthStep\(e.index,e.available,e.read,e.title,rowOptions\(e\).action\)/);
+ assert.match(source,/growthStep\(i,i<count,d.readStories.includes\(i\),story.title,/);
  assert.match(source,/function growthStep\([^)]*\)\{[^}]*return storyStep\(open,\{/);
  assert.match(source,/storyStep\(!!e,row,extra\)/);
  assert.match(source,/storyStep\(open,`<details/);
- assert.match(source,/recordGroup\(entries.map\(row\),\x27\x27,\x27divided\x27,\x27group\x27\)/);
+ assert.match(source,/recordGroup\(rows,\x27\x27,\x27divided\x27,\x27group\x27\)/);
  const css=readFileSync(new URL('../web/card-surfaces.css',import.meta.url),'utf8');
  assert.match(css,/box-shadow: inset 0 0 0 1px var\(--color-card-edge\)/);
  assert.match(css,/\[data-card-surface="muted"\][^{]*\{[^}]*background-color: var\(--color-surface-panel\);[^}]*border-radius: var\(--radius-card\)/);
@@ -132,8 +132,7 @@ test('all ordinary timeline callers use structured chapter options; compound roo
 test('shared story sections use one group card with flat divided rows and omit empty groups',()=>{
  const source=readFileSync(new URL('../web/dust.mjs',import.meta.url),'utf8');
  const section=source.slice(source.indexOf('function storyBookSection('),source.indexOf('function sharedStoryBook('));
- assert.match(section,/recordGroup\(entries.map\(row\),'','divided','group'\)/);
- assert.match(section,/recordGroup\(entries.filter\(e=>e.kind!==\x27growth\x27\).map\(row\),'','divided','group'\)/);
+ assert.match(section,/recordGroup\(rows,'','divided','group'\)/);
  assert.match(section,/adventurePostcardList\(letters,\[star\],uid\)/);
  const postcard=storyRow({title:'Postcard',icon:'mail',action:'data-shared-entry="1|postcard:1"'});
  const memory=storyRow({title:'Memory',unread:true,action:'data-shared-entry="1|memory:favorite"'});
@@ -169,20 +168,17 @@ test('populated shared story book renders real restored friend, postcard and pla
  const render=new Function('storyRow','storyStep','recordGroup','tripCopy',body+';return storyBookSection')(storyRow,storyStep,recordGroup,k=>k);
  const star=saved.dusts[0],before=JSON.stringify(saved);
  const sections=sharedRecords(saved,star);
- const markup=Object.fromEntries(sections.map(s=>[s.id,render(s,star.uid,'Empty','friend hint')]));
+ const markup=Object.fromEntries(sections.map(s=>[s.id,render(s,star.uid)]));
  assert.doesNotMatch(markup.friends,/friend hint/);
- assert.match(render({id:'friends',title:'Friends',entries:[]},star.uid,{},'friend hint'),/friend hint/);
+
  assert.equal(JSON.stringify(saved),before);
- assert.equal((markup.growth.match(/data-card-surface="(?:card|muted)"/g)||[]).length,3);
+ assert.equal(markup.growth,'');
+ const ending=render({id:'growth',entries:[...sections[0].entries,{kind:'afterword',key:'afterword:complete',title:'Ending',available:true}]},1);
+ assert.match(ending,/data-shared-entry="1\|afterword:complete"/);
+ assert.doesNotMatch(ending,/growth:|record-heading-growth/);
  for(const id of ['postcards','place','friends']){
-  if(id==='friends'||id==='place'){
-   assert.match(markup[id],/record-list-cards/);
-   assert.equal((markup[id].match(/data-card-surface="card"/g)||[]).length,2);
-   assert.doesNotMatch(markup[id],/data-card-surface="group"/);
-  }else{
-   assert.equal((markup[id].match(/data-card-surface=/g)||[]).length,1);
-   assert.match(markup[id],/data-card-surface="group"/);
-  }
+  assert.equal((markup[id].match(/data-card-surface=/g)||[]).length,1);
+  assert.match(markup[id],/data-card-surface="group"/);
   for(const entry of sections.find(s=>s.id===id).entries){
    assert.ok(markup[id].includes('data-shared-entry="1|'+entry.key+'"'));
    assert.ok(readableRecords(saved,star).some(e=>e.key===entry.key));
@@ -200,7 +196,7 @@ test('populated shared story book renders real restored friend, postcard and pla
  assert.equal(reopened.sparkles,initial.sparkles);
  const empty=createState(now);
  const emptyFriends=sharedRecords(empty,empty.dusts[0]).find(s=>s.id==='friends');
- assert.match(render(emptyFriends,1,'Empty'),/shared-record-empty/);
+ assert.equal(render(emptyFriends,1),'');
  assert.doesNotMatch(render(emptyFriends,1,'Empty'),/data-card-surface=/);
 });
 

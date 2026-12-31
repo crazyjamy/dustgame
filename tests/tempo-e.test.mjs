@@ -160,3 +160,25 @@ test('E rollback through storage and locked production cannot backdate a paid cy
  assert(!C.collectGold(s,1,t+60000).ok);
  assert(C.collectGold(s,1,t+120000).ok);
 });
+test('E Lv100 final observation and farewell preserve memories, one settlement and identity',()=>{
+ let s=fresh();s.roomLevel=100;
+ const d=s.dusts[0];d.xp=10;d.readStories=[0,1,2,3,4];
+ const now=t+86400000,records=readableRecords(s,d),expected=C.goldProduction(s,d,now).amount;
+ assert(completeObservation(s,1,records,now));assert(!completeObservation(s,1,records,now));
+ assert(completeCompanionFarewell(s,1,records,now));assert(!completeCompanionFarewell(s,1,records,now));
+ s=copy(s,now);
+ assert.equal(s.gold,60+expected);
+ assert(inviteStar(s,1,now+86400000).ok);assert(!inviteStar(s,1,now+86400000).ok);
+ s=copy(s,now+86400000);
+ assert.equal(s.dusts[0].uid,1);
+ assert.deepEqual(s.dusts[0].readStories,[0,1,2,3,4]);
+ assert(!C.collectGold(s,1,now+86400000).ok);
+});
+test('E Moa combines paid cycles only once, with carry after restore',()=>{
+ let s=fresh();s.fairyOwned=true;
+ const now=t+30*60000;
+ assert.equal(C.collectAllGold(s,now).amount,112);
+ s=copy(s,now);assert(!C.collectAllGold(s,now).ok);
+ assert.equal(C.collectGold(s,1,now+60000).amount,3);
+ assert.equal(s.gold,175);
+});

@@ -2723,6 +2723,7 @@ async function earnGold(uid=null,source=null,event){
  $('.gold-wallet').setAttribute('aria-label',`골드 ${state.gold} · 상점 열기`);
  $('#sparkles').textContent=walletCount(state.sparkles);
  if(uid===null)guides.signal('gold',performance.now());
+ else if(state.tempo&&source)thankForDrop(source,uid);
  const rewards=[['gold',r.amount]];
  if(r.sparkles)rewards.push(['sparkle',r.sparkles]);
  const displayed=page==='room'&&showCurrencyGain(source,rewards,event);

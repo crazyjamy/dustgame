@@ -5,7 +5,6 @@ import {art, postcardFigure, constellationFigure, isSeoulFigure} from './constel
 import {storyParagraph,observationNote} from './story-text.mjs?v=galaxy-stories-100-20261213';
 import {postcardCard} from './journal-components.mjs?v=galaxy-stories-100-20261213';
 import { monthlyStories } from './monthly-story-data.mjs?v=galaxy-stories-100-20261213';
-import { observingNotebook } from './constellation.mjs?v=galaxy-stories-100-20261213';
 import { availableStories, activeStory, status, seoulNeeds } from './monthly-sky.mjs?v=galaxy-stories-100-20261213';
 
 const stamps = Object.fromEntries(`And ✧ Ant ⚙ Aps 🪶 Aqr 🏺 Aql 🦅 Ara 🔥 Ari 🐏 Aur 🐐 Boo ✴ Cae ✒ Cam 🦒 Cnc 🐝 CVn 🌀 CMa ✦ CMi △ Cap 🐐 Car ⚓ Cas ✧ Cen ✉ Cep ♖ Cet 🐋 Cha 🍃 Cir ◯ Col 🕊 Com 🎀 CrA ♕ CrB ♛ Crv 🪶 Crt 🏺 Cru ✛ Cyg 🦢 Del 🐬 Dor 🐟 Dra 🐉 Equ ♘ Eri ≋ For 🪟 Gem ♊ Gru 🪶 Her ✧ Hor ◷ Hya 🐍 Hyi ✉ Ind 🗺 Lac 🦎 Leo ♌ LMi 🐾 Lep 🐇 Lib ⚖ Lup 🐾 Lyn 🐾 Lyr ♫ Men ⛰ Mic 🔬 Mon 🌹 Mus 🪽 Nor 📐 Oct ◎ Oph 🐍 Ori ✦ Pav 🦚 Peg 🪽 Per ✧ Phe 🪶 Pic 🎨 Psc 🐟 PsA ◯ Pup ⚓ Pyx 🧭 Ret ▦ Sge ➶ Sgr 🫖 Sco ♏ Scl ◒ Sct 🛡 Ser 🐍 Sex ◴ Tau ♉ Tel 🔭 Tri △ TrA △ Tuc ☁ UMa 🐻 UMi ✧ Vel ⛵ Vir 🌾 Vol 🐟 Vul 🦊`.split(' ').reduce((pairs, value, i, all) => i%2 ? pairs : [...pairs,[value,all[i+1]]],[]));
@@ -50,8 +49,7 @@ function episodeCard(story,index,label,buttonLabel){
     return '<section id="skyMonthly" class="monthly-book" aria-label="관측한 별자리 이야기">'+page+'</section>';
   }
   function archive(state,day,page=(_,items,render)=>render(items)) {
-    const notes=new Set(observingNotebook(state).notes.map(n=>n.name));
-    const all=availableStories(state,day).filter(s=>status(state,s,day).credits>0||notes.has(s.name)).sort((a,b)=>status(state,b,day).opened-status(state,a,day).opened);
+    const all=availableStories(state,day).filter(s=>status(state,s,day).credits>0).sort((a,b)=>status(state,b,day).opened-status(state,a,day).opened);
     const row=s=>{
       const needs=seoulNeeds(state,s,day),{opened}=status(state,s,day);
       const read=state.monthlySky?.entries?.[s.id]?.read||[];
@@ -76,9 +74,9 @@ function episodeCard(story,index,label,buttonLabel){
     const p=status(state,s,day),needs=seoulNeeds(state,s,day);
     const rows=s.episodes.map(([title],i)=>{
       const open=i<p.opened,read=state.monthlySky?.entries?.[id]?.read?.includes(i);
-      return storyStep(open,{title:open?title:copy((i+1)+'화 · 별빛 '+(i+1)+'개에서 열려요','Episode '+(i+1)+' · Unlocks at '+(i+1)+' starlight'),label:open?(read?copy('읽음','Read'):copy('새 이야기','New story')):null,available:open,unread:open&&!read,action:'data-month-origin="'+origin+'" data-card-part="footer" data-month-read="'+id+'-'+i+'"'});
+      return storyStep(open,{surface:'row',title:open?title:copy((i+1)+'화 · 별빛 '+(i+1)+'개에서 열려요','Episode '+(i+1)+' · Unlocks at '+(i+1)+' starlight'),label:open?copy((i+1)+'화','Episode '+(i+1))+' · '+(read?copy('읽음','Read'):copy('새 이야기','New story')):null,available:open,unread:open&&!read,action:'data-month-origin="'+origin+'" data-card-part="footer" data-month-read="'+id+'-'+i+'"'});
     }).join('');
-    return '<section class="monthly-book sky-story-detail"><div class="sky-story-figure">'+storyFigure(s)+'</div><h3>'+esc(s.title)+'</h3><p class="sky-story-progress">'+copy('열린 이야기','Unlocked stories')+' '+p.opened+' / 5'+(needs?' · '+copy('관측 별점','Observation points')+' '+needs.points+' / '+needs.total:'')+'</p>'+planning+'<ol class="growth-timeline" role="list">'+rows+'</ol>'+(p.cardReady?'<button class="button secondary full" data-month-origin="'+origin+'" data-month-card="'+id+'">'+copy('완성 엽서 읽기','Read completed postcard')+'</button>':'')+'</section>';
+    return '<section class="monthly-book sky-story-detail"><div class="sky-story-heading"><div class="sky-story-figure">'+storyFigure(s)+'</div><h3>'+esc(s.title)+'</h3><p class="sky-story-progress">'+copy('열린 이야기','Unlocked stories')+' '+p.opened+' / 5'+(needs?' · '+copy('관측 별점','Observation points')+' '+needs.points+' / '+needs.total:'')+'</p></div>'+planning+'<ol class="growth-timeline" role="list">'+rows+'</ol>'+(p.cardReady?'<button class="button secondary full" data-month-origin="'+origin+'" data-month-card="'+id+'">'+copy('완성 엽서 읽기','Read completed postcard')+'</button>':'')+'</section>';
   }
   function reader(state,day,id,index,origin='calendar') {
     const s=byId(id);

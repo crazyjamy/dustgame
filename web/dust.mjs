@@ -171,7 +171,7 @@ const sounds=createSound(()=>userPrefs,window.AudioContext||window.webkitAudioCo
 
 let offlineReturn=Date.now()-state.life.lastSeen>=60000,goalHTML='',lastShownReturn=null;
 resumeLife(state);
-let dustFilter='all',postcardKind='adventure',postcardRoute=null,postcardFilter='all';
+let dustFilter='all',postcardKind='adventure',postcardRoute=null,postcardFilter='got';
 let roomDialogOpen=false,lifeLastTick=0,hidePlacementStars=false,placementMode=false;
 const guides=fairyDirector(performance.now(),()=>new Date().getHours(),id=>familiarFairy(state,id));
 if(offlineReturn)guides.signal('welcome',performance.now());
@@ -708,7 +708,7 @@ function renderCollection(){
 let albumPage=0;
 // These are view preferences only. Galaxy progress stays in roomGrowth.
 const albumRangeKey=KEY+':album-range:'+(previewEnabled?'practice':'game');
-let galaxyMapStart=null,galaxyAlbumStart=null,storyCardsOpen=false;
+let galaxyMapStart=null,galaxyAlbumStart=null;
 try{galaxyAlbumStart=Number(sessionStorage.getItem(albumRangeKey))||null;}catch{}
 function rememberAlbumRange(start){
  galaxyAlbumStart=start;
@@ -5075,7 +5075,7 @@ function postcardPaper(p, isNew = false) {
   context: find(QUESTS, p.route).name + '에서 · ' + personality(p.dustId).mood.name, date: lifeDate(p.at), isNew
  });
 }
-function postcardBook(kind='adventure'){postcardKind=kind;postcardRoute=null;postcardFilter='all';albumPage=0;collectionTab='postcards';go('collection');}
+function postcardBook(kind='adventure'){postcardKind=kind;postcardRoute=null;postcardFilter='got';albumPage=0;collectionTab='postcards';go('collection');}
 // 도감처럼 늘어놓되 칸은 엽서 모양이다. 우표 자리에 보낸 별을, 아래 줄에 이름을 적는다.
 function postcardThumb({kind, id, title, art, caption, color, num='', isNew=false}) {
  const action = {adventure:'data-postcard', monthly:'data-month-card', nari:'data-nari-observe',homecoming:'data-homecoming-letter'}[kind];
@@ -5099,29 +5099,24 @@ function missingPostcardTile(d) {
 function renderPostcards() {
  const nariNew=state.nariObservation<prologueText.length;
  const progress=galaxyStoryProgress(state);
- const active=postcardKind==='adventure'?'adventure':'stories';
+ const active=['adventure','letters'].includes(postcardKind)?postcardKind:'stories';
  const tabs=[
-  ['adventure',tripCopy('엽서','Postcards'),nariNew,tripCopy('새 엽서 있음','New postcard')],
+  ['adventure',tripCopy('모험 엽서','Postcards')],
+  ['letters',tripCopy('기념 엽서','Keepsakes'),nariNew,tripCopy('새 엽서 있음','New postcard')],
   ['stories',tripCopy('이야기','Stories'),progress.unread,tripCopy('새 이야기','New story')]
  ].map(([kind,label,fresh,hint])=>{
   const selected=kind===active,notify=fresh&&!selected;
   return `<button type="button" role="tab" id="postcard-tab-${kind}" data-postcard-kind="${kind}" aria-label="${label}${notify?' · '+hint:''}" aria-selected="${selected}" aria-controls="postcardKindPanel" tabindex="${selected?0:-1}">${label}${notify?albumDot:''}</button>`;
  }).join('');
  return `<div class="postcard-type-switch album-filters" role="tablist" aria-label="${tripCopy('추억 앨범','Memories')}">${tabs}</div>
- <section id="postcardKindPanel" role="tabpanel" aria-labelledby="postcard-tab-${active}">${active==='adventure'?albumPostcards(nariNew):albumStories(progress)}</section>`;
+ <section id="postcardKindPanel" role="tabpanel" aria-labelledby="postcard-tab-${active}">${active==='adventure'?adventurePostcardList():active==='letters'?albumPostcards():albumStories(progress)}</section>`;
 }
 const albumDot='<i class="unread-dot" aria-hidden="true"></i>';
-document.addEventListener('toggle',event=>{
- if(event.target.id==='storyPostcards'&&event.target.isConnected)storyCardsOpen=event.target.open;
-},true);
-function albumPostcards(fresh){
+function albumPostcards(){
  const nari=prologueText.slice(0,state.nariObservation+1);
  const monthlyCards=completedPostcards(state,today());
  const finals=Object.entries(state.finalObservations||{}).sort((a,b)=>b[1].at-a[1].at);
- return `<details id="storyPostcards" class="ui-disclosure" data-disclosure="card" ${storyCardsOpen?'open':''}>
-  <summary class="album-line">${uiIcon('mail')}<b>${tripCopy('이야기 엽서','Story postcards')}</b>${fresh?albumDot:''}${uiIcon('next')}</summary>
-  <div class="album-letters">${storyPostcardList(nari,monthlyCards,finals)}</div>
- </details><div class="album-expeditions"><b>${tripCopy('모험 엽서','Expedition postcards')}</b>${adventurePostcardList()}</div>`;
+ return `<div class="album-letters">${storyPostcardList(nari,monthlyCards,finals)}</div>`;
 }
 function albumStories({read,unlocked,unread}){
  const {growth,friends}=memoryAlbum(state,tripCopy,displayCopy);
@@ -5165,7 +5160,7 @@ function storyPostcardList(nariCards,monthlyCards,finalCards) {
  if(finalCards.length){
   sections.push(`<section class="route-postcards"><h2 data-section-title>${finalTitle()}</h2>${archivedPostcards(finalCards)}</section>`);
  }
- return sections.join('')||postcardEmptyNote(tripCopy('간직한 이야기 엽서가 여기에 모여요.','Your saved story postcards will appear here.'));
+ return sections.join('')||postcardEmptyNote(tripCopy('간직한 기념 엽서가 여기에 모여요.','Your keepsake postcards will appear here.'));
 }
 const homecomingTitle=()=>tripCopy('불을 켜 둔 자리','A Light Left On');
 function homecomingSection(){
@@ -5214,16 +5209,18 @@ function routeLockHint(id){
 }
 function renderPostcardResults() {
  const routes=postcardRoutes(),groups=routes.map(route=>({route,...routeCollection(state,route.id)}));
- const sections=groups.map(({route,letters,missing})=>{
-  const cards=[
-   ...(postcardFilter==='missing'?[]:letters.map(p=>[p.dustId,adventurePostcardThumb(p)])),
-   ...(postcardFilter==='got'?[]:missing.map(d=>[d.id,missingPostcardTile(d)]))
-  ].sort((a,b)=>DUSTS.indexOf(getDust(a[0]))-DUSTS.indexOf(getDust(b[0]))).map(([,html])=>html).join('');
+ const entries=groups.flatMap(({route,letters,missing})=>[
+  ...(postcardFilter==='missing'?[]:letters.map(letter=>({route,star:getDust(letter.dustId),letter}))),
+  ...(postcardFilter==='got'?[]:missing.map(star=>({route,star})))
+ ].sort((a,b)=>DUSTS.indexOf(a.star)-DUSTS.indexOf(b.star)));
+ const renderPage=shown=>groups.map(({route,letters})=>{
+  const cards=shown.filter(item=>item.route===route).map(({star,letter})=>letter?adventurePostcardThumb(letter):missingPostcardTile(star)).join('');
   if(!cards)return '';
   const heading=postcardRoute==='all'?`<h2 data-section-title>${displayCopy(route.name)} <small data-card-part="meta">${letters.length}/${DUSTS.length}</small></h2>`:'';
   const locked=postcardRoute!=='all'||routeUnlocked(state,route.id)?'':postcardEmptyNote(routeLockHint(route.id));
-  return `<section class="route-postcards">${heading}${locked}<div class="postcard-grid">${cards}</div></section>`;
+  return `<section class="route-postcards">${heading}${locked}<div class="postcard-grid" tabindex="-1" role="group" aria-label="${esc(displayCopy(route.name))}">${cards}</div></section>`;
  }).join('');
+ const sections=shelfPage('cards-'+postcardRoute+'-'+postcardFilter,entries,renderPage,12);
  if(groups.some(group=>group.letters.length||routeUnlocked(state,group.route.id)))return sections;
  return `<div class="postcard-start">${postcardEmptyNote(routeLockHint(routes[0].id))}<button class="button secondary" data-quest-guide="progress">${tripCopy('은하계 성장 보기','View galaxy growth')}</button></div>${sections}`;
 }
@@ -6268,13 +6265,13 @@ function chapterRows(chapters, origin) {
 let skyShelf='stories';
 const shelfPages=new Map();
 const shelfPageSize=8;
-function shelfPage(key,items,render){
- const last=Math.ceil(items.length/shelfPageSize)-1;
+function shelfPage(key,items,render,size=shelfPageSize){
+ const last=Math.ceil(items.length/size)-1;
  if(last<1)return render(items);
  const page=Math.min(shelfPages.get(key)||0,last);
- const start=page*shelfPageSize;
+ const start=page*size;
  const arrow=(step,label)=>`<button type="button" class="button secondary" data-shelf-page="${page+step}" aria-label="${label}" ${page+step<0||page+step>last?'disabled':''}>${uiIcon(step<0?'pageBack':'pageNext')}</button>`;
- return `<div data-shelf-list="${key}">${render(items.slice(start,start+shelfPageSize))}<nav class="sky-pages" aria-label="${tripCopy('목록 이동','Browse pages')}">${arrow(-1,tripCopy('이전 목록','Previous page'))}<small>${start+1}–${Math.min(items.length,start+shelfPageSize)} / ${items.length}</small>${arrow(1,tripCopy('다음 목록','Next page'))}</nav></div>`;
+ return `<div data-shelf-list="${key}">${render(items.slice(start,start+size))}<nav class="sky-pages" aria-label="${tripCopy('목록 이동','Browse pages')}">${arrow(-1,tripCopy('이전 목록','Previous page'))}<small>${start+1}–${Math.min(items.length,start+size)} / ${items.length}</small>${arrow(1,tripCopy('다음 목록','Next page'))}</nav></div>`;
 }
 $('#main').addEventListener('click',event=>{
  const button=event.target.closest('[data-shelf-page]');
@@ -6282,26 +6279,30 @@ $('#main').addEventListener('click',event=>{
  const list=button.closest('[data-shelf-list]'),key=list.dataset.shelfList;
  shelfPages.set(key,Number(button.dataset.shelfPage));
  const next=document.createElement('template');
- next.innerHTML=list.closest('.sky-missing')?renderMissingSky():skyShelfContent();
+ if(list.closest('#postcardResults'))next.innerHTML=renderPostcardResults();
+ else if(list.closest('.sky-missing'))next.innerHTML=renderMissingSky(false);
+ else if(list.closest('.sky-notebook'))next.innerHTML=renderObservingNotebook();
+ else next.innerHTML=skyShelfContent();
  const replacement=next.content.querySelector(`[data-shelf-list="${key}"]`);
  if(!replacement)return;
  list.replaceWith(replacement);
- const first=replacement.querySelector('button,summary');
+ const first=replacement.querySelector('.postcard-grid,button,summary');
  first.focus({preventScroll:true});
  first.scrollIntoView({block:'start'});
 });
 function skyShelfContent(){
  if(skyShelf==='notes')return renderObservingNotebook();
- if(skyShelf==='left')return renderMissingSky();
+ if(skyShelf==='left')return renderMissingSky(false);
  return calendarLead(today(),'collection')+monthly.archive(state,today(),shelfPage);
 }
 function skyCollection(){
  const {notes,total}=observingNotebook(state);
  const choices=[];
- if(collectedChapters(state,today()).length||notes.length)choices.push(['stories',tripCopy('이야기','Stories')]);
- if(notes.length)choices.push(['notes',tripCopy('관측 기록','Records')]);
- if(notes.length<total)choices.push(['left',tripCopy('남은 목록','Remaining')]);
- if(choices.length===1)return renderMissingSky();
+ const chapters=collectedChapters(state,today());
+ if(chapters.length)choices.push(['stories',tripCopy('이야기','Stories'),chapters.length]);
+ if(notes.length)choices.push(['notes',tripCopy('관측 기록','Records'),notes.length+'/'+total]);
+ if(notes.length<total)choices.push(['left',tripCopy('남은 별자리','Remaining'),total-notes.length]);
+ if(choices.length===1)return notes.length?renderObservingNotebook(true):renderMissingSky();
  if(!choices.some(([id])=>id===skyShelf))skyShelf=choices[0][0];
  const filters=choiceFilters({label:tripCopy('별자리 도감','Sky collection'),className:'collection-filters dust-filters sky-shelves',attribute:'data-sky-shelf',resultsId:'skyShelf',selected:skyShelf,choices});
  return filters+`<div id="skyShelf">${skyShelfContent()}</div>`;
@@ -6372,8 +6373,9 @@ function calendarLead(day,origin='calendar'){
  if(!story)return '';
  const first=Math.min(...chapters.filter(c=>c.story.id===story.id).map(c=>c.index));
  const episode=first+1;
- const row=storyRow({title:displayCopy(story.episodes[first][0]),label:displayCopy(story.name)+' · '+tripCopy(episode+'화 읽기','Read episode '+episode),unread:true,icon:'next',action:`data-month-origin="${origin}" data-month-read="${story.id}-${first}"`});
- if(origin==='collection')return `<section class="sky-unread"><h2 data-section-title>${tripCopy('새로 열린 이야기','New stories')} <small data-card-part="meta">${chapters.length}</small></h2>${row}</section>`;
+ const prefix=origin==='collection'?tripCopy('새 이야기','New')+' · ':'';
+ const row=storyRow({title:displayCopy(story.episodes[first][0]),label:prefix+displayCopy(story.name)+' · '+tripCopy(episode+'화 읽기','Read episode '+episode),unread:true,icon:'next',action:`data-month-origin="${origin}" data-month-read="${story.id}-${first}"`});
+ if(origin==='collection')return `<section class="sky-unread">${row}</section>`;
  return '<section class="trip-report sky-unread" data-card-surface="surface"><h3 data-card-part="title">'+tripCopy('새로 열린 이야기','Newly unlocked story')+(chapters.length>1?' · '+chapters.length:'')+'</h3>'+row+'</section>';
 }
 function refreshRecordStory(card){
@@ -6382,7 +6384,7 @@ function refreshRecordStory(card){
  else if(html)card.querySelector('.survey-journal')?.insertAdjacentHTML('beforebegin',html);
 }
 const skyCalendarLink=()=>`<button type="button" class="text-button detail-link" data-trip-tab="sky">${tripCopy('별자리 달력','Sky calendar')}</button>`;
-function renderObservingNotebook(){
+function renderObservingNotebook(standalone=false){
  const {notes,total}=observingNotebook(state);
  // 기록이 없으면 빈 구역 대신 아래의 남은 별자리만 보여 준다.
  if(!notes.length)return '';
@@ -6398,10 +6400,11 @@ function renderObservingNotebook(){
    <h3>${tripCopy('관측 기록','Observation')} · ${origin}</h3>${observation}
    <h3>${tripCopy('짧은 이야기','Short story')}</h3><p class="observing-story">${esc(observingStories[name][english?1:0])}</p></div></details>`;
  };
- return `<section class="inventory-shelf sky-notebook"><div class="section-head"><h2 data-section-title>${tripCopy('별자리 관측 기록','Constellation records')} <small data-card-part="meta">${notes.length}/${total}</small></h2>${skyCalendarLink()}</div>
-  ${shelfPage('notes',notes,items=>recordGroup(items.map(row),'sky-notes-group','divided','group'))}</section>`;
+ const heading=standalone?`<div class="section-head"><h2 data-section-title>${tripCopy('별자리 관측 기록','Constellation records')} <small data-card-part="meta">${notes.length}/${total}</small></h2>${skyCalendarLink()}</div>`:'';
+ return `<section class="inventory-shelf sky-notebook">${heading}
+  ${shelfPage('notes',notes,items=>recordGroup(items.map(row),'sky-notes-group','divided','group'))}${standalone?'':skyCalendarLink()}</section>`;
 }
-function renderMissingSky(){
+function renderMissingSky(standalone=true){
  const {missingSeoul,missingOther}=observingNotebook(state),left=missingSeoul.length+missingOther.length;
  const english=userPrefs.language==='en';
  const compareNames=(a,b)=>displayCopy(a).localeCompare(displayCopy(b),english?'en':'ko');
@@ -6418,7 +6421,8 @@ function renderMissingSky(){
   seoulRows.length?`<details class="sky-missing" data-card-surface="row" name="sky-missing-region" data-missing="seoul">${storyRow({title:tripCopy('서울 밤 9시','Seoul at 9 pm'),label:tripCopy('미완성','Unfinished')+' · '+missingSeoul.length,disclosure:true,icon:'next'})}${list('seoul',seoulRows)}</details>`:'',
   otherRows.length?`<details class="sky-missing" data-card-surface="row" name="sky-missing-region" data-missing="other">${storyRow({title:tripCopy('다른 하늘','Other skies'),label:tripCopy('미수집','Not collected')+' · '+missingOther.length,disclosure:true,icon:'next'})}${list('other',otherRows)}</details>`:''
  ],'sky-missing-group','divided','group');
- return groups?`<section class="inventory-shelf sky-missing-section"><div class="section-head"><h2 data-section-title>${tripCopy('남은 별자리','Constellations left')} <small data-card-part="meta">${left}</small></h2>${skyCalendarLink()}</div>${groups}</section>`:'';
+ const heading=standalone?`<div class="section-head"><h2 data-section-title>${tripCopy('남은 별자리','Constellations left')} <small data-card-part="meta">${left}</small></h2>${skyCalendarLink()}</div>`:'';
+ return groups?`<section class="inventory-shelf sky-missing-section">${heading}${groups}${standalone?'':skyCalendarLink()}</section>`:'';
 }
 function skyProgress(story,opened,link=false){
  if(!story)return '';
@@ -7161,7 +7165,7 @@ document.addEventListener('click',async e=>{
   go('collection');
   const note=a.skyCollection && document.querySelector(`details[data-note-name="${CSS.escape(a.skyCollection)}"]`);
   if(a.skyCollection==='stories'){
-   const section=$('#skyMonthly')||$('#collectionPanel .sky-missing-section');
+   const section=$('#skyMonthly')||$('#collectionPanel .sky-notebook')||$('#collectionPanel .sky-missing-section');
    section?.scrollIntoView({block:'start'});
    (section?.querySelector('button,summary')||$('#collection-tab-sky'))?.focus({preventScroll:true});
   }

@@ -65,7 +65,7 @@ test('모험 엽서는 도감처럼 수집과 미수집을 번호순 칸에 섞�
  const source=ui.slice(ui.indexOf('function renderPostcardFilters('),ui.indexOf('function routeLockHint('))+ui.slice(ui.indexOf('function renderPostcardResults('),ui.indexOf('function openPostcard('));
  const DUSTS=['a','b','c'].map(id=>({id})),QUESTS=[{id:'x',name:'곳'},{id:'y',name:'먼 곳'}];
  const run=(ids,filter='all',route='x')=>new Function('DUSTS','ids','postcardFilter','postcardRoute','QUESTS',`
-  const state={},tripCopy=x=>x,displayCopy=x=>x,getDust=id=>DUSTS.find(d=>d.id===id),postcardEmptyNote=x=>x,routeLockHint=()=>'잠김',routeUnlocked=(_,id)=>id==='x';
+  const state={},esc=x=>x,shelfPage=(_,items,render)=>render(items),tripCopy=x=>x,displayCopy=x=>x,getDust=id=>DUSTS.find(d=>d.id===id),postcardEmptyNote=x=>x,routeLockHint=()=>'잠김',routeUnlocked=(_,id)=>id==='x';
   const postcardRoutes=()=>postcardRoute==='all'?QUESTS:QUESTS.filter(q=>q.id===postcardRoute);
   const routeCollection=(_,r)=>({letters:r==='x'?ids.map(dustId=>({dustId})):[],missing:DUSTS.filter(d=>r!=='x'||!ids.includes(d.id))});
   const adventurePostcardThumb=p=>'['+p.dustId+']',missingPostcardTile=d=>'('+d.id+')',choiceFilters=o=>o.choices.map(c=>c[1]).join('/')+'|'+o.selected+'|';
@@ -145,7 +145,7 @@ test('album reflects shared chapter rewards across restores and languages',()=>{
  assert.equal(claimRoomChapter(saved,10).ok,false);
 });
 
-test('two album tabs group postcards together and show only discovered stories',()=>{
+test('album tabs open each postcard collection directly and show only discovered stories',()=>{
  const state=createState(0);
  const code=ui.slice(ui.indexOf('function renderPostcards('),ui.indexOf('const albumDot='))
   +ui.slice(ui.indexOf('function albumPostcards('),ui.indexOf('function storyPostcardList('))
@@ -153,22 +153,26 @@ test('two album tabs group postcards together and show only discovered stories',
  const render=(postcardKind,other={})=>{
   const ctx={state,postcardKind,galaxyStoryProgress,ROOM_CHAPTERS,galaxyStoryRead,memoryAlbum,recordGroup,
    guestLevel:30,tripCopy:k=>k,displayCopy:x=>x,prologueText:[1,2],albumDot:'*',uiIcon:x=>'['+x+']',
-   completedPostcards:()=>[],today:()=>0,storyCardsOpen:false,storyPostcardList:()=>'letters',adventurePostcardList:()=>'places',...other};
+   completedPostcards:()=>[],today:()=>0,storyPostcardList:()=>'letters',adventurePostcardList:()=>'places',...other};
   return Function(...Object.keys(ctx),code+';return renderPostcards()')(...Object.values(ctx));
  };
  const cards=render('adventure');
- assert.equal(cards.match(/role="tab"/g).length,2);
- assert.match(cards,/letters[\s\S]*places/);
+ assert.equal(cards.match(/role="tab"/g).length,3);
+ assert.match(cards,/>places<\/section>/);
+ assert.doesNotMatch(cards,/album-letters|<details/);
+ const letters=render('letters');
+ assert.match(letters,/aria-labelledby="postcard-tab-letters"><div class="album-letters">letters/);
+ assert.doesNotMatch(letters,/places|<details/);
  const stories=render('stories');
  assert.match(stories,/은하계 성장/);
  assert.match(render('stories',{tripCopy:(_,e)=>e}),/Galaxy growth/);
- assert.doesNotMatch(stories,/별의 성장|첫 만남|손님|letters|places/);
+ assert.doesNotMatch(stories,/별의 성장|첫 만남|손님|album-letters|places/);
  state.roomLevel=30;
  state.roomGrowth.visits=[{}];
  readGalaxyStory(state,10);
  const full=render('stories',{memoryAlbum:()=>({growth:[{}],friends:[{}]})});
  for(const title of ['별의 성장','은하계 성장','첫 만남','손님','[gift]'])assert.ok(full.includes(title));
- assert.equal(full.match(/role="tab"/g).length,2);
+ assert.equal(full.match(/role="tab"/g).length,3);
  assert.doesNotMatch(full,/aria-expanded="true"|id="albumRecords"/);
  const opened=render('galaxy',{albumRecords:kind=>'rows-'+kind});
  assert.equal(opened.match(/aria-expanded="true"/g).length,1);

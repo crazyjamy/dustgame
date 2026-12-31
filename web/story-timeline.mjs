@@ -10,7 +10,7 @@ export function recordGroup(rows, className = '', mode = 'divided', surface = ''
 // Structured options are for chapter cards; raw markup is reserved for compound timelines.
 export function storyStep(available, content, extra = '') {
   const state = available ? 'is-open' : 'is-locked';
-  const row = typeof content === 'string' ? content : storyRow({...content, available, surface: available ? 'card' : 'muted'});
+  const row = typeof content === 'string' ? content : storyRow({...content, available, surface: content.surface ?? (available ? 'card' : 'muted')});
   return `<li class="growth-step ${state}">${row}${extra}</li>`;
 }
 

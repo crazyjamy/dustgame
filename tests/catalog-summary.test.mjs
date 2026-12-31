@@ -45,3 +45,22 @@ test('별자리 목록은 각자 페이지를 기억하고 마지막 페이지�
   assert.match(page('seoul',50),/9–16 \/ 50/);
   assert.match(page('other',10),/9–10 \/ 10/);
 });
+
+test('엽서는 장소와 필터별로 12장씩 넘기고 마지막 장까지 보인다',()=>{
+  const code=ui.slice(ui.indexOf('const shelfPages='),ui.indexOf("$('#main').addEventListener",ui.indexOf('const shelfPages=')));
+  const render=ui.slice(ui.indexOf('function renderPostcardResults('),ui.indexOf('function openPostcard('));
+  const DUSTS=Array.from({length:50},(_,i)=>({id:i}));
+  const ctx={state:{},DUSTS,tripCopy:x=>x,uiIcon:x=>x,esc:x=>x,displayCopy:x=>x,
+    postcardRoutes:()=>[{id:'a',name:'A'},{id:'b',name:'B'},{id:'c',name:'C'}],
+    routeCollection:()=>({letters:[{dustId:0}],missing:DUSTS.slice(1)}),routeUnlocked:()=>true,
+    getDust:i=>DUSTS[i],adventurePostcardThumb:()=>'(got)',missingPostcardTile:d=>'('+d.id+')'};
+  const page=vm.runInNewContext(code+render+`let postcardRoute='all',postcardFilter;
+    shelfPages.set('cards-all-all',4);
+    shelfPages.set('cards-all-missing',12);
+    filter=>{postcardFilter=filter;return renderPostcardResults()}`,ctx);
+  assert.match(page('all'),/49–60 \/ 150/);
+  assert.match(page('all'),/\(48\)\(49\)[^]*B <small[^]*\(got\)\(1\)/);
+  assert.match(page('missing'),/\(47\)\(48\)\(49\)[^]*145–147 \/ 147/);
+  assert.equal(page('got').match(/\(got\)/g).length,3);
+  assert.doesNotMatch(page('got'),/data-shelf-page/);
+});

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState,restore} from '../web/dust-engine.mjs';
-import {today,light,sky} from '../web/constellation.mjs';
+import {today,light,sky,otherSkyCard,collectOtherSky} from '../web/constellation.mjs';
 import {depart,collectTrip} from '../web/star-trips.mjs';
 import {editions,activeStory,selectStory,status,creditReturn,markChapterRead,collectedChapters,completedPostcards} from '../web/monthly-sky.mjs';
 import {monthlyViews} from '../web/monthly-sky-view.mjs';
@@ -85,6 +85,7 @@ test('collection excludes uncollected today and detail uses real outline and loc
  assert.equal(v.archive(s,day),'','empty collection has no introduction or empty archive section');
  creditReturn(s,'star',day);
  const detail=v.detail(s,day,story.id,'collection');
+ assert.equal(detail.match(/data-card-surface="row"/g).length,5);
  assert.match(detail,/sky-story-figure"><svg/);
  assert.match(detail,/data-month-origin="collection"/);
  assert.doesNotMatch(detail,/아직 잠든 이야기/);
@@ -104,4 +105,13 @@ test('archive and reader distinguish saved reads from new episodes after reopeni
  creditReturn(s,'star',day);
  assert.match(v.archive(s,day),/새 이야기 1편/);
  assert.match(v.reader(s,day,story.id,1).html,/story-shimmer/);
+});
+
+test('comparison notes without an unlocked episode remain separate from the reading list',()=>{
+ const s=createState(),v=views(),name=otherSkyCard(s,day).figure[0];
+ assert.ok(collectOtherSky(s,day,name,day));
+ assert.equal(v.archive(s,day),'');
+ creditReturn(s,'star',day);
+ assert.match(v.archive(s,day),/이야기 1\/5/);
+ assert.doesNotMatch(v.archive(s,day),/이야기 0\/5/);
 });

@@ -102,6 +102,12 @@ test('only the themes the new star finishes are announced, even at 50',()=>{
  assert.match(html,/별 도감 완성/);
  assert.match(html,/테마 완성 · 작은 이웃들 · 풀잎 산책/);
  assert.doesNotMatch(html,/달빛 친구들/);
+ assert.match(html,/data-visit-theme="neighbors"/);
+ const claimed=[...s.collectionBook.claimed,'neighbors'];
+ const saved={...s,collectionBook:{...s.collectionBook,claimed}};
+ assert.match(discoveryNote(saved,{id:'soot'},ko,ko),/data-visit-theme="forest"/);
+ claimed.push('forest');
+ assert.doesNotMatch(discoveryNote(saved,{id:'soot'},ko,ko),/data-visit-theme/);
  assert.doesNotMatch(discoveryNote(s,{id:'dandelion'},ko,ko),/테마 완성/);
  assert.deepEqual(s.collectionBook.claimed,[]);
 });

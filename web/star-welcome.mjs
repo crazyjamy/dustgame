@@ -51,16 +51,16 @@ export function discoveryMilestones(state,id,t,display){
  const themes=THEMES.filter(theme=>theme.members.includes(id)&&theme.members.every(member=>discovered.includes(member)))
  const names=themes.map(theme=>display(theme.name)).join(' · ')
  const theme=names?t('테마 완성 · ','Set complete · ')+names:''
- return {milestone,theme,full}
+ return {milestone,theme,full,rewardId:themes.find(item=>!state.collectionBook.claimed.includes(item.id))?.id}
 }
 
 function discoveryHonors(state,id,t,display){
- const {milestone,theme,full}=discoveryMilestones(state,id,t,display)
+ const {milestone,theme,full,rewardId}=discoveryMilestones(state,id,t,display)
  if(!milestone&&!theme)return ''
  const stars=full?5:1
  return `<span class="discovery-honors${full?' is-complete':''}">
   ${milestone?`<b><span class="discovery-stars" aria-hidden="true">${uiIcon('sparkle').repeat(stars)}</span>${esc(milestone)}</b>`:''}
-  ${theme?`<span>${esc(theme)}</span>`:''}
+  ${rewardId?`<button type="button" class="text-button detail-link" data-visit-theme="${rewardId}" aria-label="${esc(theme)} · ${t('장식 보기','View decoration')}">${esc(theme)}</button>`:theme?`<span>${esc(theme)}</span>`:''}
  </span>`
 }
 
@@ -92,7 +92,7 @@ function landing(w,h,occupied){
  return best
 }
 
-export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,onMet,onEnd,onNext,onStored,onMeet,onMerge}){
+export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,onMet,onEnd,onNext,onStored,onMeet,onMerge,onTheme}){
  const style=getComputedStyle(field)
  const beat=motionMs(style,'duration-extra-long2'),step=motionMs(style,'duration-medium2')
  const duration=5*beat+2*step
@@ -163,7 +163,7 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
   const honors=words.querySelector('.discovery-honors')
   if(honors){
    animate(honors,[{opacity:0},{opacity:1}],{delay:beat*1.5,duration:step,fill:'backwards'})
-   honors.querySelectorAll('.ui-icon').forEach((star,i)=>{
+   honors.querySelectorAll('.discovery-stars .ui-icon').forEach((star,i)=>{
     animate(star,[{scale:'.5'},{scale:'1.35'},{scale:'1'}],{delay:beat*1.5+i*step/3,duration:beat})
    })
   }
@@ -226,6 +226,8 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
   layer.remove()
   onEnd()
  }
+ const reward=layer.querySelector('[data-visit-theme]')
+ if(reward)reward.onclick=()=>{stop();onTheme(reward.dataset.visitTheme)}
  if(merge)merge.onclick=()=>{stop();onMerge()}
  if(meet)meet.onclick=()=>{stop();onMeet(dust.uid)}
  if(stored)stored.onclick=()=>{stop();onStored(dust.uid)}

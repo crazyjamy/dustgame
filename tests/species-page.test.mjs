@@ -58,6 +58,11 @@ test('은하계에는 작은 빛 셋만 보이고, 고른 재료는 그 위에 �
  assert.match(secret,/모르는 별 만나기/);assert.doesNotMatch(secret,/움브라|soot/,'직접 고르지 않은 새 별의 이름은 알려 주지 않는다');
  assert.match(run(goalState(null,['crumb']),{selection:{...none,group:'pop'}}),/is-group is-set[^]*몽글[^]*고른 재료로 만나기/);
  const stored=run(goalState('soot',['crumb']),{space:false,selection:soot});
+ assert.match(free,/birth-glow needs-star/);
+ for(const full of [stored,run(goalState(null,['crumb']),{space:false}),run(goalState(null,['crumb']),{space:false,storage:false})]){
+  assert.match(full,/birth-glow[^"]*room-full/);
+  assert.doesNotMatch(full,/needs-star|is-first/);
+ }
  assert.equal(stored.match(/data-birth-slot/g).length,3);
  assert.match(stored,/움브라 만나기 · 보관함/);
  for(const dark of [run(goalState('soot',['crumb']),{space:false,storage:false}),run(goalState('soot',['crumb']),{placementMode:true})])assert.doesNotMatch(dark,/birth-slot/);

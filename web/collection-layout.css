@@ -401,7 +401,7 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 :is(.reduce-motion,.simple-effects) .birth-spark {animation:none}
 :is(.reduce-motion,.simple-effects) .dust-room .birth-slot.is-merging {display:none}
 @media (prefers-reduced-motion:reduce) {.birth-spark {animation:none} .dust-room .birth-slot.is-merging {display:none}}
-.dust-room .birth-glow.needs-star > small,.dust-room .birth-glow.busy > small {
+.dust-room .birth-glow.room-full > small,.dust-room .birth-glow.needs-star > small,.dust-room .birth-glow.busy > small {
  display:block!important;position:absolute;top:calc(100% - var(--space-related));left:50%;translate:-50% 0;margin:0;padding:0 var(--space-related);border:0;background:none;
  color:var(--color-text-primary);font-size:var(--type-metadata);line-height:var(--line-height-150);white-space:nowrap;
 }
@@ -409,9 +409,11 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 .dust-room .birth-glow.needs-star:not(.is-ready,.is-calling,.is-first) .glow-aura {inset:-4px -5px 10px;background:radial-gradient(circle,color-mix(in srgb,var(--color-text-primary) 42%,transparent) 0%,color-mix(in srgb,var(--color-text-primary) 18%,transparent) 36%,transparent 70%)}
 .dust-room .birth-glow.needs-star:not(.is-ready,.is-calling,.is-first) .glow-glyph {color:var(--color-text-reading);text-shadow:none}
 .dust-room .birth-slot:not(.is-set) .birth-spark {opacity:.5}
+.dust-room .birth-slot:has(~ .birth-glow.room-full) .birth-spark {animation:none}
+.dust-room .birth-glow.room-full :is(.glow-aura,.glow-orbit) {animation:none}
 .dust-room .birth-glow.is-ready .glow-orbit {display:none}
 .dust-room .birth-glow.is-ready .glow-glyph .dust-art {width:2.75rem;margin:0}
-.dust-room .birth-glow.is-calling .glow-aura {animation:birth-calling var(--motion-duration-extra-long4) var(--motion-easing-gesture) 3}
+.dust-room .birth-glow.is-calling:where(.needs-star) .glow-aura {animation:birth-calling var(--motion-duration-extra-long4) var(--motion-easing-gesture) 3}
 @keyframes birth-calling {50% {scale:1.35;opacity:.7}}
 :is(.reduce-motion,.simple-effects) .dust-room .birth-glow.is-calling .glow-aura {animation:none}
 @media (prefers-reduced-motion:reduce) {.dust-room .birth-glow.is-calling .glow-aura {animation:none}}

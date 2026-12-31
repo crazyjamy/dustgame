@@ -459,12 +459,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #collectionPanel .collection-designs > [data-section-title] {margin:0}
 
 #collectionPanel .album-filters .unread-dot {margin-inline-start:var(--space-caption);background:var(--color-reward);vertical-align:middle}
-#main #collectionPanel .postcard-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-related)}
-#main #collectionPanel .postcard-grid.is-story {grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (min-width:40rem) {
- #main #collectionPanel .postcard-grid {grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr))}
- #main #collectionPanel .postcard-grid.is-story {grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))}
-}
 /* 펼친 엽서와 같은 요소: 오른쪽 위 점선 우표, 이름 위 구분선, 보낸 별의 색 줄. */
 #main #collectionPanel .mini-postcard {
  position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;min-width:0;margin:0;
@@ -493,9 +487,6 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  grid-column:1 / -1;min-width:0;min-block-size:1.4em;padding-block-start:var(--space-caption);border-block-start:1px solid var(--color-border-subtle);
  font-size:var(--text-label);font-weight:var(--type-weight-semibold);line-height:var(--line-height-140);word-break:keep-all;overflow-wrap:anywhere;
 }
-#main #collectionPanel .is-story .mini-postcard {aspect-ratio:3 / 2;padding:var(--space-action)}
-#main #collectionPanel .is-story .postcard-stamp {width:3.5rem;height:3.5rem}
-#main #collectionPanel .is-story .mini-postcard b {font-size:var(--text-body)}
 #main #collectionPanel .mini-postcard.is-new {background-color:var(--color-reward-surface)}
 #main #collectionPanel .mini-postcard.is-new small {color:var(--color-reward);font-weight:var(--type-weight-bold)}
 #main #collectionPanel .mini-postcard.is-new .postcard-stamp {color:var(--color-reward)}
@@ -505,17 +496,8 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
 #main #collectionPanel .mini-postcard.is-missing::after {content:none}
 #main #collectionPanel .mini-postcard.is-missing .postcard-stamp {opacity:.4}
 #main #collectionPanel .mini-postcard.is-missing b {color:var(--color-text-secondary);font-weight:var(--type-weight-regular)}
-/* 좁은 화면과 긴 영어 이름은 두 칸으로 넓힌다. */
-@media (max-width:26rem) {
- #main:lang(en) #collectionPanel .postcard-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
- #main:lang(en) #collectionPanel .mini-postcard {aspect-ratio:3 / 2}
-}
-@media (max-width:22rem) {
- #main #collectionPanel .postcard-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
- #main #collectionPanel .mini-postcard {aspect-ratio:3 / 2}
- #main #collectionPanel .is-story .mini-postcard,
- #main:lang(en) #collectionPanel .is-story .mini-postcard {aspect-ratio:5 / 4;padding:var(--space-related)}
- #main #collectionPanel .is-story .postcard-stamp {width:2.75rem;height:2.75rem}
+#main #collectionPanel .mini-postcard .unread-dot {
+ position:absolute;inset-inline-start:var(--space-related);inset-block-start:1.75rem;background:var(--color-reward);
 }
 
 /* Memories: postcards and expandable story categories. */
@@ -673,14 +655,14 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-related);
 }
 #main #collectionPanel .postcard-book .mini-postcard {
- width:100%;aspect-ratio:auto;grid-template-rows:2.25rem auto;
+ width:100%;aspect-ratio:auto;grid-template-rows:minmax(2.25rem,auto) auto;
  padding:var(--space-related);scroll-margin-block:6rem;
 }
 #main #collectionPanel .postcard-book .postcard-stamp {
  width:2.25rem;height:2.25rem;
 }
 #main #collectionPanel .postcard-book .is-missing .postcard-stamp {opacity:1}
-#main #collectionPanel .postcard-book .mini-postcard small {font-variant-numeric:tabular-nums}
+#main #collectionPanel .postcard-book .mini-postcard small {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #main #collectionPanel .postcard-book .mini-postcard b {font-size:var(--type-metadata)}
 @media(max-width:360px){
  #main #collectionPanel .postcard-book .mini-postcard {padding:var(--space-caption)}

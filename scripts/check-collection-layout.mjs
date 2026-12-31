@@ -56,21 +56,21 @@ async function run([width,lang,kind]){
  try{
   const book=p.locator('.postcard-book');
   assert.equal(await p.locator('.album-filters').evaluate(e=>Math.round(e.getBoundingClientRect().height)),44,'분류 탭 한 줄');
-  assert.equal(await book.locator('.mini-postcard').count(),DUSTS.length*QUESTS.length);
-  assert.equal(await book.locator('.is-missing .silhouette').count(),await book.locator('.is-missing').count());
+  assert.equal(await book.locator('.mini-postcard').count(),DUSTS.length*QUESTS.length+(kind==='rich'?4:2));
+  assert.equal(await book.locator('.is-missing .silhouette').count(),150-await book.locator('[data-postcard]').count());
   assert.doesNotMatch(await book.innerText(),/Lv\./);
   const got={empty:0,early:3,rich:14}[kind];
   assert.equal(await book.locator('button[data-postcard]').count(),got);
-  assert.equal(await book.locator('div.is-missing').count(),150-got);
+  assert.equal(await book.locator('div.is-missing').count(),150-got+(kind==='rich'?0:1));
+  assert.ok((await p.locator('#postcardResults .catalog-progress').innerText()).endsWith((got+(kind==='rich'?2:0))+'/152'));
   assert.equal(await p.locator('#postcardPlace,[data-postcard-filter],#postcardResults nav').count(),0);
   assert.ok(await book.evaluate(grid=>[...grid.children].every((t,i)=>
-    t.querySelector('small').innerText==='#'+String(i+1).padStart(3,'0')&&t.querySelector('b').innerText.trim()&&
+    (i>=152||t.querySelector('small').innerText==='#'+String(i+1).padStart(3,'0'))&&t.querySelector('b').innerText.trim()&&
     t.offsetWidth>=44&&t.offsetHeight>=44&&t.scrollWidth<=t.clientWidth+1&&t.scrollHeight<=t.clientHeight+1)));
   await book.locator('.is-missing').first().tap();
   assert.ok(!await p.locator('#modal .modal-card').isVisible(),'못 모은 엽서는 열리지 않는다');
-  assert.equal(await p.locator('#postcardResults .detail-link').count(),got?1:0);
+  assert.equal(await p.locator('#postcardResults .detail-link,#postcardResults h2').count(),0);
   if(got){
-   await p.tap('#postcardResults .detail-link');await p.waitForSelector('#modal .journal-postcard',{timeout:3000});await p.keyboard.press('Escape');await p.waitForTimeout(400);
    await book.locator('[data-postcard]').first().tap();await p.waitForSelector('#modal .journal-postcard',{timeout:3000});await p.keyboard.press('Escape');await p.waitForTimeout(400);
   }
   assert.equal(await p.locator('.album-filters [role=tab]').count(),2);
@@ -87,8 +87,8 @@ async function run([width,lang,kind]){
   assert.ok(gaps.length&&gaps.every(g=>g===8),'은하계 이야기 행 사이 8px');
   await p.tap('#postcard-tab-adventure');
 
-  assert.equal(await p.locator('.is-story .mini-postcard').count(),kind==='rich'?4:1);
-  assert.equal(await p.locator('.is-story .is-new').count(),kind==='rich'?0:1);
+  assert.equal(await book.locator('[data-nari-observe]').count(),kind==='rich'?2:1);
+  assert.equal(await p.locator('.postcard-book .is-new .unread-dot').count(),kind==='rich'?0:1);
   await p.tap('[data-nari-observe]');await p.waitForSelector('#modal .journal-postcard',{timeout:3000});
  }catch(e){fails.push([width,lang,kind,'album'].join(' '));console.log('실패',width,lang,kind,'album',e.message.split('\n').slice(0,3).join(' '));}
  assert.deepEqual(errors,[]);await c.close();

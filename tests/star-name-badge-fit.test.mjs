@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=n=>readFileSync(new URL('../web/'+n,import.meta.url),'utf8');
 
-test('QA-016 별 이름은 배지에 밀려 사라지지 않고, 배지는 줄의 절반까지만 차지한다',()=>{
+test('QA-016·055 별 이름과 성장 배지가 한 줄에 들어가지 않으면 배지를 다음 줄로 보낸다',()=>{
  const css=read('star-detail.css');
- assert.match(css,/:is\(#modal \.star-detail, #dustPopup\) \.star-identity \.compact-name > b \{ max-inline-size: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/);
+ const row=':is(#modal .star-detail, #dustPopup) .star-identity .compact-name';
+ assert.ok(css.includes(row+' { flex-wrap: wrap; }'));
+ assert.ok(css.includes(row+' > b { max-inline-size: 100%; white-space: normal; }'));
  // star-detail.css는 배지를 줄지 않게 하던 galaxy-theme 규칙보다 뒤에 불러야 한다.
  const html=read('index.html');
  assert.ok(html.indexOf('star-detail.css?v=')>html.indexOf('galaxy-theme-4.css'));

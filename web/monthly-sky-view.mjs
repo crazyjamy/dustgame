@@ -49,18 +49,22 @@ function episodeCard(story,index,label,buttonLabel){
     }
     return '<section id="skyMonthly" class="monthly-book" aria-label="관측한 별자리 이야기">'+page+'</section>';
   }
-  function archive(state,day) {
+  function archive(state,day,page=(_,items,render)=>render(items)) {
     const notes=new Set(observingNotebook(state).notes.map(n=>n.name));
     const all=availableStories(state,day).filter(s=>status(state,s,day).credits>0||notes.has(s.name)).sort((a,b)=>status(state,b,day).opened-status(state,a,day).opened);
     const row=s=>{
-      const needs=seoulNeeds(state,s,day);
-      return storyRow({title:s.name,label:copy('이야기','Stories')+' '+status(state,s,day).opened+'/5'+(needs?' · '+copy('별점','Points')+' '+needs.points+'/'+needs.total:''),action:'data-sky-detail="'+s.id+'"',icon:'next'});
+      const needs=seoulNeeds(state,s,day),{opened}=status(state,s,day);
+      const read=state.monthlySky?.entries?.[s.id]?.read||[];
+      const fresh=s.episodes.slice(0,opened).filter((_,i)=>!read.includes(i)).length;
+      const progress=copy('이야기','Stories')+' '+opened+'/5';
+      const label=[progress,fresh?copy('새 이야기 '+fresh+'편',fresh+' new'):opened?copy('읽음','Read'):'',needs&&copy('별점','Points')+' '+needs.points+'/'+needs.total].filter(Boolean).join(' · ');
+      return storyRow({title:s.name,label,unread:fresh>0,action:'data-sky-detail="'+s.id+'"',icon:'next'});
     };
     const done=s=>status(state,s,day).cardReady&&!(seoulNeeds(state,s,day)?.remaining);
     const collecting=all.filter(s=>!done(s)), completed=all.filter(done);
-    const section=(title,items)=>items.length?'<section><h2 data-section-title>'+title+' <small data-card-part="meta">'+items.length+'</small></h2>'+recordGroup(items.map(row),'sky-archive-list','spaced','group')+'</section>':'';
+    const section=(key,title,items)=>items.length?'<section><h2 data-section-title>'+title+' <small data-card-part="meta">'+items.length+'</small></h2>'+page(key,items,items=>recordGroup(items.map(row),'sky-archive-list','spaced','group'))+'</section>':'';
     if(!all.length)return '';
-    return '<section id="skyMonthly" class="sky-archive">'+section(copy('수집 중','Collecting'),collecting)+section(copy('수집 완료','Completed'),completed)+'</section>';
+    return '<section id="skyMonthly" class="sky-archive">'+section('collecting',copy('수집 중','Collecting'),collecting)+section('completed',copy('수집 완료','Completed'),completed)+'</section>';
   }
   function storyFigure(s) {
     const figure=constellationFigure(s.name);
@@ -83,7 +87,7 @@ function episodeCard(story,index,label,buttonLabel){
     if(index>=limit)return null;
     const [title,body,note]=s.episodes[index];
     const key=id+'-'+index;
-    const firstRead=!openedEpisodes.has(key);
+    const firstRead=!state.monthlySky?.entries?.[id]?.read?.includes(index)&&!openedEpisodes.has(key);
     openedEpisodes.add(key);
     const attr='data-month-read';
     const steps=storyNavigation(copy,index>0 && `${attr}="${id}-${index-1}"`,index+1<limit && `${attr}="${id}-${index+1}"`,copy('별자리 이야기','Constellation stories'),index+1,limit);

@@ -731,7 +731,7 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 :is(#main,#modal) .growth-timeline .chapter-list-row small,
 #main #albumRecords .chapter-list-row small { font-size: var(--text-label); }
 
-#modal .story-reader-page p.story-body { line-height: var(--line-height-175); }
+#modal .story-reader-page p.story-body { line-height: var(--line-height-185); }
 #modal .observation-note > p.observation-copy { line-height: var(--line-height-185); }
 #modal .story-reader-page p.story-body,
 #modal .observation-note > p.observation-copy {
@@ -812,3 +812,17 @@ html:not(.reduce-motion,.simple-effects) #modal .shared-story-dialog .shared-rec
 #modal .license-dialog .license-item > summary::-webkit-details-marker { display:none; }
 #modal .license-dialog .license-item > summary > span { min-width:0; }
 #modal .license-dialog .license-item > summary > .ui-icon { flex:none; width:var(--size-icon-default); height:var(--size-icon-default); }
+
+#modal .story-reader-page .chapter-reward {
+ display:grid;
+ gap:var(--space-related);
+ margin-block-start:var(--space-section);
+ padding-block-start:var(--space-panel);
+ border-block-start:1px solid var(--color-card-edge);
+}
+#modal .story-reader-page .chapter-reward > * {margin:0}
+#modal .story-reader-page .month-reader > small {
+ display:block;
+ font-size:var(--text-label);
+ margin-block:var(--space-related) var(--space-panel);
+}

@@ -13,9 +13,9 @@ test('도감 위에는 필요한 필터만 보여 준다', () => {
       choiceFilters: o => o.choices.map(c => c[1] + c[2]).join('/') + '|' + o.selected};
     return vm.runInNewContext(block + ';renderDustCollection()', ctx);
   };
-  assert.match(run(11, 0), /^전체50\/미발견39\|all/, '만난 수는 필터의 수와 겹쳐 따로 쓰지 않는다');
+  assert.match(run(11, 0), /^전체50\/발견11\/미발견39\|all/, '만난 수는 필터의 수와 겹쳐 따로 쓰지 않는다');
   assert.doesNotMatch(run(11, 0), /data-quest-guide/, '나리의 추천은 나리 팝업에서 본다');
-  assert.match(run(11, 2), /전체50\/미발견39\/성장 완료2/);
+  assert.match(run(11, 2), /전체50\/발견11\/미발견39\/성장 완료2/);
   assert.match(run(50, 3), /전체50\/성장 완료3/);
   assert.doesNotMatch(run(50, 0), /전체50/, '고를 것이 하나뿐이면 필터를 숨긴다');
   assert.match(run(50, 3, 'missing'), /\|all/, '사라진 필터에 머물지 않는다');
@@ -31,4 +31,17 @@ test('collection headings and counts use shared section and metadata roles', () 
     assert.ok(heading, label);
     assert.match(heading, /<small data-card-part="meta">/);
   }
+});
+
+test('별자리 목록은 각자 페이지를 기억하고 마지막 페이지에 남은 항목만 표시한다',()=>{
+  const code=ui.slice(ui.indexOf('const shelfPages='),ui.indexOf("$('#main').addEventListener",ui.indexOf('const shelfPages=')));
+  const page=vm.runInNewContext(code+`;(key,count,n)=>{
+    if(n!=null)shelfPages.set(key,n);
+    return shelfPage(key,Array.from({length:count},(_,i)=>i+1),items=>items.join(','));
+  }`,{uiIcon:x=>x,tripCopy:x=>x});
+  assert.equal(page('notes',2),'1,2');
+  assert.match(page('seoul',50,1),/>9,10,11,12,13,14,15,16<nav/);
+  assert.match(page('other',38,4),/33–38 \/ 38[^]*data-shelf-page="5"[^>]*disabled/);
+  assert.match(page('seoul',50),/9–16 \/ 50/);
+  assert.match(page('other',10),/9–10 \/ 10/);
 });

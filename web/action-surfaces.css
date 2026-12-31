@@ -241,13 +241,13 @@
   text-align: start;
   word-break: keep-all;
   overflow-wrap: anywhere;
-  line-height: var(--line-height-175);
+  line-height: var(--line-height-185);
 }
 #modal .story-body .story-passage {
   display: block;
 }
 #modal .story-body .story-passage + .story-passage {
-  margin-block-start: var(--space-related);
+  margin-block-start: var(--space-story-paragraph);
 }
 #modal .shared-record-reader .story-body + .shared-detail-return {
   margin-block-start: 0;

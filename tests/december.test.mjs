@@ -91,3 +91,17 @@ test('collection excludes uncollected today and detail uses real outline and loc
  for(let i=2;i<=5;i++)assert.ok(detail.includes(i+'화 · 별빛 '+i+'개에서 열려요'));
  assert.match(v.reader(s,day,story.id,0).html,/month-reader-icon[^>]*><svg/);
 });
+
+test('archive and reader distinguish saved reads from new episodes after reopening',()=>{
+ const s=createState(),story=activeStory(s,day);
+ creditReturn(s,'star',day);
+ const v=views();
+ assert.match(v.archive(s,day),/is-unread[^]*새 이야기 1편/);
+ assert.ok(markChapterRead(s,story,0,day));
+ assert.doesNotMatch(v.archive(s,day),/is-unread/);
+ assert.match(v.archive(s,day),/읽음/);
+ assert.doesNotMatch(views().reader(s,day,story.id,0).html,/story-shimmer/);
+ creditReturn(s,'star',day);
+ assert.match(v.archive(s,day),/새 이야기 1편/);
+ assert.match(v.reader(s,day,story.id,1).html,/story-shimmer/);
+});

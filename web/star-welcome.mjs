@@ -35,14 +35,10 @@ export function meetingSpots(guests,[x,y],w,h,spacing,obstacles=[]){
  })
 }
 
-export function welcomeText(state,dust,first,t){
- const count=state.dusts.filter(d=>d.id===dust.id).length;
- const detail=first?t('첫 발견','First discovery'):count>1?t('같은 종 '+count+'마리',count+' of this kind'):t('다시 만난 별','Met again');
- const found=state.collectionBook.discovered.length;
- return {
-  progress:detail+' · '+t('도감 ','Collection ')+found+'/'+DUSTS.length,
-  location:dust.stored?t('인사 후 보관함으로 · 골드 생산 멈춤','Heading to storage · Gold production paused'):''
- };
+export function repeatNote(state,dust,t,display){
+ const count=state.dusts.filter(d=>d.id===dust.id).length
+ const detail=count>1?t('같은 종 '+count+'마리',count+' of this kind'):t('다시 만난 별','Met again')
+ return `<strong>${esc(display(dustName(dust)))} #${dust.uid}</strong><small>${detail}</small>`
 }
 
 // Use the catalog identity, never the individual save ID, for a first encounter.
@@ -73,7 +69,7 @@ function landing(w,h,occupied){
  return best
 }
 
-export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,onMet,onEnd,onNext,onStored,onMeet}){
+export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,onMet,onEnd,onNext,onStored,onMeet,onMerge}){
  const style=getComputedStyle(field)
  const beat=motionMs(style,'duration-extra-long2'),step=motionMs(style,'duration-medium2')
  const duration=5*beat+2*step
@@ -102,63 +98,28 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
  onMet?.(guests[0]?.d)
  const layer=document.createElement('section')
  layer.className=first?'sky-visit first-discovery':'sky-visit'
- const {progress,location}=welcomeText(state,dust,first,t)
- const name='#'+dust.uid+' '+display(dustName(dust))
- const storedAction=t('보관함에서 보기','View in storage')
- const storyAction=t('첫 이야기 준비하기','Prepare for the first chapter')
+ const link=(id,label)=>`<button type="button" id="${id}" class="text-button detail-link">${esc(label)}</button>`
+ const location=dust.stored?t('보관함 · 골드 생산 멈춤','Storage · Gold production paused'):''
  layer.innerHTML=`<div class="visit-words" role="status">
-  ${first?discoveryNote(state,dust,t,display):`<strong>${esc(t('반가워, ','Hello, ')+name)}!</strong><small>${esc(progress)}</small>`}
+  ${first?discoveryNote(state,dust,t,display):repeatNote(state,dust,t,display)}
   ${location?'<small class="visit-location">'+esc(location)+'</small>':''}
-  ${first&&!dust.stored?`<button type="button" id="visitMeet" class="text-button detail-link">${t('만나러 가기','Meet this star')}</button>`:''}
-  ${dust.stored?'<button type="button" id="visitStored" class="text-button detail-link" hidden>'+esc(storedAction)+'</button>':''}
-  ${story?'<button type="button" id="visitNext" class="button secondary action-compact" hidden>'+esc(storyAction)+'</button>':''}
+  ${dust.stored?link('visitStored',t('보관함에서 보기','View in storage')):first?link('visitMeet',t('만나러 가기','Meet this star')):''}
+  ${story?`<button type="button" id="visitNext" class="button secondary action-compact">${t('첫 이야기 준비하기','Prepare for the first chapter')}</button>`:onMerge?link('visitMerge',t('함께 자랄 별 보기','View matching stars')):''}
  </div>`
  field.append(layer)
- const meet=layer.querySelector('#visitMeet')
- const words=layer.firstElementChild,next=layer.querySelector('#visitNext'),stored=layer.querySelector('#visitStored')
- // Show the final actions before measuring so no button moves as the greeting ends.
- if(first){
-  if(stored){
-   words.querySelector('.visit-location').textContent=t('보관함 · 골드 생산 멈춤','Storage · Gold production paused')
-   stored.hidden=false
-  }
-  if(next)next.hidden=false
- }
- // Keep the discovery panel anchored. Only offset a covered portrait for this greeting.
+ const words=layer.firstElementChild
+ const meet=layer.querySelector('#visitMeet'),next=layer.querySelector('#visitNext')
+ const stored=layer.querySelector('#visitStored'),merge=layer.querySelector('#visitMerge')
+ // All actions are visible before measuring. Only shift a covered portrait during the greeting.
  const originalMargin=child.host.style.marginTop
- if(first){
-  const panel=words.getBoundingClientRect()
-  const clearY=Math.min(h-36,panel.bottom-rect.top+44)
-  if(x>panel.left-rect.left-40&&x<panel.right-rect.left+40&&y<clearY){
-   child.host.style.marginTop=(clearY-y)+'px'
-   child.point=[x,clearY]
-  }
+ const panel=words.getBoundingClientRect()
+ const clearY=Math.min(h-36,panel.bottom-rect.top+44)
+ if(x>panel.left-rect.left-40&&x<panel.right-rect.left+40&&y<clearY){
+  child.host.style.marginTop=(clearY-y)+'px'
+  child.point=[x,clearY]
  }
  const spacing=field.closest('.dense-life')?36:53
  const spots=meetingSpots(guests,child.point,w,h,spacing,obstacles)
- // Repeat greetings still follow the newborn and avoid touch targets.
- function placeNote(){
-  const bw=words.offsetWidth,bh=words.offsetHeight
-  const preferred=Math.max(6,Math.min(w-bw-6,x-bw/2))
-  const settled=layer.classList.contains('settled')
-  const occupied=settled?[...guests.map(g=>g.point),...(child.temporary?[]:[child.point])]:
-   [child.point,...spots,...guests.slice(2).map(g=>g.point)]
-  const windowButton=settled&&stored&&field.querySelector('[data-starlight-window]')
-  const windowPoint=windowButton&&center(windowButton)
-  let cost=Infinity,top=6,left=preferred
-  for(const l of [preferred,6,w-bw-6]){
-   for(let b=6;b+bh<=h-6;b+=6){
-    const overlap=occupied.reduce((n,[a,c],i)=>n+(a>l-20&&a<l+bw+20&&c>b-28&&c<b+bh+28?(!settled&&i<=spots.length?10000:200):0),0)
-    const blocked=obstacles.some(([a,c])=>a>l-42&&a<l+bw+42&&c>b-47&&c<b+bh+47)
-    const windowEdge=windowPoint&&Math.abs(windowPoint[0]-l-bw/2)<bw/2+48&&Math.abs(windowPoint[1]-b-bh/2)<bh/2+48
-    const value=overlap+(blocked?500:0)+(windowEdge?100:0)+Math.abs(l-preferred)+(settled?Math.abs(b-h*.13):Math.abs(b+bh-y+60)+(b>y?36:0))
-    if(value<cost){cost=value;top=b;left=l}
-   }
-  }
-  words.style.left=left+'px'
-  words.style.top=top+'px'
- }
- if(!first)placeNote()
  const controller=new AbortController(),{signal}=controller
  let released=false
  const running=[]
@@ -224,7 +185,7 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
    a.host.classList.remove('visit-approach','visit-newborn','greeting-smile')
    a.mark?.remove()
   }
-  if(first)child.host.style.marginTop=originalMargin
+  child.host.style.marginTop=originalMargin
   if(child.temporary)child.host.remove()
  }
  function stop(){
@@ -235,6 +196,7 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
   layer.remove()
   onEnd()
  }
+ if(merge)merge.onclick=()=>{stop();onMerge()}
  if(meet)meet.onclick=()=>{stop();onMeet(dust.uid)}
  if(stored)stored.onclick=()=>{stop();onStored(dust.uid)}
  if(next)next.onclick=()=>{stop();onNext()}
@@ -254,15 +216,7 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
  timer=setTimeout(()=>{
   release()
   layer.classList.add('settled')
-  if(first){
-   timer=setTimeout(stop,9*beat)
-   return
-  }
-  if(!next&&!stored)return stop()
-  if(dust.stored)words.querySelector('.visit-location').textContent=t('보관함에서 쉬는 중 · 골드 생산 멈춤','In storage · Gold production paused')
-  if(stored)stored.hidden=false
-  if(next)next.hidden=false
-  placeNote()
+  if(!words.querySelector('button'))return stop()
   timer=setTimeout(stop,9*beat)
  },quiet&&!first?3*beat:duration)
  return stop

@@ -108,6 +108,13 @@ try{
     title.getBoundingClientRect().bottom<=count.getBoundingClientRect().top+1&&
     c.querySelector('.volume-art').clientHeight>0;
   })));
+  const stars=p.locator('.volume-titled .volume-art > .dust-art');
+  assert.ok(await stars.count()>=50);
+  assert.ok(await stars.evaluateAll(arts=>arts.every(art=>{
+   const slot=art.parentElement.getBoundingClientRect(),svg=art.querySelector('svg').getBoundingClientRect();
+   return svg.width>0&&svg.height>0&&svg.left>=slot.left-1&&svg.right<=slot.right+1&&
+    svg.top>=slot.top-1&&svg.bottom<=slot.bottom+1&&Math.abs(svg.left+svg.right-slot.left-slot.right)<=2;
+  })),'Star illustrations fit their cover and stay centered');
   if(language==='en')assert.doesNotMatch(await p.locator('.bookshelf').innerText(),/[가-힣]/);
   if(width===320)await p.setViewportSize({width,height:500});
   const before=await read();

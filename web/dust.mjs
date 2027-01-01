@@ -590,8 +590,8 @@ const sameRecipe=(d,v)=>v.group===d.group&&v.rarity===d.rarity&&v.essence===d.es
 function mixStar(){
  const d=mixCount()===3?recipe(selection):null;
  if(!d)return null;
- const known=knownDust(state,d.id),goal=state.collectionBook.target===d.id;
- return {d,known,goal,name:known||goal?displayCopy(d.name):tripCopy('아직 모르는 별','Undiscovered star')};
+ const known=knownDust(state,d.id),goal=!known&&state.collectionBook.target===d.id;
+ return {d,known,goal,name:goal?'#'+d.dexNo+' '+displayCopy(d.name):known?displayCopy(d.name):tripCopy('아직 모르는 별','Undiscovered star')};
 }
 // 새 별을 한 번도 만나지 않았을 때. 첫 만남이 끝나면 다시 나오지 않는다.
 function firstMeeting(){return !firstSteps(state)[0].done;}
@@ -718,9 +718,14 @@ function mixStatus(check,quote,count,star){
  const picked=MIX_PARTS.filter(([key])=>selection[key]).map(([key,items])=>displayCopy(find(items,selection[key]).name)).join(' · ');
  const name=star?.name||(count<3?tripCopy(picked+' 별',picked+' star'):picked);
  if(quote){
-  const missing=quote.needs.reduce((n,item)=>n+item.missing,0),lack=quote.total-state.sparkles;
-  if(lack>0)return [name,tripCopy('재료 '+missing+'개를 사려면 반짝이 '+lack+'개가 더 필요해요.',lack+' more sparkles needed to buy '+missing+' materials.')];
-  return [name,(quote.discount?tripCopy('정가 '+quote.gross+' − 모아 할인 '+quote.discount+' · ','Price '+quote.gross+' − Moa '+quote.discount+' · '):'')+tripCopy('보유 반짝이 '+state.sparkles,'Sparkles owned '+state.sparkles)];
+  const items=quote.needs.map(n=>{
+   const [,choices]=MIX_PARTS.find(([key])=>key===n.key);
+   return displayCopy(find(choices,n.id).name)+' ×'+n.missing;
+  }).join(' · ');
+  const lack=quote.total-state.sparkles;
+  if(lack>0)return [name,items+' · '+tripCopy('반짝이 '+lack+'개 부족',lack+' more sparkles needed')];
+  const discount=quote.discount?tripCopy(' · 모아 할인 −',' · Moa −')+quote.discount:'';
+  return [name,items+discount+' · '+tripCopy('보유 반짝이 '+state.sparkles,'Sparkles owned '+state.sparkles)];
  }
  if(!check.ok)return [name,check.reason==='complete'&&star?completionLabel():displayCopy(check.message)];
  if(count<3){const n=mixPool(state,selection).length;return [name,tripCopy('맞는 별 '+n+'종 중에서 랜덤으로 태어나요.','A random star from '+n+' matching kinds.')+(storage?' '+storage:'')];}
@@ -731,7 +736,7 @@ function mixGoal(){
  const next=nextGoalStar(state);
  if(!next?.pinned)return '<span></span>';
  const d=next.dust,short=materialNeeds(state,d.id).reduce((n,item)=>n+item.missing,0);
- return `<button type="button" id="mixGoal" class="mix-target" data-mix-goal="${d.id}" aria-pressed="${sameRecipe(d,selection)}">${speciesPortrait(d.id,false)}<span><b>${esc(displayCopy(d.name))}</b><small>${uiIcon('pin')}${short?tripCopy('재료 '+short+'개 부족',short+' short'):tripCopy('재료 준비됨','Materials ready')}</small></span></button>`;
+ return `<button type="button" id="mixGoal" class="mix-target" data-mix-goal="${d.id}" aria-pressed="${sameRecipe(d,selection)}">${speciesPortrait(d.id,false)}<span><b>#${d.dexNo} ${esc(displayCopy(d.name))}</b><small>${uiIcon('pin')}${short?tripCopy('재료 '+short+'개 부족',short+' short'):tripCopy('재료 준비됨','Materials ready')}</small></span></button>`;
 }
 function mixContent(){
  const count=mixCount(),check=checkMix(state,selection),star=mixStar(),quote=check.reason==='short'?bundleQuote(state,selection):null;
@@ -2449,10 +2454,12 @@ function changeGoal(button,target){
 }
 function collectionClue(d){
  const id=d.id,t=tripCopy,chosen=state.collectionBook.target===id;
+ const quote=chosen?bundleQuote(state,d):null;
  const label=chosen?recipeActionLabel(d,t('재료 채우기','Fill in materials')):'';
+ const cost=quote?t('구매 비용 · 반짝이 '+quote.total,'Cost · '+quote.total+' sparkles'):'';
  return `<div class="detail-collect-target">
   ${chosen?`<div class="goal-note">${uiIcon('pin')}${t('내 수집 목표','My goal')}<button class="text-button" data-clear-target="${id}">${t('목표 해제','Clear goal')}</button></div>
-   <div><small>${t('보유 / 필요','Owned / needed')}</small><div class="star-materials">${starMaterials(d)}</div></div>
+   <div><div class="goal-materials"><small>${t('보유 / 필요','Owned / needed')}</small>${cost?`<small>${cost}</small>`:''}</div><div class="star-materials">${starMaterials(d)}</div></div>
    <button class="button primary full action-large" data-recipe="${id}">${label}</button>`:
    `${clueNote(recipeHint(id),'조합 단서')}
    <p>${t('목표로 정하면 나리가 필요한 재료를 알려줘요.','Set a goal and Nari will show you what you need.')}</p>
@@ -2479,7 +2486,7 @@ function detail(id,uid=null){
  const gift=star&&level(star.xp)>=3?giftProfile(star,resident):'';
  const profile=found?`${story}${gift}${star?observationEntry(star):profileArchiveRow(id)}${completedSpecies(state,id)?departedButtons(id):''}${companionInfo}${favoriteSection}${growthAction(d,star)}`:collectionClue(d);
  // The copy picker swaps stars of one species in place, so the species identifies the page.
- storyModal('star-detail:'+id,null,star?esc(dustName(star)):found?d.name:'No.'+d.dexNo+' · '+tripCopy('미발견','Undiscovered'),`<div class="star-profile-body">${hero}${found&&!star?`<p class="profile-bio">${esc(displayCopy(d.story))}</p>`:''}${profile}</div>`,()=>{
+ storyModal('star-detail:'+id,null,star?esc(dustName(star)):found?d.name:state.collectionBook.target===id?'#'+d.dexNo+' · '+esc(displayCopy(d.name)):'No.'+d.dexNo+' · '+tripCopy('미발견','Undiscovered'),`<div class="star-profile-body">${hero}${found&&!star?`<p class="profile-bio">${esc(displayCopy(d.story))}</p>`:''}${profile}</div>`,()=>{
   $('.modal-card').classList.add('star-detail','star-profile-dialog');
   if(star){
    $('#modalTitle').parentElement.outerHTML=starIdentity(star,'modalTitle',true);
@@ -2602,7 +2609,8 @@ function welcomeNewStar(dust,first){
  // A pending birth can finish while the player is doing something else.
  if(!mixDialogOpen&&(page!=='room'||!$('#modal.hidden')||placementMode||roomDrag||dustPopupUid!==null)){
   render();
-  const arrival=first?tripCopy('첫 발견','First discovery')+' · No.'+getDust(dust.id).dexNo+' '+displayCopy(dustName(dust)):dustName(dust);
+  const discovery=state.collectionBook.target===dust.id?tripCopy('목표 달성','Goal reached')+' · #':tripCopy('첫 발견','First discovery')+' · No.';
+  const arrival=first?discovery+getDust(dust.id).dexNo+' '+displayCopy(dustName(dust)):dustName(dust);
   const honors=first?discoveryMilestones(state,dust.id,tripCopy,displayCopy):null;
   toast([arrival,dust.stored?tripCopy('보관함','Storage'):tripCopy('은하계','Galaxy'),honors?.milestone,honors?.theme].filter(Boolean).join(' · '));
   return;
@@ -2627,6 +2635,7 @@ function welcomeNewStar(dust,first){
     claim.scrollIntoView({block:'center',behavior:'instant'});
    }
   },
+  onClue:id=>detail(id),
   onStored:showStoredNewborn,
   onMeet:uid=>detail(dust.id,uid),
   // From a welcome, keep the existing companion by default, even after reselecting.

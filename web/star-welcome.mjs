@@ -1,5 +1,5 @@
 import {DUSTS} from './dust-data.mjs?v=galaxy-stories-100-20261213';
-import {THEMES} from './collection-book.mjs?v=galaxy-stories-100-20261213';
+import {THEMES,suggestedStar} from './collection-book.mjs?v=galaxy-stories-100-20261213';
 import {uiIcon} from './ui-icons.mjs?v=galaxy-stories-100-20261213';
 import {motionMs} from './motion-time.mjs?v=galaxy-stories-100-20261213';
 import {roomResidents} from './adventures.mjs?v=galaxy-stories-100-20261213';
@@ -68,14 +68,16 @@ function discoveryHonors(state,id,t,display){
 export function discoveryNote(state,dust,t,display){
  const star=DUSTS.find(item=>item.id===dust.id)
  const count=state.collectionBook.discovered.length,total=DUSTS.length
+ const reached=state.collectionBook.target===star.id
+ const next=reached?suggestedStar(state):null
  const intro=display(star.story).split(/(?<=[.!?])\s/)[0]
- return `<small class="discovery-label">${uiIcon('sparkle')}${t('첫 발견','First discovery')} · No.${star.dexNo}</small>
+ return `<small class="discovery-label">${uiIcon(reached?'pin':'sparkle')}${reached?t('목표 달성','Goal reached')+' · #':t('첫 발견','First discovery')+' · No.'}${star.dexNo}</small>
   <strong>${esc(display(star.name))}</strong>
   <span class="discovery-intro">${esc(intro)}</span>
   <span class="discovery-meter" role="progressbar" aria-label="${t('별 도감','Stars')}" aria-valuenow="${count}" aria-valuemax="${total}">${t('별 도감','Stars')}
    <span class="discovery-track" aria-hidden="true"><span style="width:${count/total*100}%"></span></span>
    <b>${count} / ${total}</b>
-  </span>${discoveryHonors(state,star.id,t,display)}`
+  </span>${discoveryHonors(state,star.id,t,display)}${next?`<button type="button" class="text-button detail-link" data-visit-clue="${next.id}">${t('다음 별 단서','Next clue')} · #${next.dexNo}</button>`:''}`
 }
 
 // Stored newborns have no room slot. Find a clear patch near the birth glow.
@@ -92,7 +94,7 @@ function landing(w,h,occupied){
  return best
 }
 
-export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,onMet,onEnd,onNext,onStored,onMeet,onMerge,onTheme}){
+export function startWelcome({state,field,dust,first,story,storage,quiet,portrait,t,display,onMet,onEnd,onNext,onStored,onMeet,onMerge,onTheme,onClue}){
  const style=getComputedStyle(field)
  const beat=motionMs(style,'duration-extra-long2'),step=motionMs(style,'duration-medium2')
  const duration=5*beat+2*step
@@ -226,6 +228,8 @@ export function startWelcome({state,field,dust,first,story,storage,quiet,portrai
   layer.remove()
   onEnd()
  }
+ const clue=layer.querySelector('[data-visit-clue]')
+ if(clue)clue.onclick=()=>{stop();onClue(clue.dataset.visitClue)}
  const reward=layer.querySelector('[data-visit-theme]')
  if(reward)reward.onclick=()=>{stop();onTheme(reward.dataset.visitTheme)}
  if(merge)merge.onclick=()=>{stop();onMerge()}

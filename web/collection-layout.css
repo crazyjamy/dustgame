@@ -800,3 +800,9 @@ dialog.save-conflict::backdrop{background:var(--color-scrim)}
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--color-primary) 50%,transparent);
 }
 #main #dustFilterResults .dust-tile.is-grown .card-num .ui-icon {color:var(--color-primary)}
+
+#modal .goal-materials {
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-caption);
+ margin-block-end:var(--space-related);color:var(--color-text-secondary);
+}
+#modal .goal-materials small + small {color:var(--color-reward)}

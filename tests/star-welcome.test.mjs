@@ -111,3 +111,18 @@ test('only the themes the new star finishes are announced, even at 50',()=>{
  assert.doesNotMatch(discoveryNote(s,{id:'dandelion'},ko,ko),/테마 완성/);
  assert.deepEqual(s.collectionBook.claimed,[]);
 });
+
+test('a reached goal offers the next clue without pinning it or revealing its name',()=>{
+ const s=createState(),ko=k=>k;
+ s.collectionBook.target='soot';
+ s.collectionBook.discovered=['crumb','soot'];
+ const before=structuredClone(s);
+ const note=discoveryNote(s,{id:'soot'},ko,ko);
+ assert.match(note,/목표 달성 · #02/);
+ assert.match(note,/data-visit-clue="pink"[^>]*>다음 별 단서 · #03/);
+ assert.doesNotMatch(note,/로제타/);
+ assert.deepEqual(s,before);
+ assert.doesNotMatch(discoveryNote(s,{id:'pink'},ko,ko),/목표 달성|data-visit-clue/);
+ s.collectionBook.discovered=DUSTS.map(d=>d.id);
+ assert.doesNotMatch(discoveryNote(s,{id:'soot'},ko,ko),/data-visit-clue/);
+});

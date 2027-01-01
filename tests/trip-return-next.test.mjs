@@ -15,11 +15,11 @@ function setup(){const s=createState(),j=journal(s);j.stock[0]=3;return {s,j};}
 test('story stays available without a duplicate craft link or automatic spending',()=>{
  const {s,j}=setup();j.blueprints[0]=true;const before=JSON.stringify(s);
  const next=helper(s)(0,s.dusts[0],{opened:true,story:{id:'cassiopeia'}},{opened:5},null);
- assert.match(next.main.attr,/cassiopeia-4/);assert.equal(next.secondary,undefined);
+ assert.equal(next.main.icon,'story');assert.match(next.main.attr,/cassiopeia-4/);assert.equal(next.secondary,undefined);
  assert.equal(JSON.stringify(s),before);
 });
 test('new design, ready crafting, shortage, and ineligible stars are distinguished',()=>{
- const {s,j}=setup(),next=helper(s);assert.equal(next(0).main.label,'도안 단서 보기');
+ const {s,j}=setup(),next=helper(s);assert.equal(next(0).main.label,'도안 단서');assert.equal(next(0).main.icon,'detail');
  j.blueprints[0]=true;assert.equal(next(0).main,undefined);assert.match(next(0).materialHint,/재료가 모였어요/);
  j.stock[0]=2;assert.match(next(0).main.attr,/trip-plan="0"/);
  j.blueprints[2]=true;j.stock[2]=1;assert.match(next(2).hint,/Lv.5/);
